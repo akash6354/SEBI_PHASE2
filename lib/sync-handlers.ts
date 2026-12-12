@@ -1,3 +1,17 @@
 import "server-only";
-// Each feature registers its sync handler here (filled in by later milestones).
-export {};
+import { registerSyncHandler } from "@/lib/sync";
+import { submitAttempt, markLessonProgress, updateDoubt } from "@/lib/learner/actions";
+import type { AttemptInput } from "@/lib/learner/record";
+
+// Offline-queued items replay through the same code paths as online requests. Attempts dedupe on clientId.
+registerSyncHandler("attempt", async (user, item) => {
+  await submitAttempt(user, { ...(item.payload as unknown as AttemptInput), clientId: item.clientId, createdAt: item.createdAt });
+});
+registerSyncHandler("lesson_progress", async (user, item) => {
+  const p = item.payload as { nodeId: string; sectionId?: string; exampleId?: string };
+  await markLessonProgress(user, p.nodeId, p);
+});
+registerSyncHandler("note", async (user, item) => {
+  const p = item.payload as { doubtId: number; notes?: string; userReason?: string | null };
+  await updateDoubt(user, p.doubtId, p);
+});

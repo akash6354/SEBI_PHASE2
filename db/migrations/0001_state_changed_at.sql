@@ -1,0 +1,1 @@
+ALTER TABLE "topic_progress" ADD COLUMN "state_changed_at" timestamp with time zone;

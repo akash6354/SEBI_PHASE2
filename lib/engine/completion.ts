@@ -14,27 +14,20 @@ export type LessonStatus = {
 };
 
 /**
- * Misconceptions missed in the gauntlet that have not yet been answered correctly on a fresh variant
- * (a question from a different group that targets the same misconception, answered after the miss).
+ * Misconceptions missed in the gauntlet that have not yet been answered correctly on a fresh variant.
+ * Each miss is fixed by a LATER correct answer to a question that targets the same misconception and
+ * belongs to a different group than the question that was missed (a fresh variant).
  */
 export function unresolvedGauntletMisconceptions(nodeId: string, attempts: AttemptFact[]): string[] {
   const g = attempts
     .filter((a) => a.nodeIds.includes(nodeId) && (a.mode === "gauntlet" || a.mode === "mini_gauntlet"))
     .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
-  const open = new Map<string, Set<string>>(); // tag -> groups where it was missed
+  let open: { tag: string; group: string }[] = [];
   for (const a of g) {
-    if (!a.isCorrect && a.misconceptionTag) {
-      const s = open.get(a.misconceptionTag) ?? new Set<string>();
-      s.add(a.groupId);
-      open.set(a.misconceptionTag, s);
-    } else if (a.isCorrect) {
-      for (const tag of a.misconceptionTargets) {
-        const missedGroups = open.get(tag);
-        if (missedGroups && !missedGroups.has(a.groupId)) open.delete(tag);
-      }
-    }
+    if (!a.isCorrect && a.misconceptionTag) open.push({ tag: a.misconceptionTag, group: a.groupId });
+    else if (a.isCorrect) open = open.filter((m) => !(a.misconceptionTargets.includes(m.tag) && a.groupId !== m.group));
   }
-  return [...open.keys()];
+  return [...new Set(open.map((m) => m.tag))];
 }
 
 export function checkCompletion(params: {

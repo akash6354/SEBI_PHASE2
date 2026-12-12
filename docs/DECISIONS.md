@@ -37,3 +37,5 @@ Piston runs Java 15 in single-file source mode and Python directly, so compile/s
 
 ### D-012 Learner timezone
 Doubt resolution needs "2 different days". Days are computed in the learner's timezone, default `Asia/Kolkata` (the exam is in India), editable in Settings.
+### D-013 Weak detection after recovery
+Weak triggers (rolling accuracy, repeated misconceptions) only count attempts and doubts since the topic last changed state. Otherwise a topic that just passed its mini-gauntlet (15 answers) would be re-flagged at once by the older misses still inside the 20-attempt window, or by doubts that cannot resolve until a second day. A failed spaced review still makes it weak immediately.

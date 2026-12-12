@@ -189,6 +189,8 @@ export const topicProgress = pgTable(
     suspect: boolean("suspect").notNull().default(false),
     weakReasons: jsonb("weak_reasons").$type<string[]>().notNull().default([]),
     weakFocus: jsonb("weak_focus").$type<{ subconcepts: string[]; misconceptions: string[]; types: string[] }>(),
+    /** When the state last changed: weak triggers only count evidence gathered since then. */
+    stateChangedAt: timestamp("state_changed_at", { withTimezone: true }),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.nodeId] })],
