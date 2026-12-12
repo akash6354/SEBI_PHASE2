@@ -2,7 +2,7 @@
 import { DefaultScheduler, Rating } from "ts-fsrs";
 
 type Scheduler = Awaited<ReturnType<typeof DefaultScheduler>>;
-type FsrsCard = ReturnType<Scheduler["newCard"]>;
+type FsrsCard = Parameters<Scheduler["review"]>[0]["card"];
 export type StoredCard = Record<string, unknown>;
 
 let schedulerP: Promise<Scheduler> | null = null;
@@ -15,7 +15,7 @@ export const GRADE = { again: Rating.Again, hard: Rating.Hard, good: Rating.Good
 export type GradeName = keyof typeof GRADE;
 
 /** JSON-safe storage: Dates become ISO strings. */
-export function serializeCard(c: FsrsCard): StoredCard {
+export function serializeCard(c: unknown): StoredCard {
   return JSON.parse(JSON.stringify(c)) as StoredCard;
 }
 function revive(c: StoredCard): FsrsCard {
@@ -23,12 +23,12 @@ function revive(c: StoredCard): FsrsCard {
 }
 
 export async function newCard(now: Date): Promise<StoredCard> {
-  return serializeCard((await scheduler()).newCard({ now }));
+  return serializeCard((await scheduler()).newCard({ now }) as FsrsCard);
 }
 
 export async function reviewCard(stored: StoredCard | null, grade: GradeName, now: Date): Promise<{ card: StoredCard; dueAt: Date }> {
   const s = await scheduler();
-  const card = stored ? revive(stored) : s.newCard({ now });
+  const card = stored ? revive(stored) : (s.newCard({ now }) as FsrsCard);
   const r = s.review({ card, grade: GRADE[grade], now });
   return { card: serializeCard(r.card), dueAt: new Date(r.card.dueAt) };
 }
