@@ -12,7 +12,7 @@ import { loadAuthoredQuestions, type QuestionRow } from "@/lib/content/questions
 import { validateQuestionRefs } from "@/lib/content/validate";
 import { loadLessons } from "@/lib/content/lessons";
 import { FlashcardFile } from "@/lib/content/schemas";
-import { readLedger, isVerified } from "@/lib/verify/ledger";
+import { readLedger, isVerified, readTraces } from "@/lib/verify/ledger";
 import { loadTemplatePoolRows } from "@/lib/content/pool";
 import { displayCode } from "@/lib/verify/verify-question";
 import { loadWritingContent } from "@/lib/writing/content";
@@ -31,6 +31,8 @@ async function main() {
   const { rows: authored, errors: qErr } = loadAuthoredQuestions();
   errors.push(...qErr, ...validateQuestionRefs(authored, syl));
   const pool = await loadTemplatePoolRows(syl, { onlyMissing: false });
+  errors.push(...pool.errors);
+  if (pool.stale.length) console.warn(`! template pools out of date (run npm run content:pool): ${pool.stale.join(", ")}`);
   const { lessons, errors: lErr } = loadLessons();
   errors.push(...lErr);
   for (const l of lessons) if (!syl.byId.get(l.nodeId)?.isLeaf) errors.push(`${l.file}: node ${l.nodeId} is not a syllabus leaf`);
@@ -88,11 +90,12 @@ async function main() {
 
   // ---- questions ----
   const ledger = readLedger();
+  const traces = readTraces();
   const all: QuestionRow[] = [...authored, ...pool.rows];
   const existing = new Map((await db.select({ id: schema.questions.id, status: schema.questions.status }).from(schema.questions)).map((r) => [r.id, r.status]));
   let verifiedCount = 0;
   const values = all.map((r) => {
-    const v = isVerified(ledger, r.id, r.contentHash);
+    const v = r.preVerified ? { verifiedAt: r.preVerified.at, log: r.preVerified.log } : isVerified(ledger, r.id, r.contentHash);
     if (v) verifiedCount++;
     const prevStatus = existing.get(r.id);
     // Admin decisions (hidden by an issue report / sent to review) survive re-seeding; retired rows come back.
@@ -100,7 +103,7 @@ async function main() {
     return {
       id: r.id, groupId: r.groupId, nodeIds: r.nodeIds, subconceptTags: r.subconceptTags, type: r.type, difficulty: r.difficulty,
       language: r.language, stem: r.stem, code: displayCode(r), options: r.options, explanation: r.explanation,
-      watchedVars: r.watchedVars, lineTags: r.lineTags, trace: r.trace ?? null, misconceptionTargets: r.misconceptionTargets, source: r.source,
+      watchedVars: r.watchedVars, lineTags: r.lineTags, trace: r.trace ?? traces[`${r.id}@${r.contentHash}`] ?? null, misconceptionTargets: r.misconceptionTargets, source: r.source,
       templateId: r.templateId, seed: r.seed, params: r.params ?? null,
       verified: !!v, verifiedAt: v ? new Date(v.verifiedAt) : null, verificationLog: v ? v.log : ledger[r.id]?.log ?? ["not verified yet"],
       status, contentHash: r.contentHash,

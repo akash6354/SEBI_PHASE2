@@ -47,6 +47,12 @@ export function LessonShell({
     window.scrollTo({ top: Math.max(0, (document.getElementById("lesson-top")?.offsetTop ?? 0) - 60), behavior: "smooth" });
   }, []);
 
+  // Deep links (#section-id) open that section, e.g. from a trace-mode concept link.
+  useEffect(() => {
+    const h = decodeURIComponent(window.location.hash.slice(1));
+    if (h && sections.some((s) => s.id === h) && (!visible || visible.has(h))) setActiveState(h);
+  }, [sections, visible]);
+
   useEffect(() => {
     if (!active || opened.has(active)) return;
     setOpened((o) => new Set(o).add(active));

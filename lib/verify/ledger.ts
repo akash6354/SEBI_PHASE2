@@ -36,3 +36,13 @@ export function isVerified(l: Ledger, id: string, hash: string): LedgerEntry | n
   const e = l[id];
   return e && e.ok && e.hash === hash ? e : null;
 }
+
+/** Recorded Python traces of authored questions, keyed by `${rowId}@${contentHash}`. */
+const TRACES = path.join(DIR, "traces.json");
+export function readTraces(): Record<string, unknown> {
+  try { return JSON.parse(fs.readFileSync(TRACES, "utf8")) as Record<string, unknown>; } catch { return {}; }
+}
+export function writeTraces(t: Record<string, unknown>) {
+  fs.mkdirSync(DIR, { recursive: true });
+  fs.writeFileSync(TRACES, JSON.stringify(t) + "\n");
+}

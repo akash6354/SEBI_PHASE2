@@ -30,6 +30,8 @@ export type QuestionRow = {
   /** Recorded execution trace (template instances / Python harness). */
   trace?: unknown;
   params?: Record<string, unknown> | null;
+  /** Template pool rows are verified by content:pool (not the ledger). */
+  preVerified?: { at: string; log: string[] };
   /** The authored input, kept for the verifier. */
   input: QuestionInput;
   file: string;

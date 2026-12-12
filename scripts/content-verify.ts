@@ -8,7 +8,9 @@ import { loadSyllabus } from "@/lib/content/syllabus";
 import { loadAuthoredQuestions, type QuestionRow } from "@/lib/content/questions";
 import { validateQuestionRefs } from "@/lib/content/validate";
 import { verifyQuestion } from "@/lib/verify/verify-question";
-import { readLedger, writeLedger, readBlindPasses, type Ledger } from "@/lib/verify/ledger";
+import { readLedger, writeLedger, readBlindPasses, readTraces, writeTraces, type Ledger } from "@/lib/verify/ledger";
+import { recordPythonTrace } from "@/lib/trace/python";
+import { normalizeOutput } from "@/lib/runner/piston";
 import { run, runtimesAvailable } from "@/lib/runner/piston";
 import { loadTemplatePoolRows } from "@/lib/content/pool";
 
@@ -59,6 +61,8 @@ async function main() {
     process.exit(1);
   }
   const templateRows = await loadTemplatePoolRows(syl, { onlyMissing: false });
+  if (templateRows.errors.length) { console.error("Template errors:\n  - " + templateRows.errors.join("\n  - ")); process.exit(1); }
+  if (templateRows.stale.length) console.warn(`! template pools out of date (run npm run content:pool): ${templateRows.stale.join(", ")}`);
   const nodeFilter = opt("node");
   const all = [...authored, ...templateRows.rows];
   const rows = nodeFilter ? all.filter((r) => r.nodeIds.some((n) => n.startsWith(nodeFilter))) : all;
@@ -71,6 +75,7 @@ async function main() {
 
   const ledger: Ledger = readLedger();
   const blind = readBlindPasses();
+  const traces = readTraces();
   const dupes = await nearDuplicates(all);
   let checked = 0, skipped = 0, passed = 0, failed = 0, pending = 0;
   const failures: string[] = [];
@@ -93,6 +98,12 @@ async function main() {
     const log = [...res.log];
     if (dupes.has(r.id)) { ok = false; log.push(`REJECT near-duplicate of ${dupes.get(r.id)}`); }
     ledger[r.id] = { hash: r.contentHash, ok, verifiedAt: new Date().toISOString(), log };
+    // Python questions also get a recorded execution trace for trace mode (SPEC §9.3 "Traces").
+    if (ok && r.language === "python" && r.code && r.watchedVars.length && r.input.verify.kind !== "compute" && r.input.verify.kind !== "fill_line") {
+      const tr = await recordPythonTrace(r.code, r.watchedVars, run);
+      const plain = await run({ lang: "python", code: r.code });
+      if (tr && tr.out === normalizeOutput(plain.stdout)) traces[`${r.id}@${r.contentHash}`] = tr.steps;
+    }
     checked++;
     if (ok) passed++;
     else { failed++; failures.push(`${r.id}: ${log.filter((l) => /REJECT|error/.test(l)).join(" | ") || log.join(" | ")}`); }
@@ -103,8 +114,9 @@ async function main() {
   const ids = new Set(all.map((r) => r.id));
   for (const k of Object.keys(ledger)) if (!ids.has(k)) delete ledger[k];
   writeLedger(ledger);
+  writeTraces(traces);
 
-  const totalOk = all.filter((r) => ledger[r.id]?.ok && ledger[r.id]?.hash === r.contentHash).length;
+  const totalOk = all.filter((r) => r.preVerified || (ledger[r.id]?.ok && ledger[r.id]?.hash === r.contentHash)).length;
   console.log(`\ncontent:verify — ${rows.length} rows in scope: ${checked} checked (${passed} passed, ${failed} failed), ${pending} theory rows awaiting blind passes, ${skipped} unchanged`);
   console.log(`verified and servable: ${totalOk}/${all.length} rows (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
   if (failures.length) {
