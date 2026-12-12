@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DryRun
 
-## Getting Started
+A personal web app (installable PWA) for preparing the **SEBI Grade A — IT stream, Phase 2** exam: Paper 1 (English descriptive) and Paper 2 (IT: data structures, algorithms, OOP, strings). Teach → ask every kind of question → mark complete → doubts → weak-topic re-teaching → spaced review. See [`SPEC.md`](SPEC.md) for the full specification and [`docs/DECISIONS.md`](docs/DECISIONS.md) for decisions taken along the way.
 
-First, run the development server:
+## Quick start (everything in Docker)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env          # optional: add ANTHROPIC_API_KEY for AI grading / tutor
+docker compose up -d --build
+npm run piston:setup          # one-off: installs C/C++ (gcc), Java and Python 3 into Piston (several minutes)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000, type a username, and start. The same username on any device loads the same progress.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Local development
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Requirements: Node 24+, Docker.
 
-## Learn More
+```bash
+npm install
+docker compose up -d postgres piston
+npm run piston:setup          # first time only
+cp .env.example .env.local
+npm run db:migrate
+npm run seed                  # loads /content into the database (idempotent)
+npm run dev                   # http://localhost:3000
+```
 
-To learn more about Next.js, take a look at the following resources:
+| Command | What it does |
+| --- | --- |
+| `npm test` | Vitest unit tests (engine, generators, verifiers) |
+| `npm run test:e2e` | Playwright flows |
+| `npm run seed` | Validate all content with Zod and load it into Postgres |
+| `npm run content:verify` | Run every question through the verification pipeline (Piston) |
+| `npm run content:pool` | Generate and verify template instances into the offline pool |
+| `npm run content:stats` | Coverage report vs targets (also at `/admin/content`) |
+| `npm run grader:calibrate` | Compare AI grader scores with calibration targets (needs API key) |
+| `npm run piston:setup` | Install the 4 language runtimes into Piston |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Without an API key
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Everything works. AI grading falls back to a rubric checklist, model answer, key points and deterministic checks; explain-back falls back to self-checking against key points; the AI tutor shows as unavailable.
 
-## Deploy on Vercel
+## Install as an app
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Chrome/Edge desktop: the install icon in the address bar. Android: browser menu → *Install app*. iOS Safari: Share → *Add to Home Screen*. (The service worker is active in production builds: `npm run build && npm start`.)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploying on a VPS
+
+The same `docker compose up -d --build` works on a single VPS. Put a reverse proxy with TLS in front of port 3000. Before making it public: add rate limits to the code runner and protect `/admin` (deliberately not built yet).

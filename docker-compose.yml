@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dryrun
+      POSTGRES_PASSWORD: dryrun
+      POSTGRES_DB: dryrun
+    ports:
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5435}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dryrun -d dryrun"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  piston:
+    image: ghcr.io/engineer-man/piston:latest
+    privileged: true
+    ports:
+      - "127.0.0.1:${PISTON_HOST_PORT:-2000}:2000"
+    volumes:
+      - piston_packages:/piston/packages
+    tmpfs:
+      - /tmp:exec
+    environment:
+      PISTON_RUN_TIMEOUT: "10000"
+      PISTON_COMPILE_TIMEOUT: "20000"
+      PISTON_OUTPUT_MAX_SIZE: "65536"
+      PISTON_MAX_PROCESS_COUNT: "128"
+      PISTON_RUN_MEMORY_LIMIT: "536870912"
+
+  app:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      piston:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgres://dryrun:dryrun@postgres:5432/dryrun
+      PISTON_URL: http://piston:2000
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-sonnet-5-5}
+    ports:
+      - "${APP_HOST_PORT:-3000}:3000"
+
+
+volumes:
+  pgdata:
+  piston_packages:

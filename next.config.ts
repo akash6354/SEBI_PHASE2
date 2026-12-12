@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
+import { withSerwist } from "@serwist/turbopack";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Every page is per-user and dynamic; offline is handled by the Serwist service worker
+  // and Dexie, so Cache Components are off (see docs/DECISIONS.md D-004).
+  cacheComponents: false,
+  output: "standalone",
+  serverExternalPackages: ["postgres"],
   turbopack: {
     rules: {
       "*.css": {
@@ -14,4 +17,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSerwist(nextConfig);
