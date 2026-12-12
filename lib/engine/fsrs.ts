@@ -29,7 +29,8 @@ export async function newCard(now: Date): Promise<StoredCard> {
 export async function reviewCard(stored: StoredCard | null, grade: GradeName, now: Date): Promise<{ card: StoredCard; dueAt: Date }> {
   const s = await scheduler();
   const card = stored ? revive(stored) : (s.newCard({ now }) as FsrsCard);
-  const r = s.review({ card, grade: GRADE[grade], now });
+  // ts-fsrs v6 overloads review() per model version; the stored card is whatever newCard/review produced.
+  const r = s.review({ card: card as never, grade: GRADE[grade], now });
   return { card: serializeCard(r.card), dueAt: new Date(r.card.dueAt) };
 }
 
