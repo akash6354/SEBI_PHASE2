@@ -2,6 +2,7 @@ import "server-only";
 import { registerSyncHandler } from "@/lib/sync";
 import { submitAttempt, markLessonProgress, updateDoubt } from "@/lib/learner/actions";
 import type { AttemptInput } from "@/lib/learner/record";
+import { saveDraft } from "@/lib/writing/service";
 
 // Offline-queued items replay through the same code paths as online requests. Attempts dedupe on clientId.
 registerSyncHandler("attempt", async (user, item) => {
@@ -14,4 +15,8 @@ registerSyncHandler("lesson_progress", async (user, item) => {
 registerSyncHandler("note", async (user, item) => {
   const p = item.payload as { doubtId: number; notes?: string; userReason?: string | null };
   await updateDoubt(user, p.doubtId, p);
+});
+registerSyncHandler("writing_draft", async (user, item) => {
+  const p = item.payload as { taskId: string; text: string };
+  await saveDraft(user, p.taskId, p.text, item.clientId);
 });
