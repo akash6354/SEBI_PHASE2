@@ -1,0 +1,190 @@
+# Track 4: String Manipulation (core, 10% of Paper 2).
+track: str
+title: "String Manipulation"
+tier: core
+defaults:
+  applicableLanguages: [c, cpp, java, python]
+  types: [output, trace, bug, fill_line, compute, logic_flow, complexity, concept, coding]
+nodes:
+  - { id: str, title: "String Manipulation", weight: 1 }
+
+  - { id: str.index, parent: str, title: "Length, indexing and substrings", weight: 3 }
+  - id: str.index.substrings
+    parent: str.index
+    title: "Substring semantics per language"
+    weight: 3
+    order: 400
+    prerequisites: [ds.array.basics]
+    subconcepts: [java-substring-begin-end, cpp-substr-pos-len, python-slice-bounds, python-negative-index, python-negative-step, slice-out-of-range-safe]
+    types: [output, trace, bug, compute, error_class, equivalence]
+    keyPoints:
+      - "Java s.substring(b, e) takes characters b..e-1 (end exclusive)."
+      - "C++ s.substr(pos, len) takes len characters starting at pos."
+      - "Python s[a:b:c] never raises for out-of-range slice bounds; s[::-1] reverses."
+      - "Python s[-1] is the last character; Java and C++ have no negative indexing."
+  - id: str.index.c-strings
+    parent: str.index
+    title: "C strings: strlen, sizeof and the null terminator"
+    weight: 2
+    order: 401
+    prerequisites: [lang.memory.arrays-vs-pointers]
+    subconcepts: [null-terminator, strlen-vs-sizeof, char-array-vs-literal-pointer, string-functions-c, buffer-size-plus-one]
+    applicableLanguages: [c, cpp]
+    keyPoints:
+      - "char s[] = \"abc\" has sizeof 4 (including '\\0') and strlen 3."
+      - "strlen counts characters up to the first '\\0'."
+      - "Modifying a string literal through char * is undefined behaviour."
+
+  - { id: str.immut, parent: str, title: "Immutability and building strings", weight: 3 }
+  - id: str.immut.builders
+    parent: str.immut
+    title: "Immutability, StringBuilder and concatenation cost"
+    weight: 3
+    order: 402
+    prerequisites: [str.index.substrings]
+    subconcepts: [string-immutable, string-method-returns-new, stringbuilder-mutable, concat-in-loop-cost, python-join, cpp-string-mutable]
+    types: [output, trace, bug, complexity, concept, equivalence]
+    keyPoints:
+      - "Java and Python strings are immutable: s.toUpperCase() / s.upper() return a new string and leave s unchanged."
+      - "Concatenating in a loop is O(n²) overall; use StringBuilder (Java) or ''.join (Python)."
+      - "C++ std::string is mutable."
+  - id: str.immut.string-pool
+    parent: str.immut
+    title: "Java string pool and == vs equals"
+    weight: 2
+    order: 403
+    prerequisites: [str.immut.builders, oop.class.references-equality]
+    subconcepts: [string-pool-literals, new-string-separate-object, compile-time-constant-concat, intern, python-string-is]
+    applicableLanguages: [java, python]
+    types: [output, trace, bug, concept]
+    keyPoints:
+      - "Identical string literals share one pooled object, so == is true for them."
+      - "new String(\"a\") creates a separate object: == is false, equals is true."
+      - "\"a\" + \"b\" with literals is folded at compile time and pooled; concatenation with a variable at runtime is not."
+
+  - { id: str.ops, parent: str, title: "Common operations", weight: 4 }
+  - id: str.ops.reverse-palindrome
+    parent: str.ops
+    title: "Reverse and palindrome"
+    weight: 2
+    order: 404
+    prerequisites: [str.index.substrings]
+    subconcepts: [reverse-string, palindrome-two-pointer, palindrome-ignore-case-nonalnum, reverse-words]
+    keyPoints:
+      - "Compare s[i] with s[n-1-i] for i < n/2."
+      - "Normalise case and remove non-alphanumerics first when the question says so."
+  - id: str.ops.anagram-frequency
+    parent: str.ops
+    title: "Anagrams and character frequency"
+    weight: 2
+    order: 405
+    prerequisites: [str.index.substrings, ds.array.frequency]
+    subconcepts: [char-count-array, anagram-check, first-non-repeating, most-frequent-char]
+    keyPoints:
+      - "Two strings are anagrams if their character counts are equal (or their sorted forms are equal)."
+      - "count[c - 'a']++ maps lowercase letters to 0..25."
+  - id: str.ops.char-arith
+    parent: str.ops
+    title: "Case conversion and character arithmetic"
+    weight: 3
+    order: 406
+    prerequisites: [lang.types.casting]
+    subconcepts: [char-to-digit, case-offset-32, caesar-shift-mod-26, char-int-printing, ord-chr]
+    keyPoints:
+      - "'7' - '0' is 7; 'a' - 'A' is 32."
+      - "Caesar shift: (c - 'a' + k) % 26 + 'a'."
+      - "In Java, char + int is an int: 'a' + 1 prints 98 unless cast back to char."
+  - id: str.ops.split-join-trim
+    parent: str.ops
+    title: "Split, join and trim"
+    weight: 2
+    order: 407
+    prerequisites: [str.index.substrings]
+    subconcepts: [split-default-whitespace, split-explicit-separator-empties, java-split-regex, join, strip-trim]
+    keyPoints:
+      - "Python s.split() splits on runs of whitespace; s.split(' ') keeps empty strings."
+      - "Java split takes a regex (so split(\".\") needs \"\\\\.\") and drops trailing empty strings."
+  - id: str.ops.counting-dedupe
+    parent: str.ops
+    title: "Counting vowels/words and removing duplicates"
+    weight: 2
+    order: 408
+    prerequisites: [str.ops.anagram-frequency]
+    subconcepts: [count-vowels, count-words, remove-duplicate-chars, remove-adjacent-duplicates, compress-runs]
+    keyPoints:
+      - "Count words by transitions from space to non-space, not by counting spaces."
+      - "Removing duplicates while keeping first occurrences needs a seen-set."
+
+  - { id: str.regex, parent: str, title: "Regular expressions", weight: 2 }
+  - id: str.regex.classes-quantifiers
+    parent: str.regex
+    title: "Character classes and quantifiers"
+    weight: 3
+    order: 409
+    subconcepts: [char-class, negated-class, shorthand-classes, quantifiers-star-plus-question, bounded-quantifier, dot-wildcard]
+    applicableLanguages: [python, java]
+    types: [output, concept, compute, bug]
+    keyPoints:
+      - "[abc] matches one character; [^abc] any character except those."
+      - "* = 0 or more, + = 1 or more, ? = 0 or 1, {m,n} = between m and n."
+      - "\\d digit, \\w word character, \\s whitespace; . matches any character except newline."
+  - id: str.regex.anchors-groups
+    parent: str.regex
+    title: "Anchors, groups and alternation"
+    weight: 2
+    order: 410
+    prerequisites: [str.regex.classes-quantifiers]
+    subconcepts: [anchors-caret-dollar, word-boundary, capture-groups, alternation-precedence, backreference]
+    applicableLanguages: [python, java]
+    types: [output, concept, compute, bug]
+    keyPoints:
+      - "^ and $ anchor to start and end; \\b is a word boundary."
+      - "Alternation has the lowest precedence: ^a|b$ means (^a)|(b$)."
+      - "( ) captures; group(1) is the first group."
+  - id: str.regex.greedy-lazy
+    parent: str.regex
+    title: "Greedy vs lazy matching"
+    weight: 2
+    order: 411
+    prerequisites: [str.regex.classes-quantifiers]
+    subconcepts: [greedy-quantifier, lazy-quantifier, greedy-backtracking]
+    applicableLanguages: [python, java]
+    types: [output, concept, compute]
+    keyPoints:
+      - "Greedy quantifiers take as much as possible, then back off; lazy ones (*?, +?) take as little as possible."
+      - "<.*> on '<a><b>' matches the whole string; <.*?> matches '<a>'."
+  - id: str.regex.match-search-findall
+    parent: str.regex
+    title: "match vs search vs findall; which strings match"
+    weight: 3
+    order: 412
+    prerequisites: [str.regex.anchors-groups]
+    subconcepts: [re-match-start-only, re-search-anywhere, re-fullmatch, re-findall-groups, java-matches-whole]
+    applicableLanguages: [python, java]
+    types: [output, concept, compute, bug]
+    keyPoints:
+      - "re.match anchors at the start; re.search scans; re.fullmatch needs the whole string."
+      - "findall returns the group contents when the pattern has groups."
+      - "Java String.matches requires the whole string to match."
+
+  - { id: str.search, parent: str, title: "String search techniques", weight: 2 }
+  - id: str.search.techniques
+    parent: str.search
+    title: "Naive, KMP and Rabin–Karp on strings"
+    weight: 2
+    order: 413
+    prerequisites: [algo.pattern.kmp, algo.pattern.rabin-karp]
+    subconcepts: [apply-kmp-strings, apply-rk-strings, builtin-find-indexof, find-returns-minus-one]
+    keyPoints:
+      - "Python s.find returns -1 when absent; s.index raises ValueError."
+      - "Java indexOf returns -1; C++ find returns std::string::npos."
+  - id: str.search.occurrences
+    parent: str.search
+    title: "Substring counting and first/last occurrence"
+    weight: 2
+    order: 414
+    prerequisites: [str.search.techniques]
+    subconcepts: [overlapping-count, non-overlapping-count, rfind-lastindexof, count-method-non-overlapping]
+    keyPoints:
+      - "Python 'aaaa'.count('aa') is 2 (non-overlapping); overlapping occurrences are 3."
+      - "rfind / lastIndexOf give the last occurrence."

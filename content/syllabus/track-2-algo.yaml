@@ -1,0 +1,491 @@
+# Track 2: Algorithms (core, 30% of Paper 2).
+track: algo
+title: "Algorithms"
+tier: core
+defaults:
+  applicableLanguages: [c, cpp, java, python]
+  types: [output, trace, bug, fill_line, compute, logic_flow, complexity, concept, coding]
+nodes:
+  - { id: algo, title: "Algorithms", weight: 1 }
+
+  # 2.1 Searching
+  - { id: algo.search, parent: algo, title: "Searching", weight: 3 }
+  - id: algo.search.linear
+    parent: algo.search
+    title: "Linear search"
+    weight: 1
+    order: 200
+    prerequisites: [ds.array.basics]
+    subconcepts: [linear-search-steps, linear-search-comparisons, linear-search-early-exit]
+    keyPoints:
+      - "Worst case n comparisons; average about n/2 for a successful search."
+      - "Works on unsorted data and linked lists."
+  - id: algo.search.binary
+    parent: algo.search
+    title: "Binary search (iterative and recursive)"
+    weight: 3
+    order: 201
+    prerequisites: [algo.search.linear, lang.ops.int-div-mod]
+    subconcepts: [binary-search-mid, binary-search-bounds-update, binary-search-loop-condition, binary-search-probes, mid-overflow, binary-search-recursive]
+    keyPoints:
+      - "mid = lo + (hi - lo) / 2 avoids overflow."
+      - "With lo <= hi, update lo = mid + 1 or hi = mid - 1; mixing conventions causes infinite loops or misses."
+      - "At most floor(log₂ n) + 1 probes."
+  - id: algo.search.bounds
+    parent: algo.search
+    title: "First/last occurrence, lower and upper bound"
+    weight: 3
+    order: 202
+    prerequisites: [algo.search.binary]
+    subconcepts: [first-occurrence, last-occurrence, lower-bound, upper-bound, count-via-bounds]
+    keyPoints:
+      - "First occurrence: on a match, record it and continue left (hi = mid - 1)."
+      - "lower_bound = first index with a[i] >= x; upper_bound = first index with a[i] > x."
+      - "Count of x = upper_bound - lower_bound."
+  - id: algo.search.rotated
+    parent: algo.search
+    title: "Search in a rotated sorted array"
+    weight: 2
+    order: 203
+    prerequisites: [algo.search.binary]
+    subconcepts: [rotated-sorted-half, rotated-find-pivot, rotated-min, rotated-duplicates]
+    keyPoints:
+      - "At least one half around mid is sorted; check whether the target lies in that half."
+      - "The minimum is at the rotation point."
+  - id: algo.search.on-answer
+    parent: algo.search
+    title: "Binary search on the answer"
+    weight: 2
+    order: 204
+    prerequisites: [algo.search.bounds]
+    subconcepts: [monotone-predicate, search-space-bounds, integer-sqrt, min-max-feasibility]
+    keyPoints:
+      - "If feasible(x) is monotone (false…false true…true), binary search finds the first true."
+      - "Examples: integer square root, minimum capacity to ship within D days."
+  - id: algo.search.jump-interp
+    parent: algo.search
+    title: "Jump and interpolation search"
+    weight: 1
+    order: 205
+    prerequisites: [algo.search.binary]
+    subconcepts: [jump-search-sqrt, interpolation-formula, interpolation-uniform-data, search-comparison]
+    types: [compute, complexity, concept, trace]
+    keyPoints:
+      - "Jump search jumps √n steps then scans back: O(√n)."
+      - "Interpolation search probes pos = lo + (x - a[lo])·(hi - lo)/(a[hi] - a[lo]); O(log log n) on uniform data, O(n) worst case."
+
+  # 2.2 Sorting
+  - { id: algo.sort, parent: algo, title: "Sorting", weight: 4 }
+  - id: algo.sort.bubble
+    parent: algo.sort
+    title: "Bubble sort"
+    weight: 2
+    order: 210
+    prerequisites: [ds.array.basics]
+    subconcepts: [bubble-pass, bubble-largest-to-end, bubble-early-exit, bubble-swap-count, bubble-comparisons]
+    keyPoints:
+      - "After pass k, the k largest elements are in their final places at the end."
+      - "With the swapped flag, a sorted input finishes after one pass: O(n) best case."
+      - "Number of swaps = number of inversions."
+  - id: algo.sort.selection
+    parent: algo.sort
+    title: "Selection sort"
+    weight: 2
+    order: 211
+    prerequisites: [ds.array.basics]
+    subconcepts: [selection-min-swap, selection-pass-state, selection-swap-count, selection-unstable]
+    keyPoints:
+      - "Pass i finds the minimum of a[i..n-1] and swaps it into position i."
+      - "Always n(n-1)/2 comparisons and at most n-1 swaps; not stable in its usual form."
+  - id: algo.sort.insertion
+    parent: algo.sort
+    title: "Insertion sort"
+    weight: 2
+    order: 212
+    prerequisites: [ds.array.basics]
+    subconcepts: [insertion-shift, insertion-pass-state, insertion-shift-count, insertion-best-case, insertion-stable]
+    keyPoints:
+      - "After pass i, a[0..i] is sorted (but not necessarily in final position)."
+      - "Shifts = inversions; O(n) on nearly sorted input; stable and in place."
+  - id: algo.sort.merge
+    parent: algo.sort
+    title: "Merge sort"
+    weight: 3
+    order: 213
+    prerequisites: [lang.recursion.basics]
+    subconcepts: [merge-step, merge-sort-recursion-order, merge-comparisons, merge-stable-tie, merge-space]
+    keyPoints:
+      - "Split in halves, sort each recursively, merge two sorted halves."
+      - "Θ(n log n) always; O(n) extra space; stable when ties take from the left half."
+  - id: algo.sort.quick
+    parent: algo.sort
+    title: "Quick sort (Lomuto and Hoare)"
+    weight: 3
+    order: 214
+    prerequisites: [lang.recursion.basics]
+    subconcepts: [lomuto-partition, hoare-partition, pivot-choice, quick-worst-case, partition-boundary, quick-array-after-partition]
+    keyPoints:
+      - "Lomuto (pivot = last): i marks the end of the ≤-pivot region; the pivot ends at i+1."
+      - "Hoare moves two indices toward each other and returns a split point, not the pivot's final index."
+      - "Worst case Θ(n²) on already sorted input with a first/last pivot; average Θ(n log n)."
+  - id: algo.sort.non-comparison
+    parent: algo.sort
+    title: "Counting, radix and bucket sort"
+    weight: 2
+    order: 215
+    prerequisites: [ds.array.frequency]
+    subconcepts: [counting-sort-cumulative, counting-sort-stable-backward, radix-lsd, bucket-sort, non-comparison-bounds]
+    keyPoints:
+      - "Counting sort is O(n + k) for keys in 0..k; iterate backwards when placing to keep it stable."
+      - "LSD radix sort sorts by each digit from least significant, using a stable sort per digit."
+  - id: algo.sort.properties
+    parent: algo.sort
+    title: "Stability, in-place and complexities"
+    weight: 3
+    order: 216
+    prerequisites: [algo.sort.merge, algo.sort.quick]
+    subconcepts: [stable-sort, in-place-sort, sort-complexity-table, comparison-lower-bound, adaptive-sort]
+    types: [concept, complexity, compute, output]
+    keyPoints:
+      - "Stable: bubble, insertion, merge, counting, radix. Unstable: selection, quick, heap."
+      - "Comparison sorts need Ω(n log n) comparisons in the worst case."
+      - "Python's sorted and Java's object sort are stable (Timsort)."
+
+  # 2.3 Divide and conquer
+  - { id: algo.dc, parent: algo, title: "Divide and conquer", weight: 2 }
+  - id: algo.dc.paradigm
+    parent: algo.dc
+    title: "Paradigm and recurrence analysis"
+    weight: 2
+    order: 220
+    prerequisites: [lang.complexity.recurrences-master]
+    subconcepts: [divide-conquer-combine, dc-recurrence, dc-vs-dp]
+    types: [concept, complexity, compute]
+    keyPoints:
+      - "Divide into independent subproblems, conquer recursively, combine."
+      - "Unlike DP, subproblems do not overlap."
+  - id: algo.dc.power
+    parent: algo.dc
+    title: "Fast exponentiation"
+    weight: 2
+    order: 221
+    prerequisites: [algo.dc.paradigm]
+    subconcepts: [fast-power-recursive, fast-power-iterative, modular-power, power-multiplication-count]
+    keyPoints:
+      - "x^n = (x^(n/2))² for even n, x·x^(n-1) for odd n: O(log n) multiplications."
+      - "Compute the half power once; calling it twice makes the algorithm O(n)."
+  - id: algo.dc.max-subarray
+    parent: algo.dc
+    title: "Maximum subarray"
+    weight: 2
+    order: 222
+    prerequisites: [algo.dc.paradigm]
+    subconcepts: [max-crossing-sum, max-subarray-dc, kadane, all-negative-case]
+    keyPoints:
+      - "D&C: answer is max(left half, right half, best sum crossing the middle): O(n log n)."
+      - "Kadane's algorithm does it in O(n): cur = max(x, cur + x)."
+  - id: algo.dc.inversions
+    parent: algo.dc
+    title: "Counting inversions"
+    weight: 1
+    order: 223
+    prerequisites: [algo.sort.merge]
+    subconcepts: [inversion-definition, inversions-during-merge, inversions-brute-force]
+    keyPoints:
+      - "An inversion is a pair i < j with a[i] > a[j]."
+      - "During merge, taking from the right half adds (remaining left elements) inversions."
+
+  # 2.4 Greedy
+  - { id: algo.greedy, parent: algo, title: "Greedy algorithms", weight: 2 }
+  - id: algo.greedy.paradigm
+    parent: algo.greedy
+    title: "Greedy-choice property"
+    weight: 1
+    order: 230
+    subconcepts: [greedy-choice-property, optimal-substructure-greedy, greedy-counterexample]
+    types: [concept, compute]
+    applicableLanguages: []
+    keyPoints:
+      - "Greedy works when a locally best choice can always be extended to a global optimum."
+      - "One counterexample proves a greedy rule wrong."
+  - id: algo.greedy.activity
+    parent: algo.greedy
+    title: "Activity selection"
+    weight: 2
+    order: 231
+    prerequisites: [algo.greedy.paradigm, algo.sort.properties]
+    subconcepts: [sort-by-finish, activity-compatibility, activity-wrong-criteria]
+    keyPoints:
+      - "Sort by finish time; pick each activity that starts at or after the last picked finish."
+      - "Sorting by start time or by duration does not give an optimal answer in general."
+  - id: algo.greedy.fractional-knapsack
+    parent: algo.greedy
+    title: "Fractional knapsack"
+    weight: 2
+    order: 232
+    prerequisites: [algo.greedy.paradigm]
+    subconcepts: [value-weight-ratio, take-fraction, fractional-vs-01]
+    keyPoints:
+      - "Sort by value/weight descending; take whole items until the next one does not fit, then a fraction."
+      - "Greedy is optimal for fractional knapsack but not for 0/1 knapsack."
+  - id: algo.greedy.huffman
+    parent: algo.greedy
+    title: "Huffman coding"
+    weight: 2
+    order: 233
+    prerequisites: [algo.greedy.paradigm, ds.heap.pq-kth]
+    subconcepts: [huffman-merge-two-smallest, huffman-code-lengths, prefix-free-code, huffman-total-bits]
+    keyPoints:
+      - "Repeatedly merge the two least frequent nodes."
+      - "Total bits = Σ frequency × code length = sum of all internal node weights."
+  - id: algo.greedy.job-sequencing
+    parent: algo.greedy
+    title: "Job sequencing with deadlines"
+    weight: 1
+    order: 234
+    prerequisites: [algo.greedy.paradigm]
+    subconcepts: [sort-by-profit, latest-free-slot, job-sequencing-result]
+    keyPoints:
+      - "Sort jobs by profit descending; put each in the latest free slot on or before its deadline."
+  - id: algo.greedy.coin-change
+    parent: algo.greedy
+    title: "Coin change: when greedy works and fails"
+    weight: 2
+    order: 235
+    prerequisites: [algo.greedy.paradigm]
+    subconcepts: [greedy-coins, canonical-coin-system, greedy-coin-counterexample]
+    keyPoints:
+      - "Greedy (largest coin first) is optimal for canonical systems like 1, 2, 5, 10."
+      - "For coins {1, 3, 4} and amount 6, greedy gives 4+1+1 but 3+3 is better."
+  - id: algo.greedy.platforms
+    parent: algo.greedy
+    title: "Minimum platforms"
+    weight: 1
+    order: 236
+    prerequisites: [algo.greedy.paradigm, algo.sort.properties]
+    subconcepts: [sort-arrivals-departures, platforms-sweep, platforms-tie-rule]
+    keyPoints:
+      - "Sort arrivals and departures separately and sweep; the maximum overlap is the answer."
+      - "Whether an arrival equal to a departure needs a new platform depends on the stated rule."
+
+  # 2.5 Dynamic programming
+  - { id: algo.dp, parent: algo, title: "Dynamic programming", weight: 4 }
+  - id: algo.dp.fundamentals
+    parent: algo.dp
+    title: "Memoization vs tabulation, Fibonacci"
+    weight: 3
+    order: 240
+    prerequisites: [lang.recursion.trees-counting]
+    subconcepts: [overlapping-subproblems, optimal-substructure, memoization, tabulation, fib-dp, dp-state-definition]
+    keyPoints:
+      - "DP applies when subproblems overlap and the optimum is built from optimal sub-answers."
+      - "Memoization is top-down recursion with a cache; tabulation fills a table bottom-up."
+      - "Memoized fib(n) makes O(n) distinct calls instead of O(φⁿ)."
+  - id: algo.dp.knapsack
+    parent: algo.dp
+    title: "0/1 knapsack"
+    weight: 3
+    order: 241
+    prerequisites: [algo.dp.fundamentals]
+    subconcepts: [knapsack-recurrence, knapsack-table-fill, knapsack-1d-reverse-loop, knapsack-reconstruct]
+    keyPoints:
+      - "K[i][w] = max(K[i-1][w], v_i + K[i-1][w - w_i]) when w_i ≤ w."
+      - "With a 1D array, loop w downward so each item is used at most once."
+  - id: algo.dp.lcs
+    parent: algo.dp
+    title: "Longest common subsequence"
+    weight: 3
+    order: 242
+    prerequisites: [algo.dp.fundamentals]
+    subconcepts: [lcs-recurrence, lcs-table-fill, lcs-reconstruct, subsequence-vs-substring]
+    keyPoints:
+      - "If x[i] == y[j]: L[i][j] = L[i-1][j-1] + 1, else max(L[i-1][j], L[i][j-1])."
+      - "A subsequence need not be contiguous; a substring must be."
+  - id: algo.dp.lis
+    parent: algo.dp
+    title: "Longest increasing subsequence"
+    weight: 2
+    order: 243
+    prerequisites: [algo.dp.fundamentals]
+    subconcepts: [lis-n2, lis-patience-nlogn, lis-strict-vs-nondecreasing, lis-table-values]
+    keyPoints:
+      - "O(n²): L[i] = 1 + max L[j] over j < i with a[j] < a[i]."
+      - "O(n log n): keep tails[] and binary search; tails is not itself an LIS."
+  - id: algo.dp.edit-distance
+    parent: algo.dp
+    title: "Edit distance"
+    weight: 2
+    order: 244
+    prerequisites: [algo.dp.lcs]
+    subconcepts: [edit-distance-recurrence, edit-base-cases, edit-operations, edit-table-fill]
+    keyPoints:
+      - "D[i][0] = i, D[0][j] = j."
+      - "D[i][j] = D[i-1][j-1] if chars match, else 1 + min(insert, delete, replace)."
+  - id: algo.dp.coin-change
+    parent: algo.dp
+    title: "Coin change: number of ways and minimum coins"
+    weight: 3
+    order: 245
+    prerequisites: [algo.dp.fundamentals]
+    subconcepts: [coin-ways-combinations, coin-ways-loop-order, min-coins-dp, coin-unreachable]
+    keyPoints:
+      - "Ways (combinations): loop coins outside, amounts inside: ways[a] += ways[a - c]."
+      - "Swapping the loops counts permutations (ordered sequences) instead."
+      - "Min coins: dp[a] = 1 + min dp[a - c]; unreachable amounts stay at infinity."
+  - id: algo.dp.subset-sum
+    parent: algo.dp
+    title: "Subset sum"
+    weight: 2
+    order: 246
+    prerequisites: [algo.dp.knapsack]
+    subconcepts: [subset-sum-boolean-table, subset-sum-1d, partition-equal-subset]
+    keyPoints:
+      - "S[i][t] = S[i-1][t] or S[i-1][t - a_i]."
+      - "Equal partition reduces to subset sum with target total/2."
+  - id: algo.dp.rod-cutting
+    parent: algo.dp
+    title: "Rod cutting"
+    weight: 1
+    order: 247
+    prerequisites: [algo.dp.fundamentals]
+    subconcepts: [rod-recurrence, rod-unbounded, rod-table]
+    keyPoints:
+      - "R[n] = max over i of price[i] + R[n - i]; pieces can be reused (unbounded)."
+  - id: algo.dp.mcm
+    parent: algo.dp
+    title: "Matrix-chain multiplication"
+    weight: 2
+    order: 248
+    prerequisites: [algo.dp.fundamentals, ds.matrix.multiplication]
+    subconcepts: [mcm-recurrence, mcm-dimensions-array, mcm-table-diagonal-order, mcm-parenthesization]
+    keyPoints:
+      - "M[i][j] = min over k of M[i][k] + M[k+1][j] + p[i-1]·p[k]·p[j]."
+      - "Fill by increasing chain length (diagonals)."
+  - id: algo.dp.grid-paths
+    parent: algo.dp
+    title: "Grid paths"
+    weight: 2
+    order: 249
+    prerequisites: [algo.dp.fundamentals]
+    subconcepts: [grid-paths-recurrence, grid-obstacles, min-path-sum, grid-first-row-col]
+    keyPoints:
+      - "paths[i][j] = paths[i-1][j] + paths[i][j-1]; first row and column are 1 (without obstacles)."
+      - "An obstacle cell has 0 paths and blocks the rest of its row/column in the base cases."
+
+  # 2.6 Backtracking
+  - { id: algo.bt, parent: algo, title: "Backtracking", weight: 2 }
+  - id: algo.bt.subsets
+    parent: algo.bt
+    title: "Paradigm and subsets"
+    weight: 2
+    order: 250
+    prerequisites: [lang.recursion.trees-counting]
+    subconcepts: [choose-explore-unchoose, subsets-include-exclude, subsets-output-order, backtrack-undo]
+    keyPoints:
+      - "Choose, explore, un-choose."
+      - "Whether 'include' or 'exclude' is tried first decides the output order."
+  - id: algo.bt.permutations
+    parent: algo.bt
+    title: "Permutations"
+    weight: 2
+    order: 251
+    prerequisites: [algo.bt.subsets]
+    subconcepts: [permutation-swap-method, permutation-used-array, permutation-order, permutations-with-duplicates]
+    keyPoints:
+      - "n distinct items have n! permutations."
+      - "The swap method does not produce lexicographic order; the used-array method on sorted input does."
+  - id: algo.bt.combinations
+    parent: algo.bt
+    title: "Combinations and combination sum"
+    weight: 2
+    order: 252
+    prerequisites: [algo.bt.subsets]
+    subconcepts: [combinations-start-index, combination-sum-reuse, combination-pruning, combinations-count]
+    keyPoints:
+      - "Pass a start index so each combination is generated once."
+      - "Combination sum with reuse recurses with the same index; without reuse, with index + 1."
+  - id: algo.bt.nqueens
+    parent: algo.bt
+    title: "N-Queens"
+    weight: 2
+    order: 253
+    prerequisites: [algo.bt.subsets]
+    subconcepts: [nqueens-safety-check, nqueens-diagonals, nqueens-solution-count, nqueens-first-solution]
+    keyPoints:
+      - "Place one queen per row; a square is unsafe if its column, i - j diagonal or i + j anti-diagonal is used."
+      - "4-Queens has 2 solutions; 8-Queens has 92."
+  - id: algo.bt.maze-sudoku
+    parent: algo.bt
+    title: "Rat in a maze and Sudoku"
+    weight: 1
+    order: 254
+    prerequisites: [algo.bt.subsets]
+    subconcepts: [maze-direction-order, maze-visited, sudoku-validity, sudoku-backtrack]
+    keyPoints:
+      - "The order in which directions are tried decides which path is found first."
+      - "Mark cells visited on the way in and unmark them when backtracking."
+  - id: algo.bt.counting-pruning
+    parent: algo.bt
+    title: "Counting recursive calls and pruning"
+    weight: 1
+    order: 255
+    prerequisites: [algo.bt.subsets]
+    subconcepts: [count-backtrack-calls, pruning-effect, state-space-tree]
+    types: [compute, logic_flow, output, complexity, concept]
+    keyPoints:
+      - "The subset tree for n items has 2^(n+1) - 1 calls."
+      - "Pruning cuts whole subtrees once a partial solution cannot succeed."
+
+  # 2.7 Pattern searching
+  - { id: algo.pattern, parent: algo, title: "Pattern searching", weight: 2 }
+  - id: algo.pattern.naive
+    parent: algo.pattern
+    title: "Naive pattern search"
+    weight: 1
+    order: 260
+    prerequisites: [ds.array.basics]
+    subconcepts: [naive-shifts, naive-comparisons, naive-worst-case]
+    keyPoints:
+      - "Try every shift 0..n-m and compare character by character: O((n - m + 1)·m)."
+  - id: algo.pattern.kmp
+    parent: algo.pattern
+    title: "KMP and the LPS array"
+    weight: 3
+    order: 261
+    prerequisites: [algo.pattern.naive]
+    subconcepts: [lps-definition, lps-computation, kmp-fallback, kmp-match-positions, kmp-complexity]
+    keyPoints:
+      - "lps[i] = length of the longest proper prefix of p[0..i] that is also a suffix."
+      - "On a mismatch after j matched characters, continue with j = lps[j-1]; never move back in the text."
+      - "O(n + m) overall."
+  - id: algo.pattern.rabin-karp
+    parent: algo.pattern
+    title: "Rabin–Karp"
+    weight: 2
+    order: 262
+    prerequisites: [algo.pattern.naive, ds.hash.functions]
+    subconcepts: [rolling-hash, spurious-hit, rk-modulus, rk-complexity]
+    keyPoints:
+      - "Slide a window hash: remove the leading char, shift, add the new char (mod q)."
+      - "Equal hashes must be confirmed character by character; a mismatch is a spurious hit."
+  - id: algo.pattern.z
+    parent: algo.pattern
+    title: "Z-algorithm"
+    weight: 1
+    order: 263
+    prerequisites: [algo.pattern.naive]
+    subconcepts: [z-array-definition, z-box, z-pattern-concat]
+    keyPoints:
+      - "Z[i] = length of the longest substring starting at i that matches a prefix of the string."
+      - "Search by computing Z on pattern + '$' + text."
+  - id: algo.pattern.boyer-moore
+    parent: algo.pattern
+    title: "Boyer–Moore bad character and comparison"
+    weight: 1
+    order: 264
+    prerequisites: [algo.pattern.naive]
+    subconcepts: [bad-character-rule, right-to-left-compare, pattern-algo-comparison]
+    types: [concept, compute, complexity, trace]
+    keyPoints:
+      - "Compare right to left; on a mismatch, shift so the bad text character aligns with its last occurrence in the pattern."
+      - "Naive O(nm), KMP O(n+m), Rabin–Karp O(n+m) expected, Z O(n+m)."

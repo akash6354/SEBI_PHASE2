@@ -1,0 +1,430 @@
+# Track 0: Language Core (supporting). Needed for output, trace and debugging questions.
+track: lang
+title: "Language Core"
+tier: supporting
+defaults:
+  applicableLanguages: [c, cpp, java, python]
+nodes:
+  - { id: lang, title: "Language Core", weight: 1 }
+
+  - { id: lang.types, parent: lang, title: "Data types and conversions", weight: 2 }
+  - id: lang.types.sizes-ranges
+    parent: lang.types
+    title: "Sizes, ranges and overflow"
+    weight: 2
+    order: 10
+    subconcepts: [type-sizes, int-ranges, unsigned-wraparound, signed-overflow-ub, python-bigint, java-int-overflow-wraps]
+    types: [output, trace, error_class, concept, compute]
+    keyPoints:
+      - "On 64-bit Linux with gcc: char 1 byte, short 2, int 4, long 8, long long 8 bytes."
+      - "Unsigned arithmetic wraps modulo 2^n; signed overflow is undefined in C/C++ but wraps in Java."
+      - "Python ints are arbitrary precision and never overflow."
+  - id: lang.types.casting
+    parent: lang.types
+    title: "Implicit and explicit casting, char and int"
+    weight: 2
+    order: 11
+    prerequisites: [lang.types.sizes-ranges]
+    subconcepts: [integer-promotion, usual-arithmetic-conversion, narrowing-cast, char-ascii, truncation-toward-zero, python-int-str-conversion]
+    types: [output, trace, error_class, syntax, concept]
+    keyPoints:
+      - "Smaller integer types are promoted to int in arithmetic."
+      - "Casting a double to int truncates toward zero."
+      - "A char holds a small integer: 'A' is 65, '0' is 48."
+      - "Java rejects implicit narrowing (int to byte) at compile time; C/C++ allow it."
+  - id: lang.types.float
+    parent: lang.types
+    title: "Floating-point precision"
+    weight: 1
+    order: 12
+    prerequisites: [lang.types.casting]
+    subconcepts: [float-representation, float-equality, int-float-mixing, float-formatting]
+    types: [output, concept, bug]
+    keyPoints:
+      - "0.1 + 0.2 is not exactly 0.3 in binary floating point."
+      - "Compare floats with a tolerance, not ==."
+      - "If either operand is floating-point, the operation is floating-point."
+
+  - { id: lang.ops, parent: lang, title: "Operators", weight: 3 }
+  - id: lang.ops.precedence
+    parent: lang.ops
+    title: "Precedence and associativity"
+    weight: 3
+    order: 13
+    subconcepts: [arith-precedence, relational-vs-logical, assignment-right-assoc, unary-precedence, python-chained-comparison, python-power-right-assoc]
+    types: [output, trace, compute, concept, equivalence]
+    keyPoints:
+      - "* / % bind tighter than + -, which bind tighter than comparisons, then && then ||."
+      - "Assignment and ** (Python) are right-associative; most binary operators are left-associative."
+      - "Python chains comparisons: a < b < c means a < b and b < c."
+  - id: lang.ops.int-div-mod
+    parent: lang.ops
+    title: "Integer division and modulo with negatives"
+    weight: 3
+    order: 14
+    prerequisites: [lang.ops.precedence]
+    subconcepts: [int-division-truncation, python-floor-division, mod-sign-c-java, mod-sign-python, div-by-zero]
+    types: [output, trace, compute, concept, error_class]
+    keyPoints:
+      - "C, C++ and Java integer division truncates toward zero: -7/2 is -3."
+      - "Python // floors: -7//2 is -4; and -7 % 2 is 1 (sign follows the divisor)."
+      - "In C/C++/Java the sign of a % b follows the dividend: -7 % 2 is -1."
+  - id: lang.ops.bitwise
+    parent: lang.ops
+    title: "Bitwise operators and shifts"
+    weight: 2
+    order: 15
+    prerequisites: [lang.ops.precedence]
+    subconcepts: [bit-and-or-xor, bit-not-twos-complement, left-shift, right-shift-arith-logical, bit-tricks, bitwise-vs-logical]
+    types: [output, trace, compute, concept]
+    keyPoints:
+      - "~x equals -x-1 in two's complement."
+      - "x << k multiplies by 2^k (while no overflow); x >> k on a signed value floors the division by 2^k."
+      - "Java has >>> for unsigned right shift."
+      - "x & (x-1) clears the lowest set bit."
+  - id: lang.ops.logical-ternary
+    parent: lang.ops
+    title: "Logical operators, short-circuit and ternary"
+    weight: 3
+    order: 16
+    prerequisites: [lang.ops.precedence]
+    subconcepts: [short-circuit-and, short-circuit-or, truthiness, ternary-nesting, python-and-or-return-operand]
+    types: [output, trace, logic_flow, bug, concept]
+    keyPoints:
+      - "&& stops at the first false operand; || stops at the first true operand. Side effects on the right may never run."
+      - "Python's and/or return one of the operands, not necessarily True/False."
+      - "The ternary operator is right-associative: a ? b : c ? d : e means a ? b : (c ? d : e)."
+  - id: lang.ops.compound-assign
+    parent: lang.ops
+    title: "Compound assignment"
+    weight: 1
+    order: 17
+    prerequisites: [lang.ops.precedence]
+    subconcepts: [compound-assign-semantics, compound-implicit-cast-java, augmented-assign-mutation-python]
+    types: [output, trace, concept, error_class]
+    keyPoints:
+      - "x op= e means x = x op (e): the whole right side is evaluated first."
+      - "In Java, b += 1 on a byte compiles (implicit cast) but b = b + 1 does not."
+      - "In Python, lst += [x] mutates the list in place; lst = lst + [x] creates a new list."
+
+  - { id: lang.incdec, parent: lang, title: "Increment and decrement semantics", weight: 3 }
+  - id: lang.incdec.pre-post
+    parent: lang.incdec
+    title: "Pre vs post increment"
+    weight: 3
+    order: 18
+    prerequisites: [lang.ops.precedence]
+    subconcepts: [pre-increment-value, post-increment-value, incdec-in-expression, incdec-sequence-point-ub, python-no-increment]
+    types: [output, trace, compute, concept, error_class, equivalence]
+    keyPoints:
+      - "++x increments first and yields the new value; x++ yields the old value and then increments."
+      - "Modifying a variable twice without sequencing (i++ + ++i) is undefined behaviour in C/C++; Java defines left-to-right evaluation."
+      - "Python has no ++ operator: ++x is just +(+x) and x++ is a syntax error."
+  - id: lang.incdec.loops-indexing
+    parent: lang.incdec
+    title: "Increment in loops and array indexing"
+    weight: 2
+    order: 19
+    prerequisites: [lang.incdec.pre-post]
+    subconcepts: [incdec-array-index, incdec-loop-update, incdec-while-condition, incdec-off-by-one]
+    types: [output, trace, logic_flow, bug, fill_line]
+    applicableLanguages: [c, cpp, java]
+    keyPoints:
+      - "a[i++] = v stores at the old i, then moves i forward."
+      - "while (n--) runs n times and leaves n at -1."
+      - "In a for-loop update, i++ and ++i behave the same because the value is discarded."
+
+  - { id: lang.control, parent: lang, title: "Control flow", weight: 3 }
+  - id: lang.control.if-else
+    parent: lang.control
+    title: "if/else chains and dangling else"
+    weight: 2
+    order: 20
+    subconcepts: [if-else-chain, dangling-else, assignment-in-condition, python-elif-indent]
+    types: [output, trace, bug, logic_flow, syntax]
+    keyPoints:
+      - "An else binds to the nearest unmatched if (dangling else)."
+      - "if (x = 5) assigns and is always true in C/C++; Java rejects it for int."
+      - "Only the first true branch of an if/else-if chain runs."
+  - id: lang.control.switch
+    parent: lang.control
+    title: "switch and fall-through"
+    weight: 2
+    order: 21
+    prerequisites: [lang.control.if-else]
+    subconcepts: [switch-fallthrough, switch-default-position, switch-case-types, python-match]
+    types: [output, trace, bug, logic_flow, syntax]
+    keyPoints:
+      - "Without break, execution falls through into the following cases."
+      - "default can appear anywhere; it runs only when no case matches (then falls through if no break)."
+      - "Java switches on String and enums; C/C++ only on integral types."
+  - id: lang.control.loops
+    parent: lang.control
+    title: "Loops and iteration counting"
+    weight: 3
+    order: 22
+    prerequisites: [lang.control.if-else]
+    subconcepts: [for-loop-count, while-vs-do-while, loop-variable-after-loop, python-range, infinite-loop, empty-loop-body]
+    types: [output, trace, logic_flow, bug, error_class, compute]
+    keyPoints:
+      - "for (i = a; i < b; i += s) runs ceil((b - a) / s) times when a < b."
+      - "A do-while body runs at least once."
+      - "Python range(a, b, s) excludes b."
+      - "A stray semicolon after for(...) makes the loop body empty."
+  - id: lang.control.nested-break-continue
+    parent: lang.control
+    title: "Nested loops, break and continue"
+    weight: 2
+    order: 23
+    prerequisites: [lang.control.loops]
+    subconcepts: [nested-loop-count, break-inner-only, continue-skips-update, labeled-break-java, python-for-else]
+    types: [output, trace, logic_flow, bug, compute]
+    keyPoints:
+      - "break exits only the innermost loop (Java labels can exit outer loops)."
+      - "In a while loop, continue skips any update placed after it, which can cause infinite loops."
+      - "Python's for...else runs the else block only when the loop did not break."
+
+  - { id: lang.func, parent: lang, title: "Functions", weight: 2 }
+  - id: lang.func.pass-semantics
+    parent: lang.func
+    title: "Pass by value, reference and pointer"
+    weight: 3
+    order: 24
+    prerequisites: [lang.control.loops]
+    subconcepts: [pass-by-value, pass-by-pointer, pass-by-reference-cpp, java-pass-reference-value, python-object-model, swap-function]
+    types: [output, trace, bug, concept, compute]
+    keyPoints:
+      - "C passes everything by value; a pointer argument lets the callee change the caller's variable."
+      - "Java passes object references by value: the callee can mutate the object but cannot rebind the caller's variable."
+      - "Python passes references to objects; rebinding a parameter never affects the caller, mutating a mutable object does."
+  - id: lang.func.defaults-returns
+    parent: lang.func
+    title: "Default arguments and return values"
+    weight: 2
+    order: 25
+    prerequisites: [lang.func.pass-semantics]
+    subconcepts: [default-args-cpp, python-mutable-default, return-early, missing-return, multiple-return-python]
+    types: [output, trace, bug, concept, error_class]
+    keyPoints:
+      - "Python evaluates default values once, at definition time; a mutable default is shared across calls."
+      - "C++ default arguments must be trailing; Java has no default arguments (use overloading)."
+      - "A Python function without return gives None."
+
+  - { id: lang.scope, parent: lang, title: "Scope and lifetime", weight: 2 }
+  - id: lang.scope.local-global-shadow
+    parent: lang.scope
+    title: "Local, global and shadowing"
+    weight: 2
+    order: 26
+    prerequisites: [lang.func.pass-semantics]
+    subconcepts: [block-scope, shadowing, global-keyword-python, unboundlocalerror, java-no-shadow-local]
+    types: [output, trace, error_class, concept]
+    keyPoints:
+      - "An inner declaration hides an outer one with the same name inside its block."
+      - "Python treats a name as local if it is assigned anywhere in the function; reading it before assignment raises UnboundLocalError."
+      - "Java forbids a local variable shadowing another local in an enclosing block."
+  - id: lang.scope.static-locals
+    parent: lang.scope
+    title: "Static local variables"
+    weight: 1
+    order: 27
+    prerequisites: [lang.scope.local-global-shadow]
+    subconcepts: [static-local-persistence, static-init-once, static-zero-init]
+    types: [output, trace, concept]
+    applicableLanguages: [c, cpp]
+    keyPoints:
+      - "A static local keeps its value between calls and is initialised only once."
+      - "Static storage is zero-initialised by default."
+  - id: lang.scope.closures
+    parent: lang.scope
+    title: "Closures (Python)"
+    weight: 1
+    order: 28
+    prerequisites: [lang.scope.local-global-shadow]
+    subconcepts: [closure-capture, late-binding-closures, nonlocal-keyword]
+    types: [output, trace, bug, concept]
+    applicableLanguages: [python]
+    keyPoints:
+      - "Inner functions capture variables, not values: closures created in a loop all see the final value."
+      - "nonlocal lets an inner function rebind a variable of the enclosing function."
+
+  - { id: lang.recursion, parent: lang, title: "Recursion fundamentals", weight: 3 }
+  - id: lang.recursion.basics
+    parent: lang.recursion
+    title: "Call stack and base cases"
+    weight: 3
+    order: 29
+    prerequisites: [lang.func.pass-semantics]
+    subconcepts: [recursion-base-case, recursion-call-stack, recursion-unwinding-order, print-before-after-call, stack-overflow]
+    types: [output, trace, logic_flow, bug, compute, error_class]
+    keyPoints:
+      - "Each call gets its own frame with its own locals."
+      - "Statements before the recursive call run on the way down; statements after it run on the way back up, in reverse order."
+      - "A missing or unreachable base case causes unbounded recursion (stack overflow / RecursionError)."
+  - id: lang.recursion.trees-counting
+    parent: lang.recursion
+    title: "Recursion trees and counting calls"
+    weight: 2
+    order: 30
+    prerequisites: [lang.recursion.basics]
+    subconcepts: [recursion-tree, count-calls, multiple-recursion, recursion-return-combination]
+    types: [output, logic_flow, compute, complexity, trace]
+    keyPoints:
+      - "Draw the recursion tree: each node is a call, its children are the calls it makes."
+      - "Naive fib(n) makes 2*fib(n+1) - 1 calls."
+      - "The total work is the sum of the work done at every node of the tree."
+  - id: lang.recursion.tail-vs-iter
+    parent: lang.recursion
+    title: "Tail recursion and recursion vs iteration"
+    weight: 1
+    order: 31
+    prerequisites: [lang.recursion.basics]
+    subconcepts: [tail-recursion, accumulator-parameter, recursion-to-loop, recursion-depth-limit]
+    types: [output, equivalence, concept, compute]
+    keyPoints:
+      - "A call is a tail call when nothing remains to be done after it returns."
+      - "Any tail-recursive function can be rewritten as a loop by updating the parameters."
+      - "Python does not optimise tail calls and limits recursion depth (about 1000 by default)."
+
+  - { id: lang.memory, parent: lang, title: "Pointers, references and memory", weight: 2 }
+  - id: lang.memory.pointer-arith
+    parent: lang.memory
+    title: "Pointer arithmetic"
+    weight: 2
+    order: 32
+    prerequisites: [lang.func.pass-semantics]
+    subconcepts: [pointer-deref, pointer-plus-int-scaled, pointer-difference, pointer-precedence-star-inc]
+    types: [output, trace, compute, bug, concept]
+    applicableLanguages: [c, cpp]
+    keyPoints:
+      - "p + 1 advances by sizeof(*p) bytes."
+      - "*p++ dereferences p, then increments the pointer; (*p)++ increments the value."
+      - "Subtracting two pointers into the same array gives the number of elements between them."
+  - id: lang.memory.arrays-vs-pointers
+    parent: lang.memory
+    title: "Arrays vs pointers"
+    weight: 2
+    order: 33
+    prerequisites: [lang.memory.pointer-arith]
+    subconcepts: [array-decay, sizeof-array-vs-pointer, a-i-equals-star-a-plus-i, array-param-is-pointer]
+    types: [output, compute, concept, bug]
+    applicableLanguages: [c, cpp]
+    keyPoints:
+      - "An array name decays to a pointer to its first element in most expressions."
+      - "sizeof(arr) is the whole array in its own scope but sizeof(pointer) inside a function parameter."
+      - "a[i] is defined as *(a + i)."
+  - id: lang.memory.references-dynamic
+    parent: lang.memory
+    title: "References and dynamic allocation"
+    weight: 2
+    order: 34
+    prerequisites: [lang.memory.pointer-arith]
+    subconcepts: [cpp-reference-alias, new-delete, malloc-free, dangling-pointer, memory-leak]
+    types: [output, trace, bug, error_class, concept]
+    applicableLanguages: [c, cpp]
+    keyPoints:
+      - "A C++ reference is another name for an existing object; it cannot be reseated."
+      - "Every new needs a delete (new[] needs delete[]); every malloc needs a free."
+      - "Using memory after free/delete or returning a pointer to a local is undefined behaviour."
+  - id: lang.memory.aliasing-mutability
+    parent: lang.memory
+    title: "Aliasing and mutability in Java and Python"
+    weight: 2
+    order: 35
+    prerequisites: [lang.func.pass-semantics]
+    subconcepts: [alias-same-object, list-copy-vs-alias, shallow-vs-deep-copy, list-multiplication-trap, immutable-rebinding]
+    types: [output, trace, bug, concept]
+    applicableLanguages: [java, python]
+    keyPoints:
+      - "Assignment copies the reference, not the object: both names see later mutations."
+      - "[[0]*3]*3 creates three references to the same inner list."
+      - "copy.copy / list slicing is shallow; nested objects are still shared. Use copy.deepcopy for independent copies."
+
+  - { id: lang.complexity, parent: lang, title: "Complexity analysis", weight: 3 }
+  - id: lang.complexity.asymptotic
+    parent: lang.complexity
+    title: "Big-O, Theta and Omega"
+    weight: 2
+    order: 36
+    subconcepts: [big-o-definition, theta-omega, dominant-term, growth-order-ranking]
+    types: [complexity, concept]
+    applicableLanguages: []
+    keyPoints:
+      - "O is an upper bound, Ω a lower bound, Θ a tight bound."
+      - "Drop constants and lower-order terms: 3n² + 10n log n + 7 is Θ(n²)."
+      - "Growth order: 1 < log n < √n < n < n log n < n² < 2ⁿ < n!."
+  - id: lang.complexity.loop-analysis
+    parent: lang.complexity
+    title: "Loop analysis"
+    weight: 3
+    order: 37
+    prerequisites: [lang.complexity.asymptotic, lang.control.loops]
+    subconcepts: [nested-loop-product, log-loop-halving, dependent-inner-loop, harmonic-loop, sqrt-loop]
+    types: [complexity, logic_flow, compute]
+    keyPoints:
+      - "A loop that halves or doubles its variable runs about log₂ n times."
+      - "for i in 0..n, for j in 0..i is n(n-1)/2 = Θ(n²)."
+      - "for i, for (j = i; j < n; j += i) sums to n·H(n) = Θ(n log n)."
+  - id: lang.complexity.recurrences-master
+    parent: lang.complexity
+    title: "Recurrences and the Master theorem"
+    weight: 2
+    order: 38
+    prerequisites: [lang.complexity.loop-analysis, lang.recursion.trees-counting]
+    subconcepts: [write-recurrence, master-theorem-cases, recursion-tree-method, common-recurrences]
+    types: [complexity, concept]
+    applicableLanguages: []
+    keyPoints:
+      - "T(n) = aT(n/b) + f(n): compare f(n) with n^(log_b a)."
+      - "T(n) = 2T(n/2) + n is Θ(n log n); T(n) = T(n/2) + 1 is Θ(log n); T(n) = T(n-1) + n is Θ(n²)."
+      - "T(n) = 2T(n-1) + 1 is Θ(2ⁿ)."
+  - id: lang.complexity.space
+    parent: lang.complexity
+    title: "Space complexity"
+    weight: 1
+    order: 39
+    prerequisites: [lang.complexity.loop-analysis]
+    subconcepts: [auxiliary-space, recursion-stack-space, in-place]
+    types: [complexity, concept]
+    keyPoints:
+      - "Auxiliary space excludes the input; recursion depth counts as stack space."
+      - "Recursive binary search uses O(log n) stack; the iterative version uses O(1)."
+
+  - { id: lang.errors, parent: lang, title: "Exceptions and errors", weight: 2 }
+  - id: lang.errors.compile-vs-runtime
+    parent: lang.errors
+    title: "Compile-time vs runtime errors"
+    weight: 2
+    order: 40
+    prerequisites: [lang.types.casting]
+    subconcepts: [compile-error-kinds, runtime-error-kinds, python-errors-at-runtime, java-checked-exceptions]
+    types: [error_class, syntax, concept]
+    keyPoints:
+      - "Type errors, undeclared names and missing semicolons are compile errors in C/C++/Java."
+      - "Python reports most errors only when the line runs (NameError, TypeError), except SyntaxError and IndentationError."
+      - "Java requires checked exceptions to be caught or declared."
+  - id: lang.errors.common-runtime
+    parent: lang.errors
+    title: "Common runtime errors"
+    weight: 2
+    order: 41
+    prerequisites: [lang.errors.compile-vs-runtime]
+    subconcepts: [index-out-of-bounds, null-none-dereference, zero-division, type-error-runtime, key-error]
+    types: [error_class, output, bug, concept]
+    keyPoints:
+      - "Java throws ArrayIndexOutOfBoundsException; Python raises IndexError; C/C++ out-of-bounds access is undefined behaviour."
+      - "Integer division by zero throws ArithmeticException in Java and ZeroDivisionError in Python."
+      - "Java floating-point division by zero gives Infinity, not an exception."
+  - id: lang.errors.exception-flow
+    parent: lang.errors
+    title: "try / catch / finally flow"
+    weight: 2
+    order: 42
+    prerequisites: [lang.errors.common-runtime]
+    subconcepts: [try-catch-order, finally-always-runs, finally-overrides-return, exception-propagation, python-else-clause]
+    types: [output, trace, logic_flow, concept]
+    applicableLanguages: [cpp, java, python]
+    keyPoints:
+      - "finally runs whether or not an exception occurred, even after return."
+      - "A return in finally overrides an earlier return or exception."
+      - "The first matching catch/except wins, so put specific exceptions before general ones."

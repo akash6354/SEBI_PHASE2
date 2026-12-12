@@ -1,0 +1,302 @@
+# Track 3: Object-Oriented Programming (core, 20% of Paper 2). C has no classes, so OOP nodes use C++, Java and Python.
+track: oop
+title: "Object-Oriented Programming"
+tier: core
+defaults:
+  applicableLanguages: [cpp, java, python]
+  types: [output, trace, bug, error_class, syntax, fill_line, concept, equivalence]
+nodes:
+  - { id: oop, title: "Object-Oriented Programming", weight: 1 }
+
+  - { id: oop.class, parent: oop, title: "Classes and objects", weight: 2 }
+  - id: oop.class.members
+    parent: oop.class
+    title: "Members, this/self and object creation"
+    weight: 2
+    order: 300
+    prerequisites: [lang.func.pass-semantics]
+    subconcepts: [class-vs-object, instance-fields, this-self, method-call-binding, object-creation-new]
+    keyPoints:
+      - "A class is a blueprint; each object has its own copy of instance fields."
+      - "this (C++/Java) and self (Python) refer to the object the method was called on."
+      - "Python methods must take self explicitly; forgetting it causes a TypeError when called."
+  - id: oop.class.references-equality
+    parent: oop.class
+    title: "References vs objects and equality"
+    weight: 3
+    order: 301
+    prerequisites: [oop.class.members, lang.memory.aliasing-mutability]
+    subconcepts: [reference-vs-object, java-eq-vs-equals, python-is-vs-eq, default-equals-identity, cpp-object-copy-assignment]
+    keyPoints:
+      - "Java == compares references for objects; equals compares content only if overridden."
+      - "Python is compares identity; == calls __eq__."
+      - "In C++, a = b on objects copies the object; in Java/Python it copies the reference."
+
+  - { id: oop.ctor, parent: oop, title: "Constructors and destructors", weight: 3 }
+  - id: oop.ctor.types
+    parent: oop.ctor
+    title: "Default, parameterized and copy constructors; initialization order"
+    weight: 3
+    order: 302
+    prerequisites: [oop.class.members]
+    subconcepts: [default-constructor, parameterized-constructor, copy-constructor, implicit-default-lost, member-init-order, initializer-list]
+    keyPoints:
+      - "Declaring any constructor removes the compiler-provided default constructor (C++/Java)."
+      - "C++ members are initialised in declaration order, not initializer-list order."
+      - "The copy constructor runs on pass-by-value, return-by-value and T b = a."
+      - "Java runs field initialisers and instance blocks before the constructor body."
+  - id: oop.ctor.inheritance-order
+    parent: oop.ctor
+    title: "Constructor and destructor call order in inheritance"
+    weight: 3
+    order: 303
+    prerequisites: [oop.ctor.types]
+    subconcepts: [base-ctor-first, derived-dtor-first, super-call-first-java, member-ctor-order, virtual-destructor, static-init-order]
+    keyPoints:
+      - "Constructors run base first, then members, then the derived body; destructors run in exactly the reverse order."
+      - "Java calls super() implicitly as the first statement; static initialisers run once, base class first."
+      - "Deleting a derived object through a base pointer needs a virtual destructor."
+  - id: oop.ctor.python-init-new
+    parent: oop.ctor
+    title: "Python __init__ and __new__"
+    weight: 1
+    order: 304
+    prerequisites: [oop.ctor.types]
+    subconcepts: [init-vs-new, super-init-not-automatic, init-returns-none, del-method]
+    applicableLanguages: [python]
+    keyPoints:
+      - "__new__ creates the object; __init__ initialises it."
+      - "A subclass __init__ does not call the parent's __init__ unless you call super().__init__()."
+
+  - { id: oop.encap, parent: oop, title: "Encapsulation", weight: 2 }
+  - id: oop.encap.access
+    parent: oop.encap
+    title: "Access modifiers"
+    weight: 3
+    order: 305
+    prerequisites: [oop.class.members]
+    subconcepts: [java-access-levels, java-default-package, cpp-access-levels, cpp-struct-vs-class-default, protected-access, friend-cpp]
+    keyPoints:
+      - "Java: private < default (package) < protected < public."
+      - "C++ class members are private by default; struct members are public by default."
+      - "Accessing a private member from outside the class is a compile error (C++/Java)."
+  - id: oop.encap.python-conventions
+    parent: oop.encap
+    title: "Python conventions, name mangling, getters and setters"
+    weight: 2
+    order: 306
+    prerequisites: [oop.encap.access]
+    subconcepts: [single-underscore, name-mangling, property-decorator, information-hiding]
+    applicableLanguages: [python, java, cpp]
+    keyPoints:
+      - "Python has no enforced privacy; _x is a convention."
+      - "__x inside class C is renamed to _C__x (name mangling)."
+      - "@property turns a method into a computed attribute with optional setter."
+
+  - { id: oop.abstraction, parent: oop, title: "Abstraction", weight: 2 }
+  - id: oop.abstraction.abstract-classes
+    parent: oop.abstraction
+    title: "Abstract classes and pure virtual functions"
+    weight: 2
+    order: 307
+    prerequisites: [oop.inherit.types]
+    subconcepts: [abstract-cannot-instantiate, pure-virtual, python-abc, abstract-with-constructor]
+    keyPoints:
+      - "A class with a pure virtual function (= 0) is abstract in C++ and cannot be instantiated."
+      - "Java abstract classes can have constructors, fields and concrete methods."
+      - "Python ABC subclasses must implement every @abstractmethod before instantiation."
+  - id: oop.abstraction.interfaces
+    parent: oop.abstraction
+    title: "Interfaces and when to use which"
+    weight: 2
+    order: 308
+    prerequisites: [oop.abstraction.abstract-classes]
+    subconcepts: [java-interface, default-methods, multiple-interfaces, interface-vs-abstract]
+    applicableLanguages: [java, cpp, python]
+    keyPoints:
+      - "A Java class extends one class but can implement many interfaces."
+      - "Interface fields are implicitly public static final; methods are public abstract unless default/static."
+
+  - { id: oop.inherit, parent: oop, title: "Inheritance", weight: 3 }
+  - id: oop.inherit.types
+    parent: oop.inherit
+    title: "Single, multilevel, hierarchical and multiple inheritance"
+    weight: 3
+    order: 309
+    prerequisites: [oop.ctor.types]
+    subconcepts: [single-inheritance, multilevel-inheritance, hierarchical-inheritance, multiple-inheritance, java-no-multiple-class, is-a-relationship]
+    keyPoints:
+      - "Java allows single class inheritance only; C++ and Python allow multiple inheritance."
+      - "A subclass inherits non-private members and can add or override them."
+  - id: oop.inherit.diamond
+    parent: oop.inherit
+    title: "Diamond problem and virtual inheritance"
+    weight: 2
+    order: 310
+    prerequisites: [oop.inherit.types]
+    subconcepts: [diamond-problem, virtual-base-class, ambiguous-member, diamond-ctor-count]
+    applicableLanguages: [cpp, python]
+    keyPoints:
+      - "Without virtual inheritance, D gets two copies of A's members and A's constructor runs twice."
+      - "With virtual inheritance, one shared A subobject is constructed by the most-derived class."
+  - id: oop.inherit.mro-super
+    parent: oop.inherit
+    title: "Python MRO and super"
+    weight: 2
+    order: 311
+    prerequisites: [oop.inherit.types]
+    subconcepts: [c3-mro, super-follows-mro, cooperative-super, java-super-call]
+    applicableLanguages: [python, java]
+    keyPoints:
+      - "Python's MRO (C3 linearisation) for class D(B, C) with B(A), C(A) is D, B, C, A, object."
+      - "super() calls the next class in the MRO of the object, not necessarily the parent."
+
+  - { id: oop.poly, parent: oop, title: "Polymorphism", weight: 4 }
+  - id: oop.poly.overloading
+    parent: oop.poly
+    title: "Method overloading and resolution rules"
+    weight: 3
+    order: 312
+    prerequisites: [oop.class.members, lang.types.casting]
+    subconcepts: [overload-signature, overload-return-type-not-enough, overload-exact-vs-promotion, overload-ambiguity, python-no-overloading]
+    applicableLanguages: [cpp, java, python]
+    keyPoints:
+      - "Overloads differ in parameter lists; return type alone does not distinguish them."
+      - "Java picks exact match, then widening, then boxing, then varargs."
+      - "Python keeps only the last definition with a given name."
+  - id: oop.poly.operator-overloading
+    parent: oop.poly
+    title: "Operator overloading"
+    weight: 1
+    order: 313
+    prerequisites: [oop.poly.overloading]
+    subconcepts: [cpp-operator-overload, python-dunder-methods, java-no-operator-overload, str-repr]
+    applicableLanguages: [cpp, python, java]
+    keyPoints:
+      - "C++ overloads operators with operator+ etc.; Python uses __add__, __eq__, __lt__, __str__."
+      - "Java does not allow user-defined operator overloading (only + for String)."
+  - id: oop.poly.overriding
+    parent: oop.poly
+    title: "Overriding, virtual functions and dynamic dispatch"
+    weight: 4
+    order: 314
+    prerequisites: [oop.inherit.types]
+    subconcepts: [method-overriding, virtual-function-cpp, dynamic-dispatch, non-virtual-static-binding, vtable-concept, override-in-constructor]
+    keyPoints:
+      - "Java and Python methods are virtual by default; C++ methods are virtual only if declared virtual."
+      - "The runtime type of the object decides which override runs (dynamic dispatch)."
+      - "A C++ call through a base pointer to a non-virtual method uses the base version (static binding)."
+      - "In Java an overridden method called from a base constructor runs the subclass version before subclass fields are initialised."
+  - id: oop.poly.casting-binding
+    parent: oop.poly
+    title: "Upcasting, downcasting, static vs dynamic binding"
+    weight: 2
+    order: 315
+    prerequisites: [oop.poly.overriding]
+    subconcepts: [upcasting, downcasting-classcastexception, instanceof, static-vs-dynamic-binding, fields-bound-statically]
+    applicableLanguages: [cpp, java]
+    keyPoints:
+      - "Upcasting is implicit and safe; downcasting needs a cast and can fail at runtime (ClassCastException)."
+      - "Fields and static methods are bound by the declared type; instance methods by the runtime type."
+
+  - { id: oop.static, parent: oop, title: "Static, final and const", weight: 2 }
+  - id: oop.static.members
+    parent: oop.static
+    title: "Static members and methods"
+    weight: 3
+    order: 316
+    prerequisites: [oop.class.members]
+    subconcepts: [static-shared-counter, static-method-no-this, static-access-via-instance, static-init-once]
+    keyPoints:
+      - "A static field is shared by all objects of the class."
+      - "A static method has no this and cannot use instance members directly."
+  - id: oop.static.hiding
+    parent: oop.static
+    title: "Static method hiding vs overriding (Java)"
+    weight: 2
+    order: 317
+    prerequisites: [oop.static.members, oop.poly.overriding]
+    subconcepts: [static-method-hiding, hiding-uses-declared-type, cannot-override-static-with-instance]
+    applicableLanguages: [java, cpp]
+    keyPoints:
+      - "A static method with the same signature in a subclass hides, not overrides, the parent's."
+      - "Which hidden static method runs depends on the declared (compile-time) type."
+  - id: oop.static.final-const
+    parent: oop.static
+    title: "final and const"
+    weight: 2
+    order: 318
+    prerequisites: [oop.static.members]
+    subconcepts: [final-variable, final-method, final-class, final-reference-mutable-object, cpp-const-member-function, const-pointer-vs-pointer-to-const]
+    keyPoints:
+      - "final variable: assign once; final method: cannot be overridden; final class: cannot be extended."
+      - "A final reference cannot be reassigned, but the object it points to can still change."
+      - "C++ const member functions cannot modify the object."
+  - id: oop.static.class-vs-instance-attrs
+    parent: oop.static
+    title: "Class vs instance attributes (Python)"
+    weight: 2
+    order: 319
+    prerequisites: [oop.static.members]
+    subconcepts: [class-attribute-shared, instance-attribute-shadows-class, class-attr-via-instance-assignment, classmethod-staticmethod]
+    applicableLanguages: [python]
+    keyPoints:
+      - "Assigning self.x = v creates an instance attribute that shadows the class attribute."
+      - "Reading obj.x finds the instance attribute first, then the class attribute."
+
+  - { id: oop.traps, parent: oop, title: "Language-specific OOP traps", weight: 2 }
+  - id: oop.traps.slicing
+    parent: oop.traps
+    title: "C++ object slicing"
+    weight: 2
+    order: 320
+    prerequisites: [oop.poly.overriding]
+    subconcepts: [object-slicing, slicing-by-value-param, avoid-slicing-reference]
+    applicableLanguages: [cpp]
+    keyPoints:
+      - "Assigning or passing a Derived by value as a Base copies only the Base part; virtual calls then use Base."
+      - "Pass by reference or pointer to keep polymorphism."
+  - id: oop.traps.field-hiding
+    parent: oop.traps
+    title: "Java field hiding"
+    weight: 2
+    order: 321
+    prerequisites: [oop.poly.casting-binding]
+    subconcepts: [field-hiding, field-access-declared-type, super-field-access]
+    applicableLanguages: [java]
+    keyPoints:
+      - "A field with the same name in a subclass hides the parent's field; it is not overridden."
+      - "b.x uses the declared type of b, even when b refers to a subclass object."
+  - id: oop.traps.copy-semantics
+    parent: oop.traps
+    title: "Shallow vs deep copy of objects"
+    weight: 2
+    order: 322
+    prerequisites: [oop.ctor.types, lang.memory.aliasing-mutability]
+    subconcepts: [shallow-copy-object, deep-copy-object, default-copy-ctor-pointer, java-clone-shallow, python-copy-module]
+    keyPoints:
+      - "The default C++ copy constructor copies pointer members, so both objects share the pointee."
+      - "Java's Object.clone is shallow by default; Python copy.copy is shallow, copy.deepcopy is deep."
+  - id: oop.traps.mutable-class-attrs
+    parent: oop.traps
+    title: "Python mutable class attributes"
+    weight: 2
+    order: 323
+    prerequisites: [oop.static.class-vs-instance-attrs]
+    subconcepts: [mutable-class-attr-shared, append-vs-assign-class-attr, fix-init-instance-attr]
+    applicableLanguages: [python]
+    keyPoints:
+      - "A list defined in the class body is shared by every instance; append through one instance is seen by all."
+      - "Create per-instance lists in __init__."
+  - id: oop.traps.overload-promotion
+    parent: oop.traps
+    title: "Overloading with type promotion"
+    weight: 2
+    order: 324
+    prerequisites: [oop.poly.overloading]
+    subconcepts: [char-to-int-promotion, int-to-long-widening, boxing-vs-widening, null-argument-ambiguity, float-double-literal]
+    applicableLanguages: [cpp, java]
+    keyPoints:
+      - "Java prefers widening (int → long) over boxing (int → Integer)."
+      - "A char argument matches f(int) when there is no f(char)."
+      - "f(null) with f(String) and f(Object) picks the most specific: f(String)."

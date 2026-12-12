@@ -22,3 +22,18 @@ If the cookie disappears (e.g. iOS clearing cookies for an installed PWA) but `l
 
 ### D-007 Language-variant identity
 A concept question with C/C++/Java/Python variants is stored as one row per language sharing a `group_id`. Coverage counts a cell when ≥2 correct answers exist in at least one preferred language; "fresh variant" means a different `group_id` (a different language rendering of the same group is **not** fresh for doubt resolution).
+
+### D-008 Coverage cells without content
+A (type × difficulty) cell counts toward the completion rule only when at least one verified question exists for it in the learner's preferred languages (language-neutral questions count for every language). Otherwise a topic could never complete while its content is still being written. The coverage grid still shows empty cells, and `content:stats` flags them as gaps.
+
+### D-009 Strict C/C++ compilation inside Piston
+Piston's gcc package compiles with fixed flags (`gcc -std=c11 *.c`). Because we self-host Piston, `scripts/setup-piston` patches two package scripts: `compile` reads extra flags from a submitted file named `dryrun_flags` (we send `-Wall -Wextra -fsanitize=undefined,address -fno-sanitize-recover=all`), and `run` launches the binary under `setarch -R` (ASLR off) because AddressSanitizer aborts on kernels with `vm.mmap_rnd_bits=32` (Docker Desktop/WSL2). Any compiler warning rejects a question unless the question lists that warning in `allowWarnings` (it is the point of the question). Verified on gcc 10.2: signed overflow, heap/stack out-of-bounds are caught by the sanitizers; uninitialised reads by `-Wuninitialized`.
+
+### D-010 Java and Python compile errors
+Piston runs Java 15 in single-file source mode and Python directly, so compile/syntax errors surface at run time. The runner classifies `Main.java:N: error:` and `SyntaxError`/`IndentationError` as compile errors.
+
+### D-011 Verification ledger
+`npm run content:verify` writes results to `content/verification/ledger.json` (committed), keyed by question row id with the content hash. The seed marks a question verified only when the ledger entry exists, passed, and the hash still matches; editing a question un-verifies it until it is verified again. This keeps the DB fully derivable from git without needing Piston at seed time. Theory blind passes live in `content/verification/blind-passes.json`.
+
+### D-012 Learner timezone
+Doubt resolution needs "2 different days". Days are computed in the learner's timezone, default `Asia/Kolkata` (the exam is in India), editable in Settings.
