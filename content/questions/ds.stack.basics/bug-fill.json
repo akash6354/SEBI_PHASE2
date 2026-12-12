@@ -1,0 +1,1128 @@
+[
+  {
+    "id": "stk-b-015",
+    "subconcepts": [
+      "stack-top-index",
+      "stack-push-pop-peek"
+    ],
+    "type": "bug",
+    "difficulty": "easy",
+    "stem": "This array stack (top = -1 when empty) should print 2, but it prints 1. What is wrong?",
+    "variants": {
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int a[5], top = -1;",
+          "void push(int x) { a[++top] = x; }",
+          "int pop(void) { return a[--top]; }",
+          "int main(void) {",
+          "    push(1); push(2);",
+          "    printf(\"%d\\n\", pop());",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "3": "stack-top-index",
+          "4": "stack-top-index",
+          "7": "stack-push-pop-peek"
+        },
+        "bugLine": 4
+      },
+      "java": {
+        "code": [
+          "public class Main {",
+          "    static int[] a = new int[5];",
+          "    static int top = -1;",
+          "    static void push(int x) { a[++top] = x; }",
+          "    static int pop() { return a[--top]; }",
+          "    public static void main(String[] args) {",
+          "        push(1); push(2);",
+          "        System.out.println(pop());",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "4": "stack-top-index",
+          "5": "stack-top-index",
+          "8": "stack-push-pop-peek"
+        },
+        "bugLine": 5
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "2",
+      "fixed": {
+        "c": [
+          "#include <stdio.h>",
+          "int a[5], top = -1;",
+          "void push(int x) { a[++top] = x; }",
+          "int pop(void) { return a[top--]; }",
+          "int main(void) {",
+          "    push(1); push(2);",
+          "    printf(\"%d\\n\", pop());",
+          "    return 0;",
+          "}"
+        ],
+        "java": [
+          "public class Main {",
+          "    static int[] a = new int[5];",
+          "    static int top = -1;",
+          "    static void push(int x) { a[++top] = x; }",
+          "    static int pop() { return a[top--]; }",
+          "    public static void main(String[] args) {",
+          "        push(1); push(2);",
+          "        System.out.println(pop());",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "pop decrements top before reading; it should read a[top] first (a[top--])",
+        "correct": true
+      },
+      {
+        "text": "push should store first and then increment (a[top++] = x)",
+        "misconception": "stack-top-off-by-one",
+        "whyWrong": "With top = -1 for empty, a[top++] would write to a[-1]. Pre-increment is right for push."
+      },
+      {
+        "text": "top should start at 0",
+        "misconception": "stack-top-off-by-one",
+        "whyWrong": "Starting at 0 with a[++top] would leave a[0] unused; the convention top = -1 is fine. The fault is in pop."
+      },
+      {
+        "text": "The pushes are in the wrong order",
+        "misconception": "stack-fifo-confusion",
+        "whyWrong": "The last value pushed (2) should come out first; pushing 1 then 2 is correct."
+      }
+    ],
+    "explanation": "With top = -1 for empty, top always indexes the top element. pop must return a[top] and then decrement: a[top--]. a[--top] skips the top element and returns the one below it.",
+    "watchedVars": [
+      "top",
+      "a"
+    ]
+  },
+  {
+    "id": "stk-b-017",
+    "subconcepts": [
+      "stack-underflow-check",
+      "stack-top-index"
+    ],
+    "type": "bug",
+    "difficulty": "easy",
+    "stem": "The loop should add up everything on the stack (24), but it prints 17. What is wrong?",
+    "variants": {
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int a[4], top = -1;",
+          "int isEmpty(void) { return top == 0; }",
+          "void push(int x) { a[++top] = x; }",
+          "int pop(void) { return a[top--]; }",
+          "int main(void) {",
+          "    push(7); push(8); push(9);",
+          "    int sum = 0;",
+          "    while (!isEmpty()) sum += pop();",
+          "    printf(\"%d\\n\", sum);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "3": "stack-underflow-check",
+          "5": "stack-top-index",
+          "9": "stack-underflow-check"
+        },
+        "bugLine": 3
+      },
+      "java": {
+        "code": [
+          "public class Main {",
+          "    static int[] a = new int[4];",
+          "    static int top = -1;",
+          "    static boolean isEmpty() { return top == 0; }",
+          "    static void push(int x) { a[++top] = x; }",
+          "    static int pop() { return a[top--]; }",
+          "    public static void main(String[] args) {",
+          "        push(7); push(8); push(9);",
+          "        int sum = 0;",
+          "        while (!isEmpty()) sum += pop();",
+          "        System.out.println(sum);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "4": "stack-underflow-check",
+          "6": "stack-top-index",
+          "10": "stack-underflow-check"
+        },
+        "bugLine": 4
+      },
+      "python": {
+        "code": [
+          "a = [0] * 4",
+          "top = -1",
+          "def is_empty():",
+          "    return top == 0",
+          "def push(x):",
+          "    global top",
+          "    top += 1",
+          "    a[top] = x",
+          "def pop():",
+          "    global top",
+          "    top -= 1",
+          "    return a[top + 1]",
+          "push(7); push(8); push(9)",
+          "total = 0",
+          "while not is_empty():",
+          "    total += pop()",
+          "print(total)"
+        ],
+        "lineTags": {
+          "4": "stack-underflow-check",
+          "12": "stack-top-index",
+          "15": "stack-underflow-check"
+        },
+        "bugLine": 4
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "24",
+      "fixed": {
+        "c": [
+          "#include <stdio.h>",
+          "int a[4], top = -1;",
+          "int isEmpty(void) { return top == -1; }",
+          "void push(int x) { a[++top] = x; }",
+          "int pop(void) { return a[top--]; }",
+          "int main(void) {",
+          "    push(7); push(8); push(9);",
+          "    int sum = 0;",
+          "    while (!isEmpty()) sum += pop();",
+          "    printf(\"%d\\n\", sum);",
+          "    return 0;",
+          "}"
+        ],
+        "java": [
+          "public class Main {",
+          "    static int[] a = new int[4];",
+          "    static int top = -1;",
+          "    static boolean isEmpty() { return top == -1; }",
+          "    static void push(int x) { a[++top] = x; }",
+          "    static int pop() { return a[top--]; }",
+          "    public static void main(String[] args) {",
+          "        push(7); push(8); push(9);",
+          "        int sum = 0;",
+          "        while (!isEmpty()) sum += pop();",
+          "        System.out.println(sum);",
+          "    }",
+          "}"
+        ],
+        "python": [
+          "a = [0] * 4",
+          "top = -1",
+          "def is_empty():",
+          "    return top == -1",
+          "def push(x):",
+          "    global top",
+          "    top += 1",
+          "    a[top] = x",
+          "def pop():",
+          "    global top",
+          "    top -= 1",
+          "    return a[top + 1]",
+          "push(7); push(8); push(9)",
+          "total = 0",
+          "while not is_empty():",
+          "    total += pop()",
+          "print(total)"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The empty test should be top == -1, not top == 0",
+        "correct": true
+      },
+      {
+        "text": "pop should return a[--top]",
+        "misconception": "stack-top-off-by-one",
+        "whyWrong": "With top = -1 for empty, pop must read a[top] before decrementing; a[--top] would skip elements."
+      },
+      {
+        "text": "push should use a[top++]",
+        "misconception": "stack-top-off-by-one",
+        "whyWrong": "That would write the first element to a[-1]. Pre-increment is correct for this convention."
+      },
+      {
+        "text": "The loop should be a do-while",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "A do-while would still stop when isEmpty() wrongly reports empty with one element (7) left."
+      }
+    ],
+    "explanation": "With top = -1 for empty, one element remaining means top == 0. The faulty test stops the loop with 7 still on the stack: 9 + 8 = 17. Testing top == -1 gives 24.",
+    "watchedVars": [
+      "top",
+      "sum"
+    ]
+  },
+  {
+    "id": "stk-b-016",
+    "subconcepts": [
+      "stack-overflow-check",
+      "stack-top-index"
+    ],
+    "type": "bug",
+    "difficulty": "medium",
+    "stem": "The program should print \"overflow\" once and then 2. Instead it crashes. What is the fix?",
+    "variants": {
+      "python": {
+        "code": [
+          "CAP = 3",
+          "a = [None] * CAP",
+          "top = -1",
+          "def push(x):",
+          "    global top",
+          "    if top == CAP:",
+          "        print(\"overflow\")",
+          "        return",
+          "    top += 1",
+          "    a[top] = x",
+          "for v in [1, 2, 3, 4]:",
+          "    push(v)",
+          "print(top)"
+        ],
+        "lineTags": {
+          "6": "stack-overflow-check",
+          "9": "stack-top-index",
+          "10": "stack-top-index"
+        },
+        "bugLine": 6
+      },
+      "java": {
+        "code": [
+          "public class Main {",
+          "    static final int CAP = 3;",
+          "    static int[] a = new int[CAP];",
+          "    static int top = -1;",
+          "    static void push(int x) {",
+          "        if (top == CAP) {",
+          "            System.out.println(\"overflow\");",
+          "            return;",
+          "        }",
+          "        a[++top] = x;",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        for (int v = 1; v <= 4; v++) push(v);",
+          "        System.out.println(top);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "6": "stack-overflow-check",
+          "10": "stack-top-index"
+        },
+        "bugLine": 6
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "overflow\n2",
+      "fixed": {
+        "python": [
+          "CAP = 3",
+          "a = [None] * CAP",
+          "top = -1",
+          "def push(x):",
+          "    global top",
+          "    if top == CAP - 1:",
+          "        print(\"overflow\")",
+          "        return",
+          "    top += 1",
+          "    a[top] = x",
+          "for v in [1, 2, 3, 4]:",
+          "    push(v)",
+          "print(top)"
+        ],
+        "java": [
+          "public class Main {",
+          "    static final int CAP = 3;",
+          "    static int[] a = new int[CAP];",
+          "    static int top = -1;",
+          "    static void push(int x) {",
+          "        if (top == CAP - 1) {",
+          "            System.out.println(\"overflow\");",
+          "            return;",
+          "        }",
+          "        a[++top] = x;",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        for (int v = 1; v <= 4; v++) push(v);",
+          "        System.out.println(top);",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The overflow test should be top == CAP - 1",
+        "correct": true
+      },
+      {
+        "text": "top should start at 0",
+        "misconception": "stack-top-off-by-one",
+        "whyWrong": "That changes the convention but not the faulty test: the 4th push would still go past the end."
+      },
+      {
+        "text": "The loop should push only 1, 2, 3",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "That hides the bug instead of fixing it; push must refuse a 4th element by itself."
+      },
+      {
+        "text": "The array should have CAP + 1 slots",
+        "misconception": "stack-overflow-check-wrong",
+        "whyWrong": "Then the 4th push would succeed silently instead of reporting overflow; the expected output needs it refused."
+      }
+    ],
+    "explanation": "With top = -1 for empty, the stack is full when top == CAP - 1 = 2. The test top == CAP lets the 4th push run, writing a[3], which is out of bounds (IndexError / ArrayIndexOutOfBoundsException).",
+    "watchedVars": [
+      "top"
+    ]
+  },
+  {
+    "id": "stk-b-018",
+    "subconcepts": [
+      "stack-overflow-check",
+      "stack-top-index"
+    ],
+    "type": "bug",
+    "difficulty": "hard",
+    "stem": "Two stacks share one array. The program should print \"2 3\" and then \"1 2 3 30 20 10\", but stack 1 overwrites stack 2's data. Which change fixes it?",
+    "variants": {
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "#define N 6",
+          "int a[N], t1 = -1, t2 = N;",
+          "void push1(int x) { if (t1 < t2) a[++t1] = x; }",
+          "void push2(int x) { if (t1 + 1 < t2) a[--t2] = x; }",
+          "int main(void) {",
+          "    for (int i = 1; i <= 4; i++) { push1(i); push2(i * 10); }",
+          "    printf(\"%d %d\\n\", t1, t2);",
+          "    for (int i = 0; i < N; i++) printf(\"%d \", a[i]);",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "4": "stack-overflow-check",
+          "5": "stack-overflow-check",
+          "7": "stack-top-index"
+        },
+        "bugLine": 4
+      },
+      "java": {
+        "code": [
+          "public class Main {",
+          "    static final int N = 6;",
+          "    static int[] a = new int[N];",
+          "    static int t1 = -1, t2 = N;",
+          "    static void push1(int x) { if (t1 < t2) a[++t1] = x; }",
+          "    static void push2(int x) { if (t1 + 1 < t2) a[--t2] = x; }",
+          "    public static void main(String[] args) {",
+          "        for (int i = 1; i <= 4; i++) { push1(i); push2(i * 10); }",
+          "        System.out.println(t1 + \" \" + t2);",
+          "        StringBuilder sb = new StringBuilder();",
+          "        for (int x : a) sb.append(x).append(' ');",
+          "        System.out.println(sb.toString().trim());",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "5": "stack-overflow-check",
+          "6": "stack-overflow-check",
+          "8": "stack-top-index"
+        },
+        "bugLine": 5
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "2 3\n1 2 3 30 20 10",
+      "fixed": {
+        "c": [
+          "#include <stdio.h>",
+          "#define N 6",
+          "int a[N], t1 = -1, t2 = N;",
+          "void push1(int x) { if (t1 + 1 < t2) a[++t1] = x; }",
+          "void push2(int x) { if (t1 + 1 < t2) a[--t2] = x; }",
+          "int main(void) {",
+          "    for (int i = 1; i <= 4; i++) { push1(i); push2(i * 10); }",
+          "    printf(\"%d %d\\n\", t1, t2);",
+          "    for (int i = 0; i < N; i++) printf(\"%d \", a[i]);",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ],
+        "java": [
+          "public class Main {",
+          "    static final int N = 6;",
+          "    static int[] a = new int[N];",
+          "    static int t1 = -1, t2 = N;",
+          "    static void push1(int x) { if (t1 + 1 < t2) a[++t1] = x; }",
+          "    static void push2(int x) { if (t1 + 1 < t2) a[--t2] = x; }",
+          "    public static void main(String[] args) {",
+          "        for (int i = 1; i <= 4; i++) { push1(i); push2(i * 10); }",
+          "        System.out.println(t1 + \" \" + t2);",
+          "        StringBuilder sb = new StringBuilder();",
+          "        for (int x : a) sb.append(x).append(' ');",
+          "        System.out.println(sb.toString().trim());",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "push1's full test should be t1 + 1 < t2",
+        "correct": true
+      },
+      {
+        "text": "push2's full test should be t1 < t2 - 1",
+        "misconception": "stack-overflow-check-wrong",
+        "whyWrong": "t1 < t2 - 1 is the same condition as t1 + 1 < t2, so nothing changes; push2 is already correct."
+      },
+      {
+        "text": "t2 should start at N - 1",
+        "misconception": "stack-top-off-by-one",
+        "whyWrong": "push2 pre-decrements (a[--t2]), so t2 must start at N for the first element to land in a[N - 1]."
+      },
+      {
+        "text": "push2 should store with a[t2--]",
+        "misconception": "stack-top-off-by-one",
+        "whyWrong": "With t2 = N that would write to a[N], out of bounds. Pre-decrement is right."
+      }
+    ],
+    "explanation": "push1 stores at index t1 + 1, which is free only if t1 + 1 < t2. The test t1 < t2 allows t1 + 1 == t2, so in round 4 push1 writes a[3] = 4 over stack 2's 30.",
+    "watchedVars": [
+      "t1",
+      "t2",
+      "a"
+    ]
+  },
+  {
+    "id": "stk-b-019",
+    "subconcepts": [
+      "stack-push-pop-peek",
+      "stack-op-sequence"
+    ],
+    "type": "bug",
+    "difficulty": "exam_plus",
+    "stem": "A min-stack keeps a second stack, mins, whose top is the current minimum. After the pops, the minimum of the remaining elements {5, 2} should be printed (2), but 5 is printed. Which change fixes it?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    static ArrayDeque<Integer> s = new ArrayDeque<>(), mins = new ArrayDeque<>();",
+          "    static void push(int x) {",
+          "        s.push(x);",
+          "        if (mins.isEmpty() || x < mins.peek()) mins.push(x);",
+          "    }",
+          "    static void pop() {",
+          "        int x = s.pop();",
+          "        if (x == mins.peek()) mins.pop();",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        push(5); push(2); push(2); push(7);",
+          "        pop(); pop();",
+          "        System.out.println(mins.peek());",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "6": "stack-push-pop-peek",
+          "10": "stack-push-pop-peek",
+          "14": "stack-op-sequence"
+        },
+        "bugLine": 6
+      },
+      "python": {
+        "code": [
+          "s, mins = [], []",
+          "def push(x):",
+          "    s.append(x)",
+          "    if not mins or x < mins[-1]:",
+          "        mins.append(x)",
+          "def pop():",
+          "    x = s.pop()",
+          "    if x == mins[-1]:",
+          "        mins.pop()",
+          "push(5); push(2); push(2); push(7)",
+          "pop(); pop()",
+          "print(mins[-1])"
+        ],
+        "lineTags": {
+          "4": "stack-push-pop-peek",
+          "8": "stack-push-pop-peek",
+          "11": "stack-op-sequence"
+        },
+        "bugLine": 4
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "2",
+      "fixed": {
+        "java": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    static ArrayDeque<Integer> s = new ArrayDeque<>(), mins = new ArrayDeque<>();",
+          "    static void push(int x) {",
+          "        s.push(x);",
+          "        if (mins.isEmpty() || x <= mins.peek()) mins.push(x);",
+          "    }",
+          "    static void pop() {",
+          "        int x = s.pop();",
+          "        if (x == mins.peek()) mins.pop();",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        push(5); push(2); push(2); push(7);",
+          "        pop(); pop();",
+          "        System.out.println(mins.peek());",
+          "    }",
+          "}"
+        ],
+        "python": [
+          "s, mins = [], []",
+          "def push(x):",
+          "    s.append(x)",
+          "    if not mins or x <= mins[-1]:",
+          "        mins.append(x)",
+          "def pop():",
+          "    x = s.pop()",
+          "    if x == mins[-1]:",
+          "        mins.pop()",
+          "push(5); push(2); push(2); push(7)",
+          "pop(); pop()",
+          "print(mins[-1])"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "push must use x <= current minimum, so a repeated minimum is pushed onto mins again",
+        "correct": true
+      },
+      {
+        "text": "pop must compare with equals() instead of ==",
+        "misconception": "java-boxed-equality",
+        "whyWrong": "x is an int, so x == mins.peek() unboxes the Integer and compares values. The comparison is not the problem."
+      },
+      {
+        "text": "mins should be a queue, not a stack",
+        "misconception": "stack-fifo-confusion",
+        "whyWrong": "The minimum must be restored in reverse order of pushes, which is exactly what a stack does."
+      },
+      {
+        "text": "pop should always pop mins as well",
+        "misconception": "concept-confusion",
+        "whyWrong": "Then mins would lose minimums that are still in s (e.g. popping 7 would remove 2 from mins)."
+      }
+    ],
+    "explanation": "With x < min, the second 2 is not recorded on mins. Popping 7 leaves mins alone; popping the second 2 pops mins' only 2, so mins says 5 although a 2 is still on the stack. With x <= min, mins holds 5, 2, 2 and correctly reports 2.",
+    "watchedVars": [
+      "s",
+      "mins"
+    ]
+  },
+  {
+    "id": "stk-b-020",
+    "subconcepts": [
+      "stack-push-pop-peek",
+      "stack-lifo"
+    ],
+    "type": "fill_line",
+    "difficulty": "easy",
+    "stem": "Which line completes pop so that the program prints 3 2?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Stack:",
+          "    def __init__(self):",
+          "        self.items = []",
+          "    def push(self, x):",
+          "        self.items.append(x)",
+          "    def pop(self):",
+          "        /*__BLANK__*/",
+          "s = Stack()",
+          "s.push(1); s.push(2); s.push(3)",
+          "print(s.pop(), s.pop())"
+        ],
+        "lineTags": {
+          "5": "stack-push-pop-peek",
+          "7": "stack-lifo"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.ArrayList;",
+          "public class Main {",
+          "    static ArrayList<Integer> items = new ArrayList<>();",
+          "    static void push(int x) { items.add(x); }",
+          "    static int pop() {",
+          "        /*__BLANK__*/",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        push(1); push(2); push(3);",
+          "        System.out.println(pop() + \" \" + pop());",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "4": "stack-push-pop-peek",
+          "6": "stack-lifo"
+        },
+        "optionTexts": [
+          "return items.remove(items.size() - 1);",
+          "return items.remove(0);",
+          "return items.get(items.size() - 1);",
+          "return items.remove(items.size() - 2);"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "3 2"
+    },
+    "options": [
+      {
+        "text": "return self.items.pop()",
+        "correct": true,
+        "code": {
+          "python": "return self.items.pop()",
+          "java": "return items.remove(items.size() - 1);"
+        }
+      },
+      {
+        "text": "return self.items.pop(0)",
+        "misconception": "stack-fifo-confusion",
+        "whyWrong": "Removing index 0 takes the OLDEST element (queue behaviour); it would print 1 2.",
+        "code": {
+          "python": "return self.items.pop(0)",
+          "java": "return items.remove(0);"
+        }
+      },
+      {
+        "text": "return self.items[-1]",
+        "misconception": "stack-pop-is-peek",
+        "whyWrong": "This only peeks; nothing is removed, so it prints 3 3.",
+        "code": {
+          "python": "return self.items[-1]",
+          "java": "return items.get(items.size() - 1);"
+        }
+      },
+      {
+        "text": "return self.items.pop(-2)",
+        "misconception": "stack-top-off-by-one",
+        "whyWrong": "Index -2 is the element BELOW the top; it would print 2 1.",
+        "code": {
+          "python": "return self.items.pop(-2)",
+          "java": "return items.remove(items.size() - 2);"
+        }
+      }
+    ],
+    "explanation": "The end of the list is the top. pop() (Python) / remove(size() - 1) (Java) removes and returns the last element: first 3, then 2.",
+    "watchedVars": [
+      "items"
+    ]
+  },
+  {
+    "id": "stk-b-021",
+    "subconcepts": [
+      "stack-overflow-check",
+      "stack-top-index"
+    ],
+    "type": "fill_line",
+    "difficulty": "easy",
+    "stem": "push must refuse values when the stack is full. Which line belongs in the blank so that the program prints 3 2?",
+    "variants": {
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "#define N 3",
+          "int a[N], top = -1;",
+          "int push(int x) {",
+          "    /*__BLANK__*/",
+          "    a[++top] = x;",
+          "    return 1;",
+          "}",
+          "int main(void) {",
+          "    int ok = 0;",
+          "    for (int i = 0; i < 5; i++) ok += push(i);",
+          "    printf(\"%d %d\\n\", ok, top);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "5": "stack-overflow-check",
+          "6": "stack-top-index"
+        }
+      },
+      "python": {
+        "code": [
+          "N = 3",
+          "a = [0] * N",
+          "top = -1",
+          "def push(x):",
+          "    global top",
+          "    /*__BLANK__*/",
+          "    top += 1",
+          "    a[top] = x",
+          "    return 1",
+          "ok = 0",
+          "for i in range(5):",
+          "    ok += push(i)",
+          "print(ok, top)"
+        ],
+        "lineTags": {
+          "6": "stack-overflow-check",
+          "7": "stack-top-index"
+        },
+        "optionTexts": [
+          "if top == N - 1: return 0",
+          "if top == N: return 0",
+          "if top == -1: return 0",
+          "if top + 1 == N - 1: return 0"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "3 2"
+    },
+    "options": [
+      {
+        "text": "if (top == N - 1) return 0;",
+        "correct": true,
+        "code": {
+          "c": "if (top == N - 1) return 0;",
+          "python": "if top == N - 1: return 0"
+        }
+      },
+      {
+        "text": "if (top == N) return 0;",
+        "misconception": "stack-overflow-check-wrong",
+        "whyWrong": "When top == N - 1 the stack is already full; testing top == N lets one more push write past the end of the array.",
+        "code": {
+          "c": "if (top == N) return 0;",
+          "python": "if top == N: return 0"
+        }
+      },
+      {
+        "text": "if (top == -1) return 0;",
+        "misconception": "stack-overflow-check-wrong",
+        "whyWrong": "top == -1 means EMPTY, not full; this refuses every push, printing 0 -1.",
+        "code": {
+          "c": "if (top == -1) return 0;",
+          "python": "if top == -1: return 0"
+        }
+      },
+      {
+        "text": "if (top + 1 == N - 1) return 0;",
+        "misconception": "stack-top-off-by-one",
+        "whyWrong": "This refuses the push when only N - 1 elements are stored, so only 2 values fit (prints 2 1).",
+        "code": {
+          "c": "if (top + 1 == N - 1) return 0;",
+          "python": "if top + 1 == N - 1: return 0"
+        }
+      }
+    ],
+    "explanation": "With top = -1 for empty, N elements occupy indices 0..N-1, so the stack is full when top == N - 1. Three pushes succeed (ok = 3) and top ends at 2.",
+    "watchedVars": [
+      "top",
+      "ok"
+    ]
+  },
+  {
+    "id": "stk-b-022",
+    "subconcepts": [
+      "stack-overflow-check",
+      "stack-top-index"
+    ],
+    "type": "fill_line",
+    "difficulty": "medium",
+    "stem": "This stack uses top = 0 for empty (top is the next free slot). Which body of isFull makes the program print 4 4?",
+    "variants": {
+      "java": {
+        "code": [
+          "public class Main {",
+          "    static int[] a = new int[4];",
+          "    static int top = 0;",
+          "    static boolean isFull() {",
+          "        /*__BLANK__*/",
+          "    }",
+          "    static void push(int x) { if (!isFull()) a[top++] = x; }",
+          "    public static void main(String[] args) {",
+          "        for (int i = 1; i <= 6; i++) push(i);",
+          "        System.out.println(top + \" \" + a[top - 1]);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "5": "stack-overflow-check",
+          "7": "stack-top-index"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "#define N 4",
+          "int a[N], top = 0;",
+          "int isFull(void) {",
+          "    /*__BLANK__*/",
+          "}",
+          "void push(int x) { if (!isFull()) a[top++] = x; }",
+          "int main(void) {",
+          "    for (int i = 1; i <= 6; i++) push(i);",
+          "    printf(\"%d %d\\n\", top, a[top - 1]);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "5": "stack-overflow-check",
+          "7": "stack-top-index"
+        },
+        "optionTexts": [
+          "return top == N;",
+          "return top == N - 1;",
+          "return top > N;",
+          "return top == 0;"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "4 4"
+    },
+    "options": [
+      {
+        "text": "return top == a.length;",
+        "correct": true,
+        "code": {
+          "java": "return top == a.length;",
+          "c": "return top == N;"
+        }
+      },
+      {
+        "text": "return top == a.length - 1;",
+        "misconception": "stack-top-off-by-one",
+        "whyWrong": "In the top = 0 convention top counts the elements, so the stack is full when top equals the capacity; this stops at 3 elements (prints 3 3).",
+        "code": {
+          "java": "return top == a.length - 1;",
+          "c": "return top == N - 1;"
+        }
+      },
+      {
+        "text": "return top > a.length;",
+        "misconception": "stack-overflow-check-wrong",
+        "whyWrong": "When top == capacity the next push would write past the end; > lets that happen.",
+        "code": {
+          "java": "return top > a.length;",
+          "c": "return top > N;"
+        }
+      },
+      {
+        "text": "return top == 0;",
+        "misconception": "stack-overflow-check-wrong",
+        "whyWrong": "top == 0 is the EMPTY condition in this convention, so nothing is ever pushed.",
+        "code": {
+          "java": "return top == 0;",
+          "c": "return top == 0;"
+        }
+      }
+    ],
+    "explanation": "In the top = 0 convention, top is the number of elements and the next free index. The array is full when top == capacity (4). Four pushes succeed: top = 4 and a[3] = 4.",
+    "watchedVars": [
+      "top",
+      "a"
+    ]
+  },
+  {
+    "id": "stk-b-023",
+    "subconcepts": [
+      "stack-lifo",
+      "stack-push-pop-peek"
+    ],
+    "type": "fill_line",
+    "difficulty": "medium",
+    "stem": "The code reverses the array using a stack. Which line belongs in the blank?",
+    "variants": {
+      "python": {
+        "code": [
+          "a = [3, 1, 4, 1, 5]",
+          "s = []",
+          "for x in a:",
+          "    s.append(x)",
+          "for i in range(len(a)):",
+          "    /*__BLANK__*/",
+          "print(a)"
+        ],
+        "lineTags": {
+          "4": "stack-push-pop-peek",
+          "6": "stack-lifo"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int a[] = {3, 1, 4, 1, 5}, s[5], top = -1, n = 5;",
+          "    for (int i = 0; i < n; i++) s[++top] = a[i];",
+          "    for (int i = 0; i < n; i++)",
+          "        /*__BLANK__*/",
+          "    for (int i = 0; i < n; i++) printf(\"%d \", a[i]);",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "4": "stack-push-pop-peek",
+          "6": "stack-lifo"
+        },
+        "optionTexts": [
+          "a[i] = s[top--];",
+          "a[i] = s[i];",
+          "a[i] = s[top];",
+          "a[n - 1 - i] = s[top--];"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": {
+        "python": "[5, 1, 4, 1, 3]",
+        "c": "5 1 4 1 3"
+      }
+    },
+    "options": [
+      {
+        "text": "a[i] = s.pop()",
+        "correct": true,
+        "code": {
+          "python": "a[i] = s.pop()",
+          "c": "a[i] = s[top--];"
+        }
+      },
+      {
+        "text": "a[i] = s.pop(0)",
+        "misconception": "stack-fifo-confusion",
+        "whyWrong": "Taking from the bottom returns the elements in their original order, so nothing is reversed.",
+        "code": {
+          "python": "a[i] = s.pop(0)",
+          "c": "a[i] = s[i];"
+        }
+      },
+      {
+        "text": "a[i] = s[-1]",
+        "misconception": "stack-pop-is-peek",
+        "whyWrong": "Peeking never removes the top, so every position gets 5.",
+        "code": {
+          "python": "a[i] = s[-1]",
+          "c": "a[i] = s[top];"
+        }
+      },
+      {
+        "text": "a[len(a) - 1 - i] = s.pop()",
+        "misconception": "stack-fifo-confusion",
+        "whyWrong": "Popping already yields reverse order; writing from the end reverses it a second time, restoring the original.",
+        "code": {
+          "python": "a[len(a) - 1 - i] = s.pop()",
+          "c": "a[n - 1 - i] = s[top--];"
+        }
+      }
+    ],
+    "explanation": "Pushing a[0..n-1] puts a[n-1] on top. Popping n times yields a[n-1], …, a[0]; writing those into positions 0, 1, … reverses the array.",
+    "watchedVars": [
+      "a",
+      "s"
+    ]
+  },
+  {
+    "id": "stk-b-024",
+    "subconcepts": [
+      "stack-push-pop-peek",
+      "stack-op-sequence"
+    ],
+    "type": "fill_line",
+    "difficulty": "exam_plus",
+    "stem": "sort_stack uses a second stack t to sort. Which line completes it so that the program prints [1, 2, 3, 4]?",
+    "variants": {
+      "python": {
+        "code": [
+          "def sort_stack(s):",
+          "    t = []",
+          "    while s:",
+          "        x = s.pop()",
+          "        /*__BLANK__*/",
+          "            s.append(t.pop())",
+          "        t.append(x)",
+          "    return t",
+          "print(sort_stack([4, 1, 3, 2]))"
+        ],
+        "lineTags": {
+          "4": "stack-push-pop-peek",
+          "5": "stack-op-sequence",
+          "7": "stack-push-pop-peek"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "[1, 2, 3, 4]"
+    },
+    "options": [
+      {
+        "text": "while t and t[-1] > x:",
+        "correct": true,
+        "code": {
+          "python": "while t and t[-1] > x:"
+        }
+      },
+      {
+        "text": "while t and t[-1] < x:",
+        "misconception": "monotonic-stack-direction",
+        "whyWrong": "This keeps larger values below smaller ones, producing [4, 3, 2, 1] (descending).",
+        "code": {
+          "python": "while t and t[-1] < x:"
+        }
+      },
+      {
+        "text": "if t and t[-1] > x:",
+        "misconception": "if-vs-while-loop",
+        "whyWrong": "An if moves at most one element back, so x may still land on top of a larger value ([2, 1, 3, 4]).",
+        "code": {
+          "python": "if t and t[-1] > x:"
+        }
+      },
+      {
+        "text": "while t[-1] > x:",
+        "misconception": "short-circuit-ignored",
+        "whyWrong": "Without the 't and' guard, t[-1] raises IndexError as soon as t is empty.",
+        "code": {
+          "python": "while t[-1] > x:"
+        }
+      }
+    ],
+    "explanation": "Before placing x on t, move back to s every element of t that is larger than x. Then t stays in ascending order from bottom to top. The 't and' guard relies on short-circuit evaluation to avoid indexing an empty list.",
+    "watchedVars": [
+      "s",
+      "t",
+      "x"
+    ]
+  }
+]

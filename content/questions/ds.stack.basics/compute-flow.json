@@ -1,0 +1,527 @@
+[
+  {
+    "id": "stk-b-025",
+    "subconcepts": ["stack-lifo", "stack-push-pop-peek"],
+    "type": "compute",
+    "difficulty": "easy",
+    "stem": "What does f return for a list xs?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(xs):",
+          "    s = []",
+          "    for x in xs:",
+          "        s.append(x)",
+          "    out = []",
+          "    while s:",
+          "        out.append(s.pop())",
+          "    return out"
+        ],
+        "lineTags": { "4": "stack-push-pop-peek", "7": "stack-lifo" },
+        "verifyCode": [
+          "def f(xs):",
+          "    s = []",
+          "    for x in xs:",
+          "        s.append(x)",
+          "    out = []",
+          "    while s:",
+          "        out.append(s.pop())",
+          "    return out",
+          "for t in [[1, 2, 3], [5], [], [3, 1, 2]]:",
+          "    print(f(t))"
+        ]
+      },
+      "java": {
+        "code": [
+          "static java.util.List<Integer> f(int[] xs) {",
+          "    java.util.ArrayDeque<Integer> s = new java.util.ArrayDeque<>();",
+          "    for (int x : xs) s.push(x);",
+          "    java.util.List<Integer> out = new java.util.ArrayList<>();",
+          "    while (!s.isEmpty()) out.add(s.pop());",
+          "    return out;",
+          "}"
+        ],
+        "lineTags": { "3": "stack-push-pop-peek", "5": "stack-lifo" },
+        "verifyCode": [
+          "import java.util.*;",
+          "public class Main {",
+          "    static java.util.List<Integer> f(int[] xs) {",
+          "        java.util.ArrayDeque<Integer> s = new java.util.ArrayDeque<>();",
+          "        for (int x : xs) s.push(x);",
+          "        java.util.List<Integer> out = new java.util.ArrayList<>();",
+          "        while (!s.isEmpty()) out.add(s.pop());",
+          "        return out;",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        int[][] tests = {{1, 2, 3}, {5}, {}, {3, 1, 2}};",
+          "        for (int[] t : tests) System.out.println(f(t));",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      { "text": "The elements of xs in reverse order", "correct": true, "code": { "python": ["for t in [[1, 2, 3], [5], [], [3, 1, 2]]:", "    print(list(reversed(t)))"] } },
+      { "text": "The elements of xs in their original order", "misconception": "stack-fifo-confusion", "whyWrong": "Popping returns the most recently pushed element first, so the order is reversed.", "code": { "python": ["for t in [[1, 2, 3], [5], [], [3, 1, 2]]:", "    print(list(t))"] } },
+      { "text": "The elements of xs sorted in descending order", "misconception": "concept-confusion", "whyWrong": "A stack never compares values. For [3, 1, 2] f gives [2, 1, 3], which is not sorted.", "code": { "python": ["for t in [[1, 2, 3], [5], [], [3, 1, 2]]:", "    print(sorted(t, reverse=True))"] } },
+      { "text": "A list holding only the last element of xs", "misconception": "stack-pop-is-peek", "whyWrong": "The while loop keeps popping until the stack is empty, so every element is moved to out.", "code": { "python": ["for t in [[1, 2, 3], [5], [], [3, 1, 2]]:", "    print(t[-1:])"] } }
+    ],
+    "explanation": "Every element is pushed, then popped until the stack is empty. Popping yields the elements last-in-first-out, i.e. reversed.",
+    "watchedVars": ["s", "out"]
+  },
+  {
+    "id": "stk-b-026",
+    "subconcepts": ["stack-push-pop-peek", "stack-op-sequence"],
+    "type": "compute",
+    "difficulty": "medium",
+    "stem": "What does g compute?",
+    "variants": {
+      "python": {
+        "code": [
+          "def g(xs):",
+          "    s = []",
+          "    for x in xs:",
+          "        if s and s[-1] == x:",
+          "            s.pop()",
+          "        else:",
+          "            s.append(x)",
+          "    return len(s)"
+        ],
+        "lineTags": { "4": "stack-push-pop-peek", "5": "stack-push-pop-peek", "7": "stack-push-pop-peek" },
+        "verifyCode": [
+          "def g(xs):",
+          "    s = []",
+          "    for x in xs:",
+          "        if s and s[-1] == x:",
+          "            s.pop()",
+          "        else:",
+          "            s.append(x)",
+          "    return len(s)",
+          "for t in [[1, 2, 2, 1], [1, 2, 1], [3, 3, 3], [1, 2, 3, 3, 2, 4], []]:",
+          "    print(g(t))"
+        ]
+      }
+    },
+    "options": [
+      { "text": "The length left after repeatedly deleting pairs of equal adjacent elements", "correct": true, "code": { "python": [
+        "def ref(t):",
+        "    a = list(t)",
+        "    changed = True",
+        "    while changed:",
+        "        changed = False",
+        "        for i in range(len(a) - 1):",
+        "            if a[i] == a[i + 1]:",
+        "                del a[i:i + 2]",
+        "                changed = True",
+        "                break",
+        "    return len(a)",
+        "for t in [[1, 2, 2, 1], [1, 2, 1], [3, 3, 3], [1, 2, 3, 3, 2, 4], []]:",
+        "    print(ref(t))"
+      ] } },
+      { "text": "The number of distinct values in xs", "misconception": "concept-confusion", "whyWrong": "For [1, 2, 2, 1] g returns 0 (everything cancels), but there are 2 distinct values.", "code": { "python": ["for t in [[1, 2, 2, 1], [1, 2, 1], [3, 3, 3], [1, 2, 3, 3, 2, 4], []]:", "    print(len(set(t)))"] } },
+      { "text": "The number of values that occur an odd number of times", "misconception": "concept-confusion", "whyWrong": "Only ADJACENT equal values cancel. For [1, 2, 1], g returns 3, although only 2 occurs an odd number of times.", "code": { "python": ["for t in [[1, 2, 2, 1], [1, 2, 1], [3, 3, 3], [1, 2, 3, 3, 2, 4], []]:", "    print(sum(1 for v in set(t) if t.count(v) % 2))"] } },
+      { "text": "len(xs) minus twice the number of equal adjacent pairs in the original xs", "misconception": "if-vs-while-loop", "whyWrong": "After a pair cancels, new neighbours meet on the stack and can cancel too. For [1, 2, 2, 1] the 1s cancel after the 2s, giving 0, not 2.", "code": { "python": ["for t in [[1, 2, 2, 1], [1, 2, 1], [3, 3, 3], [1, 2, 3, 3, 2, 4], []]:", "    print(len(t) - 2 * sum(1 for i in range(len(t) - 1) if t[i] == t[i + 1]))"] } }
+    ],
+    "explanation": "Each element either cancels the equal element on top of the stack or is pushed. Because the stack exposes whatever is left of the sequence, newly adjacent equal values also cancel: this is repeated deletion of equal adjacent pairs.",
+    "watchedVars": ["s"]
+  },
+  {
+    "id": "stk-b-027",
+    "subconcepts": ["stack-top-index", "stack-push-pop-peek"],
+    "type": "compute",
+    "difficulty": "hard",
+    "stem": "t is a string made only of '(' and ')'. What does f return?",
+    "variants": {
+      "c": {
+        "code": [
+          "int f(const char *t) {",
+          "    int top = -1, best = 0;",
+          "    for (int i = 0; t[i]; i++) {",
+          "        if (t[i] == '(') {",
+          "            top++;",
+          "            if (top + 1 > best) best = top + 1;",
+          "        } else if (t[i] == ')') {",
+          "            top--;",
+          "        }",
+          "    }",
+          "    return best;",
+          "}"
+        ],
+        "lineTags": { "5": "stack-top-index", "6": "stack-top-index", "8": "stack-push-pop-peek" },
+        "verifyCode": [
+          "#include <stdio.h>",
+          "int f(const char *t) {",
+          "    int top = -1, best = 0;",
+          "    for (int i = 0; t[i]; i++) {",
+          "        if (t[i] == '(') {",
+          "            top++;",
+          "            if (top + 1 > best) best = top + 1;",
+          "        } else if (t[i] == ')') {",
+          "            top--;",
+          "        }",
+          "    }",
+          "    return best;",
+          "}",
+          "int main(void) {",
+          "    const char *tests[] = {\"(()(()))\", \"()()\", \"((\", \"\"};",
+          "    for (int i = 0; i < 4; i++) printf(\"%d\\n\", f(tests[i]));",
+          "    return 0;",
+          "}"
+        ]
+      },
+      "python": {
+        "code": [
+          "def f(t):",
+          "    top, best = -1, 0",
+          "    for ch in t:",
+          "        if ch == '(':",
+          "            top += 1",
+          "            best = max(best, top + 1)",
+          "        elif ch == ')':",
+          "            top -= 1",
+          "    return best"
+        ],
+        "lineTags": { "5": "stack-top-index", "6": "stack-top-index", "8": "stack-push-pop-peek" },
+        "verifyCode": [
+          "def f(t):",
+          "    top, best = -1, 0",
+          "    for ch in t:",
+          "        if ch == '(':",
+          "            top += 1",
+          "            best = max(best, top + 1)",
+          "        elif ch == ')':",
+          "            top -= 1",
+          "    return best",
+          "for t in [\"(()(()))\", \"()()\", \"((\", \"\"]:",
+          "    print(f(t))"
+        ]
+      }
+    },
+    "options": [
+      { "text": "The maximum nesting depth of the brackets", "correct": true, "code": { "python": [
+        "def depth(t):",
+        "    d = m = 0",
+        "    for ch in t:",
+        "        d += 1 if ch == '(' else -1",
+        "        m = max(m, d)",
+        "    return m",
+        "for t in [\"(()(()))\", \"()()\", \"((\", \"\"]:",
+        "    print(depth(t))"
+      ] } },
+      { "text": "The number of '(' characters", "misconception": "stack-pop-is-peek", "whyWrong": "top goes back down on every ')', so best only records the highest simultaneous count. For \"()()\" f gives 1, not 2.", "code": { "python": ["for t in [\"(()(()))\", \"()()\", \"((\", \"\"]:", "    print(t.count('('))"] } },
+      { "text": "The number of matched () pairs", "misconception": "concept-confusion", "whyWrong": "\"()()\" has 2 matched pairs but f returns 1; nesting depth, not the pair count, is tracked.", "code": { "python": [
+        "def pairs(t):",
+        "    open_, n = 0, 0",
+        "    for ch in t:",
+        "        if ch == '(':",
+        "            open_ += 1",
+        "        elif open_:",
+        "            open_ -= 1",
+        "            n += 1",
+        "    return n",
+        "for t in [\"(()(()))\", \"()()\", \"((\", \"\"]:",
+        "    print(pairs(t))"
+      ] } },
+      { "text": "1 if the brackets are balanced, otherwise 0", "misconception": "balanced-ignore-leftover", "whyWrong": "f never checks that the stack is empty at the end; for \"((\" it returns 2.", "code": { "python": [
+        "def bal(t):",
+        "    d = 0",
+        "    for ch in t:",
+        "        d += 1 if ch == '(' else -1",
+        "        if d < 0:",
+        "            return 0",
+        "    return 1 if d == 0 else 0",
+        "for t in [\"(()(()))\", \"()()\", \"((\", \"\"]:",
+        "    print(bal(t))"
+      ] } }
+    ],
+    "explanation": "top simulates a stack of '(' (top + 1 = number of open brackets). best records the largest number open at once, which is the maximum nesting depth: 3 for (()(())), 1 for ()().",
+    "watchedVars": ["top", "best"]
+  },
+  {
+    "id": "stk-b-028",
+    "subconcepts": ["stack-lifo", "stack-top-index"],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "For a positive int n, what does f(n) return?",
+    "variants": {
+      "java": {
+        "code": [
+          "static int f(int n) {",
+          "    int[] s = new int[32];",
+          "    int top = -1;",
+          "    while (n > 0) { s[++top] = n % 2; n /= 2; }",
+          "    int r = 0;",
+          "    while (top >= 0) r = r * 10 + s[top--];",
+          "    return r;",
+          "}"
+        ],
+        "lineTags": { "4": "stack-top-index", "6": "stack-lifo" },
+        "verifyCode": [
+          "public class Main {",
+          "    static int f(int n) {",
+          "        int[] s = new int[32];",
+          "        int top = -1;",
+          "        while (n > 0) { s[++top] = n % 2; n /= 2; }",
+          "        int r = 0;",
+          "        while (top >= 0) r = r * 10 + s[top--];",
+          "        return r;",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        for (int n : new int[]{6, 13, 8, 1}) System.out.println(f(n));",
+          "    }",
+          "}"
+        ]
+      },
+      "c": {
+        "code": [
+          "int f(int n) {",
+          "    int s[32], top = -1;",
+          "    while (n > 0) { s[++top] = n % 2; n /= 2; }",
+          "    int r = 0;",
+          "    while (top >= 0) r = r * 10 + s[top--];",
+          "    return r;",
+          "}"
+        ],
+        "lineTags": { "3": "stack-top-index", "5": "stack-lifo" },
+        "verifyCode": [
+          "#include <stdio.h>",
+          "int f(int n) {",
+          "    int s[32], top = -1;",
+          "    while (n > 0) { s[++top] = n % 2; n /= 2; }",
+          "    int r = 0;",
+          "    while (top >= 0) r = r * 10 + s[top--];",
+          "    return r;",
+          "}",
+          "int main(void) {",
+          "    int ns[] = {6, 13, 8, 1};",
+          "    for (int i = 0; i < 4; i++) printf(\"%d\\n\", f(ns[i]));",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      { "text": "n written in binary, read as a decimal number (6 → 110)", "correct": true, "code": { "python": ["for n in [6, 13, 8, 1]:", "    print(int(bin(n)[2:]))"] } },
+      { "text": "n's binary digits in reverse order, read as a decimal number (6 → 11)", "misconception": "stack-fifo-confusion", "whyWrong": "The bits are produced least-significant first but popped most-significant first, so the order is restored: 6 gives 110.", "code": { "python": ["for n in [6, 13, 8, 1]:", "    print(int(bin(n)[2:][::-1]))"] } },
+      { "text": "The number of 1-bits in n", "misconception": "concept-confusion", "whyWrong": "r collects every bit as a decimal digit; it does not add them up.", "code": { "python": ["for n in [6, 13, 8, 1]:", "    print(bin(n).count('1'))"] } },
+      { "text": "n with its bits reversed, as a binary value (6 = 110 → 011 = 3)", "misconception": "stack-fifo-confusion", "whyWrong": "r is built with r * 10 (decimal digits), and the stack restores the original bit order.", "code": { "python": ["for n in [6, 13, 8, 1]:", "    print(int(bin(n)[2:][::-1], 2))"] } }
+    ],
+    "explanation": "n % 2 pushes bits from least to most significant. Popping returns them most-significant first, and r = r * 10 + bit writes them as decimal digits: 6 → 110, 13 → 1101.",
+    "watchedVars": ["s", "top", "r"]
+  },
+  {
+    "id": "stk-b-029",
+    "subconcepts": ["stack-push-pop-peek", "stack-underflow-check"],
+    "type": "logic_flow",
+    "difficulty": "easy",
+    "stem": "How many times does the body of the while loop run? (The program prints that count.)",
+    "variants": {
+      "python": {
+        "code": [
+          "s = [1, 2, 3, 4, 5]",
+          "count = 0",
+          "while len(s) > 1:",
+          "    s.pop()",
+          "    count += 1",
+          "print(count)"
+        ],
+        "lineTags": { "3": "stack-underflow-check", "4": "stack-push-pop-peek" }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int top = 4, count = 0;",
+          "    while (top > 0) {",
+          "        top--;",
+          "        count++;",
+          "    }",
+          "    printf(\"%d\\n\", count);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": { "4": "stack-underflow-check", "5": "stack-push-pop-peek" }
+      },
+      "java": {
+        "code": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        ArrayDeque<Integer> s = new ArrayDeque<>();",
+          "        for (int i = 1; i <= 5; i++) s.push(i);",
+          "        int count = 0;",
+          "        while (s.size() > 1) {",
+          "            s.pop();",
+          "            count++;",
+          "        }",
+          "        System.out.println(count);",
+          "    }",
+          "}"
+        ],
+        "lineTags": { "7": "stack-underflow-check", "8": "stack-push-pop-peek" }
+      }
+    },
+    "options": [
+      { "text": "4", "correct": true },
+      { "text": "5", "misconception": "off-by-one-bound", "whyWrong": "The loop stops when ONE element is left, so only 4 of the 5 are popped." },
+      { "text": "3", "misconception": "stack-top-off-by-one", "whyWrong": "Count the pops: 5 → 4 → 3 → 2 → 1 elements is four pops." },
+      { "text": "6", "misconception": "lt-vs-le", "whyWrong": "Even popping everything would take only 5 iterations; the condition stops it at 1 left." }
+    ],
+    "explanation": "The stack starts with 5 elements (in C, top = 4 means 5 elements). The loop pops until one element remains: 5 → 1 takes 4 pops.",
+    "watchedVars": ["count"]
+  },
+  {
+    "id": "stk-b-030",
+    "subconcepts": ["stack-overflow-check", "stack-underflow-check", "stack-op-sequence"],
+    "type": "logic_flow",
+    "difficulty": "medium",
+    "stem": "Every multiple of 3 pops (if possible); other values push (if there is room). How many pushes are refused?",
+    "variants": {
+      "java": {
+        "code": [
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int top = -1, N = 3, refused = 0;",
+          "        for (int i = 0; i < 10; i++) {",
+          "            if (i % 3 == 0) {",
+          "                if (top >= 0) top--;",
+          "            } else if (top < N - 1) {",
+          "                top++;",
+          "            } else {",
+          "                refused++;",
+          "            }",
+          "        }",
+          "        System.out.println(refused);",
+          "    }",
+          "}"
+        ],
+        "lineTags": { "6": "stack-underflow-check", "7": "stack-overflow-check", "10": "stack-op-sequence" }
+      },
+      "python": {
+        "code": [
+          "top, N, refused = -1, 3, 0",
+          "for i in range(10):",
+          "    if i % 3 == 0:",
+          "        if top >= 0:",
+          "            top -= 1",
+          "    elif top < N - 1:",
+          "        top += 1",
+          "    else:",
+          "        refused += 1",
+          "print(refused)"
+        ],
+        "lineTags": { "4": "stack-underflow-check", "6": "stack-overflow-check", "9": "stack-op-sequence" }
+      }
+    },
+    "options": [
+      { "text": "1", "correct": true },
+      { "text": "0", "misconception": "stack-overflow-check-wrong", "whyWrong": "At i = 8 the stack already holds 3 elements (top = 2 = N - 1), so that push is refused." },
+      { "text": "2", "misconception": "stack-overflow-check-wrong", "whyWrong": "The pops at i = 3 and i = 6 make room; only i = 8 finds the stack full." },
+      { "text": "3", "misconception": "off-by-one-bound", "whyWrong": "Only one push meets a full stack. Count the state after every i." }
+    ],
+    "explanation": "i=0 pop on empty (ignored); 1, 2 push → top 1; 3 pop → 0; 4, 5 push → 2 (full); 6 pop → 1; 7 push → 2 (full); 8 push refused; 9 pop → 1. One refusal.",
+    "watchedVars": ["top", "refused"]
+  },
+  {
+    "id": "stk-b-031",
+    "subconcepts": ["stack-push-pop-peek", "stack-op-sequence"],
+    "type": "logic_flow",
+    "difficulty": "hard",
+    "stem": "How many pops happen in total? (The program prints that count.)",
+    "variants": {
+      "python": {
+        "code": [
+          "xs = [2, 7, 1, 8, 2, 8, 1]",
+          "s, pops = [], 0",
+          "for x in xs:",
+          "    while s and s[-1] < x:",
+          "        s.pop()",
+          "        pops += 1",
+          "    s.append(x)",
+          "print(pops)"
+        ],
+        "lineTags": { "4": "stack-op-sequence", "5": "stack-push-pop-peek", "7": "stack-push-pop-peek" }
+      },
+      "cpp": {
+        "code": [
+          "#include <iostream>",
+          "#include <stack>",
+          "int main() {",
+          "    int xs[] = {2, 7, 1, 8, 2, 8, 1};",
+          "    std::stack<int> s;",
+          "    int pops = 0;",
+          "    for (int x : xs) {",
+          "        while (!s.empty() && s.top() < x) {",
+          "            s.pop();",
+          "            pops++;",
+          "        }",
+          "        s.push(x);",
+          "    }",
+          "    std::cout << pops << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": { "8": "stack-op-sequence", "9": "stack-push-pop-peek", "12": "stack-push-pop-peek" }
+      }
+    },
+    "options": [
+      { "text": "4", "correct": true },
+      { "text": "5", "misconception": "lt-vs-le", "whyWrong": "The second 8 does not pop the first 8: the test is strictly less than (<)." },
+      { "text": "3", "misconception": "if-vs-while-loop", "whyWrong": "When the first 8 arrives, the while loop pops twice (1 and 7), not once." },
+      { "text": "7", "misconception": "stack-pop-is-peek", "whyWrong": "Not every element is popped: the final stack still holds 8, 8, 1." }
+    ],
+    "explanation": "2 → [2]. 7 pops 2 (1) → [7]. 1 → [7, 1]. 8 pops 1 and 7 (3) → [8]. 2 → [8, 2]. 8 pops 2 (4); 8 < 8 is false → [8, 8]. 1 → [8, 8, 1]. Total 4.",
+    "watchedVars": ["s", "pops"]
+  },
+  {
+    "id": "stk-b-032",
+    "subconcepts": ["stack-top-index", "stack-op-sequence"],
+    "type": "logic_flow",
+    "difficulty": "exam_plus",
+    "stem": "Every 4th step empties the stack, counting one step per pop; other steps push one element. What is printed?",
+    "variants": {
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int top = -1, steps = 0;",
+          "    for (int i = 1; i <= 20; i++) {",
+          "        if (i % 4 == 0) {",
+          "            while (top >= 0) { top--; steps++; }",
+          "        } else {",
+          "            top++;",
+          "            steps++;",
+          "        }",
+          "    }",
+          "    printf(\"%d %d\\n\", steps, top);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": { "6": "stack-top-index", "8": "stack-top-index", "9": "stack-op-sequence" }
+      },
+      "python": {
+        "code": [
+          "top, steps = -1, 0",
+          "for i in range(1, 21):",
+          "    if i % 4 == 0:",
+          "        while top >= 0:",
+          "            top -= 1",
+          "            steps += 1",
+          "    else:",
+          "        top += 1",
+          "        steps += 1",
+          "print(steps, top)"
+        ],
+        "lineTags": { "4": "stack-top-index", "8": "stack-top-index", "9": "stack-op-sequence" }
+      }
+    },
+    "options": [
+      { "text": "30 -1", "correct": true },
+      { "text": "20 -1", "misconception": "concept-confusion", "whyWrong": "steps counts pushes AND pops, not loop iterations: each block of 4 iterations does 3 pushes and 3 pops." },
+      { "text": "30 0", "misconception": "stack-top-off-by-one", "whyWrong": "The while loop runs until top < 0, so the stack ends empty with top = -1." },
+      { "text": "25 -1", "misconception": "off-by-one-bound", "whyWrong": "Each emptying pops all 3 elements pushed since the last one, so each block contributes 6 steps; 5 blocks give 30." }
+    ],
+    "explanation": "In each block of 4 iterations, 3 pushes (3 steps) are followed by popping those 3 (3 steps): 6 steps. There are 20 / 4 = 5 blocks, so 30 steps, and the stack is empty at the end (top = -1).",
+    "watchedVars": ["top", "steps"]
+  }
+]

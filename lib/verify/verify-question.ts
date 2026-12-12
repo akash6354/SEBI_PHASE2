@@ -4,6 +4,7 @@
  */
 import { normalizeOutput, type Lang, type Outcome, type RunRequest, type RunResult } from "@/lib/runner/piston";
 import type { QuestionRow } from "@/lib/content/questions";
+import { expectedFor } from "@/lib/content/schemas";
 
 export type Runner = (req: RunRequest) => Promise<RunResult>;
 
@@ -31,7 +32,10 @@ async function runChecked(
   const first = results[0];
   const sig = (r: RunResult) => `${r.outcome}\u0000${normalizeOutput(r.stdout)}`;
   if (results.some((r) => sig(r) !== sig(first))) {
-    log.push(`${label}: REJECT nondeterministic output across ${RUNS} runs`);
+    const outcomes = results.map((r) => r.outcome);
+    log.push(outcomes.includes("infinite_loop") && outcomes.includes("ok")
+      ? `${label}: REJECT flaky: some runs timed out (${outcomes.join(", ")}); re-run when the runner is less loaded`
+      : `${label}: REJECT nondeterministic output across ${RUNS} runs`);
     return null;
   }
   if (first.outcome === "sanitizer") {
@@ -75,6 +79,15 @@ function checkOutputAgainstOptions(row: QuestionRow, actual: string, log: string
   }
   log.push(`${label}: output matches the key ${JSON.stringify(out.length > 60 ? out.slice(0, 60) + "…" : out)}`);
   return true;
+}
+
+/** True when every non-blank line of `inner` appears in `outer`, in order, ignoring leading/trailing spaces. */
+export function containsInOrder(outer: string, inner: string): boolean {
+  const o = outer.split("\n").map((l) => l.trim()).filter(Boolean);
+  const want = inner.split("\n").map((l) => l.trim()).filter(Boolean);
+  let i = 0;
+  for (const line of o) if (i < want.length && line === want[i]) i++;
+  return i === want.length;
 }
 
 export function lineDiff(a: string, b: string): number[] {
@@ -148,7 +161,9 @@ export async function verifyQuestion(
       if (!lang || !v) return { ok: false, log: ["REJECT fill_line needs code"] };
       const ph = q.verify.placeholder;
       if (!v.code.includes(ph)) return { ok: false, log: [`${lang}: REJECT code lacks placeholder ${ph}`] };
-      const expected = normalizeOutput(q.verify.expectedOutput);
+      const exp = expectedFor(q.verify.expectedOutput, lang);
+      if (exp === undefined) return { ok: false, log: [`${lang}: REJECT no expectedOutput for ${lang}`] };
+      const expected = normalizeOutput(exp);
       for (const [i, o] of q.options.entries()) {
         const snippet = o.code?.[lang];
         if (snippet === undefined) return { ok: false, log: [`${lang}: REJECT option ${i} has no ${lang} code`] };
@@ -189,7 +204,9 @@ export async function verifyQuestion(
       if (!lang || !v) return { ok: false, log: ["REJECT bug needs code"] };
       const fixed = q.verify.fixed[lang];
       if (!fixed) return { ok: false, log: [`${lang}: REJECT no fixed code`] };
-      const expected = normalizeOutput(q.verify.expectedOutput);
+      const exp = expectedFor(q.verify.expectedOutput, lang);
+      if (exp === undefined) return { ok: false, log: [`${lang}: REJECT no expectedOutput for ${lang}`] };
+      const expected = normalizeOutput(exp);
       const buggy = await runner({ lang, code: v.code, strict: true, runTimeoutMs: 2000 });
       if (buggy.outcome === "internal_error") return { ok: false, log: [`${lang}: runner error`] };
       if (buggy.outcome === "sanitizer") return { ok: false, log: [`${lang}: REJECT buggy program has undefined behaviour; pick a bug with defined behaviour`] };
@@ -219,6 +236,27 @@ export async function verifyQuestion(
         if (o.correct !== same) return { ok: false, log: [...log, `${lang}: REJECT option ${i} ${same ? "is" : "is not"} equivalent but keyed ${o.correct ? "correct" : "wrong"}`] };
       }
       log.push(`${lang}: exactly the keyed snippet is equivalent`);
+      return { ok: true, log };
+    }
+
+    case "compute": {
+      if (!lang || !v?.verifyCode) return { ok: false, log: [`REJECT ${lang}: compute needs verifyCode (the function run on fixed inputs)`] };
+      // The shown code is only the function; the harness must contain it verbatim so we test what is shown.
+      if (!containsInOrder(v.verifyCode, v.code)) return { ok: false, log: [`${lang}: REJECT the harness does not contain the shown function verbatim`] };
+      const actual = await runChecked(runner, lang, v.verifyCode, log, { allowWarnings, expectOutcome: "ok", label: `${lang} (harness)` });
+      if (!actual) return { ok: false, log };
+      const want = normalizeOutput(actual.stdout);
+      for (const [i, o] of q.options.entries()) {
+        // A description's reference program may be written once in Python and reused for every variant.
+        const refLang: Lang = o.code?.[lang] ? lang : "python";
+        const program = o.code?.[refLang];
+        if (!program) return { ok: false, log: [...log, `REJECT option ${i} has no reference program`] };
+        const r = await runChecked(runner, refLang, program, log, { expectOutcome: "ok", label: `option ${i} reference` });
+        if (!r) return { ok: false, log };
+        const same = normalizeOutput(r.stdout) === want;
+        if (o.correct !== same) return { ok: false, log: [...log, `${lang}: REJECT option ${i} ${same ? "matches" : "does not match"} the function's behaviour but is keyed ${o.correct ? "correct" : "wrong"}`] };
+      }
+      log.push(`${lang}: only the keyed description matches the function on the test inputs`);
       return { ok: true, log };
     }
 

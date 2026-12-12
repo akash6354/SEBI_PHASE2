@@ -1,0 +1,117 @@
+/**
+ * npm run content:verify [-- --node ds.stack --force --concurrency 4]
+ * Runs every question through the verification pipeline (SPEC §9.3) and records the result in the ledger.
+ * Exits non-zero when any question fails; failed questions are never served.
+ */
+import postgres from "postgres";
+import { loadSyllabus } from "@/lib/content/syllabus";
+import { loadAuthoredQuestions, type QuestionRow } from "@/lib/content/questions";
+import { validateQuestionRefs } from "@/lib/content/validate";
+import { verifyQuestion } from "@/lib/verify/verify-question";
+import { readLedger, writeLedger, readBlindPasses, type Ledger } from "@/lib/verify/ledger";
+import { run, runtimesAvailable } from "@/lib/runner/piston";
+import { loadTemplatePoolRows } from "@/lib/content/pool";
+
+const args = process.argv.slice(2);
+const flag = (n: string) => args.includes(`--${n}`);
+const opt = (n: string) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
+
+async function pool<T>(items: T[], n: number, fn: (x: T, i: number) => Promise<void>) {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => {
+    while (next < items.length) { const i = next++; await fn(items[i], i); }
+  }));
+}
+
+/** Near-duplicate check with pg_trgm on normalised stem + code (SPEC §9.3). */
+async function nearDuplicates(rows: QuestionRow[]): Promise<Map<string, string>> {
+  const dupes = new Map<string, string>();
+  const url = process.env.DATABASE_URL ?? "postgres://dryrun:dryrun@localhost:5435/dryrun";
+  let sql: ReturnType<typeof postgres> | null = null;
+  try {
+    sql = postgres(url, { max: 1, onnotice: () => {}, connect_timeout: 3 });
+    await sql`CREATE EXTENSION IF NOT EXISTS pg_trgm`;
+    await sql`CREATE TEMP TABLE IF NOT EXISTS dupcheck (id text, grp text, lang text, txt text)`;
+    await sql`TRUNCATE dupcheck`;
+    const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+    const data = rows.filter((r) => r.source === "authored").map((r) => ({ id: r.id, grp: r.groupId, lang: r.language ?? "", txt: norm(`${r.stem} ${r.code ?? ""} ${r.options.map((o) => o.text).join(" ")}`) }));
+    for (let i = 0; i < data.length; i += 500) await sql`INSERT INTO dupcheck ${sql(data.slice(i, i + 500))}`;
+    await sql`SET pg_trgm.similarity_threshold = 0.92`;
+    const hits = await sql<{ a: string; b: string; s: number }[]>`
+      SELECT a.id AS a, b.id AS b, similarity(a.txt, b.txt) AS s
+      FROM dupcheck a JOIN dupcheck b ON a.lang = b.lang AND a.grp < b.grp AND a.txt % b.txt`;
+    for (const h of hits) dupes.set(h.b, `${h.a} (similarity ${h.s.toFixed(2)})`);
+  } catch (e) {
+    console.warn(`! near-duplicate check skipped (database unavailable: ${e instanceof Error ? e.message : e})`);
+  } finally {
+    await sql?.end();
+  }
+  return dupes;
+}
+
+async function main() {
+  const t0 = Date.now();
+  const syl = loadSyllabus();
+  const { rows: authored, errors } = loadAuthoredQuestions();
+  const refErrors = validateQuestionRefs(authored, syl);
+  if (errors.length || refErrors.length) {
+    console.error("Content validation failed:\n  - " + [...errors, ...refErrors].join("\n  - "));
+    process.exit(1);
+  }
+  const templateRows = await loadTemplatePoolRows(syl, { onlyMissing: false });
+  const nodeFilter = opt("node");
+  const all = [...authored, ...templateRows.rows];
+  const rows = nodeFilter ? all.filter((r) => r.nodeIds.some((n) => n.startsWith(nodeFilter))) : all;
+  const force = flag("force");
+  const concurrency = Number(opt("concurrency") ?? 4);
+
+  const rts = await runtimesAvailable();
+  const pistonUp = rts.length > 0;
+  if (!pistonUp) console.warn("! Piston is not reachable: code questions cannot be (re)verified now.");
+
+  const ledger: Ledger = readLedger();
+  const blind = readBlindPasses();
+  const dupes = await nearDuplicates(all);
+  let checked = 0, skipped = 0, passed = 0, failed = 0, pending = 0;
+  const failures: string[] = [];
+
+  await pool(rows, concurrency, async (r) => {
+    const prev = ledger[r.id];
+    if (!force && prev && prev.hash === r.contentHash && prev.ok && !dupes.has(r.id)) { skipped++; return; }
+    if (r.source === "template") { skipped++; return; } // pool instances are verified by content:pool
+    const isTheory = r.input.verify.kind === "theory";
+    if (!isTheory && !pistonUp) { failed++; failures.push(`${r.id}: Piston unavailable`); return; }
+    const passes = blind[`${r.id}@${r.contentHash}`] ?? [];
+    if (isTheory && passes.length < 2) {
+      // Not a failure: the question waits in the review queue for its two blind passes (npm run content:blind).
+      ledger[r.id] = { hash: r.contentHash, ok: false, verifiedAt: new Date().toISOString(), log: ["PENDING two independent blind passes (review queue)"] };
+      pending++;
+      return;
+    }
+    const res = await verifyQuestion(r, run, { blindPasses: passes });
+    let ok = res.ok;
+    const log = [...res.log];
+    if (dupes.has(r.id)) { ok = false; log.push(`REJECT near-duplicate of ${dupes.get(r.id)}`); }
+    ledger[r.id] = { hash: r.contentHash, ok, verifiedAt: new Date().toISOString(), log };
+    checked++;
+    if (ok) passed++;
+    else { failed++; failures.push(`${r.id}: ${log.filter((l) => /REJECT|error/.test(l)).join(" | ") || log.join(" | ")}`); }
+    if (checked % 25 === 0) { process.stdout.write(`  …${checked} verified\n`); writeLedger(ledger); }
+  });
+
+  // Drop ledger entries for questions that no longer exist.
+  const ids = new Set(all.map((r) => r.id));
+  for (const k of Object.keys(ledger)) if (!ids.has(k)) delete ledger[k];
+  writeLedger(ledger);
+
+  const totalOk = all.filter((r) => ledger[r.id]?.ok && ledger[r.id]?.hash === r.contentHash).length;
+  console.log(`\ncontent:verify — ${rows.length} rows in scope: ${checked} checked (${passed} passed, ${failed} failed), ${pending} theory rows awaiting blind passes, ${skipped} unchanged`);
+  console.log(`verified and servable: ${totalOk}/${all.length} rows (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+  if (failures.length) {
+    console.log(`\nFailures (${failures.length}) — these are NOT served:`);
+    for (const f of failures.slice(0, 80)) console.log("  ✗ " + f);
+    if (failures.length > 80) console.log(`  … and ${failures.length - 80} more`);
+    process.exit(1);
+  }
+}
+main().catch((e) => { console.error(e); process.exit(1); });

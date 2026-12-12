@@ -1,0 +1,445 @@
+[
+  {
+    "id": "stk-b-009",
+    "subconcepts": ["stack-op-sequence", "stack-push-pop-peek"],
+    "type": "trace",
+    "difficulty": "easy",
+    "stem": "What does the stack s contain (bottom → top) right after line 5 runs?",
+    "variants": {
+      "python": {
+        "code": [
+          "s = []",
+          "s.append(1)",
+          "s.append(2)",
+          "s.pop()",
+          "s.append(3)",
+          "s.append(4)",
+          "s.pop()",
+          "print(s)"
+        ],
+        "lineTags": { "2": "stack-push-pop-peek", "4": "stack-push-pop-peek", "5": "stack-op-sequence" },
+        "verifyCode": ["s = []", "s.append(1)", "s.append(2)", "s.pop()", "s.append(3)", "print(s)"]
+      }
+    },
+    "options": [
+      { "text": "[1, 3]", "correct": true },
+      { "text": "[1, 2, 3]", "misconception": "stack-pop-is-peek", "whyWrong": "Line 4's pop() removes 2 before 3 is pushed." },
+      { "text": "[2, 3]", "misconception": "stack-fifo-confusion", "whyWrong": "pop() removes the most recent element (2), not the oldest (1)." },
+      { "text": "[1, 3, 4]", "misconception": "off-by-one-bound", "whyWrong": "That is the state after line 6. Right after line 5, 4 has not been pushed yet." }
+    ],
+    "explanation": "Line 2: [1]. Line 3: [1, 2]. Line 4 pops 2: [1]. Line 5 pushes 3: [1, 3].",
+    "watchedVars": ["s"]
+  },
+  {
+    "id": "stk-b-010",
+    "subconcepts": ["stack-top-index", "stack-push-pop-peek"],
+    "type": "trace",
+    "difficulty": "easy",
+    "stem": "After all the calls on the long line, what are a[0], a[1] and a[2]?",
+    "variants": {
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int a[8], top = -1;",
+          "void push(int x) { a[++top] = x; }",
+          "int pop(void) { return a[top--]; }",
+          "int main(void) {",
+          "    push(4); push(5); pop(); push(6); push(7); pop(); pop();",
+          "    printf(\"%d\\n\", top);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": { "3": "stack-top-index", "4": "stack-top-index", "6": "stack-push-pop-peek" },
+        "verifyCode": [
+          "#include <stdio.h>",
+          "int a[8], top = -1;",
+          "void push(int x) { a[++top] = x; }",
+          "int pop(void) { return a[top--]; }",
+          "int main(void) {",
+          "    push(4); push(5); pop(); push(6); push(7); pop(); pop();",
+          "    printf(\"%d %d %d\\n\", a[0], a[1], a[2]);",
+          "    return 0;",
+          "}"
+        ]
+      },
+      "python": {
+        "code": [
+          "a = [0] * 8",
+          "top = -1",
+          "def push(x):",
+          "    global top",
+          "    top += 1",
+          "    a[top] = x",
+          "def pop():",
+          "    global top",
+          "    top -= 1",
+          "    return a[top + 1]",
+          "push(4); push(5); pop(); push(6); push(7); pop(); pop()",
+          "print(top)"
+        ],
+        "lineTags": { "5": "stack-top-index", "9": "stack-top-index", "11": "stack-push-pop-peek" },
+        "verifyCode": [
+          "a = [0] * 8",
+          "top = -1",
+          "def push(x):",
+          "    global top",
+          "    top += 1",
+          "    a[top] = x",
+          "def pop():",
+          "    global top",
+          "    top -= 1",
+          "    return a[top + 1]",
+          "push(4); push(5); pop(); push(6); push(7); pop(); pop()",
+          "print(a[0], a[1], a[2])"
+        ]
+      }
+    },
+    "options": [
+      { "text": "4 6 7", "correct": true },
+      { "text": "4 6 0", "misconception": "stack-pop-erases", "whyWrong": "pop only moves top; the 7 stays in a[2] even though it is no longer on the stack." },
+      { "text": "4 5 6", "misconception": "stack-top-off-by-one", "whyWrong": "After pop(), top is back at 0, so push(6) reuses slot 1 and overwrites the 5." },
+      { "text": "6 7 0", "misconception": "stack-fifo-confusion", "whyWrong": "Pops remove from the top, not the bottom; 4 is never popped." }
+    ],
+    "explanation": "push 4 → a[0]=4; push 5 → a[1]=5; pop → top 0; push 6 → a[1]=6; push 7 → a[2]=7; two pops → top 0. Pops don't erase, so a = 4, 6, 7.",
+    "watchedVars": ["top", "a"]
+  },
+  {
+    "id": "stk-b-011",
+    "subconcepts": ["stack-op-sequence", "stack-push-pop-peek"],
+    "type": "trace",
+    "difficulty": "medium",
+    "stem": "In ops, -1 means pop. If we printed the stack right after the 4th value of ops was processed, what would be printed?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        ArrayDeque<Integer> s = new ArrayDeque<>();",
+          "        int[] ops = {5, -1, 8, 2, -1, 9};",
+          "        for (int x : ops) {",
+          "            if (x < 0) s.pop();",
+          "            else s.push(x);",
+          "        }",
+          "        System.out.println(s);",
+          "    }",
+          "}"
+        ],
+        "lineTags": { "7": "stack-push-pop-peek", "8": "stack-push-pop-peek", "10": "stack-op-sequence" },
+        "verifyCode": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        ArrayDeque<Integer> s = new ArrayDeque<>();",
+          "        int[] ops = {5, -1, 8, 2, -1, 9};",
+          "        for (int i = 0; i < 4; i++) {",
+          "            int x = ops[i];",
+          "            if (x < 0) s.pop();",
+          "            else s.push(x);",
+          "        }",
+          "        System.out.println(s);",
+          "    }",
+          "}"
+        ],
+        "optionTexts": ["[2, 8]", "[8, 2]", "[5, 8, 2]", "[8]"]
+      },
+      "python": {
+        "code": [
+          "s = []",
+          "ops = [5, -1, 8, 2, -1, 9]",
+          "for x in ops:",
+          "    if x < 0:",
+          "        s.pop()",
+          "    else:",
+          "        s.append(x)",
+          "print(s)"
+        ],
+        "lineTags": { "5": "stack-push-pop-peek", "7": "stack-push-pop-peek", "8": "stack-op-sequence" },
+        "verifyCode": [
+          "s = []",
+          "ops = [5, -1, 8, 2, -1, 9]",
+          "for x in ops[:4]:",
+          "    if x < 0:",
+          "        s.pop()",
+          "    else:",
+          "        s.append(x)",
+          "print(s)"
+        ],
+        "optionTexts": ["[8, 2]", "[2, 8]", "[5, 8, 2]", "[8]"]
+      }
+    },
+    "options": [
+      { "text": "[2, 8]", "correct": true },
+      { "text": "[8, 2]", "misconception": "stack-print-order", "whyWrong": "ArrayDeque.push adds at the head, and toString prints from the head, so the top (2) comes first. (A Python list prints bottom first.)" },
+      { "text": "[5, 8, 2]", "misconception": "stack-pop-is-peek", "whyWrong": "The -1 at position 2 pops the 5 off the stack." },
+      { "text": "[8]", "misconception": "off-by-one-bound", "whyWrong": "That is the state after only 3 values; the 4th value, 2, has been pushed." }
+    ],
+    "explanation": "5 → {5}; -1 → {}; 8 → {8}; 2 → {8, 2} with 2 on top. Java's ArrayDeque prints top-first: [2, 8]. A Python list prints bottom-first: [8, 2].",
+    "watchedVars": ["s"]
+  },
+  {
+    "id": "stk-b-012",
+    "subconcepts": ["stack-overflow-check", "stack-top-index"],
+    "type": "trace",
+    "difficulty": "medium",
+    "stem": "What is the value of top when the loop finishes?",
+    "variants": {
+      "python": {
+        "code": [
+          "N = 3",
+          "a = [0] * N",
+          "top = -1",
+          "for x in [4, 8, 15, 16]:",
+          "    if top < N - 1:",
+          "        top += 1",
+          "        a[top] = x",
+          "print(a)"
+        ],
+        "lineTags": { "5": "stack-overflow-check", "6": "stack-top-index" },
+        "verifyCode": [
+          "N = 3",
+          "a = [0] * N",
+          "top = -1",
+          "for x in [4, 8, 15, 16]:",
+          "    if top < N - 1:",
+          "        top += 1",
+          "        a[top] = x",
+          "print(top)"
+        ]
+      },
+      "java": {
+        "code": [
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        final int N = 3;",
+          "        int[] a = new int[N];",
+          "        int top = -1;",
+          "        for (int x : new int[]{4, 8, 15, 16})",
+          "            if (top < N - 1)",
+          "                a[++top] = x;",
+          "        System.out.println(java.util.Arrays.toString(a));",
+          "    }",
+          "}"
+        ],
+        "lineTags": { "7": "stack-overflow-check", "8": "stack-top-index" },
+        "verifyCode": [
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        final int N = 3;",
+          "        int[] a = new int[N];",
+          "        int top = -1;",
+          "        for (int x : new int[]{4, 8, 15, 16})",
+          "            if (top < N - 1)",
+          "                a[++top] = x;",
+          "        System.out.println(top);",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      { "text": "2", "correct": true },
+      { "text": "3", "misconception": "stack-overflow-check-wrong", "whyWrong": "When top is 2 (= N - 1) the stack is full, so the 4th push (16) is refused." },
+      { "text": "4", "misconception": "off-by-one-bound", "whyWrong": "top is the index of the top element, and at most N = 3 elements fit, so it cannot exceed 2." },
+      { "text": "1", "misconception": "stack-top-off-by-one", "whyWrong": "With top = -1 for empty, three elements give top = 2 (size = top + 1)." }
+    ],
+    "explanation": "4, 8 and 15 are pushed (top 0, 1, 2). For 16, top < N - 1 is 2 < 2, false, so the push is refused. top = 2.",
+    "watchedVars": ["top", "a"]
+  },
+  {
+    "id": "stk-b-013",
+    "subconcepts": ["stack-overflow-check", "stack-top-index"],
+    "type": "trace",
+    "difficulty": "hard",
+    "stem": "Two stacks share one array: stack 1 grows from the left, stack 2 from the right. What are t1 and t2 when the program ends?",
+    "variants": {
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "#define N 6",
+          "int a[N], t1 = -1, t2 = N;",
+          "void push1(int x) { if (t1 + 1 < t2) a[++t1] = x; }",
+          "void push2(int x) { if (t1 + 1 < t2) a[--t2] = x; }",
+          "int main(void) {",
+          "    for (int i = 1; i <= 4; i++) { push1(i); push2(i * 10); }",
+          "    for (int i = 0; i < N; i++) printf(\"%d \", a[i]);",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": { "4": "stack-overflow-check", "5": "stack-overflow-check", "7": "stack-top-index" },
+        "verifyCode": [
+          "#include <stdio.h>",
+          "#define N 6",
+          "int a[N], t1 = -1, t2 = N;",
+          "void push1(int x) { if (t1 + 1 < t2) a[++t1] = x; }",
+          "void push2(int x) { if (t1 + 1 < t2) a[--t2] = x; }",
+          "int main(void) {",
+          "    for (int i = 1; i <= 4; i++) { push1(i); push2(i * 10); }",
+          "    printf(\"%d %d\\n\", t1, t2);",
+          "    return 0;",
+          "}"
+        ]
+      },
+      "python": {
+        "code": [
+          "N = 6",
+          "a = [0] * N",
+          "t1, t2 = -1, N",
+          "def push1(x):",
+          "    global t1",
+          "    if t1 + 1 < t2:",
+          "        t1 += 1",
+          "        a[t1] = x",
+          "def push2(x):",
+          "    global t2",
+          "    if t1 + 1 < t2:",
+          "        t2 -= 1",
+          "        a[t2] = x",
+          "for i in range(1, 5):",
+          "    push1(i)",
+          "    push2(i * 10)",
+          "print(a)"
+        ],
+        "lineTags": { "6": "stack-overflow-check", "11": "stack-overflow-check", "14": "stack-top-index" },
+        "verifyCode": [
+          "N = 6",
+          "a = [0] * N",
+          "t1, t2 = -1, N",
+          "def push1(x):",
+          "    global t1",
+          "    if t1 + 1 < t2:",
+          "        t1 += 1",
+          "        a[t1] = x",
+          "def push2(x):",
+          "    global t2",
+          "    if t1 + 1 < t2:",
+          "        t2 -= 1",
+          "        a[t2] = x",
+          "for i in range(1, 5):",
+          "    push1(i)",
+          "    push2(i * 10)",
+          "print(t1, t2)"
+        ]
+      }
+    },
+    "options": [
+      { "text": "2 3", "correct": true },
+      { "text": "3 2", "misconception": "stack-overflow-check-wrong", "whyWrong": "In round 4, t1 + 1 = 3 is not < t2 = 3, so the array is full and both pushes are refused." },
+      { "text": "3 3", "misconception": "stack-overflow-check-wrong", "whyWrong": "push1(4) is refused too: the test t1 + 1 < t2 is 3 < 3, false." },
+      { "text": "2 4", "misconception": "stack-top-off-by-one", "whyWrong": "push2 decrements t2 BEFORE storing (a[--t2]), so after 3 pushes t2 = 6 - 3 = 3." }
+    ],
+    "explanation": "Rounds 1–3 fill a[0..2] = 1, 2, 3 and a[5], a[4], a[3] = 10, 20, 30, leaving t1 = 2, t2 = 3. In round 4 the array is full (t1 + 1 == t2), so both pushes are refused.",
+    "watchedVars": ["t1", "t2", "a"]
+  },
+  {
+    "id": "stk-b-043",
+    "subconcepts": ["stack-op-sequence", "stack-push-pop-peek"],
+    "type": "trace",
+    "difficulty": "hard",
+    "stem": "What is s right after the loop iteration with i = 4 finishes?",
+    "variants": {
+      "python": {
+        "code": [
+          "s = []",
+          "for i in range(1, 7):",
+          "    if i % 3 == 0:",
+          "        s.append(s.pop() * i)",
+          "    else:",
+          "        s.append(i)",
+          "print(s)"
+        ],
+        "lineTags": { "4": "stack-push-pop-peek", "6": "stack-push-pop-peek" },
+        "verifyCode": [
+          "s = []",
+          "for i in range(1, 5):",
+          "    if i % 3 == 0:",
+          "        s.append(s.pop() * i)",
+          "    else:",
+          "        s.append(i)",
+          "print(s)"
+        ]
+      }
+    },
+    "options": [
+      { "text": "[1, 6, 4]", "correct": true },
+      { "text": "[1, 2, 6, 4]", "misconception": "stack-pop-is-peek", "whyWrong": "s.pop() removes the 2 before 2 * 3 = 6 is pushed." },
+      { "text": "[2, 3, 4]", "misconception": "stack-fifo-confusion", "whyWrong": "pop() takes the top (2), not the bottom (1)." },
+      { "text": "[1, 6]", "misconception": "off-by-one-bound", "whyWrong": "That is the state after i = 3; i = 4 then pushes 4." }
+    ],
+    "explanation": "i=1 → [1]; i=2 → [1, 2]; i=3 → pop 2, push 6 → [1, 6]; i=4 → [1, 6, 4].",
+    "watchedVars": ["s", "i"]
+  },
+  {
+    "id": "stk-b-014",
+    "subconcepts": ["stack-push-pop-peek", "alias-same-object"],
+    "type": "trace",
+    "difficulty": "exam_plus",
+    "stem": "What is s[0] at the end?",
+    "variants": {
+      "python": {
+        "code": [
+          "s = []",
+          "row = [0]",
+          "for i in range(3):",
+          "    row.append(i)",
+          "    s.append(row)",
+          "s.pop()",
+          "print(len(s))"
+        ],
+        "lineTags": { "5": "alias-same-object", "6": "stack-push-pop-peek" },
+        "verifyCode": [
+          "s = []",
+          "row = [0]",
+          "for i in range(3):",
+          "    row.append(i)",
+          "    s.append(row)",
+          "s.pop()",
+          "print(s[0])"
+        ]
+      }
+    },
+    "options": [
+      { "text": "[0, 0, 1, 2]", "correct": true },
+      { "text": "[0, 0]", "misconception": "aliasing-vs-copy", "whyWrong": "append stores a reference to the same list, not a snapshot. Every element of s is the one list row, which keeps growing." },
+      { "text": "[0, 0, 1]", "misconception": "aliasing-vs-copy", "whyWrong": "s.pop() removes a reference from s; it does not remove anything from row." },
+      { "text": "[0, 1, 2]", "misconception": "off-by-one-bound", "whyWrong": "row starts as [0] and then 0, 1, 2 are appended, so it has four elements." }
+    ],
+    "explanation": "The same list object row is pushed three times. After the loop row is [0, 0, 1, 2]. pop() removes one reference; s[0] is still that same list.",
+    "watchedVars": ["s", "row"]
+  },
+  {
+    "id": "stk-b-044",
+    "subconcepts": ["stack-push-pop-peek", "stack-op-sequence"],
+    "type": "trace",
+    "difficulty": "exam_plus",
+    "stem": "java.util.Stack is a Vector, so remove(int index) is available. What does the last line print?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.Stack;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Stack<Integer> s = new Stack<>();",
+          "        for (int i = 1; i <= 5; i++) {",
+          "            s.push(i);",
+          "            if (s.size() > 3) s.remove(0);",
+          "        }",
+          "        System.out.println(s.get(0) + \" \" + s.peek() + \" \" + s.size());",
+          "    }",
+          "}"
+        ],
+        "lineTags": { "6": "stack-push-pop-peek", "7": "stack-op-sequence", "9": "stack-push-pop-peek" }
+      }
+    },
+    "verify": { "kind": "output" },
+    "options": [
+      { "text": "3 5 3", "correct": true },
+      { "text": "1 3 3", "misconception": "stack-print-order", "whyWrong": "Index 0 of a java.util.Stack is the BOTTOM; remove(0) drops the oldest element, not the top." },
+      { "text": "1 5 5", "misconception": "overload-vs-override", "whyWrong": "remove(0) with an int literal calls remove(int index), not remove(Object o). It removes the element at index 0." },
+      { "text": "4 5 2", "misconception": "lt-vs-le", "whyWrong": "The test is size() > 3, so the stack keeps 3 elements, not 2." }
+    ],
+    "explanation": "The stack keeps at most 3 elements by removing the bottom (index 0) whenever it grows to 4: after i=4 it is [2, 3, 4]; after i=5 it is [3, 4, 5]. get(0)=3, peek()=5, size 3.",
+    "watchedVars": ["s"]
+  }
+]

@@ -1,0 +1,194 @@
+---
+node: ds.stack.basics
+title: "Stack ADT, array implementation, overflow and underflow"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Explain **LIFO** and predict the result of any sequence of `push`, `pop` and `peek`.
+- Implement a stack on a fixed-size array with a `top` index, in C, C++, Java and Python.
+- Write the exact **overflow** and **underflow** conditions for both `top = -1` and `top = 0` conventions.
+- Trace array contents and `top` after each operation, including what stays in the array after a pop.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="stack-lifo,stack-push-pop-peek,stack-top-index">
+
+Think of a stack of plates. You put a plate **on top** and you take a plate **from the top**. The last plate you put down is the first one you pick up: **Last In, First Out (LIFO)**.
+
+| Operation | What it does | Cost |
+| --- | --- | --- |
+| `push(x)` | put `x` on top | O(1) |
+| `pop()` | remove the top element and return it | O(1) |
+| `peek()` / `top()` | return the top element **without removing it** | O(1) |
+| `isEmpty()` | is there anything on the stack? | O(1) |
+
+**Example.** Start empty. `push(4)`, `push(7)`, `push(1)`, `pop()`, `push(9)`, `pop()`, `pop()`.
+The pops return `1`, then `9`, then `7`. Only `4` is left.
+
+**Array implementation.** Keep an array `a` of capacity `N` and an integer `top` = index of the top element.
+With the common convention `top = -1` for an empty stack:
+
+```c
+void push(int x) { a[++top] = x; }   // move up first, then store
+int  pop(void)   { return a[top--]; } // read first, then move down
+int  peek(void)  { return a[top]; }
+```
+
+`++top` (pre-increment) moves to the next free slot **before** storing. `top--` (post-decrement) returns the current top **before** moving down. The number of elements is always `top + 1`.
+
+<Callout>A pop does **not** erase the value from the array. It only moves `top`. The old value stays in `a[top + 1]` until a later push overwrites it — trace questions love this.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="stack-op-sequence,stack-top-index">
+
+Step through the operations and watch both the stack and the underlying array (capacity 4, `top = -1` when empty).
+
+<StackViz capacity={4} frames={[
+  { op: "start", items: [], array: [null, null, null, null], top: -1, note: "Empty: top = -1" },
+  { op: "push(4)", items: [4], array: [4, null, null, null], top: 0, note: "++top → 0, a[0] = 4" },
+  { op: "push(7)", items: [4, 7], array: [4, 7, null, null], top: 1, note: "++top → 1, a[1] = 7" },
+  { op: "push(1)", items: [4, 7, 1], array: [4, 7, 1, null], top: 2, note: "++top → 2, a[2] = 1" },
+  { op: "pop() → 1", items: [4, 7], array: [4, 7, 1, null], top: 1, note: "returns a[2] = 1, then top → 1. The 1 is still in a[2]!" },
+  { op: "push(9)", items: [4, 7, 9], array: [4, 7, 9, null], top: 2, note: "++top → 2, a[2] = 9 overwrites the old 1" },
+  { op: "pop() → 9", items: [4, 7], array: [4, 7, 9, null], top: 1, note: "returns 9, top → 1" },
+  { op: "pop() → 7", items: [4], array: [4, 7, 9, null], top: 0, note: "returns 7, top → 0" }
+]} />
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="stack-push-pop-peek,stack-op-sequence,stack-overflow-check,stack-underflow-check">
+
+<WorkedExample id="we1" title="A sequence of operations (Python list as a stack)" lang="python" subconcepts="stack-push-pop-peek,stack-op-sequence"
+  code={`s = []
+s.append(5)
+s.append(2)
+s.append(8)
+x = s.pop()
+s.append(x * 2)
+y = s.pop() + s.pop()
+print(x, y, s)`}
+  output="8 18 [5]"
+  steps={[
+    { line: 1, note: "An empty list used as a stack. The END of the list is the top.", vars: { s: "[]" } },
+    { line: 2, note: "append pushes 5 on top.", vars: { s: "[5]" } },
+    { line: 3, note: "Push 2.", vars: { s: "[5, 2]" } },
+    { line: 4, note: "Push 8. Top is now 8.", vars: { s: "[5, 2, 8]" } },
+    { line: 5, note: "pop() removes and returns the top: x = 8.", vars: { s: "[5, 2]", x: "8" } },
+    { line: 6, note: "Push x * 2 = 16.", vars: { s: "[5, 2, 16]", x: "8" } },
+    { line: 7, note: "Left operand first: pop() → 16, then pop() → 2. y = 18.", vars: { s: "[5]", x: "8", y: "18" } },
+    { line: 8, note: "Prints x, y and what remains.", vars: { s: "[5]", x: "8", y: "18" }, out: "8 18 [5]" }
+  ]} />
+
+<WorkedExample id="we2" title="Array stack with top = -1 (C)" lang="c" subconcepts="stack-top-index,stack-push-pop-peek"
+  code={`#include <stdio.h>
+int a[5], top = -1;
+void push(int x) { a[++top] = x; }
+int pop(void) { return a[top--]; }
+int main(void) {
+    push(3); push(6); push(9);
+    int p = pop();
+    push(p + 1);
+    printf("%d %d %d\\n", top, a[top], p);
+    return 0;
+}`}
+  output="2 10 9"
+  steps={[
+    { line: 2, note: "Global array, top = -1 means empty.", vars: { top: "-1", a: "[0,0,0,0,0]" } },
+    { line: 6, note: "push(3): ++top → 0, a[0] = 3. push(6): a[1] = 6. push(9): a[2] = 9.", vars: { top: "2", a: "[3,6,9,0,0]" } },
+    { line: 7, note: "pop() returns a[2] = 9, then top-- → 1.", vars: { top: "1", a: "[3,6,9,0,0]", p: "9" } },
+    { line: 8, note: "push(10): ++top → 2, a[2] = 10 (overwrites the 9).", vars: { top: "2", a: "[3,6,10,0,0]", p: "9" } },
+    { line: 9, note: "top = 2, a[top] = 10, p = 9.", vars: { top: "2", a: "[3,6,10,0,0]", p: "9" }, out: "2 10 9" }
+  ]} />
+
+<WorkedExample id="we3" title="Overflow and underflow checks (Java)" lang="java" subconcepts="stack-overflow-check,stack-underflow-check"
+  code={`public class Main {
+    static int[] a = new int[3];
+    static int top = -1;
+    static boolean push(int x) {
+        if (top == a.length - 1) return false;
+        a[++top] = x;
+        return true;
+    }
+    static int pop() {
+        if (top == -1) return -999;
+        return a[top--];
+    }
+    public static void main(String[] args) {
+        int ok = 0;
+        for (int i = 1; i <= 4; i++) if (push(i * 10)) ok++;
+        System.out.println(ok + " " + pop() + " " + pop() + " " + pop() + " " + pop());
+    }
+}`}
+  output="3 30 20 10 -999"
+  steps={[
+    { line: 5, note: "Full when top == capacity - 1 = 2.", vars: { top: "-1" } },
+    { line: 15, note: "i=1,2,3: pushes 10, 20, 30 succeed (top becomes 2).", vars: { top: "2", ok: "3", a: "[10,20,30]" } },
+    { line: 15, note: "i=4: top == 2 == a.length - 1, so push(40) is refused: overflow.", vars: { top: "2", ok: "3" } },
+    { line: 16, note: "String concatenation evaluates left to right: pops give 30, 20, 10.", vars: { top: "-1" } },
+    { line: 10, note: "The 4th pop finds top == -1: underflow, returns the sentinel -999.", vars: { top: "-1" }, out: "3 30 20 10 -999" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="stack-push-pop-peek,stack-underflow-check">
+
+| | Push | Pop | Peek | Pop on empty |
+| --- | --- | --- | --- | --- |
+| **C** (array) | `a[++top] = x` | `a[top--]` | `a[top]` | no check unless you write one; reading `a[-1]` is undefined behaviour |
+| **C++** `std::stack` | `s.push(x)` | `s.pop()` returns **void** | `s.top()` | undefined behaviour — check `s.empty()` first |
+| **Java** `ArrayDeque` / `Stack` | `push(x)` | `pop()` returns the element | `peek()` | `pop()` throws (`NoSuchElementException` / `EmptyStackException`); `peek()` on `ArrayDeque` returns `null` |
+| **Python** `list` | `append(x)` | `pop()` returns the element | `s[-1]` | `IndexError: pop from empty list` |
+
+<Callout>In C++, `s.pop()` does not return the value. Read `s.top()` first, then `s.pop()`.</Callout>
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="stack-top-index,stack-overflow-check,stack-underflow-check">
+
+<Trap title="LIFO, not FIFO" misconception="stack-fifo-confusion">Pops come out in **reverse** push order. If you pushed 1, 2, 3, the first pop is 3.</Trap>
+
+<Trap title="Mixing the two top conventions" misconception="stack-top-off-by-one">With `top = -1` for empty, size = `top + 1` and push uses `a[++top]`. With `top = 0` for empty (top = next free slot), size = `top` and push uses `a[top++]`. Mixing them gives off-by-one errors.</Trap>
+
+<Trap title="Overflow condition" misconception="stack-overflow-check-wrong">With `top = -1` start, the stack is full when `top == N - 1`, not `top == N`. Checking `top == N` lets one push write past the end of the array.</Trap>
+
+<Trap title="pop vs peek" misconception="stack-pop-is-peek">`peek` leaves the element on the stack; `pop` removes it. Calling `pop()` inside a `print` changes the stack.</Trap>
+
+<Trap title="Popped values are still in the array" misconception="stack-top-off-by-one">After `pop()`, `a[top + 1]` still holds the old value. Questions that print the raw array show it.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="stack-push-pop-peek">
+
+| Operation | Array stack | Notes |
+| --- | --- | --- |
+| push / pop / peek / isEmpty | O(1) | just index arithmetic |
+| search for a value | O(n) | not a stack operation; you would pop or scan |
+| space | O(N) | fixed capacity N, even when nearly empty |
+
+A dynamic array (Python list, `ArrayList`) gives **amortised** O(1) push when it has to grow.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="stack-lifo,stack-top-index,stack-overflow-check,stack-underflow-check">
+
+<CheatSheet>
+
+- **LIFO**: last pushed = first popped.
+- `top = -1` empty · push `a[++top] = x` · pop `a[top--]` · size `top + 1`
+- **Overflow** `top == N - 1` · **Underflow** `top == -1`
+- `top = 0` convention: push `a[top++] = x` · pop `a[--top]` · size `top` · full when `top == N`
+- Pop leaves the old value in the array.
+- C++ `pop()` returns void; Java `ArrayDeque.peek()` on empty → `null`, `pop()` throws; Python `pop()` on empty → `IndexError`.
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="stack-lifo,stack-top-index">
+
+<CheckYourself ids="stk-b-001,stk-b-004,stk-b-012,stk-b-020" />
+
+</Section>

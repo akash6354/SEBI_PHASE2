@@ -27,6 +27,9 @@ export type QuestionRow = {
   templateId: string | null;
   seed: number | null;
   contentHash: string;
+  /** Recorded execution trace (template instances / Python harness). */
+  trace?: unknown;
+  params?: Record<string, unknown> | null;
   /** The authored input, kept for the verifier. */
   input: QuestionInput;
   file: string;

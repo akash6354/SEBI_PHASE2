@@ -71,7 +71,9 @@ export async function run(req: RunRequest): Promise<RunResult> {
         version: rt.version,
         files,
         stdin: req.stdin ?? "",
-        run_timeout: req.runTimeoutMs ?? 3000,
+        // The JVM compiles the source in-process on several threads: give it more wall and CPU time.
+        run_timeout: req.lang === "java" ? Math.max(req.runTimeoutMs ?? 3000, 8000) : (req.runTimeoutMs ?? 3000),
+        run_cpu_time: req.lang === "java" ? 15000 : (req.runTimeoutMs ?? 3000),
         compile_timeout: req.compileTimeoutMs ?? 15000,
         ...(req.memoryLimitBytes ? { run_memory_limit: req.memoryLimitBytes } : {}),
       }),

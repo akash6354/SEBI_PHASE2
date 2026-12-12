@@ -1,0 +1,38 @@
+/** Verification ledger (docs/DECISIONS.md D-011): committed results of content:verify. */
+import fs from "node:fs";
+import path from "node:path";
+import { CONTENT_DIR } from "@/lib/content/syllabus";
+import type { BlindPass } from "./verify-question";
+
+export type LedgerEntry = { hash: string; ok: boolean; verifiedAt: string; log: string[] };
+export type Ledger = Record<string, LedgerEntry>;
+
+const DIR = path.join(CONTENT_DIR, "verification");
+const LEDGER = path.join(DIR, "ledger.json");
+const BLIND = path.join(DIR, "blind-passes.json");
+
+export function readLedger(): Ledger {
+  try { return JSON.parse(fs.readFileSync(LEDGER, "utf8")) as Ledger; } catch { return {}; }
+}
+
+export function writeLedger(l: Ledger) {
+  fs.mkdirSync(DIR, { recursive: true });
+  const sorted = Object.fromEntries(Object.entries(l).sort(([a], [b]) => a.localeCompare(b)));
+  fs.writeFileSync(LEDGER, JSON.stringify(sorted, null, 1) + "\n");
+}
+
+/** Blind passes keyed by `${groupId}@${hash}` so an edited question needs fresh passes. */
+export type BlindPassFile = Record<string, BlindPass[]>;
+
+export function readBlindPasses(): BlindPassFile {
+  try { return JSON.parse(fs.readFileSync(BLIND, "utf8")) as BlindPassFile; } catch { return {}; }
+}
+export function writeBlindPasses(b: BlindPassFile) {
+  fs.mkdirSync(DIR, { recursive: true });
+  fs.writeFileSync(BLIND, JSON.stringify(b, null, 1) + "\n");
+}
+
+export function isVerified(l: Ledger, id: string, hash: string): LedgerEntry | null {
+  const e = l[id];
+  return e && e.ok && e.hash === hash ? e : null;
+}

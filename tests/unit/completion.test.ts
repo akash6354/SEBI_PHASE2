@@ -52,6 +52,17 @@ describe("completion rule", () => {
     expect(r.criteria.find((c) => c.id === "coverage")?.met).toBe(false);
   });
 
+  it("the same question answered in two languages counts once", () => {
+    const one = q({ type: "output", difficulty: "easy", groupId: "same", language: "python" });
+    const two = { ...one, id: one.id + ".java", language: "java" };
+    const other = q({ type: "output", difficulty: "easy", language: "python" });
+    const cov = computeCoverage({ nodeId: NODE, applicableTypes: ["output"], questions: [one, two, other], attempts: [attempt(one), attempt(two)], preferredLanguages: ["python", "java"], minCorrectPerCell: 2 });
+    expect(cov.byKey.get("output|easy")?.satisfied).toBe(false);
+    // with only one group available, that one group is enough
+    const thin = computeCoverage({ nodeId: NODE, applicableTypes: ["output"], questions: [one, two], attempts: [attempt(one)], preferredLanguages: ["python", "java"], minCorrectPerCell: 2 });
+    expect(thin.byKey.get("output|easy")?.satisfied).toBe(true);
+  });
+
   it("counts a cell only in a preferred language (language-neutral counts everywhere)", () => {
     const qs = bank();
     const javaQs = bank(["output"]).map((x) => ({ ...x, language: "java" }));

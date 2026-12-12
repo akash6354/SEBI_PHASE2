@@ -97,14 +97,17 @@ export type Misconception = z.infer<typeof MisconceptionsFile>["misconceptions"]
 
 /* ---------------- questions (authored) ---------------- */
 
+/** Code may be written as one string or as an array of lines (joined with "\n"). */
+export const CodeText = z.union([z.string().min(1), z.array(z.string()).min(1)]).transform((v) => (Array.isArray(v) ? v.join("\n") : v));
+
 /** Per-language code with line-level concept tags ("4": "post-increment-value"). */
 export const CodeVariant = z.object({
-  code: z.string().min(1),
+  code: CodeText,
   lineTags: z.record(z.string().regex(/^\d+$/), kebab).default({}),
   /** Optional per-language option texts when the output differs by language (e.g. formatting). */
   optionTexts: z.array(z.string()).optional(),
   /** For trace questions: code that prints the traced value instead of (or in addition to) the original. */
-  verifyCode: z.string().optional(),
+  verifyCode: CodeText.optional(),
   /** Bug questions: the 1-based line that the fix changes (verified by diffing buggy vs fixed). */
   bugLine: z.number().int().positive().optional(),
   /** gcc warning flags that are the point of the question (e.g. "-Wparentheses"); any other warning rejects it. */
@@ -117,8 +120,14 @@ export const OptionInput = z.object({
   misconception: kebab.nullable().default(null),
   whyWrong: z.string().nullable().default(null),
   /** For fill_line / syntax / equivalence: the per-language code this option stands for, verified by execution. */
-  code: z.partialRecord(Lang, z.string()).optional(),
+  code: z.partialRecord(Lang, CodeText).optional(),
 });
+
+/** One expected output for all languages, or one per language. */
+export const ExpectedOutput = z.union([z.string(), z.partialRecord(Lang, z.string())]);
+export function expectedFor(e: z.infer<typeof ExpectedOutput>, lang: Lang): string | undefined {
+  return typeof e === "string" ? e : e[lang];
+}
 
 export const Verification = z.discriminatedUnion("kind", [
   /** stdout of each variant must equal the correct option text (normalised). */
@@ -128,19 +137,38 @@ export const Verification = z.discriminatedUnion("kind", [
   /** Execution outcome (compile_error | runtime_error | infinite_loop | ok) must match the correct option's outcome. */
   z.object({ kind: z.literal("error_class"), outcomes: z.record(z.string(), z.enum(["compile_error", "runtime_error", "infinite_loop", "ok"])) }),
   /** Each option's code is spliced at a placeholder; only the correct one yields expectedOutput. */
-  z.object({ kind: z.literal("fill_line"), placeholder: z.string().default("/*__BLANK__*/"), expectedOutput: z.string() }),
+  z.object({ kind: z.literal("fill_line"), placeholder: z.string().default("/*__BLANK__*/"), expectedOutput: ExpectedOutput }),
   /** Exactly the correct option's snippet compiles/runs without error. */
   z.object({ kind: z.literal("syntax") }),
   /** Buggy code output != expectedOutput; `fixed` code output == expectedOutput. */
-  z.object({ kind: z.literal("bug"), expectedOutput: z.string(), fixed: z.partialRecord(Lang, z.string()) }),
+  z.object({ kind: z.literal("bug"), expectedOutput: ExpectedOutput, fixed: z.partialRecord(Lang, CodeText) }),
   /** Options are snippets; the correct option lists exactly the ones whose outputs match the reference. */
   z.object({ kind: z.literal("equivalence") }),
+  /**
+   * "What does this function compute": the variant's verifyCode prints the function's results on fixed inputs;
+   * each option carries a reference program (option.code) printing what that description would give.
+   * Exactly the keyed option must agree.
+   */
+  z.object({ kind: z.literal("compute") }),
   /** Theory: two independent blind passes must agree with the key (SPEC §9.3). */
   z.object({ kind: z.literal("theory") }),
 ]);
 export type Verification = z.infer<typeof Verification>;
 
-export const QuestionInput = z
+const THEORY_BY_DEFAULT = new Set<string>(["concept", "complexity", ...ENGLISH_TYPES]);
+/** verify defaults by type: theory for concept/complexity/English, otherwise execution output. */
+function withDefaultVerify(v: unknown): unknown {
+  if (v && typeof v === "object" && !("verify" in v)) {
+    const t = (v as { type?: string }).type ?? "";
+    const variants = Object.values((v as { variants?: Record<string, { verifyCode?: unknown }> }).variants ?? {});
+    const hasVerifyCode = variants.some((x) => x && x.verifyCode !== undefined);
+    const kind = THEORY_BY_DEFAULT.has(t) ? "theory" : t === "compute" ? "compute" : hasVerifyCode ? "verify_code" : "output";
+    return { ...v, verify: { kind } };
+  }
+  return v;
+}
+
+export const QuestionInput = z.preprocess(withDefaultVerify, z
   .object({
     id: kebab,
     nodeIds: z.array(kebab).min(1).optional(), // defaults to the folder's node
@@ -151,7 +179,7 @@ export const QuestionInput = z
     /** Language-neutral questions omit variants. */
     variants: z.partialRecord(Lang, CodeVariant).optional(),
     /** Code shown for language-neutral questions (pseudo-code, JSON, regex…), if any. */
-    code: z.string().optional(),
+    code: CodeText.optional(),
     options: z.array(OptionInput).min(2).max(5),
     explanation: z.string().min(10),
     watchedVars: z.array(z.string()).default([]),
@@ -169,8 +197,8 @@ export const QuestionInput = z
     if (new Set(texts).size !== texts.length) ctx.addIssue({ code: "custom", message: "options must be distinct" });
     const needsCode = !["theory"].includes(q.verify.kind);
     if (needsCode && !q.variants) ctx.addIssue({ code: "custom", message: `verify.kind=${q.verify.kind} needs code variants` });
-  });
-export type QuestionInput = z.infer<typeof QuestionInput>;
+  }));
+export type QuestionInput = z.output<typeof QuestionInput>;
 
 export const QuestionFile = z.array(QuestionInput);
 
