@@ -39,3 +39,6 @@ Piston runs Java 15 in single-file source mode and Python directly, so compile/s
 Doubt resolution needs "2 different days". Days are computed in the learner's timezone, default `Asia/Kolkata` (the exam is in India), editable in Settings.
 ### D-013 Weak detection after recovery
 Weak triggers (rolling accuracy, repeated misconceptions) only count attempts and doubts since the topic last changed state. Otherwise a topic that just passed its mini-gauntlet (15 answers) would be re-flagged at once by the older misses still inside the 20-attempt window, or by doubts that cannot resolve until a second day. A failed spaced review still makes it weak immediately.
+
+### D-014 AI calls: no temperature parameter; refusal fallback on
+The spec asks for "temperature 0" grading. As of the 2026-10-21 API version the Messages API rejects `temperature`, so grading consistency comes from a fixed rubric (content file), a fixed system prompt, a Zod-validated structured output, and calibration against reference answers (`npm run grader:calibrate`). The model is `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`, as the spec says). Requests enable the server-side refusal fallback (`fallbacks: "default"`), so a safety-classifier decline is retried on a fallback model inside the same call; remove `FALLBACK` in `lib/ai.ts` to turn it off.
