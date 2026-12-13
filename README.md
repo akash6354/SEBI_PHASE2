@@ -5,7 +5,7 @@ A personal web app (installable PWA) for preparing the **SEBI Grade A — IT str
 ## Quick start (everything in Docker)
 
 ```bash
-cp .env.example .env          # optional: add ANTHROPIC_API_KEY for AI grading / tutor
+cp .env.example .env          # optional: add GROQ_API_KEY (free) or ANTHROPIC_API_KEY for AI grading / tutor
 docker compose up -d --build
 npm run piston:setup          # one-off: installs C/C++ (gcc), Java and Python 3 into Piston (several minutes)
 ```
@@ -32,17 +32,21 @@ npm run dev                   # http://localhost:3000
 | `npm run test:e2e` | Playwright flows |
 | `npm run seed` | Validate all content with Zod and load it into Postgres |
 | `npm run content:verify` | Run every question (and coding problem) through the verification pipeline (Piston); `-- --fill-coding` fills hidden-test outputs from reference solutions |
-| `npm run content:blind` | Two independent blind passes for theory questions (API key, or `--export` / `--import` for other solvers) |
+| `npm run content:blind` | Two independent blind passes for theory questions (AI key, or `--export` / `--import` for other solvers) |
 | `npm run content:pool` | Generate and verify template instances into the offline pool |
 | `npm run content:stats` | Coverage report vs targets (also at `/admin/content`) |
-| `npm run grader:calibrate` | Compare AI grader scores with calibration targets (needs API key) |
+| `npm run grader:calibrate` | Compare AI grader scores with calibration targets (needs an AI key) |
 | `npm run piston:setup` | Install the 4 language runtimes into Piston |
 
 ## Project status
 
 All feature areas are built; content is still small (one complete leaf). See [`docs/AUDIT.md`](docs/AUDIT.md) and `npm run content:stats`.
 
-## Without an API key
+## AI key (optional, free option)
+
+Get a free key at https://console.groq.com/keys and put it in `.env.local` as `GROQ_API_KEY=gsk_...`. It powers writing grading, explain-back grading, the AI tutor and theory blind passes (`openai/gpt-oss-120b`, with `qwen/qwen3.8-27b` as the second blind solver; change with `GROQ_MODEL` / `GROQ_MODEL_2`). An `ANTHROPIC_API_KEY` works too; Groq wins if both are set. Never put a key in `.env.example` (it is committed).
+
+## Without an AI key
 
 Everything works. AI grading falls back to a rubric checklist, model answer, key points and deterministic checks; explain-back falls back to self-checking against key points; the AI tutor shows as unavailable.
 

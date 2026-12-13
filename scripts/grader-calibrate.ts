@@ -1,6 +1,6 @@
 /**
  * npm run grader:calibrate — grades every calibration answer with the AI grader and reports how far its
- * scores deviate from the target scores (SPEC §7.3). Needs ANTHROPIC_API_KEY.
+ * scores deviate from the target scores (SPEC §7.3). Needs GROQ_API_KEY or ANTHROPIC_API_KEY.
  */
 import { loadEnglish } from "@/lib/writing/content";
 import { gradeWriting } from "@/lib/writing/grade";
@@ -9,7 +9,7 @@ import { aiAvailable } from "@/lib/ai";
 
 async function main() {
   const e = loadEnglish();
-  if (!aiAvailable()) { console.log(`${e.calibration.length} calibration answers on file. Set ANTHROPIC_API_KEY to run the calibration.`); return; }
+  if (!aiAvailable()) { console.log(`${e.calibration.length} calibration answers on file. Set GROQ_API_KEY or ANTHROPIC_API_KEY to run the calibration.`); return; }
   const tasks = new Map<string, Record<string, unknown>>([...e.essays, ...e.precis, ...e.comprehension].map((t) => [t.id, t as unknown as Record<string, unknown>]));
   const rows: { id: string; kind: string; target: number; got: number; perCriterion: string }[] = [];
   for (const c of e.calibration) {

@@ -1,3 +1,4 @@
+import { aiAvailable } from "@/lib/ai";
 import { notFound } from "next/navigation";
 import { and, desc, eq } from "drizzle-orm";
 import { requireUser } from "@/lib/identity";
@@ -35,7 +36,7 @@ export default async function WritingTaskPage({ params, searchParams }: PageProp
       versions={versions as never}
       initialView={typeof sp.view === "string" ? Number(sp.view) : null}
       pasteGuard={settingsOf(user).pasteGuard}
-      aiEnabled={!!process.env.ANTHROPIC_API_KEY}
+      aiEnabled={aiAvailable()}
     />
   );
 }

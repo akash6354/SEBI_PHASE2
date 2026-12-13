@@ -3,14 +3,15 @@
  * Theory questions are verified by TWO independent blind passes (SPEC §9.3): each solver sees the question
  * with options in its own order and never sees the key. Passes are stored in
  * content/verification/blind-passes.json; content:verify then accepts a question only if both agree with the key.
- *  - With ANTHROPIC_API_KEY: runs two passes per question (different prompts and option orders).
+ *  - With an AI key (GROQ_API_KEY or ANTHROPIC_API_KEY): two passes per question with different prompts,
+ *    option orders and (when available) different model families: AI_MODEL for pass a, AI_MODEL_2 for pass b.
  *  - Without: --export writes an unkeyed solving sheet; --import merges a solver's answers back.
  */
 import fs from "node:fs";
 import { z } from "zod";
 import { loadAuthoredQuestions, seededShuffle } from "@/lib/content/questions";
 import { readBlindPasses, writeBlindPasses } from "@/lib/verify/ledger";
-import { aiAvailable, aiJson, AI_MODEL } from "@/lib/ai";
+import { aiAvailable, aiJson, AI_MODEL, AI_MODEL_2 } from "@/lib/ai";
 
 const args = process.argv.slice(2);
 const opt = (n: string) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -60,11 +61,12 @@ async function main() {
   for (const r of need) {
     const have = passes[key(r)] ?? [];
     for (const [id, system] of Object.entries(PROMPTS)) {
-      const solver = `${AI_MODEL}/${id}`;
+      const model = id === "a" ? AI_MODEL : AI_MODEL_2;
+      const solver = `${model}/${id}`;
       if (have.some((p) => p.solver === solver)) continue;
       const opts = seededShuffle(r.options.map((o) => o.text), `${r.id}:${id}`);
       const user = `${r.stem}\n${r.code ? `\n\`\`\`\n${r.code}\n\`\`\`\n` : ""}\nOptions:\n${opts.map((t, i) => `${i + 1}. ${t}`).join("\n")}`;
-      const res = await aiJson({ schema: Answer, system, user, effort: "high" });
+      const res = await aiJson({ schema: Answer, system, user, effort: "high", model });
       const chosen = opts[res.choice - 1] ?? "";
       have.push({ solver, chosenText: chosen, at: new Date().toISOString() });
     }

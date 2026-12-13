@@ -38,7 +38,7 @@ Lesson with all §6.3 sections (≥3 worked examples with traces, visualizer whe
 - Engine logic = pure functions with unit tests (`lib/engine/*`). Topic state transitions only in `lib/engine/state.ts`. Generators and verifiers have tests.
 - Modules: `lib/engine`, `lib/content`, `lib/writing`, `lib/mocks`, `lib/analytics`, `lib/offline`, `lib/identity.ts`.
 - Mobile-first, keyboard-friendly, fast (<200 ms to next question locally). Dark mode default.
-- App must be fully usable without `ANTHROPIC_API_KEY` (graceful fallbacks). Model from `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`).
+- App must be fully usable without an AI key (graceful fallbacks). Providers in `lib/ai.ts`: Groq (`GROQ_API_KEY`, free; `GROQ_MODEL`/`GROQ_MODEL_2`) preferred when set, else Anthropic (`ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, default `claude-sonnet-5-5`) — D-017. Keys go only in `.env.local`.
 
 ## Local dev
 - `docker compose up -d postgres piston` · `npm run piston:setup` · `npm run db:migrate` · `npm run seed` · `npm run dev`

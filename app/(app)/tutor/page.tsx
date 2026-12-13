@@ -18,7 +18,7 @@ export default async function TutorPage({ searchParams }: PageProps<"/tutor">) {
     <div className="mx-auto max-w-3xl space-y-4">
       <h1 className="text-2xl font-semibold">Ask about this</h1>
       {!aiAvailable() ? (
-        <p className="rounded-xl border p-4 text-sm text-muted-foreground">The AI tutor needs an API key (ANTHROPIC_API_KEY). Everything else works without it: use the explanation, “why the others are wrong”, trace mode and the lesson.</p>
+        <p className="rounded-xl border p-4 text-sm text-muted-foreground">The AI tutor needs an AI key: set GROQ_API_KEY (free) or ANTHROPIC_API_KEY in .env.local. Everything else works without it: use the explanation, “why the others are wrong”, trace mode and the lesson.</p>
       ) : (
         <>
           {q && <div className="rounded-xl border p-3 text-sm"><p className="whitespace-pre-wrap">{q.stem}</p>{q.code && <pre className="mt-2 max-h-56 overflow-auto rounded border bg-code-bg p-2 font-mono text-xs">{q.code}</pre>}</div>}

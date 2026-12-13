@@ -11,7 +11,7 @@ type Msg = { role: "user" | "assistant"; content: string };
 export async function POST(req: Request) {
   const user = await apiUser();
   if (!user) return Response.json({ error: "no user" }, { status: 401 });
-  if (!aiAvailable()) return Response.json({ error: "The AI tutor needs ANTHROPIC_API_KEY." }, { status: 503 });
+  if (!aiAvailable()) return Response.json({ error: "The AI tutor needs an AI key (GROQ_API_KEY or ANTHROPIC_API_KEY)." }, { status: 503 });
   const b = (await req.json()) as { questionId?: string; doubtId?: number; nodeId?: string; sectionId?: string; messages: Msg[] };
   const syl = getSyllabus();
   const parts: string[] = [];

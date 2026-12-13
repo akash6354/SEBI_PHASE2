@@ -28,11 +28,11 @@ The **engine and every feature area exist**; the **content is at roughly 1–7 %
 | 6.9 | Trace mode, first divergence, lineTags | 🟡 | Works for Python (settrace harness in Piston). C/C++/Java instrumented traces not built; those variants show line concept tags only |
 | 6.10 | Confidence tags + negative-marking analytics | ✅ | |
 | 6.11 | Explain-back | ✅ | AI with key, self-check without |
-| 7 | Writing Lab: editor, checks, AI grading, rewrite + diff, error log, drills, knowledge bank, calibration | ✅ | AI grading/calibration not exercised (no API key); typing-speed trend in Analytics |
+| 7 | Writing Lab: editor, checks, AI grading, rewrite + diff, error log, drills, knowledge bank, calibration | ✅ | AI grading + calibration run via Groq (2 calibration answers: MAE 3 marks, grader slightly harsh; need ≥10 per task) |
 | 7.1 | English skills use topic states/doubts/weak | ❌ | Drills and writing do not yet drive Track E topic states (D-016) |
 | 8 | Practice modes 1–10 | 🟡 | All present; coding mock has no auto-lock at time-up (shows "time is up") |
 | 9.2 | Parametric generators, mutation operators, Piston-derived answers | 🟡 | Framework + pool done; **1 template** (target 300). Mutation operators are implemented per template, not yet as a shared library covering all 18 listed operators |
-| 9.3 | Verification pipeline | ✅ | Execution ×3, sanitizers (ASan+UBSan verified), warnings, nondeterminism, pg_trgm near-duplicates, theory blind passes (13 waiting — need two solvers or an API key: `npm run content:blind`) |
+| 9.3 | Verification pipeline | ✅ | Execution ×3, sanitizers (ASan+UBSan verified), warnings, nondeterminism, pg_trgm near-duplicates, theory blind passes (run via Groq: gpt-oss-120b + qwen3.8-27b; all 513 rows servable) |
 | 9.4 | Banked questions; LLM drafting via Message Batches | 🟡 | 47 authored for one leaf; `content:generate:llm` not built |
 | 9.5 | Volume targets | ❌ | See `npm run content:stats` |
 | 9.6 | content:stats + /admin/content | ✅ | |
@@ -48,6 +48,6 @@ The **engine and every feature area exist**; the **content is at roughly 1–7 %
 ## Next steps, in order
 
 1. Install as an app on Android/desktop by hand (not testable in Playwright).
-2. Provide an `ANTHROPIC_API_KEY` (or two independent solvers via `content:blind --export/--import`) so theory questions can be verified, writing can be AI-graded and `grader:calibrate` can run.
+2. Add more calibration answers (≥10 per task type) and re-run `npm run grader:calibrate` to check the Groq grader.
 3. Content, by `content:stats` priority: finish the other six Stacks leaves and the Operators / increment leaves (M1 scope), then DS → Algorithms → OOP → Strings; two templates per leaf first, since each yields ~100+ verified instances.
 4. The remaining visualizers, C/C++/Java instrumented traces, a shared mutation-operator library, `content:generate:llm`, and Track E topic states.

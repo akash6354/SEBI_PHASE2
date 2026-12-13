@@ -263,7 +263,7 @@ export function Player({ sessionId, back, aiEnabled }: { sessionId: string; back
             <Button size="sm" variant="outline" onClick={() => setShowExplain((x) => !x)}>{showExplain ? "Hide" : "Show"} explanation <kbd className="font-mono text-xs opacity-60">E</kbd></Button>
             {q.code && <Button size="sm" variant="outline" onClick={() => setPanel((p) => (p === "trace" ? null : "trace"))}><ListOrdered /> Trace mode <kbd className="font-mono text-xs opacity-60">T</kbd></Button>}
             {q.code && q.language && <Button size="sm" variant="outline" onClick={() => setPanel((p) => (p === "run" ? null : "run"))}><Play /> Run it yourself</Button>}
-            <Button size="sm" variant="outline" disabled={!aiEnabled} title={aiEnabled ? "Ask the AI tutor" : "Needs ANTHROPIC_API_KEY"} onClick={() => router.push(`/tutor?question=${q.id}${answered.doubtId ? `&doubt=${answered.doubtId}` : ""}`)}><Bot /> Ask AI</Button>
+            <Button size="sm" variant="outline" disabled={!aiEnabled} title={aiEnabled ? "Ask the AI tutor" : "Needs an AI key (GROQ_API_KEY)"} onClick={() => router.push(`/tutor?question=${q.id}${answered.doubtId ? `&doubt=${answered.doubtId}` : ""}`)}><Bot /> Ask AI</Button>
             <Button size="sm" variant="outline" disabled={!answered.doubtId} title={answered.doubtId ? "" : "Notes attach to a doubt"} onClick={() => setPanel((p) => (p === "note" ? null : "note"))}><StickyNote /> Add note</Button>
             <Button size="sm" variant="ghost" onClick={() => setPanel((p) => (p === "report" ? null : "report"))}><Flag /> Report issue</Button>
             <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setPanel((p) => (p === "help" ? null : "help"))}><Keyboard /> ?</Button>

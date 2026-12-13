@@ -3,6 +3,7 @@ import { settingsOf } from "@/lib/learner/data";
 import { readExamConfig } from "@/lib/exam-config";
 import { SwitchUserButton, BackupPanel, SettingsForm, ExamConfigEditor, ThemeSetting } from "./client";
 import Link from "next/link";
+import { aiAvailable, aiLabel } from "@/lib/ai";
 
 export const metadata = { title: "Settings" };
 
@@ -10,7 +11,7 @@ export default async function SettingsPage() {
   const user = await requireUser();
   const settings = settingsOf(user);
   const cfg = await readExamConfig();
-  const hasKey = !!process.env.ANTHROPIC_API_KEY;
+  const hasKey = aiAvailable();
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-2xl font-semibold">Settings</h1>
@@ -30,9 +31,9 @@ export default async function SettingsPage() {
 
       <Section title="AI features">
         <p className="text-sm">
-          API key: {hasKey ? <span className="text-ok">configured</span> : <span className="text-warn">not set</span>} · model <span className="font-mono">{process.env.ANTHROPIC_MODEL ?? "claude-sonnet-5-5"}</span>
+          AI key: {hasKey ? <span className="text-ok">configured</span> : <span className="text-warn">not set</span>} · <span className="font-mono">{aiLabel()}</span>
         </p>
-        <p className="text-sm text-muted-foreground">{hasKey ? "AI grading of writing, explain-back grading and the AI tutor are on." : "Everything works without it: writing uses the rubric checklist, model answer and deterministic checks; explain-back uses self-check against key points; the tutor is disabled. Set ANTHROPIC_API_KEY in .env.local to enable AI."}</p>
+        <p className="text-sm text-muted-foreground">{hasKey ? "AI grading of writing, explain-back grading and the AI tutor are on." : "Everything works without it: writing uses the rubric checklist, model answer and deterministic checks; explain-back uses self-check against key points; the tutor is disabled. Set GROQ_API_KEY (free at console.groq.com) or ANTHROPIC_API_KEY in .env.local to enable AI."}</p>
       </Section>
 
       <Section title="Exam pattern">

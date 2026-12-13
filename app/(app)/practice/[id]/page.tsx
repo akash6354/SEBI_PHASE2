@@ -1,3 +1,4 @@
+import { aiAvailable } from "@/lib/ai";
 import { requireUser } from "@/lib/identity";
 import { Player } from "./player";
 
@@ -8,5 +9,5 @@ export default async function PracticeSession({ params, searchParams }: PageProp
   const { id } = await params;
   const sp = await searchParams;
   const back = typeof sp.back === "string" && sp.back.startsWith("/") ? sp.back : "/dashboard";
-  return <Player sessionId={id} back={back} aiEnabled={!!process.env.ANTHROPIC_API_KEY} />;
+  return <Player sessionId={id} back={back} aiEnabled={aiAvailable()} />;
 }
