@@ -37,4 +37,7 @@ export type AttemptFact = {
   mode: AttemptMode;
   sessionId: string | null;
   createdAt: Date;
+  /** Sure / 50-50 / Guess tag (analytics only). */
+  confidence?: string | null;
+  timeMs?: number;
 };

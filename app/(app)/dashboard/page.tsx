@@ -6,6 +6,7 @@ import { StartSessionButton } from "@/components/start-session-button";
 import { StateBadge } from "@/components/state-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { readinessFor } from "@/lib/analytics/readiness";
 import { Flame, CalendarClock, CircleHelp, AlertTriangle, RotateCcw } from "lucide-react";
 
 export const metadata = { title: "Dashboard" };
@@ -13,9 +14,10 @@ export const metadata = { title: "Dashboard" };
 export default async function Dashboard() {
   const user = await requireUser();
   const settings = settingsOf(user);
-  const [next, reviews, weak, doubts, activity, cards] = await Promise.all([
-    recommendedNext(user, 5), dueReviews(user), weakTopics(user), openDoubts(user.id), activityByDay(user, 120), dueCards(user),
+  const [next, reviews, weak, doubts, activity, cards, rd] = await Promise.all([
+    recommendedNext(user, 5), dueReviews(user), weakTopics(user), openDoubts(user.id), activityByDay(user, 120), dueCards(user), readinessFor(user),
   ]);
+  const proj = rd.projection;
   const examDate = settings.examDate ? new Date(`${settings.examDate}T00:00:00`) : null;
   const daysLeft = examDate ? Math.ceil((examDate.getTime() - Date.now()) / 86_400_000) : null;
   const cont = weak.find((w) => w.weak) ? { href: `/topic/${weak.find((w) => w.weak)!.nodeId}`, label: "Fix a weak topic" }
@@ -38,6 +40,23 @@ export default async function Dashboard() {
           {daysLeft !== null ? <span><b>{daysLeft}</b> days to the exam</span> : <Link href="/settings" className="underline">Set your exam date</Link>}
         </div>
         <div className="flex items-center gap-1 rounded-xl border px-3 py-1.5 text-sm"><Flame className="size-4 text-warn" /><b>{activity.streak}</b> day streak</div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Link href="/analytics" className="rounded-xl border p-3 hover:bg-muted/40">
+          <p className="text-xs text-muted-foreground">Readiness</p>
+          <p className="text-3xl font-semibold">{rd.readiness.score}<span className="text-base text-muted-foreground">/100</span></p>
+          <p className="text-xs text-muted-foreground">syllabus mastery {Math.round(rd.readiness.parts.mastery * 100)}% (weighted) · {doubts.length} open doubts</p>
+        </Link>
+        <Link href="/mock" className="rounded-xl border p-3 hover:bg-muted/40">
+          <p className="text-xs text-muted-foreground">Projected Phase 2 score vs cutoffs</p>
+          {proj ? (
+            <>
+              <p className={cn("text-3xl font-semibold", !proj.passAll && "text-bad")}>{proj.total.toFixed(1)}%</p>
+              <p className="text-xs text-muted-foreground">P1 {proj.p1?.toFixed(0) ?? "—"}% (≥{proj.cutoffs.p1}) · P2 {proj.p2?.toFixed(0) ?? "—"}% (≥{proj.cutoffs.p2}) · aggregate ≥{proj.cutoffs.aggregate}%</p>
+            </>
+          ) : <p className="text-sm text-muted-foreground">Take a Paper 1 and a Paper 2 mock to see this.</p>}
+        </Link>
       </div>
 
       <Link href={cont.href} className={cn(buttonVariants({ size: "lg" }), "h-12 w-full text-base sm:w-auto")}>{cont.label} →</Link>

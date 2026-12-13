@@ -53,7 +53,7 @@ export async function attemptFacts(userId: number, nodeId?: string): Promise<Att
     questionId: a.questionId, groupId: q.groupId, nodeIds: q.nodeIds, type: q.type as QuestionType, difficulty: q.difficulty as Difficulty,
     language: q.language, subconceptTags: q.subconceptTags, misconceptionTargets: q.misconceptionTargets,
     isCorrect: a.isCorrect, skipped: a.skipped, notSure: a.notSure, misconceptionTag: a.misconceptionTag,
-    mode: a.mode as AttemptMode, sessionId: a.sessionId, createdAt: a.createdAt,
+    mode: a.mode as AttemptMode, sessionId: a.sessionId, createdAt: a.createdAt, confidence: a.confidence, timeMs: a.timeMs,
   }));
 }
 
