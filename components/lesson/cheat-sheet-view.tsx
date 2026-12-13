@@ -1,0 +1,24 @@
+import "server-only";
+import { evaluate } from "@mdx-js/mdx";
+import * as runtime from "react/jsx-runtime";
+import type { ReactNode } from "react";
+import type { LessonMeta } from "@/lib/content/lessons";
+
+/** Renders only the cheat-sheet section of a lesson (for the revision pages and printing). */
+export async function CheatSheetView({ lesson, kinds = ["cheat-sheet"] }: { lesson: LessonMeta; kinds?: string[] }) {
+  const mod = await evaluate(lesson.body, { ...runtime, development: false } as Parameters<typeof evaluate>[1]);
+  const Content = mod.default as unknown as (p: { components: Record<string, unknown> }) => ReactNode;
+  const none = () => null;
+  const pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
+  return (
+    <div className="prose-lesson text-sm">
+      <Content
+        components={{
+          Section: ({ kind, children }: { kind: string; children: ReactNode }) => (kinds.includes(kind) ? <>{children}</> : null),
+          CheatSheet: pass, Trap: ({ title, children }: { title: string; children: ReactNode }) => <div><b>{title}.</b> {children}</div>,
+          Callout: pass, WorkedExample: none, StackViz: none, CheckYourself: none,
+        }}
+      />
+    </div>
+  );
+}
