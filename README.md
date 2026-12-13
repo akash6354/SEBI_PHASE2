@@ -5,10 +5,12 @@ A personal web app (installable PWA) for preparing the **SEBI Grade A — IT str
 ## Quick start (everything in Docker)
 
 ```bash
-cp .env.example .env          # optional: add GROQ_API_KEY (free) or ANTHROPIC_API_KEY for AI grading / tutor
-docker compose up -d --build
+cp .env.example .env.local    # optional: add GROQ_API_KEY (free) or ANTHROPIC_API_KEY for AI grading / tutor
+docker compose up -d --build  # builds the app image (~2 GB RAM for the build), migrates, seeds, serves
 npm run piston:setup          # one-off: installs C/C++ (gcc), Java and Python 3 into Piston (several minutes)
 ```
+
+The app container reads AI keys from `.env` or `.env.local`; the database and runner addresses are fixed inside the compose network. Rebuild after pulling changes: `docker compose up -d --build app`.
 
 Open http://localhost:3000, type a username, and start. The same username on any device loads the same progress.
 

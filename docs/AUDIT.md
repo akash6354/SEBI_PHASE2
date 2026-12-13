@@ -16,7 +16,7 @@ The **engine and every feature area exist**; the **content is at roughly 1–7 %
 | 2 | Username identity, 10-year cookie + localStorage, switch user, export/import | ✅ | Same user across browsers verified with curl; import dedupes |
 | 3 | Editable exam config (file + Settings/Admin editor) | ✅ | All mocks/plan/analytics read it |
 | 4 | PWA: manifest, maskable icons, SW, installable | 🟡 | Manifest/icons/SW served; install prompt not tested on Android/desktop |
-| 5 | Stack (Next 16, Drizzle, Piston 4 runtimes, Shiki, CodeMirror, ts-fsrs, Serwist, Dexie, Anthropic, Recharts, Vitest, Playwright, compose) | ✅ | `docker compose up` for postgres+piston verified; the `app` image build not yet run |
+| 5 | Stack (Next 16, Drizzle, Piston 4 runtimes, Shiki, CodeMirror, ts-fsrs, Serwist, Dexie, Anthropic, Recharts, Vitest, Playwright, compose) | ✅ | Full `docker compose up -d --build` verified: app image builds (fonts self-hosted, no network needed), migrates, seeds, serves; all 5 Playwright flows pass against the container; C (with sanitizers), Java, Python and Groq reachable from it |
 | 6.1 | Syllabus map, strict, all nodes | ✅ | 228 leaves (183 Paper 2, 37 English, 8 extended), 64 misconception tags |
 | 6.2 | Topic states, pure module, tested | ✅ | `lib/engine/state.ts`, every (state × event) pair tested |
 | 6.3 | Lesson structure + visualizers | 🟡 | Lesson renderer, worked-example stepper and StackViz done. ArrayViz, MatrixViz, LinkedListViz, QueueViz, TreeViz, HeapViz, HashTableViz, RecursionTreeViz, DPTableViz, StringPointerViz, CallStackViz, VariableTableViz **not built yet** (the shared frame player exists) |

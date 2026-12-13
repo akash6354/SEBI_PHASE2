@@ -10,28 +10,32 @@ async function signIn(page: Page, name = user()) {
   return name;
 }
 
-/** Answers the current question: the right option, or (wrong=true) the first wrong one. */
-async function answer(page: Page, wrong: boolean) {
-  const q = await page.evaluate(async () => {
-    const id = location.pathname.split("/").pop();
-    const r = await fetch(`/api/sessions/${id}/next`);
-    return (await r.json()).question as { options: { id: string }[]; correctOption: string } | null;
-  });
-  if (!q) return false;
+type Served = { options: { id: string }[]; correctOption: string } | null;
+
+/** Runs `trigger` and returns the question the player itself loaded in response (no racing second fetch). */
+async function loadQuestion(page: Page, trigger: () => Promise<unknown>): Promise<Served> {
+  const res = page.waitForResponse((r) => /\/api\/sessions\/[^/]+\/next/.test(r.url()) && r.request().method() === "GET");
+  await trigger();
+  const q = ((await (await res).json()).question ?? null) as Served;
+  if (q) await expect(page.getByRole("radio").first()).toBeVisible();
+  return q;
+}
+
+/** Answers the displayed question: the right option, or (wrong=true) the first wrong one. */
+async function answer(page: Page, q: NonNullable<Served>, wrong: boolean) {
   const idx = q.options.findIndex((o) => (wrong ? o.id !== q.correctOption : o.id === q.correctOption));
   await page.keyboard.press(String(idx + 1));
   await expect(page.getByText(/Correct|Not quite|Skipped/).first()).toBeVisible();
-  return true;
 }
 
 test("username → same user on a second browser context, session survives reload", async ({ page, browser }) => {
   const name = await signIn(page);
   await page.reload();
-  await expect(page.getByText(`Hello, ${name}`)).toBeVisible();
+  await expect(page.getByRole("heading", { name: `Hello, ${name}` })).toBeVisible();
   const other = await browser.newContext();
   const p2 = await other.newPage();
   await signIn(p2, name.toUpperCase());
-  await expect(p2.getByText(`Hello, ${name}`)).toBeVisible();
+  await expect(p2.getByRole("heading", { name: `Hello, ${name}` })).toBeVisible();
   await other.close();
 });
 
@@ -39,14 +43,17 @@ test("learn → gauntlet → doubt → resolve progress", async ({ page }) => {
   await signIn(page);
   await page.goto("/topic/ds.stack.basics");
   await expect(page.getByRole("tab", { name: /The idea/ })).toBeVisible();
-  await page.getByRole("button", { name: /Start the Topic Gauntlet/ }).click();
+  let q = await loadQuestion(page, () => page.getByRole("button", { name: /Start the Topic Gauntlet/ }).click());
   await expect(page).toHaveURL(/\/practice\//);
+  expect(q).not.toBeNull();
   // Miss one on purpose, then answer a few correctly.
-  await answer(page, true);
+  await answer(page, q!, true);
   await expect(page.getByText(/added to Doubts/)).toBeVisible();
   for (let i = 0; i < 4; i++) {
-    await page.keyboard.press("n");
-    if (!(await answer(page, false))) break;
+    q = await loadQuestion(page, () => page.keyboard.press("n"));
+    if (!q) break;
+    await answer(page, q, false);
+    await expect(page.getByText(/^Correct/).first()).toBeVisible();
   }
   await page.goto("/doubts");
   await expect(page.getByText(/0\/2 fresh wins|1\/2 fresh wins/).first()).toBeVisible();
@@ -61,7 +68,7 @@ test("full Paper 2 mock: palette, submit, analysis", async ({ page }) => {
   await page.getByRole("button", { name: "Mark for review" }).click();
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Submit mock" }).click();
-  await expect(page.getByText(/analysis/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /analysis/ })).toBeVisible();
   await expect(page.getByText(/Correct \/ wrong \/ skipped/)).toBeVisible();
 });
 
@@ -71,11 +78,12 @@ test("writing task with a rewrite and a diff", async ({ page }) => {
   const box = page.getByLabel("Your answer");
   await box.fill("Plumbing of Finance\nPayment, clearing and depository systems decide whether trades complete. Reforms such as shorter settlement and margins made markets safer.");
   await page.getByRole("button", { name: "Submit for feedback" }).click();
-  await expect(page.getByText("Version 1")).toBeVisible();
+  // With an AI key, grading can wait out free-tier rate limits (Groq: ~8k tokens/min).
+  await expect(page.getByText("Version 1")).toBeVisible({ timeout: 90_000 });
   await page.getByRole("button", { name: "Rewrite this" }).click();
   await box.fill("Market Plumbing Matters\nPayment, clearing and depository systems decide whether and how fast trades settle and how defaults are handled. Shorter settlement, margins, default funds and electronic holdings have made markets safer and cheaper for all.");
   await page.getByRole("button", { name: "Submit rewrite" }).click();
-  await expect(page.getByText("Version 2")).toBeVisible();
+  await expect(page.getByText("Version 2")).toBeVisible({ timeout: 90_000 });
   await expect(page.getByText(/Changes from v1 to v2/)).toBeVisible();
 });
 
