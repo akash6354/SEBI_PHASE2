@@ -1,0 +1,183 @@
+---
+node: oop.abstraction.interfaces
+title: "Interfaces and when to use which"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Declare and implement Java interfaces, including several per class, default methods and constants.
+- Predict the compile errors interfaces cause (missing `public`, conflicting defaults, assigning constants).
+- Write the C++ and Python equivalents (pure abstract classes, ABCs).
+- Decide between an interface and an abstract class.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="java-interface,default-methods,multiple-interfaces,interface-vs-abstract">
+
+An **interface** is a pure contract: "anything of this type can do these things". It says nothing about how and holds no per-object state.
+
+```java
+interface Payable  { double amountDue(); }
+interface Printable { String label(); }
+
+class Invoice implements Payable, Printable {       // ONE class can implement MANY interfaces
+    private final double total;
+    Invoice(double total) { this.total = total; }
+    public double amountDue() { return total; }       // must be public
+    public String label() { return "INV"; }
+}
+```
+
+Rules worth memorising (Java):
+
+| Member in an interface | Implicitly | Notes |
+| --- | --- | --- |
+| field `int MAX = 5;` | `public static final` | a constant; assigning to it is a compile error |
+| method `double amountDue();` | `public abstract` | implementations must be `public` |
+| `default String greet() { … }` | public, has a body | inherited by implementers; can be overridden |
+| `static int twice(int x) { … }` | public static | called as `Calc.twice(4)`, not inherited by implementers |
+
+**Interface vs abstract class**
+
+| | Interface | Abstract class |
+| --- | --- | --- |
+| How many can a class use? | any number (`implements A, B`) | one (`extends`) |
+| Instance fields / state | no (only constants) | yes |
+| Constructors | no | yes |
+| Methods | abstract, default, static, private helpers | any kind |
+| Use when… | unrelated classes share a **capability** (Comparable, Runnable, Payable) | related classes share **code and state** (a family of accounts) |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="multiple-interfaces,default-methods,java-interface">
+
+<WorkedExample id="we1" title="Two interfaces, a default method and a constant (Java)" lang="java" subconcepts="multiple-interfaces,default-methods"
+  code={`interface Payable {
+    int CURRENCY_DIGITS = 2;
+    double amountDue();
+    default String summary() { return "due " + amountDue(); }
+}
+interface Printable {
+    String label();
+}
+class Invoice implements Payable, Printable {
+    public double amountDue() { return 120.5; }
+    public String label() { return "INV-7"; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Invoice inv = new Invoice();
+        Payable p = inv;
+        Printable q = inv;
+        System.out.println(q.label() + " " + p.summary() + " " + Payable.CURRENCY_DIGITS);
+    }
+}`}
+  output="INV-7 due 120.5 2"
+  steps={[
+    { line: 9, note: "Invoice implements both interfaces, so it can be used as either type.", vars: {} },
+    { line: 4, note: "summary() is a default method: inherited by Invoice without writing it, and it calls the implemented amountDue().", vars: {} },
+    { line: 18, note: "CURRENCY_DIGITS is a public static final constant, accessed through the interface name.", vars: {}, out: "INV-7 due 120.5 2" }
+  ]} />
+
+<WorkedExample id="we2" title="Interfaces as pure abstract classes (C++)" lang="cpp" subconcepts="java-interface,multiple-interfaces"
+  code={`#include <iostream>
+#include <string>
+struct Payable {
+    virtual double amountDue() const = 0;
+    virtual ~Payable() = default;
+};
+struct Printable {
+    virtual std::string label() const = 0;
+    virtual ~Printable() = default;
+};
+struct Invoice : Payable, Printable {
+    double amountDue() const override { return 99; }
+    std::string label() const override { return "INV"; }
+};
+void show(const Printable &p, const Payable &q) {
+    std::cout << p.label() << " " << q.amountDue() << std::endl;
+}
+int main() {
+    Invoice inv;
+    show(inv, inv);
+    return 0;
+}`}
+  output="INV 99"
+  steps={[
+    { line: 3, note: "C++ has no interface keyword: a class with only pure virtual functions (and a virtual destructor) plays the role.", vars: {} },
+    { line: 11, note: "Multiple inheritance of such classes = implementing several interfaces.", vars: {} },
+    { line: 20, note: "The same object is passed as a Printable and as a Payable.", vars: {}, out: "INV 99" }
+  ]} />
+
+<WorkedExample id="we3" title="Several ABCs at once (Python)" lang="python" subconcepts="multiple-interfaces"
+  code={`from abc import ABC, abstractmethod
+
+class Payable(ABC):
+    @abstractmethod
+    def amount_due(self): ...
+
+class Printable(ABC):
+    @abstractmethod
+    def label(self): ...
+
+class Invoice(Payable, Printable):
+    def amount_due(self):
+        return 50
+    def label(self):
+        return "INV"
+
+inv = Invoice()
+print(isinstance(inv, Payable), isinstance(inv, Printable), inv.label(), inv.amount_due())`}
+  output="True True INV 50"
+  steps={[
+    { line: 11, note: "Python allows inheriting from several ABCs; Invoice must implement every abstract method of both.", vars: {} },
+    { line: 18, note: "The object is an instance of both 'interfaces'.", vars: {}, out: "True True INV 50" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="java-interface,interface-vs-abstract">
+
+| | Interface mechanism | Several at once? |
+| --- | --- | --- |
+| **Java** | `interface` + `implements` (default/static methods since Java 8) | yes |
+| **C++** | class with only pure virtual functions | yes (multiple inheritance) |
+| **Python** | `ABC` with `@abstractmethod`, or `typing.Protocol` (structural, checked by type checkers) | yes |
+| **C** | a struct of function pointers | — |
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="java-interface,default-methods">
+
+<Trap title="Implementations must be public" misconception="interface-method-package-access">Interface methods are implicitly public; `String label() {…}` without public reduces visibility: compile error.</Trap>
+
+<Trap title="Constants, not fields" misconception="interface-fields-instance">`MAX = 6;` on an interface constant does not compile; there is one shared final value.</Trap>
+
+<Trap title="Two defaults with the same signature" misconception="default-method-conflict-ignored">The class must override the method (it may call `A.super.m()` to pick one).</Trap>
+
+<Trap title="implements many, extends one" misconception="interface-single-only">`class C extends Base implements A, B, D` is legal.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="java-interface,default-methods,multiple-interfaces,interface-vs-abstract">
+
+<CheatSheet>
+
+- Interface fields: public static final · methods: public abstract (unless default/static/private)
+- A class extends one class but implements any number of interfaces
+- Implementing methods must be public
+- Default methods: inherited, overridable; conflict between two → must override (X.super.m())
+- Static interface methods: call via InterfaceName.m()
+- Interface = capability for unrelated types, no state · Abstract class = shared code/state for a family
+- C++: pure abstract class; Python: ABC (or Protocol)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="java-interface,default-methods,multiple-interfaces">
+
+<CheckYourself ids="ifc-002,ifc-003,ifc-007,ifc-013" />
+
+</Section>

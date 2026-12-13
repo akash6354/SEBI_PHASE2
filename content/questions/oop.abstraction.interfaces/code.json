@@ -1,0 +1,136 @@
+[
+  {
+    "id": "ifc-001", "subconcepts": ["java-interface"], "type": "error_class", "difficulty": "easy",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": { "java": { "code": ["interface Speaker {", "    String speak();", "}", "public class Main {", "    public static void main(String[] args) {", "        Speaker s = new Speaker();", "        System.out.println(s.speak());", "    }", "}"], "lineTags": { "6": "java-interface" } } },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: Speaker is abstract; cannot be instantiated", "correct": true },
+      { "text": "It prints null", "misconception": "abstract-instantiable", "whyWrong": "An interface has no implementation to instantiate." },
+      { "text": "Runtime error: AbstractMethodError", "misconception": "compile-vs-runtime-confusion", "whyWrong": "new on an interface is rejected by the compiler." }
+    ],
+    "explanation": "Interfaces cannot be instantiated. Create an object of a class that implements Speaker (or an anonymous class / lambda).",
+    "watchedVars": [] },
+  {
+    "id": "ifc-002", "subconcepts": ["multiple-interfaces"], "type": "output", "difficulty": "easy",
+    "stem": "What does this program print?",
+    "variants": { "java": { "code": ["interface Walker { String walk(); }", "interface Talker { String talk(); }", "class Robot implements Walker, Talker {", "    public String walk() { return \"step\"; }", "    public String talk() { return \"beep\"; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Robot r = new Robot();", "        Walker w = r;", "        Talker t = r;", "        System.out.println(w.walk() + \" \" + t.talk() + \" \" + (w == t));", "    }", "}"], "lineTags": { "3": "multiple-interfaces" } } },
+    "options": [
+      { "text": "step beep true", "correct": true },
+      { "text": "Compile error: a class can implement only one interface", "misconception": "interface-single-only", "whyWrong": "A Java class may implement any number of interfaces." },
+      { "text": "step beep false", "misconception": "java-eq-compares-content", "whyWrong": "w and t are two references, of different interface types, to the SAME Robot object." },
+      { "text": "step step true", "misconception": "concept-confusion", "whyWrong": "t.talk() calls Robot's talk(), which returns beep." }
+    ],
+    "explanation": "Robot implements both interfaces, so one Robot object can be referred to as a Walker and as a Talker. == compares references: same object, true.",
+    "watchedVars": [] },
+  {
+    "id": "ifc-003", "subconcepts": ["java-interface"], "type": "error_class", "difficulty": "medium",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": { "java": { "code": ["interface Labeled {", "    String label();", "}", "class Box implements Labeled {", "    String label() { return \"box\"; }", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Box().label());", "    }", "}"], "lineTags": { "2": "java-interface", "5": "java-interface" } } },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: label() in Box cannot have weaker access than the interface's public method", "correct": true },
+      { "text": "It prints box", "misconception": "interface-method-package-access", "whyWrong": "Interface methods are implicitly public; Box's package-private label() is a weaker override." },
+      { "text": "Runtime error: IllegalAccessError", "misconception": "compile-vs-runtime-confusion", "whyWrong": "Access rules for overriding are checked by the compiler." }
+    ],
+    "explanation": "String label(); in an interface means public abstract String label();. An implementation must be public: public String label() { … }.",
+    "watchedVars": [] },
+  {
+    "id": "ifc-004", "subconcepts": ["java-interface"], "type": "output", "difficulty": "medium",
+    "stem": "What does this program print?",
+    "variants": { "java": { "code": ["interface Limits {", "    int MAX = 5;", "}", "class Queue implements Limits {", "    int[] slots = new int[MAX];", "}", "public class Main {", "    public static void main(String[] args) {", "        Queue a = new Queue(), b = new Queue();", "        System.out.println(a.slots.length + \" \" + Limits.MAX + \" \" + Queue.MAX);", "    }", "}"], "lineTags": { "2": "java-interface", "5": "java-interface" } } },
+    "options": [
+      { "text": "5 5 5", "correct": true },
+      { "text": "Compile error: interfaces cannot contain fields", "misconception": "interface-fields-instance", "whyWrong": "Interfaces may declare constants; they are implicitly public static final." },
+      { "text": "5 5 0", "misconception": "interface-fields-instance", "whyWrong": "The constant is inherited by implementing classes, so Queue.MAX is the same 5." },
+      { "text": "0 5 5", "misconception": "interface-fields-instance", "whyWrong": "MAX is a compile-time constant 5, so the array has 5 slots." }
+    ],
+    "explanation": "MAX is a public static final constant shared through the interface: Limits.MAX, Queue.MAX and the unqualified MAX inside Queue are all 5.",
+    "watchedVars": [] },
+  {
+    "id": "ifc-005", "subconcepts": ["java-interface"], "type": "error_class", "difficulty": "hard",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": { "java": { "code": ["interface Limits {", "    int MAX = 5;", "}", "public class Main implements Limits {", "    public static void main(String[] args) {", "        Limits.MAX = 6;", "        System.out.println(Limits.MAX);", "    }", "}"], "lineTags": { "2": "java-interface", "6": "java-interface" } } },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: cannot assign a value to final variable MAX", "correct": true },
+      { "text": "It prints 6", "misconception": "interface-fields-instance", "whyWrong": "Interface fields are implicitly final; they cannot be reassigned." },
+      { "text": "It prints 5", "misconception": "compile-vs-runtime-confusion", "whyWrong": "The assignment is rejected at compile time, so nothing runs." }
+    ],
+    "explanation": "Every interface field is public static final, even without those keywords, so assigning to it is a compile error.",
+    "watchedVars": [] },
+  {
+    "id": "ifc-006", "subconcepts": ["default-methods"], "type": "output", "difficulty": "hard",
+    "stem": "What does this program print?",
+    "variants": { "java": { "code": ["interface Greeter {", "    default String greet() { return \"hello\"; }", "}", "class Plain implements Greeter {}", "class Fancy implements Greeter {", "    public String greet() { return \"hi \" + Greeter.super.greet(); }", "}", "public class Main {", "    public static void main(String[] args) {", "        Greeter a = new Plain(), b = new Fancy();", "        System.out.println(a.greet() + \" | \" + b.greet());", "    }", "}"], "lineTags": { "2": "default-methods", "6": "default-methods" } } },
+    "options": [
+      { "text": "hello | hi hello", "correct": true },
+      { "text": "Compile error: Plain does not implement greet()", "misconception": "default-method-conflict-ignored", "whyWrong": "A default method has a body, so Plain inherits it without writing anything." },
+      { "text": "hello | hi", "misconception": "super-call-forgotten", "whyWrong": "Greeter.super.greet() calls the interface's default, which returns hello." },
+      { "text": "hello | hello", "misconception": "dynamic-dispatch-ignored", "whyWrong": "Fancy overrides greet(), and b refers to a Fancy." }
+    ],
+    "explanation": "Plain inherits the default greet(). Fancy overrides it and calls the default through Greeter.super.greet().",
+    "watchedVars": [] },
+  {
+    "id": "ifc-007", "subconcepts": ["default-methods", "multiple-interfaces"], "type": "error_class", "difficulty": "exam_plus",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": { "java": { "code": ["interface A { default String who() { return \"A\"; } }", "interface B { default String who() { return \"B\"; } }", "class C implements A, B {}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new C().who());", "    }", "}"], "lineTags": { "3": "default-methods" } } },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: C inherits unrelated defaults for who() from A and B", "correct": true },
+      { "text": "It prints A, the first interface listed", "misconception": "default-method-conflict-ignored", "whyWrong": "Java does not pick by order; the conflict must be resolved by overriding who() in C." },
+      { "text": "Runtime error: ambiguous method", "misconception": "compile-vs-runtime-confusion", "whyWrong": "The conflict is detected when C is compiled." }
+    ],
+    "explanation": "When two interfaces supply the same default method, the class must override it — e.g. public String who() { return A.super.who(); }.",
+    "watchedVars": [] },
+  {
+    "id": "ifc-008", "subconcepts": ["java-interface", "default-methods"], "type": "output", "difficulty": "exam_plus",
+    "stem": "What does this program print?",
+    "variants": { "java": { "code": ["interface Calc {", "    int apply(int x);", "    static int twice(int x) { return 2 * x; }", "    default int applyTwice(int x) { return apply(apply(x)); }", "}", "public class Main {", "    public static void main(String[] args) {", "        Calc inc = x -> x + 3;", "        System.out.println(Calc.twice(4) + \" \" + inc.applyTwice(1));", "    }", "}"], "lineTags": { "3": "java-interface", "4": "default-methods" } } },
+    "options": [
+      { "text": "8 7", "correct": true },
+      { "text": "8 4", "misconception": "concept-confusion", "whyWrong": "applyTwice applies the function twice: 1 → 4 → 7." },
+      { "text": "Compile error: interfaces cannot have static methods", "misconception": "interface-vs-abstract-confused", "whyWrong": "Since Java 8, interfaces can have static and default methods." },
+      { "text": "8 8", "misconception": "concept-confusion", "whyWrong": "inc adds 3; it does not double." }
+    ],
+    "explanation": "Calc.twice(4) is a static interface method: 8. The lambda implements apply (x + 3); the default applyTwice applies it twice: 1 + 3 + 3 = 7.",
+    "watchedVars": [] },
+  {
+    "id": "ifc-009", "subconcepts": ["multiple-interfaces"], "type": "output", "difficulty": "medium",
+    "stem": "What does this program print?",
+    "variants": { "cpp": { "code": ["#include <iostream>", "struct Shape {", "    virtual double area() const = 0;", "    virtual ~Shape() = default;", "};", "struct Named {", "    virtual const char *name() const = 0;", "    virtual ~Named() = default;", "};", "struct Square : Shape, Named {", "    double s;", "    explicit Square(double s) : s(s) {}", "    double area() const override { return s * s; }", "    const char *name() const override { return \"square\"; }", "};", "void report(const Named &n, const Shape &sh) { std::cout << n.name() << \" \" << sh.area() << std::endl; }", "int main() {", "    Square q(2.5);", "    report(q, q);", "    return 0;", "}"], "lineTags": { "10": "multiple-interfaces" } } },
+    "options": [
+      { "text": "square 6.25", "correct": true },
+      { "text": "Compile error: a class cannot inherit two abstract classes", "misconception": "interface-single-only", "whyWrong": "C++ supports multiple inheritance; pure abstract bases act like interfaces." },
+      { "text": "square 6", "misconception": "concept-confusion", "whyWrong": "area() returns a double: 2.5 × 2.5 = 6.25." },
+      { "text": "square 0", "misconception": "dynamic-dispatch-ignored", "whyWrong": "area() is virtual; through the Shape reference Square::area runs." }
+    ],
+    "explanation": "Square implements two 'interfaces' (pure abstract classes). The same object is passed as both types and each call dispatches to Square's override.",
+    "watchedVars": [] },
+  {
+    "id": "ifc-010", "subconcepts": ["multiple-interfaces"], "type": "syntax", "difficulty": "medium",
+    "stem": "Which class header compiles and lets the program print step beep?",
+    "variants": { "java": { "code": ["interface Walker { String walk(); }", "interface Talker { String talk(); }", "/* class header ? */ {", "    public String walk() { return \"step\"; }", "    public String talk() { return \"beep\"; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Robot r = new Robot();", "        System.out.println(r.walk() + \" \" + r.talk());", "    }", "}"], "lineTags": { "3": "multiple-interfaces" } } },
+    "verify": { "kind": "syntax" },
+    "options": [
+      { "text": "class Robot implements Walker, Talker", "correct": true, "code": { "java": ["interface Walker { String walk(); }", "interface Talker { String talk(); }", "class Robot implements Walker, Talker {", "    public String walk() { return \"step\"; }", "    public String talk() { return \"beep\"; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Robot r = new Robot();", "        System.out.println(r.walk() + \" \" + r.talk());", "    }", "}"] } },
+      { "text": "class Robot extends Walker, Talker", "misconception": "interface-single-only", "whyWrong": "Classes implement interfaces; extends is for a (single) superclass.", "code": { "java": ["interface Walker { String walk(); }", "interface Talker { String talk(); }", "class Robot extends Walker, Talker {", "    public String walk() { return \"step\"; }", "    public String talk() { return \"beep\"; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Robot r = new Robot();", "        System.out.println(r.walk() + \" \" + r.talk());", "    }", "}"] } },
+      { "text": "class Robot implements Walker implements Talker", "misconception": "interface-single-only", "whyWrong": "Several interfaces are listed after ONE implements, separated by commas.", "code": { "java": ["interface Walker { String walk(); }", "interface Talker { String talk(); }", "class Robot implements Walker implements Talker {", "    public String walk() { return \"step\"; }", "    public String talk() { return \"beep\"; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Robot r = new Robot();", "        System.out.println(r.walk() + \" \" + r.talk());", "    }", "}"] } },
+      { "text": "class Robot implements Walker & Talker", "misconception": "concept-confusion", "whyWrong": "& is used in generic bounds, not in an implements clause.", "code": { "java": ["interface Walker { String walk(); }", "interface Talker { String talk(); }", "class Robot implements Walker & Talker {", "    public String walk() { return \"step\"; }", "    public String talk() { return \"beep\"; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Robot r = new Robot();", "        System.out.println(r.walk() + \" \" + r.talk());", "    }", "}"] } }
+    ],
+    "explanation": "Syntax: class Name [extends OneClass] implements I1, I2, …",
+    "watchedVars": [] },
+  {
+    "id": "ifc-011", "subconcepts": ["java-interface"], "type": "fill_line", "difficulty": "hard",
+    "stem": "Which line completes Dog so that the program prints woof?",
+    "variants": { "java": { "code": ["interface Animal {", "    String sound();", "}", "class Dog implements Animal {", "    /*__BLANK__*/", "}", "public class Main {", "    public static void main(String[] args) {", "        Animal a = new Dog();", "        System.out.println(a.sound());", "    }", "}"], "lineTags": { "2": "java-interface", "5": "java-interface" } } },
+    "verify": { "kind": "fill_line", "expectedOutput": "woof" },
+    "options": [
+      { "text": "public String sound() { return \"woof\"; }", "correct": true, "code": { "java": "public String sound() { return \"woof\"; }" } },
+      { "text": "String sound() { return \"woof\"; }", "misconception": "interface-method-package-access", "whyWrong": "Without public the override is weaker than the interface's implicitly public method: compile error.", "code": { "java": "String sound() { return \"woof\"; }" } },
+      { "text": "public static String sound() { return \"woof\"; }", "misconception": "concept-confusion", "whyWrong": "A static method cannot implement an instance method from an interface: compile error.", "code": { "java": "public static String sound() { return \"woof\"; }" } },
+      { "text": "public void sound() { System.out.print(\"woof\"); }", "misconception": "concept-confusion", "whyWrong": "The return type must match String: compile error.", "code": { "java": "public void sound() { System.out.print(\"woof\"); }" } }
+    ],
+    "explanation": "The implementation must have the same signature, a compatible return type and public access.",
+    "watchedVars": [] }
+]
