@@ -1,0 +1,209 @@
+---
+node: ds.heap.operations
+title: "Sift up, sift down, insert and extract"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Insert into a binary heap (append, then **sift up**) and remove the top (move the last key to the root, then **sift down**).
+- Trace the array after each operation without drawing mistakes.
+- Know why sift-down swaps with the **larger** child (max-heap) and why the **last** key fills the root.
+- State the costs: peek O(1), insert O(log n), extract O(log n), search O(n).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="sift-up,sift-down,heap-insert,heap-extract,sift-down-larger-child">
+
+A **max-heap** is a complete binary tree stored in an array where every parent is ≥ its children. With index 0 as the root: children of i are **2i + 1** and **2i + 2**; the parent of i is **(i − 1) / 2** (integer division). A min-heap reverses every comparison.
+
+**Insert** (push):
+
+1. Append the key at the end — the tree stays complete.
+2. **Sift up**: while the key is larger than its parent, swap them.
+
+```python
+def push(h, x):
+    h.append(x)
+    i = len(h) - 1
+    while i > 0:
+        p = (i - 1) // 2
+        if h[p] >= h[i]:
+            break
+        h[p], h[i] = h[i], h[p]
+        i = p
+```
+
+**Extract** (pop the maximum):
+
+1. Save h[0].
+2. Move the **last** key to index 0 and shrink the array.
+3. **Sift down**: while the key is smaller than a child, swap it with the **larger** child.
+
+```python
+def sift_down(h, i):
+    n = len(h)
+    while True:
+        l, r, big = 2 * i + 1, 2 * i + 2, i
+        if l < n and h[l] > h[big]: big = l
+        if r < n and h[r] > h[big]: big = r      # compare with the best so far
+        if big == i: return
+        h[i], h[big] = h[big], h[i]
+        i = big
+```
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="sift-up,sift-down">
+
+Inserting 10, 20, 5, 30, 15 into an empty max-heap:
+
+| Step | Array after the step | What happened |
+| --- | --- | --- |
+| push 10 | 10 | root |
+| push 20 | 20 10 | 20 > parent 10 → swap |
+| push 5 | 20 10 5 | 5 < 20, stays |
+| push 30 | 20 10 5 30 → 20 30 5 10 → 30 20 5 10 | parent of index 3 is index 1 (10): swap; then parent 20: swap |
+| push 15 | 30 20 5 10 15 | parent of index 4 is index 1 (20): stays |
+
+Now pop: save 30, move 15 to the root → 15 20 5 10; children 20 and 5 → swap with 20 → **20 15 5 10**; 15's only child is 10 → stop.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="heap-insert,heap-extract,sift-down-larger-child">
+
+<WorkedExample id="we1" title="Building by repeated insertion (Python)" lang="python" subconcepts="heap-insert,sift-up"
+  code={`def push(h, x):
+    h.append(x)
+    i = len(h) - 1
+    while i > 0:
+        p = (i - 1) // 2
+        if h[p] >= h[i]:
+            break
+        h[p], h[i] = h[i], h[p]
+        i = p
+
+h = []
+for x in [10, 20, 5, 30, 15]:
+    push(h, x)
+print(*h)`}
+  output="30 20 5 10 15"
+  steps={[
+    { line: 13, note: "10, then 20 swaps above it, then 5 stays.", vars: { h: "[20, 10, 5]" } },
+    { line: 8, note: "30 enters at index 3; parent index 1 (10) → swap; parent index 0 (20) → swap.", vars: { h: "[30, 20, 5, 10]" } },
+    { line: 6, note: "15 enters at index 4; its parent 20 is larger, so it stays.", vars: {}, out: "30 20 5 10 15" }
+  ]} />
+
+<WorkedExample id="we2" title="Extract-max (Java)" lang="java" subconcepts="heap-extract,sift-down-larger-child"
+  code={`public class Main {
+    public static void main(String[] args) {
+        int[] h = {30, 20, 5, 10, 15};
+        int n = 5;
+        int top = h[0];
+        h[0] = h[--n];
+        int i = 0;
+        while (true) {
+            int l = 2 * i + 1, r = 2 * i + 2, big = i;
+            if (l < n && h[l] > h[big]) big = l;
+            if (r < n && h[r] > h[big]) big = r;
+            if (big == i) break;
+            int t = h[i]; h[i] = h[big]; h[big] = t;
+            i = big;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int k = 0; k < n; k++) sb.append(' ').append(h[k]);
+        System.out.println(top + " |" + sb);
+    }
+}`}
+  output="30 | 20 15 5 10"
+  steps={[
+    { line: 6, note: "The last key, 15, replaces the root; n becomes 4.", vars: { h: "[15, 20, 5, 10]" } },
+    { line: 11, note: "Children of 0 are 20 and 5; the larger is 20 → swap.", vars: { h: "[20, 15, 5, 10]" } },
+    { line: 12, note: "At index 1, the only child is 10 < 15 → stop.", vars: {}, out: "30 | 20 15 5 10" }
+  ]} />
+
+<WorkedExample id="we3" title="A long sift-down (C)" lang="c" subconcepts="sift-down,sift-down-larger-child"
+  code={`#include <stdio.h>
+int main(void) {
+    int h[] = {1, 9, 8, 7, 6, 5};
+    int n = 6, i = 0;
+    for (;;) {
+        int l = 2 * i + 1, r = 2 * i + 2, big = i;
+        if (l < n && h[l] > h[big]) big = l;
+        if (r < n && h[r] > h[big]) big = r;
+        if (big == i) break;
+        int t = h[i]; h[i] = h[big]; h[big] = t;
+        i = big;
+    }
+    for (int k = 0; k < n; k++) printf(k ? " %d" : "%d", h[k]);
+    printf("\\n");
+    return 0;
+}`}
+  output="9 7 8 1 6 5"
+  steps={[
+    { line: 8, note: "Root 1 with children 9 and 8 → swap with 9.", vars: { h: "[9, 1, 8, 7, 6, 5]" } },
+    { line: 8, note: "Index 1 with children 7 and 6 → swap with 7.", vars: { h: "[9, 7, 8, 1, 6, 5]" } },
+    { line: 9, note: "Index 3 has no children (7 and 8 are beyond n) → stop.", vars: {}, out: "9 7 8 1 6 5" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="heap-insert,heap-extract">
+
+| | Library heap | Default order | Push / pop |
+| --- | --- | --- | --- |
+| **C** | none — write it on an array | — | — |
+| **C++** | `std::priority_queue<int>` | **max**-heap | `push`, `top`, `pop` (pop returns void) |
+| **Java** | `java.util.PriorityQueue<Integer>` | **min**-heap | `offer`/`add`, `peek`, `poll` |
+| **Python** | `heapq` functions on a list | **min**-heap | `heappush`, `h[0]`, `heappop` |
+
+For a max-heap in Python, push negated keys; in Java pass `Collections.reverseOrder()`; for a min-heap in C++ use `std::priority_queue<int, std::vector<int>, std::greater<int>>`.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="sift-down-larger-child,heap-extract">
+
+<Trap title="Swap with the larger child" misconception="sift-down-wrong-child">Compare the right child with the best so far (`h[big]`), not with the parent. Otherwise a smaller child can be promoted above a larger sibling.</Trap>
+
+<Trap title="Keep sifting" misconception="sift-single-step">Sift-up and sift-down repeat until the order holds; one swap is rarely enough.</Trap>
+
+<Trap title="The last key fills the root" misconception="heap-extract-fill-wrong">Never shift the array or promote a child chain; move the last key and sift down.</Trap>
+
+<Trap title="Not sorted" misconception="heap-is-sorted">Only parent ≥ child is guaranteed. 30 20 5 10 15 is a valid heap.</Trap>
+
+<Trap title="Min or max?" misconception="heap-min-max-swapped">Java's PriorityQueue and Python's heapq are MIN-heaps; C++ priority_queue is a MAX-heap.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="heap-insert,heap-extract">
+
+| Operation | Time |
+| --- | --- |
+| peek (max) | O(1) |
+| insert (sift up) | O(log n) |
+| extract (sift down) | O(log n) |
+| search for an arbitrary key | O(n) |
+| n inserts one by one | O(n log n) (building bottom-up is O(n) — next topic) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="sift-up,sift-down,heap-insert,heap-extract,sift-down-larger-child">
+
+<CheatSheet>
+
+- 0-based: children 2i + 1, 2i + 2; parent (i − 1) / 2
+- Insert: append, sift up while larger than parent (max-heap)
+- Extract: save h[0], move LAST to root, sift down swapping with the LARGER child
+- Compare the right child with h[big], not with the parent
+- peek O(1) · insert / extract O(log n) · search O(n)
+- Libraries: C++ priority_queue = max; Java PriorityQueue, Python heapq = min
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="heap-insert,heap-extract,sift-down-larger-child">
+
+<CheckYourself ids="heap-001,heap-002,heap-007,heap-017" />
+
+</Section>

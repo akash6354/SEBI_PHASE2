@@ -1,0 +1,1076 @@
+[
+  {
+    "id": "heap-001",
+    "subconcepts": [
+      "heap-insert",
+      "sift-up"
+    ],
+    "type": "output",
+    "difficulty": "easy",
+    "stem": "10, 20, 5, 30, 15 are inserted in that order into an empty max-heap stored in an array (index 0 is the root). What array is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "def push(h, x):",
+          "    h.append(x)",
+          "    i = len(h) - 1",
+          "    while i > 0:",
+          "        p = (i - 1) // 2",
+          "        if h[p] >= h[i]:",
+          "            break",
+          "        h[p], h[i] = h[i], h[p]",
+          "        i = p",
+          "",
+          "h = []",
+          "for x in [10, 20, 5, 30, 15]:",
+          "    push(h, x)",
+          "print(*h)"
+        ],
+        "lineTags": {
+          "4": "sift-up"
+        }
+      },
+      "java": {
+        "code": [
+          "public class Main {",
+          "    static int[] h = new int[32];",
+          "    static int n = 0;",
+          "    static void push(int x) {",
+          "        h[n] = x;",
+          "        int i = n++;",
+          "        while (i > 0 && h[(i - 1) / 2] < h[i]) {",
+          "            int p = (i - 1) / 2;",
+          "            int t = h[p]; h[p] = h[i]; h[i] = t;",
+          "            i = p;",
+          "        }",
+          "    }",
+          "    static int pop() {",
+          "        int top = h[0];",
+          "        h[0] = h[--n];",
+          "        int i = 0;",
+          "        while (true) {",
+          "            int l = 2 * i + 1, r = 2 * i + 2, big = i;",
+          "            if (l < n && h[l] > h[big]) big = l;",
+          "            if (r < n && h[r] > h[big]) big = r;",
+          "            if (big == i) break;",
+          "            int t = h[i]; h[i] = h[big]; h[big] = t;",
+          "            i = big;",
+          "        }",
+          "        return top;",
+          "    }",
+          "    static String dump() {",
+          "        StringBuilder sb = new StringBuilder();",
+          "        for (int k = 0; k < n; k++) sb.append(k > 0 ? \" \" : \"\").append(h[k]);",
+          "        return sb.toString();",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        for (int x : new int[]{10, 20, 5, 30, 15}) push(x);",
+          "        System.out.println(dump());",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "7": "sift-up",
+          "20": "sift-down-larger-child",
+          "15": "heap-extract"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "static int h[32], n = 0;",
+          "static void swap(int a, int b) { int t = h[a]; h[a] = h[b]; h[b] = t; }",
+          "void push(int x) {",
+          "    int i = n++;",
+          "    h[i] = x;",
+          "    while (i > 0 && h[(i - 1) / 2] < h[i]) {",
+          "        swap((i - 1) / 2, i);",
+          "        i = (i - 1) / 2;",
+          "    }",
+          "}",
+          "int pop(void) {",
+          "    int top = h[0], i = 0;",
+          "    h[0] = h[--n];",
+          "    for (;;) {",
+          "        int l = 2 * i + 1, r = 2 * i + 2, big = i;",
+          "        if (l < n && h[l] > h[big]) big = l;",
+          "        if (r < n && h[r] > h[big]) big = r;",
+          "        if (big == i) break;",
+          "        swap(i, big);",
+          "        i = big;",
+          "    }",
+          "    return top;",
+          "}",
+          "void dump(void) {",
+          "    for (int k = 0; k < n; k++) printf(k ? \" %d\" : \"%d\", h[k]);",
+          "    printf(\"\\n\");",
+          "}",
+          "int main(void) {",
+          "    int xs[] = {10, 20, 5, 30, 15};",
+          "    for (int k = 0; k < 5; k++) push(xs[k]);",
+          "    dump();",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "7": "sift-up",
+          "18": "sift-down-larger-child",
+          "14": "heap-extract"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "30 20 5 10 15",
+        "correct": true
+      },
+      {
+        "text": "30 20 15 10 5",
+        "misconception": "heap-is-sorted",
+        "whyWrong": "A heap is not fully sorted: only each parent is >= its children. 15 stays at index 4 under 20."
+      },
+      {
+        "text": "10 20 5 30 15",
+        "misconception": "sift-single-step",
+        "whyWrong": "That is the insertion order with no sifting at all; each new key must move up while it is larger than its parent."
+      },
+      {
+        "text": "20 30 5 10 15",
+        "misconception": "sift-single-step",
+        "whyWrong": "30 must keep moving up: after passing 10 it is still larger than its new parent 20."
+      }
+    ],
+    "explanation": "[10] → 20 swaps above 10: [20, 10] → 5: [20, 10, 5] → 30 lands at index 3, swaps with 10 (index 1), then with 20 (root): [30, 20, 5, 10] → 15 lands under 20 and stays: 30 20 5 10 15.",
+    "watchedVars": [
+      "h"
+    ]
+  },
+  {
+    "id": "heap-002",
+    "subconcepts": [
+      "heap-extract",
+      "sift-down-larger-child"
+    ],
+    "type": "output",
+    "difficulty": "medium",
+    "stem": "The max-heap array is 50, 40, 45, 10, 20, 30. pop() removes the maximum. What does the program print?",
+    "variants": {
+      "python": {
+        "code": [
+          "def sift_down(h, i):",
+          "    n = len(h)",
+          "    while True:",
+          "        l, r, big = 2 * i + 1, 2 * i + 2, i",
+          "        if l < n and h[l] > h[big]:",
+          "            big = l",
+          "        if r < n and h[r] > h[big]:",
+          "            big = r",
+          "        if big == i:",
+          "            return",
+          "        h[i], h[big] = h[big], h[i]",
+          "        i = big",
+          "",
+          "def pop(h):",
+          "    top = h[0]",
+          "    last = h.pop()",
+          "    if h:",
+          "        h[0] = last",
+          "        sift_down(h, 0)",
+          "    return top",
+          "",
+          "h = [50, 40, 45, 10, 20, 30]",
+          "top = pop(h)",
+          "print(top, \"|\", *h)"
+        ],
+        "lineTags": {
+          "7": "sift-down-larger-child",
+          "18": "heap-extract"
+        }
+      },
+      "java": {
+        "code": [
+          "public class Main {",
+          "    static int[] h = new int[32];",
+          "    static int n = 0;",
+          "    static void push(int x) {",
+          "        h[n] = x;",
+          "        int i = n++;",
+          "        while (i > 0 && h[(i - 1) / 2] < h[i]) {",
+          "            int p = (i - 1) / 2;",
+          "            int t = h[p]; h[p] = h[i]; h[i] = t;",
+          "            i = p;",
+          "        }",
+          "    }",
+          "    static int pop() {",
+          "        int top = h[0];",
+          "        h[0] = h[--n];",
+          "        int i = 0;",
+          "        while (true) {",
+          "            int l = 2 * i + 1, r = 2 * i + 2, big = i;",
+          "            if (l < n && h[l] > h[big]) big = l;",
+          "            if (r < n && h[r] > h[big]) big = r;",
+          "            if (big == i) break;",
+          "            int t = h[i]; h[i] = h[big]; h[big] = t;",
+          "            i = big;",
+          "        }",
+          "        return top;",
+          "    }",
+          "    static String dump() {",
+          "        StringBuilder sb = new StringBuilder();",
+          "        for (int k = 0; k < n; k++) sb.append(k > 0 ? \" \" : \"\").append(h[k]);",
+          "        return sb.toString();",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        for (int x : new int[]{50, 40, 45, 10, 20, 30}) h[n++] = x;",
+          "        int top = pop();",
+          "        System.out.println(top + \" | \" + dump());",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "7": "sift-up",
+          "20": "sift-down-larger-child",
+          "15": "heap-extract"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "50 | 45 40 30 10 20",
+        "correct": true
+      },
+      {
+        "text": "50 | 40 30 45 10 20",
+        "misconception": "sift-down-wrong-child",
+        "whyWrong": "Sift-down must swap with the LARGER child (45), otherwise 45 ends up below the smaller 40 — no longer a heap."
+      },
+      {
+        "text": "50 | 40 45 10 20 30",
+        "misconception": "heap-extract-fill-wrong",
+        "whyWrong": "Removing index 0 and shifting everything left destroys the parent–child layout; the last element moves to the root instead."
+      },
+      {
+        "text": "50 | 30 40 45 10 20",
+        "misconception": "sift-single-step",
+        "whyWrong": "30 at the root is smaller than its children, so it must sift down."
+      }
+    ],
+    "explanation": "Save 50, move the last element (30) to the root: 30, 40, 45, 10, 20. Its children are 40 and 45; swap with the larger, 45. 30 now has no children. Result: 50 | 45 40 30 10 20.",
+    "watchedVars": [
+      "h"
+    ]
+  },
+  {
+    "id": "heap-003",
+    "subconcepts": [
+      "heap-insert",
+      "heap-extract"
+    ],
+    "type": "output",
+    "difficulty": "hard",
+    "stem": "7, 3, 9, 1, 8 are pushed into an empty max-heap; then pop, push 6, pop. The program prints the two popped values, then the array. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "def push(h, x):",
+          "    h.append(x)",
+          "    i = len(h) - 1",
+          "    while i > 0:",
+          "        p = (i - 1) // 2",
+          "        if h[p] >= h[i]:",
+          "            break",
+          "        h[p], h[i] = h[i], h[p]",
+          "        i = p",
+          "",
+          "def sift_down(h, i):",
+          "    n = len(h)",
+          "    while True:",
+          "        l, r, big = 2 * i + 1, 2 * i + 2, i",
+          "        if l < n and h[l] > h[big]:",
+          "            big = l",
+          "        if r < n and h[r] > h[big]:",
+          "            big = r",
+          "        if big == i:",
+          "            return",
+          "        h[i], h[big] = h[big], h[i]",
+          "        i = big",
+          "",
+          "def pop(h):",
+          "    top = h[0]",
+          "    last = h.pop()",
+          "    if h:",
+          "        h[0] = last",
+          "        sift_down(h, 0)",
+          "    return top",
+          "",
+          "h, out = [], []",
+          "for x in [7, 3, 9, 1, 8]:",
+          "    push(h, x)",
+          "out.append(pop(h))",
+          "push(h, 6)",
+          "out.append(pop(h))",
+          "print(*out, \"|\", *h)"
+        ],
+        "lineTags": {
+          "4": "sift-up",
+          "17": "sift-down-larger-child",
+          "28": "heap-extract"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "static int h[32], n = 0;",
+          "static void swap(int a, int b) { int t = h[a]; h[a] = h[b]; h[b] = t; }",
+          "void push(int x) {",
+          "    int i = n++;",
+          "    h[i] = x;",
+          "    while (i > 0 && h[(i - 1) / 2] < h[i]) {",
+          "        swap((i - 1) / 2, i);",
+          "        i = (i - 1) / 2;",
+          "    }",
+          "}",
+          "int pop(void) {",
+          "    int top = h[0], i = 0;",
+          "    h[0] = h[--n];",
+          "    for (;;) {",
+          "        int l = 2 * i + 1, r = 2 * i + 2, big = i;",
+          "        if (l < n && h[l] > h[big]) big = l;",
+          "        if (r < n && h[r] > h[big]) big = r;",
+          "        if (big == i) break;",
+          "        swap(i, big);",
+          "        i = big;",
+          "    }",
+          "    return top;",
+          "}",
+          "void dump(void) {",
+          "    for (int k = 0; k < n; k++) printf(k ? \" %d\" : \"%d\", h[k]);",
+          "    printf(\"\\n\");",
+          "}",
+          "int main(void) {",
+          "    int xs[] = {7, 3, 9, 1, 8};",
+          "    for (int k = 0; k < 5; k++) push(xs[k]);",
+          "    int a = pop();",
+          "    push(6);",
+          "    int b = pop();",
+          "    printf(\"%d %d | \", a, b);",
+          "    dump();",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "7": "sift-up",
+          "18": "sift-down-larger-child",
+          "14": "heap-extract"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "9 8 | 7 6 3 1",
+        "correct": true
+      },
+      {
+        "text": "9 8 | 3 6 7 1",
+        "misconception": "sift-single-step",
+        "whyWrong": "After the second pop, the last element (3) moved to the root must sift down below its larger child 7."
+      },
+      {
+        "text": "9 6 | 8 3 7 1",
+        "misconception": "heap-min-max-swapped",
+        "whyWrong": "pop always returns the current MAXIMUM; after 6 is pushed, 8 is still the largest."
+      },
+      {
+        "text": "8 7 | 6 3 1",
+        "misconception": "heap-extract-fill-wrong",
+        "whyWrong": "The first pop returns 9, the maximum, which sits at the root after the pushes."
+      }
+    ],
+    "explanation": "After the pushes the heap is 9 8 7 1 3. pop → 9, heap 8 3 7 1. push 6 → 8 6 7 1 3. pop → 8, heap 7 6 3 1. Printed: 9 8 | 7 6 3 1.",
+    "watchedVars": [
+      "h"
+    ]
+  },
+  {
+    "id": "heap-004",
+    "subconcepts": [
+      "heap-insert",
+      "heap-extract"
+    ],
+    "type": "output",
+    "difficulty": "exam_plus",
+    "stem": "Python's heapq maintains a MIN-heap in a list. What does this program print?",
+    "variants": {
+      "python": {
+        "code": [
+          "import heapq",
+          "h = []",
+          "for x in [5, 3, 8, 1, 9, 2]:",
+          "    heapq.heappush(h, x)",
+          "smallest = heapq.heappop(h)",
+          "print(smallest, \"|\", *h)"
+        ],
+        "lineTags": {
+          "4": "heap-insert",
+          "5": "heap-extract"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "1 | 2 3 8 5 9",
+        "correct": true
+      },
+      {
+        "text": "9 | 8 5 3 2 1",
+        "misconception": "heap-min-max-swapped",
+        "whyWrong": "heapq is a MIN-heap: heappop returns the smallest item, 1."
+      },
+      {
+        "text": "1 | 2 3 5 8 9",
+        "misconception": "heap-is-sorted",
+        "whyWrong": "The remaining list is a heap, not a sorted list; only h[0] is guaranteed to be the minimum."
+      },
+      {
+        "text": "5 | 3 8 1 9 2",
+        "misconception": "heap-extract-fill-wrong",
+        "whyWrong": "heappop removes the smallest item (at index 0 after the pushes), not the first one inserted."
+      }
+    ],
+    "explanation": "Pushes build the min-heap; heappop removes the minimum (1), moves the last item to the root and sifts it down. Printed: 1 | 2 3 8 5 9.",
+    "watchedVars": [
+      "h"
+    ]
+  },
+  {
+    "id": "heap-005",
+    "subconcepts": [
+      "sift-up"
+    ],
+    "type": "trace",
+    "difficulty": "medium",
+    "stem": "30 is pushed into the max-heap [20, 10, 5]. What is h right after the FIRST swap?",
+    "variants": {
+      "python": {
+        "code": [
+          "def push(h, x):",
+          "    h.append(x)",
+          "    i = len(h) - 1",
+          "    while i > 0:",
+          "        p = (i - 1) // 2",
+          "        if h[p] >= h[i]:",
+          "            break",
+          "        h[p], h[i] = h[i], h[p]",
+          "        i = p",
+          "",
+          "h = [20, 10, 5]",
+          "push(h, 30)",
+          "print(*h)"
+        ],
+        "lineTags": {
+          "4": "sift-up"
+        },
+        "verifyCode": [
+          "def push(h, x):",
+          "    h.append(x)",
+          "    i = len(h) - 1",
+          "    swaps = 0",
+          "    while i > 0 and h[(i - 1) // 2] < h[i]:",
+          "        p = (i - 1) // 2",
+          "        h[p], h[i] = h[i], h[p]",
+          "        i = p",
+          "        swaps += 1",
+          "        if swaps == 1:",
+          "            print(h)",
+          "",
+          "h = [20, 10, 5]",
+          "push(h, 30)"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "[20, 30, 5, 10]",
+        "correct": true
+      },
+      {
+        "text": "[30, 20, 5, 10]",
+        "misconception": "sift-single-step",
+        "whyWrong": "That is the final heap, after the SECOND swap."
+      },
+      {
+        "text": "[30, 10, 5, 20]",
+        "misconception": "heap-index-arithmetic",
+        "whyWrong": "30 starts at index 3, whose parent is index (3 − 1) // 2 = 1 (value 10), not the root."
+      },
+      {
+        "text": "[20, 10, 30, 5]",
+        "misconception": "heap-index-arithmetic",
+        "whyWrong": "Index 2 is not the parent of index 3; the parent is index 1."
+      }
+    ],
+    "explanation": "30 is appended at index 3. Its parent is index 1 (10): swap → [20, 30, 5, 10]. Next its parent is index 0 (20): swap → [30, 20, 5, 10].",
+    "watchedVars": [
+      "h",
+      "i"
+    ]
+  },
+  {
+    "id": "heap-006",
+    "subconcepts": [
+      "sift-down",
+      "heap-extract"
+    ],
+    "type": "logic_flow",
+    "difficulty": "hard",
+    "stem": "The maximum is removed from the max-heap 90, 80, 70, 60, 50, 65, 40, 30 (the last element moves to the root and sifts down). How many swaps does the sift-down make?",
+    "variants": {
+      "java": {
+        "code": [
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int[] h = {90, 80, 70, 60, 50, 65, 40, 30};",
+          "        int n = 8, swaps = 0, i = 0;",
+          "        h[0] = h[--n];",
+          "        while (true) {",
+          "            int l = 2 * i + 1, r = 2 * i + 2, big = i;",
+          "            if (l < n && h[l] > h[big]) big = l;",
+          "            if (r < n && h[r] > h[big]) big = r;",
+          "            if (big == i) break;",
+          "            int t = h[i]; h[i] = h[big]; h[big] = t;",
+          "            i = big;",
+          "            swaps++;",
+          "        }",
+          "        System.out.println(swaps);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "9": "sift-down-larger-child",
+          "13": "sift-down"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "2",
+        "correct": true
+      },
+      {
+        "text": "1",
+        "misconception": "sift-single-step",
+        "whyWrong": "After the first swap 30 is still smaller than a child; sifting continues."
+      },
+      {
+        "text": "3",
+        "misconception": "complexity-miscount",
+        "whyWrong": "30 stops at index 3, whose only child slot (index 7) is now outside the heap of 7 elements."
+      },
+      {
+        "text": "0",
+        "misconception": "heap-extract-fill-wrong",
+        "whyWrong": "The last element (30) is moved to the root, where it is smaller than both children."
+      }
+    ],
+    "explanation": "30 moves to the root: children 80, 70 → swap with 80 (index 1). Children of index 1: 60, 50 → swap with 60 (index 3). Index 3's child would be index 7, but only 7 elements remain: stop. 2 swaps.",
+    "watchedVars": [
+      "swaps"
+    ]
+  },
+  {
+    "id": "heap-007",
+    "subconcepts": [
+      "sift-down-larger-child"
+    ],
+    "type": "bug",
+    "difficulty": "medium",
+    "stem": "After pop() the array should be the max-heap 45 30 40 10 20, but the program prints something else. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": [
+          "def sift_down(h, i):",
+          "    n = len(h)",
+          "    while True:",
+          "        l, r, big = 2 * i + 1, 2 * i + 2, i",
+          "        if l < n and h[l] > h[big]:",
+          "            big = l",
+          "        if r < n and h[r] > h[i]:",
+          "            big = r",
+          "        if big == i:",
+          "            return",
+          "        h[i], h[big] = h[big], h[i]",
+          "        i = big",
+          "",
+          "def pop(h):",
+          "    top = h[0]",
+          "    last = h.pop()",
+          "    if h:",
+          "        h[0] = last",
+          "        sift_down(h, 0)",
+          "    return top",
+          "",
+          "h = [50, 45, 40, 10, 20, 30]",
+          "pop(h)",
+          "print(*h)"
+        ],
+        "lineTags": {
+          "7": "sift-down-larger-child"
+        },
+        "bugLine": 7
+      },
+      "java": {
+        "code": [
+          "public class Main {",
+          "    static int[] h = new int[32];",
+          "    static int n = 0;",
+          "    static void push(int x) {",
+          "        h[n] = x;",
+          "        int i = n++;",
+          "        while (i > 0 && h[(i - 1) / 2] < h[i]) {",
+          "            int p = (i - 1) / 2;",
+          "            int t = h[p]; h[p] = h[i]; h[i] = t;",
+          "            i = p;",
+          "        }",
+          "    }",
+          "    static int pop() {",
+          "        int top = h[0];",
+          "        h[0] = h[--n];",
+          "        int i = 0;",
+          "        while (true) {",
+          "            int l = 2 * i + 1, r = 2 * i + 2, big = i;",
+          "            if (l < n && h[l] > h[big]) big = l;",
+          "            if (r < n && h[r] > h[i]) big = r;",
+          "            if (big == i) break;",
+          "            int t = h[i]; h[i] = h[big]; h[big] = t;",
+          "            i = big;",
+          "        }",
+          "        return top;",
+          "    }",
+          "    static String dump() {",
+          "        StringBuilder sb = new StringBuilder();",
+          "        for (int k = 0; k < n; k++) sb.append(k > 0 ? \" \" : \"\").append(h[k]);",
+          "        return sb.toString();",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        for (int x : new int[]{50, 45, 40, 10, 20, 30}) h[n++] = x;",
+          "        pop();",
+          "        System.out.println(dump());",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "20": "sift-down-larger-child"
+        },
+        "bugLine": 20
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "45 30 40 10 20",
+      "fixed": {
+        "python": [
+          "def sift_down(h, i):",
+          "    n = len(h)",
+          "    while True:",
+          "        l, r, big = 2 * i + 1, 2 * i + 2, i",
+          "        if l < n and h[l] > h[big]:",
+          "            big = l",
+          "        if r < n and h[r] > h[big]:",
+          "            big = r",
+          "        if big == i:",
+          "            return",
+          "        h[i], h[big] = h[big], h[i]",
+          "        i = big",
+          "",
+          "def pop(h):",
+          "    top = h[0]",
+          "    last = h.pop()",
+          "    if h:",
+          "        h[0] = last",
+          "        sift_down(h, 0)",
+          "    return top",
+          "",
+          "h = [50, 45, 40, 10, 20, 30]",
+          "pop(h)",
+          "print(*h)"
+        ],
+        "java": [
+          "public class Main {",
+          "    static int[] h = new int[32];",
+          "    static int n = 0;",
+          "    static void push(int x) {",
+          "        h[n] = x;",
+          "        int i = n++;",
+          "        while (i > 0 && h[(i - 1) / 2] < h[i]) {",
+          "            int p = (i - 1) / 2;",
+          "            int t = h[p]; h[p] = h[i]; h[i] = t;",
+          "            i = p;",
+          "        }",
+          "    }",
+          "    static int pop() {",
+          "        int top = h[0];",
+          "        h[0] = h[--n];",
+          "        int i = 0;",
+          "        while (true) {",
+          "            int l = 2 * i + 1, r = 2 * i + 2, big = i;",
+          "            if (l < n && h[l] > h[big]) big = l;",
+          "            if (r < n && h[r] > h[big]) big = r;",
+          "            if (big == i) break;",
+          "            int t = h[i]; h[i] = h[big]; h[big] = t;",
+          "            i = big;",
+          "        }",
+          "        return top;",
+          "    }",
+          "    static String dump() {",
+          "        StringBuilder sb = new StringBuilder();",
+          "        for (int k = 0; k < n; k++) sb.append(k > 0 ? \" \" : \"\").append(h[k]);",
+          "        return sb.toString();",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        for (int x : new int[]{50, 45, 40, 10, 20, 30}) h[n++] = x;",
+          "        pop();",
+          "        System.out.println(dump());",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The right child is compared with the PARENT instead of with the larger child found so far (big)",
+        "correct": true
+      },
+      {
+        "text": "The left child must never be chosen",
+        "misconception": "sift-down-wrong-child",
+        "whyWrong": "Either child may be the larger; both must be compared."
+      },
+      {
+        "text": "The last element must not be moved to the root",
+        "misconception": "heap-extract-fill-wrong",
+        "whyWrong": "Moving the last element to the root is the standard way to keep the tree complete."
+      },
+      {
+        "text": "The loop must stop after one swap",
+        "misconception": "sift-single-step",
+        "whyWrong": "Sift-down continues until the element is larger than both children."
+      }
+    ],
+    "explanation": "With 30 at the root, the left child 45 is chosen first; then 40 > 30 replaces it because the code compares with h[i] (the parent) rather than h[big]. The larger child must win, or 45 ends up below 40.",
+    "watchedVars": []
+  },
+  {
+    "id": "heap-008",
+    "subconcepts": [
+      "sift-up"
+    ],
+    "type": "bug",
+    "difficulty": "hard",
+    "stem": "The heap is stored from index 0. After pushing 4, 11, 8, 24, 31, 16 the max-heap should be 31 24 16 4 11 8, but the program prints something else. What is the bug?",
+    "variants": {
+      "python": {
+        "code": [
+          "def push(h, x):",
+          "    h.append(x)",
+          "    i = len(h) - 1",
+          "    while i > 0:",
+          "        p = i // 2",
+          "        if h[p] >= h[i]:",
+          "            break",
+          "        h[p], h[i] = h[i], h[p]",
+          "        i = p",
+          "",
+          "h = []",
+          "for x in [4, 11, 8, 24, 31, 16]:",
+          "    push(h, x)",
+          "print(*h)"
+        ],
+        "lineTags": {
+          "5": "sift-up"
+        },
+        "bugLine": 5
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "31 24 16 4 11 8",
+      "fixed": {
+        "python": [
+          "def push(h, x):",
+          "    h.append(x)",
+          "    i = len(h) - 1",
+          "    while i > 0:",
+          "        p = (i - 1) // 2",
+          "        if h[p] >= h[i]:",
+          "            break",
+          "        h[p], h[i] = h[i], h[p]",
+          "        i = p",
+          "",
+          "h = []",
+          "for x in [4, 11, 8, 24, 31, 16]:",
+          "    push(h, x)",
+          "print(*h)"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The parent of index i in a 0-based heap is (i − 1) / 2, not i / 2",
+        "correct": true
+      },
+      {
+        "text": "The comparison must be > instead of <",
+        "misconception": "heap-min-max-swapped",
+        "whyWrong": "That would build a MIN-heap; the index formula is the problem."
+      },
+      {
+        "text": "New keys must be inserted at index 0",
+        "misconception": "heap-extract-fill-wrong",
+        "whyWrong": "Insertion appends at the end to keep the tree complete, then sifts up."
+      },
+      {
+        "text": "The loop must stop after one swap",
+        "misconception": "sift-single-step",
+        "whyWrong": "Sift-up may need several swaps."
+      }
+    ],
+    "explanation": "With 0-based indexing, children of i are 2i + 1 and 2i + 2, so the parent of i is (i − 1) / 2. i / 2 is the 1-based formula: for example, a key at index 2 is compared with index 1 (its sibling) instead of the root, and a key at index 4 with index 2 instead of its real parent, index 1.",
+    "watchedVars": []
+  },
+  {
+    "id": "heap-009",
+    "subconcepts": [
+      "sift-up"
+    ],
+    "type": "fill_line",
+    "difficulty": "medium",
+    "stem": "Which line completes push so that inserting 10, 20, 5, 30, 15 into an empty max-heap prints 30 20 5 10 15?",
+    "variants": {
+      "python": {
+        "code": [
+          "def push(h, x):",
+          "    h.append(x)",
+          "    i = len(h) - 1",
+          "    /*__BLANK__*/",
+          "        p = (i - 1) // 2",
+          "        h[p], h[i] = h[i], h[p]",
+          "        i = p",
+          "",
+          "h = []",
+          "for x in [10, 20, 5, 30, 15]:",
+          "    push(h, x)",
+          "print(*h)"
+        ],
+        "lineTags": {
+          "4": "sift-up"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "30 20 5 10 15"
+    },
+    "options": [
+      {
+        "text": "while i > 0 and h[(i - 1) // 2] < h[i]:",
+        "correct": true,
+        "code": {
+          "python": "while i > 0 and h[(i - 1) // 2] < h[i]:"
+        }
+      },
+      {
+        "text": "if i > 0 and h[(i - 1) // 2] < h[i]:",
+        "misconception": "sift-single-step",
+        "whyWrong": "Only one swap is made, so 30 stops below 20.",
+        "code": {
+          "python": "if i > 0 and h[(i - 1) // 2] < h[i]:"
+        }
+      },
+      {
+        "text": "while i > 0 and h[(i - 1) // 2] > h[i]:",
+        "misconception": "heap-min-max-swapped",
+        "whyWrong": "That keeps smaller keys on top — a min-heap rule.",
+        "code": {
+          "python": "while i > 0 and h[(i - 1) // 2] > h[i]:"
+        }
+      },
+      {
+        "text": "while i > 1 and h[(i - 1) // 2] < h[i]:",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "A key that reaches index 1 or 2 is never compared with the root.",
+        "code": {
+          "python": "while i > 1 and h[(i - 1) // 2] < h[i]:"
+        }
+      }
+    ],
+    "explanation": "Sift up while the key is not at the root and its parent is smaller.",
+    "watchedVars": []
+  },
+  {
+    "id": "heap-010",
+    "subconcepts": [
+      "heap-extract"
+    ],
+    "type": "fill_line",
+    "difficulty": "hard",
+    "stem": "Which line completes pop so that the program prints 50 45 | 40 20 30 10?",
+    "variants": {
+      "python": {
+        "code": [
+          "def sift_down(h, i):",
+          "    n = len(h)",
+          "    while True:",
+          "        l, r, big = 2 * i + 1, 2 * i + 2, i",
+          "        if l < n and h[l] > h[big]:",
+          "            big = l",
+          "        if r < n and h[r] > h[big]:",
+          "            big = r",
+          "        if big == i:",
+          "            return",
+          "        h[i], h[big] = h[big], h[i]",
+          "        i = big",
+          "",
+          "def pop(h):",
+          "    top = h[0]",
+          "    last = h.pop()",
+          "    if h:",
+          "        /*__BLANK__*/",
+          "        sift_down(h, 0)",
+          "    return top",
+          "",
+          "h = [50, 40, 45, 10, 20, 30]",
+          "print(pop(h), pop(h), \"|\", *h)"
+        ],
+        "lineTags": {
+          "18": "heap-extract",
+          "7": "sift-down-larger-child"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "50 45 | 40 20 30 10"
+    },
+    "options": [
+      {
+        "text": "h[0] = last",
+        "correct": true,
+        "code": {
+          "python": "h[0] = last"
+        }
+      },
+      {
+        "text": "h.insert(0, last)",
+        "misconception": "heap-extract-fill-wrong",
+        "whyWrong": "The old maximum is never overwritten, so it stays in the heap, and every index shifts.",
+        "code": {
+          "python": "h.insert(0, last)"
+        }
+      },
+      {
+        "text": "h[0] = h[1]",
+        "misconception": "heap-extract-fill-wrong",
+        "whyWrong": "Promoting the left child loses the last element and duplicates the child.",
+        "code": {
+          "python": "h[0] = h[1]"
+        }
+      },
+      {
+        "text": "h.append(last)",
+        "misconception": "heap-extract-fill-wrong",
+        "whyWrong": "The old root stays at index 0, so the same maximum is returned again.",
+        "code": {
+          "python": "h.append(last)"
+        }
+      }
+    ],
+    "explanation": "Remove the last element and put it in the root's place (keeping the tree complete), then sift it down.",
+    "watchedVars": []
+  },
+  {
+    "id": "heap-011",
+    "subconcepts": [
+      "sift-up",
+      "heap-insert"
+    ],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "A new key is appended to a heap that already holds n ≥ 1 keys (it lands at index n). f(n) counts the parent steps from index n up to the root — the most swaps sift-up can make. What does f(n) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(n):",
+          "    i, c = n, 0",
+          "    while i > 0:",
+          "        i = (i - 1) // 2",
+          "        c += 1",
+          "    return c"
+        ],
+        "lineTags": {
+          "4": "sift-up"
+        },
+        "verifyCode": [
+          "def f(n):",
+          "    i, c = n, 0",
+          "    while i > 0:",
+          "        i = (i - 1) // 2",
+          "        c += 1",
+          "    return c",
+          "for t in [1, 2, 3, 4, 6, 7, 8, 14, 15, 16, 100]:",
+          "    print(f(t))"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "⌊log₂(n + 1)⌋",
+        "code": {
+          "python": [
+            "import math",
+            "for t in [1, 2, 3, 4, 6, 7, 8, 14, 15, 16, 100]:",
+            "    print((t + 1).bit_length() - 1)"
+          ]
+        },
+        "correct": true
+      },
+      {
+        "text": "⌊log₂ n⌋",
+        "code": {
+          "python": [
+            "import math",
+            "for t in [1, 2, 3, 4, 6, 7, 8, 14, 15, 16, 100]:",
+            "    print(int(math.log2(t)))"
+          ]
+        },
+        "misconception": "off-by-one-bound",
+        "whyWrong": "The new key sits at index n, one level deeper whenever n + 1 is a power of 2 (e.g. n = 3: index 3 is at depth 2, not 1)."
+      },
+      {
+        "text": "⌈log₂ n⌉",
+        "code": {
+          "python": [
+            "import math",
+            "for t in [1, 2, 3, 4, 6, 7, 8, 14, 15, 16, 100]:",
+            "    print(math.ceil(math.log2(t)))"
+          ]
+        },
+        "misconception": "off-by-one-bound",
+        "whyWrong": "For n = 1 that gives 0, but the key at index 1 is one step below the root."
+      },
+      {
+        "text": "n // 2",
+        "code": {
+          "python": [
+            "import math",
+            "for t in [1, 2, 3, 4, 6, 7, 8, 14, 15, 16, 100]:",
+            "    print(t // 2)"
+          ]
+        },
+        "misconception": "complexity-miscount",
+        "whyWrong": "The number of steps grows logarithmically: each step halves the index."
+      }
+    ],
+    "explanation": "Index n is at depth ⌊log₂(n + 1)⌋ in a 0-based heap (indices 1–2 at depth 1, 3–6 at depth 2, …). That is the worst-case number of sift-up swaps: O(log n).",
+    "watchedVars": []
+  }
+]
