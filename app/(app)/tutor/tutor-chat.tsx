@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { Markdown } from "@/components/markdown";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -34,7 +35,7 @@ export function TutorChat(props: { questionId?: string; doubtId?: number; nodeId
   };
   return (
     <div className="space-y-3">
-      <div className="space-y-2">{msgs.map((m, i) => <div key={i} className={cn("whitespace-pre-wrap rounded-xl p-3 text-sm", m.role === "user" ? "ml-10 bg-primary/10" : "mr-10 border")}>{m.content || "…"}</div>)}</div>
+      <div className="space-y-2">{msgs.map((m, i) => <div key={i} className={cn("rounded-xl p-3 text-sm", m.role === "user" ? "ml-10 whitespace-pre-wrap bg-primary/10" : "mr-10 border")}>{m.role === "assistant" && m.content ? <Markdown text={m.content} /> : m.content || "…"}</div>)}</div>
       <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} placeholder="Ask about this question or section" />
       <div className="flex items-center gap-2"><Button disabled={busy || !text.trim()} onClick={send}>{busy ? "Thinking…" : "Ask"}</Button>{props.doubtId && <span className="text-xs text-muted-foreground">Saved to this doubt&apos;s notes.</span>}{typeof navigator !== "undefined" && !navigator.onLine && <span className="text-xs text-warn">Needs internet</span>}</div>
     </div>

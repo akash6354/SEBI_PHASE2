@@ -8,6 +8,7 @@ import { enqueue } from "@/lib/offline/queue";
 import { wordCount, wpm as calcWpm, type CheckResult } from "@/lib/writing/checks";
 import type { Feedback } from "@/lib/writing/grade";
 import type { Rubric } from "@/lib/writing/content";
+import { Markdown, MarkdownInline } from "@/components/markdown";
 
 type Kind = "essay" | "precis" | "comprehension";
 type Version = { id: number; version: number; text: string; wordCount: number; wpm: number | null; createdAt: string; checks: CheckResult | null; feedback: Feedback | null; scores: { total: number; max: number; self?: boolean } | null; parentId: number | null };
@@ -223,18 +224,18 @@ function FeedbackView({ v, versions, rubric, kind, content, aiEnabled, onSelect,
         {fb ? (
           <div className="space-y-3 rounded-xl border p-4">
             <table className="w-full text-sm"><tbody>{fb.criteria.map((c) => (
-              <tr key={c.id} className="border-b align-top last:border-0"><td className="py-1.5 pr-2 font-medium">{rubric.criteria.find((r) => r.id === c.id)?.label ?? c.id.toUpperCase()}</td><td className="whitespace-nowrap py-1.5 pr-2 font-mono">{c.score}/{c.max}</td><td className="py-1.5 text-muted-foreground">{c.justification}</td></tr>
+              <tr key={c.id} className="border-b align-top last:border-0"><td className="py-1.5 pr-2 font-medium">{rubric.criteria.find((r) => r.id === c.id)?.label ?? c.id.toUpperCase()}</td><td className="whitespace-nowrap py-1.5 pr-2 font-mono">{c.score}/{c.max}</td><td className="py-1.5 text-muted-foreground"><MarkdownInline text={c.justification} /></td></tr>
             ))}</tbody></table>
             <div className="grid gap-3 md:grid-cols-2">
-              <div><p className="text-xs font-semibold uppercase text-muted-foreground">Strengths</p><ul className="list-disc pl-5 text-sm">{fb.strengths.map((s) => <li key={s}>{s}</li>)}</ul></div>
-              <div><p className="text-xs font-semibold uppercase text-muted-foreground">Top 3 improvements</p><ol className="list-decimal pl-5 text-sm">{fb.improvements.map((s) => <li key={s}>{s}</li>)}</ol></div>
+              <div><p className="text-xs font-semibold uppercase text-muted-foreground">Strengths</p><ul className="list-disc pl-5 text-sm">{fb.strengths.map((s) => <li key={s}><MarkdownInline text={s} /></li>)}</ul></div>
+              <div><p className="text-xs font-semibold uppercase text-muted-foreground">Top 3 improvements</p><ol className="list-decimal pl-5 text-sm">{fb.improvements.map((s) => <li key={s}><MarkdownInline text={s} /></li>)}</ol></div>
             </div>
             {fb.corrections.length > 0 && (
               <div><p className="text-xs font-semibold uppercase text-muted-foreground">Corrections ({fb.corrections.length})</p>
-                <ul className="mt-1 space-y-1 text-sm">{fb.corrections.map((x, i) => <li key={i}><span className="text-bad line-through">{x.original}</span> → <span className="text-ok">{x.corrected}</span> <span className="rounded-full bg-muted px-1.5 text-[11px]">{x.category}</span> <span className="text-muted-foreground">{x.explanation}</span></li>)}</ul>
+                <ul className="mt-1 space-y-1 text-sm">{fb.corrections.map((x, i) => <li key={i}><span className="text-bad line-through">{x.original}</span> → <span className="text-ok">{x.corrected}</span> <span className="rounded-full bg-muted px-1.5 text-[11px]">{x.category}</span> <span className="text-muted-foreground"><MarkdownInline text={x.explanation} /></span></li>)}</ul>
               </div>
             )}
-            <details><summary className="cursor-pointer text-sm font-medium">Model rewrite</summary><p className="mt-2 whitespace-pre-wrap text-sm leading-7">{fb.modelRewrite}</p></details>
+            <details><summary className="cursor-pointer text-sm font-medium">Model rewrite</summary><Markdown className="mt-2 leading-7" text={fb.modelRewrite} /></details>
           </div>
         ) : (
           <SelfGrade v={v} rubric={rubric} kind={kind} questions={questions} aiEnabled={aiEnabled} onSaved={onSelfScored} />

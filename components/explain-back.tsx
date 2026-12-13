@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Markdown, MarkdownInline } from "@/components/markdown";
 
 type Result = { covered?: string[]; missing?: string[]; errors?: string[]; score?: number; feedback?: string; selfCheck?: string[]; error?: string };
 
@@ -31,9 +32,10 @@ export function ExplainBack({ nodeId, title, keyPoints }: { nodeId: string; titl
       )}
       {res?.score !== undefined && (
         <div className="mt-2 space-y-1 text-sm">
-          <p><b>{Math.round(res.score * 100)}%</b> of key points covered. {res.feedback}</p>
-          {!!res.missing?.length && <p className="text-warn">Missing: {res.missing.join("; ")}</p>}
-          {!!res.errors?.length && <p className="text-bad">Errors: {res.errors.join("; ")}</p>}
+          <p><b>{Math.round(res.score * 100)}%</b> of key points covered.</p>
+          {res.feedback && <Markdown text={res.feedback} />}
+          {!!res.missing?.length && <div className="text-warn"><p>Missing:</p><ul className="list-disc pl-5">{res.missing.map((m, i) => <li key={i}><MarkdownInline text={m} /></li>)}</ul></div>}
+          {!!res.errors?.length && <div className="text-bad"><p>Errors:</p><ul className="list-disc pl-5">{res.errors.map((m, i) => <li key={i}><MarkdownInline text={m} /></li>)}</ul></div>}
         </div>
       )}
     </div>
