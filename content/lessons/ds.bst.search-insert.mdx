@@ -1,0 +1,228 @@
+---
+node: ds.bst.search-insert
+title: "BST search and insertion"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- State the **BST property** precisely and check it on a drawn tree.
+- Search for a key and list the exact **path** of nodes compared.
+- Insert a sequence of keys and draw the resulting tree — including how the **insertion order** decides its shape and height.
+- Write recursive and iterative search/insert in C, C++, Java and Python, and handle **equal keys** deliberately.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="bst-property,bst-search-path,bst-insert">
+
+A **binary search tree** (BST) is a binary tree in which, for **every** node:
+
+- all keys in its **left** subtree are **smaller** than the node's key, and
+- all keys in its **right** subtree are **larger**.
+
+That rule turns the tree into a decision procedure. To **search** for k, start at the root:
+
+1. k equals the node's key → found.
+2. k is smaller → continue in the **left** subtree.
+3. k is larger → continue in the **right** subtree.
+4. You fall off the tree (reach an empty child) → k is not there.
+
+**Insertion** is a search that fails: walk down exactly as when searching for k, and put a **new leaf** in the empty spot where the search fell off. Insertion never moves existing nodes.
+
+Inserting 50, 30, 70, 20, 40, 60, 80 in that order:
+
+```
+        50
+      /    \
+    30      70
+   /  \    /  \
+  20  40  60  80
+```
+
+Searching for 60 compares 50 (60 > 50, go right), 70 (60 < 70, go left), 60 (found): **3 comparisons**.
+
+<Callout>The BST property is about **whole subtrees**, not just children. In the tree above, 40 is in 50's left subtree, so it must be smaller than 50 — and it is. A tree where every node is only compared with its two children can still violate the property.</Callout>
+
+**Equal keys** are a policy decision, and code must pick one: reject duplicates, send them right (`<` goes left, `>=` goes right), or keep a count in the node. Exam code usually sends equal keys to the right; read the comparison carefully.
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="bst-insert,bst-search-path">
+
+Inserting 50, 30, 70, 20, 40, 60, 80, then searching for 65. Highlighted nodes are the comparisons made; the filled node is the new leaf.
+
+<TreeViz keys={[50, 30, 70, 20, 40, 60, 80]} search={65} />
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="bst-insert,bst-search-path,bst-shape-from-order">
+
+<WorkedExample id="we1" title="Insert, inorder, and a search path (Python)" lang="python" subconcepts="bst-insert,bst-search-path"
+  code={`class Node:
+    def __init__(self, key):
+        self.key, self.left, self.right = key, None, None
+def insert(root, key):
+    if root is None:
+        return Node(key)
+    if key < root.key:
+        root.left = insert(root.left, key)
+    else:
+        root.right = insert(root.right, key)
+    return root
+def inorder(n, out):
+    if n:
+        inorder(n.left, out); out.append(n.key); inorder(n.right, out)
+    return out
+def path(root, key):
+    seen = []
+    while root and root.key != key:
+        seen.append(root.key)
+        root = root.left if key < root.key else root.right
+    return seen + ([root.key] if root else [])
+root = None
+for k in [50, 30, 70, 20, 40, 60, 80]:
+    root = insert(root, k)
+print(*inorder(root, []), '|', *path(root, 60))`}
+  output="20 30 40 50 60 70 80 | 50 70 60"
+  steps={[
+    { line: 5, note: "An empty subtree is where the new key goes: return a new leaf.", vars: {} },
+    { line: 7, note: "Smaller keys go left, others (here also equal keys) go right.", vars: {} },
+    { line: 24, note: "After 7 inserts the tree is perfectly balanced (this order happens to be ideal).", vars: { root: "50" } },
+    { line: 13, note: "Inorder (left, node, right) lists a BST in ascending order.", vars: {} },
+    { line: 18, note: "Search 60: 50 → right, 70 → left, 60 found.", vars: { seen: "[50, 70]" } },
+    { line: 25, note: "Printed.", vars: {}, out: "20 30 40 50 60 70 80 | 50 70 60" }
+  ]} />
+
+<WorkedExample id="we2" title="Iterative insert with a parent pointer (C)" lang="c" subconcepts="bst-insert"
+  code={`#include <stdio.h>
+#include <stdlib.h>
+struct Node { int key; struct Node *left, *right; };
+struct Node *insert(struct Node *root, int key) {
+    struct Node *n = malloc(sizeof *n);
+    n->key = key; n->left = n->right = NULL;
+    if (root == NULL) return n;
+    struct Node *cur = root, *parent = NULL;
+    while (cur != NULL) {
+        parent = cur;
+        cur = key < cur->key ? cur->left : cur->right;
+    }
+    if (key < parent->key) parent->left = n; else parent->right = n;
+    return root;
+}
+void preorder(struct Node *n) {
+    if (!n) return;
+    printf("%d ", n->key); preorder(n->left); preorder(n->right);
+}
+void destroy(struct Node *n) {
+    if (!n) return;
+    destroy(n->left); destroy(n->right); free(n);
+}
+int main(void) {
+    int keys[] = {8, 3, 10, 1, 6, 14};
+    struct Node *root = NULL;
+    for (int i = 0; i < 6; i++) root = insert(root, keys[i]);
+    preorder(root);
+    printf("\\n");
+    destroy(root);
+    return 0;
+}`}
+  output="8 3 1 6 10 14"
+  steps={[
+    { line: 9, note: "Walk down until cur is NULL, remembering the last real node in parent.", vars: {} },
+    { line: 13, note: "Hang the new node on the correct side of parent: it is always a new leaf.", vars: {} },
+    { line: 27, note: "8 is the root; 3 and 10 its children; 1 and 6 under 3; 14 under 10.", vars: { root: "8" } },
+    { line: 18, note: "Preorder: node, then left subtree, then right subtree.", vars: {} },
+    { line: 21, note: "Free children before the parent (postorder) so no pointer is used after free.", vars: {}, out: "8 3 1 6 10 14" }
+  ]} />
+
+<WorkedExample id="we3" title="The insertion order decides the height (Java)" lang="java" subconcepts="bst-shape-from-order"
+  code={`public class Main {
+    static class Node { int key; Node left, right; Node(int k) { key = k; } }
+    static Node insert(Node r, int k) {
+        if (r == null) return new Node(k);
+        if (k < r.key) r.left = insert(r.left, k); else r.right = insert(r.right, k);
+        return r;
+    }
+    static int height(Node r) { return r == null ? 0 : 1 + Math.max(height(r.left), height(r.right)); }
+    static int build(int[] keys) {
+        Node r = null;
+        for (int k : keys) r = insert(r, k);
+        return height(r);
+    }
+    public static void main(String[] args) {
+        System.out.println(build(new int[]{1, 2, 3, 4}) + " " + build(new int[]{3, 1, 4, 2}));
+    }
+}`}
+  output="4 3"
+  steps={[
+    { line: 8, note: "Height here counts nodes on the longest root-to-leaf path (empty tree = 0).", vars: {} },
+    { line: 15, note: "1, 2, 3, 4 in sorted order: every key is larger, so each goes right — a chain of height 4.", vars: {} },
+    { line: 15, note: "3, 1, 4, 2: 3 is the root, 1 left, 4 right, 2 under 1's right — height 3.", vars: {} },
+    { line: 15, note: "Same keys, different order, different shape.", vars: {}, out: "4 3" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="bst-insert">
+
+| | Node | Missing child | Insert style | Memory |
+| --- | --- | --- | --- | --- |
+| **C** | `struct Node { int key; struct Node *left, *right; };` | `NULL` | return the (possibly new) root, or pass `struct Node **` | `malloc` / `free` every node (free children first) |
+| **C++** | `struct Node { int key; Node *left = nullptr, *right = nullptr; };` | `nullptr` | same as C, or take `Node *&` | `new` / `delete`, or `std::unique_ptr` children |
+| **Java** | `class Node { int key; Node left, right; }` | `null` | `root = insert(root, key)` | garbage collected |
+| **Python** | `class Node` with `left = right = None` | `None` | `root = insert(root, key)` | garbage collected |
+
+Library equivalents: C++ `std::set` / `std::map` and Java `TreeSet` / `TreeMap` are balanced BSTs (red-black trees) with guaranteed O(log n) operations. Python has no built-in tree; `dict`/`set` are hash tables.
+
+<Callout>The pattern `root = insert(root, key)` matters: when the tree is empty, insert must return the new node and the caller must store it. Forgetting the assignment leaves `root` empty forever.</Callout>
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="bst-property,bst-insert,bst-duplicates-policy,bst-shape-from-order">
+
+<Trap title="Direction swapped" misconception="bst-direction-swapped">Smaller goes **left**, larger goes **right** — at every node on the way down, not just at the root.</Trap>
+
+<Trap title="Insertion does not restructure" misconception="bst-insert-restructures">A plain BST insert never moves existing keys: the first key inserted stays the root forever, and the new key always becomes a leaf.</Trap>
+
+<Trap title="Equal keys" misconception="bst-duplicates-policy">Check the comparison: with `if (k < node.key) left else right`, equal keys go right. With `if (k <= node.key)` they go left. Some code ignores duplicates.</Trap>
+
+<Trap title="Sorted input makes a chain" misconception="bst-always-logn">Inserting already-sorted keys gives a tree of height n — search and insert become O(n).</Trap>
+
+<Trap title="Local checks are not enough" misconception="concept-confusion">Every key in the left subtree must be smaller than the node, not only its left child. 10 with left child 5, and 5 with right child 12, breaks the property even though each parent–child pair looks fine.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="bst-search-path,bst-shape-from-order">
+
+| | Search / insert | Why |
+| --- | --- | --- |
+| Best / balanced | O(log n) | height ≈ log₂ n |
+| Average (random insertion order) | O(log n) | expected height is about 2.99 · log₂ n |
+| Worst (sorted or reverse-sorted input) | O(n) | the tree is a chain |
+| Space | O(n) nodes; recursion uses O(height) stack | |
+
+Each step goes one level down, so the cost of search or insert is **O(h)**, where h is the height. Everything depends on keeping h small; self-balancing trees (AVL, red-black) guarantee h = O(log n).
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="bst-property,bst-search-path,bst-insert,bst-shape-from-order,bst-duplicates-policy">
+
+<CheatSheet>
+
+- Every node: left subtree < key < right subtree (whole subtrees!)
+- Search: compare, go left if smaller, right if larger, stop on equal or empty
+- Insert = failed search + new leaf at the empty spot · `root = insert(root, k)`
+- First key inserted = root forever (plain BST)
+- Equal keys: read the code (`<` → equal goes right)
+- Inorder of a BST = sorted keys
+- Cost O(h): balanced O(log n), sorted input O(n)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="bst-insert,bst-search-path">
+
+<CheckYourself ids="bst-si-001,bst-si-003,bst-si-005,bst-si-009" />
+
+</Section>
