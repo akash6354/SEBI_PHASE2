@@ -1,0 +1,782 @@
+[
+  {
+    "id": "qck-001",
+    "subconcepts": [
+      "lomuto-partition",
+      "quick-array-after-partition"
+    ],
+    "type": "output",
+    "difficulty": "easy",
+    "stem": "Lomuto partition (pivot = last element) is applied once to [7, 2, 9, 4, 3, 8, 5]. The program prints the returned index, then the array. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "def partition(a, lo, hi):",
+          "    pivot = a[hi]",
+          "    i = lo - 1",
+          "    for j in range(lo, hi):",
+          "        if a[j] <= pivot:",
+          "            i += 1",
+          "            a[i], a[j] = a[j], a[i]",
+          "    a[i + 1], a[hi] = a[hi], a[i + 1]",
+          "    return i + 1",
+          "",
+          "a = [7, 2, 9, 4, 3, 8, 5]",
+          "p = partition(a, 0, len(a) - 1)",
+          "print(p, \"|\", *a)"
+        ],
+        "lineTags": {
+          "2": "pivot-choice",
+          "5": "lomuto-partition",
+          "8": "partition-boundary"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "static void swap(int *x, int *y) { int t = *x; *x = *y; *y = t; }",
+          "int partition(int a[], int lo, int hi) {",
+          "    int pivot = a[hi];",
+          "    int i = lo - 1;",
+          "    for (int j = lo; j < hi; j++) {",
+          "        if (a[j] <= pivot) {",
+          "            i++;",
+          "            swap(&a[i], &a[j]);",
+          "        }",
+          "    }",
+          "    swap(&a[i + 1], &a[hi]);",
+          "    return i + 1;",
+          "}",
+          "int main(void) {",
+          "    int a[] = {7, 2, 9, 4, 3, 8, 5};",
+          "    int p = partition(a, 0, 6);",
+          "    printf(\"%d |\", p);",
+          "    for (int t = 0; t < 7; t++) printf(\" %d\", a[t]);",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "4": "pivot-choice",
+          "7": "lomuto-partition",
+          "12": "partition-boundary"
+        }
+      },
+      "java": {
+        "code": [
+          "public class Main {",
+          "    static void swap(int[] a, int x, int y) { int t = a[x]; a[x] = a[y]; a[y] = t; }",
+          "    static int partition(int[] a, int lo, int hi) {",
+          "        int pivot = a[hi];",
+          "        int i = lo - 1;",
+          "        for (int j = lo; j < hi; j++) {",
+          "            if (a[j] <= pivot) swap(a, ++i, j);",
+          "        }",
+          "        swap(a, i + 1, hi);",
+          "        return i + 1;",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        int[] a = {7, 2, 9, 4, 3, 8, 5};",
+          "        int p = partition(a, 0, a.length - 1);",
+          "        StringBuilder sb = new StringBuilder(p + \" |\");",
+          "        for (int v : a) sb.append(' ').append(v);",
+          "        System.out.println(sb);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "4": "pivot-choice",
+          "7": "lomuto-partition",
+          "9": "partition-boundary"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "3 | 2 4 3 5 9 8 7",
+        "correct": true
+      },
+      {
+        "text": "3 | 2 3 4 5 7 8 9",
+        "misconception": "partition-sorts-sides",
+        "whyWrong": "One partition only puts smaller elements left of the pivot and larger ones right; each side is not sorted yet."
+      },
+      {
+        "text": "4 | 2 4 3 5 9 8 7",
+        "misconception": "wrong-partition-boundary",
+        "whyWrong": "The pivot ends at i + 1, which is the returned index; count the elements ≤ 5 (2, 4, 3) — the pivot goes right after them."
+      },
+      {
+        "text": "3 | 2 4 3 5 7 9 8",
+        "misconception": "partition-sorts-sides",
+        "whyWrong": "Elements greater than the pivot are not kept in their original order: swaps move 7 and 9 around."
+      }
+    ],
+    "explanation": "pivot 5; i starts at −1. j scans: 2 ≤ 5 → i 0, swap with 7; 4 → i 1, swap with 9; 3 → i 2, swap with 7. Finally swap a[3] with the pivot. Result: index 3, array 2 4 3 5 9 8 7.",
+    "watchedVars": [
+      "i",
+      "j"
+    ]
+  },
+  {
+    "id": "qck-002",
+    "subconcepts": [
+      "lomuto-partition",
+      "partition-boundary"
+    ],
+    "type": "output",
+    "difficulty": "medium",
+    "stem": "Quick sort with Lomuto partition sorts [3, 8, 2, 5, 1, 4, 7, 6]. The program prints the pivot's final index from every partition, in the order the partitions happen. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "def partition(a, lo, hi):",
+          "    pivot = a[hi]",
+          "    i = lo - 1",
+          "    for j in range(lo, hi):",
+          "        if a[j] <= pivot:",
+          "            i += 1",
+          "            a[i], a[j] = a[j], a[i]",
+          "    a[i + 1], a[hi] = a[hi], a[i + 1]",
+          "    return i + 1",
+          "",
+          "order = []",
+          "def qs(a, lo, hi):",
+          "    if lo < hi:",
+          "        p = partition(a, lo, hi)",
+          "        order.append(p)",
+          "        qs(a, lo, p - 1)",
+          "        qs(a, p + 1, hi)",
+          "",
+          "a = [3, 8, 2, 5, 1, 4, 7, 6]",
+          "qs(a, 0, len(a) - 1)",
+          "print(*order)"
+        ],
+        "lineTags": {
+          "2": "pivot-choice",
+          "5": "lomuto-partition",
+          "8": "partition-boundary"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "5 3 0 2 7",
+        "correct": true
+      },
+      {
+        "text": "0 2 3 5 7",
+        "misconception": "merge-order-confused",
+        "whyWrong": "Partitions happen in recursion order (left side fully before right side), not in index order."
+      },
+      {
+        "text": "6 4 1 3 8",
+        "misconception": "concept-confusion",
+        "whyWrong": "Those are the pivot VALUES. The program records p, the pivot's final INDEX (with keys 1–8, each index is the value minus one)."
+      },
+      {
+        "text": "5 3",
+        "misconception": "partition-sorts-sides",
+        "whyWrong": "Each side must be partitioned again until ranges have fewer than two elements."
+      }
+    ],
+    "explanation": "First partition: pivot 6 has five smaller elements → index 5. The left part [0..4] is handled before the right part [6..7]. Order: 5 3 0 2 7.",
+    "watchedVars": [
+      "order"
+    ]
+  },
+  {
+    "id": "qck-003",
+    "subconcepts": [
+      "hoare-partition"
+    ],
+    "type": "output",
+    "difficulty": "hard",
+    "stem": "Hoare partition (pivot = first element) is applied once to [5, 3, 8, 4, 2, 7, 1, 10]. What does the program print?",
+    "variants": {
+      "python": {
+        "code": [
+          "def hoare(a, lo, hi):",
+          "    pivot = a[lo]",
+          "    i, j = lo - 1, hi + 1",
+          "    while True:",
+          "        i += 1",
+          "        while a[i] < pivot:",
+          "            i += 1",
+          "        j -= 1",
+          "        while a[j] > pivot:",
+          "            j -= 1",
+          "        if i >= j:",
+          "            return j",
+          "        a[i], a[j] = a[j], a[i]",
+          "",
+          "a = [5, 3, 8, 4, 2, 7, 1, 10]",
+          "j = hoare(a, 0, len(a) - 1)",
+          "print(j, \"|\", *a)"
+        ],
+        "lineTags": {
+          "2": "pivot-choice",
+          "11": "hoare-partition",
+          "12": "partition-boundary"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "3 | 1 3 2 4 8 7 5 10",
+        "correct": true
+      },
+      {
+        "text": "6 | 1 3 2 4 8 7 5 10",
+        "misconception": "hoare-returns-pivot-index",
+        "whyWrong": "Hoare returns the split point j, not the pivot's position; the pivot may end up anywhere in the left part."
+      },
+      {
+        "text": "3 | 1 2 3 4 5 7 8 10",
+        "misconception": "partition-sorts-sides",
+        "whyWrong": "One partition does not sort; it only separates elements ≤ pivot (left) from ≥ pivot (right)."
+      },
+      {
+        "text": "3 | 1 3 2 4 5 7 8 10",
+        "misconception": "partition-sorts-sides",
+        "whyWrong": "Hoare swaps only out-of-place pairs; it does not place the pivot between the two parts."
+      }
+    ],
+    "explanation": "pivot 5. Pass 1: i stops at index 0 (5), j at index 6 (1) → swap → [1, 3, 8, 4, 2, 7, 5, 10]. Pass 2: i stops at index 2 (8), j at index 4 (2) → swap → [1, 3, 2, 4, 8, 7, 5, 10]. Pass 3: i stops at index 4 (8), j at index 3 (4): the indices have crossed, so j = 3 is returned. Everything in a[0..3] is ≤ 5 and everything in a[4..7] is ≥ 5 — but the pivot itself sits at index 6, not at 3.",
+    "watchedVars": [
+      "i",
+      "j"
+    ]
+  },
+  {
+    "id": "qck-004",
+    "subconcepts": [
+      "quick-worst-case"
+    ],
+    "type": "output",
+    "difficulty": "exam_plus",
+    "stem": "Quick sort with Lomuto partition (pivot = last element) sorts the already-sorted array 1, 2, …, 8. How many element comparisons does it make?",
+    "variants": {
+      "python": {
+        "code": [
+          "comparisons = 0",
+          "def partition(a, lo, hi):",
+          "    global comparisons",
+          "    pivot = a[hi]",
+          "    i = lo - 1",
+          "    for j in range(lo, hi):",
+          "        comparisons += 1",
+          "        if a[j] <= pivot:",
+          "            i += 1",
+          "            a[i], a[j] = a[j], a[i]",
+          "    a[i + 1], a[hi] = a[hi], a[i + 1]",
+          "    return i + 1",
+          "def qs(a, lo, hi):",
+          "    if lo < hi:",
+          "        p = partition(a, lo, hi)",
+          "        qs(a, lo, p - 1)",
+          "        qs(a, p + 1, hi)",
+          "",
+          "a = list(range(1, 9))",
+          "qs(a, 0, len(a) - 1)",
+          "print(comparisons)"
+        ],
+        "lineTags": {
+          "4": "pivot-choice",
+          "7": "quick-worst-case"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "28",
+        "correct": true
+      },
+      {
+        "text": "24",
+        "misconception": "quick-sorted-is-best",
+        "whyWrong": "n log₂ n = 24 is the balanced case. On sorted input the last element is always the maximum, so each partition removes only one element."
+      },
+      {
+        "text": "8",
+        "misconception": "quick-sorted-is-best",
+        "whyWrong": "Sorted input is the WORST case here, not a single linear pass."
+      },
+      {
+        "text": "64",
+        "misconception": "complexity-miscount",
+        "whyWrong": "Partitions shrink by one each time: 7 + 6 + … + 1 = 28, not n²."
+      }
+    ],
+    "explanation": "Each pivot is the largest element of its range, so partitions have sizes 8, 7, …, 2 with 7, 6, …, 1 comparisons: n(n − 1)/2 = 28. That is the Θ(n²) worst case.",
+    "watchedVars": [
+      "comparisons"
+    ]
+  },
+  {
+    "id": "qck-005",
+    "subconcepts": [
+      "lomuto-partition"
+    ],
+    "type": "trace",
+    "difficulty": "medium",
+    "stem": "Lomuto partition runs on [6, 1, 8, 3, 9, 2, 5] (pivot 5). What are i and the array right after the loop iteration with j = 3?",
+    "variants": {
+      "python": {
+        "code": [
+          "def partition(a, lo, hi):",
+          "    pivot = a[hi]",
+          "    i = lo - 1",
+          "    for j in range(lo, hi):",
+          "        if a[j] <= pivot:",
+          "            i += 1",
+          "            a[i], a[j] = a[j], a[i]",
+          "    a[i + 1], a[hi] = a[hi], a[i + 1]",
+          "    return i + 1",
+          "",
+          "a = [6, 1, 8, 3, 9, 2, 5]",
+          "p = partition(a, 0, len(a) - 1)",
+          "print(p, a)"
+        ],
+        "lineTags": {
+          "2": "pivot-choice",
+          "5": "lomuto-partition",
+          "8": "partition-boundary"
+        },
+        "verifyCode": [
+          "a = [6, 1, 8, 3, 9, 2, 5]",
+          "lo, hi = 0, len(a) - 1",
+          "pivot = a[hi]",
+          "i = lo - 1",
+          "for j in range(lo, hi):",
+          "    if a[j] <= pivot:",
+          "        i += 1",
+          "        a[i], a[j] = a[j], a[i]",
+          "    if j == 3:",
+          "        print(i, a)"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "1 [1, 3, 8, 6, 9, 2, 5]",
+        "correct": true
+      },
+      {
+        "text": "2 [1, 3, 8, 6, 9, 2, 5]",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "Only two elements (1 and 3) are ≤ 5 so far, so i (the last index of the ≤ region) is 1."
+      },
+      {
+        "text": "1 [6, 1, 8, 3, 9, 2, 5]",
+        "misconception": "concept-confusion",
+        "whyWrong": "Each element ≤ pivot is SWAPPED into the growing left region; the array changes."
+      },
+      {
+        "text": "1 [1, 3, 6, 8, 9, 2, 5]",
+        "misconception": "partition-sorts-sides",
+        "whyWrong": "Lomuto swaps a[i] and a[j]; it does not shift elements to keep them in order."
+      }
+    ],
+    "explanation": "j=0: 6 > 5. j=1: 1 ≤ 5 → i 0, swap a[0], a[1] → [1, 6, 8, …]. j=2: 8 > 5. j=3: 3 ≤ 5 → i 1, swap a[1], a[3] → [1, 3, 8, 6, 9, 2, 5].",
+    "watchedVars": [
+      "i",
+      "j"
+    ]
+  },
+  {
+    "id": "qck-006",
+    "subconcepts": [
+      "partition-boundary",
+      "lomuto-partition"
+    ],
+    "type": "bug",
+    "difficulty": "medium",
+    "stem": "The program should print 1 3 4 6 7 9, but prints 1 4 6 7 9 3. Which line is wrong?",
+    "variants": {
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "static void swap(int *x, int *y) { int t = *x; *x = *y; *y = t; }",
+          "int partition(int a[], int lo, int hi) {",
+          "    int pivot = a[hi];",
+          "    int i = lo - 1;",
+          "    for (int j = lo; j < hi - 1; j++) {",
+          "        if (a[j] <= pivot) {",
+          "            i++;",
+          "            swap(&a[i], &a[j]);",
+          "        }",
+          "    }",
+          "    int p = i + 1;",
+          "    swap(&a[p], &a[hi]);",
+          "    return p;",
+          "}",
+          "void qs(int a[], int lo, int hi) {",
+          "    if (lo < hi) {",
+          "        int p = partition(a, lo, hi);",
+          "        qs(a, lo, p - 1);",
+          "        qs(a, p + 1, hi);",
+          "    }",
+          "}",
+          "int main(void) {",
+          "    int a[] = {4, 7, 1, 9, 3, 6};",
+          "    qs(a, 0, 5);",
+          "    for (int t = 0; t < 6; t++) printf(t ? \" %d\" : \"%d\", a[t]);",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "6": "lomuto-partition"
+        },
+        "bugLine": 6
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "1 3 4 6 7 9",
+      "fixed": {
+        "c": [
+          "#include <stdio.h>",
+          "static void swap(int *x, int *y) { int t = *x; *x = *y; *y = t; }",
+          "int partition(int a[], int lo, int hi) {",
+          "    int pivot = a[hi];",
+          "    int i = lo - 1;",
+          "    for (int j = lo; j < hi; j++) {",
+          "        if (a[j] <= pivot) {",
+          "            i++;",
+          "            swap(&a[i], &a[j]);",
+          "        }",
+          "    }",
+          "    int p = i + 1;",
+          "    swap(&a[p], &a[hi]);",
+          "    return p;",
+          "}",
+          "void qs(int a[], int lo, int hi) {",
+          "    if (lo < hi) {",
+          "        int p = partition(a, lo, hi);",
+          "        qs(a, lo, p - 1);",
+          "        qs(a, p + 1, hi);",
+          "    }",
+          "}",
+          "int main(void) {",
+          "    int a[] = {4, 7, 1, 9, 3, 6};",
+          "    qs(a, 0, 5);",
+          "    for (int t = 0; t < 6; t++) printf(t ? \" %d\" : \"%d\", a[t]);",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "Line 6: the loop must examine every element before the pivot (j < hi), not stop at hi − 1",
+        "correct": true
+      },
+      {
+        "text": "Line 5: i must start at lo",
+        "misconception": "wrong-partition-boundary",
+        "whyWrong": "i marks the end of the ≤ region, which is empty at first, so lo − 1 is right."
+      },
+      {
+        "text": "Line 7: the comparison must be <",
+        "misconception": "quick-assumed-stable",
+        "whyWrong": "< or <= only matters for keys equal to the pivot; the keys here are distinct."
+      },
+      {
+        "text": "Line 12: the pivot belongs at index i",
+        "misconception": "wrong-partition-boundary",
+        "whyWrong": "The ≤ region is a[lo..i], so the pivot goes just after it, at i + 1."
+      }
+    ],
+    "explanation": "With j < hi − 1 the element just before the pivot is never compared, so it can stay on the wrong side (here 3 ends up after larger elements). Lomuto must examine a[lo..hi − 1].",
+    "watchedVars": []
+  },
+  {
+    "id": "qck-007",
+    "subconcepts": [
+      "lomuto-partition",
+      "partition-boundary"
+    ],
+    "type": "bug",
+    "difficulty": "hard",
+    "stem": "The program should print 1 3 4 6 7 9, but prints something else. Which line is wrong?",
+    "variants": {
+      "java": {
+        "code": [
+          "public class Main {",
+          "    static void swap(int[] a, int x, int y) { int t = a[x]; a[x] = a[y]; a[y] = t; }",
+          "    static int partition(int[] a, int lo, int hi) {",
+          "        int pivot = a[hi];",
+          "        int i = lo;",
+          "        for (int j = lo; j < hi; j++) {",
+          "            if (a[j] <= pivot) swap(a, ++i, j);",
+          "        }",
+          "        swap(a, i + 1, hi);",
+          "        return i + 1;",
+          "    }",
+          "    static void qs(int[] a, int lo, int hi) {",
+          "        if (lo < hi) {",
+          "            int p = partition(a, lo, hi);",
+          "            qs(a, lo, p - 1);",
+          "            qs(a, p + 1, hi);",
+          "        }",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        int[] a = {4, 7, 1, 9, 3, 6};",
+          "        qs(a, 0, a.length - 1);",
+          "        StringBuilder sb = new StringBuilder();",
+          "        for (int v : a) sb.append(v).append(' ');",
+          "        System.out.println(sb.toString().trim());",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "5": "partition-boundary"
+        },
+        "bugLine": 5
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "1 3 4 6 7 9",
+      "fixed": {
+        "java": [
+          "public class Main {",
+          "    static void swap(int[] a, int x, int y) { int t = a[x]; a[x] = a[y]; a[y] = t; }",
+          "    static int partition(int[] a, int lo, int hi) {",
+          "        int pivot = a[hi];",
+          "        int i = lo - 1;",
+          "        for (int j = lo; j < hi; j++) {",
+          "            if (a[j] <= pivot) swap(a, ++i, j);",
+          "        }",
+          "        swap(a, i + 1, hi);",
+          "        return i + 1;",
+          "    }",
+          "    static void qs(int[] a, int lo, int hi) {",
+          "        if (lo < hi) {",
+          "            int p = partition(a, lo, hi);",
+          "            qs(a, lo, p - 1);",
+          "            qs(a, p + 1, hi);",
+          "        }",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        int[] a = {4, 7, 1, 9, 3, 6};",
+          "        qs(a, 0, a.length - 1);",
+          "        StringBuilder sb = new StringBuilder();",
+          "        for (int v : a) sb.append(v).append(' ');",
+          "        System.out.println(sb.toString().trim());",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "Line 5: i must start at lo − 1 (the ≤-pivot region is empty at first)",
+        "correct": true
+      },
+      {
+        "text": "The recursive calls must include p: qs(a, lo, p) and qs(a, p, hi)",
+        "misconception": "wrong-partition-boundary",
+        "whyWrong": "In Lomuto the pivot is final at p and is excluded from both calls."
+      },
+      {
+        "text": "The loop must run to j <= hi",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "a[hi] is the pivot itself; it is placed after the loop."
+      },
+      {
+        "text": "swap(a, ++i, j) must be swap(a, i++, j)",
+        "misconception": "wrong-partition-boundary",
+        "whyWrong": "With i starting at lo − 1, pre-increment is right; the start value is the bug."
+      }
+    ],
+    "explanation": "Starting at lo skips position lo: the first small element is swapped to lo + 1, and the pivot later lands one place too far right, so the ranges are wrong.",
+    "watchedVars": []
+  },
+  {
+    "id": "qck-008",
+    "subconcepts": [
+      "lomuto-partition"
+    ],
+    "type": "fill_line",
+    "difficulty": "medium",
+    "stem": "Which line completes partition so that the program prints 1 3 4 6 7 9?",
+    "variants": {
+      "python": {
+        "code": [
+          "def partition(a, lo, hi):",
+          "    pivot = a[hi]",
+          "    i = lo - 1",
+          "    for j in range(lo, hi):",
+          "        /*__BLANK__*/",
+          "            i += 1",
+          "            a[i], a[j] = a[j], a[i]",
+          "    a[i + 1], a[hi] = a[hi], a[i + 1]",
+          "    return i + 1",
+          "",
+          "def qs(a, lo, hi):",
+          "    if lo < hi:",
+          "        p = partition(a, lo, hi)",
+          "        qs(a, lo, p - 1)",
+          "        qs(a, p + 1, hi)",
+          "",
+          "a = [4, 7, 1, 9, 3, 6]",
+          "qs(a, 0, len(a) - 1)",
+          "print(*a)"
+        ],
+        "lineTags": {
+          "5": "lomuto-partition"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "1 3 4 6 7 9"
+    },
+    "options": [
+      {
+        "text": "if a[j] <= pivot:",
+        "correct": true,
+        "code": {
+          "python": "if a[j] <= pivot:"
+        }
+      },
+      {
+        "text": "if a[j] >= pivot:",
+        "misconception": "concept-confusion",
+        "whyWrong": "That moves LARGER elements to the left, which sorts in descending order.",
+        "code": {
+          "python": "if a[j] >= pivot:"
+        }
+      },
+      {
+        "text": "if a[i] <= pivot:",
+        "misconception": "wrong-partition-boundary",
+        "whyWrong": "The element being examined is a[j]; a[i] is the end of the ≤ region (and a[-1] at first).",
+        "code": {
+          "python": "if a[i] <= pivot:"
+        }
+      },
+      {
+        "text": "if a[j] <= a[lo]:",
+        "misconception": "concept-confusion",
+        "whyWrong": "The pivot is a[hi]; comparing with a[lo] partitions around the wrong value, and a[hi] is then misplaced.",
+        "code": {
+          "python": "if a[j] <= a[lo]:"
+        }
+      }
+    ],
+    "explanation": "Lomuto grows the ≤-pivot region: each a[j] ≤ pivot is swapped to position i + 1.",
+    "watchedVars": []
+  },
+  {
+    "id": "qck-009",
+    "subconcepts": [
+      "quick-worst-case"
+    ],
+    "type": "compute",
+    "difficulty": "hard",
+    "stem": "f(n) runs Lomuto quick sort (pivot = last) on the sorted list 0, 1, …, n − 1 and counts comparisons. What does f(n) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(n):",
+          "    a = list(range(n))",
+          "    count = 0",
+          "    def qs(lo, hi):",
+          "        nonlocal count",
+          "        if lo < hi:",
+          "            pivot, i = a[hi], lo - 1",
+          "            for j in range(lo, hi):",
+          "                count += 1",
+          "                if a[j] <= pivot:",
+          "                    i += 1",
+          "                    a[i], a[j] = a[j], a[i]",
+          "            a[i + 1], a[hi] = a[hi], a[i + 1]",
+          "            qs(lo, i)",
+          "            qs(i + 2, hi)",
+          "    qs(0, n - 1)",
+          "    return count"
+        ],
+        "lineTags": {
+          "9": "quick-worst-case"
+        },
+        "verifyCode": [
+          "def f(n):",
+          "    a = list(range(n))",
+          "    count = 0",
+          "    def qs(lo, hi):",
+          "        nonlocal count",
+          "        if lo < hi:",
+          "            pivot, i = a[hi], lo - 1",
+          "            for j in range(lo, hi):",
+          "                count += 1",
+          "                if a[j] <= pivot:",
+          "                    i += 1",
+          "                    a[i], a[j] = a[j], a[i]",
+          "            a[i + 1], a[hi] = a[hi], a[i + 1]",
+          "            qs(lo, i)",
+          "            qs(i + 2, hi)",
+          "    qs(0, n - 1)",
+          "    return count",
+          "for t in [1, 2, 3, 4, 5, 8, 10, 20]:",
+          "    print(f(t))"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "n(n − 1)/2",
+        "code": {
+          "python": [
+            "import math",
+            "for t in [1, 2, 3, 4, 5, 8, 10, 20]:",
+            "    print(t * (t - 1) // 2)"
+          ]
+        },
+        "correct": true
+      },
+      {
+        "text": "n − 1",
+        "code": {
+          "python": [
+            "import math",
+            "for t in [1, 2, 3, 4, 5, 8, 10, 20]:",
+            "    print(t - 1)"
+          ]
+        },
+        "misconception": "quick-sorted-is-best",
+        "whyWrong": "That is one partition. Each partition removes only the pivot, so there are n − 1 of them."
+      },
+      {
+        "text": "⌈n log₂ n⌉",
+        "code": {
+          "python": [
+            "import math",
+            "for t in [1, 2, 3, 4, 5, 8, 10, 20]:",
+            "    print(math.ceil(t * math.log2(t)) if t > 1 else 0)"
+          ]
+        },
+        "misconception": "quick-sorted-is-best",
+        "whyWrong": "That is the balanced case; sorted input with a last pivot is maximally unbalanced."
+      },
+      {
+        "text": "n²",
+        "code": {
+          "python": [
+            "import math",
+            "for t in [1, 2, 3, 4, 5, 8, 10, 20]:",
+            "    print(t * t)"
+          ]
+        },
+        "misconception": "complexity-miscount",
+        "whyWrong": "Partition sizes are n, n − 1, …, 2, with one fewer comparison than their size each."
+      }
+    ],
+    "explanation": "The pivot is always the maximum, leaving a left part of size one less. Comparisons: (n − 1) + (n − 2) + … + 1 = n(n − 1)/2 — Θ(n²).",
+    "watchedVars": []
+  }
+]

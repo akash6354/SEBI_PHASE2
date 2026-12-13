@@ -1,0 +1,224 @@
+---
+node: algo.sort.quick
+title: "Quick sort (Lomuto and Hoare)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Trace a **Lomuto** partition (pivot = last) and a **Hoare** partition (pivot = first) by hand.
+- Write the correct recursive calls for each scheme — they differ.
+- Explain average Θ(n log n), worst Θ(n²) and which inputs cause the worst case.
+- Know that quick sort is in-place but **not stable**, and how pivot choice helps.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="lomuto-partition,hoare-partition,partition-boundary,quick-array-after-partition">
+
+Quick sort picks a **pivot**, **partitions** the range so that smaller elements come before larger ones, then sorts the two parts recursively. All the work happens in the partition, before the recursive calls.
+
+**Lomuto partition** (pivot = a[hi]). `i` is the last index of the "≤ pivot" region:
+
+```python
+def partition(a, lo, hi):
+    pivot = a[hi]
+    i = lo - 1                       # the ≤ region a[lo..i] is empty
+    for j in range(lo, hi):
+        if a[j] <= pivot:
+            i += 1
+            a[i], a[j] = a[j], a[i]  # grow the ≤ region
+    a[i + 1], a[hi] = a[hi], a[i + 1]
+    return i + 1                     # the pivot's FINAL position
+
+def qs(a, lo, hi):
+    if lo < hi:
+        p = partition(a, lo, hi)
+        qs(a, lo, p - 1)             # pivot excluded: it is already in place
+        qs(a, p + 1, hi)
+```
+
+**Hoare partition** (pivot = a[lo]). Two indices move towards each other and swap out-of-place pairs:
+
+```python
+def hoare(a, lo, hi):
+    pivot = a[lo]
+    i, j = lo - 1, hi + 1
+    while True:
+        i += 1
+        while a[i] < pivot: i += 1
+        j -= 1
+        while a[j] > pivot: j -= 1
+        if i >= j:
+            return j                 # a split point, NOT the pivot's position
+        a[i], a[j] = a[j], a[i]
+# recursion: qs(lo, j) and qs(j + 1, hi)
+```
+
+Hoare makes about three times fewer swaps than Lomuto on average, but its result is only a split: `a[lo..j] ≤ pivot ≤ a[j+1..hi]`.
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="lomuto-partition">
+
+Lomuto on `[7, 2, 9, 4, 3, 8, 5]`, pivot 5:
+
+| j | a[j] | ≤ 5? | i | Array after the step |
+| --- | --- | --- | --- | --- |
+| start | | | −1 | 7 2 9 4 3 8 5 |
+| 0 | 7 | no | −1 | 7 2 9 4 3 8 5 |
+| 1 | 2 | yes → swap a[0], a[1] | 0 | 2 7 9 4 3 8 5 |
+| 2 | 9 | no | 0 | 2 7 9 4 3 8 5 |
+| 3 | 4 | yes → swap a[1], a[3] | 1 | 2 4 9 7 3 8 5 |
+| 4 | 3 | yes → swap a[2], a[4] | 2 | 2 4 3 7 9 8 5 |
+| 5 | 8 | no | 2 | 2 4 3 7 9 8 5 |
+| end | | swap a[3], a[6] | | **2 4 3 5 9 8 7** → returns 3 |
+
+5 is now at its final index; the sides (2 4 3 and 9 8 7) are not sorted yet.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="lomuto-partition,hoare-partition,quick-worst-case">
+
+<WorkedExample id="we1" title="Full Lomuto quick sort (C)" lang="c" subconcepts="lomuto-partition,partition-boundary"
+  code={`#include <stdio.h>
+static void swap(int *x, int *y) { int t = *x; *x = *y; *y = t; }
+int partition(int a[], int lo, int hi) {
+    int pivot = a[hi], i = lo - 1;
+    for (int j = lo; j < hi; j++)
+        if (a[j] <= pivot) swap(&a[++i], &a[j]);
+    swap(&a[i + 1], &a[hi]);
+    return i + 1;
+}
+void qs(int a[], int lo, int hi) {
+    if (lo < hi) {
+        int p = partition(a, lo, hi);
+        qs(a, lo, p - 1);
+        qs(a, p + 1, hi);
+    }
+}
+int main(void) {
+    int a[] = {7, 2, 9, 4, 3, 8, 5};
+    qs(a, 0, 6);
+    for (int t = 0; t < 7; t++) printf(t ? " %d" : "%d", a[t]);
+    printf("\\n");
+    return 0;
+}`}
+  output="2 3 4 5 7 8 9"
+  steps={[
+    { line: 12, note: "First partition: pivot 5 lands at index 3 → [2 4 3] 5 [9 8 7].", vars: { p: "3" } },
+    { line: 13, note: "Left part [2 4 3]: pivot 3 → 2 3 4. Right part [9 8 7]: pivot 7 → 7 | 9 8, then [9 8] with pivot 8 → 8 9.", vars: {} },
+    { line: 20, note: "Printed.", vars: {}, out: "2 3 4 5 7 8 9" }
+  ]} />
+
+<WorkedExample id="we2" title="Hoare partition returns a split, not the pivot (Python)" lang="python" subconcepts="hoare-partition"
+  code={`def hoare(a, lo, hi):
+    pivot = a[lo]
+    i, j = lo - 1, hi + 1
+    while True:
+        i += 1
+        while a[i] < pivot:
+            i += 1
+        j -= 1
+        while a[j] > pivot:
+            j -= 1
+        if i >= j:
+            return j
+        a[i], a[j] = a[j], a[i]
+
+a = [5, 3, 8, 4, 2, 7, 1, 10]
+j = hoare(a, 0, len(a) - 1)
+print(j, a.index(5), a)`}
+  output="3 6 [1, 3, 2, 4, 8, 7, 5, 10]"
+  steps={[
+    { line: 13, note: "i stops at 5 (index 0), j at 1 (index 6): swap. Then i at 8, j at 2: swap.", vars: { a: "[1, 3, 2, 4, 8, 7, 5, 10]" } },
+    { line: 12, note: "Next i stops at index 4, j at index 3: crossed → return 3.", vars: { j: "3" } },
+    { line: 17, note: "The split is after index 3, but the pivot 5 sits at index 6.", vars: {}, out: "3 6 [1, 3, 2, 4, 8, 7, 5, 10]" }
+  ]} />
+
+<WorkedExample id="we3" title="The sorted-input worst case (Java)" lang="java" subconcepts="quick-worst-case"
+  code={`public class Main {
+    static int comparisons = 0;
+    static void qs(int[] a, int lo, int hi) {
+        if (lo >= hi) return;
+        int pivot = a[hi], i = lo - 1;
+        for (int j = lo; j < hi; j++) {
+            comparisons++;
+            if (a[j] <= pivot) { i++; int t = a[i]; a[i] = a[j]; a[j] = t; }
+        }
+        int t = a[i + 1]; a[i + 1] = a[hi]; a[hi] = t;
+        qs(a, lo, i);
+        qs(a, i + 2, hi);
+    }
+    public static void main(String[] args) {
+        int[] a = new int[10];
+        for (int k = 0; k < 10; k++) a[k] = k;
+        qs(a, 0, 9);
+        System.out.println(comparisons);
+    }
+}`}
+  output="45"
+  steps={[
+    { line: 5, note: "On sorted input the last element is the maximum of every range.", vars: {} },
+    { line: 11, note: "So the left part has hi − lo elements and the right part is empty.", vars: {} },
+    { line: 18, note: "9 + 8 + … + 1 = 45 = n(n − 1)/2 comparisons: Θ(n²).", vars: {}, out: "45" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="pivot-choice">
+
+| | Library | Algorithm | Notes |
+| --- | --- | --- | --- |
+| **C** | `qsort` | unspecified | needs a comparison function; not guaranteed stable |
+| **C++** | `std::sort` | introsort: quick sort that switches to heap sort if recursion gets deep | guaranteed O(n log n), not stable |
+| **Java** | `Arrays.sort(int[])` | dual-pivot quick sort | primitives only; objects use stable TimSort |
+| **Python** | `sorted`, `list.sort` | TimSort | stable; no quick sort in the standard library |
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="partition-boundary,hoare-partition">
+
+<Trap title="i starts at lo − 1" misconception="wrong-partition-boundary">In Lomuto the ≤ region starts empty, and the pivot goes to i + 1.</Trap>
+
+<Trap title="Hoare's j is not the pivot" misconception="hoare-returns-pivot-index">Recurse on [lo..j] and [j + 1..hi]; never exclude j as if it were the pivot.</Trap>
+
+<Trap title="One partition does not sort" misconception="partition-sorts-sides">After partitioning, each side is only on the correct side of the pivot.</Trap>
+
+<Trap title="Sorted input is the worst case" misconception="quick-sorted-is-best">With a first or last pivot, already-sorted data gives Θ(n²).</Trap>
+
+<Trap title="Not stable" misconception="quick-assumed-stable">Equal keys can swap order.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="quick-worst-case">
+
+| | Cost |
+| --- | --- |
+| Best / average time | Θ(n log n) |
+| Worst time | Θ(n²) (sorted input with an end pivot; all-equal keys with naive Lomuto) |
+| Comparisons in the worst case | n(n − 1)/2 |
+| Extra space | O(log n) stack on average, O(n) worst; O(log n) if recursing into the smaller part first |
+| Stable? | no |
+| In place? | yes |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="lomuto-partition,hoare-partition,pivot-choice,quick-worst-case,partition-boundary,quick-array-after-partition">
+
+<CheatSheet>
+
+- Lomuto: pivot a[hi]; i = lo − 1; for j: if a[j] ≤ pivot: swap(++i, j); swap(i + 1, hi); return i + 1 → recurse (lo, p − 1), (p + 1, hi)
+- Hoare: pivot a[lo]; i, j move inwards and swap; return j when they cross → recurse (lo, j), (j + 1, hi)
+- After Lomuto the pivot is final; after Hoare only the split is known
+- Average Θ(n log n); worst Θ(n²) on sorted input with an end pivot; n(n − 1)/2 comparisons
+- In place, not stable; random / median-of-three pivot avoids the easy worst case
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="lomuto-partition,hoare-partition,quick-worst-case">
+
+<CheckYourself ids="qck-001,qck-003,qck-004,qck-015" />
+
+</Section>
