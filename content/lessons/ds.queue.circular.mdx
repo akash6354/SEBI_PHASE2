@@ -1,0 +1,186 @@
+---
+node: ds.queue.circular
+title: "Circular queue (front/rear modulo arithmetic)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Implement enqueue and dequeue on a circular array with `% n` wrap-around.
+- State and apply the **empty**, **full** and **count** formulas for the one-empty-slot design.
+- Trace front and rear through a sequence of operations, including wrap-around.
+- Explain why one slot is wasted and how a count variable avoids it.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="circular-rear-modulo,circular-front-modulo,circular-full-condition,circular-empty-condition,circular-count,circular-one-slot-wasted">
+
+A queue in a plain array has a problem: `rear` only moves right, so after some enqueues and dequeues the array "runs out" at the end while slots at the front sit empty. A **circular** queue treats the array as a ring: after the last index comes index 0.
+
+Convention used here (the most common one in exams):
+
+- `front` = index of the first element; `rear` = index of the **next free slot**.
+- Start: `front = rear = 0`.
+- One slot is always left empty, so an array of size n holds at most **n − 1** elements.
+
+| Operation / test | Formula |
+| --- | --- |
+| enqueue x | if not full: `a[rear] = x; rear = (rear + 1) % n` |
+| dequeue | if not empty: `x = a[front]; front = (front + 1) % n` |
+| empty? | `front == rear` |
+| full? | `(rear + 1) % n == front` |
+| number of elements | `(rear - front + n) % n` |
+
+```c
+#define N 5
+int a[N], front = 0, rear = 0;
+int enqueue(int x) {
+    if ((rear + 1) % N == front) return 0;   /* full */
+    a[rear] = x;
+    rear = (rear + 1) % N;
+    return 1;
+}
+int dequeue(int *x) {
+    if (front == rear) return 0;             /* empty */
+    *x = a[front];
+    front = (front + 1) % N;
+    return 1;
+}
+```
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="circular-rear-modulo,circular-count">
+
+Size 5. Operations: enqueue 10, 20, 30; dequeue; enqueue 40, 50.
+
+| After | a[0] | a[1] | a[2] | a[3] | a[4] | front | rear | count |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| start | | | | | | 0 | 0 | 0 |
+| enq 10, 20, 30 | 10 | 20 | 30 | | | 0 | 3 | 3 |
+| dequeue (10) | ~~10~~ | 20 | 30 | | | 1 | 3 | 2 |
+| enq 40 | | 20 | 30 | 40 | | 1 | 4 | 3 |
+| enq 50 | | 20 | 30 | 40 | 50 | 1 | **0** (wrapped) | 4 |
+| enq 60? | | | | | | | | full: (0 + 1) % 5 == front |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="circular-rear-modulo,circular-full-condition,circular-count">
+
+<WorkedExample id="we1" title="Wrap-around and count (C)" lang="c" subconcepts="circular-rear-modulo,circular-count"
+  code={`#include <stdio.h>
+#define N 5
+static int a[N], front = 0, rear = 0;
+int enqueue(int x) {
+    if ((rear + 1) % N == front) return 0;
+    a[rear] = x;
+    rear = (rear + 1) % N;
+    return 1;
+}
+int dequeue(void) {
+    int x = a[front];
+    front = (front + 1) % N;
+    return x;
+}
+int main(void) {
+    enqueue(10); enqueue(20); enqueue(30);
+    dequeue();
+    enqueue(40); enqueue(50);
+    int full = !enqueue(60);
+    printf("%d %d %d %d\\n", front, rear, (rear - front + N) % N, full);
+    return 0;
+}`}
+  output="1 0 4 1"
+  steps={[
+    { line: 16, note: "Three enqueues: rear moves 0 → 3.", vars: { front: "0", rear: "3" } },
+    { line: 17, note: "Dequeue removes 10: front 1.", vars: { front: "1" } },
+    { line: 18, note: "40 goes to index 3, 50 to index 4; rear wraps to (4 + 1) % 5 = 0.", vars: { rear: "0" } },
+    { line: 19, note: "(0 + 1) % 5 == 1 == front: full, so 60 is rejected.", vars: {}, out: "1 0 4 1" }
+  ]} />
+
+<WorkedExample id="we2" title="Capacity is n − 1 (Python)" lang="python" subconcepts="circular-full-condition,circular-one-slot-wasted"
+  code={`n = 4
+a, front, rear = [None] * n, 0, 0
+results = []
+for x in [1, 2, 3, 4]:
+    if (rear + 1) % n == front:
+        results.append("full")
+    else:
+        a[rear] = x
+        rear = (rear + 1) % n
+        results.append("ok")
+print(*results, (rear - front + n) % n)`}
+  output="ok ok ok full 3"
+  steps={[
+    { line: 9, note: "1, 2, 3 are stored at indices 0, 1, 2; rear becomes 3.", vars: { rear: "3" } },
+    { line: 5, note: "Before 4: (3 + 1) % 4 = 0 == front → full. One slot stays empty.", vars: {}, out: "ok ok ok full 3" }
+  ]} />
+
+<WorkedExample id="we3" title="Count with C-style % needs + n (Java)" lang="java" subconcepts="circular-count"
+  code={`public class Main {
+    public static void main(String[] args) {
+        int n = 6, front = 4, rear = 1;
+        int wrong = (rear - front) % n;
+        int right = (rear - front + n) % n;
+        System.out.println(wrong + " " + right);
+    }
+}`}
+  output="-3 3"
+  steps={[
+    { line: 4, note: "Java's % keeps the sign of the left operand: −3 % 6 = −3.", vars: { wrong: "-3" } },
+    { line: 5, note: "Adding n first keeps the value non-negative: (1 − 4 + 6) % 6 = 3 (indices 4, 5, 0).", vars: {}, out: "-3 3" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="circular-count">
+
+| | `-3 % 6` | Count formula |
+| --- | --- | --- |
+| **C / C++ / Java** | −3 (sign of the dividend) | must use `(rear - front + n) % n` |
+| **Python** | 3 (sign of the divisor) | `(rear - front) % n` already works |
+
+Libraries: C++ `std::queue` (on `std::deque`), Java `ArrayDeque` (a growable circular array), Python `collections.deque`.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="circular-full-condition,circular-count,circular-rear-modulo">
+
+<Trap title="Empty is front == rear" misconception="circular-full-empty-confused">In the one-empty-slot design, full is `(rear + 1) % n == front`.</Trap>
+
+<Trap title="Capacity n − 1" misconception="circular-capacity-n">An array of size 5 holds at most 4 elements in this design.</Trap>
+
+<Trap title="Always wrap" misconception="circular-modulo-forgotten">Both front and rear advance with `% n`.</Trap>
+
+<Trap title="+ n in the count" misconception="circular-count-negative">In C/C++/Java, `rear − front` can be negative after wrap-around.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="circular-rear-modulo">
+
+| Operation | Time |
+| --- | --- |
+| enqueue, dequeue, peek, isEmpty, isFull, count | O(1) |
+| Space | O(n) array |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="circular-rear-modulo,circular-front-modulo,circular-full-condition,circular-empty-condition,circular-count,circular-one-slot-wasted">
+
+<CheatSheet>
+
+- front = first element, rear = next free slot, start front = rear = 0
+- enqueue: a[rear] = x; rear = (rear + 1) % n · dequeue: x = a[front]; front = (front + 1) % n
+- empty: front == rear · full: (rear + 1) % n == front · count: (rear − front + n) % n
+- One slot wasted → capacity n − 1 (or keep a count variable to use all n)
+- All operations O(1)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="circular-full-condition,circular-count">
+
+<CheckYourself ids="cq-001,cq-002,cq-005,cq-012" />
+
+</Section>
