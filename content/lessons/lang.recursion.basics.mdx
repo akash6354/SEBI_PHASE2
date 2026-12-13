@@ -1,0 +1,169 @@
+---
+node: lang.recursion.basics
+title: "Call stack and base cases"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Trace a recursive function frame by frame, keeping each call's own parameters and locals separate.
+- Predict output when statements come **before** the recursive call (on the way down) or **after** it (on the way back up).
+- Write correct base cases and use the returned values correctly.
+- Recognise unbounded recursion and what it does in each language.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="recursion-base-case,recursion-call-stack,recursion-unwinding-order,print-before-after-call">
+
+A recursive function solves a problem by calling itself on a **smaller** version of it. Two parts are essential:
+
+1. **Base case** — a size small enough to answer directly (no further call).
+2. **Recursive case** — reduce the problem and **use the result** of the smaller call.
+
+```python
+def total(n):          # 1 + 2 + … + n
+    if n == 0:         # base case
+        return 0
+    return n + total(n - 1)   # recursive case uses the result
+```
+
+**The call stack.** Every call gets its own **frame** holding its parameters and locals. `total(3)` pushes frames for n = 3, 2, 1, 0; then they return in reverse order:
+
+| Step | Stack (top on the right) | Event |
+| --- | --- | --- |
+| 1 | total(3) | calls total(2) |
+| 2 | total(3) total(2) | calls total(1) |
+| 3 | total(3) total(2) total(1) | calls total(0) |
+| 4 | total(3) total(2) total(1) total(0) | base case returns 0 |
+| 5 | total(3) total(2) total(1) | returns 1 + 0 = 1 |
+| 6 | total(3) total(2) | returns 2 + 1 = 3 |
+| 7 | total(3) | returns 3 + 3 = 6 |
+
+**Before vs after the call.** Code before the recursive call runs on the way **down** (largest n first); code after it runs on the way **back up** (deepest call first):
+
+```python
+def f(n):
+    if n == 0:
+        return
+    print(n)      # before → 3 2 1
+    f(n - 1)
+    print(n)      # after  → 1 2 3
+```
+
+`f(3)` prints **3 2 1 1 2 3**.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="print-before-after-call,recursion-call-stack,stack-overflow">
+
+<WorkedExample id="we1" title="Down and back up (C)" lang="c" subconcepts="print-before-after-call,recursion-unwinding-order"
+  code={`#include <stdio.h>
+void f(int n) {
+    if (n == 0) {
+        printf("| ");
+        return;
+    }
+    printf("%d ", n);
+    f(n - 1);
+    printf("%d ", n);
+}
+int main(void) {
+    f(3);
+    printf("\\n");
+    return 0;
+}`}
+  output="3 2 1 | 1 2 3"
+  steps={[
+    { line: 7, note: "f(3), f(2), f(1) each print their n BEFORE calling deeper: 3 2 1.", vars: {} },
+    { line: 4, note: "f(0) is the base case: prints | and returns.", vars: {} },
+    { line: 9, note: "Returning, each frame prints its own n after the call: 1 2 3.", vars: {}, out: "3 2 1 | 1 2 3" }
+  ]} />
+
+<WorkedExample id="we2" title="Using the returned value (Java)" lang="java" subconcepts="recursion-call-stack,recursion-base-case"
+  code={`public class Main {
+    static int power(int base, int exp) {
+        if (exp == 0) return 1;
+        int smaller = power(base, exp - 1);
+        return base * smaller;
+    }
+    static int digits(int n) {
+        if (n < 10) return 1;
+        return 1 + digits(n / 10);
+    }
+    public static void main(String[] args) {
+        System.out.println(power(3, 4) + " " + digits(90210));
+    }
+}`}
+  output="81 5"
+  steps={[
+    { line: 3, note: "power: exp 0 → 1 (any number to the power 0).", vars: {} },
+    { line: 5, note: "Each frame multiplies the smaller result by base: 3 · 3 · 3 · 3 · 1 = 81.", vars: {} },
+    { line: 9, note: "digits drops the last digit each time: 90210 → 9021 → 902 → 90 → 9 (base) → 5 levels.", vars: {}, out: "81 5" }
+  ]} />
+
+<WorkedExample id="we3" title="Missing base case → RecursionError (Python)" lang="python" subconcepts="stack-overflow"
+  code={`import sys
+
+def down(n):
+    return down(n - 1)
+
+try:
+    down(5)
+    result = "finished"
+except RecursionError:
+    result = "RecursionError"
+print(result, sys.getrecursionlimit())`}
+  output="RecursionError 1000"
+  steps={[
+    { line: 4, note: "No base case: every call makes another call.", vars: {} },
+    { line: 9, note: "Python stops at its recursion limit (1000 by default) instead of running forever.", vars: {}, out: "RecursionError 1000" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="stack-overflow">
+
+| | Too-deep recursion | Typical safe depth |
+| --- | --- | --- |
+| **C / C++** | stack overflow → crash (segmentation fault), undefined behaviour | depends on the stack size (often thousands to tens of thousands of frames) |
+| **Java** | `StackOverflowError` (an Error, not an Exception) | thousands of frames by default |
+| **Python** | `RecursionError` at the recursion limit | about 1000 (`sys.setrecursionlimit` can change it) |
+
+None of these languages guarantee tail-call optimisation, so even "tail-recursive" functions use one frame per call.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="recursion-base-case,recursion-call-stack">
+
+<Trap title="Wrong base value" misconception="recursion-base-case">Factorial's base is 1, a sum's is 0. The base value enters every result.</Trap>
+
+<Trap title="Unreachable base case" misconception="recursion-base-case">`if n == 0` with steps of 2 misses odd n; use `n <= 0`.</Trap>
+
+<Trap title="Result thrown away" misconception="recursion-return-ignored">`n + total(n - 1)` without `return` gives None (Python) or a compile error (Java/C "missing return").</Trap>
+
+<Trap title="Each frame has its own n" misconception="recursion-shared-locals">A deeper call cannot change the caller's parameters or locals.</Trap>
+
+<Trap title="It does not loop forever" misconception="infinite-recursion-assumed-loop">Unbounded recursion exhausts the stack and crashes.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="recursion-base-case,recursion-call-stack,recursion-unwinding-order,print-before-after-call,stack-overflow">
+
+<CheatSheet>
+
+- Base case first; every recursive call must move towards it
+- Before the call → runs on the way down (n, n − 1, …); after → on the way up (…, n − 1, n)
+- Each call has its own frame (parameters, locals)
+- Return and use the smaller result: `return n + total(n - 1)`
+- Naive fib(n) makes C(n) = 1 + C(n − 1) + C(n − 2) calls: fib(5) → 15 calls
+- No base case: C/C++ crash, Java StackOverflowError, Python RecursionError
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="print-before-after-call,recursion-base-case">
+
+<CheckYourself ids="rec-002,rec-003,rec-007,rec-010" />
+
+</Section>
