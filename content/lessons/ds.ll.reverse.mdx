@@ -1,0 +1,188 @@
+---
+node: ds.ll.reverse
+title: "Reversing a linked list"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Reverse a singly linked list iteratively with prev / curr / next, in the right order.
+- Reverse it recursively and explain head.next.next = head and head.next = null.
+- Reverse in groups of k, leaving a short last group alone.
+- Use reversal as a tool (palindrome check) and state its time and space.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="ll-reverse-iterative,ll-reverse-recursive,ll-reverse-pointer-order,ll-reverse-k-group">
+
+Reversing does not move values — it turns every **link** around.
+
+```
+before: 1 → 2 → 3 → 4 → null
+after:  null ← 1 ← 2 ← 3 ← 4      (new head = 4)
+```
+
+**Iterative — four steps per node, in this order:**
+
+```python
+prev, curr = None, head
+while curr is not None:
+    nxt = curr.next      # 1. save the rest of the list
+    curr.next = prev     # 2. turn this link around
+    prev = curr          # 3. advance prev
+    curr = nxt           # 4. advance curr
+return prev              # the old tail is the new head
+```
+
+| after iteration | reversed part (from prev) | curr |
+| --- | --- | --- |
+| 0 | (empty) | 1 |
+| 1 | 1 | 2 |
+| 2 | 2 1 | 3 |
+| 3 | 3 2 1 | 4 |
+| 4 | 4 3 2 1 | null |
+
+**Recursive:**
+
+```python
+def reverse(head):
+    if head is None or head.next is None:
+        return head                  # 0 or 1 node: already reversed
+    new_head = reverse(head.next)    # reverse the rest
+    head.next.next = head            # the old successor points back at head
+    head.next = None                 # head becomes the tail
+    return new_head                  # pass the SAME new head up
+```
+
+**k-group reversal:** check that k nodes exist (if not, leave them), reverse the rest of the list first, then reverse this group onto it. k = 2 on 1..6 → 2 1 4 3 6 5; k = 3 on 1..7 → 3 2 1 6 5 4 7.
+
+**Use:** palindrome check in O(1) extra space — find the middle (slow/fast pointers), reverse the second half, compare it with the first half.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="ll-reverse-iterative,ll-reverse-recursive,ll-reverse-k-group">
+
+<WorkedExample id="we1" title="Iterative reversal (C++)" lang="cpp" subconcepts="ll-reverse-iterative,ll-reverse-pointer-order"
+  code={`#include <iostream>
+struct Node { int val; Node *next; };
+int main() {
+    Node n4{4, nullptr}, n3{3, &n4}, n2{2, &n3}, n1{1, &n2};
+    Node *prev = nullptr, *curr = &n1;
+    while (curr != nullptr) {
+        Node *nxt = curr->next;
+        curr->next = prev;
+        prev = curr;
+        curr = nxt;
+    }
+    for (Node *p = prev; p != nullptr; p = p->next) std::cout << p->val << (p->next ? " " : "\\n");
+    return 0;
+}`}
+  output="4 3 2 1"
+  steps={[
+    { line: 7, note: "Save the forward link before overwriting it.", vars: {} },
+    { line: 8, note: "Turn the link around.", vars: {} },
+    { line: 12, note: "prev is the new head.", vars: {}, out: "4 3 2 1" }
+  ]} />
+
+<WorkedExample id="we2" title="Recursive reversal (Java)" lang="java" subconcepts="ll-reverse-recursive"
+  code={`public class Main {
+    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }
+    static Node reverse(Node head) {
+        if (head == null || head.next == null) return head;
+        Node newHead = reverse(head.next);
+        head.next.next = head;
+        head.next = null;
+        return newHead;
+    }
+    public static void main(String[] args) {
+        Node head = reverse(new Node(1, new Node(2, new Node(3, null))));
+        StringBuilder s = new StringBuilder();
+        for (Node p = head; p != null; p = p.next) s.append(p.val).append(' ');
+        System.out.println(s.toString().trim());
+    }
+}`}
+  output="3 2 1"
+  steps={[
+    { line: 5, note: "Reverse everything after head first; newHead is the old tail.", vars: {} },
+    { line: 6, note: "The old successor (now the tail of the reversed part) points back at head.", vars: {} },
+    { line: 8, note: "Every level returns the same newHead.", vars: {}, out: "3 2 1" }
+  ]} />
+
+<WorkedExample id="we3" title="Reverse in groups of k (Python)" lang="python" subconcepts="ll-reverse-k-group"
+  code={`class Node:
+    def __init__(self, val, nxt=None):
+        self.val, self.next = val, nxt
+
+def reverse_k(head, k):
+    p, n = head, 0
+    while p is not None and n < k:
+        p, n = p.next, n + 1
+    if n < k:
+        return head
+    prev, curr = reverse_k(p, k), head
+    for _ in range(k):
+        nxt = curr.next
+        curr.next = prev
+        prev, curr = curr, nxt
+    return prev
+
+head = None
+for v in [8, 7, 6, 5, 4, 3, 2, 1]:
+    head = Node(v, head)
+head = reverse_k(head, 3)
+out = []
+while head:
+    out.append(head.val)
+    head = head.next
+print(*out)`}
+  output="3 2 1 6 5 4 7 8"
+  steps={[
+    { line: 9, note: "Fewer than k nodes left (7, 8): keep them as they are.", vars: {} },
+    { line: 11, note: "prev starts as the already-reversed remainder, so this group is reversed onto it.", vars: {} },
+    { line: 24, note: "Groups 1-3 and 4-6 are reversed; 7 8 stay.", vars: {}, out: "3 2 1 6 5 4 7 8" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="ll-reverse-iterative,ll-reverse-recursive,ll-reverse-pointer-order">
+
+<Trap title="Save next first" misconception="ll-lost-node">After curr.next = prev, the forward link is gone.</Trap>
+
+<Trap title="Point back at prev" misconception="ll-reverse-link-dropped">curr.next = null cuts the list; only the last node survives.</Trap>
+
+<Trap title="Return the new head" misconception="ll-reverse-returns-old-head">Iterative: return prev (not head, not curr). Recursive: pass new_head up from every level.</Trap>
+
+<Trap title="Short last group" misconception="ll-reverse-k-leftover">In k-group reversal a final group with fewer than k nodes is left unchanged.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="ll-reverse-iterative,ll-reverse-recursive">
+
+| | Time | Extra space |
+| --- | --- | --- |
+| iterative | O(n) | O(1) |
+| recursive | O(n) | O(n) call stack |
+| k-group (as above) | O(n) | O(n / k) stack |
+| palindrome check by reversing half | O(n) | O(1) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="ll-reverse-iterative,ll-reverse-recursive,ll-reverse-pointer-order,ll-reverse-k-group">
+
+<CheatSheet>
+
+- Loop: nxt = curr.next; curr.next = prev; prev = curr; curr = nxt; return prev
+- Recursive: base 0/1 node; new = rev(head.next); head.next.next = head; head.next = null; return new
+- After iteration i, prev holds the first i nodes reversed
+- k-group: check k nodes exist, reverse the rest, then this group onto it
+- Iterative O(1) space; recursive O(n) stack
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="ll-reverse-iterative,ll-reverse-recursive">
+
+<CheckYourself ids="rev-001,rev-003,rev-005,rev-010" />
+
+</Section>

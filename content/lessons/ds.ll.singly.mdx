@@ -1,0 +1,167 @@
+---
+node: ds.ll.singly
+title: "Singly linked list: insert, delete, search"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Describe a node (value + next link) and trace a list from its head.
+- Insert at the head, at the tail and after a given node, in the right link order.
+- Delete the first node, a middle node, or every matching node (with a dummy head).
+- Search by value and find the k-th node from the end with two pointers; state the cost of each operation.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="ll-node-structure,ll-insert-head,ll-insert-position,ll-delete-node,ll-search,ll-traversal-null-check">
+
+A **node** holds a value and a link to the next node. The list is reached only through its **head**; the last node's next is **null**.
+
+```
+head → [10|•] → [20|•] → [30|•] → [40|null]
+```
+
+**Traversal** — the standard loop visits every node:
+
+```python
+p = head
+while p is not None:      # NOT p.next — that would skip the last node
+    print(p.val)
+    p = p.next
+```
+
+**Insert at the head** — O(1): `head = Node(v, head)`. Pushing 1, 2, 3 at the head gives **3 2 1** (reverse order).
+
+**Insert after node p** — order matters:
+
+1. `x.next = p.next` — the new node first points at p's old successor
+2. `p.next = x` — then p points at the new node
+
+Doing step 2 first loses the rest of the list.
+
+**Delete the node after p** — `p.next = p.next.next` (exactly one node is bypassed).
+**Delete the head** — `head = head.next`; the caller must store the new head.
+
+**Dummy head** — put a sentinel node in front: every real node now has a predecessor, so the head needs no special case. When deleting all copies of a value, do **not** advance p after a deletion (the new p.next may match too).
+
+**Two pointers** — move `lead` k nodes ahead, then move `lead` and `trail` together until lead is null: trail is the **k-th node from the end**, in one pass.
+
+| Operation | Cost |
+| --- | --- |
+| access / search by position or value | O(n) |
+| insert or delete at the head | O(1) |
+| insert or delete after a known node | O(1) |
+| insert at the tail (no tail pointer) | O(n) |
+| delete a known node p (predecessor unknown) | O(n), or O(1) by copying the successor |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="ll-insert-position,ll-delete-node,ll-search">
+
+<WorkedExample id="we1" title="Insert after and delete (Python)" lang="python" subconcepts="ll-insert-position,ll-delete-node"
+  code={`class Node:
+    def __init__(self, val, nxt=None):
+        self.val, self.next = val, nxt
+
+head = Node(10, Node(20, Node(30, Node(40))))
+p = head.next                 # the node holding 20
+p.next = Node(99, p.next)     # insert 99 after 20
+head.next.next.next = head.next.next.next.next   # delete the node after 99 (30)
+out, q = [], head
+while q is not None:
+    out.append(q.val)
+    q = q.next
+print(*out)`}
+  output="10 20 99 40"
+  steps={[
+    { line: 7, note: "The new node is built pointing at 30 first, then 20 is linked to it.", vars: {} },
+    { line: 8, note: "Bypass one node: 99's next becomes 40, so 30 is unlinked.", vars: {} },
+    { line: 12, note: "Traverse until null.", vars: {}, out: "10 20 99 40" }
+  ]} />
+
+<WorkedExample id="we2" title="Remove every copy with a dummy head (Java)" lang="java" subconcepts="ll-delete-node"
+  code={`public class Main {
+    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }
+    public static void main(String[] args) {
+        Node head = new Node(7, new Node(7, new Node(3, new Node(7, new Node(5, null)))));
+        Node dummy = new Node(0, head), p = dummy;
+        while (p.next != null) {
+            if (p.next.val == 7) p.next = p.next.next;
+            else p = p.next;
+        }
+        StringBuilder s = new StringBuilder();
+        for (Node q = dummy.next; q != null; q = q.next) s.append(q.val).append(' ');
+        System.out.println(s.toString().trim());
+    }
+}`}
+  output="3 5"
+  steps={[
+    { line: 5, note: "The dummy makes the real head an ordinary 'next' node.", vars: {} },
+    { line: 7, note: "After unlinking a 7, p stays put: the new p.next might be another 7.", vars: {} },
+    { line: 12, note: "dummy.next is the new head.", vars: {}, out: "3 5" }
+  ]} />
+
+<WorkedExample id="we3" title="k-th node from the end (C)" lang="c" subconcepts="ll-search,ll-traversal-null-check"
+  code={`#include <stdio.h>
+struct node { int val; struct node *next; };
+int main(void) {
+    struct node n5 = {4, NULL}, n4 = {9, &n5}, n3 = {1, &n4}, n2 = {8, &n3}, n1 = {3, &n2};
+    int k = 2;
+    struct node *lead = &n1, *trail = &n1;
+    for (int i = 0; i < k; i++) lead = lead->next;
+    while (lead != NULL) { lead = lead->next; trail = trail->next; }
+    printf("%d\\n", trail->val);
+    return 0;
+}`}
+  output="9"
+  steps={[
+    { line: 7, note: "lead starts k = 2 nodes ahead.", vars: {} },
+    { line: 8, note: "When lead falls off the end, trail is 2 nodes from the end.", vars: {}, out: "9" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="ll-insert-position,ll-delete-node,ll-traversal-null-check">
+
+<Trap title="Link the new node first" misconception="ll-link-order">x.next = p.next, then p.next = x.</Trap>
+
+<Trap title="Loop on p, not p.next" misconception="ll-last-node-skipped">while p != null visits every node; while p.next != null skips the last.</Trap>
+
+<Trap title="The head is special" misconception="ll-head-not-updated">Deleting the head changes the head — return it, or use a dummy node.</Trap>
+
+<Trap title="Don't advance after deleting" misconception="ll-consecutive-delete-missed">Adjacent matches are missed if p moves on after an unlink.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="ll-search,ll-insert-head">
+
+| | Linked list | Array |
+| --- | --- | --- |
+| read position i | O(i) | O(1) |
+| insert/delete at the front | O(1) | O(n) |
+| insert/delete after a known node | O(1) | O(n) shifting |
+| search by value | O(n) | O(n) (O(log n) if sorted) |
+| memory locality | poor (scattered nodes) | good (contiguous) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="ll-node-structure,ll-insert-head,ll-insert-position,ll-delete-node,ll-search,ll-traversal-null-check">
+
+<CheatSheet>
+
+- Traverse: `for (p = head; p != null; p = p.next)`
+- Head insert: `head = new Node(v, head)` (reverses push order)
+- Insert after p: `x.next = p.next; p.next = x`
+- Delete after p: `p.next = p.next.next`; delete head: `head = head.next`
+- Dummy head removes the head special case; don't advance p after a deletion
+- k-th from end: lead k ahead, then move both until lead is null
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="ll-insert-position,ll-delete-node">
+
+<CheckYourself ids="ll-002,ll-003,ll-008,ll-012" />
+
+</Section>
