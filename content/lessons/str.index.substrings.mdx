@@ -1,0 +1,167 @@
+---
+node: str.index.substrings
+title: "Substring semantics per language"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict exactly which characters `substring`, `substr` and slices return, in Java, C++ and Python.
+- Avoid the two classic off-by-one traps: **end-exclusive** indices and **length vs end**.
+- Use Python's negative indices, steps and safe out-of-range slices — and know they do not exist in Java/C++.
+- Tell which calls throw an exception for bad indices and which quietly clamp.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="java-substring-begin-end,cpp-substr-pos-len,python-slice-bounds,python-negative-index">
+
+Indices start at **0** in all three languages. Take `s = "PROGRAMMING"`:
+
+```
+index:  0 1 2 3 4 5 6 7 8 9 10
+char:   P R O G R A M M I N G
+```
+
+The three APIs differ in what the **second number** means:
+
+| Language | Call | Meaning | Example on "PROGRAMMING" |
+| --- | --- | --- | --- |
+| **Java** | `s.substring(b, e)` | from index **b** up to but **not including** **e** (length e − b) | `substring(3, 7)` → `"GRAM"` |
+| **Java** | `s.substring(b)` | from b to the end | `substring(7)` → `"MING"` |
+| **C++** | `s.substr(pos, len)` | **len characters** starting at pos | `substr(3, 4)` → `"GRAM"` |
+| **C++** | `s.substr(pos)` | from pos to the end | `substr(7)` → `"MING"` |
+| **Python** | `s[b:e]` | from b up to but **not including** e | `s[3:7]` → `"GRAM"` |
+| **Python** | `s[b:e:step]` | every step-th character; a negative step walks backwards | `s[::-1]` → `"GNIMMARGORP"` |
+
+So `substring(3, 7)` and `s[3:7]` use an **end index**, while `substr(3, 4)` uses a **length**. The end is always **exclusive**: the number of characters is `e − b`.
+
+**Python extras.** Negative indices count from the end: `s[-1]` is the last character, `s[-3:]` the last three. Slices never fail: bounds outside the string are clamped (`s[5:100]` is just "the rest"), and an empty range gives `""`. A single index outside the string (`s[100]`) does raise `IndexError`.
+
+<Callout>Java and C++ check their indices. `substring` with an end past the length throws `StringIndexOutOfBoundsException`; C++ `substr` throws `std::out_of_range` only when **pos** is past the end — a too-large **len** is silently clamped.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="java-substring-begin-end,python-negative-index,python-negative-step">
+
+Python indices and slices on `s = "ALGORITHM"`:
+
+| Expression | Indices taken | Result |
+| --- | --- | --- |
+| `s[2:5]` | 2, 3, 4 | `"GOR"` |
+| `s[:3]` | 0, 1, 2 | `"ALG"` |
+| `s[6:]` | 6, 7, 8 | `"THM"` |
+| `s[-3:]` | 6, 7, 8 (−3 = 9 − 3) | `"THM"` |
+| `s[::2]` | 0, 2, 4, 6, 8 | `"AGRTM"` |
+| `s[7:2:-2]` | 7, 5, 3 | `"HIO"` |
+| `s[::-1]` | 8 down to 0 | `"MHTIROGLA"` |
+| `s[4:100]` | 4 … 8 (clamped) | `"RITHM"` |
+| `s[5:2]` | none (start ≥ end with a positive step) | `""` |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="java-substring-begin-end,cpp-substr-pos-len,python-slice-bounds,python-negative-index,python-negative-step,slice-out-of-range-safe">
+
+<WorkedExample id="we1" title="substring with an end index (Java)" lang="java" subconcepts="java-substring-begin-end"
+  code={`public class Main {
+    public static void main(String[] args) {
+        String s = "PROGRAMMING";
+        String a = s.substring(3, 7);
+        String b = s.substring(7);
+        System.out.println(a + " " + b + " " + s.charAt(0) + " " + s.length());
+    }
+}`}
+  output="GRAM MING P 11"
+  steps={[
+    { line: 4, note: "Indices 3, 4, 5, 6 (7 is excluded): G R A M.", vars: { a: "\"GRAM\"" } },
+    { line: 5, note: "From index 7 to the end.", vars: { b: "\"MING\"" } },
+    { line: 6, note: "charAt(0) is the first character; length is 11.", vars: {}, out: "GRAM MING P 11" }
+  ]} />
+
+<WorkedExample id="we2" title="substr with a length (C++)" lang="cpp" subconcepts="cpp-substr-pos-len"
+  code={`#include <iostream>
+#include <string>
+int main() {
+    std::string s = "databases";
+    std::cout << s.substr(4, 4) << " " << s.substr(4) << " " << s.substr(0, 100) << std::endl;
+    return 0;
+}`}
+  output="base bases databases"
+  steps={[
+    { line: 5, note: "substr(4, 4): FOUR characters starting at index 4 → b a s e.", vars: {} },
+    { line: 5, note: "substr(4): from index 4 to the end → bases.", vars: {} },
+    { line: 5, note: "substr(0, 100): a length past the end is clamped — the whole string.", vars: {}, out: "base bases databases" }
+  ]} />
+
+<WorkedExample id="we3" title="Slices, negatives and safe bounds (Python)" lang="python" subconcepts="python-slice-bounds,python-negative-index,python-negative-step,slice-out-of-range-safe"
+  code={`s = "algorithm"
+print(s[2:5], s[-3:], s[::-1], s[1:100], repr(s[5:2]))`}
+  output="gor thm mhtirogla lgorithm ''"
+  steps={[
+    { line: 2, note: "s[2:5]: indices 2, 3, 4 → gor.", vars: {} },
+    { line: 2, note: "s[-3:]: the last three characters → thm.", vars: {} },
+    { line: 2, note: "s[::-1]: step -1 from the end → the reversed string.", vars: {} },
+    { line: 2, note: "s[1:100]: the end is clamped to the length — no error.", vars: {} },
+    { line: 2, note: "s[5:2]: start after end with a positive step → empty string.", vars: {}, out: "gor thm mhtirogla lgorithm ''" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="java-substring-begin-end,cpp-substr-pos-len,python-negative-index,slice-out-of-range-safe">
+
+| | Get char i | Substring | Bad index | Negative index |
+| --- | --- | --- | --- | --- |
+| **C** | `s[i]` | no built-in; copy with `strncpy` / `memcpy` + `'\0'` | undefined behaviour | no (UB) |
+| **C++** | `s[i]` (unchecked) / `s.at(i)` (throws) | `s.substr(pos, len)` | `substr`: throws if pos > size; len clamped | no |
+| **Java** | `s.charAt(i)` | `s.substring(begin, end)` (end exclusive) | `StringIndexOutOfBoundsException` | no |
+| **Python** | `s[i]` | `s[b:e:step]` | `s[i]`: `IndexError`; slices: clamped, never raise | yes: `s[-1]` is the last char |
+
+All three return a **new** string; the original is unchanged (Java and Python strings are immutable; C++ `substr` returns a copy).
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="java-substring-begin-end,cpp-substr-pos-len,python-slice-bounds,python-negative-index">
+
+<Trap title="The end index is excluded" misconception="substring-end-inclusive">`"HELLO".substring(1, 3)` is `"EL"` (indices 1 and 2), and so is `"HELLO"[1:3]`.</Trap>
+
+<Trap title="C++ substr takes a LENGTH" misconception="substr-len-as-end">`s.substr(2, 5)` is five characters from index 2 — not indices 2 to 5.</Trap>
+
+<Trap title="Slices do not raise" misconception="python-slice-raises">`"abc"[1:10]` is `"bc"` and `"abc"[5:]` is `""`; only `"abc"[5]` raises.</Trap>
+
+<Trap title="No negative indices outside Python" misconception="negative-index-everywhere">Java `s.charAt(-1)` throws; C++ `s[-1]` is undefined behaviour. Use `s.length() - 1`.</Trap>
+
+<Trap title="Counting from 1" misconception="zero-vs-one-indexing">Index 3 is the FOURTH character. `"PROGRAMMING".substring(3, 7)` starts at G, not O.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="java-substring-begin-end">
+
+| | Cost |
+| --- | --- |
+| `charAt(i)`, `s[i]`, `length()` / `len(s)` | O(1) |
+| substring / substr / slice of length k | O(k) — the characters are copied into a new string |
+| `s[::-1]` | O(n) |
+
+A loop that takes a substring of length k in each of n iterations costs O(n·k), not O(n).
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="java-substring-begin-end,cpp-substr-pos-len,python-slice-bounds,python-negative-index,python-negative-step,slice-out-of-range-safe">
+
+<CheatSheet>
+
+- Java `substring(b, e)`: indices b … e−1 (length e−b) · `substring(b)`: to the end
+- C++ `substr(pos, len)`: len characters from pos · len is clamped, pos > size throws
+- Python `s[b:e:step]`: end exclusive · negatives count from the end · slices never raise
+- `s[::-1]` reverses (Python) · `s[-1]` last char (Python only)
+- Java bad index → `StringIndexOutOfBoundsException`
+- Substring cost O(length of the result)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="java-substring-begin-end,cpp-substr-pos-len">
+
+<CheckYourself ids="str-ss-001,str-ss-002,str-ss-003,str-ss-009" />
+
+</Section>
