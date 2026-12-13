@@ -70,7 +70,7 @@ export function LessonShell({
   const idx = shown.findIndex((s) => s.id === active);
   return (
     <LessonCtx.Provider value={{ nodeId, active, setActive, opened, stepped, markExample, visible }}>
-      <div id="lesson-top" className="flex gap-1 overflow-x-auto pb-2 no-print" role="tablist" aria-label="Lesson sections">
+      <div id="lesson-top" className="scrollbar-none flex gap-1 overflow-x-auto pb-2 no-print" role="tablist" aria-label="Lesson sections">
         {shown.map((s, i) => (
           <button
             key={s.id}
