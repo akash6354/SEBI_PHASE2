@@ -1,0 +1,141 @@
+---
+node: lang.incdec.pre-post
+title: "Pre vs post increment"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Give the value of `++x`, `x++`, `--x`, `x--` inside an expression and the value of `x` afterwards.
+- Trace array indexing and loops that use increments (`a[i++]`, `s += i++`).
+- Recognise **undefined behaviour** in C/C++ (`i = i++ + ++i`) and evaluate the same expression in Java, where it is defined.
+- Know that Python has no `++` — and what `++x` silently does there.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="pre-increment-value,post-increment-value,incdec-in-expression">
+
+Both forms add 1 to the variable. They differ only in the **value the expression produces**:
+
+| Expression (x is 5) | Value of the expression | x afterwards |
+| --- | --- | --- |
+| `++x` (pre-increment) | **6** — increment first, then use | 6 |
+| `x++` (post-increment) | **5** — use the old value, then increment | 6 |
+| `--x` | 4 | 4 |
+| `x--` | 5 | 4 |
+
+```c
+int x = 5;
+int a = x++;   // a = 5, x = 6
+int b = ++x;   // x = 7, b = 7
+```
+
+When the increment is a statement on its own (`x++;` or `++x;`), the two forms do exactly the same thing — only the produced value differs, and nobody uses it.
+
+**Array indexing** — the same rule applied to an index:
+
+```c
+int a[] = {10, 20, 30};
+int i = 0;
+int x = a[i++];   // uses a[0] → 10, then i = 1
+int y = a[++i];   // i = 2 first, uses a[2] → 30
+```
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="pre-increment-value,post-increment-value,incdec-in-expression,python-no-increment">
+
+<WorkedExample id="we1" title="All four operators (C)" lang="c" subconcepts="pre-increment-value,post-increment-value"
+  code={`#include <stdio.h>
+int main(void) {
+    int x = 10;
+    int a = x++;
+    int b = ++x;
+    int c = x--;
+    int d = --x;
+    printf("%d %d %d %d %d\\n", a, b, c, d, x);
+    return 0;
+}`}
+  output="10 12 12 10 10"
+  steps={[
+    { line: 4, note: "x++ produces the old value 10, then x becomes 11.", vars: { a: "10", x: "11" } },
+    { line: 5, note: "++x makes x 12 and produces 12.", vars: { b: "12", x: "12" } },
+    { line: 6, note: "x-- produces 12, then x becomes 11.", vars: { c: "12", x: "11" } },
+    { line: 7, note: "--x makes x 10 and produces 10.", vars: { d: "10", x: "10" }, out: "10 12 12 10 10" }
+  ]} />
+
+<WorkedExample id="we2" title="Several increments in one expression — defined in Java" lang="java" subconcepts="incdec-in-expression,incdec-sequence-point-ub"
+  code={`public class Main {
+    public static void main(String[] args) {
+        int i = 2;
+        int r = i++ + i++ * ++i;
+        System.out.println(r + " " + i);
+    }
+}`}
+  output="17 5"
+  steps={[
+    { line: 4, note: "Java evaluates operands left to right: i++ → 2 (i = 3), i++ → 3 (i = 4), ++i → 5 (i = 5).", vars: { i: "5" } },
+    { line: 4, note: "Then precedence applies to those values: 2 + 3 * 5 = 17.", vars: { r: "17" } },
+    { line: 5, note: "In C or C++ the same line is undefined behaviour (i modified more than once without sequencing).", vars: {}, out: "17 5" }
+  ]} />
+
+<WorkedExample id="we3" title="Python has no ++ (Python)" lang="python" subconcepts="python-no-increment"
+  code={`x = 5
+y = ++x
+z = --x
+x += 1
+print(x, y, z)`}
+  output="6 5 5"
+  steps={[
+    { line: 2, note: "++x is +(+x): two unary plus signs. It produces 5 and does NOT change x.", vars: { x: "5", y: "5" } },
+    { line: 3, note: "--x is -(-x) = 5. Still no change to x.", vars: { z: "5" } },
+    { line: 4, note: "The Python way to increment: x += 1.", vars: { x: "6" }, out: "6 5 5" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="incdec-sequence-point-ub,python-no-increment">
+
+| | `++`/`--` exist? | `i = i++ + ++i` | `x = x++` |
+| --- | --- | --- | --- |
+| **C** | yes | **undefined behaviour** — any result, warning, or crash | undefined behaviour in C (two unsequenced modifications) |
+| **C++** | yes | undefined behaviour | defined since C++17 (assignment's right side is sequenced first): x unchanged |
+| **Java** | yes | defined: operands evaluated left to right | defined: x unchanged |
+| **Python** | **no** — `x++` is a SyntaxError; `++x` means `+(+x)` | — | — |
+
+Rule for C and C++: never modify the same variable twice (or modify and also read it) within one expression unless an operator like `&&`, `||`, `,` or `?:` sequences the parts.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="post-increment-value,incdec-sequence-point-ub,python-no-increment">
+
+<Trap title="Old value vs new value" misconception="pre-vs-post-increment">`y = x++` stores the OLD value; `y = ++x` stores the NEW value. x ends up the same either way.</Trap>
+
+<Trap title="Undefined behaviour in C/C++" misconception="incdec-ub-assumed-defined">`i = i++ + 1`, `a[i] = i++`, `printf("%d %d", i++, i++)` have no defined answer. In an exam, "undefined behaviour" is the correct choice.</Trap>
+
+<Trap title="x = x++ leaves x unchanged (Java)" misconception="pre-vs-post-increment">The old value is saved, x is incremented, then the saved old value is assigned back.</Trap>
+
+<Trap title="Python's ++x does nothing" misconception="incdec-python-exists">It compiles (two unary pluses) but never changes x; `x++` is a SyntaxError.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="pre-increment-value,post-increment-value,incdec-in-expression,incdec-sequence-point-ub,python-no-increment">
+
+<CheatSheet>
+
+- `++x`: increment, then give the new value · `x++`: give the old value, then increment
+- As a statement on its own, both just add 1
+- `a[i++]` uses index i then moves on; `a[++i]` moves first
+- C/C++: two unsequenced modifications of one variable = undefined behaviour
+- Java: always left to right — `i++ + ++i` with i = 1 is 1 + 3 = 4; `x = x++` leaves x unchanged
+- Python: no ++; `x++` SyntaxError; `++x` = x; use `x += 1`
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="pre-increment-value,post-increment-value,incdec-sequence-point-ub">
+
+<CheckYourself ids="inc-001,inc-003,inc-005,inc-016" />
+
+</Section>
