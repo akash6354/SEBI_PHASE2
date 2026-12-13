@@ -1,0 +1,203 @@
+---
+node: algo.search.bounds
+title: "First/last occurrence, lower and upper bound"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Find the **first** and **last** occurrence of a key in O(log n), even with many duplicates.
+- Define and compute **lower bound** (first `a[i] >= x`) and **upper bound** (first `a[i] > x`).
+- Count copies of x as **upper − lower**, and find insertion positions.
+- Use the library versions: C++ `lower_bound`/`upper_bound`, Python `bisect_left`/`bisect_right`, Java `Arrays.binarySearch`.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="first-occurrence,last-occurrence,lower-bound,upper-bound">
+
+Plain binary search stops at **any** copy of the key. To find the **first** copy, do not stop at a match — remember it and keep searching **left**:
+
+```python
+def first(a, x):
+    lo, hi, ans = 0, len(a) - 1, -1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            ans = mid          # a candidate…
+            hi = mid - 1       # …but an earlier copy may exist
+        elif a[mid] < x:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return ans
+```
+
+For the **last** copy, on a match set `ans = mid` and go **right** (`lo = mid + 1`).
+
+**Lower and upper bound** use the half-open style and never "find" anything — they shrink to a boundary:
+
+| | Definition | Code (half-open: `lo = 0, hi = n, while lo < hi`) |
+| --- | --- | --- |
+| lower bound(x) | first index with `a[i] >= x` | `if a[mid] < x: lo = mid + 1 else: hi = mid` |
+| upper bound(x) | first index with `a[i] > x` | `if a[mid] <= x: lo = mid + 1 else: hi = mid` |
+
+Both return a value in **0…n** — never −1. For `a = [10, 20, 20, 20, 30]`:
+
+| x | lower bound | upper bound | upper − lower |
+| --- | --- | --- | --- |
+| 20 | 1 | 4 | 3 copies |
+| 25 | 4 | 4 | 0 copies (both = insertion point) |
+| 5 | 0 | 0 | 0 |
+| 99 | 5 (= n) | 5 | 0 |
+
+So: x is present ⇔ `lower < n and a[lower] == x`; first occurrence = lower; last occurrence = upper − 1; count = upper − lower.
+
+<Callout>Lower bound works for any **monotone** yes/no condition, not just `a[i] >= x`: "first day the balance exceeds the target", "smallest speed that finishes in time". That idea — binary search on the answer — appears in harder problems.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="first-occurrence,lower-bound">
+
+First occurrence of **3** in `[1, 3, 3, 3, 3, 3, 6]`:
+
+| Step | lo | hi | mid | a[mid] | Action | ans |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 0 | 6 | 3 | 3 | match → hi = 2 | 3 |
+| 2 | 0 | 2 | 1 | 3 | match → hi = 0 | 1 |
+| 3 | 0 | 0 | 0 | 1 | 1 < 3 → lo = 1 | 1 |
+| end | 1 | 0 | | | lo > hi | **1** |
+
+Plain binary search would have returned 3 at step 1.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="first-occurrence,last-occurrence,lower-bound,upper-bound,count-via-bounds">
+
+<WorkedExample id="we1" title="First and last occurrence (Python)" lang="python" subconcepts="first-occurrence,last-occurrence"
+  code={`def find(a, x, want_first):
+    lo, hi, ans = 0, len(a) - 1, -1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            ans = mid
+            if want_first:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        elif a[mid] < x:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return ans
+
+a = [1, 2, 2, 2, 3, 5]
+print(find(a, 2, True), find(a, 2, False), find(a, 4, True))`}
+  output="1 3 -1"
+  steps={[
+    { line: 6, note: "First: mid 2 matches (ans 2), go left; mid 0 (1 < 2) → lo 1; mid 1 matches (ans 1), hi 0. Result 1.", vars: { first: "1" } },
+    { line: 10, note: "Last: mid 2 matches (ans 2), go right; mid 4 (3 > 2) → hi 3; mid 3 matches (ans 3), lo 4. Result 3.", vars: { last: "3" } },
+    { line: 18, note: "4 never matches, so ans stays -1.", vars: {}, out: "1 3 -1" }
+  ]} />
+
+<WorkedExample id="we2" title="Library bounds and counting (C++)" lang="cpp" subconcepts="lower-bound,upper-bound,count-via-bounds"
+  code={`#include <iostream>
+#include <vector>
+#include <algorithm>
+int main() {
+    std::vector<int> a = {10, 20, 20, 20, 30, 40};
+    auto lb = std::lower_bound(a.begin(), a.end(), 20) - a.begin();
+    auto ub = std::upper_bound(a.begin(), a.end(), 20) - a.begin();
+    auto lb2 = std::lower_bound(a.begin(), a.end(), 25) - a.begin();
+    auto ub2 = std::upper_bound(a.begin(), a.end(), 25) - a.begin();
+    auto end = std::lower_bound(a.begin(), a.end(), 50) - a.begin();
+    std::cout << lb << " " << ub << " " << ub - lb << " " << lb2 << " " << ub2 << " " << end << std::endl;
+    return 0;
+}`}
+  output="1 4 3 4 4 6"
+  steps={[
+    { line: 6, note: "First element >= 20 is at index 1.", vars: { lb: "1" } },
+    { line: 7, note: "First element > 20 is at index 4, so there are 4 − 1 = 3 copies.", vars: { ub: "4" } },
+    { line: 8, note: "25 is absent: both bounds give its insertion point, 4.", vars: { lb2: "4", ub2: "4" } },
+    { line: 10, note: "50 is larger than everything: lower_bound returns end, index 6 = n.", vars: {}, out: "1 4 3 4 4 6" }
+  ]} />
+
+<WorkedExample id="we3" title="Hand-written lower bound (Java)" lang="java" subconcepts="lower-bound"
+  code={`public class Main {
+    static int lowerBound(int[] a, int x) {
+        int lo = 0, hi = a.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] < x) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    public static void main(String[] args) {
+        int[] a = {3, 5, 5, 8, 13};
+        System.out.println(lowerBound(a, 5) + " " + lowerBound(a, 6) + " " + lowerBound(a, 0) + " " + lowerBound(a, 99));
+    }
+}`}
+  output="1 3 0 5"
+  steps={[
+    { line: 3, note: "Half-open range [0, 5): hi starts at n, because the answer may be n.", vars: { lo: "0", hi: "5" } },
+    { line: 7, note: "hi = mid keeps mid as a candidate (a[mid] >= x might be the answer).", vars: {} },
+    { line: 13, note: "5 → 1 (first 5); 6 → 3 (where 6 would go); 0 → 0; 99 → 5 = n.", vars: {}, out: "1 3 0 5" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="lower-bound,upper-bound">
+
+| | Lower bound | Upper bound | Absent key |
+| --- | --- | --- | --- |
+| **C++** | `std::lower_bound(b, e, x)` (iterator) | `std::upper_bound(b, e, x)` | returns the insertion iterator, possibly `end` |
+| **Python** | `bisect.bisect_left(a, x)` | `bisect.bisect_right(a, x)` (= `bisect`) | returns the insertion index, possibly `len(a)` |
+| **Java** | — (write it, or use `TreeSet.ceiling`) | — (`TreeSet.higher`) | `Arrays.binarySearch` returns `−(insertion point) − 1`; with duplicates it may return **any** matching index |
+| **C** | write it by hand | write it by hand | `bsearch` returns NULL and has no insertion point |
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="first-occurrence,count-via-bounds,upper-bound">
+
+<Trap title="Stopping at the first match" misconception="first-occ-stops-early">For first/last occurrence, a match only updates the answer; the loop continues left (first) or right (last).</Trap>
+
+<Trap title="Upper bound is one PAST the last copy" misconception="bound-lower-upper-swapped">Last occurrence = upper bound − 1.</Trap>
+
+<Trap title="Count = upper − lower" misconception="count-bounds-plus-one">Not + 1: the bounds are half-open.</Trap>
+
+<Trap title="Bounds never return −1" misconception="bound-absent-minus-one">An absent key gives its insertion position — possibly n, which is not a valid index. Check `lb < n && a[lb] == x` before using a[lb].</Trap>
+
+<Trap title="Half-open needs hi = n" misconception="bs-bounds-mixed">With `while (lo < hi)` and `hi = mid`, starting from `hi = n − 1` makes it impossible to return n (x larger than everything).</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="count-via-bounds">
+
+| Task | Cost |
+| --- | --- |
+| first / last occurrence, lower / upper bound | O(log n) |
+| count of x via two bounds | O(log n) — independent of how many copies there are |
+| plain binary search, then walk left to the first copy | O(log n + k) — O(n) when all n elements equal x |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="first-occurrence,last-occurrence,lower-bound,upper-bound,count-via-bounds">
+
+<CheatSheet>
+
+- First occurrence: on match `ans = mid; hi = mid - 1` · Last: on match `ans = mid; lo = mid + 1`
+- lower bound = first `a[i] >= x`: `lo = 0, hi = n; while lo < hi: a[mid] < x ? lo = mid + 1 : hi = mid`
+- upper bound = first `a[i] > x`: same with `a[mid] <= x`
+- count = upper − lower · last = upper − 1 · present ⇔ lower < n and a[lower] == x
+- Returns 0…n, never −1 · C++ lower_bound/upper_bound · Python bisect_left/bisect_right
+- Java Arrays.binarySearch: −(insertion point) − 1 if absent; any copy if duplicates
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="first-occurrence,lower-bound,count-via-bounds">
+
+<CheckYourself ids="bnd-001,bnd-003,bnd-009,bnd-017" />
+
+</Section>
