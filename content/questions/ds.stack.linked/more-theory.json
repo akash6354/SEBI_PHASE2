@@ -1,0 +1,72 @@
+[
+  {
+    "id": "stk-ll-010",
+    "subconcepts": ["stack-ll-pop-head"],
+    "type": "complexity",
+    "difficulty": "medium",
+    "stem": "A linked stack holds n values. What does it cost to check whether a given value x is somewhere in the stack?",
+    "options": [
+      { "text": "O(n): the nodes must be walked from the top", "correct": true },
+      { "text": "O(1), like push and pop", "misconception": "complexity-miscount", "whyWrong": "Push and pop touch only the head. Searching has to follow next pointers through the list." },
+      { "text": "O(log n), because the stack is ordered", "misconception": "complexity-miscount", "whyWrong": "A stack is ordered by arrival, not by value, and a linked list cannot be binary-searched." },
+      { "text": "O(n^2)", "misconception": "complexity-miscount", "whyWrong": "Each node is visited at most once." }
+    ],
+    "explanation": "Search is not a stack operation: the only way is to walk from the head, node by node, until x is found or the list ends — O(n) in the worst case."
+  },
+  {
+    "id": "stk-ll-011",
+    "subconcepts": ["stack-ll-no-overflow"],
+    "type": "complexity",
+    "difficulty": "hard",
+    "stem": "On a typical 64-bit system (4-byte int, 8-byte pointer, struct aligned to 8 bytes), compare the memory per element of a linked stack of ints with an array stack of ints, ignoring allocator overhead.",
+    "options": [
+      { "text": "Linked: about 16 bytes per element (4 + 8 + 4 padding); array: 4 bytes per slot, but for all N slots", "correct": true },
+      { "text": "Both use 4 bytes per element", "misconception": "concept-confusion", "whyWrong": "Each node also stores a next pointer (8 bytes), and alignment pads the struct to 16 bytes." },
+      { "text": "Linked: 12 bytes per element exactly", "misconception": "concept-confusion", "whyWrong": "4 + 8 = 12, but the struct is padded to a multiple of 8 so that the pointer stays aligned: sizeof is 16." },
+      { "text": "The array stack always uses more memory", "misconception": "complexity-miscount", "whyWrong": "Only when it is mostly empty. A full array stack uses 4 bytes per element versus about 16 for the linked one." }
+    ],
+    "explanation": "struct { int val; struct Node *next; } has size 16 on x86-64: 4 for val, 4 padding, 8 for the pointer. The array stack spends 4 bytes per slot but reserves all N slots in advance. Linked wins only when the stack is far below capacity."
+  },
+  {
+    "id": "stk-ll-012",
+    "subconcepts": ["stack-ll-push-head", "stack-ll-pop-head"],
+    "type": "complexity",
+    "difficulty": "exam_plus",
+    "stem": "A singly linked list keeps head and tail pointers. If the stack pushes and pops at the TAIL, what do push and pop cost?",
+    "options": [
+      { "text": "push O(1), pop O(n)", "correct": true },
+      { "text": "push O(1), pop O(1)", "misconception": "complexity-miscount", "whyWrong": "Removing the tail needs the node BEFORE it (to set its next to null), and a singly linked list can only find it by walking from the head." },
+      { "text": "push O(n), pop O(1)", "misconception": "complexity-miscount", "whyWrong": "With a tail pointer, appending is O(1). It is the removal that needs the predecessor." },
+      { "text": "push O(n), pop O(n)", "misconception": "complexity-miscount", "whyWrong": "The tail pointer makes push O(1)." }
+    ],
+    "explanation": "Appending after the tail is O(1). Popping the tail requires its predecessor, which takes an O(n) walk in a singly linked list. That is why a linked stack works at the head, where both are O(1)."
+  },
+  {
+    "id": "stk-ll-013",
+    "subconcepts": ["stack-ll-pop-head"],
+    "type": "concept",
+    "difficulty": "hard",
+    "stem": "A C pop is written as: int v = top->val; free(top); top = top->next; return v; What is wrong?",
+    "options": [
+      { "text": "top->next is read after top was freed (use after free, undefined behaviour)", "correct": true },
+      { "text": "Nothing; the value is saved before freeing", "misconception": "concept-confusion", "whyWrong": "The value is saved, but the next pointer is not: top->next reads freed memory." },
+      { "text": "It leaks the node", "misconception": "ll-lost-node", "whyWrong": "The node is freed; the problem is reading it afterwards." },
+      { "text": "top should be set to NULL instead", "misconception": "ll-lost-node", "whyWrong": "That would throw away the rest of the stack." }
+    ],
+    "explanation": "After free(top) the node's memory may be reused, so top->next is undefined behaviour. Save the node (n = top), move top = n->next, then free(n)."
+  },
+  {
+    "id": "stk-ll-014",
+    "subconcepts": ["stack-ll-push-head", "stack-ll-pop-head"],
+    "type": "concept",
+    "difficulty": "exam_plus",
+    "stem": "Both a stack and a queue are built on a singly linked list with O(1) operations. What extra does the queue need?",
+    "options": [
+      { "text": "A tail pointer, so it can add at one end and remove at the other in O(1)", "correct": true },
+      { "text": "Nothing; both use only the head", "misconception": "stack-fifo-confusion", "whyWrong": "Using only the head gives LIFO. FIFO needs to insert at one end and remove at the other." },
+      { "text": "A doubly linked list", "misconception": "complexity-miscount", "whyWrong": "Insert at the tail and remove at the head are both O(1) with a singly linked list and a tail pointer; no back pointers are needed." },
+      { "text": "A fixed capacity", "misconception": "stack-overflow-check-wrong", "whyWrong": "Linked structures have no fixed capacity." }
+    ],
+    "explanation": "Stack: push and pop at the head. Queue: enqueue at the tail (needs a tail pointer) and dequeue at the head. Removing at the tail would be O(n), so the queue removes at the head."
+  }
+]

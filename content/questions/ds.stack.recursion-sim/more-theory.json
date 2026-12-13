@@ -1,0 +1,72 @@
+[
+  {
+    "id": "stk-rs-010",
+    "subconcepts": ["explicit-stack-dfs"],
+    "type": "complexity",
+    "difficulty": "easy",
+    "stem": "An iterative preorder traversal with an explicit stack visits a tree of n nodes. What is its time complexity?",
+    "options": [
+      { "text": "O(n)", "correct": true },
+      { "text": "O(n^2)", "misconception": "complexity-miscount", "whyWrong": "Each node is pushed once and popped once; the inner loop over children touches each edge once in total." },
+      { "text": "O(log n)", "misconception": "complexity-miscount", "whyWrong": "Every node must be visited, so the time is at least linear." },
+      { "text": "O(n log n)", "misconception": "complexity-miscount", "whyWrong": "Nothing is sorted; pushes and pops are O(1)." }
+    ],
+    "explanation": "n pushes, n pops and n - 1 child edges examined: O(n) time, the same as the recursive version."
+  },
+  {
+    "id": "stk-rs-011",
+    "subconcepts": ["explicit-stack-dfs", "call-stack-frames"],
+    "type": "complexity",
+    "difficulty": "hard",
+    "stem": "A 'star' tree has a root with n - 1 leaf children. Compare the largest call-stack depth of recursive preorder with the largest explicit-stack size of the iterative version (which pushes all children of a node at once).",
+    "options": [
+      { "text": "Recursive: depth 2; iterative: n - 1 items", "correct": true },
+      { "text": "Both n - 1", "misconception": "concept-confusion", "whyWrong": "Recursion keeps only the current path on the call stack: root plus one child at a time, depth 2." },
+      { "text": "Both 2", "misconception": "concept-confusion", "whyWrong": "The iterative version pushes all n - 1 children as soon as the root is processed." },
+      { "text": "Recursive: n - 1; iterative: 2", "misconception": "concept-confusion", "whyWrong": "It is the other way round: recursion goes one child at a time, the explicit stack holds all pending siblings." }
+    ],
+    "explanation": "The call stack holds one frame per level of the CURRENT path (here 2). The explicit stack holds every node still to visit, including pending siblings — after processing the root of a star that is n - 1 nodes. Both are O(n) in the worst case, but they measure different things."
+  },
+  {
+    "id": "stk-rs-012",
+    "subconcepts": ["recursion-to-stack", "call-stack-frames"],
+    "type": "complexity",
+    "difficulty": "exam_plus",
+    "stem": "Naive fib(n) is simulated with an explicit stack: pop k; if k > 1 push k - 1 and k - 2. How does the number of pops grow with n?",
+    "options": [
+      { "text": "Exponentially (about 1.618^n), like the recursive calls", "correct": true },
+      { "text": "Linearly, because a stack replaces recursion", "misconception": "complexity-miscount", "whyWrong": "The stack does exactly the same work as the recursive calls, just without the call overhead; it does not remember results." },
+      { "text": "Quadratically", "misconception": "complexity-miscount", "whyWrong": "The number of pops satisfies P(n) = 1 + P(n-1) + P(n-2), which grows like the Fibonacci numbers — exponentially." },
+      { "text": "O(n log n)", "misconception": "complexity-miscount", "whyWrong": "Nothing halves; each pop of k > 1 creates two sub-problems only slightly smaller." }
+    ],
+    "explanation": "Converting recursion to a loop with a stack keeps the same calls; only memoisation or a bottom-up loop reduces the work. The number of pops is 2·F(n+1) − 1, which grows like φ^n ≈ 1.618^n."
+  },
+  {
+    "id": "stk-rs-013",
+    "subconcepts": ["recursion-to-stack", "call-stack-frames"],
+    "type": "concept",
+    "difficulty": "hard",
+    "stem": "A recursive function does some work AFTER its recursive calls return (for example, postorder printing). What must an explicit-stack version store besides the node?",
+    "options": [
+      { "text": "Whether the node's after-the-calls work is still pending (a 'visited' flag or state — like a return address)", "correct": true },
+      { "text": "Nothing else: popping a node once is enough", "misconception": "wrong-traversal-order", "whyWrong": "A node must be handled twice: once to schedule its children and once, after them, to do the remaining work. Without a flag the loop cannot tell which visit it is." },
+      { "text": "The node's depth in the tree", "misconception": "concept-confusion", "whyWrong": "Depth does not say whether the children have already been processed." },
+      { "text": "A copy of the whole stack", "misconception": "complexity-miscount", "whyWrong": "Only the frame's own state is needed, not a copy of all pending work." }
+    ],
+    "explanation": "A real call frame remembers where to continue after a call returns. In the loop, push (node, 'children pending') first; when popped, push (node, 'done') and then its children; when (node, 'done') comes back up, do the postorder work."
+  },
+  {
+    "id": "stk-rs-014",
+    "subconcepts": ["recursion-to-stack", "push-order-reversal"],
+    "type": "concept",
+    "difficulty": "exam_plus",
+    "stem": "rec(n): if n == 0, return; otherwise rec(n - 1), then print n. Which loop prints exactly what rec(3) prints?",
+    "options": [
+      { "text": "Push 3, 2, 1 onto a stack, then pop and print until it is empty", "correct": true },
+      { "text": "Push 1, 2, 3 onto a stack, then pop and print until it is empty", "misconception": "stack-push-order-reversal", "whyWrong": "That pops 3, 2, 1. rec prints on the way back from the deepest call, so it prints 1, 2, 3." },
+      { "text": "Print 3, 2, 1 in a simple loop", "misconception": "wrong-traversal-order", "whyWrong": "rec prints AFTER the recursive call, so the smallest value comes out first: 1 2 3." },
+      { "text": "Push 3, then pop and print once", "misconception": "recursion-base-case", "whyWrong": "rec(3) makes the calls rec(2), rec(1), rec(0) and prints three numbers, not one." }
+    ],
+    "explanation": "The calls go 3 → 2 → 1 → 0, and the prints happen as they return: 1, 2, 3. Pushing the pending values 3, 2, 1 (in call order) and popping them reproduces that LIFO return order."
+  }
+]

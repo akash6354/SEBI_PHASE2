@@ -1,0 +1,1537 @@
+[
+  {
+    "id": "stk-rs-015",
+    "subconcepts": [
+      "call-stack-frames",
+      "recursion-to-stack"
+    ],
+    "type": "trace",
+    "difficulty": "easy",
+    "stem": "For n = 4, what does the stack hold (bottom → top) right after the first while loop ends?",
+    "variants": {
+      "python": {
+        "code": [
+          "n = 4",
+          "st = []",
+          "while n > 1:",
+          "    st.append(n)",
+          "    n -= 1",
+          "result = 1",
+          "while st:",
+          "    result *= st.pop()",
+          "print(result)"
+        ],
+        "lineTags": {
+          "4": "call-stack-frames",
+          "6": "recursion-to-stack",
+          "8": "recursion-to-stack"
+        },
+        "verifyCode": [
+          "n = 4",
+          "st = []",
+          "while n > 1:",
+          "    st.append(n)",
+          "    n -= 1",
+          "print(*st)"
+        ]
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int n = 4, st[16], top = -1;",
+          "    while (n > 1) st[++top] = n--;",
+          "    long result = 1;",
+          "    while (top >= 0) result *= st[top--];",
+          "    printf(\"%ld\\n\", result);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "4": "call-stack-frames",
+          "5": "recursion-to-stack",
+          "6": "recursion-to-stack"
+        },
+        "verifyCode": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int n = 4, st[16], top = -1;",
+          "    while (n > 1) st[++top] = n--;",
+          "    for (int k = 0; k <= top; k++) printf(k ? \" %d\" : \"%d\", st[k]);",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "4 3 2",
+        "correct": true
+      },
+      {
+        "text": "2 3 4",
+        "misconception": "stack-print-order",
+        "whyWrong": "That lists the top first. 4 was pushed first, so it is at the bottom."
+      },
+      {
+        "text": "4 3 2 1",
+        "misconception": "recursion-base-case",
+        "whyWrong": "The loop stops when n reaches 1: the base case fact(1) = 1 is the starting result, not a pushed frame."
+      },
+      {
+        "text": "3 2",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "The loop pushes before decrementing, so 4 is pushed too."
+      }
+    ],
+    "explanation": "These are the pending 'calls' fact(4), fact(3), fact(2): 4, 3, 2 are pushed in that order. Then the second loop 'returns' in LIFO order: 1 · 2 · 3 · 4 = 24.",
+    "watchedVars": [
+      "st",
+      "n"
+    ]
+  },
+  {
+    "id": "stk-rs-016",
+    "subconcepts": [
+      "explicit-stack-dfs",
+      "push-order-reversal"
+    ],
+    "type": "trace",
+    "difficulty": "hard",
+    "stem": "Tree: 1 → 2, 3, 4 and 2 → 5, 6 (children left to right). What does the stack hold (bottom → top) right after the THIRD node has been popped and processed?",
+    "variants": {
+      "python": {
+        "code": [
+          "kids = {1: [2, 3, 4], 2: [5, 6]}",
+          "st, order = [1], []",
+          "while st:",
+          "    v = st.pop()",
+          "    order.append(v)",
+          "    for c in reversed(kids.get(v, [])):",
+          "        st.append(c)",
+          "print(*order)"
+        ],
+        "lineTags": {
+          "4": "explicit-stack-dfs",
+          "6": "push-order-reversal",
+          "7": "explicit-stack-dfs"
+        },
+        "verifyCode": [
+          "kids = {1: [2, 3, 4], 2: [5, 6]}",
+          "st, order = [1], []",
+          "while st:",
+          "    v = st.pop()",
+          "    order.append(v)",
+          "    for c in reversed(kids.get(v, [])):",
+          "        st.append(c)",
+          "    if len(order) == 3:",
+          "        print(*st)",
+          "        break"
+        ]
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int[][] kids = {{}, {2, 3, 4}, {5, 6}, {}, {}, {}, {}};",
+          "        ArrayDeque<Integer> st = new ArrayDeque<>();",
+          "        st.push(1);",
+          "        List<Integer> order = new ArrayList<>();",
+          "        while (!st.isEmpty()) {",
+          "            int v = st.pop();",
+          "            order.add(v);",
+          "            for (int k = kids[v].length - 1; k >= 0; k--) st.push(kids[v][k]);",
+          "        }",
+          "        System.out.println(order);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "9": "explicit-stack-dfs",
+          "11": "push-order-reversal"
+        },
+        "verifyCode": [
+          "import java.util.*;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int[][] kids = {{}, {2, 3, 4}, {5, 6}, {}, {}, {}, {}};",
+          "        ArrayDeque<Integer> st = new ArrayDeque<>();",
+          "        st.push(1);",
+          "        List<Integer> order = new ArrayList<>();",
+          "        while (!st.isEmpty()) {",
+          "            int v = st.pop();",
+          "            order.add(v);",
+          "            for (int k = kids[v].length - 1; k >= 0; k--) st.push(kids[v][k]);",
+          "            if (order.size() == 3) {",
+          "                List<Integer> b = new ArrayList<>(st);",
+          "                Collections.reverse(b);",
+          "                StringBuilder s = new StringBuilder();",
+          "                for (int x : b) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+          "                System.out.println(s);",
+          "                break;",
+          "            }",
+          "        }",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "4 3 6",
+        "correct": true
+      },
+      {
+        "text": "6 3 4",
+        "misconception": "stack-print-order",
+        "whyWrong": "That lists the top first. 4 was pushed first (when 1 was processed), so it is at the bottom."
+      },
+      {
+        "text": "2 3 5",
+        "misconception": "stack-push-order-reversal",
+        "whyWrong": "With natural push order the LAST child would be popped first. Here children are pushed in reverse, so 2 and then 5 are popped first."
+      },
+      {
+        "text": "6",
+        "misconception": "concept-confusion",
+        "whyWrong": "3 and 4, pushed when 1 was processed, are still waiting below 6."
+      }
+    ],
+    "explanation": "Pop 1: push 4, 3, 2 → 4 3 2. Pop 2: push 6, 5 → 4 3 6 5. Pop 5 (third node, a leaf) → 4 3 6.",
+    "watchedVars": [
+      "st",
+      "order",
+      "v"
+    ]
+  },
+  {
+    "id": "stk-rs-017",
+    "subconcepts": [
+      "explicit-stack-dfs",
+      "recursion-to-stack"
+    ],
+    "type": "trace",
+    "difficulty": "exam_plus",
+    "stem": "Postorder with two stacks, tree 1 → 2, 3 and 2 → 4, 5. What does s2 hold (bottom → top) when s1 becomes empty?",
+    "variants": {
+      "python": {
+        "code": [
+          "kids = {1: [2, 3], 2: [4, 5]}",
+          "s1, s2 = [1], []",
+          "while s1:",
+          "    v = s1.pop()",
+          "    s2.append(v)",
+          "    for c in kids.get(v, []):",
+          "        s1.append(c)",
+          "out = []",
+          "while s2:",
+          "    out.append(s2.pop())",
+          "print(*out)"
+        ],
+        "lineTags": {
+          "4": "explicit-stack-dfs",
+          "5": "recursion-to-stack",
+          "7": "explicit-stack-dfs",
+          "10": "recursion-to-stack"
+        },
+        "verifyCode": [
+          "kids = {1: [2, 3], 2: [4, 5]}",
+          "s1, s2 = [1], []",
+          "while s1:",
+          "    v = s1.pop()",
+          "    s2.append(v)",
+          "    for c in kids.get(v, []):",
+          "        s1.append(c)",
+          "print(*s2)"
+        ]
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int[][] kids = {{}, {2, 3}, {4, 5}, {}, {}, {}};",
+          "        ArrayDeque<Integer> s1 = new ArrayDeque<>(), s2 = new ArrayDeque<>();",
+          "        s1.push(1);",
+          "        while (!s1.isEmpty()) {",
+          "            int v = s1.pop();",
+          "            s2.push(v);",
+          "            for (int c : kids[v]) s1.push(c);",
+          "        }",
+          "        StringBuilder out = new StringBuilder();",
+          "        while (!s2.isEmpty()) out.append(out.length() > 0 ? \" \" : \"\").append(s2.pop());",
+          "        System.out.println(out);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "8": "explicit-stack-dfs",
+          "9": "recursion-to-stack",
+          "10": "explicit-stack-dfs"
+        },
+        "verifyCode": [
+          "import java.util.*;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int[][] kids = {{}, {2, 3}, {4, 5}, {}, {}, {}};",
+          "        ArrayDeque<Integer> s1 = new ArrayDeque<>(), s2 = new ArrayDeque<>();",
+          "        s1.push(1);",
+          "        while (!s1.isEmpty()) {",
+          "            int v = s1.pop();",
+          "            s2.push(v);",
+          "            for (int c : kids[v]) s1.push(c);",
+          "        }",
+          "        List<Integer> b = new ArrayList<>(s2);",
+          "        Collections.reverse(b);",
+          "        StringBuilder s = new StringBuilder();",
+          "        for (int x : b) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+          "        System.out.println(s);",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "1 3 2 5 4",
+        "correct": true
+      },
+      {
+        "text": "4 5 2 3 1",
+        "misconception": "stack-print-order",
+        "whyWrong": "That is s2 read from the TOP — the postorder the program prints at the end. Bottom → top it is the reverse."
+      },
+      {
+        "text": "1 2 4 5 3",
+        "misconception": "wrong-traversal-order",
+        "whyWrong": "That is preorder (children pushed in reverse). Here children are pushed in natural order, so the right subtree is handled first."
+      },
+      {
+        "text": "1 2 3 4 5",
+        "misconception": "stack-fifo-confusion",
+        "whyWrong": "That is level order, which needs a queue."
+      }
+    ],
+    "explanation": "s1: pop 1 → s2 [1], push 2, 3. Pop 3 → s2 [1, 3]. Pop 2 → s2 [1, 3, 2], push 4, 5. Pop 5 → [1, 3, 2, 5]. Pop 4 → [1, 3, 2, 5, 4]. Popping s2 then prints 4 5 2 3 1, the postorder.",
+    "watchedVars": [
+      "s1",
+      "s2",
+      "v"
+    ]
+  },
+  {
+    "id": "stk-rs-018",
+    "subconcepts": [
+      "recursion-to-stack",
+      "call-stack-frames"
+    ],
+    "type": "bug",
+    "difficulty": "easy",
+    "stem": "This simulates fact(5) with a stack and should print 120, but prints 0. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": [
+          "n = 5",
+          "frames = []",
+          "while n > 1:",
+          "    frames.append(n)",
+          "    n -= 1",
+          "result = 0",
+          "while frames:",
+          "    result *= frames.pop()",
+          "print(result)"
+        ],
+        "lineTags": {
+          "4": "call-stack-frames",
+          "6": "recursion-to-stack",
+          "8": "recursion-to-stack"
+        },
+        "bugLine": 6
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int n = 5, frames[16], top = -1;",
+          "    while (n > 1) frames[++top] = n--;",
+          "    long result = 0;",
+          "    while (top >= 0) result *= frames[top--];",
+          "    printf(\"%ld\\n\", result);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "4": "call-stack-frames",
+          "5": "recursion-to-stack",
+          "6": "recursion-to-stack"
+        },
+        "bugLine": 5
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "120",
+      "fixed": {
+        "python": [
+          "n = 5",
+          "frames = []",
+          "while n > 1:",
+          "    frames.append(n)",
+          "    n -= 1",
+          "result = 1",
+          "while frames:",
+          "    result *= frames.pop()",
+          "print(result)"
+        ],
+        "c": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int n = 5, frames[16], top = -1;",
+          "    while (n > 1) frames[++top] = n--;",
+          "    long result = 1;",
+          "    while (top >= 0) result *= frames[top--];",
+          "    printf(\"%ld\\n\", result);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The starting result must be 1 — the base case fact(1) = 1",
+        "correct": true
+      },
+      {
+        "text": "The first loop should also push 1",
+        "misconception": "recursion-base-case",
+        "whyWrong": "Multiplying by 1 changes nothing; anything times 0 is still 0."
+      },
+      {
+        "text": "The frames are popped in the wrong order",
+        "misconception": "stack-fifo-confusion",
+        "whyWrong": "Multiplication is commutative; the order does not matter here."
+      },
+      {
+        "text": "The loop condition should be n > 0",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "That would only add a factor 1; the product would still be 0."
+      }
+    ],
+    "explanation": "The unwinding loop multiplies into result, which plays the role of the base case's return value. fact(1) = 1, so result must start at 1; starting at 0 makes every product 0.",
+    "watchedVars": [
+      "frames",
+      "result"
+    ]
+  },
+  {
+    "id": "stk-rs-019",
+    "subconcepts": [
+      "explicit-stack-dfs"
+    ],
+    "type": "bug",
+    "difficulty": "hard",
+    "stem": "Depth-first search of the graph 0 → 1, 2; 1 → 3; 2 → 3 should print 0 1 3 2, but it prints an empty line. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": [
+          "adj = {0: [1, 2], 1: [3], 2: [3], 3: []}",
+          "seen, st, out = set(), [0], []",
+          "while st:",
+          "    v = st.pop()",
+          "    if v not in seen:",
+          "        continue",
+          "    seen.add(v)",
+          "    out.append(v)",
+          "    for w in reversed(adj[v]):",
+          "        st.append(w)",
+          "print(*out)"
+        ],
+        "lineTags": {
+          "4": "explicit-stack-dfs",
+          "5": "explicit-stack-dfs",
+          "9": "push-order-reversal"
+        },
+        "bugLine": 5
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int[][] adj = {{1, 2}, {3}, {3}, {}};",
+          "        boolean[] seen = new boolean[4];",
+          "        ArrayDeque<Integer> st = new ArrayDeque<>();",
+          "        st.push(0);",
+          "        StringBuilder out = new StringBuilder();",
+          "        while (!st.isEmpty()) {",
+          "            int v = st.pop();",
+          "            if (!seen[v]) continue;",
+          "            seen[v] = true;",
+          "            out.append(out.length() > 0 ? \" \" : \"\").append(v);",
+          "            for (int k = adj[v].length - 1; k >= 0; k--) st.push(adj[v][k]);",
+          "        }",
+          "        System.out.println(out);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "10": "explicit-stack-dfs",
+          "11": "explicit-stack-dfs",
+          "14": "push-order-reversal"
+        },
+        "bugLine": 11
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "0 1 3 2",
+      "fixed": {
+        "python": [
+          "adj = {0: [1, 2], 1: [3], 2: [3], 3: []}",
+          "seen, st, out = set(), [0], []",
+          "while st:",
+          "    v = st.pop()",
+          "    if v in seen:",
+          "        continue",
+          "    seen.add(v)",
+          "    out.append(v)",
+          "    for w in reversed(adj[v]):",
+          "        st.append(w)",
+          "print(*out)"
+        ],
+        "java": [
+          "import java.util.*;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int[][] adj = {{1, 2}, {3}, {3}, {}};",
+          "        boolean[] seen = new boolean[4];",
+          "        ArrayDeque<Integer> st = new ArrayDeque<>();",
+          "        st.push(0);",
+          "        StringBuilder out = new StringBuilder();",
+          "        while (!st.isEmpty()) {",
+          "            int v = st.pop();",
+          "            if (seen[v]) continue;",
+          "            seen[v] = true;",
+          "            out.append(out.length() > 0 ? \" \" : \"\").append(v);",
+          "            for (int k = adj[v].length - 1; k >= 0; k--) st.push(adj[v][k]);",
+          "        }",
+          "        System.out.println(out);",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The seen test is inverted: it must skip nodes that HAVE been seen",
+        "correct": true
+      },
+      {
+        "text": "Neighbours are pushed in the wrong order",
+        "misconception": "stack-push-order-reversal",
+        "whyWrong": "Order would change which neighbour comes first, but nothing is printed at all: every node is skipped."
+      },
+      {
+        "text": "A queue must be used",
+        "misconception": "stack-fifo-confusion",
+        "whyWrong": "A queue gives breadth-first order; the problem is that the start node is skipped immediately."
+      },
+      {
+        "text": "The start node should be marked as seen before the loop",
+        "misconception": "concept-confusion",
+        "whyWrong": "Then the correct test would skip 0 itself. The test, not the marking, is wrong."
+      }
+    ],
+    "explanation": "The first pop is 0, which is not yet seen, so the inverted test skips it and the loop ends with nothing printed. The test must skip already-visited nodes: if v in seen / if (seen[v]).",
+    "watchedVars": [
+      "st",
+      "seen",
+      "out"
+    ]
+  },
+  {
+    "id": "stk-rs-020",
+    "subconcepts": [
+      "recursion-to-stack",
+      "call-stack-frames"
+    ],
+    "type": "bug",
+    "difficulty": "exam_plus",
+    "stem": "This simulates fib(6) (fib(0) = 0, fib(1) = 1) and should print 8, but prints 13. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": [
+          "def fib(n):",
+          "    st, total = [n], 0",
+          "    while st:",
+          "        k = st.pop()",
+          "        if k <= 1:",
+          "            total += 1",
+          "        else:",
+          "            st.append(k - 1)",
+          "            st.append(k - 2)",
+          "    return total",
+          "print(fib(6))"
+        ],
+        "lineTags": {
+          "4": "recursion-to-stack",
+          "6": "call-stack-frames",
+          "8": "recursion-to-stack"
+        },
+        "bugLine": 6
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int fib(int n) {",
+          "    int st[64], top = -1, total = 0;",
+          "    st[++top] = n;",
+          "    while (top >= 0) {",
+          "        int k = st[top--];",
+          "        if (k <= 1) total += 1;",
+          "        else { st[++top] = k - 1; st[++top] = k - 2; }",
+          "    }",
+          "    return total;",
+          "}",
+          "int main(void) {",
+          "    printf(\"%d\\n\", fib(6));",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "6": "recursion-to-stack",
+          "7": "call-stack-frames",
+          "8": "recursion-to-stack"
+        },
+        "bugLine": 7
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "8",
+      "fixed": {
+        "python": [
+          "def fib(n):",
+          "    st, total = [n], 0",
+          "    while st:",
+          "        k = st.pop()",
+          "        if k <= 1:",
+          "            total += k",
+          "        else:",
+          "            st.append(k - 1)",
+          "            st.append(k - 2)",
+          "    return total",
+          "print(fib(6))"
+        ],
+        "c": [
+          "#include <stdio.h>",
+          "int fib(int n) {",
+          "    int st[64], top = -1, total = 0;",
+          "    st[++top] = n;",
+          "    while (top >= 0) {",
+          "        int k = st[top--];",
+          "        if (k <= 1) total += k;",
+          "        else { st[++top] = k - 1; st[++top] = k - 2; }",
+          "    }",
+          "    return total;",
+          "}",
+          "int main(void) {",
+          "    printf(\"%d\\n\", fib(6));",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The base case adds 1 instead of k, so fib(0) counts as 1",
+        "correct": true
+      },
+      {
+        "text": "The two sub-problems are pushed in the wrong order",
+        "misconception": "stack-push-order-reversal",
+        "whyWrong": "The total is a sum of base-case values, so the order of processing does not change it."
+      },
+      {
+        "text": "A queue should be used instead of a stack",
+        "misconception": "stack-fifo-confusion",
+        "whyWrong": "The same leaves would be reached in a different order; the sum would be the same wrong 13."
+      },
+      {
+        "text": "The base case should be k == 0",
+        "misconception": "recursion-base-case",
+        "whyWrong": "fib(1) is also a base case; with k == 0 alone, 1 would be split into 0 and -1."
+      }
+    ],
+    "explanation": "Each popped k ≤ 1 is a base case whose value is k. Adding 1 counts the base cases instead: fib(6) reaches 13 leaves (8 ones and 5 zeros), so it prints 13. Adding k sums their values: 8.",
+    "watchedVars": [
+      "st",
+      "total",
+      "k"
+    ]
+  },
+  {
+    "id": "stk-rs-021",
+    "subconcepts": [
+      "recursion-to-stack",
+      "call-stack-frames"
+    ],
+    "type": "fill_line",
+    "difficulty": "easy",
+    "stem": "Which line completes the unwinding loop so that the program prints 24 (that is, 4!)?",
+    "variants": {
+      "python": {
+        "code": [
+          "n = 4",
+          "pending = []",
+          "while n > 1:",
+          "    pending.append(n)",
+          "    n -= 1",
+          "result = 1",
+          "while pending:",
+          "    /*__BLANK__*/",
+          "print(result)"
+        ],
+        "lineTags": {
+          "4": "call-stack-frames",
+          "6": "recursion-to-stack",
+          "8": "recursion-to-stack"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int n = 4, pending[16], top = -1;",
+          "    while (n > 1) pending[++top] = n--;",
+          "    long result = 1;",
+          "    while (top >= 0) {",
+          "        /*__BLANK__*/",
+          "    }",
+          "    printf(\"%ld\\n\", result);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "4": "call-stack-frames",
+          "5": "recursion-to-stack",
+          "7": "recursion-to-stack"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "24"
+    },
+    "options": [
+      {
+        "text": "multiply result by the popped value",
+        "correct": true,
+        "code": {
+          "python": "result *= pending.pop()",
+          "c": "result *= pending[top--];"
+        }
+      },
+      {
+        "text": "add the popped value to result",
+        "misconception": "concept-confusion",
+        "whyWrong": "That computes 1 + 2 + 3 + 4 = 10, a sum rather than a factorial.",
+        "code": {
+          "python": "result += pending.pop()",
+          "c": "result += pending[top--];"
+        }
+      },
+      {
+        "text": "replace result with the popped value",
+        "misconception": "recursion-base-case",
+        "whyWrong": "Each 'return' must combine with the result from below; replacing keeps only the last value (4).",
+        "code": {
+          "python": "result = pending.pop()",
+          "c": "result = pending[top--];"
+        }
+      },
+      {
+        "text": "multiply by the top without popping",
+        "misconception": "stack-pop-is-peek",
+        "whyWrong": "Nothing is removed, so the loop never ends.",
+        "code": {
+          "python": "result *= pending[-1]",
+          "c": "result *= pending[top];"
+        }
+      }
+    ],
+    "explanation": "Each popped value is a pending frame 'returning': it multiplies the result of the smaller call. Popping 2, 3, 4 gives 1 · 2 · 3 · 4 = 24.",
+    "watchedVars": [
+      "pending",
+      "result"
+    ]
+  },
+  {
+    "id": "stk-rs-022",
+    "subconcepts": [
+      "recursion-to-stack",
+      "explicit-stack-dfs"
+    ],
+    "type": "fill_line",
+    "difficulty": "hard",
+    "stem": "Iterative postorder with (node, done) frames. Which line completes it so that it prints 4 5 2 3 1 for the tree 1 → 2, 3 and 2 → 4, 5?",
+    "variants": {
+      "python": {
+        "code": [
+          "kids = {1: [2, 3], 2: [4, 5]}",
+          "frames, out = [(1, False)], []",
+          "while frames:",
+          "    node, done = frames.pop()",
+          "    if done:",
+          "        out.append(node)",
+          "        continue",
+          "    /*__BLANK__*/",
+          "    for c in reversed(kids.get(node, [])):",
+          "        frames.append((c, False))",
+          "print(*out)"
+        ],
+        "lineTags": {
+          "4": "explicit-stack-dfs",
+          "6": "recursion-to-stack",
+          "8": "recursion-to-stack",
+          "10": "explicit-stack-dfs"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int[][] kids = {{}, {2, 3}, {4, 5}, {}, {}, {}};",
+          "        ArrayDeque<int[]> frames = new ArrayDeque<>();",
+          "        frames.push(new int[]{1, 0});",
+          "        StringBuilder out = new StringBuilder();",
+          "        while (!frames.isEmpty()) {",
+          "            int[] f = frames.pop();",
+          "            int node = f[0];",
+          "            if (f[1] == 1) { out.append(out.length() > 0 ? \" \" : \"\").append(node); continue; }",
+          "            /*__BLANK__*/",
+          "            for (int k = kids[node].length - 1; k >= 0; k--) frames.push(new int[]{kids[node][k], 0});",
+          "        }",
+          "        System.out.println(out);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "9": "explicit-stack-dfs",
+          "11": "recursion-to-stack",
+          "12": "recursion-to-stack",
+          "13": "explicit-stack-dfs"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "4 5 2 3 1"
+    },
+    "options": [
+      {
+        "text": "push the node back marked done, BEFORE pushing its children",
+        "correct": true,
+        "code": {
+          "python": "frames.append((node, True))",
+          "java": "frames.push(new int[]{node, 1});"
+        }
+      },
+      {
+        "text": "output the node now",
+        "misconception": "wrong-traversal-order",
+        "whyWrong": "Printing before the children gives preorder (1 2 4 5 3); and the node would never be printed again.",
+        "code": {
+          "python": "out.append(node)",
+          "java": "out.append(out.length() > 0 ? \" \" : \"\").append(node);"
+        }
+      },
+      {
+        "text": "push the node back marked NOT done",
+        "misconception": "recursion-base-case",
+        "whyWrong": "The node keeps coming back undone and re-pushing its children: the loop never ends.",
+        "code": {
+          "python": "frames.append((node, False))",
+          "java": "frames.push(new int[]{node, 0});"
+        }
+      },
+      {
+        "text": "do nothing",
+        "misconception": "concept-confusion",
+        "whyWrong": "Nodes are never pushed back marked done, so nothing is ever output.",
+        "code": {
+          "python": "pass",
+          "java": "f[1] = f[1];"
+        }
+      }
+    ],
+    "explanation": "Postorder needs each node twice: first to schedule its children, then to output it after them. Pushing (node, done) BEFORE the children puts it underneath them, so it resurfaces only after both subtrees are finished.",
+    "watchedVars": [
+      "frames",
+      "out"
+    ]
+  },
+  {
+    "id": "stk-rs-023",
+    "subconcepts": [
+      "recursion-to-stack",
+      "call-stack-frames"
+    ],
+    "type": "fill_line",
+    "difficulty": "exam_plus",
+    "stem": "The loop simulates fib(7) = fib(6) + fib(5) with fib(0) = 0 and fib(1) = 1. Which line completes the base case so that it prints 13?",
+    "variants": {
+      "python": {
+        "code": [
+          "def simulated_fib(n):",
+          "    todo = [n]",
+          "    acc = 0",
+          "    while todo:",
+          "        k = todo.pop()",
+          "        if k > 1:",
+          "            todo += [k - 2, k - 1]",
+          "        else:",
+          "            /*__BLANK__*/",
+          "    return acc",
+          "print(simulated_fib(7))"
+        ],
+        "lineTags": {
+          "5": "recursion-to-stack",
+          "7": "recursion-to-stack",
+          "9": "call-stack-frames"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    static int simulatedFib(int n) {",
+          "        ArrayDeque<Integer> todo = new ArrayDeque<>();",
+          "        todo.push(n);",
+          "        int acc = 0;",
+          "        while (!todo.isEmpty()) {",
+          "            int k = todo.pop();",
+          "            if (k > 1) { todo.push(k - 2); todo.push(k - 1); }",
+          "            else /*__BLANK__*/",
+          "        }",
+          "        return acc;",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        System.out.println(simulatedFib(7));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "8": "recursion-to-stack",
+          "9": "recursion-to-stack",
+          "10": "call-stack-frames"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "13"
+    },
+    "options": [
+      {
+        "text": "add the base-case value k",
+        "correct": true,
+        "code": {
+          "python": "acc += k",
+          "java": "acc += k;"
+        }
+      },
+      {
+        "text": "add 1 for each base case",
+        "misconception": "recursion-base-case",
+        "whyWrong": "That counts base cases (21 for fib(7)), treating fib(0) as 1.",
+        "code": {
+          "python": "acc += 1",
+          "java": "acc += 1;"
+        }
+      },
+      {
+        "text": "set acc to k",
+        "misconception": "concept-confusion",
+        "whyWrong": "Only the last base case would survive; results must be added up.",
+        "code": {
+          "python": "acc = k",
+          "java": "acc = k;"
+        }
+      },
+      {
+        "text": "add k - 1",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "fib(1) is 1 and fib(0) is 0; subtracting 1 makes every base case wrong.",
+        "code": {
+          "python": "acc += k - 1",
+          "java": "acc += k - 1;"
+        }
+      }
+    ],
+    "explanation": "Every value ≤ 1 popped is a base case of the recursion, and fib(n) is the sum of the base-case values reached: add k (1 for fib(1), 0 for fib(0)). The order of the pushes does not matter for a sum.",
+    "watchedVars": [
+      "todo",
+      "acc",
+      "k"
+    ]
+  },
+  {
+    "id": "stk-rs-024",
+    "subconcepts": [
+      "recursion-to-stack"
+    ],
+    "type": "compute",
+    "difficulty": "easy",
+    "stem": "n is a positive integer. What does f return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(n):",
+          "    st, out = [], []",
+          "    while n > 0:",
+          "        st.append(n % 10)",
+          "        n //= 10",
+          "    while st:",
+          "        out.append(st.pop())",
+          "    return out"
+        ],
+        "lineTags": {
+          "4": "recursion-to-stack",
+          "7": "recursion-to-stack"
+        },
+        "verifyCode": [
+          "def f(n):",
+          "    st, out = [], []",
+          "    while n > 0:",
+          "        st.append(n % 10)",
+          "        n //= 10",
+          "    while st:",
+          "        out.append(st.pop())",
+          "    return out",
+          "for n in [123, 5, 907, 4410]:",
+          "    print(f(n))"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The digits of n from the most significant to the least",
+        "correct": true,
+        "code": {
+          "python": [
+            "for n in [123, 5, 907, 4410]:",
+            "    print([int(d) for d in str(n)])"
+          ]
+        }
+      },
+      {
+        "text": "The digits of n in reverse order",
+        "misconception": "stack-push-order-reversal",
+        "whyWrong": "The last digit is pushed first and popped last, so popping restores the normal order.",
+        "code": {
+          "python": [
+            "for n in [123, 5, 907, 4410]:",
+            "    print([int(d) for d in str(n)][::-1])"
+          ]
+        }
+      },
+      {
+        "text": "The sum of the digits",
+        "misconception": "concept-confusion",
+        "whyWrong": "f returns a list of digits, not a number.",
+        "code": {
+          "python": [
+            "for n in [123, 5, 907, 4410]:",
+            "    print(sum(int(d) for d in str(n)))"
+          ]
+        }
+      },
+      {
+        "text": "The digits without zeros",
+        "misconception": "concept-confusion",
+        "whyWrong": "n % 10 can be 0 and is pushed like any other digit: 907 gives [9, 0, 7].",
+        "code": {
+          "python": [
+            "for n in [123, 5, 907, 4410]:",
+            "    print([int(d) for d in str(n) if d != '0'])"
+          ]
+        }
+      }
+    ],
+    "explanation": "n % 10 peels digits from the right, so the stack receives them least significant first; popping returns them most significant first. It is the loop version of the recursion 'print the digits of n // 10, then n % 10'.",
+    "watchedVars": [
+      "st",
+      "out",
+      "n"
+    ]
+  },
+  {
+    "id": "stk-rs-025",
+    "subconcepts": [
+      "recursion-to-stack",
+      "call-stack-frames"
+    ],
+    "type": "compute",
+    "difficulty": "medium",
+    "stem": "What does f(n) return for n ≥ 1?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(n):",
+          "    st, calls = [n], 0",
+          "    while st:",
+          "        k = st.pop()",
+          "        calls += 1",
+          "        if k > 1:",
+          "            st.append(k // 2)",
+          "            st.append(k // 2)",
+          "    return calls"
+        ],
+        "lineTags": {
+          "4": "recursion-to-stack",
+          "5": "call-stack-frames",
+          "7": "recursion-to-stack"
+        },
+        "verifyCode": [
+          "def f(n):",
+          "    st, calls = [n], 0",
+          "    while st:",
+          "        k = st.pop()",
+          "        calls += 1",
+          "        if k > 1:",
+          "            st.append(k // 2)",
+          "            st.append(k // 2)",
+          "    return calls",
+          "print(*[f(n) for n in [1, 2, 3, 4, 8]])"
+        ]
+      },
+      "c": {
+        "code": [
+          "int f(int n) {",
+          "    int st[256], top = -1, calls = 0;",
+          "    st[++top] = n;",
+          "    while (top >= 0) {",
+          "        int k = st[top--];",
+          "        calls++;",
+          "        if (k > 1) { st[++top] = k / 2; st[++top] = k / 2; }",
+          "    }",
+          "    return calls;",
+          "}"
+        ],
+        "lineTags": {
+          "5": "recursion-to-stack",
+          "6": "call-stack-frames",
+          "7": "recursion-to-stack"
+        },
+        "verifyCode": [
+          "#include <stdio.h>",
+          "int f(int n) {",
+          "    int st[256], top = -1, calls = 0;",
+          "    st[++top] = n;",
+          "    while (top >= 0) {",
+          "        int k = st[top--];",
+          "        calls++;",
+          "        if (k > 1) { st[++top] = k / 2; st[++top] = k / 2; }",
+          "    }",
+          "    return calls;",
+          "}",
+          "int main(void) {",
+          "    int ns[] = {1, 2, 3, 4, 8};",
+          "    for (int i = 0; i < 5; i++) printf(i ? \" %d\" : \"%d\", f(ns[i]));",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "How many calls g(n) makes, where g(k) calls g(k // 2) twice when k > 1",
+        "correct": true,
+        "code": {
+          "python": [
+            "def g(k):",
+            "    return 1 if k <= 1 else 1 + g(k // 2) + g(k // 2)",
+            "print(*[g(n) for n in [1, 2, 3, 4, 8]])"
+          ]
+        }
+      },
+      {
+        "text": "n itself",
+        "misconception": "concept-confusion",
+        "whyWrong": "Every pop counts one call, and each k > 1 creates two more: for 4 that is 7 calls.",
+        "code": {
+          "python": [
+            "print(*[n for n in [1, 2, 3, 4, 8]])"
+          ]
+        }
+      },
+      {
+        "text": "The recursion depth, floor(log2 n) + 1",
+        "misconception": "concept-confusion",
+        "whyWrong": "Depth is the length of one path; f counts every call in the whole call tree.",
+        "code": {
+          "python": [
+            "import math",
+            "print(*[int(math.log2(n)) + 1 for n in [1, 2, 3, 4, 8]])"
+          ]
+        }
+      },
+      {
+        "text": "2n − 1",
+        "misconception": "complexity-miscount",
+        "whyWrong": "That matches powers of two, but for 3 (split into 1 and 1) f gives 3, not 5.",
+        "code": {
+          "python": [
+            "print(*[2 * n - 1 for n in [1, 2, 3, 4, 8]])"
+          ]
+        }
+      }
+    ],
+    "explanation": "Each popped value is one 'call'; values above 1 push two half-size sub-calls, exactly like a recursive function with two calls on k // 2. The count is 1, 3, 3, 7, 15 for n = 1, 2, 3, 4, 8.",
+    "watchedVars": [
+      "st",
+      "calls",
+      "k"
+    ]
+  },
+  {
+    "id": "stk-rs-026",
+    "subconcepts": [
+      "explicit-stack-dfs",
+      "recursion-to-stack"
+    ],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "left and right map a node to its left/right child (missing key = no child). In what order does f list the nodes?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(root, left, right):",
+          "    st, out, v = [], [], root",
+          "    while st or v:",
+          "        while v:",
+          "            st.append(v)",
+          "            v = left.get(v)",
+          "        v = st.pop()",
+          "        out.append(v)",
+          "        v = right.get(v)",
+          "    return out"
+        ],
+        "lineTags": {
+          "5": "explicit-stack-dfs",
+          "7": "recursion-to-stack",
+          "9": "explicit-stack-dfs"
+        },
+        "verifyCode": [
+          "def f(root, left, right):",
+          "    st, out, v = [], [], root",
+          "    while st or v:",
+          "        while v:",
+          "            st.append(v)",
+          "            v = left.get(v)",
+          "        v = st.pop()",
+          "        out.append(v)",
+          "        v = right.get(v)",
+          "    return out",
+          "trees = [(1, {1: 2, 2: 4}, {1: 3, 2: 5}), (5, {5: 3, 3: 1}, {5: 8, 1: 2}), (1, {}, {1: 2, 2: 3})]",
+          "for r, L, R in trees:",
+          "    print(f(r, L, R))"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "Inorder (left subtree, node, right subtree)",
+        "correct": true,
+        "code": {
+          "python": [
+            "def ino(v, L, R):",
+            "    return [] if v is None else ino(L.get(v), L, R) + [v] + ino(R.get(v), L, R)",
+            "trees = [(1, {1: 2, 2: 4}, {1: 3, 2: 5}), (5, {5: 3, 3: 1}, {5: 8, 1: 2}), (1, {}, {1: 2, 2: 3})]",
+            "for r, L, R in trees:",
+            "    print(ino(r, L, R))"
+          ]
+        }
+      },
+      {
+        "text": "Preorder (node, left, right)",
+        "misconception": "wrong-traversal-order",
+        "whyWrong": "A node is recorded only after its whole left chain has been pushed and popped back to it, i.e. after its left subtree.",
+        "code": {
+          "python": [
+            "def pre(v, L, R):",
+            "    return [] if v is None else [v] + pre(L.get(v), L, R) + pre(R.get(v), L, R)",
+            "trees = [(1, {1: 2, 2: 4}, {1: 3, 2: 5}), (5, {5: 3, 3: 1}, {5: 8, 1: 2}), (1, {}, {1: 2, 2: 3})]",
+            "for r, L, R in trees:",
+            "    print(pre(r, L, R))"
+          ]
+        }
+      },
+      {
+        "text": "Postorder (left, right, node)",
+        "misconception": "wrong-traversal-order",
+        "whyWrong": "The node is recorded BEFORE moving to its right child, so it comes before its right subtree.",
+        "code": {
+          "python": [
+            "def post(v, L, R):",
+            "    return [] if v is None else post(L.get(v), L, R) + post(R.get(v), L, R) + [v]",
+            "trees = [(1, {1: 2, 2: 4}, {1: 3, 2: 5}), (5, {5: 3, 3: 1}, {5: 8, 1: 2}), (1, {}, {1: 2, 2: 3})]",
+            "for r, L, R in trees:",
+            "    print(post(r, L, R))"
+          ]
+        }
+      },
+      {
+        "text": "Level order (by depth, left to right)",
+        "misconception": "stack-fifo-confusion",
+        "whyWrong": "Level order needs a queue; this stack goes all the way down the left side first.",
+        "code": {
+          "python": [
+            "def lev(r, L, R):",
+            "    q, out = [r], []",
+            "    while q:",
+            "        v = q.pop(0)",
+            "        out.append(v)",
+            "        q += [c for c in (L.get(v), R.get(v)) if c is not None]",
+            "    return out",
+            "trees = [(1, {1: 2, 2: 4}, {1: 3, 2: 5}), (5, {5: 3, 3: 1}, {5: 8, 1: 2}), (1, {}, {1: 2, 2: 3})]",
+            "for r, L, R in trees:",
+            "    print(lev(r, L, R))"
+          ]
+        }
+      }
+    ],
+    "explanation": "The inner loop pushes the whole left chain (the pending 'calls' to go left). Popping returns to the deepest unfinished node: its left subtree is done, so it is recorded, and then the walk continues into its right subtree. That is inorder — for a binary search tree, sorted order.",
+    "watchedVars": [
+      "st",
+      "out",
+      "v"
+    ]
+  },
+  {
+    "id": "stk-rs-027",
+    "subconcepts": [
+      "call-stack-frames"
+    ],
+    "type": "logic_flow",
+    "difficulty": "easy",
+    "stem": "The program simulates fact(6) and counts the pushes. What does it print?",
+    "variants": {
+      "python": {
+        "code": [
+          "n, st, pushes = 6, [], 0",
+          "while n > 1:",
+          "    st.append(n)",
+          "    pushes += 1",
+          "    n -= 1",
+          "print(pushes)"
+        ],
+        "lineTags": {
+          "3": "call-stack-frames",
+          "4": "call-stack-frames"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int n = 6, st[16], top = -1, pushes = 0;",
+          "    while (n > 1) { st[++top] = n--; pushes++; }",
+          "    if (st[0] != 6) return 1;",
+          "    printf(\"%d\\n\", pushes);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "4": "call-stack-frames"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "5",
+        "correct": true
+      },
+      {
+        "text": "6",
+        "misconception": "recursion-base-case",
+        "whyWrong": "The loop stops at n = 1, the base case, which is not pushed."
+      },
+      {
+        "text": "1",
+        "misconception": "concept-confusion",
+        "whyWrong": "One push happens for each pending call fact(6) … fact(2)."
+      },
+      {
+        "text": "720",
+        "misconception": "concept-confusion",
+        "whyWrong": "720 is 6!, the result; the question counts pushes."
+      }
+    ],
+    "explanation": "6, 5, 4, 3 and 2 are pushed — one frame per call that waits for a smaller call. fact(1) is the base case and needs no frame: 5 pushes.",
+    "watchedVars": [
+      "st",
+      "pushes"
+    ]
+  },
+  {
+    "id": "stk-rs-028",
+    "subconcepts": [
+      "recursion-to-stack",
+      "call-stack-frames"
+    ],
+    "type": "logic_flow",
+    "difficulty": "hard",
+    "stem": "fib(5) is simulated with a stack (pop k; if k > 1 push k - 1 and k - 2). How many pops happen? The program counts them.",
+    "variants": {
+      "python": {
+        "code": [
+          "st, pops = [5], 0",
+          "while st:",
+          "    k = st.pop()",
+          "    pops += 1",
+          "    if k > 1:",
+          "        st.append(k - 1)",
+          "        st.append(k - 2)",
+          "print(pops)"
+        ],
+        "lineTags": {
+          "3": "recursion-to-stack",
+          "4": "call-stack-frames",
+          "6": "recursion-to-stack"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int st[64], top = -1, pops = 0;",
+          "    st[++top] = 5;",
+          "    while (top >= 0) {",
+          "        int k = st[top--];",
+          "        pops++;",
+          "        if (k > 1) { st[++top] = k - 1; st[++top] = k - 2; }",
+          "    }",
+          "    printf(\"%d\\n\", pops);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "6": "recursion-to-stack",
+          "7": "call-stack-frames",
+          "8": "recursion-to-stack"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "15",
+        "correct": true
+      },
+      {
+        "text": "5",
+        "misconception": "complexity-miscount",
+        "whyWrong": "Each k > 1 creates two sub-problems; the work branches, it is not one pop per level."
+      },
+      {
+        "text": "8",
+        "misconception": "recursion-base-case",
+        "whyWrong": "8 is the number of base cases (leaves) reached; the 7 internal pops count too."
+      },
+      {
+        "text": "9",
+        "misconception": "complexity-miscount",
+        "whyWrong": "Count every node of the call tree: 1 (for 5) + 9 (under 4) + 5 (under 3) = 15."
+      }
+    ],
+    "explanation": "Each pop is one call of naive fib. Calls C(k) = 1 + C(k-1) + C(k-2) with C(0) = C(1) = 1 give C(2) = 3, C(3) = 5, C(4) = 9, C(5) = 15.",
+    "watchedVars": [
+      "st",
+      "pops",
+      "k"
+    ]
+  },
+  {
+    "id": "stk-rs-029",
+    "subconcepts": [
+      "call-stack-frames",
+      "explicit-stack-dfs"
+    ],
+    "type": "logic_flow",
+    "difficulty": "exam_plus",
+    "stem": "Same simulation of fib(5) (k - 2 is pushed last, so it is popped first). What is the largest stack size reached? The program prints it.",
+    "variants": {
+      "python": {
+        "code": [
+          "st, most = [5], 1",
+          "while st:",
+          "    k = st.pop()",
+          "    if k > 1:",
+          "        st.append(k - 1)",
+          "        st.append(k - 2)",
+          "    most = max(most, len(st))",
+          "print(most)"
+        ],
+        "lineTags": {
+          "3": "recursion-to-stack",
+          "6": "explicit-stack-dfs",
+          "7": "call-stack-frames"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        ArrayDeque<Integer> st = new ArrayDeque<>();",
+          "        st.push(5);",
+          "        int most = 1;",
+          "        while (!st.isEmpty()) {",
+          "            int k = st.pop();",
+          "            if (k > 1) { st.push(k - 1); st.push(k - 2); }",
+          "            most = Math.max(most, st.size());",
+          "        }",
+          "        System.out.println(most);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "8": "recursion-to-stack",
+          "9": "explicit-stack-dfs",
+          "10": "call-stack-frames"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "3",
+        "correct": true
+      },
+      {
+        "text": "5",
+        "misconception": "concept-confusion",
+        "whyWrong": "5 is the depth of the RECURSIVE call stack (fib(5) → fib(4) → … → fib(1)). The explicit stack holds pending sub-problems instead, and because the smaller one (k - 2) is handled first it never holds more than 3."
+      },
+      {
+        "text": "15",
+        "misconception": "complexity-miscount",
+        "whyWrong": "15 is the total number of pops, not how many items wait at once."
+      },
+      {
+        "text": "2",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "After popping 5 and then 3, the stack holds 4, 2, 1 — three items."
+      }
+    ],
+    "explanation": "Sizes: pop 5 → push 4, 3 (2); pop 3 → push 2, 1 (3); pop 1 (2); pop 2 → push 1, 0 (3); pops shrink it, and later rounds never exceed 3. Processing the smaller sub-problem first keeps the explicit stack shallow.",
+    "watchedVars": [
+      "st",
+      "most"
+    ]
+  }
+]

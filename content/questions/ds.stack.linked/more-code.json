@@ -1,0 +1,398 @@
+[
+  {
+    "id": "stk-ll-015",
+    "subconcepts": ["stack-ll-push-head"],
+    "type": "trace",
+    "difficulty": "easy",
+    "stem": "After push(1), push(2), push(3), what is top.next.next.val?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, val, nxt):", "        self.val = val", "        self.next = nxt", "top = None", "for x in [1, 2, 3]:", "    top = Node(x, top)", "print(top.val)"],
+        "lineTags": { "7": "stack-ll-push-head", "8": "stack-ll-pop-head" },
+        "verifyCode": ["class Node:", "    def __init__(self, val, nxt):", "        self.val = val", "        self.next = nxt", "top = None", "for x in [1, 2, 3]:", "    top = Node(x, top)", "print(top.next.next.val)"]
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }", "    public static void main(String[] args) {", "        Node top = null;", "        for (int x = 1; x <= 3; x++) top = new Node(x, top);", "        System.out.println(top.val);", "    }", "}"],
+        "lineTags": { "5": "stack-ll-push-head", "6": "stack-ll-pop-head" },
+        "verifyCode": ["public class Main {", "    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }", "    public static void main(String[] args) {", "        Node top = null;", "        for (int x = 1; x <= 3; x++) top = new Node(x, top);", "        System.out.println(top.next.next.val);", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "1", "correct": true },
+      { "text": "3", "misconception": "stack-print-order", "whyWrong": "3 is the top itself (the last push). Following next twice goes down to the oldest node." },
+      { "text": "2", "misconception": "off-by-one-bound", "whyWrong": "top.next is 2; one more step reaches 1." },
+      { "text": "None / null", "misconception": "ll-lost-node", "whyWrong": "Each new node links to the old top, so all three nodes are chained: 3 → 2 → 1." }
+    ],
+    "explanation": "Each push puts the new node in front of the old top: 3 → 2 → 1. top is 3, top.next is 2, top.next.next is 1.",
+    "watchedVars": ["top"]
+  },
+  {
+    "id": "stk-ll-016",
+    "subconcepts": ["stack-ll-push-head", "stack-ll-pop-head"],
+    "type": "trace",
+    "difficulty": "hard",
+    "stem": "After the operations below, what values are in the stack from top to bottom?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "top = None", "def push(x):", "    global top", "    top = Node(x, top)", "def pop():", "    global top", "    v = top.val", "    top = top.next", "    return v", "push(4); push(6)", "x = pop()", "push(x + 1)", "push(pop() * 2)", "print(top.val)"],
+        "lineTags": { "7": "stack-ll-push-head", "11": "stack-ll-pop-head", "16": "stack-ll-pop-head" },
+        "verifyCode": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "top = None", "def push(x):", "    global top", "    top = Node(x, top)", "def pop():", "    global top", "    v = top.val", "    top = top.next", "    return v", "push(4); push(6)", "x = pop()", "push(x + 1)", "push(pop() * 2)", "vals, p = [], top", "while p:", "    vals.append(p.val)", "    p = p.next", "print(*vals)"]
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "#include <stdlib.h>", "struct Node { int val; struct Node *next; };", "struct Node *top = NULL;", "void push(int x) { struct Node *n = malloc(sizeof *n); n->val = x; n->next = top; top = n; }", "int pop(void) { struct Node *n = top; int v = n->val; top = n->next; free(n); return v; }", "int main(void) {", "    push(4); push(6);", "    int x = pop();", "    push(x + 1);", "    push(pop() * 2);", "    printf(\"%d\\n\", top->val);", "    while (top) pop();", "    return 0;", "}"],
+        "lineTags": { "5": "stack-ll-push-head", "6": "stack-ll-pop-head", "11": "stack-ll-pop-head" },
+        "verifyCode": ["#include <stdio.h>", "#include <stdlib.h>", "struct Node { int val; struct Node *next; };", "struct Node *top = NULL;", "void push(int x) { struct Node *n = malloc(sizeof *n); n->val = x; n->next = top; top = n; }", "int pop(void) { struct Node *n = top; int v = n->val; top = n->next; free(n); return v; }", "int main(void) {", "    push(4); push(6);", "    int x = pop();", "    push(x + 1);", "    push(pop() * 2);", "    for (struct Node *p = top; p; p = p->next) printf(p == top ? \"%d\" : \" %d\", p->val);", "    printf(\"\\n\");", "    while (top) pop();", "    return 0;", "}"]
+      }
+    },
+    "options": [
+      { "text": "14 4", "correct": true },
+      { "text": "14 7 4", "misconception": "stack-pop-is-peek", "whyWrong": "pop() inside push(pop() * 2) removes the 7 before 14 is pushed." },
+      { "text": "4 14", "misconception": "stack-print-order", "whyWrong": "Walking from the top gives the newest value first: 14, then 4." },
+      { "text": "12 4", "misconception": "concept-confusion", "whyWrong": "The value doubled is 7 (6 + 1 was pushed), not 6." }
+    ],
+    "explanation": "push 4, 6 → 6 → 4. pop gives x = 6 → 4. push 7 → 7 → 4. pop gives 7, push 14 → 14 → 4.",
+    "watchedVars": ["top", "x"]
+  },
+  {
+    "id": "stk-ll-017",
+    "subconcepts": ["stack-ll-push-head", "stack-ll-pop-head"],
+    "type": "trace",
+    "difficulty": "exam_plus",
+    "stem": "Stack a receives push(1), push(2), push(3); then every value is popped from a and pushed onto b. What does b hold from top to bottom?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "class Stack:", "    def __init__(self):", "        self.top = None", "    def push(self, x):", "        self.top = Node(x, self.top)", "    def pop(self):", "        v = self.top.val", "        self.top = self.top.next", "        return v", "a, b = Stack(), Stack()", "for x in [1, 2, 3]:", "    a.push(x)", "while a.top:", "    b.push(a.pop())", "print(b.top.val)"],
+        "lineTags": { "8": "stack-ll-push-head", "11": "stack-ll-pop-head", "17": "stack-ll-push-head" },
+        "verifyCode": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "class Stack:", "    def __init__(self):", "        self.top = None", "    def push(self, x):", "        self.top = Node(x, self.top)", "    def pop(self):", "        v = self.top.val", "        self.top = self.top.next", "        return v", "a, b = Stack(), Stack()", "for x in [1, 2, 3]:", "    a.push(x)", "while a.top:", "    b.push(a.pop())", "vals, p = [], b.top", "while p:", "    vals.append(p.val)", "    p = p.next", "print(*vals)"]
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }", "    static class Stack {", "        Node top;", "        void push(int x) { top = new Node(x, top); }", "        int pop() { int v = top.val; top = top.next; return v; }", "    }", "    public static void main(String[] args) {", "        Stack a = new Stack(), b = new Stack();", "        for (int x = 1; x <= 3; x++) a.push(x);", "        while (a.top != null) b.push(a.pop());", "        System.out.println(b.top.val);", "    }", "}"],
+        "lineTags": { "5": "stack-ll-push-head", "6": "stack-ll-pop-head", "11": "stack-ll-push-head" },
+        "verifyCode": ["public class Main {", "    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }", "    static class Stack {", "        Node top;", "        void push(int x) { top = new Node(x, top); }", "        int pop() { int v = top.val; top = top.next; return v; }", "    }", "    public static void main(String[] args) {", "        Stack a = new Stack(), b = new Stack();", "        for (int x = 1; x <= 3; x++) a.push(x);", "        while (a.top != null) b.push(a.pop());", "        StringBuilder s = new StringBuilder();", "        for (Node p = b.top; p != null; p = p.next) s.append(s.length() > 0 ? \" \" : \"\").append(p.val);", "        System.out.println(s);", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "1 2 3", "correct": true },
+      { "text": "3 2 1", "misconception": "stack-fifo-confusion", "whyWrong": "Moving stack to stack reverses the order: a pops 3, 2, 1, so 1 is pushed onto b last and ends on top." },
+      { "text": "1 2", "misconception": "off-by-one-bound", "whyWrong": "The loop runs while a is non-empty, so all three values move." },
+      { "text": "3", "misconception": "stack-pop-is-peek", "whyWrong": "pop() removes each top from a, so every value is moved, not only the first." }
+    ],
+    "explanation": "a is 3 → 2 → 1. Popping gives 3, 2, 1, each pushed onto b in that order, so b is 1 → 2 → 3 (top first). Two stacks reverse twice: b's top is the oldest value of a.",
+    "watchedVars": ["a", "b"]
+  },
+  {
+    "id": "stk-ll-018",
+    "subconcepts": ["stack-ll-pop-head"],
+    "type": "bug",
+    "difficulty": "easy",
+    "stem": "After pushing 1, 2, 3 the program should print 3 2, but prints 2 1. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "class Stack:", "    def __init__(self):", "        self.top = None", "    def push(self, x):", "        self.top = Node(x, self.top)", "    def pop(self):", "        v = self.top.next.val", "        self.top = self.top.next", "        return v", "s = Stack()", "for x in [1, 2, 3]:", "    s.push(x)", "print(s.pop(), s.pop())"],
+        "lineTags": { "8": "stack-ll-push-head", "10": "stack-ll-pop-head", "11": "stack-ll-pop-head" },
+        "bugLine": 10
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }", "    static Node top = null;", "    static void push(int x) { top = new Node(x, top); }", "    static int pop() {", "        int v = top.next.val;", "        top = top.next;", "        return v;", "    }", "    public static void main(String[] args) {", "        for (int x = 1; x <= 3; x++) push(x);", "        int a = pop();", "        int b = pop();", "        System.out.println(a + \" \" + b);", "    }", "}"],
+        "lineTags": { "4": "stack-ll-push-head", "6": "stack-ll-pop-head", "7": "stack-ll-pop-head" },
+        "bugLine": 6
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "3 2",
+      "fixed": {
+        "python": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "class Stack:", "    def __init__(self):", "        self.top = None", "    def push(self, x):", "        self.top = Node(x, self.top)", "    def pop(self):", "        v = self.top.val", "        self.top = self.top.next", "        return v", "s = Stack()", "for x in [1, 2, 3]:", "    s.push(x)", "print(s.pop(), s.pop())"],
+        "java": ["public class Main {", "    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }", "    static Node top = null;", "    static void push(int x) { top = new Node(x, top); }", "    static int pop() {", "        int v = top.val;", "        top = top.next;", "        return v;", "    }", "    public static void main(String[] args) {", "        for (int x = 1; x <= 3; x++) push(x);", "        int a = pop();", "        int b = pop();", "        System.out.println(a + \" \" + b);", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "pop reads the value of the node BELOW the top", "correct": true },
+      { "text": "push links the new node to the wrong place", "misconception": "ll-link-order", "whyWrong": "push puts the new node in front of the old top: 3 → 2 → 1. The values are right; pop reads the wrong node." },
+      { "text": "pop should not move top", "misconception": "stack-pop-is-peek", "whyWrong": "Moving top is what removes the node; without it pop would be peek." },
+      { "text": "The values are pushed in the wrong order", "misconception": "stack-fifo-confusion", "whyWrong": "Pushing 1, 2, 3 correctly makes 3 the top." }
+    ],
+    "explanation": "pop must return the value of the node it removes — the top. top.next.val is the value underneath, so each pop returns the value one below: 2, then 1.",
+    "watchedVars": ["top"]
+  },
+  {
+    "id": "stk-ll-019",
+    "subconcepts": ["stack-ll-pop-head", "stack-ll-no-overflow"],
+    "type": "bug",
+    "difficulty": "exam_plus",
+    "stem": "The loop should print 6 5 and stop, but the program crashes after printing them. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "class Stack:", "    def __init__(self):", "        self.top, self.size = None, 0", "    def push(self, x):", "        self.top = Node(x, self.top)", "        self.size += 1", "    def pop(self):", "        v = self.top.val", "        self.top = self.top.next", "        self.size += 1", "        return v", "    def is_empty(self):", "        return self.size == 0", "s = Stack()", "s.push(5); s.push(6)", "out = []", "while not s.is_empty():", "    out.append(s.pop())", "print(*out)"],
+        "lineTags": { "8": "stack-ll-push-head", "12": "stack-ll-pop-head", "13": "stack-ll-pop-head", "16": "stack-ll-no-overflow" },
+        "bugLine": 13
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }", "    static Node top = null;", "    static int size = 0;", "    static void push(int x) { top = new Node(x, top); size++; }", "    static int pop() {", "        int v = top.val;", "        top = top.next;", "        size++;", "        return v;", "    }", "    public static void main(String[] args) {", "        push(5); push(6);", "        StringBuilder s = new StringBuilder();", "        while (size != 0) s.append(s.length() > 0 ? \" \" : \"\").append(pop());", "        System.out.println(s);", "    }", "}"],
+        "lineTags": { "5": "stack-ll-push-head", "8": "stack-ll-pop-head", "9": "stack-ll-pop-head", "15": "stack-ll-no-overflow" },
+        "bugLine": 9
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "6 5",
+      "fixed": {
+        "python": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "class Stack:", "    def __init__(self):", "        self.top, self.size = None, 0", "    def push(self, x):", "        self.top = Node(x, self.top)", "        self.size += 1", "    def pop(self):", "        v = self.top.val", "        self.top = self.top.next", "        self.size -= 1", "        return v", "    def is_empty(self):", "        return self.size == 0", "s = Stack()", "s.push(5); s.push(6)", "out = []", "while not s.is_empty():", "    out.append(s.pop())", "print(*out)"],
+        "java": ["public class Main {", "    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }", "    static Node top = null;", "    static int size = 0;", "    static void push(int x) { top = new Node(x, top); size++; }", "    static int pop() {", "        int v = top.val;", "        top = top.next;", "        size--;", "        return v;", "    }", "    public static void main(String[] args) {", "        push(5); push(6);", "        StringBuilder s = new StringBuilder();", "        while (size != 0) s.append(s.length() > 0 ? \" \" : \"\").append(pop());", "        System.out.println(s);", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "pop increases the size counter instead of decreasing it", "correct": true },
+      { "text": "is_empty should test top.next instead", "misconception": "stack-overflow-check-wrong", "whyWrong": "top.next would wrongly call a one-element stack empty. The emptiness test is fine; the counter it reads is wrong." },
+      { "text": "pop must move top before reading the value", "misconception": "stack-pop-is-peek", "whyWrong": "Reading first and then moving top is correct." },
+      { "text": "push should not change the size", "misconception": "concept-confusion", "whyWrong": "push adds a node, so size must grow by one." }
+    ],
+    "explanation": "After two pushes size is 2; each pop makes it 3, 4, … so is_empty never becomes true. After 6 and 5 are popped, top is None/null and the third pop crashes. pop must decrement size.",
+    "watchedVars": ["top", "size"]
+  },
+  {
+    "id": "stk-ll-020",
+    "subconcepts": ["stack-ll-push-head"],
+    "type": "fill_line",
+    "difficulty": "easy",
+    "stem": "Which line completes push so that the program prints 3 2 1?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "class Stack:", "    def __init__(self):", "        self.top = None", "    def push(self, x):", "        /*__BLANK__*/", "s = Stack()", "for x in [1, 2, 3]:", "    s.push(x)", "vals, p = [], s.top", "while p:", "    vals.append(p.val)", "    p = p.next", "print(*vals)"],
+        "lineTags": { "8": "stack-ll-push-head", "13": "stack-ll-pop-head" }
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }", "    static Node top = null;", "    static void push(int x) {", "        /*__BLANK__*/", "    }", "    public static void main(String[] args) {", "        for (int x = 1; x <= 3; x++) push(x);", "        StringBuilder s = new StringBuilder();", "        for (Node p = top; p != null; p = p.next) s.append(s.length() > 0 ? \" \" : \"\").append(p.val);", "        System.out.println(s);", "    }", "}"],
+        "lineTags": { "5": "stack-ll-push-head", "10": "stack-ll-pop-head" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "3 2 1" },
+    "options": [
+      { "text": "make a node pointing to the old top and make it the top", "correct": true, "code": { "python": "self.top = Node(x, self.top)", "java": "top = new Node(x, top);" } },
+      { "text": "make a node pointing to nothing and make it the top", "misconception": "ll-lost-node", "whyWrong": "The old nodes are lost; only 3 remains.", "code": { "python": "self.top = Node(x, None)", "java": "top = new Node(x, null);" } },
+      { "text": "attach the new node after the current top", "misconception": "ll-link-order", "whyWrong": "That inserts below the top (and fails on an empty stack); the newest value must become the head.", "code": { "python": "self.top.next = Node(x, self.top.next)", "java": "top.next = new Node(x, top.next);" } },
+      { "text": "replace the top node's value", "misconception": "stack-pop-is-peek", "whyWrong": "No node is added: the stack never grows (and fails while it is empty).", "code": { "python": "self.top.val = x", "java": "top.val = x;" } }
+    ],
+    "explanation": "push creates a node whose next is the current top and then makes it the new top. Walking from the top prints 3 2 1.",
+    "watchedVars": ["top"]
+  },
+  {
+    "id": "stk-ll-021",
+    "subconcepts": ["stack-ll-pop-head", "stack-ll-no-overflow"],
+    "type": "fill_line",
+    "difficulty": "hard",
+    "stem": "Which line completes is_empty so that the program prints 5 0 and stops? (Note that 0 is pushed as a value.)",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "top = None", "def push(x):", "    global top", "    top = Node(x, top)", "def pop():", "    global top", "    v = top.val", "    top = top.next", "    return v", "def is_empty():", "    /*__BLANK__*/", "push(0); push(5)", "out = []", "while not is_empty():", "    out.append(pop())", "print(*out)"],
+        "lineTags": { "7": "stack-ll-push-head", "11": "stack-ll-pop-head", "14": "stack-ll-no-overflow" }
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "#include <stdlib.h>", "struct Node { int val; struct Node *next; };", "struct Node *top = NULL;", "void push(int x) { struct Node *n = malloc(sizeof *n); n->val = x; n->next = top; top = n; }", "int pop(void) { struct Node *n = top; int v = n->val; top = n->next; free(n); return v; }", "int is_empty(void) {", "    /*__BLANK__*/", "}", "int main(void) {", "    push(0); push(5);", "    int first = 1;", "    while (!is_empty()) { printf(first ? \"%d\" : \" %d\", pop()); first = 0; }", "    printf(\"\\n\");", "    while (top) pop();", "    return 0;", "}"],
+        "lineTags": { "5": "stack-ll-push-head", "6": "stack-ll-pop-head", "8": "stack-ll-no-overflow" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "5 0" },
+    "options": [
+      { "text": "empty when top is null", "correct": true, "code": { "python": "return top is None", "c": "return top == NULL;" } },
+      { "text": "empty when the node below the top is null", "misconception": "stack-overflow-check-wrong", "whyWrong": "A one-node stack would count as empty, so the 0 is never popped (and an empty stack would crash).", "code": { "python": "return top.next is None", "c": "return top->next == NULL;" } },
+      { "text": "empty when the top value is 0", "misconception": "concept-confusion", "whyWrong": "0 is a legitimate value; emptiness is about whether a node exists, not about its value.", "code": { "python": "return top.val == 0", "c": "return top->val == 0;" } },
+      { "text": "empty when top is not null", "misconception": "concept-confusion", "whyWrong": "That is the opposite: nothing would ever be popped.", "code": { "python": "return top is not None", "c": "return top != NULL;" } }
+    ],
+    "explanation": "A linked stack is empty exactly when there is no head node: top is None / NULL. Values (even 0) and the node below the top are irrelevant.",
+    "watchedVars": ["top"]
+  },
+  {
+    "id": "stk-ll-022",
+    "subconcepts": ["stack-ll-pop-head"],
+    "type": "fill_line",
+    "difficulty": "exam_plus",
+    "stem": "clear() must release every node without leaks or invalid accesses (AddressSanitizer is on). Which line completes it so that the program prints cleared 3?",
+    "variants": {
+      "c": {
+        "code": ["#include <stdio.h>", "#include <stdlib.h>", "struct Node { int val; struct Node *next; };", "struct Node *top = NULL;", "void push(int x) { struct Node *n = malloc(sizeof *n); n->val = x; n->next = top; top = n; }", "int clear(void) {", "    int count = 0;", "    while (top != NULL) {", "        struct Node *next = top->next;", "        /*__BLANK__*/", "        top = next;", "        count++;", "    }", "    return count;", "}", "int main(void) {", "    push(1); push(2); push(3);", "    printf(\"cleared %d\\n\", clear());", "    return 0;", "}"],
+        "lineTags": { "5": "stack-ll-push-head", "9": "stack-ll-pop-head", "10": "stack-ll-pop-head", "11": "stack-ll-pop-head" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "cleared 3" },
+    "options": [
+      { "text": "free the current top node", "correct": true, "code": { "c": "free(top);" } },
+      { "text": "free the next node", "misconception": "ll-link-order", "whyWrong": "The next node is freed and then visited (and freed again) on the following iteration: use after free; the last node is never freed.", "code": { "c": "free(next);" } },
+      { "text": "unlink the current node without freeing it", "misconception": "ll-lost-node", "whyWrong": "Setting next to NULL frees nothing: all three nodes leak.", "code": { "c": "top->next = NULL;" } },
+      { "text": "set next back to top", "misconception": "ll-link-order", "whyWrong": "top never advances, so the loop never ends.", "code": { "c": "next = top;" } }
+    ],
+    "explanation": "Save the next pointer first (it cannot be read after freeing), free the current node, then move to the saved next node. Every node is freed exactly once.",
+    "watchedVars": ["top", "next", "count"]
+  },
+  {
+    "id": "stk-ll-023",
+    "subconcepts": ["stack-ll-pop-head"],
+    "type": "compute",
+    "difficulty": "easy",
+    "stem": "top is the head node of a linked stack. What does f return?",
+    "variants": {
+      "python": {
+        "code": ["def f(top):", "    n = 0", "    while top:", "        n += 1", "        top = top.next", "    return n"],
+        "lineTags": { "3": "stack-ll-pop-head", "5": "stack-ll-pop-head" },
+        "verifyCode": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "def f(top):", "    n = 0", "    while top:", "        n += 1", "        top = top.next", "    return n", "for pushes in [[4, 7, 1], [9], [], [2, 2]]:", "    top = None", "    for x in pushes:", "        top = Node(x, top)", "    print(f(top))"]
+      }
+    },
+    "options": [
+      { "text": "The number of elements in the stack", "correct": true, "code": { "python": ["for pushes in [[4, 7, 1], [9], [], [2, 2]]:", "    print(len(pushes))"] } },
+      { "text": "The value on top", "misconception": "concept-confusion", "whyWrong": "n counts nodes; values are never read.", "code": { "python": ["for pushes in [[4, 7, 1], [9], [], [2, 2]]:", "    print(pushes[-1] if pushes else 0)"] } },
+      { "text": "The sum of the values", "misconception": "concept-confusion", "whyWrong": "n grows by 1 per node, whatever the value.", "code": { "python": ["for pushes in [[4, 7, 1], [9], [], [2, 2]]:", "    print(sum(pushes))"] } },
+      { "text": "The number of elements minus one (it stops at the last node)", "misconception": "off-by-one-bound", "whyWrong": "The loop runs while top is not None, so the last node is counted too.", "code": { "python": ["for pushes in [[4, 7, 1], [9], [], [2, 2]]:", "    print(max(len(pushes) - 1, 0))"] } }
+    ],
+    "explanation": "f walks from the head along next pointers and counts every node until it falls off the end: the size of the stack (0 for an empty one).",
+    "watchedVars": ["n", "top"]
+  },
+  {
+    "id": "stk-ll-024",
+    "subconcepts": ["stack-ll-pop-head"],
+    "type": "compute",
+    "difficulty": "medium",
+    "stem": "top is the head of a NON-empty linked stack. What does f return?",
+    "variants": {
+      "python": {
+        "code": ["def f(top):", "    while top.next:", "        top = top.next", "    return top.val"],
+        "lineTags": { "2": "stack-ll-pop-head", "4": "stack-ll-pop-head" },
+        "verifyCode": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "def f(top):", "    while top.next:", "        top = top.next", "    return top.val", "for pushes in [[4, 7, 1], [9], [3, 8], [5, 2, 6, 1]]:", "    top = None", "    for x in pushes:", "        top = Node(x, top)", "    print(f(top))"]
+      },
+      "java": {
+        "code": ["static int f(Node top) {", "    while (top.next != null) top = top.next;", "    return top.val;", "}"],
+        "lineTags": { "2": "stack-ll-pop-head", "3": "stack-ll-pop-head" },
+        "verifyCode": ["public class Main {", "    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }", "    static int f(Node top) {", "        while (top.next != null) top = top.next;", "        return top.val;", "    }", "    public static void main(String[] args) {", "        int[][] tests = {{4, 7, 1}, {9}, {3, 8}, {5, 2, 6, 1}};", "        for (int[] pushes : tests) {", "            Node top = null;", "            for (int x : pushes) top = new Node(x, top);", "            System.out.println(f(top));", "        }", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "The bottom value (the first one pushed)", "correct": true, "code": { "python": ["for pushes in [[4, 7, 1], [9], [3, 8], [5, 2, 6, 1]]:", "    print(pushes[0])"] } },
+      { "text": "The top value (the last one pushed)", "misconception": "stack-print-order", "whyWrong": "f walks AWAY from the top until the last node, which holds the oldest value.", "code": { "python": ["for pushes in [[4, 7, 1], [9], [3, 8], [5, 2, 6, 1]]:", "    print(pushes[-1])"] } },
+      { "text": "The value just above the bottom", "misconception": "off-by-one-bound", "whyWrong": "The loop stops when top.next is None, i.e. AT the last node, not one before it.", "code": { "python": ["for pushes in [[4, 7, 1], [9], [3, 8], [5, 2, 6, 1]]:", "    print(pushes[1] if len(pushes) > 1 else pushes[0])"] } },
+      { "text": "The largest value", "misconception": "concept-confusion", "whyWrong": "Values are never compared; f follows links only.", "code": { "python": ["for pushes in [[4, 7, 1], [9], [3, 8], [5, 2, 6, 1]]:", "    print(max(pushes))"] } }
+    ],
+    "explanation": "The last node of the list (whose next is None) is the oldest element — the bottom of the stack. f walks there in O(n) and returns its value.",
+    "watchedVars": ["top"]
+  },
+  {
+    "id": "stk-ll-025",
+    "subconcepts": ["stack-ll-push-head", "stack-ll-pop-head"],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "top is the head of a non-empty linked stack. The harness prints the values reachable from f(top) and whether f(top) is a different node object from top. What does f do?",
+    "variants": {
+      "python": {
+        "code": ["def f(top):", "    if top is None:", "        return None", "    return Node(top.val, f(top.next))"],
+        "lineTags": { "2": "stack-ll-pop-head", "4": "stack-ll-push-head" },
+        "verifyCode": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "def f(top):", "    if top is None:", "        return None", "    return Node(top.val, f(top.next))", "for pushes in [[1, 2, 3], [9], [4, 8]]:", "    top = None", "    for x in pushes:", "        top = Node(x, top)", "    c, vals = f(top), []", "    p = c", "    while p:", "        vals.append(p.val)", "        p = p.next", "    print(*vals, c is not top)"]
+      }
+    },
+    "options": [
+      { "text": "It builds an independent copy of the stack with the same order", "correct": true, "code": { "python": ["for pushes in [[1, 2, 3], [9], [4, 8]]:", "    print(*pushes[::-1], True)"] } },
+      { "text": "It returns the same nodes (no copy)", "misconception": "ll-link-order", "whyWrong": "Every call creates a new Node, so the result is a different object with equal values.", "code": { "python": ["for pushes in [[1, 2, 3], [9], [4, 8]]:", "    print(*pushes[::-1], False)"] } },
+      { "text": "It builds a reversed copy", "misconception": "stack-fifo-confusion", "whyWrong": "The copy of top's value is put in front of the copy of the rest, so the order is kept.", "code": { "python": ["for pushes in [[1, 2, 3], [9], [4, 8]]:", "    print(*pushes, True)"] } },
+      { "text": "It copies only the top node", "misconception": "recursion-base-case", "whyWrong": "f recurses on top.next, so every node down to the bottom is copied.", "code": { "python": ["for pushes in [[1, 2, 3], [9], [4, 8]]:", "    print(pushes[-1], True)"] } }
+    ],
+    "explanation": "Base case: an empty list copies to None. Otherwise make a new node with top's value whose next is the copy of the rest. The result has the same values in the same order but entirely new nodes.",
+    "watchedVars": ["top"]
+  },
+  {
+    "id": "stk-ll-026",
+    "subconcepts": ["stack-ll-push-head", "stack-ll-pop-head"],
+    "type": "logic_flow",
+    "difficulty": "easy",
+    "stem": "push(1), push(2), push(3), push(4), pop(), pop(), push(5). How many nodes are in the list? The program counts them.",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "top = None", "for op in [1, 2, 3, 4, 'pop', 'pop', 5]:", "    if op == 'pop':", "        top = top.next", "    else:", "        top = Node(op, top)", "n, p = 0, top", "while p:", "    n += 1", "    p = p.next", "print(n)"],
+        "lineTags": { "7": "stack-ll-pop-head", "9": "stack-ll-push-head", "11": "stack-ll-pop-head" }
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "#include <stdlib.h>", "struct Node { int val; struct Node *next; };", "struct Node *top = NULL;", "void push(int x) { struct Node *n = malloc(sizeof *n); n->val = x; n->next = top; top = n; }", "void pop(void) { struct Node *n = top; top = n->next; free(n); }", "int main(void) {", "    push(1); push(2); push(3); push(4); pop(); pop(); push(5);", "    int n = 0;", "    for (struct Node *p = top; p; p = p->next) n++;", "    printf(\"%d\\n\", n);", "    while (top) pop();", "    return 0;", "}"],
+        "lineTags": { "5": "stack-ll-push-head", "6": "stack-ll-pop-head", "10": "stack-ll-pop-head" }
+      }
+    },
+    "options": [
+      { "text": "3", "correct": true },
+      { "text": "5", "misconception": "stack-pop-is-peek", "whyWrong": "Each pop removes a node from the list; 5 counts the pushes only." },
+      { "text": "7", "misconception": "concept-confusion", "whyWrong": "7 is the number of operations, not of nodes." },
+      { "text": "2", "misconception": "off-by-one-bound", "whyWrong": "4 pushes − 2 pops + 1 push = 3 nodes: 5 → 2 → 1." }
+    ],
+    "explanation": "After 4 pushes: 4 → 3 → 2 → 1. Two pops leave 2 → 1. push(5) gives 5 → 2 → 1: three nodes.",
+    "watchedVars": ["top", "n"]
+  },
+  {
+    "id": "stk-ll-027",
+    "subconcepts": ["stack-ll-pop-head"],
+    "type": "logic_flow",
+    "difficulty": "medium",
+    "stem": "1, 2, 3, 4, 5 are pushed in that order. How many nodes does the search visit before (and including) the node holding 2? The program counts them.",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "top = None", "for x in [1, 2, 3, 4, 5]:", "    top = Node(x, top)", "visits, p = 0, top", "while p:", "    visits += 1", "    if p.val == 2:", "        break", "    p = p.next", "print(visits)"],
+        "lineTags": { "6": "stack-ll-push-head", "8": "stack-ll-pop-head", "12": "stack-ll-pop-head" }
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }", "    public static void main(String[] args) {", "        Node top = null;", "        for (int x = 1; x <= 5; x++) top = new Node(x, top);", "        int visits = 0;", "        for (Node p = top; p != null; p = p.next) {", "            visits++;", "            if (p.val == 2) break;", "        }", "        System.out.println(visits);", "    }", "}"],
+        "lineTags": { "5": "stack-ll-push-head", "7": "stack-ll-pop-head" }
+      }
+    },
+    "options": [
+      { "text": "4", "correct": true },
+      { "text": "2", "misconception": "stack-print-order", "whyWrong": "The search starts at the TOP (5), not at the bottom (1): it visits 5, 4, 3, 2." },
+      { "text": "5", "misconception": "off-by-one-bound", "whyWrong": "The loop breaks at 2; the node holding 1 is never visited." },
+      { "text": "3", "misconception": "off-by-one-bound", "whyWrong": "visits is incremented before the test, so the node holding 2 is counted." }
+    ],
+    "explanation": "The list is 5 → 4 → 3 → 2 → 1. The walk visits 5, 4, 3 and then 2, where it stops: 4 visits.",
+    "watchedVars": ["p", "visits"]
+  },
+  {
+    "id": "stk-ll-028",
+    "subconcepts": ["stack-ll-pop-head"],
+    "type": "logic_flow",
+    "difficulty": "hard",
+    "stem": "3, 8, 1, 8, 5 are pushed in that order. Values are then popped until an 8 has been popped. The program prints the number of pops and the number of nodes left.",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "top = None", "for x in [3, 8, 1, 8, 5]:", "    top = Node(x, top)", "pops = 0", "while True:", "    v = top.val", "    top = top.next", "    pops += 1", "    if v == 8:", "        break", "left, p = 0, top", "while p:", "    left += 1", "    p = p.next", "print(pops, left)"],
+        "lineTags": { "6": "stack-ll-push-head", "10": "stack-ll-pop-head", "15": "stack-ll-pop-head" }
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "#include <stdlib.h>", "struct Node { int val; struct Node *next; };", "struct Node *top = NULL;", "void push(int x) { struct Node *n = malloc(sizeof *n); n->val = x; n->next = top; top = n; }", "int pop(void) { struct Node *n = top; int v = n->val; top = n->next; free(n); return v; }", "int main(void) {", "    int xs[] = {3, 8, 1, 8, 5};", "    for (int i = 0; i < 5; i++) push(xs[i]);", "    int pops = 0;", "    while (1) { pops++; if (pop() == 8) break; }", "    int left = 0;", "    for (struct Node *p = top; p; p = p->next) left++;", "    printf(\"%d %d\\n\", pops, left);", "    while (top) pop();", "    return 0;", "}"],
+        "lineTags": { "5": "stack-ll-push-head", "6": "stack-ll-pop-head", "11": "stack-ll-pop-head" }
+      }
+    },
+    "options": [
+      { "text": "2 3", "correct": true },
+      { "text": "4 1", "misconception": "stack-fifo-confusion", "whyWrong": "Pops start from the TOP (5, then the second 8), not from the bottom (3, then the first 8)." },
+      { "text": "1 4", "misconception": "stack-pop-is-peek", "whyWrong": "The 5 on top has to be popped before the 8 below it can be reached." },
+      { "text": "3 2", "misconception": "off-by-one-bound", "whyWrong": "The loop stops right after popping the first 8 it meets; the 1 below stays." }
+    ],
+    "explanation": "The list is 5 → 8 → 1 → 8 → 3. Pop 5 (1), pop 8 (2) → stop. Left: 1 → 8 → 3, three nodes.",
+    "watchedVars": ["top", "pops", "left"]
+  },
+  {
+    "id": "stk-ll-029",
+    "subconcepts": ["stack-ll-push-head", "stack-ll-pop-head"],
+    "type": "logic_flow",
+    "difficulty": "exam_plus",
+    "stem": "Stack a holds (top to bottom) 2, 1, 3. It is sorted into stack b with the classic temporary-stack method. How many pushes onto b happen in total? The program counts them.",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, val, nxt):", "        self.val, self.next = val, nxt", "a = Node(2, Node(1, Node(3, None)))", "b = None", "pushes_b = 0", "while a:", "    x, a = a.val, a.next", "    while b and b.val > x:", "        a = Node(b.val, a)", "        b = b.next", "    b = Node(x, b)", "    pushes_b += 1", "print(pushes_b)"],
+        "lineTags": { "8": "stack-ll-pop-head", "10": "stack-ll-push-head", "12": "stack-ll-push-head" }
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int val; Node next; Node(int v, Node n) { val = v; next = n; } }", "    public static void main(String[] args) {", "        Node a = new Node(2, new Node(1, new Node(3, null)));", "        Node b = null;", "        int pushesB = 0;", "        while (a != null) {", "            int x = a.val; a = a.next;", "            while (b != null && b.val > x) { a = new Node(b.val, a); b = b.next; }", "            b = new Node(x, b);", "            pushesB++;", "        }", "        System.out.println(pushesB);", "    }", "}"],
+        "lineTags": { "8": "stack-ll-pop-head", "9": "stack-ll-push-head", "10": "stack-ll-push-head" }
+      }
+    },
+    "options": [
+      { "text": "4", "correct": true },
+      { "text": "3", "misconception": "concept-confusion", "whyWrong": "The 2 is pushed onto b, moved back to a when 1 arrives, and pushed onto b again later: one extra push." },
+      { "text": "5", "misconception": "off-by-one-bound", "whyWrong": "Only one value (2) ever moves back to a; 3 is larger than everything on b when it arrives." },
+      { "text": "6", "misconception": "complexity-miscount", "whyWrong": "Count each b push: 2, 1, 2 again, 3 — four." }
+    ],
+    "explanation": "Pop 2 → b: 2 (push 1). Pop 1: 2 > 1, move 2 back to a; push 1 (push 2). Pop 2 → b: 1 2 (push 3). Pop 3 → b: 1 2 3 (push 4). b ends sorted with 3 on top after 4 pushes.",
+    "watchedVars": ["a", "b", "pushes_b"]
+  }
+]
