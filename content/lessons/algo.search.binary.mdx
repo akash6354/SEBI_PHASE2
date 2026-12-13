@@ -1,0 +1,198 @@
+---
+node: algo.search.binary
+title: "Binary search (iterative and recursive)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Write binary search correctly, iteratively and recursively, with one consistent bound convention.
+- Trace `lo`, `hi` and `mid` by hand and count probes quickly.
+- Know the cost: at most **⌊log₂ n⌋ + 1** probes, O(log n) time.
+- Spot the classic bugs: wrong loop condition, wrong updates, overflowing midpoint, unsorted input.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="binary-search-mid,binary-search-bounds-update,binary-search-loop-condition">
+
+Binary search finds a key in a **sorted** array by repeatedly halving the part that could still contain it.
+
+```c
+int binary_search(const int a[], int n, int x) {
+    int lo = 0, hi = n - 1;              // the key, if present, is in a[lo..hi]
+    while (lo <= hi) {                   // non-empty range
+        int mid = lo + (hi - lo) / 2;    // middle, without overflow
+        if (a[mid] == x) return mid;
+        if (a[mid] < x) lo = mid + 1;    // key is right of mid
+        else            hi = mid - 1;    // key is left of mid
+    }
+    return -1;                           // range empty: not present
+}
+```
+
+The whole algorithm rests on one **invariant**: *if x is in the array, it is in `a[lo..hi]`*. Every line must preserve it:
+
+- `lo <= hi` means the range `[lo, hi]` (both ends included) is non-empty.
+- After checking `a[mid]`, mid itself is excluded: `lo = mid + 1` or `hi = mid - 1`. That also guarantees the range **shrinks** every time, so the loop ends.
+- When `lo > hi` the range is empty and the key is absent. At that moment **`lo` is the position where x would be inserted**.
+
+The other common convention is a half-open range `[lo, hi)`: `hi = n`, `while (lo < hi)`, `hi = mid`. Both are correct — **mixing them is not**.
+
+**Recursive version** — same logic, the range travels as parameters:
+
+```python
+def bs(a, x, lo, hi):
+    if lo > hi:
+        return -1
+    mid = (lo + hi) // 2
+    if a[mid] == x:
+        return mid
+    if a[mid] < x:
+        return bs(a, x, mid + 1, hi)
+    return bs(a, x, lo, mid - 1)
+```
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="binary-search-probes,binary-search-bounds-update">
+
+Searching **23** in `[2, 5, 8, 12, 16, 23, 38, 56, 72, 91]` (indices 0–9):
+
+| Probe | lo | hi | mid | a[mid] | Decision |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 0 | 9 | 4 | 16 | 16 < 23 → lo = 5 |
+| 2 | 5 | 9 | 7 | 56 | 56 > 23 → hi = 6 |
+| 3 | 5 | 6 | 5 | 23 | found at 5 |
+
+Searching **40** in the same array: mids 4 (16 → lo 5), 7 (56 → hi 6), 5 (23 → lo 6), 6 (38 → lo 7). Now lo = 7 > hi = 6: not found, and 7 is where 40 would be inserted.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="binary-search-mid,binary-search-probes,binary-search-recursive,mid-overflow">
+
+<WorkedExample id="we1" title="Printing every probe (C)" lang="c" subconcepts="binary-search-mid,binary-search-probes"
+  code={`#include <stdio.h>
+int main(void) {
+    int a[] = {2, 5, 8, 12, 16, 23, 38, 56, 72, 91};
+    int lo = 0, hi = 9, x = 23, found = -1;
+    while (lo <= hi) {
+        int mid = lo + (hi - lo) / 2;
+        printf("%d ", mid);
+        if (a[mid] == x) { found = mid; break; }
+        if (a[mid] < x) lo = mid + 1; else hi = mid - 1;
+    }
+    printf("found %d\\n", found);
+    return 0;
+}`}
+  output="4 7 5 found 5"
+  steps={[
+    { line: 6, note: "lo = 0, hi = 9 → mid = 4; a[4] = 16 < 23, so lo = 5.", vars: { lo: "5", hi: "9" } },
+    { line: 6, note: "mid = 5 + (9 − 5) / 2 = 7; a[7] = 56 > 23, so hi = 6.", vars: { lo: "5", hi: "6" } },
+    { line: 8, note: "mid = 5 + (6 − 5) / 2 = 5; a[5] = 23: found after 3 probes.", vars: { found: "5" }, out: "4 7 5 found 5" }
+  ]} />
+
+<WorkedExample id="we2" title="Recursive search for an absent key (Python)" lang="python" subconcepts="binary-search-recursive"
+  code={`calls = 0
+def bs(a, x, lo, hi):
+    global calls
+    calls += 1
+    if lo > hi:
+        return -1
+    mid = (lo + hi) // 2
+    if a[mid] == x:
+        return mid
+    if a[mid] < x:
+        return bs(a, x, mid + 1, hi)
+    return bs(a, x, lo, mid - 1)
+
+r = bs([10, 20, 30, 50, 60], 40, 0, 4)
+print(calls, r)`}
+  output="3 -1"
+  steps={[
+    { line: 7, note: "Call 1: lo 0, hi 4, mid 2; 30 < 40 → recurse on (3, 4).", vars: { calls: "1" } },
+    { line: 7, note: "Call 2: mid 3; 50 > 40 → recurse on (3, 2).", vars: { calls: "2" } },
+    { line: 5, note: "Call 3: lo 3 > hi 2 — empty range, return -1.", vars: { calls: "3" }, out: "3 -1" }
+  ]} />
+
+<WorkedExample id="we3" title="Why lo + (hi - lo) / 2 (Java)" lang="java" subconcepts="mid-overflow"
+  code={`public class Main {
+    public static void main(String[] args) {
+        int lo = 2_000_000_000, hi = 2_100_000_000;
+        int bad = (lo + hi) / 2;
+        int good = lo + (hi - lo) / 2;
+        int alsoGood = (lo + hi) >>> 1;
+        System.out.println(bad + " " + good + " " + alsoGood);
+    }
+}`}
+  output="-97483648 2050000000 2050000000"
+  steps={[
+    { line: 4, note: "lo + hi = 4 100 000 000 exceeds Integer.MAX_VALUE (2 147 483 647) and wraps to a negative number.", vars: { bad: "-97483648" } },
+    { line: 5, note: "hi − lo = 100 000 000 fits easily, so the midpoint is exact.", vars: { good: "2050000000" } },
+    { line: 6, note: "Java's unsigned shift treats the wrapped sum as unsigned, which also gives the right answer.", vars: {}, out: "-97483648 2050000000 2050000000" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="binary-search-mid,mid-overflow">
+
+| | Midpoint | Overflow of lo + hi | Library |
+| --- | --- | --- | --- |
+| **C** | `lo + (hi - lo) / 2` | signed overflow is **undefined behaviour** | `bsearch` in `<stdlib.h>` (returns a pointer or NULL) |
+| **C++** | `lo + (hi - lo) / 2` | undefined behaviour for signed int | `std::binary_search` (bool), `std::lower_bound` / `upper_bound` (iterators) |
+| **Java** | `lo + (hi - lo) / 2` or `(lo + hi) >>> 1` | wraps to a negative number | `Arrays.binarySearch` (returns −(insertion point) − 1 when absent) |
+| **Python** | `(lo + hi) // 2` | none — ints are unbounded | `bisect.bisect_left` / `bisect_right` |
+
+Integer division matters: `/` truncates in C, C++ and Java; Python needs `//` (`/` gives a float, which cannot be an index).
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="binary-search-loop-condition,binary-search-bounds-update,mid-overflow">
+
+<Trap title="lo < hi with hi = mid - 1" misconception="bs-bounds-mixed">The loop stops when one element is left without checking it — keys at that last position are missed (often the last element of the array).</Trap>
+
+<Trap title="lo <= hi with hi = mid (or lo = mid)" misconception="bs-bounds-mixed">When lo == hi, mid == lo and the range never shrinks: infinite loop.</Trap>
+
+<Trap title="if instead of while" misconception="if-vs-while-loop">One probe is not a search.</Trap>
+
+<Trap title="Overflowing midpoint" misconception="bs-mid-overflow-ignored">`(lo + hi) / 2` can overflow for large int indices. Use `lo + (hi - lo) / 2`.</Trap>
+
+<Trap title="Sorted input only" misconception="bs-unsorted-input">On unsorted data binary search may miss keys that are present — it gives no error, just a wrong answer.</Trap>
+
+<Trap title="Duplicates" misconception="bs-first-occurrence-assumed">With repeated keys, plain binary search returns whichever copy it hits first. Finding the first or last copy needs the variants in the next topic.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="binary-search-probes">
+
+| | Cost |
+| --- | --- |
+| Probes (comparisons with a[mid]) — worst case | **⌊log₂ n⌋ + 1** (n = 1000 → 10; n = 10⁶ → 20) |
+| Time | O(log n); best case O(1) (key at the first mid) |
+| Space — iterative | O(1) |
+| Space — recursive | O(log n) call stack |
+| On a linked list | O(n): reaching the middle node takes linear time |
+
+Each probe at least halves the range: n → ⌊n/2⌋ → … → 1 → 0, which takes ⌊log₂ n⌋ + 1 steps.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="binary-search-mid,binary-search-bounds-update,binary-search-loop-condition,binary-search-probes,mid-overflow,binary-search-recursive">
+
+<CheatSheet>
+
+- Precondition: sorted array
+- Closed range: `lo = 0, hi = n - 1, while (lo <= hi)`, `lo = mid + 1` / `hi = mid - 1`
+- Half-open: `lo = 0, hi = n, while (lo < hi)`, `lo = mid + 1` / `hi = mid` — never mix the two
+- `mid = lo + (hi - lo) / 2` (Python: `(lo + hi) // 2`)
+- Not found ⇒ loop ends with lo = hi + 1, and lo is the insertion point
+- Worst case ⌊log₂ n⌋ + 1 probes; O(log n) time; iterative O(1) space, recursive O(log n)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="binary-search-probes,binary-search-loop-condition">
+
+<CheckYourself ids="bin-001,bin-004,bin-007,bin-015" />
+
+</Section>
