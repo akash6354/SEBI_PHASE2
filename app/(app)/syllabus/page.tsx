@@ -6,6 +6,7 @@ import { isReviewDue } from "@/lib/engine/state";
 import { getLesson } from "@/lib/content/lessons";
 import { STATE_DOT } from "@/components/state-badge";
 import { cn } from "@/lib/utils";
+import { DownloadPack } from "@/components/download-pack";
 import { readExamConfig } from "@/lib/exam-config";
 import type { SyllabusNode } from "@/lib/content/schemas";
 import type { TopicState } from "@/lib/engine/types";
@@ -67,6 +68,7 @@ export default async function SyllabusPage() {
                 <div className="bg-info" style={{ width: `${(s.learning / s.total) * 100}%` }} />
               </div>
               <span className="text-xs text-muted-foreground">{s.complete}/{s.total}</span>
+              <DownloadPack track={t.id} label="Offline pack" />
             </header>
             <div className="grid gap-x-6 gap-y-4 p-4 md:grid-cols-2">
               {(syl.children.get(t.id) ?? []).map((group) => (

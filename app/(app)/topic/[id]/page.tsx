@@ -13,6 +13,7 @@ import { StateBadge } from "@/components/state-badge";
 import { StartSessionButton } from "@/components/start-session-button";
 import { cn } from "@/lib/utils";
 import { ExplainBack } from "@/components/explain-back";
+import { DownloadPack } from "@/components/download-pack";
 import { CheckCircle2, Circle, AlertTriangle } from "lucide-react";
 
 export async function generateMetadata({ params }: PageProps<"/topic/[id]">) {
@@ -109,6 +110,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
           )}
           {st.progress.suspect && <StartSessionButton mode="diagnostic" nodeId={id} variant="outline" className="w-full" back={`/topic/${id}`}>Diagnostic quiz (suspect)</StartSessionButton>}
           <p className="text-xs text-muted-foreground">{st.questions.length} verified questions · ~{fresh} fresh for you</p>
+          <DownloadPack node={id} />
         </div>
 
         <div className="rounded-xl border p-4">
