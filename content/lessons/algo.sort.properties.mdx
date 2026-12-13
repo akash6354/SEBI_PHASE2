@@ -1,0 +1,133 @@
+---
+node: algo.sort.properties
+title: "Stability, in-place and complexities"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Reproduce the complexity table of the standard sorts (best / average / worst, space, stable, in place) from understanding, not memory.
+- Predict when equal keys change order (stability) and use stable sorts for multi-key ordering.
+- Explain adaptivity (insertion sort Θ(n) on sorted input) and the Ω(n log n) comparison lower bound.
+- Pick the right sort for a stated constraint.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="stable-sort,in-place-sort,sort-complexity-table,comparison-lower-bound,adaptive-sort">
+
+**Stable**: records with equal keys keep their original relative order. Sort `(3,a) (1,b) (3,c)` by number: a stable sort must give `(1,b) (3,a) (3,c)`; an unstable one may give `(3,c)` before `(3,a)`.
+*Rule of thumb:* sorts that move elements only between neighbours (bubble, insertion) or merge carefully (merge sort, taking ties from the left) are stable; sorts that swap across long distances (selection, quick, heap) are not.
+
+**In place**: uses O(1) extra memory (quick sort's O(log n) stack is conventionally still "in place"). Array merge sort is not in place.
+
+**Adaptive**: runs faster on nearly sorted input. Insertion sort does n − 1 + (number of inversions) steps; selection sort always does n(n − 1)/2 comparisons.
+
+| Sort | Best | Average | Worst | Extra space | Stable | In place |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bubble (early exit) | n | n² | n² | 1 | yes | yes |
+| Selection | n² | n² | n² | 1 | no | yes |
+| Insertion | n | n² | n² | 1 | yes | yes |
+| Merge | n log n | n log n | n log n | n | yes | no |
+| Quick | n log n | n log n | n² | log n (stack) | no | yes |
+| Heap | n log n | n log n | n log n | 1 | no | yes |
+| Counting (range k) | n + k | n + k | n + k | n + k | yes | no |
+| Radix (d digits, base b) | d(n + b) | d(n + b) | d(n + b) | n + b | yes | no |
+
+**The lower bound.** A comparison sort must tell apart all n! possible orders, and each comparison has two outcomes, so it needs at least ⌈log₂ n!⌉ = Θ(n log n) comparisons in the worst case. Counting and radix sort escape the bound because they never compare two keys — they use the keys as indices.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="stable-sort,adaptive-sort">
+
+<WorkedExample id="we1" title="Two stable sorts for a two-key order (Python)" lang="python" subconcepts="stable-sort"
+  code={`trades = [("02-Jan", "11:05", "A"), ("01-Jan", "15:30", "B"),
+          ("02-Jan", "09:40", "C"), ("01-Jan", "10:15", "D")]
+by_time = sorted(trades, key=lambda t: t[1])
+by_date_then_time = sorted(by_time, key=lambda t: t[0])
+print(*[t[2] for t in by_date_then_time])`}
+  output="D B C A"
+  steps={[
+    { line: 3, note: "First sort by the SECONDARY key (time): C 09:40, D 10:15, A 11:05, B 15:30.", vars: {} },
+    { line: 4, note: "Then sort stably by the PRIMARY key (date). Within each date the time order from step 1 survives.", vars: {} },
+    { line: 5, note: "01-Jan: D (10:15), B (15:30); 02-Jan: C (09:40), A (11:05).", vars: {}, out: "D B C A" }
+  ]} />
+
+<WorkedExample id="we2" title="Selection sort is unstable (Java)" lang="java" subconcepts="stable-sort"
+  code={`public class Main {
+    public static void main(String[] args) {
+        int[] key = {3, 1, 3, 2, 1};
+        char[] tag = {'a', 'b', 'c', 'd', 'e'};
+        for (int i = 0; i < key.length; i++) {
+            int m = i;
+            for (int j = i + 1; j < key.length; j++) if (key[j] < key[m]) m = j;
+            int tk = key[i]; key[i] = key[m]; key[m] = tk;
+            char tt = tag[i]; tag[i] = tag[m]; tag[m] = tt;
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < key.length; i++) sb.append(key[i]).append(tag[i]).append(' ');
+        System.out.println(sb.toString().trim());
+    }
+}`}
+  output="1b 1e 2d 3c 3a"
+  steps={[
+    { line: 8, note: "i = 0: minimum 1b swaps with 3a, sending 3a to index 1.", vars: {} },
+    { line: 8, note: "i = 1: minimum 1e swaps with 3a again, sending it to the end — behind 3c.", vars: {} },
+    { line: 13, note: "The two 3s are now in the wrong relative order.", vars: {}, out: "1b 1e 2d 3c 3a" }
+  ]} />
+
+<WorkedExample id="we3" title="Insertion sort adapts to the input (C)" lang="c" subconcepts="adaptive-sort"
+  code={`#include <stdio.h>
+int shifts(int x[], int n) {
+    int s = 0;
+    for (int i = 1; i < n; i++) {
+        int key = x[i], j = i - 1;
+        while (j >= 0 && x[j] > key) { x[j + 1] = x[j]; j--; s++; }
+        x[j + 1] = key;
+    }
+    return s;
+}
+int main(void) {
+    int a[] = {1, 2, 3, 4, 5, 6}, b[] = {6, 5, 4, 3, 2, 1}, c[] = {2, 1, 4, 3, 6, 5};
+    printf("%d %d %d\\n", shifts(a, 6), shifts(b, 6), shifts(c, 6));
+    return 0;
+}`}
+  output="0 15 3"
+  steps={[
+    { line: 6, note: "Each shift fixes exactly one inversion (a pair out of order).", vars: {} },
+    { line: 13, note: "Sorted: 0 inversions. Reversed: 15 = 6·5/2. Three swapped neighbours: 3.", vars: {}, out: "0 15 3" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="stable-sort,adaptive-sort,comparison-lower-bound">
+
+<Trap title="Unstable trio" misconception="stable-vs-unstable-sort">Selection, quick and heap sort can reorder equal keys.</Trap>
+
+<Trap title="Selection sort is not adaptive" misconception="sort-adaptive-confused">It makes n(n − 1)/2 comparisons even on sorted input (but only n − 1 swaps).</Trap>
+
+<Trap title="Merge sort is not in place" misconception="in-place-confused">Its merge needs an O(n) buffer; heap sort is the in-place Θ(n log n) sort.</Trap>
+
+<Trap title="The bound is for comparison sorts" misconception="comparison-bound-beaten">Counting/radix sort can be linear; no comparison sort can be in the worst case.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="stable-sort,in-place-sort,sort-complexity-table,comparison-lower-bound,adaptive-sort">
+
+<CheatSheet>
+
+- Stable: bubble, insertion, merge, counting, radix, TimSort · Unstable: selection, quick, heap
+- Not in place: merge, counting, radix · In place: bubble, selection, insertion, quick, heap
+- Θ(n log n) worst: merge, heap · quick: n² worst · bubble/insertion: n best (adaptive)
+- Selection: always n(n − 1)/2 comparisons, ≤ n − 1 swaps
+- Comparison lower bound ⌈log₂ n!⌉ = Θ(n log n); counting Θ(n + k)
+- Multi-key with a stable sort: sort by the secondary key first, primary key last
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="stable-sort,sort-complexity-table">
+
+<CheckYourself ids="srt-002,srt-005,srt-011,srt-013" />
+
+</Section>
