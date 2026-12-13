@@ -1,0 +1,195 @@
+---
+node: ds.bt.traversals
+title: "Pre-, in- and post-order traversals (recursive)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Produce the preorder, inorder and postorder sequences of any binary tree by hand, quickly and without slips.
+- Read recursive traversal code and say which order it produces from **where the visit sits** relative to the two calls.
+- Use traversals to compute things (size, leaves, height) and know their cost: O(n) time, O(h) stack.
+- Know which traversals determine a tree and which traversal suits which job.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="preorder,inorder,postorder,traversal-print-position">
+
+All three traversals use the same recursion; only the position of the **visit** changes:
+
+```python
+def walk(n):
+    if n is None:
+        return
+    # visit here → PREorder   (node, left, right)
+    walk(n.left)
+    # visit here → INorder    (left, node, right)
+    walk(n.right)
+    # visit here → POSTorder  (left, right, node)
+```
+
+For the tree below — 1 has children 2 and 3; 2 has children 4 and 5; 3 has only a right child 6:
+
+| Traversal | Rule | Sequence |
+| --- | --- | --- |
+| Preorder | node, left, right | 1 2 4 5 3 6 |
+| Inorder | left, node, right | 4 2 5 1 3 6 |
+| Postorder | left, right, node | 4 5 2 6 3 1 |
+| (Level order — next topic) | level by level | 1 2 3 4 5 6 |
+
+**A fast hand method.** Walk round the outside of the tree, starting left of the root, keeping the tree on your right. Each node is passed up to three times: on its left side, underneath it and on its right side. Writing a node when you pass its **left** side gives preorder, **underneath** gives inorder, its **right** side gives postorder.
+
+**Subtree blocks.** Each subtree appears as a contiguous block in every traversal. In preorder, 1 is followed by the whole block for subtree 2 (2 4 5), then the block for subtree 3 (3 6). Checking blocks catches most slips.
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="preorder">
+
+Preorder visit by visit (marked nodes have been printed):
+
+<TreeViz frames={[
+  { op: "start", tree: [1, [2, [4], [5]], [3, null, [6]]], note: "walk(1)" },
+  { op: "visit 1", tree: [1, [2, [4], [5]], [3, null, [6]]], mark: [1], note: "print 1, then go left" },
+  { op: "visit 2", tree: [1, [2, [4], [5]], [3, null, [6]]], path: [1], mark: [1, 2], note: "print 2, then go left" },
+  { op: "visit 4", tree: [1, [2, [4], [5]], [3, null, [6]]], path: [1, 2], mark: [1, 2, 4], note: "4 is a leaf: both calls return at once" },
+  { op: "visit 5", tree: [1, [2, [4], [5]], [3, null, [6]]], path: [1, 2], mark: [1, 2, 4, 5], note: "back in 2: now its right child" },
+  { op: "visit 3", tree: [1, [2, [4], [5]], [3, null, [6]]], path: [1], mark: [1, 2, 4, 5, 3], note: "subtree 2 is finished; back in 1, go right" },
+  { op: "visit 6", tree: [1, [2, [4], [5]], [3, null, [6]]], path: [1, 3], mark: [1, 2, 4, 5, 3, 6], note: "3 has no left child; its right child 6 is last" }
+]} />
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="preorder,inorder,postorder,traversal-print-position">
+
+<WorkedExample id="we1" title="All three orders (Python)" lang="python" subconcepts="preorder,inorder,postorder"
+  code={`class Node:
+    def __init__(self, key, left=None, right=None):
+        self.key, self.left, self.right = key, left, right
+
+def pre(n):
+    return [] if n is None else [n.key] + pre(n.left) + pre(n.right)
+def ino(n):
+    return [] if n is None else ino(n.left) + [n.key] + ino(n.right)
+def post(n):
+    return [] if n is None else post(n.left) + post(n.right) + [n.key]
+
+root = Node("A", Node("B", Node("D"), Node("E", Node("G"))), Node("C", None, Node("F")))
+print(*pre(root), "|", *ino(root), "|", *post(root))`}
+  output="A B D E G C F | D B G E A C F | D G E B F C A"
+  steps={[
+    { line: 12, note: "A has children B and C; B has D and E; E has a left child G; C has a right child F.", vars: {} },
+    { line: 6, note: "Preorder: A, then B's block (B D E G), then C's block (C F).", vars: { pre: "A B D E G C F" } },
+    { line: 8, note: "Inorder: B's block (D B G E), then A, then C's block (C F — C has no left child).", vars: { ino: "D B G E A C F" } },
+    { line: 10, note: "Postorder: B's block (D G E B), C's block (F C), then A.", vars: {}, out: "A B D E G C F | D B G E A C F | D G E B F C A" }
+  ]} />
+
+<WorkedExample id="we2" title="Inorder of a BST is sorted (Java)" lang="java" subconcepts="inorder,preorder"
+  code={`public class Main {
+    static class Node {
+        int key; Node left, right;
+        Node(int k, Node l, Node r) { key = k; left = l; right = r; }
+    }
+    static void pre(Node n, StringBuilder sb) {
+        if (n == null) return;
+        sb.append(n.key).append(' ');
+        pre(n.left, sb);
+        pre(n.right, sb);
+    }
+    static void in(Node n, StringBuilder sb) {
+        if (n == null) return;
+        in(n.left, sb);
+        sb.append(n.key).append(' ');
+        in(n.right, sb);
+    }
+    public static void main(String[] args) {
+        Node root = new Node(8, new Node(3, new Node(1, null, null), new Node(6, new Node(4, null, null), new Node(7, null, null))),
+                                new Node(10, null, new Node(14, new Node(13, null, null), null)));
+        StringBuilder a = new StringBuilder(), b = new StringBuilder();
+        pre(root, a);
+        in(root, b);
+        System.out.println(a.toString().trim() + " | " + b.toString().trim());
+    }
+}`}
+  output="8 3 1 6 4 7 10 14 13 | 1 3 4 6 7 8 10 13 14"
+  steps={[
+    { line: 8, note: "Preorder records each node before its subtrees: 8, then 3's block (3 1 6 4 7), then 10's block (10 14 13).", vars: {} },
+    { line: 15, note: "This tree is a BST, so left–node–right lists the keys in ascending order.", vars: {}, out: "8 3 1 6 4 7 10 14 13 | 1 3 4 6 7 8 10 13 14" }
+  ]} />
+
+<WorkedExample id="we3" title="A postorder computation: size and height (C++)" lang="cpp" subconcepts="postorder"
+  code={`#include <iostream>
+#include <algorithm>
+struct Node { int key; Node *left, *right; };
+int size(const Node *n) { return n ? size(n->left) + size(n->right) + 1 : 0; }
+int height(const Node *n) { return n ? std::max(height(n->left), height(n->right)) + 1 : 0; }
+int main() {
+    Node g{7, nullptr, nullptr}, e{5, &g, nullptr}, d{4, nullptr, nullptr};
+    Node b{2, &d, &e}, f{6, nullptr, nullptr}, c{3, nullptr, &f}, a{1, &b, &c};
+    std::cout << size(&a) << " " << height(&a) << std::endl;
+    return 0;
+}`}
+  output="7 4"
+  steps={[
+    { line: 4, note: "size needs both subtree sizes before it can add 1 for the node: a postorder pattern.", vars: {} },
+    { line: 5, note: "height = 1 + the larger subtree height (counting nodes on the longest path).", vars: {} },
+    { line: 9, note: "7 nodes; the longest path 1 → 2 → 5 → 7 has 4 nodes.", vars: {}, out: "7 4" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="traversal-print-position">
+
+| | Empty-tree check | Node type |
+| --- | --- | --- |
+| **C** | `if (n == NULL) return;` | `struct node { int key; struct node *left, *right; };` |
+| **C++** | `if (!n) return;` | pointers or `std::unique_ptr` children |
+| **Java** | `if (n == null) return;` | class with `Node left, right` references |
+| **Python** | `if n is None: return` | class with `left`/`right` attributes |
+
+Deep recursion: Python's default recursion limit (about 1000) and the fixed thread stack in C/C++/Java make recursive traversal of a long chain fail; iterative versions (next topic) avoid this.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="inorder,postorder">
+
+<Trap title="Inorder is sorted only for BSTs" misconception="inorder-sorted-any-tree">For an arbitrary binary tree, inorder simply follows left–node–right.</Trap>
+
+<Trap title="Postorder ≠ reversed preorder" misconception="postorder-is-reverse-preorder">Reversed preorder is node, right, left read backwards — the postorder of the mirror image. Compute postorder directly.</Trap>
+
+<Trap title="A missing left child" misconception="wrong-traversal-order">In inorder, a node without a left child is printed immediately when reached (3 before 6 above).</Trap>
+
+<Trap title="Base case on the node" misconception="traversal-print-position-confused">Test `n is None`, not `n.left is None` — otherwise nodes without a left child are skipped.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="preorder">
+
+| | Cost |
+| --- | --- |
+| Time (any of the three) | O(n): n visits plus n + 1 calls on empty children |
+| Extra space (recursive) | O(h) stack: O(log n) balanced, O(n) skewed |
+| Rebuild from inorder + preorder | O(n) with a hash map of inorder positions |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="preorder,inorder,postorder,traversal-print-position">
+
+<CheatSheet>
+
+- Pre: N L R · In: L N R · Post: L R N — the visit's position decides
+- Root: first in preorder, last in postorder
+- Each subtree is a contiguous block in every traversal
+- Inorder of a BST = sorted keys
+- Postorder for bottom-up work: size, height, freeing nodes
+- n nodes → 2n + 1 calls; O(n) time; O(h) stack
+- Rebuild a tree: inorder + (pre or post); pre + post is ambiguous
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="preorder,inorder,postorder">
+
+<CheckYourself ids="bt-001,bt-003,bt-004,bt-016" />
+
+</Section>
