@@ -8,7 +8,7 @@ import { loadSyllabus } from "@/lib/content/syllabus";
 import { loadAuthoredQuestions, type QuestionRow } from "@/lib/content/questions";
 import { validateQuestionRefs } from "@/lib/content/validate";
 import { verifyQuestion } from "@/lib/verify/verify-question";
-import { readLedger, writeLedger, readBlindPasses, readTraces, writeTraces, type Ledger } from "@/lib/verify/ledger";
+import { readLedger, writeLedger, readBlindPasses, readTraces, writeTraces, readNotAcceptedSolvers, acceptedPasses, type Ledger } from "@/lib/verify/ledger";
 import { recordPythonTrace } from "@/lib/trace/python";
 import { normalizeOutput } from "@/lib/runner/piston";
 import { verifyCoding } from "@/lib/coding/verify";
@@ -78,25 +78,30 @@ async function main() {
 
   const ledger: Ledger = readLedger();
   const blind = readBlindPasses();
+  const notAccepted = readNotAcceptedSolvers();
   const traces = readTraces();
   const dupes = await nearDuplicates(all);
   let checked = 0, skipped = 0, passed = 0, failed = 0, pending = 0;
   const failures: string[] = [];
+  const advisoryWarnings: string[] = [];
 
   await pool(rows, concurrency, async (r) => {
     const prev = ledger[r.id];
-    if (!force && prev && prev.hash === r.contentHash && prev.ok && !dupes.has(r.id)) { skipped++; return; }
-    if (r.source === "template") { skipped++; return; } // pool instances are verified by content:pool
     const isTheory = r.input.verify.kind === "theory";
+    // Theory results depend on the solver policy, so they are re-evaluated every run (cheap: no execution).
+    if (!force && !isTheory && prev && prev.hash === r.contentHash && prev.ok && !dupes.has(r.id)) { skipped++; return; }
+    if (r.source === "template") { skipped++; return; } // pool instances are verified by content:pool
     if (!isTheory && !pistonUp) { failed++; failures.push(`${r.id}: Piston unavailable`); return; }
-    const passes = blind[`${r.id}@${r.contentHash}`] ?? [];
-    if (isTheory && passes.length < 2) {
+    const allPasses = blind[`${r.id}@${r.contentHash}`] ?? [];
+    const passes = acceptedPasses(allPasses, notAccepted);
+    const advisory = allPasses.filter((p) => !passes.includes(p));
+    if (isTheory && passes.length < 2 && !passes.some((p) => p.solver.startsWith("claude-review"))) {
       // Not a failure: the question waits in the review queue for its two blind passes (npm run content:blind).
-      ledger[r.id] = { hash: r.contentHash, ok: false, verifiedAt: new Date().toISOString(), log: ["PENDING two independent blind passes (review queue)"] };
+      ledger[r.id] = { hash: r.contentHash, ok: false, verifiedAt: new Date().toISOString(), log: ["PENDING two independent blind passes from accepted solvers (review queue)"] };
       pending++;
       return;
     }
-    const res = await verifyQuestion(r, run, { blindPasses: passes });
+    const res = await verifyQuestion(r, run, { blindPasses: passes, advisory });
     let ok = res.ok;
     const log = [...res.log];
     if (dupes.has(r.id)) { ok = false; log.push(`REJECT near-duplicate of ${dupes.get(r.id)}`); }
@@ -109,7 +114,8 @@ async function main() {
     }
     checked++;
     if (ok) passed++;
-    else { failed++; failures.push(`${r.id}: ${log.filter((l) => /REJECT|error/.test(l)).join(" | ") || log.join(" | ")}`); }
+    if (ok && log.some((l) => l.startsWith("ADVISORY"))) advisoryWarnings.push(`${r.id}: ${log.filter((l) => l.startsWith("ADVISORY")).join(" | ")}`);
+    if (!ok) { failed++; failures.push(`${r.id}: ${log.filter((l) => /REJECT|error/.test(l)).join(" | ") || log.join(" | ")}`); }
     if (checked % 25 === 0) { process.stdout.write(`  …${checked} verified\n`); writeLedger(ledger); }
   });
 
@@ -122,6 +128,11 @@ async function main() {
   const totalOk = all.filter((r) => r.preVerified || (ledger[r.id]?.ok && ledger[r.id]?.hash === r.contentHash)).length;
   console.log(`\ncontent:verify — ${rows.length} rows in scope: ${checked} checked (${passed} passed, ${failed} failed), ${pending} theory rows awaiting blind passes, ${skipped} unchanged`);
   console.log(`verified and servable: ${totalOk}/${all.length} rows (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+  if (advisoryWarnings.length) {
+    console.log(`
+Advisory solvers disagree with ${advisoryWarnings.length} reviewed question(s) — re-check these:`);
+    for (const w of advisoryWarnings) console.log("  ? " + w);
+  }
   if (pistonUp) {
     // Lesson worked examples: the stated output must be what the program actually prints.
     let weOk = 0;

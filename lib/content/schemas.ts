@@ -152,6 +152,11 @@ export const Verification = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("compute") }),
   /** Theory: two independent blind passes must agree with the key (SPEC §9.3). */
   z.object({ kind: z.literal("theory") }),
+  /**
+   * A language-neutral question whose answer is computable (a conversion, a value, an array…): this Python
+   * program, run in Piston, must print exactly the keyed option and no wrong option (D-018).
+   */
+  z.object({ kind: z.literal("reference"), code: CodeText }),
 ]);
 export type Verification = z.infer<typeof Verification>;
 
@@ -195,7 +200,7 @@ export const QuestionInput = z.preprocess(withDefaultVerify, z
     });
     const texts = q.options.map((o) => o.text.trim());
     if (new Set(texts).size !== texts.length) ctx.addIssue({ code: "custom", message: "options must be distinct" });
-    const needsCode = !["theory"].includes(q.verify.kind);
+    const needsCode = !["theory", "reference"].includes(q.verify.kind);
     if (needsCode && !q.variants) ctx.addIssue({ code: "custom", message: `verify.kind=${q.verify.kind} needs code variants` });
   }));
 export type QuestionInput = z.output<typeof QuestionInput>;

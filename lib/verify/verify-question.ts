@@ -102,7 +102,7 @@ export function lineDiff(a: string, b: string): number[] {
 export async function verifyQuestion(
   row: QuestionRow,
   runner: Runner,
-  opts: { blindPasses?: BlindPass[] } = {},
+  opts: { blindPasses?: BlindPass[]; advisory?: BlindPass[] } = {},
 ): Promise<VerifyResult> {
   const log: string[] = [];
   const q = row.input;
@@ -260,15 +260,30 @@ export async function verifyQuestion(
       return { ok: true, log };
     }
 
+    case "reference": {
+      // Language-neutral: the reference program decides the key; no AI involved.
+      const r = await runChecked(runner, "python", q.verify.code, log, { expectOutcome: "ok", label: "reference" });
+      if (!r) return { ok: false, log };
+      return { ok: checkOutputAgainstOptions(row, r.stdout, log, "reference"), log };
+    }
+
     case "theory": {
+      // D-018: correctness of theory questions is owned by a reviewed pass ("claude-review…"), or by two
+      // independent accepted solvers. Advisory solvers (opts.advisory) never verify; a disagreement is reported.
       const passes = opts.blindPasses ?? [];
       const key = normalizeOutput(correctOf(row).text);
+      const advisoryNotes = (opts.advisory ?? []).filter((p) => normalizeOutput(p.chosenText) !== key).map((p) => `ADVISORY ${p.solver} chose ${JSON.stringify(p.chosenText)} — re-check`);
+      const review = passes.find((p) => p.solver.startsWith("claude-review"));
+      if (review) {
+        if (normalizeOutput(review.chosenText) !== key) return { ok: false, log: [`REJECT reviewed answer ${JSON.stringify(review.chosenText)} differs from the key`, ...advisoryNotes] };
+        return { ok: true, log: [`reviewed (${review.solver})`, ...advisoryNotes] };
+      }
       const independent = new Map<string, BlindPass>();
       for (const p of passes) independent.set(p.solver, p);
-      if (independent.size < 2) return { ok: false, log: [`REJECT theory question needs 2 independent blind passes (has ${independent.size}); queued for review`] };
+      if (independent.size < 2) return { ok: false, log: [`REJECT theory question needs a review pass or 2 accepted blind passes (has ${independent.size}); queued for review`, ...advisoryNotes] };
       const agree = [...independent.values()].filter((p) => normalizeOutput(p.chosenText) === key);
       if (agree.length < 2) return { ok: false, log: [`REJECT blind passes disagree with the key: ${[...independent.values()].map((p) => `${p.solver}→${JSON.stringify(p.chosenText)}`).join("; ")}`] };
-      return { ok: true, log: [`two blind passes (${[...independent.keys()].join(", ")}) agree with the key`] };
+      return { ok: true, log: [`two blind passes (${[...independent.keys()].join(", ")}) agree with the key`, ...advisoryNotes] };
     }
   }
 }

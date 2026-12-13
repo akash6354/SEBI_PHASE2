@@ -32,6 +32,17 @@ export function writeBlindPasses(b: BlindPassFile) {
   fs.writeFileSync(BLIND, JSON.stringify(b, null, 1) + "\n");
 }
 
+/** Solvers whose blind passes do not count (content/verification/solver-policy.json, D-018). */
+export function readNotAcceptedSolvers(): string[] {
+  try {
+    const j = JSON.parse(fs.readFileSync(path.join(DIR, "solver-policy.json"), "utf8")) as { notAccepted?: string[] };
+    return j.notAccepted ?? [];
+  } catch { return []; }
+}
+export function acceptedPasses(passes: BlindPass[], notAccepted: string[]): BlindPass[] {
+  return passes.filter((p) => !notAccepted.some((prefix) => p.solver.startsWith(prefix)));
+}
+
 export function isVerified(l: Ledger, id: string, hash: string): LedgerEntry | null {
   const e = l[id];
   return e && e.ok && e.hash === hash ? e : null;

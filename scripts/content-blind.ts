@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import { z } from "zod";
 import { loadAuthoredQuestions, seededShuffle } from "@/lib/content/questions";
-import { readBlindPasses, writeBlindPasses } from "@/lib/verify/ledger";
+import { readBlindPasses, writeBlindPasses, readNotAcceptedSolvers } from "@/lib/verify/ledger";
 import { aiAvailable, aiJson, AI_MODEL, AI_MODEL_2 } from "@/lib/ai";
 
 const args = process.argv.slice(2);
@@ -53,6 +53,11 @@ async function main() {
     return;
   }
 
+  const weak = readNotAcceptedSolvers();
+  if (aiAvailable() && [AI_MODEL, AI_MODEL_2].some((m) => weak.some((w) => m.startsWith(w)))) {
+    console.log(`${need.length} theory questions need blind passes. The configured models (${AI_MODEL}, ${AI_MODEL_2}) are not accepted as solvers (content/verification/solver-policy.json, D-018). Use --export <file>, have two strong independent solvers answer it, then --import each with --solver <name>.`);
+    return;
+  }
   if (!aiAvailable()) {
     console.log(`${need.length} theory questions need blind passes. No API key is set: use --export <file>, have two independent solvers answer it, then --import each.`);
     return;

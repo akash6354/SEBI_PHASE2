@@ -34,7 +34,8 @@ npm run dev                   # http://localhost:3000
 | `npm run test:e2e` | Playwright flows |
 | `npm run seed` | Validate all content with Zod and load it into Postgres |
 | `npm run content:verify` | Run every question (and coding problem) through the verification pipeline (Piston); `-- --fill-coding` fills hidden-test outputs from reference solutions |
-| `npm run content:blind` | Two independent blind passes for theory questions (AI key, or `--export` / `--import` for other solvers) |
+| `npm run content:blind` | Blind passes for theory questions (`--export` / `--import`); Groq passes are advisory only (D-018) |
+| `npm run content:review` | `--list [--brief] [--node x]` theory questions awaiting review; `--confirm id1,id2` records reviewed passes |
 | `npm run content:pool` | Generate and verify template instances into the offline pool |
 | `npm run content:stats` | Coverage report vs targets (also at `/admin/content`) |
 | `npm run grader:calibrate` | Compare AI grader scores with calibration targets (needs an AI key) |
