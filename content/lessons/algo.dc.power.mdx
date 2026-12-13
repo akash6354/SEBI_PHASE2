@@ -1,0 +1,171 @@
+---
+node: algo.dc.power
+title: "Fast exponentiation"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Compute xⁿ with O(log n) multiplications, recursively and iteratively.
+- Count the multiplications for a given n and explain why computing the half power twice costs O(n).
+- Compute bⁿ mod m without overflow.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="fast-power-recursive,fast-power-iterative,power-multiplication-count">
+
+The naive loop multiplies x by itself n times: O(n). **Divide and conquer** uses
+
+- xⁿ = (x^(n/2))² when n is even,
+- xⁿ = x · x^(n−1) when n is odd,
+- x⁰ = 1.
+
+```python
+def power(x, n):
+    if n == 0:
+        return 1
+    if n % 2 == 0:
+        half = power(x, n // 2)   # computed ONCE
+        return half * half
+    return x * power(x, n - 1)
+```
+
+2¹⁰: exponents 10 → 5 → 4 → 2 → 1 → 0, five multiplications instead of nine.
+
+**Iterative version (binary method).** Read n's bits from the lowest: square `base` every round, and multiply it into `result` when the current bit is 1.
+
+| Round | n (binary) | bit | result | base after the round |
+| --- | --- | --- | --- | --- |
+| start | 1101 (13) | | 1 | 3 |
+| 1 | 1101 | 1 | 3 | 9 |
+| 2 | 110 | 0 | 3 | 81 |
+| 3 | 11 | 1 | 243 | 6561 |
+| 4 | 1 | 1 | 1594323 | … |
+
+3¹³ = 3¹ · 3⁴ · 3⁸ = 1594323 in 4 rounds.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="fast-power-recursive,modular-power,power-multiplication-count">
+
+<WorkedExample id="we1" title="Counting multiplications (Python)" lang="python" subconcepts="power-multiplication-count,fast-power-recursive"
+  code={`calls = {"fast": 0, "twice": 0}
+
+def fast(x, n):
+    if n == 0:
+        return 1
+    calls["fast"] += 1
+    if n % 2 == 0:
+        h = fast(x, n // 2)
+        return h * h
+    return x * fast(x, n - 1)
+
+def twice(x, n):
+    if n == 0:
+        return 1
+    calls["twice"] += 1
+    if n % 2 == 0:
+        return twice(x, n // 2) * twice(x, n // 2)
+    return x * twice(x, n - 1)
+
+print(fast(2, 32), twice(2, 32), calls["fast"], calls["twice"])`}
+  output="4294967296 4294967296 6 63"
+  steps={[
+    { line: 8, note: "fast: 32 → 16 → 8 → 4 → 2 → 1 → 0: six multiplying calls.", vars: {} },
+    { line: 17, note: "twice: both halves are recomputed, so the calls form a full binary tree: 63 multiplying calls.", vars: {} },
+    { line: 20, note: "Same answer, very different cost: O(log n) vs O(n).", vars: {}, out: "4294967296 4294967296 6 63" }
+  ]} />
+
+<WorkedExample id="we2" title="Iterative binary exponentiation (Java)" lang="java" subconcepts="fast-power-iterative"
+  code={`public class Main {
+    public static void main(String[] args) {
+        long base = 3, result = 1;
+        int n = 13;
+        while (n > 0) {
+            if ((n & 1) == 1) result *= base;
+            base *= base;
+            n >>= 1;
+        }
+        System.out.println(result);
+    }
+}`}
+  output="1594323"
+  steps={[
+    { line: 6, note: "n & 1 tests the lowest bit; 13 = 1101₂ has bits 1, 0, 1, 1.", vars: {} },
+    { line: 7, note: "base runs through 3, 9, 81, 6561 — the powers 3^(2ᵏ).", vars: {} },
+    { line: 10, note: "result = 3 · 81 · 6561 = 1594323.", vars: {}, out: "1594323" }
+  ]} />
+
+<WorkedExample id="we3" title="Modular exponentiation without overflow (C)" lang="c" subconcepts="modular-power"
+  code={`#include <stdio.h>
+long long modpow(long long b, long long e, long long m) {
+    long long r = 1;
+    b %= m;
+    while (e > 0) {
+        if (e & 1) r = r * b % m;
+        b = b * b % m;
+        e >>= 1;
+    }
+    return r;
+}
+int main(void) {
+    printf("%lld %lld\\n", modpow(2, 30, 1000), modpow(123456789, 1000000, 1000000007));
+    return 0;
+}`}
+  output="824 471040903"
+  steps={[
+    { line: 6, note: "Reduce after every multiplication: operands stay below m, products below m² (fits in 64 bits for m ≈ 10⁹).", vars: {} },
+    { line: 13, note: "2³⁰ mod 1000 = 824; a millionth power mod 10⁹ + 7 takes only 20 rounds.", vars: {}, out: "824 471040903" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="modular-power">
+
+| | Built-in | Overflow |
+| --- | --- | --- |
+| **C / C++** | `pow` in `<math.h>` works on doubles (inexact for large integers) | signed overflow is undefined behaviour — reduce mod m |
+| **Java** | `Math.pow` (double), `BigInteger.modPow` | `long` wraps silently |
+| **Python** | `pow(b, e)` and `pow(b, e, m)` (fast modular power built in), `**` | none — big integers, but huge values are slow |
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="fast-power-recursive,modular-power">
+
+<Trap title="Compute the half once" misconception="power-half-twice">`power(x, n/2) * power(x, n/2)` is O(n).</Trap>
+
+<Trap title="Odd exponents need the extra x" misconception="power-odd-case-wrong">xⁿ = x · x^(n−1) for odd n.</Trap>
+
+<Trap title="Reduce every step" misconception="modpow-overflow">Taking mod only at the end overflows in C, C++ and Java.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="power-multiplication-count">
+
+| Method | Multiplications |
+| --- | --- |
+| naive loop | n − 1 |
+| fast (half computed once) | between ⌊log₂ n⌋ + 1 and 2⌊log₂ n⌋ + 1 — O(log n) |
+| half computed twice | O(n) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="fast-power-recursive,fast-power-iterative,modular-power,power-multiplication-count">
+
+<CheatSheet>
+
+- Even n: (x^(n/2))², odd n: x · x^(n−1), x⁰ = 1 — O(log n)
+- Iterative: while n > 0: if n odd, result *= base; base *= base; n //= 2
+- Store the half; calling it twice → O(n)
+- Modular: reduce after every multiplication; Python pow(b, e, m)
+- Multiplications = (bits − 1) + (number of 1 bits) for the recursive version
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="fast-power-recursive,power-multiplication-count">
+
+<CheckYourself ids="pow-002,pow-003,pow-007,pow-011" />
+
+</Section>
