@@ -1,0 +1,143 @@
+---
+node: str.index.c-strings
+title: "C strings: strlen, sizeof and the null terminator"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Explain how C represents strings: a char array ending in `'\0'`.
+- Predict `sizeof` vs `strlen` for arrays, pointers and literals with embedded `'\0'`.
+- Use the standard functions safely (`strlen`, `strcpy`/`snprintf`, `strcat`, `strcmp`) and size buffers as length + 1.
+- Know what is undefined behaviour (modifying literals, overflowing buffers).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="null-terminator,strlen-vs-sizeof,char-array-vs-literal-pointer,string-functions-c,buffer-size-plus-one">
+
+A C string is **not a type**: it is a sequence of `char` ending with the **null character** `'\0'` (value 0). Every string function walks until it meets `'\0'`.
+
+```c
+char s[] = "exam";        // array of 5: 'e' 'x' 'a' 'm' '\0'
+const char *p = "exam";   // pointer to a read-only literal
+```
+
+| Expression | Value (64-bit Linux) | Why |
+| --- | --- | --- |
+| `sizeof s` | 5 | the whole array, including `'\0'` |
+| `strlen(s)` | 4 | characters before the first `'\0'` |
+| `sizeof p` | 8 | size of a pointer |
+| `strlen(p)` | 4 | same characters |
+| `char b[16] = "exam"; sizeof b` | 16 | declared size, used or not |
+
+**Functions** (`<string.h>`): `strlen(s)` · `strcpy(dst, src)` (no bounds!) · `strcat(dst, src)` (appends; dst must have room) · `strcmp(a, b)` (0 if equal, negative/positive by order) · `strchr`, `strstr` (search).
+
+**Comparing**: `a == b` compares **addresses**. Use `strcmp(a, b) == 0`.
+
+**Buffers**: a string of n characters needs **n + 1** bytes.
+
+**Literals**: `char *p = "text"; p[0] = 'T';` is **undefined behaviour** — literals may be in read-only memory. Declare `const char *p`, or copy into an array (`char s[] = "text";`) if you need to modify it.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="strlen-vs-sizeof,string-functions-c,null-terminator">
+
+<WorkedExample id="we1" title="sizeof vs strlen (C)" lang="c" subconcepts="strlen-vs-sizeof,char-array-vs-literal-pointer"
+  code={`#include <stdio.h>
+#include <string.h>
+int main(void) {
+    char s[] = "exam";
+    const char *p = "exam";
+    char big[16] = "exam";
+    printf("%zu %zu %zu %zu %zu\\n", sizeof s, strlen(s), sizeof p, sizeof big, strlen(big));
+    return 0;
+}`}
+  output="5 4 8 16 4"
+  steps={[
+    { line: 4, note: "The array holds 4 letters plus '\\0': 5 bytes.", vars: {} },
+    { line: 5, note: "p is a pointer: sizeof p = 8 on 64-bit Linux.", vars: {} },
+    { line: 7, note: "big has 16 bytes regardless of content; strlen still counts 4.", vars: {}, out: "5 4 8 16 4" }
+  ]} />
+
+<WorkedExample id="we2" title="Copy, append, compare (C)" lang="c" subconcepts="string-functions-c,buffer-size-plus-one"
+  code={`#include <stdio.h>
+#include <string.h>
+int main(void) {
+    char name[32];
+    snprintf(name, sizeof name, "%s", "SEBI");
+    strcat(name, " Grade A");
+    char copy[32];
+    strcpy(copy, name);
+    printf("%s|%zu|%d|%d\\n", copy, strlen(copy), copy == name, strcmp(copy, name));
+    return 0;
+}`}
+  output="SEBI Grade A|12|0|0"
+  steps={[
+    { line: 5, note: "snprintf copies with a size limit and always terminates.", vars: {} },
+    { line: 6, note: "strcat appends after the existing '\\0' (the buffer has room).", vars: {} },
+    { line: 9, note: "copy == name compares addresses (0 = false); strcmp compares characters (0 = equal).", vars: {}, out: "SEBI Grade A|12|0|0" }
+  ]} />
+
+<WorkedExample id="we3" title="std::string vs C strings (C++)" lang="cpp" subconcepts="null-terminator,string-functions-c"
+  code={`#include <iostream>
+#include <string>
+#include <cstring>
+int main() {
+    std::string s = "abc";
+    s += '\\0';
+    s += "de";
+    std::cout << s.size() << " " << std::strlen(s.c_str()) << " " << (s == std::string("abc")) << std::endl;
+    return 0;
+}`}
+  output="6 3 0"
+  steps={[
+    { line: 6, note: "std::string stores its length, so it can hold an embedded '\\0'.", vars: {} },
+    { line: 8, note: "size() is 6; strlen stops at the embedded '\\0' (3); == compares all 6 characters with \"abc\": false.", vars: {}, out: "6 3 0" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="null-terminator">
+
+| | String representation | Length | Comparison |
+| --- | --- | --- | --- |
+| **C** | `char` array ending in `'\0'` | `strlen` (walks to `'\0'`, O(n)) | `strcmp` |
+| **C++** | `std::string` (stores its length; may contain `'\0'`) | `size()` / `length()`, O(1) | `==`, `<` |
+| **Java** | `String` object | `length()` | `equals` |
+| **Python** | `str` object | `len()` | `==` |
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="strlen-vs-sizeof,buffer-size-plus-one,null-terminator">
+
+<Trap title="sizeof is not length" misconception="sizeof-equals-strlen">sizeof gives the array or pointer size; strlen gives the string length.</Trap>
+
+<Trap title="Room for '\0'" misconception="null-terminator-forgotten">n characters need n + 1 bytes. '\0' (null) is not '0' (the digit).</Trap>
+
+<Trap title="== compares addresses" misconception="c-string-eq-compare">Use strcmp(a, b) == 0.</Trap>
+
+<Trap title="Never write to a literal" misconception="string-literal-modifiable">Copy it into an array first.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="null-terminator,strlen-vs-sizeof,char-array-vs-literal-pointer,string-functions-c,buffer-size-plus-one">
+
+<CheatSheet>
+
+- char s[] = "abc": sizeof 4, strlen 3 · const char *p = "abc": sizeof 8 (64-bit), strlen 3
+- strlen stops at the first '\0'; %s prints up to it
+- Buffer for n chars: n + 1 bytes; '\0' ≠ '0'
+- Compare with strcmp (== compares addresses)
+- Copy safely with snprintf; strcpy/strcat have no bounds checks
+- Modifying a literal through char * = undefined behaviour
+- Array parameters are pointers: sizeof inside the function = pointer size
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="strlen-vs-sizeof,null-terminator">
+
+<CheckYourself ids="cstr-001,cstr-003,cstr-004,cstr-011" />
+
+</Section>

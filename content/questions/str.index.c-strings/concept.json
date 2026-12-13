@@ -1,0 +1,42 @@
+[
+  { "id": "cstr-010", "subconcepts": ["char-array-vs-literal-pointer"], "type": "concept", "difficulty": "medium",
+    "stem": "Which statement about char *p = \"hello\"; and char s[] = \"hello\"; in C is correct?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "s[0] = 'H' is fine (s is a modifiable copy); p[0] = 'H' is undefined behaviour (it would modify a string literal)", "correct": true },
+      { "text": "Both can be modified safely", "misconception": "string-literal-modifiable", "whyWrong": "p points at the literal itself, which may live in read-only memory; writing to it is undefined behaviour." },
+      { "text": "Neither can be modified", "misconception": "string-literal-modifiable", "whyWrong": "The array s is an ordinary char array initialised from the literal; its elements can change." },
+      { "text": "p[0] = 'H' is a compile error in C", "misconception": "compile-vs-runtime-confusion", "whyWrong": "C compiles it (the literal's type is char[]); the behaviour is undefined at run time. Declaring p as const char * makes the compiler catch it." }
+    ],
+    "explanation": "The array gets its own copy of the characters. The pointer refers to the literal, which must never be modified; declare such pointers const char *." },
+  { "id": "cstr-011", "subconcepts": ["buffer-size-plus-one"], "type": "concept", "difficulty": "easy",
+    "stem": "How many bytes must a char array have to hold a C string of n characters?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "At least n + 1, for the terminating '\\0'", "correct": true },
+      { "text": "Exactly n", "misconception": "null-terminator-forgotten", "whyWrong": "There must be room for '\\0'; strcpy into an n-byte buffer overflows by one byte." },
+      { "text": "n − 1", "misconception": "null-terminator-forgotten", "whyWrong": "Even the characters themselves would not fit." },
+      { "text": "2n", "misconception": "sizeof-equals-strlen", "whyWrong": "A char is one byte; only one extra byte is needed." }
+    ],
+    "explanation": "C strings are character arrays ending in '\\0'. Forgetting the extra byte is the classic off-by-one buffer overflow." },
+  { "id": "cstr-012", "subconcepts": ["strlen-vs-sizeof"], "type": "concept", "difficulty": "hard",
+    "stem": "void f(char s[]) { printf(\"%zu\", sizeof s); } is called with a 100-byte array on 64-bit Linux. What does it print, and why?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "8, because an array parameter is really a pointer (char *s) inside the function", "correct": true },
+      { "text": "100, the size of the caller's array", "misconception": "sizeof-equals-strlen", "whyWrong": "Arrays decay to pointers when passed; the function never sees the array's size." },
+      { "text": "The string length", "misconception": "sizeof-equals-strlen", "whyWrong": "sizeof never measures string length; use strlen." },
+      { "text": "0", "misconception": "sizeof-equals-strlen", "whyWrong": "sizeof of a pointer is its size, 8 bytes." }
+    ],
+    "explanation": "In a parameter list, char s[] means char *s. That is why C functions take an explicit size argument alongside arrays." },
+  { "id": "cstr-013", "subconcepts": ["string-functions-c"], "type": "concept", "difficulty": "exam_plus",
+    "stem": "Which C function call is the safe way to copy a string of unknown length into char dst[32]?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "snprintf(dst, sizeof dst, \"%s\", src) — it never writes more than 32 bytes and always terminates", "correct": true },
+      { "text": "strcpy(dst, src)", "misconception": "null-terminator-forgotten", "whyWrong": "strcpy does not know the size of dst and can overflow it." },
+      { "text": "strncpy(dst, src, sizeof dst), with nothing else", "misconception": "null-terminator-forgotten", "whyWrong": "If src has 32 or more characters, strncpy leaves dst WITHOUT a terminator." },
+      { "text": "dst = src", "misconception": "c-string-eq-compare", "whyWrong": "Arrays cannot be assigned in C (compile error); and assignment would not copy characters anyway." }
+    ],
+    "explanation": "snprintf truncates if needed and always writes '\\0' when the size is at least 1. strncpy needs a manual dst[size − 1] = '\\0'; strcpy has no bound at all." }
+]

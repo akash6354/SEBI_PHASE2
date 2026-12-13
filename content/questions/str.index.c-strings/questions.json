@@ -1,0 +1,119 @@
+[
+  {
+    "id": "cstr-001", "subconcepts": ["null-terminator", "strlen-vs-sizeof"], "type": "output", "difficulty": "easy",
+    "stem": "What does this program print?",
+    "variants": {
+      "c": { "code": ["#include <stdio.h>", "#include <string.h>", "int main(void) {", "    char s[] = \"exam\";", "    printf(\"%zu %zu\\n\", sizeof s, strlen(s));", "    return 0;", "}"], "lineTags": { "4": "null-terminator", "5": "strlen-vs-sizeof" } },
+      "cpp": { "code": ["#include <iostream>", "#include <cstring>", "int main() {", "    char s[] = \"exam\";", "    std::cout << sizeof s << \" \" << std::strlen(s) << std::endl;", "    return 0;", "}"], "lineTags": { "4": "null-terminator", "5": "strlen-vs-sizeof" } }
+    },
+    "options": [
+      { "text": "5 4", "correct": true },
+      { "text": "4 4", "misconception": "sizeof-equals-strlen", "whyWrong": "The array also stores the terminating '\\0', so it has 5 chars; strlen counts only the 4 before it." },
+      { "text": "5 5", "misconception": "null-terminator-forgotten", "whyWrong": "strlen stops at '\\0' and does not count it." },
+      { "text": "8 4", "misconception": "sizeof-equals-strlen", "whyWrong": "s is an array, not a pointer, so sizeof gives the array size (5), not a pointer size." }
+    ],
+    "explanation": "char s[] = \"exam\" creates an array of 5 chars: e, x, a, m, '\\0'. sizeof is 5; strlen counts characters before '\\0': 4.",
+    "watchedVars": [] },
+  {
+    "id": "cstr-002", "subconcepts": ["strlen-vs-sizeof", "buffer-size-plus-one"], "type": "output", "difficulty": "medium",
+    "stem": "What does this program print?",
+    "variants": { "c": { "code": ["#include <stdio.h>", "#include <string.h>", "int main(void) {", "    char buf[16] = \"risk\";", "    strcat(buf, \"-free\");", "    printf(\"%zu %zu %s\\n\", sizeof buf, strlen(buf), buf);", "    return 0;", "}"], "lineTags": { "4": "buffer-size-plus-one", "5": "string-functions-c" } } },
+    "options": [
+      { "text": "16 9 risk-free", "correct": true },
+      { "text": "9 9 risk-free", "misconception": "sizeof-equals-strlen", "whyWrong": "sizeof gives the declared array size, 16, however much of it is used." },
+      { "text": "16 10 risk-free", "misconception": "null-terminator-forgotten", "whyWrong": "strlen does not count the terminating '\\0': r-i-s-k---f-r-e-e is 9 characters." },
+      { "text": "16 4 risk", "misconception": "string-literal-modifiable", "whyWrong": "strcat appends \"-free\" in place (the buffer has room), so the string grows." }
+    ],
+    "explanation": "buf has 16 bytes; strcat writes \"-free\" after \"risk\" and moves the '\\0'. strlen = 9, sizeof = 16.",
+    "watchedVars": [] },
+  {
+    "id": "cstr-003", "subconcepts": ["null-terminator", "strlen-vs-sizeof"], "type": "output", "difficulty": "hard",
+    "stem": "The literal contains an embedded \\0. What does this program print?",
+    "variants": { "c": { "code": ["#include <stdio.h>", "#include <string.h>", "int main(void) {", "    char s[] = \"ab\\0cd\";", "    printf(\"%zu %zu %s\\n\", sizeof s, strlen(s), s);", "    return 0;", "}"], "lineTags": { "4": "null-terminator", "5": "strlen-vs-sizeof" } } },
+    "options": [
+      { "text": "6 2 ab", "correct": true },
+      { "text": "6 5 abcd", "misconception": "null-terminator-forgotten", "whyWrong": "strlen and %s both stop at the FIRST '\\0', after ab." },
+      { "text": "3 2 ab", "misconception": "sizeof-equals-strlen", "whyWrong": "The array holds all 5 characters of the literal plus the final '\\0': 6 bytes." },
+      { "text": "5 2 ab", "misconception": "null-terminator-forgotten", "whyWrong": "The compiler still adds a terminating '\\0' after cd: a, b, \\0, c, d, \\0 = 6." }
+    ],
+    "explanation": "The array stores a, b, '\\0', c, d, '\\0' (6 bytes). String functions treat the first '\\0' as the end, so strlen is 2 and %s prints ab.",
+    "watchedVars": [] },
+  {
+    "id": "cstr-004", "subconcepts": ["char-array-vs-literal-pointer", "strlen-vs-sizeof"], "type": "output", "difficulty": "exam_plus",
+    "stem": "64-bit Linux. What does this program print?",
+    "variants": { "c": { "code": ["#include <stdio.h>", "#include <string.h>", "int main(void) {", "    const char *p = \"broker\";", "    char a[] = \"broker\";", "    printf(\"%zu %zu %zu\\n\", sizeof p, sizeof a, strlen(p));", "    return 0;", "}"], "lineTags": { "4": "char-array-vs-literal-pointer", "6": "strlen-vs-sizeof" } } },
+    "options": [
+      { "text": "8 7 6", "correct": true },
+      { "text": "7 7 6", "misconception": "sizeof-equals-strlen", "whyWrong": "p is a POINTER; sizeof p is the pointer size, 8 bytes on 64-bit Linux, whatever it points to." },
+      { "text": "6 6 6", "misconception": "sizeof-equals-strlen", "whyWrong": "sizeof never measures string length; and the array includes the '\\0' (7)." },
+      { "text": "8 6 6", "misconception": "null-terminator-forgotten", "whyWrong": "The array a stores the 6 letters plus '\\0': sizeof a = 7." }
+    ],
+    "explanation": "sizeof p = size of a pointer (8). sizeof a = 6 letters + '\\0' = 7. strlen counts the 6 letters.",
+    "watchedVars": [] },
+  {
+    "id": "cstr-005", "subconcepts": ["string-functions-c", "null-terminator"], "type": "output", "difficulty": "exam_plus",
+    "stem": "What does this C++ program print?",
+    "variants": { "cpp": { "code": ["#include <iostream>", "#include <string>", "#include <cstring>", "int main() {", "    std::string t(\"ab\\0cd\", 5);", "    std::cout << t.size() << \" \" << std::strlen(t.c_str()) << std::endl;", "    return 0;", "}"], "lineTags": { "5": "null-terminator", "6": "string-functions-c" } } },
+    "options": [
+      { "text": "5 2", "correct": true },
+      { "text": "2 2", "misconception": "null-terminator-forgotten", "whyWrong": "std::string stores an explicit length; constructed with count 5, it holds all five characters including the embedded '\\0'." },
+      { "text": "5 5", "misconception": "null-terminator-forgotten", "whyWrong": "strlen on c_str() stops at the first '\\0', after ab." },
+      { "text": "6 2", "misconception": "sizeof-equals-strlen", "whyWrong": "size() does not count the terminator that c_str() adds." }
+    ],
+    "explanation": "std::string tracks its length separately, so it can contain '\\0'. C functions like strlen see only up to the first '\\0'.",
+    "watchedVars": [] },
+  {
+    "id": "cstr-006", "subconcepts": ["null-terminator"], "type": "trace", "difficulty": "medium",
+    "stem": "How many times does the loop body run (the final value of n)?",
+    "variants": { "c": {
+      "code": ["#include <stdio.h>", "int main(void) {", "    const char *s = \"SEBI\";", "    int n = 0;", "    while (s[n] != '\\0')", "        n++;", "    printf(\"%d\\n\", n);", "    return 0;", "}"],
+      "lineTags": { "5": "null-terminator" },
+      "verifyCode": ["#include <stdio.h>", "int main(void) {", "    const char *s = \"SEBI\";", "    int n = 0;", "    while (s[n] != '\\0')", "        n++;", "    printf(\"%d\\n\", n);", "    return 0;", "}"] } },
+    "options": [
+      { "text": "4", "correct": true },
+      { "text": "5", "misconception": "null-terminator-forgotten", "whyWrong": "The loop stops when it reaches '\\0', without counting it." },
+      { "text": "3", "misconception": "off-by-one-bound", "whyWrong": "Indices 0–3 hold S, E, B, I: four increments." },
+      { "text": "8", "misconception": "sizeof-equals-strlen", "whyWrong": "That is the pointer size; the loop counts characters." }
+    ],
+    "explanation": "This is how strlen works: walk until '\\0'. S, E, B, I are counted; index 4 holds '\\0' and ends the loop.",
+    "watchedVars": ["n"] },
+  {
+    "id": "cstr-007", "subconcepts": ["null-terminator"], "type": "bug", "difficulty": "medium",
+    "stem": "my_len should return 4 for \"a0bc\", but returns 1. Which line is wrong?",
+    "variants": { "c": { "code": ["#include <stdio.h>", "int my_len(const char *s) {", "    int n = 0;", "    while (s[n] != '0')", "        n++;", "    return n;", "}", "int main(void) {", "    printf(\"%d\\n\", my_len(\"a0bc\"));", "    return 0;", "}"], "lineTags": { "4": "null-terminator" }, "bugLine": 4 } },
+    "verify": { "kind": "bug", "expectedOutput": "4", "fixed": { "c": ["#include <stdio.h>", "int my_len(const char *s) {", "    int n = 0;", "    while (s[n] != '\\0')", "        n++;", "    return n;", "}", "int main(void) {", "    printf(\"%d\\n\", my_len(\"a0bc\"));", "    return 0;", "}"] } },
+    "options": [
+      { "text": "Line 4: it tests for the digit '0' instead of the terminator '\\0'", "correct": true },
+      { "text": "Line 3: n must start at 1", "misconception": "off-by-one-bound", "whyWrong": "Counting starts at 0; the stop condition is wrong." },
+      { "text": "Line 6: it must return n + 1", "misconception": "null-terminator-forgotten", "whyWrong": "The length excludes the terminator; the loop stops at the wrong character." },
+      { "text": "Line 9: string literals cannot contain digits", "misconception": "concept-confusion", "whyWrong": "Any character can appear in a literal; only '\\0' ends a C string." }
+    ],
+    "explanation": "'0' is the digit zero (code 48); '\\0' is the null character (code 0). The loop stopped at the digit in \"a0bc\".",
+    "watchedVars": [] },
+  {
+    "id": "cstr-008", "subconcepts": ["string-functions-c"], "type": "bug", "difficulty": "hard",
+    "stem": "The program should print same (both arrays hold \"OK\"), but prints different. Which line is wrong?",
+    "variants": { "c": { "code": ["#include <stdio.h>", "#include <string.h>", "int main(void) {", "    char a[] = \"OK\";", "    char b[3];", "    strcpy(b, a);", "    if (a == b) printf(\"same\\n\");", "    else printf(\"different\\n\");", "    return 0;", "}"], "lineTags": { "6": "string-functions-c", "7": "string-functions-c" }, "bugLine": 7 } },
+    "verify": { "kind": "bug", "expectedOutput": "same", "fixed": { "c": ["#include <stdio.h>", "#include <string.h>", "int main(void) {", "    char a[] = \"OK\";", "    char b[3];", "    strcpy(b, a);", "    if (strcmp(a, b) == 0) printf(\"same\\n\");", "    else printf(\"different\\n\");", "    return 0;", "}"] } },
+    "options": [
+      { "text": "Line 7: a == b compares the arrays' addresses; use strcmp(a, b) == 0", "correct": true },
+      { "text": "Line 5: b needs 2 bytes, not 3", "misconception": "null-terminator-forgotten", "whyWrong": "\"OK\" needs 3 bytes including '\\0'; 3 is correct." },
+      { "text": "Line 6: strcpy(a, b) — the arguments are reversed", "misconception": "concept-confusion", "whyWrong": "strcpy(dest, src) copies a into b, which is what we want." },
+      { "text": "Line 4: a must be declared as char *", "misconception": "c-string-eq-compare", "whyWrong": "A pointer would still be compared by address with ==." }
+    ],
+    "explanation": "Arrays decay to pointers in a == b, so it asks whether they are at the same address — never true for two different arrays. strcmp compares the characters.",
+    "watchedVars": [] },
+  {
+    "id": "cstr-009", "subconcepts": ["null-terminator", "buffer-size-plus-one"], "type": "fill_line", "difficulty": "medium",
+    "stem": "rev copies the string backwards into out. Which line completes it so that the program prints cba?",
+    "variants": { "c": { "code": ["#include <stdio.h>", "#include <string.h>", "void rev(const char *s, char *out) {", "    size_t n = strlen(s);", "    for (size_t i = 0; i < n; i++)", "        out[i] = s[n - 1 - i];", "    /*__BLANK__*/", "}", "int main(void) {", "    char out[16] = {0};", "    out[3] = 'X';", "    rev(\"abc\", out);", "    printf(\"%s\\n\", out);", "    return 0;", "}"], "lineTags": { "7": "null-terminator" } } },
+    "verify": { "kind": "fill_line", "expectedOutput": "cba" },
+    "options": [
+      { "text": "out[n] = '\\0';", "correct": true, "code": { "c": "out[n] = '\\0';" } },
+      { "text": "out[n] = '0';", "misconception": "null-terminator-forgotten", "whyWrong": "'0' is the digit zero; the string would print as cba0.", "code": { "c": "out[n] = '0';" } },
+      { "text": "out[n - 1] = '\\0';", "misconception": "off-by-one-bound", "whyWrong": "That overwrites the last character, printing cb.", "code": { "c": "out[n - 1] = '\\0';" } },
+      { "text": "out[0] = '\\0';", "misconception": "null-terminator-forgotten", "whyWrong": "Terminating at index 0 makes the string empty.", "code": { "c": "out[0] = '\\0';" } }
+    ],
+    "explanation": "After copying n characters, the terminator must go at index n. Without it, printf would continue into whatever follows (here the stray X).",
+    "watchedVars": [] }
+]
