@@ -42,3 +42,9 @@ Weak triggers (rolling accuracy, repeated misconceptions) only count attempts an
 
 ### D-014 AI calls: no temperature parameter; refusal fallback on
 The spec asks for "temperature 0" grading. As of the 2026-10-21 API version the Messages API rejects `temperature`, so grading consistency comes from a fixed rubric (content file), a fixed system prompt, a Zod-validated structured output, and calibration against reference answers (`npm run grader:calibrate`). The model is `ANTHROPIC_MODEL` (default `claude-sonnet-5-5`, as the spec says). Requests enable the server-side refusal fallback (`fallbacks: "default"`), so a safety-classifier decline is retried on a fallback model inside the same call; remove `FALLBACK` in `lib/ai.ts` to turn it off.
+
+### D-015 Piston limits for coding mode
+Piston's API rejects request bodies of roughly 450 KB and above, so coding tests are kept under ~100 KB of input each; problem constraints are stated at sizes the judge can actually test (no promises of a time-limit failure that the test data cannot trigger). The run output cap is raised to 4 MB (`PISTON_OUTPUT_MAX_SIZE`) and Java gets a fixed start-up allowance on top of each problem's time limit. Expected outputs of hidden tests come from the reference solution (`content:verify --fill-coding`) and are re-checked on every verify.
+
+### D-016 Paper 1 drills are self-checking writing tasks
+Drills (sentence correction, fill-in, concision, paraphrase…) live in the Writing Lab and check instantly against the authored answer, or with deterministic checks plus a model answer for open drills. They are not served as "verified questions" in the Paper 2 player, so they do not need execution or blind-pass verification. English topic states (Track E) are driven by writing practice links in the plan rather than the MCQ completion rule; this is listed as a gap in docs/AUDIT.md.

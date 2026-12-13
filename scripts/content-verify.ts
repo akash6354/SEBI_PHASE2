@@ -11,6 +11,7 @@ import { verifyQuestion } from "@/lib/verify/verify-question";
 import { readLedger, writeLedger, readBlindPasses, readTraces, writeTraces, type Ledger } from "@/lib/verify/ledger";
 import { recordPythonTrace } from "@/lib/trace/python";
 import { normalizeOutput } from "@/lib/runner/piston";
+import { verifyCoding } from "@/lib/coding/verify";
 import { run, runtimesAvailable } from "@/lib/runner/piston";
 import { loadTemplatePoolRows } from "@/lib/content/pool";
 
@@ -119,6 +120,11 @@ async function main() {
   const totalOk = all.filter((r) => r.preVerified || (ledger[r.id]?.ok && ledger[r.id]?.hash === r.contentHash)).length;
   console.log(`\ncontent:verify — ${rows.length} rows in scope: ${checked} checked (${passed} passed, ${failed} failed), ${pending} theory rows awaiting blind passes, ${skipped} unchanged`);
   console.log(`verified and servable: ${totalOk}/${all.length} rows (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+  if (pistonUp) {
+    const c = await verifyCoding({ fill: flag("fill-coding") });
+    console.log(`coding problems: ${c.ok} verified against their reference solutions${c.failed.length ? `, ${c.failed.length} failed` : ""}`);
+    failures.push(...c.failed.map((f) => `coding ${f}`));
+  }
   if (failures.length) {
     console.log(`\nFailures (${failures.length}) — these are NOT served:`);
     for (const f of failures.slice(0, 80)) console.log("  ✗ " + f);
