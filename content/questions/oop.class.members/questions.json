@@ -1,0 +1,965 @@
+[
+ {
+  "id": "mem-001",
+  "subconcepts": [
+   "class-vs-object",
+   "instance-fields"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Counter:",
+     "    def __init__(self):",
+     "        self.count = 0",
+     "",
+     "    def inc(self):",
+     "        self.count += 1",
+     "",
+     "a, b = Counter(), Counter()",
+     "a.inc()",
+     "a.inc()",
+     "b.inc()",
+     "print(a.count, b.count)"
+    ],
+    "lineTags": {
+     "6": "instance-fields",
+     "8": "class-vs-object"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Counter {",
+     "        int count = 0;",
+     "        void inc() { count++; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Counter a = new Counter(), b = new Counter();",
+     "        a.inc();",
+     "        a.inc();",
+     "        b.inc();",
+     "        System.out.println(a.count + \" \" + b.count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "instance-fields",
+     "7": "class-vs-object"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "class Counter {",
+     "public:",
+     "    int count = 0;",
+     "    void inc() { count++; }",
+     "};",
+     "int main() {",
+     "    Counter a, b;",
+     "    a.inc();",
+     "    a.inc();",
+     "    b.inc();",
+     "    std::cout << a.count << ' ' << b.count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "instance-fields",
+     "8": "class-vs-object"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 1",
+    "correct": true
+   },
+   {
+    "text": "3 3",
+    "misconception": "static-vs-instance",
+    "whyWrong": "count is an instance field: every object has its own copy. Only a static/class-level field would be shared."
+   },
+   {
+    "text": "1 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "a.inc() runs twice on the same object, so a's count reaches 2."
+   },
+   {
+    "text": "2 2",
+    "misconception": "static-vs-instance",
+    "whyWrong": "b's own count was incremented once."
+   }
+  ],
+  "explanation": "A class is a blueprint; each object created from it gets its own instance fields. a.inc() changes only a's count, b.inc() only b's.",
+  "watchedVars": [
+   "a.count",
+   "b.count"
+  ]
+ },
+ {
+  "id": "mem-002",
+  "subconcepts": [
+   "this-self",
+   "instance-fields"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "The setter's parameter has the same name as the field. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Box:",
+     "    def __init__(self):",
+     "        self.x = 5",
+     "",
+     "    def set_x(self, x):",
+     "        x = x",
+     "",
+     "b = Box()",
+     "b.set_x(9)",
+     "print(b.x)"
+    ],
+    "lineTags": {
+     "6": "this-self"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Box {",
+     "        int x = 5;",
+     "        void setX(int x) { x = x; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Box b = new Box();",
+     "        b.setX(9);",
+     "        System.out.println(b.x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "this-self"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "class Box {",
+     "public:",
+     "    int x = 5;",
+     "    void setX(int x) { x = x; }",
+     "};",
+     "int main() {",
+     "    Box b;",
+     "    b.setX(9);",
+     "    std::cout << b.x << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "this-self"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5",
+    "correct": true
+   },
+   {
+    "text": "9",
+    "misconception": "concept-confusion",
+    "whyWrong": "Inside the method the bare name x is the PARAMETER, which hides the field; x = x assigns the parameter to itself. Use this.x / this->x / self.x."
+   },
+   {
+    "text": "0",
+    "misconception": "concept-confusion",
+    "whyWrong": "The field keeps the value it was initialised with, 5."
+   },
+   {
+    "text": "It does not compile",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "Assigning a variable to itself is legal (and useless)."
+   }
+  ],
+  "explanation": "A parameter (or local) with the same name as a field shadows it. To reach the field you must write this.x (Java), this->x (C++) or self.x (Python — there the field is never reachable without self).",
+  "watchedVars": [
+   "b.x"
+  ]
+ },
+ {
+  "id": "mem-003",
+  "subconcepts": [
+   "method-call-binding",
+   "this-self"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Account:",
+     "    def __init__(self, balance):",
+     "        self.balance = balance",
+     "",
+     "    def transfer(self, other, amount):",
+     "        self.balance -= amount",
+     "        other.balance += amount",
+     "",
+     "a, b = Account(100), Account(100)",
+     "a.transfer(b, 30)",
+     "print(a.balance, b.balance)"
+    ],
+    "lineTags": {
+     "6": "method-call-binding",
+     "10": "method-call-binding"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Account {",
+     "        int balance;",
+     "        Account(int balance) { this.balance = balance; }",
+     "        void transfer(Account other, int amount) {",
+     "            this.balance -= amount;",
+     "            other.balance += amount;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Account a = new Account(100), b = new Account(100);",
+     "        a.transfer(b, 30);",
+     "        System.out.println(a.balance + \" \" + b.balance);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "method-call-binding",
+     "12": "method-call-binding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "class Account {",
+     "public:",
+     "    int balance;",
+     "    explicit Account(int b) : balance(b) {}",
+     "    void transfer(Account &other, int amount) {",
+     "        this->balance -= amount;",
+     "        other.balance += amount;",
+     "    }",
+     "};",
+     "int main() {",
+     "    Account a(100), b(100);",
+     "    a.transfer(b, 30);",
+     "    std::cout << a.balance << ' ' << b.balance << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "method-call-binding",
+     "13": "method-call-binding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "70 130",
+    "correct": true
+   },
+   {
+    "text": "130 70",
+    "misconception": "concept-confusion",
+    "whyWrong": "The method was called ON a, so this/self is a: a loses 30 and b gains 30."
+   },
+   {
+    "text": "70 100",
+    "misconception": "concept-confusion",
+    "whyWrong": "other refers to b itself (a reference in Java/Python, a reference parameter in C++), so b's balance changes."
+   },
+   {
+    "text": "100 100",
+    "misconception": "concept-confusion",
+    "whyWrong": "Both statements change real objects' fields."
+   }
+  ],
+  "explanation": "In a.transfer(b, 30), this/self is bound to a and other to b. The method changes a's balance and, through the reference, b's.",
+  "watchedVars": [
+   "a.balance",
+   "b.balance"
+  ]
+ },
+ {
+  "id": "mem-004",
+  "subconcepts": [
+   "this-self",
+   "instance-fields"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The program should print 3 4. Instead it prints 0 4 in Java and C++, and in Python it raises AttributeError. Which statement is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Point:",
+     "    def __init__(self, x, y):",
+     "        x = x",
+     "        self.y = y",
+     "",
+     "p = Point(3, 4)",
+     "print(p.x, p.y)"
+    ],
+    "lineTags": {
+     "3": "this-self"
+    },
+    "bugLine": 3
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Point {",
+     "        int x, y;",
+     "        Point(int x, int y) {",
+     "            x = x;",
+     "            this.y = y;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Point p = new Point(3, 4);",
+     "        System.out.println(p.x + \" \" + p.y);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "this-self"
+    },
+    "bugLine": 5
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "class Point {",
+     "public:",
+     "    int x = 0, y = 0;",
+     "    Point(int x, int y) {",
+     "        x = x;",
+     "        this->y = y;",
+     "    }",
+     "};",
+     "int main() {",
+     "    Point p(3, 4);",
+     "    std::cout << p.x << ' ' << p.y << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "this-self"
+    },
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "3 4",
+   "fixed": {
+    "python": [
+     "class Point:",
+     "    def __init__(self, x, y):",
+     "        self.x = x",
+     "        self.y = y",
+     "",
+     "p = Point(3, 4)",
+     "print(p.x, p.y)"
+    ],
+    "java": [
+     "public class Main {",
+     "    static class Point {",
+     "        int x, y;",
+     "        Point(int x, int y) {",
+     "            this.x = x;",
+     "            this.y = y;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Point p = new Point(3, 4);",
+     "        System.out.println(p.x + \" \" + p.y);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "class Point {",
+     "public:",
+     "    int x = 0, y = 0;",
+     "    Point(int x, int y) {",
+     "        this->x = x;",
+     "        this->y = y;",
+     "    }",
+     "};",
+     "int main() {",
+     "    Point p(3, 4);",
+     "    std::cout << p.x << ' ' << p.y << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The first assignment in the constructor assigns the parameter x to itself; it must assign the field (this.x / this->x / self.x)",
+    "correct": true
+   },
+   {
+    "text": "The parameters must have different names from the fields",
+    "misconception": "concept-confusion",
+    "whyWrong": "Same names are fine as long as the field is reached through this/self."
+   },
+   {
+    "text": "y must also be assigned without this/self",
+    "misconception": "concept-confusion",
+    "whyWrong": "this.y = y is the correct form; it is x that is wrong."
+   },
+   {
+    "text": "The object must be created with new in every language",
+    "misconception": "object-creation-confused",
+    "whyWrong": "Python and C++ (on the stack) create objects without new; creation is not the problem."
+   }
+  ],
+  "explanation": "Inside the constructor, x means the parameter. x = x changes nothing, so the field keeps its default (0 in Java/C++) — or, in Python, is never created at all.",
+  "watchedVars": [
+   "p.x",
+   "p.y"
+  ]
+ },
+ {
+  "id": "mem-005",
+  "subconcepts": [
+   "this-self"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "What happens when this Python program runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Rect:",
+     "    def __init__(self, w, h):",
+     "        self.w, self.h = w, h",
+     "",
+     "    def area():",
+     "        return self.w * self.h",
+     "",
+     "r = Rect(3, 4)",
+     "print(r.area())"
+    ],
+    "lineTags": {
+     "5": "this-self"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "TypeError when r.area() is called: area() takes 0 positional arguments but 1 was given",
+    "correct": true
+   },
+   {
+    "text": "It prints 12",
+    "misconception": "concept-confusion",
+    "whyWrong": "Python passes the object as the first argument automatically; a method must declare a parameter (self) to receive it."
+   },
+   {
+    "text": "SyntaxError before anything runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The definition is valid syntax; the error appears only when the method is called."
+   }
+  ],
+  "explanation": "r.area() is shorthand for Rect.area(r). Without a self parameter there is nowhere to put r, so the call fails at run time. (Java and C++ pass this implicitly.)",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-006",
+  "subconcepts": [
+   "this-self",
+   "method-call-binding"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which statement completes deposit so that the program prints 150 100?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Account:",
+     "    def __init__(self, balance):",
+     "        self.balance = balance",
+     "",
+     "    def deposit(self, amount):",
+     "        /*__BLANK__*/",
+     "",
+     "a, b = Account(100), Account(100)",
+     "a.deposit(50)",
+     "print(a.balance, b.balance)"
+    ],
+    "lineTags": {
+     "6": "this-self"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Account {",
+     "        int balance;",
+     "        Account(int balance) { this.balance = balance; }",
+     "        void deposit(int amount) {",
+     "            /*__BLANK__*/",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Account a = new Account(100), b = new Account(100);",
+     "        a.deposit(50);",
+     "        System.out.println(a.balance + \" \" + b.balance);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "this-self"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "class Account {",
+     "public:",
+     "    int balance;",
+     "    explicit Account(int b) : balance(b) {}",
+     "    void deposit(int amount) {",
+     "        /*__BLANK__*/",
+     "    }",
+     "};",
+     "int main() {",
+     "    Account a(100), b(100);",
+     "    a.deposit(50);",
+     "    std::cout << a.balance << ' ' << b.balance << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "this-self"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "150 100"
+  },
+  "options": [
+   {
+    "text": "add amount to this object's balance",
+    "correct": true,
+    "code": {
+     "python": "self.balance += amount",
+     "java": "this.balance += amount;",
+     "cpp": "this->balance += amount;"
+    }
+   },
+   {
+    "text": "copy balance into a local variable and add amount to the copy",
+    "misconception": "concept-confusion",
+    "whyWrong": "The copy is thrown away when the method returns; the field is unchanged.",
+    "code": {
+     "python": "b = self.balance; b += amount",
+     "java": "int b = balance; b += amount;",
+     "cpp": "int b = balance; b += amount;"
+    }
+   },
+   {
+    "text": "add balance to the parameter amount",
+    "misconception": "concept-confusion",
+    "whyWrong": "That changes only the parameter, a local variable.",
+    "code": {
+     "python": "amount += self.balance",
+     "java": "amount += balance;",
+     "cpp": "amount += balance;"
+    }
+   },
+   {
+    "text": "set balance to amount",
+    "misconception": "concept-confusion",
+    "whyWrong": "That replaces the balance (giving 50) instead of adding to it.",
+    "code": {
+     "python": "self.balance = amount",
+     "java": "this.balance = amount;",
+     "cpp": "this->balance = amount;"
+    }
+   }
+  ],
+  "explanation": "this/self is the object deposit was called on (a). Changing this.balance changes a's field only; b is a separate object.",
+  "watchedVars": [
+   "a.balance",
+   "b.balance"
+  ]
+ },
+ {
+  "id": "mem-007",
+  "subconcepts": [
+   "this-self",
+   "method-call-binding"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "add returns the object it was called on, so calls can be chained. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Builder:",
+     "    def __init__(self):",
+     "        self.value = 0",
+     "",
+     "    def add(self, v):",
+     "        self.value += v",
+     "        return self",
+     "",
+     "a = Builder()",
+     "b = a.add(2).add(3)",
+     "c = Builder()",
+     "print(a.value, \"same\" if a is b else \"different\", c.value)"
+    ],
+    "lineTags": {
+     "7": "this-self",
+     "10": "method-call-binding"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Builder {",
+     "        int value = 0;",
+     "        Builder add(int v) {",
+     "            value += v;",
+     "            return this;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Builder a = new Builder();",
+     "        Builder b = a.add(2).add(3);",
+     "        Builder c = new Builder();",
+     "        System.out.println(a.value + \" \" + (a == b ? \"same\" : \"different\") + \" \" + c.value);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "this-self",
+     "11": "method-call-binding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "class Builder {",
+     "public:",
+     "    int value = 0;",
+     "    Builder &add(int v) {",
+     "        value += v;",
+     "        return *this;",
+     "    }",
+     "};",
+     "int main() {",
+     "    Builder a;",
+     "    Builder &b = a.add(2).add(3);",
+     "    Builder c;",
+     "    std::cout << a.value << ' ' << (&a == &b ? \"same\" : \"different\") << ' ' << c.value << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "this-self",
+     "12": "method-call-binding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 same 0",
+    "correct": true
+   },
+   {
+    "text": "5 different 0",
+    "misconception": "concept-confusion",
+    "whyWrong": "add returns this/self (a reference to the same object in C++), not a copy, so b IS a."
+   },
+   {
+    "text": "3 same 0",
+    "misconception": "concept-confusion",
+    "whyWrong": "The second add is called on the object returned by the first — a itself — so both additions land on a."
+   },
+   {
+    "text": "5 same 5",
+    "misconception": "static-vs-instance",
+    "whyWrong": "value is an instance field; c is a fresh object with its own value 0."
+   }
+  ],
+  "explanation": "a.add(2) changes a and returns a; .add(3) is then called on a again. b refers to the same object, and c is separate.",
+  "watchedVars": [
+   "a.value",
+   "c.value"
+  ]
+ },
+ {
+  "id": "mem-008",
+  "subconcepts": [
+   "method-call-binding",
+   "this-self"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "scale calls area on the same object. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Rect:",
+     "    def __init__(self, w, h):",
+     "        self.w, self.h = w, h",
+     "",
+     "    def area(self):",
+     "        return self.w * self.h",
+     "",
+     "    def scale(self, k):",
+     "        self.w *= k",
+     "        self.h *= k",
+     "        return self.area()",
+     "",
+     "r1, r2 = Rect(2, 3), Rect(1, 1)",
+     "print(r1.scale(2), r2.area(), r1.area())"
+    ],
+    "lineTags": {
+     "11": "method-call-binding"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Rect {",
+     "        int w, h;",
+     "        Rect(int w, int h) { this.w = w; this.h = h; }",
+     "        int area() { return w * h; }",
+     "        int scale(int k) {",
+     "            w *= k;",
+     "            h *= k;",
+     "            return area();",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Rect r1 = new Rect(2, 3), r2 = new Rect(1, 1);",
+     "        int s = r1.scale(2);",
+     "        System.out.println(s + \" \" + r2.area() + \" \" + r1.area());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "method-call-binding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "class Rect {",
+     "public:",
+     "    int w, h;",
+     "    Rect(int w, int h) : w(w), h(h) {}",
+     "    int area() const { return w * h; }",
+     "    int scale(int k) {",
+     "        w *= k;",
+     "        h *= k;",
+     "        return area();",
+     "    }",
+     "};",
+     "int main() {",
+     "    Rect r1(2, 3), r2(1, 1);",
+     "    int s = r1.scale(2);",
+     "    std::cout << s << ' ' << r2.area() << ' ' << r1.area() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "method-call-binding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "24 1 24",
+    "correct": true
+   },
+   {
+    "text": "24 4 24",
+    "misconception": "static-vs-instance",
+    "whyWrong": "Scaling r1 does not touch r2: each object has its own w and h."
+   },
+   {
+    "text": "6 1 24",
+    "misconception": "concept-confusion",
+    "whyWrong": "area() is called after w and h were doubled, so it returns 4 · 6 = 24."
+   },
+   {
+    "text": "24 1 6",
+    "misconception": "concept-confusion",
+    "whyWrong": "scale changed r1's fields permanently."
+   }
+  ],
+  "explanation": "Inside scale, area() (implicitly this.area() in Java/C++, explicitly self.area() in Python) runs on the same object r1, whose sides are now 4 and 6.",
+  "watchedVars": [
+   "r1.w",
+   "r1.h"
+  ]
+ },
+ {
+  "id": "mem-009",
+  "subconcepts": [
+   "class-vs-object"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "What is the relationship between a class and an object?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A class is a blueprint describing fields and methods; an object is one instance created from it, with its own field values",
+    "correct": true
+   },
+   {
+    "text": "A class and an object are the same thing",
+    "misconception": "concept-confusion",
+    "whyWrong": "Many objects can be created from one class."
+   },
+   {
+    "text": "An object describes many classes",
+    "misconception": "concept-confusion",
+    "whyWrong": "It is the other way round."
+   },
+   {
+    "text": "All objects of a class share one set of instance field values",
+    "misconception": "static-vs-instance",
+    "whyWrong": "That describes static (class-level) fields, not instance fields."
+   }
+  ],
+  "explanation": "Think of the class as a form and objects as filled-in copies."
+ },
+ {
+  "id": "mem-010",
+  "subconcepts": [
+   "this-self"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Inside an instance method, what do this (Java/C++) and self (Python) refer to?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The object on which the method was called",
+    "correct": true
+   },
+   {
+    "text": "The class itself",
+    "misconception": "static-vs-instance",
+    "whyWrong": "Static/class methods have no this; instance methods receive the calling object."
+   },
+   {
+    "text": "The most recently created object",
+    "misconception": "concept-confusion",
+    "whyWrong": "It depends on the call: in a.m(), it is a."
+   },
+   {
+    "text": "A copy of the calling object",
+    "misconception": "concept-confusion",
+    "whyWrong": "It is the object itself (in C++, this is a pointer to it), so changes through it persist."
+   }
+  ],
+  "explanation": "a.m(x) runs m with this/self = a. That is how one method body works for every object."
+ },
+ {
+  "id": "mem-011",
+  "subconcepts": [
+   "this-self",
+   "method-call-binding"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "In Python, r.area() is equivalent to which call?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Rect.area(r)",
+    "correct": true
+   },
+   {
+    "text": "area(r) with no class",
+    "misconception": "concept-confusion",
+    "whyWrong": "Methods live on the class; a bare area would be a different, global function."
+   },
+   {
+    "text": "Rect.area() with no argument",
+    "misconception": "concept-confusion",
+    "whyWrong": "The object must be passed as the first argument; that is what self receives."
+   },
+   {
+    "text": "r.area(r)",
+    "misconception": "concept-confusion",
+    "whyWrong": "That would pass r twice."
+   }
+  ],
+  "explanation": "Python binds the instance automatically by passing it as the first argument, which is why every instance method needs a self parameter."
+ },
+ {
+  "id": "mem-012",
+  "subconcepts": [
+   "object-creation-new"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Which statement about creating objects is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Java objects are always created on the heap with new and handled through references; C++ objects can live on the stack (Point p(1, 2);) or on the heap (new Point(1, 2)); Python creates them by calling the class",
+    "correct": true
+   },
+   {
+    "text": "C++ objects must always be created with new",
+    "misconception": "object-creation-confused",
+    "whyWrong": "Point p(1, 2); creates an automatic (stack) object with no new."
+   },
+   {
+    "text": "Python needs new to create an object",
+    "misconception": "object-creation-confused",
+    "whyWrong": "Python has no new keyword; Point(1, 2) creates the object."
+   },
+   {
+    "text": "Java can create objects on the stack without new",
+    "misconception": "object-creation-confused",
+    "whyWrong": "Java objects are created with new (or via factory methods that use it); variables hold references."
+   }
+  ],
+  "explanation": "Only C++ gives a choice of storage. A heap object made with new must later be freed with delete (or owned by a smart pointer)."
+ }
+]

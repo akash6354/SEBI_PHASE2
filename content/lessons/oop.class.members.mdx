@@ -1,0 +1,155 @@
+---
+node: oop.class.members
+title: "Members, this/self and object creation"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Distinguish a class from its objects and say which data each object owns.
+- Explain what this (C++/Java) and self (Python) refer to, and spot shadowing bugs.
+- Trace method calls on several objects, including methods that call other methods and return this.
+- Create objects correctly in C++, Java and Python and know where they live.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="class-vs-object,instance-fields,this-self,method-call-binding,object-creation-new">
+
+A **class** is a blueprint: it lists **fields** (data) and **methods** (behaviour). An **object** is one instance, with **its own copy of every instance field**.
+
+```java
+class Counter { int count = 0; void inc() { count++; } }
+Counter a = new Counter(), b = new Counter();
+a.inc(); a.inc(); b.inc();        // a.count = 2, b.count = 1
+```
+
+**this / self = the object the method was called on.** In `a.transfer(b, 30)`, this/self is `a`; `b` arrives as an ordinary parameter.
+
+| | Java | C++ | Python |
+| --- | --- | --- | --- |
+| the current object | `this` (reference, implicit) | `this` (pointer, implicit) | `self` (first parameter, **explicit**) |
+| field access inside a method | `x` or `this.x` | `x` or `this->x` | **only** `self.x` |
+| create an object | `new Point(1, 2)` (heap) | `Point p(1, 2);` (stack) or `new Point(1, 2)` (heap) | `Point(1, 2)` |
+| `r.area()` really means | `area` with this = r | `area` with this = &r | `Rect.area(r)` |
+
+**Shadowing.** A parameter with the same name as a field hides it:
+
+```java
+Point(int x, int y) { x = x; this.y = y; }   // x = x assigns the parameter to itself — field x stays 0
+```
+
+Write `this.x = x` (Java), `this->x = x` (C++) or `self.x = x` (Python).
+
+**Python's explicit self.** `def area():` with no self raises a TypeError when called, because Python passes the object as the first argument.
+
+**Returning this** lets calls chain: `b.add(2).add(3)` adds to the same object twice (C++ returns `*this` by reference).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="instance-fields,this-self,method-call-binding">
+
+<WorkedExample id="we1" title="Separate objects, separate fields (Java)" lang="java" subconcepts="instance-fields,method-call-binding"
+  code={`public class Main {
+    static class Account {
+        int balance;
+        Account(int balance) { this.balance = balance; }
+        void transfer(Account other, int amount) {
+            this.balance -= amount;
+            other.balance += amount;
+        }
+    }
+    public static void main(String[] args) {
+        Account a = new Account(100), b = new Account(50);
+        a.transfer(b, 30);
+        b.transfer(a, 5);
+        System.out.println(a.balance + " " + b.balance);
+    }
+}`}
+  output="75 75"
+  steps={[
+    { line: 4, note: "this.balance is the field; balance alone is the parameter.", vars: {} },
+    { line: 12, note: "this = a, other = b: a 70, b 80.", vars: {} },
+    { line: 13, note: "this = b, other = a: b 75, a 75.", vars: {}, out: "75 75" }
+  ]} />
+
+<WorkedExample id="we2" title="Shadowing and the fix (C++)" lang="cpp" subconcepts="this-self"
+  code={`#include <iostream>
+class Point {
+public:
+    int x = 0, y = 0;
+    void setBad(int x) { x = x; }
+    void setGood(int x) { this->x = x; }
+};
+int main() {
+    Point p;
+    p.setBad(5);
+    int before = p.x;
+    p.setGood(5);
+    std::cout << before << ' ' << p.x << std::endl;
+    return 0;
+}`}
+  output="0 5"
+  steps={[
+    { line: 5, note: "Inside setBad, x is the parameter; x = x does nothing to the field.", vars: {} },
+    { line: 6, note: "this->x names the field explicitly.", vars: {} },
+    { line: 13, note: "The field changes only through setGood.", vars: {}, out: "0 5" }
+  ]} />
+
+<WorkedExample id="we3" title="self is just the first argument (Python)" lang="python" subconcepts="this-self,method-call-binding"
+  code={`class Rect:
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+
+    def area(self):
+        return self.w * self.h
+
+r = Rect(3, 4)
+print(r.area(), Rect.area(r), Rect(2, 5).area())`}
+  output="12 12 10"
+  steps={[
+    { line: 9, note: "r.area() and Rect.area(r) are the same call: r is passed as self.", vars: {} },
+    { line: 9, note: "Rect(2, 5) creates a new object with its own w and h.", vars: {}, out: "12 12 10" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="this-self,instance-fields,object-creation-new">
+
+<Trap title="Shadowed field" misconception="concept-confusion">x = x inside a method with a parameter x changes nothing. Use this.x / this->x / self.x.</Trap>
+
+<Trap title="Instance vs static" misconception="static-vs-instance">Instance fields are per object; only static (class-level) fields are shared.</Trap>
+
+<Trap title="Forgotten self" misconception="compile-vs-runtime-confusion">A Python method without self fails with TypeError only when it is CALLED.</Trap>
+
+<Trap title="new is not universal" misconception="object-creation-confused">C++ can create objects without new; Python has no new at all.</Trap>
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="this-self,object-creation-new">
+
+- **Java:** objects always on the heap; variables hold references; this is implicit and can be omitted unless a name is shadowed.
+- **C++:** objects are values (stack, members, or heap via new); this is a pointer (`this->x`); returning `*this` by reference enables chaining.
+- **Python:** everything is an object reference; self must be written in every method signature and for every field access.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="class-vs-object,instance-fields,this-self,method-call-binding,object-creation-new">
+
+<CheatSheet>
+
+- Class = blueprint; object = instance with its own instance fields
+- In a.m(b): this/self = a, b is a parameter
+- Shadowing: x = x is a no-op; use this.x / this->x / self.x
+- Python: r.m() ≡ Class.m(r); always declare self
+- return this / *this / self allows chaining on the same object
+- Java new → heap reference; C++ Point p(1, 2) → stack; Python Point(1, 2)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="this-self,instance-fields">
+
+<CheckYourself ids="mem-001,mem-002,mem-007,mem-010" />
+
+</Section>

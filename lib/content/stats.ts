@@ -118,9 +118,11 @@ export async function contentStats(syl: Syllabus) {
     for (const r of ok) if (r.language) codeLangs[r.language] = (codeLangs[r.language] ?? 0) + 1;
     // Language balance (D-019): a node whose code questions use two or more languages is language-neutral, so
     // every language should reach at least half of the best-covered one. Single-language nodes are exempt.
-    const used = CODE_LANGS.filter((l) => codeLangs[l] > 0);
-    const most = Math.max(0, ...CODE_LANGS.map((l) => codeLangs[l]));
-    const behind = used.length >= 2 ? CODE_LANGS.filter((l) => codeLangs[l] < most / 2) : [];
+    // Only the languages the syllabus marks as applicable to this topic (e.g. no C for OOP) are expected.
+    const expected = CODE_LANGS.filter((l) => !n.applicableLanguages.length || n.applicableLanguages.includes(l));
+    const used = expected.filter((l) => codeLangs[l] > 0);
+    const most = Math.max(0, ...expected.map((l) => codeLangs[l]));
+    const behind = used.length >= 2 ? expected.filter((l) => codeLangs[l] < most / 2) : [];
     const lesson = lessonBy.get(n.id);
     const kinds = new Set(lesson?.sections.map((s) => s.kind) ?? []);
     const fc = flash.get(n.id) ?? 0;
