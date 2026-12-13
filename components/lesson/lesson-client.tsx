@@ -102,6 +102,7 @@ export function SectionPanel({ id, children }: { id: string; children: ReactNode
   return (
     <section data-section={id} hidden={hidden} className="print:block">
       {children}
+      {ctx && <p className="mt-4 text-right text-xs no-print"><a href={`/tutor?node=${ctx.nodeId}&section=${id}`} className="text-muted-foreground underline">Ask about this section</a></p>}
     </section>
   );
 }

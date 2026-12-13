@@ -12,6 +12,7 @@ import { LessonView } from "@/components/lesson/lesson-view";
 import { StateBadge } from "@/components/state-badge";
 import { StartSessionButton } from "@/components/start-session-button";
 import { cn } from "@/lib/utils";
+import { ExplainBack } from "@/components/explain-back";
 import { CheckCircle2, Circle, AlertTriangle } from "lucide-react";
 
 export async function generateMetadata({ params }: PageProps<"/topic/[id]">) {
@@ -157,6 +158,8 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
           </div>
           <p className="mt-2 text-xs text-muted-foreground">Each cell needs {st.settings.completion.minCorrectPerCell} correct answers to different questions. Dashed = no content yet.</p>
         </div>
+
+        <ExplainBack nodeId={id} title={node.title} keyPoints={node.keyPoints} />
 
         <div className="rounded-xl border p-4">
           <p className="mb-2 text-sm font-semibold">Doubts in this topic ({st.doubts.length})</p>
