@@ -1,0 +1,152 @@
+---
+node: algo.dc.paradigm
+title: "Paradigm and recurrence analysis"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Describe divide, conquer and combine, and identify them in merge sort, quick sort, binary search and fast power.
+- Write the recurrence of a divide-and-conquer algorithm and solve the common ones.
+- Tell divide and conquer apart from dynamic programming.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="divide-conquer-combine,dc-recurrence,dc-vs-dp">
+
+**Divide and conquer** solves a problem by
+
+1. **Divide** — split it into smaller subproblems of the same kind;
+2. **Conquer** — solve each subproblem recursively (small ones directly);
+3. **Combine** — build the answer from the sub-answers.
+
+| Algorithm | Divide | Conquer | Combine | Recurrence | Time |
+| --- | --- | --- | --- | --- | --- |
+| Binary search | compare with the middle | one half | nothing | T(n) = T(n/2) + O(1) | O(log n) |
+| Fast power | n → n/2 | one subproblem | square | T(n) = T(n/2) + O(1) | O(log n) |
+| Max by halving | split | both halves | max of two | T(n) = 2T(n/2) + O(1) | O(n) |
+| Merge sort | split | both halves | merge, O(n) | T(n) = 2T(n/2) + O(n) | O(n log n) |
+| Quick sort (balanced) | partition, O(n) | both parts | nothing | T(n) = 2T(n/2) + O(n) | O(n log n) |
+| Max subarray | split | both halves | crossing sum, O(n) | T(n) = 2T(n/2) + O(n) | O(n log n) |
+
+**Master theorem (quick form).** For T(n) = a·T(n/b) + Θ(n^d):
+
+- d > log_b a → Θ(n^d) (the root's work dominates)
+- d = log_b a → Θ(n^d log n) (every level costs the same)
+- d < log_b a → Θ(n^(log_b a)) (the leaves dominate)
+
+Example: merge sort has a = 2, b = 2, d = 1 = log₂ 2 → Θ(n log n).
+
+**D&C vs DP.** Divide-and-conquer subproblems are **independent**. When the same subproblem appears again and again (naive Fibonacci), plain recursion repeats work exponentially; **dynamic programming** stores each answer once.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="dc-recurrence,divide-conquer-combine">
+
+<WorkedExample id="we1" title="Evaluating recurrences numerically (Python)" lang="python" subconcepts="dc-recurrence"
+  code={`def t_merge(n):
+    return 1 if n == 1 else 2 * t_merge(n // 2) + n
+
+def t_max(n):
+    return 1 if n == 1 else 2 * t_max(n // 2) + 1
+
+def t_search(n):
+    return 1 if n == 1 else t_search(n // 2) + 1
+
+print(t_merge(1024), t_max(1024), t_search(1024))`}
+  output="11264 2047 11"
+  steps={[
+    { line: 2, note: "2T(n/2) + n: n·log₂ n + n — for 1024: 10240 + 1024 = 11264.", vars: {} },
+    { line: 5, note: "2T(n/2) + 1: 2n − 1 = 2047 — linear.", vars: {} },
+    { line: 10, note: "T(n/2) + 1: log₂ n + 1 = 11 — logarithmic.", vars: {}, out: "11264 2047 11" }
+  ]} />
+
+<WorkedExample id="we2" title="Maximum by divide and conquer (Java)" lang="java" subconcepts="divide-conquer-combine"
+  code={`public class Main {
+    static int calls = 0;
+    static int max(int[] a, int lo, int hi) {
+        calls++;
+        if (lo == hi) return a[lo];
+        int mid = (lo + hi) / 2;
+        int left = max(a, lo, mid);
+        int right = max(a, mid + 1, hi);
+        return Math.max(left, right);
+    }
+    public static void main(String[] args) {
+        int[] a = {7, 2, 9, 4, 3, 8, 5, 1};
+        System.out.println(max(a, 0, a.length - 1) + " " + calls);
+    }
+}`}
+  output="9 15"
+  steps={[
+    { line: 7, note: "Divide at mid, conquer both halves recursively.", vars: {} },
+    { line: 9, note: "Combine: the larger of the two answers, O(1).", vars: {} },
+    { line: 13, note: "T(n) = 2T(n/2) + 1 → 2n − 1 = 15 calls for n = 8: no faster than a loop, but the pattern is the same as merge sort's.", vars: {}, out: "9 15" }
+  ]} />
+
+<WorkedExample id="we3" title="Overlapping subproblems: D&C vs DP (C)" lang="c" subconcepts="dc-vs-dp"
+  code={`#include <stdio.h>
+static long calls = 0;
+long fib_rec(int n) {
+    calls++;
+    return n < 2 ? n : fib_rec(n - 1) + fib_rec(n - 2);
+}
+long fib_dp(int n) {
+    long a = 0, b = 1;
+    for (int i = 0; i < n; i++) { long t = a + b; a = b; b = t; }
+    return a;
+}
+int main(void) {
+    long r = fib_rec(25);
+    printf("%ld %ld %ld\\n", r, fib_dp(25), calls);
+    return 0;
+}`}
+  output="75025 75025 242785"
+  steps={[
+    { line: 5, note: "Splitting fib(n) into fib(n − 1) and fib(n − 2) creates OVERLAPPING subproblems — recursion recomputes them.", vars: {} },
+    { line: 9, note: "DP computes each value once: 25 steps.", vars: {} },
+    { line: 14, note: "Same answer; 242785 calls versus 25 loop steps.", vars: {}, out: "75025 75025 242785" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="dc-recurrence,dc-vs-dp">
+
+<Trap title="Count the subproblems" misconception="recurrence-misread">T(n/2) + 1 is log n, 2T(n/2) + 1 is n, 2T(n/2) + n is n log n.</Trap>
+
+<Trap title="Overlap means DP" misconception="dc-vs-dp-confused">If subproblems repeat, store their answers.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="dc-recurrence">
+
+| Recurrence | Solution |
+| --- | --- |
+| T(n) = T(n/2) + O(1) | O(log n) |
+| T(n) = T(n/2) + O(n) | O(n) |
+| T(n) = 2T(n/2) + O(1) | O(n) |
+| T(n) = 2T(n/2) + O(n) | O(n log n) |
+| T(n) = 4T(n/2) + O(n) | O(n²) |
+| T(n) = 3T(n/2) + O(n) (Karatsuba) | O(n^log₂3) ≈ O(n^1.585) |
+| T(n) = T(n − 1) + O(n) | O(n²) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="divide-conquer-combine,dc-recurrence,dc-vs-dp">
+
+<CheatSheet>
+
+- Divide → conquer (recursively) → combine
+- Master theorem a T(n/b) + n^d: compare d with log_b a (greater → n^d; equal → n^d log n; smaller → n^(log_b a))
+- Binary search / fast power: T(n/2) + 1 → log n; merge sort: 2T(n/2) + n → n log n
+- D&C: independent subproblems · DP: overlapping subproblems, stored answers
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="dc-recurrence,dc-vs-dp">
+
+<CheckYourself ids="dcp-001,dcp-002,dcp-005,dcp-007" />
+
+</Section>

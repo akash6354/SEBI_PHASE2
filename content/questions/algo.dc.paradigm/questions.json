@@ -1,0 +1,432 @@
+[
+  {
+    "id": "dcp-001",
+    "subconcepts": [
+      "dc-recurrence"
+    ],
+    "type": "compute",
+    "difficulty": "medium",
+    "stem": "f(n) evaluates T(n) = 2·T(n/2) + n with T(1) = 1, for n a power of 2. What does f(n) equal?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(n):",
+          "    if n == 1:",
+          "        return 1",
+          "    return 2 * f(n // 2) + n"
+        ],
+        "lineTags": {
+          "4": "dc-recurrence"
+        },
+        "verifyCode": [
+          "def f(n):",
+          "    if n == 1:",
+          "        return 1",
+          "    return 2 * f(n // 2) + n",
+          "for t in [1, 2, 4, 8, 16, 1024]:",
+          "    print(f(t))"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "n·log₂ n + n",
+        "correct": true,
+        "code": {
+          "python": [
+            "for t in [1, 2, 4, 8, 16, 1024]:",
+            "    print(t * (t.bit_length() - 1) + t)"
+          ]
+        }
+      },
+      {
+        "text": "2n − 1",
+        "misconception": "recurrence-misread",
+        "whyWrong": "That solves T(n) = 2T(n/2) + 1. Here each level adds n, and there are log₂ n + 1 levels.",
+        "code": {
+          "python": [
+            "for t in [1, 2, 4, 8, 16, 1024]:",
+            "    print(2 * t - 1)"
+          ]
+        }
+      },
+      {
+        "text": "n²",
+        "misconception": "recurrence-misread",
+        "whyWrong": "Halving the size keeps the per-level work at n, not growing.",
+        "code": {
+          "python": [
+            "for t in [1, 2, 4, 8, 16, 1024]:",
+            "    print(t * t)"
+          ]
+        }
+      },
+      {
+        "text": "log₂ n + 1",
+        "misconception": "recurrence-misread",
+        "whyWrong": "That solves T(n) = T(n/2) + 1 (binary search).",
+        "code": {
+          "python": [
+            "for t in [1, 2, 4, 8, 16, 1024]:",
+            "    print(t.bit_length())"
+          ]
+        }
+      }
+    ],
+    "explanation": "The recursion tree has log₂ n levels of internal work, each totalling n, plus n leaves of cost 1: n log₂ n + n = Θ(n log n). This is merge sort's recurrence.",
+    "watchedVars": []
+  },
+  {
+    "id": "dcp-002",
+    "subconcepts": [
+      "dc-recurrence"
+    ],
+    "type": "compute",
+    "difficulty": "hard",
+    "stem": "f(n) evaluates T(n) = 2·T(n/2) + 1 with T(1) = 1, for n a power of 2. What does f(n) equal?",
+    "variants": {
+      "java": {
+        "code": [
+          "static long f(int n) {",
+          "    if (n == 1) return 1;",
+          "    return 2 * f(n / 2) + 1;",
+          "}"
+        ],
+        "lineTags": {
+          "3": "dc-recurrence"
+        },
+        "verifyCode": [
+          "public class Main {",
+          "    static long f(int n) {",
+          "        if (n == 1) return 1;",
+          "        return 2 * f(n / 2) + 1;",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        for (int t : new int[]{1, 2, 4, 8, 16, 1024}) System.out.println(f(t));",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "2n − 1",
+        "correct": true,
+        "code": {
+          "python": [
+            "for t in [1, 2, 4, 8, 16, 1024]:",
+            "    print(2 * t - 1)"
+          ]
+        }
+      },
+      {
+        "text": "log₂ n + 1",
+        "misconception": "recurrence-misread",
+        "whyWrong": "Two recursive calls double the number of nodes at every level; that is not a single path.",
+        "code": {
+          "python": [
+            "for t in [1, 2, 4, 8, 16, 1024]:",
+            "    print(t.bit_length())"
+          ]
+        }
+      },
+      {
+        "text": "n·log₂ n + n",
+        "misconception": "recurrence-misread",
+        "whyWrong": "The combine cost is 1, not n, so the levels sum to 1 + 2 + 4 + … + n.",
+        "code": {
+          "python": [
+            "for t in [1, 2, 4, 8, 16, 1024]:",
+            "    print(t * (t.bit_length() - 1) + t)"
+          ]
+        }
+      },
+      {
+        "text": "n",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "Both the n leaves and the n − 1 internal nodes cost 1 each.",
+        "code": {
+          "python": [
+            "for t in [1, 2, 4, 8, 16, 1024]:",
+            "    print(t)"
+          ]
+        }
+      }
+    ],
+    "explanation": "The recursion tree is a full binary tree with n leaves and n − 1 internal nodes, each costing 1: 2n − 1 = Θ(n). (This is the cost of computing a power with the half computed twice, or of finding a maximum by halving.)",
+    "watchedVars": []
+  },
+  {
+    "id": "dcp-003",
+    "subconcepts": [
+      "dc-recurrence"
+    ],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "f(n) counts the calls made by this recursive function on an input of size n (n a power of 2). What does f(n) equal?",
+    "variants": {
+      "python": {
+        "code": [
+          "calls = 0",
+          "def solve(lo, hi):",
+          "    global calls",
+          "    calls += 1",
+          "    if hi - lo <= 1:",
+          "        return",
+          "    mid = (lo + hi) // 2",
+          "    solve(lo, mid)",
+          "    solve(mid, hi)",
+          "",
+          "def f(n):",
+          "    global calls",
+          "    calls = 0",
+          "    solve(0, n)",
+          "    return calls"
+        ],
+        "lineTags": {
+          "8": "divide-conquer-combine",
+          "9": "divide-conquer-combine"
+        },
+        "verifyCode": [
+          "calls = 0",
+          "def solve(lo, hi):",
+          "    global calls",
+          "    calls += 1",
+          "    if hi - lo <= 1:",
+          "        return",
+          "    mid = (lo + hi) // 2",
+          "    solve(lo, mid)",
+          "    solve(mid, hi)",
+          "",
+          "def f(n):",
+          "    global calls",
+          "    calls = 0",
+          "    solve(0, n)",
+          "    return calls",
+          "for t in [1, 2, 4, 8, 64, 256]:",
+          "    print(f(t))"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "2n − 1",
+        "correct": true,
+        "code": {
+          "python": [
+            "for t in [1, 2, 4, 8, 64, 256]:",
+            "    print(2 * t - 1)"
+          ]
+        }
+      },
+      {
+        "text": "n",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "Only the leaves (ranges of size 1) number n; the internal calls add n − 1 more.",
+        "code": {
+          "python": [
+            "for t in [1, 2, 4, 8, 64, 256]:",
+            "    print(t)"
+          ]
+        }
+      },
+      {
+        "text": "log₂ n + 1",
+        "misconception": "recurrence-misread",
+        "whyWrong": "That is the depth of the recursion, not the number of calls.",
+        "code": {
+          "python": [
+            "for t in [1, 2, 4, 8, 64, 256]:",
+            "    print(t.bit_length())"
+          ]
+        }
+      },
+      {
+        "text": "n·log₂ n",
+        "misconception": "recurrence-misread",
+        "whyWrong": "Each call does O(1) work besides recursing; the count of calls is linear.",
+        "code": {
+          "python": [
+            "for t in [1, 2, 4, 8, 64, 256]:",
+            "    print(t * (t.bit_length() - 1))"
+          ]
+        }
+      }
+    ],
+    "explanation": "The calls form a full binary tree with n leaves (size-1 ranges) and n − 1 internal nodes: 2n − 1 calls. Depth is log₂ n + 1.",
+    "watchedVars": [
+      "calls"
+    ]
+  },
+  {
+    "id": "dcp-004",
+    "subconcepts": [
+      "divide-conquer-combine"
+    ],
+    "type": "concept",
+    "difficulty": "easy",
+    "stem": "What are the three steps of the divide-and-conquer paradigm?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "Divide into smaller independent subproblems, conquer them recursively, combine their solutions",
+        "correct": true
+      },
+      {
+        "text": "Sort, search, merge",
+        "misconception": "concept-confusion",
+        "whyWrong": "Those are specific operations, not the general paradigm."
+      },
+      {
+        "text": "Store every subproblem's answer in a table and reuse it",
+        "misconception": "dc-vs-dp-confused",
+        "whyWrong": "That is dynamic programming (memoisation)."
+      },
+      {
+        "text": "Make the locally best choice at each step",
+        "misconception": "concept-confusion",
+        "whyWrong": "That is the greedy strategy."
+      }
+    ],
+    "explanation": "Merge sort: divide (split), conquer (sort halves), combine (merge). Quick sort does its work in the divide step (partition) and needs no combine."
+  },
+  {
+    "id": "dcp-005",
+    "subconcepts": [
+      "dc-vs-dp"
+    ],
+    "type": "concept",
+    "difficulty": "medium",
+    "stem": "What is the key difference between divide and conquer and dynamic programming?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "D&C subproblems are independent (they do not overlap); DP is used when the same subproblems recur, so their answers are stored and reused",
+        "correct": true
+      },
+      {
+        "text": "D&C is always iterative and DP always recursive",
+        "misconception": "dc-vs-dp-confused",
+        "whyWrong": "Both can be written either way."
+      },
+      {
+        "text": "DP splits problems in half, D&C does not",
+        "misconception": "dc-vs-dp-confused",
+        "whyWrong": "Splitting in half is typical of D&C; DP subproblems are often n − 1, n − 2, …"
+      },
+      {
+        "text": "There is no difference",
+        "misconception": "dc-vs-dp-confused",
+        "whyWrong": "Applying plain D&C to overlapping subproblems (like naive fib) recomputes them exponentially often."
+      }
+    ],
+    "explanation": "Merge sort's halves never share work, so storing results gains nothing. Naive recursive Fibonacci recomputes fib(n − 2) many times; DP stores each answer once."
+  },
+  {
+    "id": "dcp-006",
+    "subconcepts": [
+      "dc-recurrence"
+    ],
+    "type": "complexity",
+    "difficulty": "medium",
+    "stem": "Match the recurrence T(n) = T(n/2) + O(1).",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "O(log n) — e.g. binary search",
+        "correct": true
+      },
+      {
+        "text": "O(n) — e.g. finding a maximum by halving",
+        "misconception": "recurrence-misread",
+        "whyWrong": "That is 2T(n/2) + O(1); here only ONE half is explored."
+      },
+      {
+        "text": "O(n log n) — e.g. merge sort",
+        "misconception": "recurrence-misread",
+        "whyWrong": "That is 2T(n/2) + O(n)."
+      },
+      {
+        "text": "O(n²)",
+        "misconception": "recurrence-misread",
+        "whyWrong": "Constant work on a path of halving sizes is logarithmic."
+      }
+    ],
+    "explanation": "One subproblem of half the size plus constant work: log₂ n levels with O(1) each."
+  },
+  {
+    "id": "dcp-007",
+    "subconcepts": [
+      "dc-recurrence"
+    ],
+    "type": "complexity",
+    "difficulty": "hard",
+    "stem": "By the master theorem, what is T(n) = 4T(n/2) + O(n)?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "Θ(n²)",
+        "correct": true
+      },
+      {
+        "text": "Θ(n log n)",
+        "misconception": "recurrence-misread",
+        "whyWrong": "That needs a = 2 subproblems; with a = 4 the leaves dominate."
+      },
+      {
+        "text": "Θ(n)",
+        "misconception": "recurrence-misread",
+        "whyWrong": "The number of subproblems grows faster than their size shrinks."
+      },
+      {
+        "text": "Θ(n² log n)",
+        "misconception": "recurrence-misread",
+        "whyWrong": "The log factor appears only when f(n) matches n^(log_b a) exactly; here f(n) = n is smaller than n²."
+      }
+    ],
+    "explanation": "a = 4, b = 2, so n^(log₂ 4) = n². f(n) = n grows more slowly, so the leaves dominate: Θ(n²). (Naive divide-and-conquer integer multiplication has this recurrence; Karatsuba's 3T(n/2) + O(n) improves it to Θ(n^1.585).)"
+  },
+  {
+    "id": "dcp-008",
+    "subconcepts": [
+      "divide-conquer-combine",
+      "dc-vs-dp"
+    ],
+    "type": "concept",
+    "difficulty": "exam_plus",
+    "stem": "Which of these is NOT naturally a divide-and-conquer algorithm?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "Computing the n-th Fibonacci number with a bottom-up table",
+        "correct": true
+      },
+      {
+        "text": "Merge sort",
+        "misconception": "dc-vs-dp-confused",
+        "whyWrong": "Split, sort halves, merge: the classic example."
+      },
+      {
+        "text": "Binary search",
+        "misconception": "dc-vs-dp-confused",
+        "whyWrong": "It divides the range and conquers one half (a degenerate D&C with no combine)."
+      },
+      {
+        "text": "Fast exponentiation",
+        "misconception": "dc-vs-dp-confused",
+        "whyWrong": "xⁿ from x^(n/2): one half-size subproblem and a squaring to combine."
+      }
+    ],
+    "explanation": "A bottom-up Fibonacci table solves overlapping subproblems in order and reuses them — that is dynamic programming, not divide and conquer."
+  }
+]
