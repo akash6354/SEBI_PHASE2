@@ -38,7 +38,7 @@ test("username → same user on a second browser context, session survives reloa
 test("learn → gauntlet → doubt → resolve progress", async ({ page }) => {
   await signIn(page);
   await page.goto("/topic/ds.stack.basics");
-  await expect(page.getByRole("tab", { name: /Concept/ })).toBeVisible();
+  await expect(page.getByRole("tab", { name: /The idea/ })).toBeVisible();
   await page.getByRole("button", { name: /Start the Topic Gauntlet/ }).click();
   await expect(page).toHaveURL(/\/practice\//);
   // Miss one on purpose, then answer a few correctly.

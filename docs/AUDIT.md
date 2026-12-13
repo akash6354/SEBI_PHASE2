@@ -1,7 +1,7 @@
 # Audit against SPEC.md
 
 Status as of 2026-12-13. ✅ built and exercised · 🟡 built, partial or not exercised end to end · ❌ not built.
-"Exercised" means run against the real database and Piston (unit tests, scripted API flows, or curl smoke tests). The Playwright suite in `tests/e2e/` is written but **has not been run yet** (the dev machine was low on memory); run it with `npm run build && npm run test:e2e`.
+"Exercised" means run against the real database and Piston (unit tests, scripted API flows, curl smoke tests, or the Playwright suite). `npm run build` succeeds and all 5 Playwright flows in `tests/e2e/` pass against the production build (identity across browsers, learn → gauntlet → doubt, Paper 2 mock, writing rewrite + diff, offline queue + sync).
 
 ## The honest headline
 
@@ -41,13 +41,13 @@ The **engine and every feature area exist**; the **content is at roughly 1–7 %
 | 11 | Readiness, projection, analytics | ✅ | |
 | 12 | Screens 1–13, keyboard shortcuts | ✅ | Next question median 33–77 ms locally (scripted run) |
 | 13 | Data model | ✅ | Plus `practice_sessions`, `app_config`, `flashcards` |
-| 14 | Offline: precache, packs, Dexie sync queue, indicator | 🟡 | Built; offline flow not yet exercised in a browser |
+| 14 | Offline: precache, packs, Dexie sync queue, indicator | ✅ | Offline pack → answer offline → sync on reconnect passes in Playwright |
 | 15 | Milestones | 🟡 | M0–M2, M4–M6 features built; M3 content far from done |
 | 16 | Engineering rules | ✅ | Strict TS, no `any`, pure engine with tests (115 unit tests) |
 
 ## Next steps, in order
 
-1. Run `npm run build && npm run test:e2e` and fix whatever the browser flows reveal.
+1. Install as an app on Android/desktop by hand (not testable in Playwright).
 2. Provide an `ANTHROPIC_API_KEY` (or two independent solvers via `content:blind --export/--import`) so theory questions can be verified, writing can be AI-graded and `grader:calibrate` can run.
 3. Content, by `content:stats` priority: finish the other six Stacks leaves and the Operators / increment leaves (M1 scope), then DS → Algorithms → OOP → Strings; two templates per leaf first, since each yields ~100+ verified instances.
 4. The remaining visualizers, C/C++/Java instrumented traces, a shared mutation-operator library, `content:generate:llm`, and Track E topic states.
