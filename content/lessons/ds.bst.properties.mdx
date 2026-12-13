@@ -1,0 +1,205 @@
+---
+node: ds.bst.properties
+title: "Inorder = sorted, min/max, successor and predecessor"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Use the BST ordering to get sorted output, the minimum and maximum, and the k-th smallest key.
+- Find the inorder **successor** and **predecessor** of any key — including the "no right/left subtree" ancestor case.
+- State the costs: O(h) for min, max, successor, predecessor; O(n) for a full inorder walk.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="bst-inorder-sorted,bst-min-max,bst-successor,bst-predecessor,bst-kth-smallest">
+
+All results below come from one rule: **left subtree < node < right subtree**.
+
+Running example — keys inserted 50, 30, 70, 20, 40, 60, 80, 35, 45:
+
+<TreeViz frames={[
+  { op: "tree", tree: [50, [30, [20], [40, [35], [45]]], [70, [60], [80]]], note: "inorder: 20 30 35 40 45 50 60 70 80" }
+]} />
+
+| Question | Rule | Example |
+| --- | --- | --- |
+| Sorted order | inorder traversal | 20 30 35 40 45 50 60 70 80 |
+| Minimum / maximum | follow left / right links to the end | 20 / 80 |
+| Successor of x (x has a right subtree) | minimum of the right subtree | succ(30) = 35 |
+| Successor of x (no right subtree) | nearest ancestor whose **left** subtree contains x | succ(45) = 50 |
+| Predecessor (left subtree exists) | maximum of the left subtree | pred(50) = 45 |
+| Predecessor (no left subtree) | nearest ancestor whose **right** subtree contains x | pred(35) = 30 |
+| k-th smallest | k-th node visited in inorder | 4th = 40 |
+
+**A top-down successor search** handles both cases in one loop: walk from the root as if searching for x, and remember the last node where you turned **left** — every such node is larger than x, and the last one is the smallest of them.
+
+```python
+def successor(root, key):
+    succ, n = None, root
+    while n is not None:
+        if key < n.key:
+            succ = n          # n is larger than key: a candidate
+            n = n.left
+        else:
+            n = n.right
+    return succ.key if succ else None
+```
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="bst-successor,bst-predecessor,bst-min-max,bst-kth-smallest">
+
+<WorkedExample id="we1" title="Successor and predecessor in one walk each (Python)" lang="python" subconcepts="bst-successor,bst-predecessor"
+  code={`class Node:
+    def __init__(self, key):
+        self.key, self.left, self.right = key, None, None
+
+def insert(n, key):
+    if n is None:
+        return Node(key)
+    if key < n.key:
+        n.left = insert(n.left, key)
+    else:
+        n.right = insert(n.right, key)
+    return n
+
+def succ(root, key):
+    best, n = None, root
+    while n:
+        if key < n.key:
+            best, n = n.key, n.left
+        else:
+            n = n.right
+    return best
+
+def pred(root, key):
+    best, n = None, root
+    while n:
+        if key > n.key:
+            best, n = n.key, n.right
+        else:
+            n = n.left
+    return best
+
+root = None
+for k in [50, 30, 70, 20, 40, 60, 80, 35, 45]:
+    root = insert(root, k)
+print(succ(root, 45), succ(root, 30), pred(root, 50), pred(root, 20))`}
+  output="50 35 45 None"
+  steps={[
+    { line: 18, note: "succ(45): turn left at 50 (best = 50), right at 30, right at 40, right at 45 → answer 50 (ancestor case).", vars: {} },
+    { line: 18, note: "succ(30): left at 50 (best 50), at 30 go right, left at 40 (best 40), left at 35 (best 35) → 35.", vars: {} },
+    { line: 26, note: "pred(50): go left to 30, right turns at 30, 40, 45 → 45. pred(20): never turns right → None.", vars: {}, out: "50 35 45 None" }
+  ]} />
+
+<WorkedExample id="we2" title="Minimum, maximum and k-th smallest (Java)" lang="java" subconcepts="bst-min-max,bst-kth-smallest"
+  code={`public class Main {
+    static class Node { int key; Node left, right; Node(int k) { key = k; } }
+    static Node insert(Node n, int k) {
+        if (n == null) return new Node(k);
+        if (k < n.key) n.left = insert(n.left, k); else n.right = insert(n.right, k);
+        return n;
+    }
+    static int count = 0, answer = -1;
+    static void kth(Node n, int k) {
+        if (n == null || answer != -1) return;
+        kth(n.left, k);
+        if (++count == k) answer = n.key;
+        kth(n.right, k);
+    }
+    public static void main(String[] args) {
+        Node root = null;
+        for (int k : new int[]{50, 30, 70, 20, 40, 60, 80, 35, 45}) root = insert(root, k);
+        Node lo = root, hi = root;
+        while (lo.left != null) lo = lo.left;
+        while (hi.right != null) hi = hi.right;
+        kth(root, 4);
+        System.out.println(lo.key + " " + hi.key + " " + answer);
+    }
+}`}
+  output="20 80 40"
+  steps={[
+    { line: 19, note: "Minimum: 50 → 30 → 20 (no left child).", vars: { "lo.key": "20" } },
+    { line: 20, note: "Maximum: 50 → 70 → 80.", vars: { "hi.key": "80" } },
+    { line: 12, note: "Inorder visits 20, 30, 35, 40 — the 4th is 40.", vars: {}, out: "20 80 40" }
+  ]} />
+
+<WorkedExample id="we3" title="Sorted output from a BST (C)" lang="c" subconcepts="bst-inorder-sorted"
+  code={`#include <stdio.h>
+struct node { int key; struct node *left, *right; };
+static struct node pool[16];
+static int used = 0, first = 1;
+struct node *insert(struct node *n, int k) {
+    if (!n) { n = &pool[used++]; n->key = k; n->left = n->right = NULL; return n; }
+    if (k < n->key) n->left = insert(n->left, k); else n->right = insert(n->right, k);
+    return n;
+}
+void inorder(const struct node *n) {
+    if (!n) return;
+    inorder(n->left);
+    printf(first ? "%d" : " %d", n->key);
+    first = 0;
+    inorder(n->right);
+}
+int main(void) {
+    int keys[] = {42, 17, 63, 8, 29, 55, 71};
+    struct node *root = NULL;
+    for (int i = 0; i < 7; i++) root = insert(root, keys[i]);
+    inorder(root);
+    printf("\\n");
+    return 0;
+}`}
+  output="8 17 29 42 55 63 71"
+  steps={[
+    { line: 20, note: "Seven keys inserted in an unsorted order.", vars: {} },
+    { line: 21, note: "Inorder visits left subtree, node, right subtree: ascending order. (This is the idea behind 'tree sort'.)", vars: {}, out: "8 17 29 42 55 63 71" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="bst-min-max,bst-successor,bst-kth-smallest">
+
+<Trap title="Minimum ≠ root.left" misconception="bst-min-is-left-child">Keep going left until there is no left child.</Trap>
+
+<Trap title="The ancestor case" misconception="successor-ancestor-case-missed">A node without a right subtree still has a successor (unless it is the maximum): the nearest ancestor you reach from a LEFT child.</Trap>
+
+<Trap title="Successor is the minimum of the right subtree" misconception="bst-successor-wrong">Not simply the right child: step right once, then all the way left.</Trap>
+
+<Trap title="k is 1-based" misconception="kth-smallest-wrong-order">The 1st smallest is the minimum; with a sorted list use index k − 1.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="bst-min-max,bst-kth-smallest">
+
+| Operation | Cost |
+| --- | --- |
+| min, max, successor, predecessor | O(h) |
+| k-th smallest by inorder walk | O(h + k) |
+| k-th smallest with subtree sizes stored | O(h) |
+| full sorted output | O(n) |
+
+h is O(log n) for a balanced tree and O(n) for a skewed one.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="bst-inorder-sorted,bst-min-max,bst-successor,bst-predecessor,bst-kth-smallest">
+
+<CheatSheet>
+
+- Inorder of a BST = sorted keys
+- min: leftmost node; max: rightmost node — O(h)
+- succ(x): right subtree's minimum, else nearest ancestor reached from a LEFT child
+- pred(x): left subtree's maximum, else nearest ancestor reached from a RIGHT child
+- Top-down: remember the last node where you turned left (succ) / right (pred)
+- k-th smallest = k-th inorder visit (index k − 1 of the sorted list)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="bst-successor,bst-min-max">
+
+<CheckYourself ids="bstp-002,bstp-003,bstp-005,bstp-011" />
+
+</Section>
