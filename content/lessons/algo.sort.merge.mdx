@@ -1,0 +1,200 @@
+---
+node: algo.sort.merge
+title: "Merge sort"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Merge two sorted arrays correctly, including the leftovers, and count the comparisons.
+- Trace recursive merge sort and list its merges in the order they actually happen.
+- Explain why merge sort is **Θ(n log n)** on every input, needs **O(n)** extra space and is **stable**.
+- Choose merge sort when it fits (linked lists, external data, stability, guaranteed worst case).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="merge-step,merge-sort-recursion-order,merge-stable-tie">
+
+**Merging** two sorted lists: repeatedly take the smaller front element; when one list is empty, copy the rest of the other.
+
+```python
+def merge(a, b):
+    i = j = 0
+    out = []
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:          # <= : ties from the LEFT keep the sort stable
+            out.append(a[i]); i += 1
+        else:
+            out.append(b[j]); j += 1
+    out.extend(a[i:])             # leftovers — one of these is empty
+    out.extend(b[j:])
+    return out
+```
+
+**Merge sort** splits, sorts each half recursively, and merges:
+
+```python
+def msort(x, lo, hi):             # sorts x[lo..hi] inclusive
+    if lo >= hi:
+        return                    # 0 or 1 element: already sorted
+    mid = (lo + hi) // 2
+    msort(x, lo, mid)
+    msort(x, mid + 1, hi)
+    x[lo:hi + 1] = merge(x[lo:mid + 1], x[mid + 1:hi + 1])
+```
+
+All the work happens **after** the recursive calls (in the merge). The left half is completely sorted before the right half is even started.
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="merge-sort-recursion-order">
+
+Sorting `[5, 2, 4, 1, 3]` — merges in the order they occur:
+
+| # | Range | Merges | Result |
+| --- | --- | --- | --- |
+| 1 | x[0..1] | [5] + [2] | 2 5 |
+| 2 | x[0..2] | [2, 5] + [4] | 2 4 5 |
+| 3 | x[3..4] | [1] + [3] | 1 3 |
+| 4 | x[0..4] | [2, 4, 5] + [1, 3] | 1 2 3 4 5 |
+
+Four merges for five elements: every merge joins two pieces into one, so n elements always need **n − 1** merges.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="merge-step,merge-sort-recursion-order,merge-stable-tie,merge-comparisons">
+
+<WorkedExample id="we1" title="Recursive merge sort, logging each merge (Python)" lang="python" subconcepts="merge-sort-recursion-order,merge-step"
+  code={`def merge(a, b):
+    out, i, j = [], 0, 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            out.append(a[i]); i += 1
+        else:
+            out.append(b[j]); j += 1
+    return out + a[i:] + b[j:]
+
+steps = []
+def msort(x, lo, hi):
+    if lo >= hi:
+        return
+    mid = (lo + hi) // 2
+    msort(x, lo, mid)
+    msort(x, mid + 1, hi)
+    x[lo:hi + 1] = merge(x[lo:mid + 1], x[mid + 1:hi + 1])
+    steps.append(" ".join(map(str, x[lo:hi + 1])))
+
+x = [5, 2, 4, 1, 3]
+msort(x, 0, 4)
+print(" | ".join(steps))`}
+  output="2 5 | 2 4 5 | 1 3 | 1 2 3 4 5"
+  steps={[
+    { line: 15, note: "msort(0, 4) → mid 2 → the left half [5, 2, 4] is sorted completely first.", vars: {} },
+    { line: 17, note: "Inside it: [5] + [2] → 2 5, then [2, 5] + [4] → 2 4 5.", vars: { steps: "['2 5', '2 4 5']" } },
+    { line: 17, note: "Then the right half: [1] + [3] → 1 3; finally the full merge.", vars: {}, out: "2 5 | 2 4 5 | 1 3 | 1 2 3 4 5" }
+  ]} />
+
+<WorkedExample id="we2" title="Array merge sort with one buffer (C)" lang="c" subconcepts="merge-step,merge-sort-recursion-order"
+  code={`#include <stdio.h>
+static int tmp[16];
+void msort(int a[], int lo, int hi) {
+    if (lo >= hi) return;
+    int mid = lo + (hi - lo) / 2;
+    msort(a, lo, mid);
+    msort(a, mid + 1, hi);
+    int i = lo, j = mid + 1, k = 0;
+    while (i <= mid && j <= hi) tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];
+    while (i <= mid) tmp[k++] = a[i++];
+    while (j <= hi) tmp[k++] = a[j++];
+    for (k = lo; k <= hi; k++) a[k] = tmp[k - lo];
+}
+int main(void) {
+    int a[] = {38, 27, 43, 3, 9, 82, 10};
+    msort(a, 0, 6);
+    for (int t = 0; t < 7; t++) printf(t ? " %d" : "%d", a[t]);
+    printf("\\n");
+    return 0;
+}`}
+  output="3 9 10 27 38 43 82"
+  steps={[
+    { line: 9, note: "Merge into tmp, taking the smaller front element (ties from the left).", vars: {} },
+    { line: 10, note: "Copy whatever remains in either half (only one of these loops does anything).", vars: {} },
+    { line: 12, note: "Copy tmp back over a[lo..hi] — inclusive of hi.", vars: {}, out: "3 9 10 27 38 43 82" }
+  ]} />
+
+<WorkedExample id="we3" title="Stability with equal keys (Java)" lang="java" subconcepts="merge-stable-tie"
+  code={`import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        String[] people = {"Ravi:30", "Asha:25", "Mehul:30", "Neha:25"};
+        List<String> list = new ArrayList<>(Arrays.asList(people));
+        list.sort(Comparator.comparingInt(p -> Integer.parseInt(p.split(":")[1])));
+        System.out.println(String.join(" ", list));
+    }
+}`}
+  output="Asha:25 Neha:25 Ravi:30 Mehul:30"
+  steps={[
+    { line: 6, note: "List.sort on objects is a stable merge sort (TimSort): equal ages keep their original order.", vars: {} },
+    { line: 7, note: "Asha before Neha and Ravi before Mehul, as in the input.", vars: {}, out: "Asha:25 Neha:25 Ravi:30 Mehul:30" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="merge-stable-tie,merge-space">
+
+| | Library sort | Algorithm | Stable? |
+| --- | --- | --- | --- |
+| **C** | `qsort` | unspecified (often not merge sort) | not guaranteed |
+| **C++** | `std::stable_sort` / `std::sort` | stable_sort: merge-based · sort: introsort | stable_sort yes · sort no |
+| **Java** | `Arrays.sort(Object[])`, `List.sort` / `Arrays.sort(int[])` | TimSort (merge-based) / dual-pivot quick sort | objects yes · primitives n/a |
+| **Python** | `sorted`, `list.sort` | TimSort (merge-based, adaptive) | yes |
+
+TimSort is a tuned merge sort that detects already-sorted runs, so it is O(n) on sorted input; plain merge sort is not.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="merge-step,merge-stable-tie">
+
+<Trap title="Copy the leftovers" misconception="merge-leftover-forgotten">When one half empties, the other still holds sorted elements; copy them all.</Trap>
+
+<Trap title="<= not <" misconception="merge-tie-right">With < the right half wins ties and equal keys swap order: the sort becomes unstable.</Trap>
+
+<Trap title="Inclusive ranges" misconception="off-by-one-bound">With x[lo..hi] inclusive, the halves are [lo..mid] and [mid + 1..hi], and the copy-back runs to k <= hi.</Trap>
+
+<Trap title="Left half first" misconception="merge-order-confused">Recursive merge sort completes the whole left half before starting the right; it does not merge level by level.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="merge-space,merge-comparisons">
+
+| | Cost |
+| --- | --- |
+| Time — best, average, worst | Θ(n log n) |
+| Merging lengths m and n | between min(m, n) and m + n − 1 comparisons |
+| Number of merges | n − 1 |
+| Extra space (arrays) | O(n) buffer + O(log n) stack |
+| Extra space (linked lists) | O(log n) stack — nodes are relinked, not copied |
+| Stable? | yes (ties from the left) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="merge-step,merge-sort-recursion-order,merge-comparisons,merge-stable-tie,merge-space">
+
+<CheatSheet>
+
+- Split → sort left → sort right → merge (work happens after the calls)
+- Merge: take the smaller front (<= for stability); copy leftovers
+- Θ(n log n) always; O(n) extra space for arrays; stable
+- n − 1 merges; merging m + n elements: min(m, n) … m + n − 1 comparisons
+- Good for linked lists, external sorting, guaranteed worst case
+- Java objects / Python use TimSort (stable, adaptive)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="merge-step,merge-sort-recursion-order,merge-stable-tie">
+
+<CheckYourself ids="mrg-001,mrg-002,mrg-004,mrg-015" />
+
+</Section>
