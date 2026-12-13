@@ -1,0 +1,177 @@
+---
+node: oop.poly.overloading
+title: "Method overloading and resolution rules"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Say what makes two methods valid **overloads** (the parameter list) and what does not (return type, parameter names).
+- Predict which overload a call picks in **Java** (exact → widening → boxing → varargs) and **C++** (exact → promotion → conversion).
+- Remember that the choice is made at **compile time** from the **declared** types — unlike overriding.
+- Recognise **ambiguous** calls (compile errors) and Python's "last definition wins".
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="overload-signature,overload-return-type-not-enough,overload-exact-vs-promotion">
+
+**Overloading** = several methods with the **same name** but **different parameter lists** (number, types or order of parameters) in the same scope.
+
+```java
+static int    area(int side)            { return side * side; }
+static int    area(int w, int h)        { return w * h; }
+static double area(double r)            { return 3.14 * r * r; }
+```
+
+`area(3)`, `area(2, 5)` and `area(1.5)` each call a different method. The compiler looks only at the **arguments' declared types** to decide.
+
+What does **not** make an overload:
+
+- a different **return type** alone (`int f(int)` and `double f(int)` → compile error: the call `f(1)` could not choose);
+- different **parameter names** (`f(int a)` vs `f(int b)` are the same signature).
+
+**Java resolution, in phases.** The compiler stops at the first phase that finds a match, and in that phase picks the **most specific** method:
+
+| Phase | Allowed conversions | Example: argument is `int 5` |
+| --- | --- | --- |
+| 1 | exact match and **widening** (byte→short→int→long→float→double, char→int; subclass→superclass) | `f(int)` if it exists, else `f(long)`, else `f(double)` |
+| 2 | + **boxing / unboxing** (int ↔ Integer) | `f(Integer)`, else `f(Object)` |
+| 3 | + **varargs** | `f(int...)` |
+
+So with `f(long)` and `f(Integer)`, `f(5)` calls **`f(long)`** — widening beats boxing.
+
+**C++** ranks each argument conversion: **exact match** (including trivial ones like array-to-pointer) > **promotion** (char/short/bool → int, float → double) > **standard conversion** (int → long, int → double, double → int…) > user-defined conversion (e.g. `const char*` → `std::string`). If two candidates tie, the call is **ambiguous** and does not compile.
+
+<Callout>Overloading is decided by the compiler from declared types (static). Overriding is decided at run time from the object's actual class (dynamic). Exam questions love to mix the two.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="overload-exact-vs-promotion,overload-ambiguity">
+
+Which overload wins? (✓ = chosen, ✗ = compile error)
+
+| Available overloads | Call | Java | C++ |
+| --- | --- | --- | --- |
+| `f(int)`, `f(double)` | `f('a')` | ✓ `f(int)` (char widens to int) | ✓ `f(int)` (promotion) |
+| `f(long)`, `f(double)` | `f(5)` | ✓ `f(long)` (most specific widening) | ✗ ambiguous (both are conversions) |
+| `f(long)`, `f(Integer)` | `f(5)` | ✓ `f(long)` (widening before boxing) | — |
+| `f(int)`, `f(double)` | `f(2.5f)` | ✓ `f(double)` | ✓ `f(double)` (promotion) |
+| `f(String)`, `f(Integer)` | `f(null)` | ✗ ambiguous | — |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="overload-exact-vs-promotion,overload-signature,python-no-overloading,overload-ambiguity">
+
+<WorkedExample id="we1" title="Java's phases: exact, widening, boxing, varargs" lang="java" subconcepts="overload-exact-vs-promotion,overload-signature"
+  code={`public class Main {
+    static String f(int x) { return "int"; }
+    static String f(long x) { return "long"; }
+    static String f(double x) { return "double"; }
+    static String f(Object x) { return "Object"; }
+    static String f(int... x) { return "varargs"; }
+    public static void main(String[] args) {
+        byte b = 1;
+        System.out.println(f(5) + " " + f(b) + " " + f(5L) + " " + f(2.5f) + " " + f("s") + " " + f());
+    }
+}`}
+  output="int int long double Object varargs"
+  steps={[
+    { line: 9, note: "f(5): exact match f(int). f(b): byte can widen to int, long or double; int is the most specific.", vars: { "f(5)": "int", "f(b)": "int" } },
+    { line: 9, note: "f(5L): exact long. f(2.5f): float widens to double. f(\"s\"): String → Object (subclass to superclass). f(): only varargs accepts zero arguments.", vars: {}, out: "int int long double Object varargs" }
+  ]} />
+
+<WorkedExample id="we2" title="Python has no overloading" lang="python" subconcepts="python-no-overloading"
+  code={`def area(r):
+    return 3 * r * r
+
+def area(w, h):
+    return w * h
+
+def size(w, h=None):
+    return w * w if h is None else w * h
+
+try:
+    area(3)
+    first = "ok"
+except TypeError:
+    first = "TypeError"
+print(first, area(2, 5), size(3), size(2, 5))`}
+  output="TypeError 10 9 10"
+  steps={[
+    { line: 4, note: "The second def REBINDS the name area; the one-parameter version is gone.", vars: { area: "area(w, h)" } },
+    { line: 11, note: "area(3) is missing h: TypeError.", vars: { first: "'TypeError'" } },
+    { line: 15, note: "Default arguments (or *args) give one function several call shapes.", vars: {}, out: "TypeError 10 9 10" }
+  ]} />
+
+<WorkedExample id="we3" title="Promotion, user conversion and static types (C++)" lang="cpp" subconcepts="overload-exact-vs-promotion,overload-signature"
+  code={`#include <iostream>
+#include <string>
+std::string f(int) { return "int"; }
+std::string f(double) { return "double"; }
+std::string f(const std::string &) { return "string"; }
+struct A { virtual ~A() {} };
+struct B : A {};
+std::string g(A &) { return "A"; }
+std::string g(B &) { return "B"; }
+int main() {
+    B b;
+    A &ref = b;
+    std::cout << f('x') << " " << f(2.5f) << " " << f("hi") << " " << g(b) << " " << g(ref) << std::endl;
+    return 0;
+}`}
+  output="int double string B A"
+  steps={[
+    { line: 13, note: "f('x'): char → int is a promotion, better than char → double (a conversion). f(2.5f): float → double is a promotion.", vars: { "f('x')": "int", "f(2.5f)": "double" } },
+    { line: 13, note: "f(\"hi\"): a const char* can only become std::string (user-defined conversion).", vars: { "f(\"hi\")": "string" } },
+    { line: 13, note: "g(ref): ref's DECLARED type is A&, so g(A&) is chosen even though the object is a B. Overloads ignore the run-time type.", vars: {}, out: "int double string B A" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="overload-exact-vs-promotion,python-no-overloading,overload-ambiguity">
+
+| | Overloading? | Resolution order | Typical ambiguity |
+| --- | --- | --- | --- |
+| **Java** | yes (methods and constructors) | exact/widening → boxing → varargs; most specific wins | `f(null)` with two reference-type overloads; `f(Integer, int)` vs `f(int, Integer)` |
+| **C++** | yes (functions, methods, operators) | exact > promotion > conversion > user-defined, per argument | `f(long)`/`f(double)` called with an `int` |
+| **Python** | no — a later `def` replaces the earlier one | — | use default values, `*args`, or `functools.singledispatch` |
+| **C** | no — every function name is unique | — | (C11 `_Generic` can imitate it) |
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="overload-return-type-not-enough,overload-ambiguity,python-no-overloading">
+
+<Trap title="Return type is not part of the signature" misconception="overload-by-return-type">`int parse(String)` and `double parse(String)` cannot coexist: compile error.</Trap>
+
+<Trap title="Static type decides" misconception="overload-by-runtime-type">`Object o = "pen"; describe(o)` calls `describe(Object)`, not `describe(String)`.</Trap>
+
+<Trap title="Widening beats boxing" misconception="java-boxing-before-widening">With `f(long)` and `f(Integer)`, `f(5)` calls `f(long)`. Varargs are considered last of all.</Trap>
+
+<Trap title="Ambiguity is an error" misconception="overload-ambiguity-missed">When two overloads match equally well, the compiler refuses — it never picks one at random.</Trap>
+
+<Trap title="Python replaces" misconception="python-overloads-kept">Only the last `def` survives; calling the old shape raises TypeError.</Trap>
+
+<Trap title="Integer division picks the int overload" misconception="promotion-ignored">`show(7 / 2)` passes the int 3, so `show(int)` runs. Write `7 / 2.0` to get the double overload.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="overload-signature,overload-return-type-not-enough,overload-exact-vs-promotion,overload-ambiguity,python-no-overloading">
+
+<CheatSheet>
+
+- Overloads differ in parameter list (count, types, order) — NOT return type or parameter names
+- Chosen at compile time from declared types (overriding: run time, actual object)
+- Java: exact/widening → boxing → varargs; most specific wins; `f(5)` with `f(long)`,`f(Integer)` → long
+- C++: exact > promotion (char/short/bool→int, float→double) > conversion > user-defined; ties → ambiguous
+- `f(null)` with two reference overloads (Java) → ambiguous
+- Python: no overloading; last def wins → use defaults / `*args`
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="overload-exact-vs-promotion,overload-return-type-not-enough">
+
+<CheckYourself ids="oop-ol-003,oop-ol-005,oop-ol-006,oop-ol-010" />
+
+</Section>
