@@ -1,0 +1,877 @@
+[
+  {
+    "id": "abs-001",
+    "subconcepts": [
+      "abstract-cannot-instantiate"
+    ],
+    "type": "error_class",
+    "difficulty": "easy",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": {
+      "java": {
+        "code": [
+          "abstract class Shape {",
+          "    abstract double area();",
+          "}",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Shape s = new Shape();",
+          "        System.out.println(s.area());",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "6": "abstract-cannot-instantiate"
+        }
+      }
+    },
+    "verify": {
+      "kind": "error_class",
+      "outcomes": {
+        "0": "compile_error",
+        "1": "ok",
+        "2": "runtime_error"
+      }
+    },
+    "options": [
+      {
+        "text": "Compile error: Shape is abstract and cannot be instantiated",
+        "correct": true
+      },
+      {
+        "text": "It prints 0.0",
+        "misconception": "abstract-instantiable",
+        "whyWrong": "There is no Shape object to call area() on; an abstract class cannot be instantiated."
+      },
+      {
+        "text": "Runtime error: AbstractMethodError",
+        "misconception": "compile-vs-runtime-confusion",
+        "whyWrong": "The compiler rejects new Shape() before the program can run."
+      }
+    ],
+    "explanation": "An abstract class has no complete implementation, so Java forbids creating it directly. Create a concrete subclass instead.",
+    "watchedVars": []
+  },
+  {
+    "id": "abs-002",
+    "subconcepts": [
+      "pure-virtual",
+      "abstract-cannot-instantiate"
+    ],
+    "type": "error_class",
+    "difficulty": "easy",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": {
+      "cpp": {
+        "code": [
+          "#include <iostream>",
+          "struct Shape {",
+          "    virtual double area() const = 0;",
+          "    virtual ~Shape() = default;",
+          "};",
+          "int main() {",
+          "    Shape s;",
+          "    std::cout << s.area() << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "3": "pure-virtual",
+          "7": "abstract-cannot-instantiate"
+        }
+      }
+    },
+    "verify": {
+      "kind": "error_class",
+      "outcomes": {
+        "0": "compile_error",
+        "1": "ok",
+        "2": "runtime_error"
+      }
+    },
+    "options": [
+      {
+        "text": "Compile error: cannot declare a variable of abstract type Shape",
+        "correct": true
+      },
+      {
+        "text": "It prints 0",
+        "misconception": "abstract-instantiable",
+        "whyWrong": "= 0 makes area pure virtual, which makes Shape abstract: no objects of it can exist."
+      },
+      {
+        "text": "Runtime error: pure virtual function called",
+        "misconception": "compile-vs-runtime-confusion",
+        "whyWrong": "Declaring a Shape object is rejected at compile time."
+      }
+    ],
+    "explanation": "A class with at least one pure virtual function is abstract in C++. Objects of it cannot be created; pointers and references to it can.",
+    "watchedVars": []
+  },
+  {
+    "id": "abs-003",
+    "subconcepts": [
+      "python-abc"
+    ],
+    "type": "error_class",
+    "difficulty": "medium",
+    "stem": "What happens when this program runs?",
+    "variants": {
+      "python": {
+        "code": [
+          "from abc import ABC, abstractmethod",
+          "",
+          "class Shape(ABC):",
+          "    @abstractmethod",
+          "    def area(self):",
+          "        ...",
+          "",
+          "class Circle(Shape):",
+          "    def perimeter(self):",
+          "        return 6",
+          "",
+          "c = Circle()",
+          "print(c.perimeter())"
+        ],
+        "lineTags": {
+          "4": "python-abc",
+          "12": "python-abc"
+        }
+      }
+    },
+    "verify": {
+      "kind": "error_class",
+      "outcomes": {
+        "0": "runtime_error",
+        "1": "ok",
+        "2": "compile_error"
+      }
+    },
+    "options": [
+      {
+        "text": "TypeError when Circle() is created: it does not implement area",
+        "correct": true
+      },
+      {
+        "text": "It prints 6, because area is never called",
+        "misconception": "abstract-check-at-call",
+        "whyWrong": "ABCs are checked when the object is created, whether or not area is ever called."
+      },
+      {
+        "text": "SyntaxError: abstract method without a body",
+        "misconception": "compile-vs-runtime-confusion",
+        "whyWrong": "'...' is a valid body; the code compiles."
+      }
+    ],
+    "explanation": "Circle inherits the abstract area without overriding it, so Circle is still abstract. Circle() raises TypeError: Can't instantiate abstract class Circle.",
+    "watchedVars": []
+  },
+  {
+    "id": "abs-004",
+    "subconcepts": [
+      "abstract-with-constructor"
+    ],
+    "type": "output",
+    "difficulty": "medium",
+    "stem": "What does this program print?",
+    "variants": {
+      "java": {
+        "code": [
+          "abstract class Account {",
+          "    protected int balance;",
+          "    Account(int opening) {",
+          "        balance = opening;",
+          "        System.out.print(\"open \");",
+          "    }",
+          "    abstract int fee();",
+          "    int net() { return balance - fee(); }",
+          "}",
+          "class Savings extends Account {",
+          "    Savings(int b) {",
+          "        super(b);",
+          "        System.out.print(\"savings \");",
+          "    }",
+          "    @Override int fee() { return 10; }",
+          "}",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Account a = new Savings(500);",
+          "        System.out.println(a.net());",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "3": "abstract-with-constructor",
+          "8": "abstract-with-constructor"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "open savings 490",
+        "correct": true
+      },
+      {
+        "text": "savings open 490",
+        "misconception": "ctor-order-derived-first",
+        "whyWrong": "super(b) runs first, so the abstract class's constructor prints before the subclass's."
+      },
+      {
+        "text": "Compile error: abstract classes cannot have constructors",
+        "misconception": "abstract-no-constructor",
+        "whyWrong": "Abstract classes can have constructors; they run when a subclass object is created."
+      },
+      {
+        "text": "open savings 500",
+        "misconception": "dynamic-dispatch-ignored",
+        "whyWrong": "net() calls fee(), which dispatches to Savings.fee() = 10."
+      }
+    ],
+    "explanation": "Constructing Savings runs Account's constructor first (open), then Savings' (savings). net() is concrete in Account but calls the subclass's fee(): 500 − 10.",
+    "watchedVars": []
+  },
+  {
+    "id": "abs-005",
+    "subconcepts": [
+      "pure-virtual"
+    ],
+    "type": "output",
+    "difficulty": "hard",
+    "stem": "What does this program print?",
+    "variants": {
+      "cpp": {
+        "code": [
+          "#include <iostream>",
+          "#include <string>",
+          "struct Report {",
+          "    virtual std::string body() const = 0;",
+          "    virtual ~Report() = default;",
+          "    std::string render() const { return \"[\" + body() + \"]\"; }",
+          "};",
+          "struct Daily : Report {",
+          "    std::string body() const override { return \"daily\"; }",
+          "};",
+          "struct Weekly : Daily {",
+          "    std::string body() const override { return \"weekly+\" + Daily::body(); }",
+          "};",
+          "int main() {",
+          "    Daily d;",
+          "    Weekly w;",
+          "    const Report &r1 = d, &r2 = w;",
+          "    std::cout << r1.render() << \" \" << r2.render() << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "4": "pure-virtual",
+          "6": "pure-virtual"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "[daily] [weekly+daily]",
+        "correct": true
+      },
+      {
+        "text": "[daily] [weekly]",
+        "misconception": "dynamic-dispatch-ignored",
+        "whyWrong": "Weekly::body explicitly calls Daily::body() and appends its result."
+      },
+      {
+        "text": "[daily] [daily]",
+        "misconception": "dynamic-dispatch-ignored",
+        "whyWrong": "render() calls body() virtually, so r2 uses Weekly's override."
+      },
+      {
+        "text": "Compile error: Report is abstract",
+        "misconception": "abstract-instantiable",
+        "whyWrong": "No Report object is created; references to an abstract type are allowed."
+      }
+    ],
+    "explanation": "render() is a concrete method in the abstract base that calls the pure virtual body(). Each object supplies its own body(); Weekly's reuses Daily's with an explicit qualified call.",
+    "watchedVars": []
+  },
+  {
+    "id": "abs-006",
+    "subconcepts": [
+      "python-abc"
+    ],
+    "type": "output",
+    "difficulty": "hard",
+    "stem": "What does this program print?",
+    "variants": {
+      "python": {
+        "code": [
+          "from abc import ABC, abstractmethod",
+          "",
+          "class Base(ABC):",
+          "    @abstractmethod",
+          "    def greet(self):",
+          "        return \"hi\"",
+          "",
+          "class Child(Base):",
+          "    def greet(self):",
+          "        return super().greet() + \"!\"",
+          "",
+          "r = Child().greet()",
+          "try:",
+          "    Base()",
+          "    b = \"made Base\"",
+          "except TypeError:",
+          "    b = \"no Base\"",
+          "print(r, b)"
+        ],
+        "lineTags": {
+          "4": "python-abc",
+          "10": "python-abc"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "hi! no Base",
+        "correct": true
+      },
+      {
+        "text": "! no Base",
+        "misconception": "abstract-check-at-call",
+        "whyWrong": "An abstract method may have a body; super().greet() runs it and returns \"hi\"."
+      },
+      {
+        "text": "hi! made Base",
+        "misconception": "abstract-instantiable",
+        "whyWrong": "Base still has an abstract method, so Base() raises TypeError."
+      },
+      {
+        "text": "TypeError on Child()",
+        "misconception": "abstract-subclass-auto-concrete",
+        "whyWrong": "Child overrides greet, so it is concrete."
+      }
+    ],
+    "explanation": "An @abstractmethod can contain code that subclasses reuse via super(). Child overrides it, so Child() is allowed; Base() is not.",
+    "watchedVars": []
+  },
+  {
+    "id": "abs-007",
+    "subconcepts": [
+      "pure-virtual",
+      "abstract-cannot-instantiate"
+    ],
+    "type": "error_class",
+    "difficulty": "exam_plus",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": {
+      "cpp": {
+        "code": [
+          "#include <iostream>",
+          "struct Device {",
+          "    virtual void start() = 0;",
+          "    virtual void stop() = 0;",
+          "    virtual ~Device() = default;",
+          "};",
+          "struct Fan : Device {",
+          "    void start() override { std::cout << \"on\" << std::endl; }",
+          "};",
+          "int main() {",
+          "    Fan f;",
+          "    f.start();",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "4": "pure-virtual",
+          "11": "abstract-cannot-instantiate"
+        }
+      }
+    },
+    "verify": {
+      "kind": "error_class",
+      "outcomes": {
+        "0": "compile_error",
+        "1": "ok",
+        "2": "runtime_error"
+      }
+    },
+    "options": [
+      {
+        "text": "Compile error: Fan is abstract because stop() is still pure virtual",
+        "correct": true
+      },
+      {
+        "text": "It prints on",
+        "misconception": "abstract-subclass-auto-concrete",
+        "whyWrong": "Fan overrides only start(); the inherited pure virtual stop() keeps Fan abstract."
+      },
+      {
+        "text": "Runtime error when stop() would be called",
+        "misconception": "abstract-check-at-call",
+        "whyWrong": "C++ rejects the object definition at compile time, even though stop() is never called."
+      }
+    ],
+    "explanation": "A derived class stays abstract until every pure virtual function is overridden. Declaring Fan f; therefore fails to compile.",
+    "watchedVars": []
+  },
+  {
+    "id": "abs-008",
+    "subconcepts": [
+      "abstract-cannot-instantiate"
+    ],
+    "type": "error_class",
+    "difficulty": "hard",
+    "stem": "Base declares no abstract methods. What happens when this program is compiled and run?",
+    "variants": {
+      "java": {
+        "code": [
+          "abstract class Base {",
+          "    void hello() { System.out.println(\"hello\"); }",
+          "}",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Base b = new Base();",
+          "        b.hello();",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "1": "abstract-cannot-instantiate",
+          "6": "abstract-cannot-instantiate"
+        }
+      }
+    },
+    "verify": {
+      "kind": "error_class",
+      "outcomes": {
+        "0": "compile_error",
+        "1": "ok",
+        "2": "runtime_error"
+      }
+    },
+    "options": [
+      {
+        "text": "Compile error: Base is abstract",
+        "correct": true
+      },
+      {
+        "text": "It prints hello, because Base has no abstract methods",
+        "misconception": "abstract-needs-abstract-method",
+        "whyWrong": "In Java the keyword abstract alone forbids instantiation."
+      },
+      {
+        "text": "Runtime error: InstantiationException",
+        "misconception": "compile-vs-runtime-confusion",
+        "whyWrong": "new on an abstract class is rejected by the compiler."
+      }
+    ],
+    "explanation": "Marking a class abstract forbids direct instances, whatever its methods. (Used for base classes that only make sense through subclasses.)",
+    "watchedVars": []
+  },
+  {
+    "id": "abs-009",
+    "subconcepts": [
+      "abstract-with-constructor"
+    ],
+    "type": "trace",
+    "difficulty": "medium",
+    "stem": "In what order are the messages printed? (The template method run() is final in the abstract class.)",
+    "variants": {
+      "java": {
+        "code": [
+          "abstract class Job {",
+          "    final void run() {",
+          "        System.out.print(\"start \");",
+          "        work();",
+          "        System.out.println(\"end\");",
+          "    }",
+          "    abstract void work();",
+          "}",
+          "class Backup extends Job {",
+          "    @Override void work() { System.out.print(\"copy \"); }",
+          "}",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Job j = new Backup();",
+          "        j.run();",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "2": "abstract-with-constructor",
+          "4": "abstract-with-constructor"
+        },
+        "verifyCode": [
+          "abstract class Job {",
+          "    final void run() {",
+          "        System.out.print(\"start \");",
+          "        work();",
+          "        System.out.println(\"end\");",
+          "    }",
+          "    abstract void work();",
+          "}",
+          "class Backup extends Job {",
+          "    @Override void work() { System.out.print(\"copy \"); }",
+          "}",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Job j = new Backup();",
+          "        j.run();",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "start copy end",
+        "correct": true
+      },
+      {
+        "text": "copy start end",
+        "misconception": "dynamic-dispatch-ignored",
+        "whyWrong": "run() prints start before calling work()."
+      },
+      {
+        "text": "start end",
+        "misconception": "abstract-instantiable",
+        "whyWrong": "work() is abstract in Job, but the object is a Backup, whose work() prints copy."
+      },
+      {
+        "text": "Compile error: run cannot call an abstract method",
+        "misconception": "abstract-no-constructor",
+        "whyWrong": "Concrete methods of an abstract class may call its abstract methods; the subclass supplies them."
+      }
+    ],
+    "explanation": "This is the template-method pattern: the abstract class fixes the steps (start, work, end) and leaves one step abstract for subclasses.",
+    "watchedVars": []
+  },
+  {
+    "id": "abs-010",
+    "subconcepts": [
+      "abstract-cannot-instantiate"
+    ],
+    "type": "syntax",
+    "difficulty": "medium",
+    "stem": "Which method declaration in Square compiles and makes the program print 9.0?",
+    "variants": {
+      "java": {
+        "code": [
+          "abstract class Shape {",
+          "    abstract double area();",
+          "}",
+          "class Square extends Shape {",
+          "    double s = 3;",
+          "    /* area declaration ? */",
+          "}",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Shape sh = new Square();",
+          "        System.out.println(sh.area());",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "2": "abstract-cannot-instantiate",
+          "6": "abstract-cannot-instantiate"
+        }
+      }
+    },
+    "verify": {
+      "kind": "syntax"
+    },
+    "options": [
+      {
+        "text": "double area() { return s * s; }",
+        "correct": true,
+        "code": {
+          "java": [
+            "abstract class Shape {",
+            "    abstract double area();",
+            "}",
+            "class Square extends Shape {",
+            "    double s = 3;",
+            "    double area() { return s * s; }",
+            "}",
+            "public class Main {",
+            "    public static void main(String[] args) {",
+            "        Shape sh = new Square();",
+            "        System.out.println(sh.area());",
+            "    }",
+            "}"
+          ]
+        }
+      },
+      {
+        "text": "double Area() { return s * s; }",
+        "misconception": "abstract-subclass-auto-concrete",
+        "whyWrong": "Area is a different method (Java is case-sensitive), so area() stays unimplemented and Square must be abstract: compile error.",
+        "code": {
+          "java": [
+            "abstract class Shape {",
+            "    abstract double area();",
+            "}",
+            "class Square extends Shape {",
+            "    double s = 3;",
+            "    double Area() { return s * s; }",
+            "}",
+            "public class Main {",
+            "    public static void main(String[] args) {",
+            "        Shape sh = new Square();",
+            "        System.out.println(sh.area());",
+            "    }",
+            "}"
+          ]
+        }
+      },
+      {
+        "text": "int area() { return 9; }",
+        "misconception": "concept-confusion",
+        "whyWrong": "An override must keep a compatible return type; int is not compatible with double here.",
+        "code": {
+          "java": [
+            "abstract class Shape {",
+            "    abstract double area();",
+            "}",
+            "class Square extends Shape {",
+            "    double s = 3;",
+            "    int area() { return 9; }",
+            "}",
+            "public class Main {",
+            "    public static void main(String[] args) {",
+            "        Shape sh = new Square();",
+            "        System.out.println(sh.area());",
+            "    }",
+            "}"
+          ]
+        }
+      },
+      {
+        "text": "private double area() { return s * s; }",
+        "misconception": "concept-confusion",
+        "whyWrong": "An override cannot reduce visibility (package-private → private).",
+        "code": {
+          "java": [
+            "abstract class Shape {",
+            "    abstract double area();",
+            "}",
+            "class Square extends Shape {",
+            "    double s = 3;",
+            "    private double area() { return s * s; }",
+            "}",
+            "public class Main {",
+            "    public static void main(String[] args) {",
+            "        Shape sh = new Square();",
+            "        System.out.println(sh.area());",
+            "    }",
+            "}"
+          ]
+        }
+      }
+    ],
+    "explanation": "To make Square concrete, it must override area() with the same signature, a compatible return type and at least the same visibility.",
+    "watchedVars": []
+  },
+  {
+    "id": "abs-011",
+    "subconcepts": [
+      "pure-virtual"
+    ],
+    "type": "syntax",
+    "difficulty": "hard",
+    "stem": "Which declaration of area in Shape compiles and makes the program print 12?",
+    "variants": {
+      "cpp": {
+        "code": [
+          "#include <iostream>",
+          "struct Shape {",
+          "    /* area declaration ? */",
+          "    virtual ~Shape() = default;",
+          "};",
+          "struct Rect : Shape {",
+          "    double area() const override { return 3 * 4; }",
+          "};",
+          "int main() {",
+          "    Rect r;",
+          "    const Shape &s = r;",
+          "    std::cout << s.area() << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "3": "pure-virtual"
+        }
+      }
+    },
+    "verify": {
+      "kind": "syntax"
+    },
+    "options": [
+      {
+        "text": "virtual double area() const = 0;",
+        "correct": true,
+        "code": {
+          "cpp": [
+            "#include <iostream>",
+            "struct Shape {",
+            "    virtual double area() const = 0;",
+            "    virtual ~Shape() = default;",
+            "};",
+            "struct Rect : Shape {",
+            "    double area() const override { return 3 * 4; }",
+            "};",
+            "int main() {",
+            "    Rect r;",
+            "    const Shape &s = r;",
+            "    std::cout << s.area() << std::endl;",
+            "    return 0;",
+            "}"
+          ]
+        }
+      },
+      {
+        "text": "abstract double area() const;",
+        "misconception": "concept-confusion",
+        "whyWrong": "C++ has no abstract keyword; pure virtual functions use = 0.",
+        "code": {
+          "cpp": [
+            "#include <iostream>",
+            "struct Shape {",
+            "    abstract double area() const;",
+            "    virtual ~Shape() = default;",
+            "};",
+            "struct Rect : Shape {",
+            "    double area() const override { return 3 * 4; }",
+            "};",
+            "int main() {",
+            "    Rect r;",
+            "    const Shape &s = r;",
+            "    std::cout << s.area() << std::endl;",
+            "    return 0;",
+            "}"
+          ]
+        }
+      },
+      {
+        "text": "virtual double area() const = 1;",
+        "misconception": "concept-confusion",
+        "whyWrong": "The only pure specifier is = 0.",
+        "code": {
+          "cpp": [
+            "#include <iostream>",
+            "struct Shape {",
+            "    virtual double area() const = 1;",
+            "    virtual ~Shape() = default;",
+            "};",
+            "struct Rect : Shape {",
+            "    double area() const override { return 3 * 4; }",
+            "};",
+            "int main() {",
+            "    Rect r;",
+            "    const Shape &s = r;",
+            "    std::cout << s.area() << std::endl;",
+            "    return 0;",
+            "}"
+          ]
+        }
+      },
+      {
+        "text": "double area() const = 0;",
+        "misconception": "concept-confusion",
+        "whyWrong": "Only virtual functions can be pure; without virtual, = 0 is an error.",
+        "code": {
+          "cpp": [
+            "#include <iostream>",
+            "struct Shape {",
+            "    double area() const = 0;",
+            "    virtual ~Shape() = default;",
+            "};",
+            "struct Rect : Shape {",
+            "    double area() const override { return 3 * 4; }",
+            "};",
+            "int main() {",
+            "    Rect r;",
+            "    const Shape &s = r;",
+            "    std::cout << s.area() << std::endl;",
+            "    return 0;",
+            "}"
+          ]
+        }
+      }
+    ],
+    "explanation": "A pure virtual function is written 'virtual … = 0;'. It makes Shape abstract and lets Rect's override be called through a Shape reference.",
+    "watchedVars": []
+  },
+  {
+    "id": "abs-012",
+    "subconcepts": [
+      "python-abc"
+    ],
+    "type": "fill_line",
+    "difficulty": "medium",
+    "stem": "Which line completes the class so that the program prints abstract 9?",
+    "variants": {
+      "python": {
+        "code": [
+          "from abc import ABC, abstractmethod",
+          "",
+          "class Shape(ABC):",
+          "    /*__BLANK__*/",
+          "    def area(self):",
+          "        ...",
+          "",
+          "class Square(Shape):",
+          "    def area(self):",
+          "        return 9",
+          "",
+          "try:",
+          "    Shape()",
+          "    first = \"created\"",
+          "except TypeError:",
+          "    first = \"abstract\"",
+          "print(first, Square().area())"
+        ],
+        "lineTags": {
+          "4": "python-abc"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "abstract 9"
+    },
+    "options": [
+      {
+        "text": "@abstractmethod",
+        "correct": true,
+        "code": {
+          "python": "@abstractmethod"
+        }
+      },
+      {
+        "text": "@staticmethod",
+        "misconception": "abstract-instantiable",
+        "whyWrong": "Shape would have no abstract method, so Shape() succeeds: 'created 9'.",
+        "code": {
+          "python": "@staticmethod"
+        }
+      },
+      {
+        "text": "@classmethod",
+        "misconception": "abstract-instantiable",
+        "whyWrong": "That makes area a class method; Shape is not abstract and Shape() succeeds.",
+        "code": {
+          "python": "@classmethod"
+        }
+      },
+      {
+        "text": "@property",
+        "misconception": "abstract-instantiable",
+        "whyWrong": "A property is not abstract either: Shape() succeeds.",
+        "code": {
+          "python": "@property"
+        }
+      }
+    ],
+    "explanation": "@abstractmethod (in a class deriving from ABC) is what makes Shape uninstantiable until a subclass overrides area.",
+    "watchedVars": []
+  }
+]

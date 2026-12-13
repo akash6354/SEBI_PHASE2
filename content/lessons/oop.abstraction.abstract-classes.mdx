@@ -1,0 +1,169 @@
+---
+node: oop.abstraction.abstract-classes
+title: "Abstract classes and pure virtual functions"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Declare abstract classes in Java (`abstract`), C++ (pure virtual `= 0`) and Python (`ABC` + `@abstractmethod`).
+- Predict compile errors and run-time errors when abstract classes are instantiated or not fully implemented.
+- Use abstract classes as base types with constructors, fields and concrete methods (the template-method pattern).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="abstract-cannot-instantiate,pure-virtual,python-abc,abstract-with-constructor">
+
+An **abstract class** describes what every subclass must be able to do, without saying how. It cannot be instantiated; it exists to be extended.
+
+```java
+abstract class Shape {
+    private final String name;
+    Shape(String name) { this.name = name; }          // constructors are allowed
+    abstract double area();                            // no body: subclasses must supply it
+    String describe() { return name + " " + area(); }  // concrete method using the abstract one
+}
+class Square extends Shape {
+    private final double s;
+    Square(double s) { super("square"); this.s = s; }
+    @Override double area() { return s * s; }
+}
+// new Shape("x")      → compile error: Shape is abstract
+// Shape sh = new Square(3);  sh.describe()  → "square 9.0"
+```
+
+| | Java | C++ | Python |
+| --- | --- | --- | --- |
+| Make a method abstract | `abstract double area();` | `virtual double area() const = 0;` (pure virtual) | `@abstractmethod def area(self): ...` in a class deriving from `ABC` |
+| Make a class abstract | keyword `abstract` (even with no abstract methods) | automatically, if it has at least one pure virtual function | automatically, if it has an unimplemented `@abstractmethod` |
+| Instantiating it | compile error | compile error | **TypeError when the object is created** |
+| Constructors, fields, concrete methods | allowed | allowed | allowed |
+| Subclass missing an implementation | must itself be declared `abstract`, else compile error | silently stays abstract; error only if you instantiate it | stays abstract; TypeError on instantiation |
+
+You can still declare **variables, parameters and references** of an abstract type — that is the point: `Shape s = new Square(3);`, `const Shape &s = sq;`.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="abstract-with-constructor,pure-virtual,python-abc">
+
+<WorkedExample id="we1" title="Constructor chain and a concrete method (Java)" lang="java" subconcepts="abstract-with-constructor,abstract-cannot-instantiate"
+  code={`abstract class Shape {
+    Shape() { System.out.print("Shape() "); }
+    abstract int area();
+    String describe() { return getClass().getSimpleName() + "=" + area(); }
+}
+class Square extends Shape {
+    int s;
+    Square(int s) { super(); this.s = s; System.out.print("Square() "); }
+    @Override int area() { return s * s; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Shape sh = new Square(3);
+        System.out.println(sh.describe());
+    }
+}`}
+  output="Shape() Square() Square=9"
+  steps={[
+    { line: 13, note: "new Square(3) first runs the abstract class's constructor (via super()), then Square's.", vars: {} },
+    { line: 14, note: "describe() is inherited from Shape; its call to area() is dispatched to Square's implementation.", vars: {}, out: "Shape() Square() Square=9" }
+  ]} />
+
+<WorkedExample id="we2" title="Pure virtual functions (C++)" lang="cpp" subconcepts="pure-virtual,abstract-cannot-instantiate"
+  code={`#include <iostream>
+struct Shape {
+    virtual double area() const = 0;
+    virtual ~Shape() = default;
+    void print() const { std::cout << area() << std::endl; }
+};
+struct Rect : Shape {
+    double w, h;
+    Rect(double w, double h) : w(w), h(h) {}
+    double area() const override { return w * h; }
+};
+int main() {
+    Rect r(2, 3.5);
+    const Shape &s = r;
+    s.print();
+    return 0;
+}`}
+  output="7"
+  steps={[
+    { line: 3, note: "= 0 makes area pure virtual, so Shape is abstract: 'Shape x;' would not compile.", vars: {} },
+    { line: 14, note: "A reference to an abstract type is fine; it refers to a concrete Rect.", vars: {} },
+    { line: 15, note: "print() calls area() virtually → Rect::area → 7.", vars: {}, out: "7" }
+  ]} />
+
+<WorkedExample id="we3" title="ABC enforcement happens at instantiation (Python)" lang="python" subconcepts="python-abc"
+  code={`from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self):
+        ...
+
+class Bad(Shape):
+    pass
+
+class Square(Shape):
+    def __init__(self, s):
+        self.s = s
+    def area(self):
+        return self.s * self.s
+
+try:
+    Bad()
+    made = "made"
+except TypeError:
+    made = "TypeError"
+print(made, Square(4).area())`}
+  output="TypeError 16"
+  steps={[
+    { line: 8, note: "Defining Bad without area() is allowed — Bad is simply still abstract.", vars: {} },
+    { line: 18, note: "Creating Bad() raises TypeError: it cannot be instantiated with an abstract method left.", vars: { made: "'TypeError'" } },
+    { line: 22, note: "Square implements area, so it can be created.", vars: {}, out: "TypeError 16" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="pure-virtual,python-abc">
+
+- **Java**: `abstract` is an explicit keyword on the class; an abstract class need not have any abstract method, and a class with an abstract method must be declared abstract.
+- **C++**: there is no `abstract` keyword; one pure virtual function makes the class abstract. A pure virtual function may still have a body (defined outside the class) that subclasses can call explicitly.
+- **Python**: abstractness is enforced only for classes whose metaclass is `ABCMeta` (inherit from `ABC`); the check happens when `__init__` would run, not at class definition.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="abstract-cannot-instantiate,abstract-with-constructor">
+
+<Trap title="No instances" misconception="abstract-instantiable">`new Shape()` / `Shape s;` does not compile; Python raises TypeError.</Trap>
+
+<Trap title="Constructors are allowed" misconception="abstract-no-constructor">They run as part of creating a subclass object.</Trap>
+
+<Trap title="Partial implementations stay abstract" misconception="abstract-subclass-auto-concrete">Implement every abstract method, or the subclass is abstract too.</Trap>
+
+<Trap title="abstract without abstract methods" misconception="abstract-needs-abstract-method">In Java, a class declared abstract cannot be instantiated even if all its methods have bodies.</Trap>
+
+<Trap title="Python checks at creation" misconception="abstract-check-at-call">The TypeError comes from `Bad()`, not from calling `area()`.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="abstract-cannot-instantiate,pure-virtual,python-abc,abstract-with-constructor">
+
+<CheatSheet>
+
+- Java: `abstract class` / `abstract void f();` · C++: `virtual void f() = 0;` · Python: `class A(ABC)` + `@abstractmethod`
+- Cannot instantiate an abstract class (Java/C++ compile error, Python TypeError at creation)
+- Abstract classes CAN have constructors, fields and concrete methods
+- Subclass must implement all abstract methods to be concrete (Java: else declare it abstract)
+- Variables/references of the abstract type are fine: `Shape s = new Square(3);`
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="abstract-cannot-instantiate,python-abc">
+
+<CheckYourself ids="abs-001,abs-003,abs-007,abs-013" />
+
+</Section>
