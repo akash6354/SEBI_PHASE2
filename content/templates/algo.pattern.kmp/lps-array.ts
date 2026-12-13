@@ -78,6 +78,25 @@ function program(lang: Lang, p: string, mut: Mut): string {
       "}",
     ].join("\n");
   }
+  if (lang === "cpp") {
+    return [
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "int main() {",
+      `    std::string p = "${p}";`,
+      "    std::vector<int> lps(p.size(), 0);",
+      `    for (size_t i = ${start}, k = 0; i < p.size(); i++) {`,
+      `        ${loop} (k > 0 && p[i] != p[k]) ${fallC};`,
+      ...(mut === "late" ? ["        lps[i] = k;"] : []),
+      "        if (p[i] == p[k]) k++;",
+      ...(mut === "late" ? [] : ["        lps[i] = k;"]),
+      "    }",
+      "    for (size_t i = 0; i < lps.size(); i++) std::cout << lps[i] << (i + 1 < lps.size() ? ' ' : '\\n');",
+      "    return 0;",
+      "}",
+    ].join("\n");
+  }
   return [
     "#include <stdio.h>",
     "#include <string.h>",
@@ -96,7 +115,7 @@ function program(lang: Lang, p: string, mut: Mut): string {
   ].join("\n");
 }
 
-const LANGS: Lang[] = ["c", "java", "python"];
+const LANGS: Lang[] = ["c", "cpp", "java", "python"];
 const WHY: Record<Exclude<Mut, null>, [string, string]> = {
   reset: ["lps-fallback-reset", "This resets k to 0 on a mismatch, losing shorter borders. The fallback is k = lps[k − 1]."],
   single: ["kmp-single-fallback", "This falls back only once per character. Keep falling back (while) until the characters match or k is 0."],

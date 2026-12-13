@@ -48,6 +48,7 @@ function describe(t: Tree): string {
 const py = (t: Tree | null): string => (!t ? "None" : !t.l && !t.r ? `Node(${t.k})` : `Node(${t.k}, ${py(t.l)}, ${py(t.r)})`);
 const java = (t: Tree | null): string => (!t ? "null" : `new Node(${t.k}, ${java(t.l)}, ${java(t.r)})`);
 const c = (t: Tree | null): string => (!t ? "NULL" : `mk(${t.k}, ${c(t.l)}, ${c(t.r)})`);
+const cpp = (t: Tree | null): string => (!t ? "nullptr" : !t.l && !t.r ? `mk(${t.k})` : `mk(${t.k}, ${cpp(t.l)}, ${cpp(t.r)})`);
 
 function seq(lang: Lang, m: Mut): string[] {
   const visit = lang === "python" ? "out.append(n.key)" : lang === "java" ? "sb.append(n.key).append(' ');" : "visit(n);";
@@ -68,6 +69,13 @@ function program(lang: Lang, t: Tree, m: Mut): string {
       "    static StringBuilder sb = new StringBuilder();", "    static void walk(Node n) {", "        if (n == null) return;", ...s.map((x) => "        " + x), "    }",
       "    public static void main(String[] args) {", `        walk(${java(t)});`, "        System.out.println(sb.toString().trim());", "    }", "}"].join("\n");
   }
+  if (lang === "cpp") {
+    return ["#include <deque>", "#include <iostream>", "struct Node { int key; Node *left, *right; };", "std::deque<Node> pool;  // owns the nodes; deque keeps their addresses stable", "bool first = true;",
+      "Node *mk(int k, Node *l = nullptr, Node *r = nullptr) {", "    pool.push_back({k, l, r});", "    return &pool.back();", "}",
+      "void visit(const Node *n) {", "    std::cout << (first ? \"\" : \" \") << n->key;", "    first = false;", "}",
+      "void walk(const Node *n) {", "    if (n == nullptr) return;", ...s.map((x) => "    " + x), "}",
+      "int main() {", `    walk(${cpp(t)});`, "    std::cout << std::endl;", "    return 0;", "}"].join("\n");
+  }
   return ["#include <stdio.h>", "struct node { int key; struct node *left, *right; };", "static struct node pool[32];", "static int used = 0, first = 1;",
     "struct node *mk(int k, struct node *l, struct node *r) {", "    struct node *n = &pool[used++];", "    n->key = k; n->left = l; n->right = r;", "    return n;", "}",
     "void visit(const struct node *n) {", "    printf(first ? \"%d\" : \" %d\", n->key);", "    first = 0;", "}",
@@ -75,7 +83,7 @@ function program(lang: Lang, t: Tree, m: Mut): string {
     "int main(void) {", `    walk(${c(t)});`, "    printf(\"\\n\");", "    return 0;", "}"].join("\n");
 }
 
-const LANGS: Lang[] = ["c", "java", "python"];
+const LANGS: Lang[] = ["c", "cpp", "java", "python"];
 const NAME: Record<Kind, string> = { pre: "preorder", in: "inorder", post: "postorder" };
 
 export const template: Template = {

@@ -75,6 +75,34 @@ function program(lang: Lang, expr: string, mut: Mut, traceAt?: number): string {
       "}",
     ].join("\n");
   }
+  if (lang === "cpp") {
+    const F = mut === "fifo";
+    const popsCpp = mut === "swap" ? ["int a = pop();", "int b = pop();"]
+      : mut === "peek" ? ["int b = pop();", "int a = st.back();"]
+      : ["int b = pop();", "int a = pop();"];
+    return [
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "std::vector<int> st;",
+      ...(F ? ["size_t bot = 0;", "int pop() { return st[bot++]; }"] : ["int pop() {", "    int v = st.back();", "    st.pop_back();", "    return v;", "}"]),
+      "int main() {",
+      `    std::string e = "${expr}";`,
+      ...(T ? ["    int k = 0;"] : []),
+      "    for (char ch : e) {",
+      "        if (ch == ' ') continue;",
+      "        if (ch >= '0' && ch <= '9') st.push_back(ch - '0');",
+      "        else {",
+      ...popsCpp.map((x) => "            " + x),
+      "            st.push_back(ch == '+' ? a + b : ch == '-' ? a - b : a * b);",
+      "        }",
+      ...(T ? [`        if (k++ == ${traceAt}) {`, `            for (size_t j = ${F ? "bot" : "0"}; j < st.size(); j++) std::cout << (j > ${F ? "bot" : "0"} ? " " : "") << st[j];`, "            std::cout << std::endl;", "            return 0;", "        }"] : []),
+      "    }",
+      "    std::cout << pop() << std::endl;",
+      "    return 0;",
+      "}",
+    ].join("\n");
+  }
   const pops = mut === "swap" ? ["int a = st.pop();", "int b = st.pop();"]
     : mut === "peek" ? ["int b = st.pop();", "int a = st.peek();"]
     : mut === "fifo" ? ["int b = st.pollLast();", "int a = st.pollLast();"]
@@ -103,7 +131,7 @@ function program(lang: Lang, expr: string, mut: Mut, traceAt?: number): string {
   ].join("\n");
 }
 
-const LANGS: Lang[] = ["c", "java", "python"];
+const LANGS: Lang[] = ["c", "cpp", "java", "python"];
 const WHY: Record<Exclude<Mut, null>, [string, string]> = {
   swap: ["postfix-operand-order", "This treats the first value popped as the LEFT operand. It is the RIGHT operand (pushed last), so every - is computed backwards."],
   peek: ["stack-pop-is-peek", "This leaves the left operand on the stack (peek instead of pop), so stale values pile up under each result."],

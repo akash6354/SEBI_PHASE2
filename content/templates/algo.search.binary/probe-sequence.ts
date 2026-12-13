@@ -80,6 +80,24 @@ function program(lang: Lang, a: number[], x: number, mut: Mut): string {
       "}",
     ].join("\n");
   }
+  if (lang === "cpp") {
+    return [
+      "#include <iostream>",
+      "#include <vector>",
+      "int main() {",
+      `    std::vector<int> a = {${a.join(", ")}};`,
+      `    int lo = 0, hi = (int)a.size() - 1, x = ${x}, found = -1;`,
+      `    while (${cond}) {`,
+      `        int mid = ${midC};`,
+      `        std::cout << ${shown} << ' ';`,
+      "        if (a[mid] == x) { found = mid; break; }",
+      `        if (${goRight}) lo = mid + 1; else hi = mid - 1;`,
+      "    }",
+      '    std::cout << "| " << found << std::endl;',
+      "    return 0;",
+      "}",
+    ].join("\n");
+  }
   return [
     "#include <stdio.h>",
     "int main(void) {",
@@ -97,7 +115,7 @@ function program(lang: Lang, a: number[], x: number, mut: Mut): string {
   ].join("\n");
 }
 
-const LANGS: Lang[] = ["c", "java", "python"];
+const LANGS: Lang[] = ["c", "cpp", "java", "python"];
 const WHY: Record<Exclude<Mut, null>, [string, string]> = {
   lt: ["bs-bounds-mixed", "This is what a loop condition of lo < hi produces: it stops when one element is left, without probing it."],
   roundup: ["off-by-one-bound", "This rounds the midpoint UP. Integer division rounds down: mid = lo + (hi − lo) / 2."],
@@ -120,7 +138,7 @@ export const template: Template = {
     const lineTags: Partial<Record<Lang, Record<string, string>>> = {};
     for (const l of LANGS) {
       code[l] = program(l, g.a, g.x, null);
-      lineTags[l] = tagLines(code[l]!, [["mid = ", "binary-search-mid"], ["lo = mid + 1", "binary-search-bounds-update"], ["while", "binary-search-loop-condition"], ["probes.append", "binary-search-probes"], ["sb.append", "binary-search-probes"], ['printf("%d "', "binary-search-probes"]]);
+      lineTags[l] = tagLines(code[l]!, [["mid = ", "binary-search-mid"], ["lo = mid + 1", "binary-search-bounds-update"], ["while", "binary-search-loop-condition"], ["probes.append", "binary-search-probes"], ["sb.append", "binary-search-probes"], ['printf("%d "', "binary-search-probes"], ["std::cout << mid", "binary-search-probes"]]);
     }
     return {
       params: { a: g.a, x: g.x },

@@ -43,6 +43,73 @@ function program(lang: Lang, keys: number[], mut: Mut): string {
       "print(*walk(root))",
     ].join("\n");
   }
+  const goLeftC = mut === "swap" ? "k > n->key" : mut === "dupleft" ? "k <= n->key" : "k < n->key";
+  if (lang === "cpp") {
+    const visit = "std::cout << (first ? \"\" : \" \") << n->key; first = false;";
+    const steps = mut === "inorder" ? ["walk(n->left.get());", visit, "walk(n->right.get());"]
+      : mut === "postorder" ? ["walk(n->left.get());", "walk(n->right.get());", visit]
+      : [visit, "walk(n->left.get());", "walk(n->right.get());"];
+    return [
+      "#include <iostream>",
+      "#include <memory>",
+      "struct Node {",
+      "    int key;",
+      "    std::unique_ptr<Node> left, right;",
+      "    explicit Node(int k) : key(k) {}",
+      "};",
+      "void insert(std::unique_ptr<Node> &n, int k) {",
+      "    if (!n) { n = std::make_unique<Node>(k); return; }",
+      `    if (${goLeftC}) insert(n->left, k);`,
+      "    else insert(n->right, k);",
+      "}",
+      "bool first = true;",
+      "void walk(const Node *n) {",
+      "    if (!n) return;",
+      ...steps.map((x) => "    " + x),
+      "}",
+      "int main() {",
+      "    std::unique_ptr<Node> root;",
+      `    for (int k : {${keys.join(", ")}}) insert(root, k);`,
+      "    walk(root.get());",
+      "    std::cout << std::endl;",
+      "    return 0;",
+      "}",
+    ].join("\n");
+  }
+  if (lang === "c") {
+    const visit = "printf(first ? \"%d\" : \" %d\", n->key); first = 0;";
+    const steps = mut === "inorder" ? ["walk(n->left);", visit, "walk(n->right);"]
+      : mut === "postorder" ? ["walk(n->left);", "walk(n->right);", visit]
+      : [visit, "walk(n->left);", "walk(n->right);"];
+    return [
+      "#include <stdio.h>",
+      "struct node { int key; struct node *left, *right; };",
+      "static struct node pool[16];",
+      "static int used = 0, first = 1;",
+      "struct node *insert(struct node *n, int k) {",
+      "    if (n == NULL) {",
+      "        n = &pool[used++];",
+      "        n->key = k; n->left = n->right = NULL;",
+      "        return n;",
+      "    }",
+      `    if (${goLeftC}) n->left = insert(n->left, k);`,
+      "    else n->right = insert(n->right, k);",
+      "    return n;",
+      "}",
+      "void walk(const struct node *n) {",
+      "    if (n == NULL) return;",
+      ...steps.map((x) => "    " + x),
+      "}",
+      "int main(void) {",
+      `    int keys[] = {${keys.join(", ")}};`,
+      "    struct node *root = NULL;",
+      `    for (int i = 0; i < ${keys.length}; i++) root = insert(root, keys[i]);`,
+      "    walk(root);",
+      "    printf(\"\\n\");",
+      "    return 0;",
+      "}",
+    ].join("\n");
+  }
   const order = mut === "inorder" ? ["walk(n.left, sb);", "sb.append(sb.length() > 0 ? \" \" : \"\").append(n.key);", "walk(n.right, sb);"]
     : mut === "postorder" ? ["walk(n.left, sb);", "walk(n.right, sb);", "sb.append(sb.length() > 0 ? \" \" : \"\").append(n.key);"]
     : ["sb.append(sb.length() > 0 ? \" \" : \"\").append(n.key);", "walk(n.left, sb);", "walk(n.right, sb);"];
@@ -70,7 +137,7 @@ function program(lang: Lang, keys: number[], mut: Mut): string {
   ].join("\n");
 }
 
-const LANGS: Lang[] = ["java", "python"];
+const LANGS: Lang[] = ["c", "cpp", "java", "python"];
 const WHY: Record<Exclude<Mut, null>, [string, string]> = {
   swap: ["bst-direction-swapped", "This builds the mirror image: larger keys sent left. Smaller keys go LEFT, larger keys go RIGHT."],
   dupleft: ["bst-duplicates-policy", "This sends equal keys to the left. The code uses key < n.key to go left, so an equal key goes RIGHT."],
@@ -93,7 +160,7 @@ export const template: Template = {
     const lineTags: Partial<Record<Lang, Record<string, string>>> = {};
     for (const l of LANGS) {
       code[l] = program(l, g.keys, null);
-      lineTags[l] = tagLines(code[l]!, [["key < n.key", "bst-insert"], ["k < n.key", "bst-insert"], ["return Node(key)", "bst-insert"], ["return new Node(k)", "bst-insert"], ["root = insert", "bst-shape-from-order"]]);
+      lineTags[l] = tagLines(code[l]!, [["key < n.key", "bst-insert"], ["k < n.key", "bst-insert"], ["k < n->key", "bst-insert"], ["return Node(key)", "bst-insert"], ["return new Node(k)", "bst-insert"], ["make_unique<Node>(k)", "bst-insert"], ["n = &pool[used++]", "bst-insert"], ["root = insert", "bst-shape-from-order"], ["insert(root, k)", "bst-shape-from-order"]]);
     }
     return {
       params: { keys: g.keys },

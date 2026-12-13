@@ -57,6 +57,20 @@ function program(lang: Lang, ops: Op[], mut: Mut): string {
       "}",
     ].join("\n");
   }
+  if (lang === "cpp") {
+    return [
+      "#include <iostream>",
+      `int a[${CAP}], top = -1;`,
+      `void push(int x) { ${mut === "postinc" ? "a[top + 1] = x; top++;" : "a[++top] = x;"} }`,
+      `void pop() { ${popBody.c} }`,
+      "int main() {",
+      ...ops.map((o) => (o.k === "push" ? `    push(${o.v});` : "    pop();")),
+      "    for (int x : a) std::cout << x << ' ';",
+      "    std::cout << \"| top = \" << top << std::endl;",
+      "    return 0;",
+      "}",
+    ].join("\n");
+  }
   return [
     "public class Main {",
     `    static int[] a = new int[${CAP}];`,
@@ -73,7 +87,7 @@ function program(lang: Lang, ops: Op[], mut: Mut): string {
   ].join("\n");
 }
 
-const LANGS: Lang[] = ["c", "java", "python"];
+const LANGS: Lang[] = ["c", "cpp", "java", "python"];
 const WHY: Record<Exclude<Mut, null>, [string, string]> = {
   erase: ["stack-pop-erases", "This clears the slot on pop. A real pop only moves top down; the old value stays in the array until a later push overwrites it."],
   peek: ["stack-pop-is-peek", "This treats pop as peek (top does not move), so later pushes land above values that should have been removed."],

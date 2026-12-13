@@ -88,6 +88,31 @@ function program(lang: Lang, kids: number[][], mut: Mut): string {
       "}",
     ].join("\n");
   }
+  if (lang === "cpp") {
+    const q = mut === "queue";
+    const vp = mut === "visitpush";
+    const loopCpp = mut === "natural" || q ? "for (size_t j = 0; j < kids[v].size(); j++)" : "for (int j = (int)kids[v].size() - 1; j >= 0; j--)";
+    return [
+      "#include <iostream>",
+      "#include <vector>",
+      "int main() {",
+      `    std::vector<std::vector<int>> kids = {${rows}};`,
+      "    std::vector<int> st = {1};",
+      ...(q ? ["    size_t head = 0;"] : []),
+      ...(vp ? ["    std::cout << 1;"] : ["    bool first = true;"]),
+      `    while (${q ? "head < st.size()" : "!st.empty()"}) {`,
+      ...(q ? ["        int v = st[head++];"] : ["        int v = st.back();", "        st.pop_back();"]),
+      ...(vp ? [] : ["        std::cout << (first ? \"\" : \" \") << v;", "        first = false;"]),
+      `        ${loopCpp} {`,
+      ...(vp ? ["            std::cout << ' ' << kids[v][j];"] : []),
+      "            st.push_back(kids[v][j]);",
+      "        }",
+      "    }",
+      "    std::cout << std::endl;",
+      "    return 0;",
+      "}",
+    ].join("\n");
+  }
   const pushLoop = mut === "natural" || mut === "queue" ? "for (int j = 0; j < kids[v].length; j++)" : "for (int j = kids[v].length - 1; j >= 0; j--)";
   return [
     "import java.util.ArrayDeque;",
@@ -111,7 +136,7 @@ function program(lang: Lang, kids: number[][], mut: Mut): string {
   ].join("\n");
 }
 
-const LANGS: Lang[] = ["c", "java", "python"];
+const LANGS: Lang[] = ["c", "cpp", "java", "python"];
 const WHY: Record<Exclude<Mut, null>, [string, string]> = {
   natural: ["stack-push-order-reversal", "This pushes the children in their natural order, so the LAST child is on top and is visited first. Pushing them in reverse keeps the first child on top."],
   queue: ["stack-fifo-confusion", "This takes work from the front (a queue), which visits level by level (breadth-first). A stack goes deep first, like recursion."],
@@ -136,7 +161,7 @@ export const template: Template = {
     const lineTags: Partial<Record<Lang, Record<string, string>>> = {};
     for (const l of LANGS) {
       code[l] = program(l, g.kids, null);
-      lineTags[l] = tagLines(code[l]!, [["st.pop()", "explicit-stack-dfs"], ["st[top--]", "explicit-stack-dfs"], ["reversed(", "push-order-reversal"], ["cnt[v] - 1", "push-order-reversal"], ["length - 1", "push-order-reversal"], ["st.append(c)", "recursion-to-stack"], ["st[++top] = kids", "recursion-to-stack"], ["st.push(kids", "recursion-to-stack"]]);
+      lineTags[l] = tagLines(code[l]!, [["st.pop()", "explicit-stack-dfs"], ["st[top--]", "explicit-stack-dfs"], ["reversed(", "push-order-reversal"], ["cnt[v] - 1", "push-order-reversal"], ["length - 1", "push-order-reversal"], ["st.append(c)", "recursion-to-stack"], ["st[++top] = kids", "recursion-to-stack"], ["st.push(kids", "recursion-to-stack"], ["st.pop_back()", "explicit-stack-dfs"], ["size() - 1", "push-order-reversal"], ["st.push_back(kids", "recursion-to-stack"]]);
     }
     const edges = g.kids.map((c, v) => (c.length ? `${v} → ${c.join(", ")}` : "")).filter(Boolean).join("; ");
     return {

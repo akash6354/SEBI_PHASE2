@@ -27,6 +27,11 @@ async function main() {
   line("coding problems", t.codingProblems, T.codingProblems);
   line("flashcards", t.flashcards, T.flashcardsPerLeaf * t.paper2Leaves);
   console.log(`  theory questions awaiting blind passes: ${t.pendingTheory}`);
+  const langs = Object.entries(t.codeByLanguage);
+  const maxL = Math.max(1, ...langs.map(([, v]) => v));
+  console.log("\nCode questions by language (authored + pool)");
+  for (const [l, v] of langs) console.log(`  ${pad(l, 8)} ${padL(v, 6)}  ${"█".repeat(Math.round((v / maxL) * 30))}`);
+  console.log(`  topics with a language behind (below half of the best-covered): ${t.nodesLangBehind}`);
   console.log("\nPaper 1 totals vs targets");
   line("essay topics", p1.essayTopics, T.essayTopics);
   line("précis passages", p1.precis, T.precis);

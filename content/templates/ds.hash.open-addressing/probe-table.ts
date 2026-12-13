@@ -43,13 +43,19 @@ function program(lang: Lang, keys: number[], m: number, kind: Kind, mut: Mut): s
       "            for (int i = 0; i < m; i++) {", `                int idx = ${idx};`, `                if (${cond}) { table[idx] = k; break; }`, "            }", "        }", "        StringBuilder sb = new StringBuilder();",
       "        for (Integer v : table) sb.append(v == null ? \"-\" : v.toString()).append(' ');", "        System.out.println(sb.toString().trim());", "    }", "}"].join("\n");
   }
+  if (lang === "cpp") {
+    const condCpp = mut === "overwrite" ? "true" : "!used[idx]";
+    return ["#include <iostream>", "#include <vector>", "int main() {", `    const int m = ${m};`, `    std::vector<int> keys = {${keys.join(", ")}}, table(m);`, "    std::vector<bool> used(m, false);", "    for (int k : keys) {", `        int h = ${hExpr};`,
+      "        for (int i = 0; i < m; i++) {", `            int idx = ${idx};`, `            if (${condCpp}) { table[idx] = k; used[idx] = true; break; }`, "        }", "    }",
+      "    for (int j = 0; j < m; j++) {", "        if (j) std::cout << ' ';", "        if (used[j]) std::cout << table[j]; else std::cout << '-';", "    }", "    std::cout << std::endl;", "    return 0;", "}"].join("\n");
+  }
   const cond = mut === "overwrite" ? "1" : "!used[idx]";
   return ["#include <stdio.h>", `#define M ${m}`, "int main(void) {", `    int keys[] = {${keys.join(", ")}}, table[M] = {0}, used[M] = {0};`, `    for (int j = 0; j < ${keys.length}; j++) {`, "        int k = keys[j];", `        int h = ${hExpr};`,
     "        for (int i = 0; i < M; i++) {", `            int idx = ${idx};`, `            if (${cond}) { table[idx] = k; used[idx] = 1; break; }`, "        }", "    }",
     "    for (int j = 0; j < M; j++) {", "        if (j) printf(\" \");", "        if (used[j]) printf(\"%d\", table[j]); else printf(\"-\");", "    }", "    printf(\"\\n\");", "    return 0;", "}"].join("\n");
 }
 
-const LANGS: Lang[] = ["c", "java", "python"];
+const LANGS: Lang[] = ["c", "cpp", "java", "python"];
 const NAME: Record<Kind, string> = { linear: "LINEAR probing (h + i) mod m", quadratic: "QUADRATIC probing (h + i²) mod m" };
 
 export const template: Template = {

@@ -55,6 +55,29 @@ function program(lang: Lang, a: number[], k: number, mut: Mut): string {
       "}",
     ].join("\n");
   }
+  if (lang === "cpp") {
+    const loopCpp = mut === "nopop"
+      ? ["        if (!st.empty() && a[i] > a[st.back()]) res[st.back()] = a[i];"]
+      : [`        while (!st.empty() && a[i] ${cmp} a[st.back()]) {`, "            res[st.back()] = a[i];", "            st.pop_back();", "        }"];
+    return [
+      "#include <iostream>",
+      "#include <vector>",
+      "int main() {",
+      `    std::vector<int> a = {${arr}};`,
+      "    std::vector<int> res(a.size(), -1), st;",
+      "    for (int i = 0; i < (int)a.size(); i++) {",
+      ...loopCpp,
+      "        st.push_back(i);",
+      `        if (i == ${k}) {`,
+      "            for (size_t j = 0; j < st.size(); j++) std::cout << (j ? \" \" : \"\") << a[st[j]];",
+      "            std::cout << std::endl;",
+      "            break;",
+      "        }",
+      "    }",
+      "    return 0;",
+      "}",
+    ].join("\n");
+  }
   const loop = mut === "nopop" ? "            if (!st.isEmpty() && a[i] > a[st.peek()]) res[st.peek()] = a[i];" : `            while (!st.isEmpty() && a[i] ${cmp} a[st.peek()]) res[st.pop()] = a[i];`;
   return [
     "import java.util.*;",
@@ -81,7 +104,7 @@ function program(lang: Lang, a: number[], k: number, mut: Mut): string {
   ].join("\n");
 }
 
-const LANGS: Lang[] = ["c", "java", "python"];
+const LANGS: Lang[] = ["c", "cpp", "java", "python"];
 const WHY: Record<Exclude<Mut, null>, [string, string]> = {
   ge: ["lt-vs-le", "This pops on >=, so an equal value removes the earlier one. Only strictly greater values resolve (and pop) a waiting index."],
   smaller: ["monotonic-stack-direction", "This pops when a SMALLER value arrives (next smaller element). For the next greater element, larger values pop the smaller ones."],
@@ -115,7 +138,7 @@ export const template: Template = {
     const lineTags: Partial<Record<Lang, Record<string, string>>> = {};
     for (const l of LANGS) {
       code[l] = program(l, a, k, null);
-      lineTags[l] = tagLines(code[l]!, [["a[i] > a[st", "monotonic-stack"], ["res[st", "next-greater-element"], ["st.append(i)", "monotonic-stack"], ["st[++top] = i", "monotonic-stack"], ["st.push(i)", "monotonic-stack"]]);
+      lineTags[l] = tagLines(code[l]!, [["a[i] > a[st", "monotonic-stack"], ["res[st", "next-greater-element"], ["st.append(i)", "monotonic-stack"], ["st[++top] = i", "monotonic-stack"], ["st.push(i)", "monotonic-stack"], ["st.push_back(i)", "monotonic-stack"]]);
     }
     return {
       params: { a, k },

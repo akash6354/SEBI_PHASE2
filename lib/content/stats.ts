@@ -9,6 +9,9 @@ import { readLedger, isVerified } from "@/lib/verify/ledger";
 import { DIFFICULTIES, MCQ_TYPES } from "./schemas";
 import { loadCodingFiles } from "./coding";
 
+/** Languages every language-neutral code topic should cover evenly (D-019). */
+export const CODE_LANGS = ["c", "cpp", "java", "python"] as const;
+
 export const TARGETS = {
   paper2Leaves: 150,
   bankedPerLeaf: 40,
@@ -42,6 +45,10 @@ export type NodeStats = {
   cells: { type: string; difficulty: string; groups: number }[];
   emptyCells: number;
   languages: Record<string, number>;
+  /** Verified code questions per language: authored rows + template pool instances. */
+  codeLangs: Record<string, number>;
+  /** Languages below half of the best-covered one (language-neutral nodes only). */
+  langsBehind: string[];
   templates: number;
   poolInstances: number;
   flashcards: number;
@@ -92,9 +99,12 @@ export async function contentStats(syl: Syllabus) {
     const okGroups = new Set(ok.map((r) => r.groupId));
     const pending = new Set(mine.filter((r) => r.input.verify.kind === "theory" && !isVerified(ledger, r.id, r.contentHash)).map((r) => r.groupId)).size;
     const tpls = templates.filter((t) => t.template.nodeIds.includes(n.id));
+    const codeLangs: Record<string, number> = Object.fromEntries(CODE_LANGS.map((l) => [l, 0]));
     const pool = tpls.reduce((s, t) => {
       const p = readPool(t.template.id);
-      return s + (p && p.version === t.template.version && p.sourceHash === t.sourceHash ? p.records.length : 0);
+      if (!(p && p.version === t.template.version && p.sourceHash === t.sourceHash)) return s;
+      for (const rec of p.records) codeLangs[rec.lang] = (codeLangs[rec.lang] ?? 0) + 1;
+      return s + p.records.length;
     }, 0);
     const tplCells = new Set(tpls.map((t) => t.template.type));
     const types = n.applicableQuestionTypes.filter((t) => MCQ_TYPES.includes(t));
@@ -105,6 +115,12 @@ export async function contentStats(syl: Syllabus) {
     const emptyCells = cells.filter((c) => c.groups === 0 && !tplCells.has(c.type as never)).length;
     const languages: Record<string, number> = {};
     for (const r of ok) languages[r.language ?? "any"] = (languages[r.language ?? "any"] ?? 0) + 1;
+    for (const r of ok) if (r.language) codeLangs[r.language] = (codeLangs[r.language] ?? 0) + 1;
+    // Language balance (D-019): a node whose code questions use two or more languages is language-neutral, so
+    // every language should reach at least half of the best-covered one. Single-language nodes are exempt.
+    const used = CODE_LANGS.filter((l) => codeLangs[l] > 0);
+    const most = Math.max(0, ...CODE_LANGS.map((l) => codeLangs[l]));
+    const behind = used.length >= 2 ? CODE_LANGS.filter((l) => codeLangs[l] < most / 2) : [];
     const lesson = lessonBy.get(n.id);
     const kinds = new Set(lesson?.sections.map((s) => s.kind) ?? []);
     const fc = flash.get(n.id) ?? 0;
@@ -116,6 +132,7 @@ export async function contentStats(syl: Syllabus) {
     if (emptyCells) gaps.push(`${emptyCells} empty type×difficulty cells`);
     if (tpls.length < TARGETS.templatesPerLeaf && n.track !== "eng") gaps.push(`${tpls.length}/${TARGETS.templatesPerLeaf} templates`);
     if (fc < TARGETS.flashcardsPerLeaf) gaps.push(`${fc}/${TARGETS.flashcardsPerLeaf} flashcards`);
+    if (behind.length) gaps.push(`languages behind: ${behind.map((l) => `${l} ${codeLangs[l]}/${most}`).join(", ")}`);
     const parts = [
       lesson ? (lesson.missingKinds.length ? 0.5 : 1) : 0,
       Math.min(1, okGroups.size / TARGETS.bankedPerLeaf),
@@ -126,7 +143,7 @@ export async function contentStats(syl: Syllabus) {
     return {
       id: n.id, title: n.title, track: n.track, tier: n.tier, weight: syl.effectiveWeight(n.id), lesson: !!lesson && lesson.missingKinds.length === 0,
       lessonMissing: lesson?.missingKinds ?? ["all"], workedExamples: lesson?.examples.length ?? 0, banked: okGroups.size, bankedRows: ok.length,
-      pendingTheory: pending, cells, emptyCells, languages, templates: tpls.length, poolInstances: pool, flashcards: fc,
+      pendingTheory: pending, cells, emptyCells, languages, codeLangs, langsBehind: behind, templates: tpls.length, poolInstances: pool, flashcards: fc,
       cheatSheet: kinds.has("cheat-sheet"), traps: kinds.has("traps"), gaps, score: parts.reduce((a, b) => a + b, 0) / parts.length,
     };
   });
@@ -143,6 +160,8 @@ export async function contentStats(syl: Syllabus) {
     flashcards: [...flash.values()].reduce((a, b) => a + b, 0),
     leavesDone: nodes.filter((n) => n.gaps.length === 0).length,
     codingProblems: loadCodingFiles().problems.length,
+    codeByLanguage: Object.fromEntries(CODE_LANGS.map((l) => [l, nodes.reduce((s, n) => s + (n.codeLangs[l] ?? 0), 0)])) as Record<string, number>,
+    nodesLangBehind: nodes.filter((n) => n.langsBehind.length > 0).length,
   };
   const paper1 = {
     essayTopics: countJsonItems("english/essays"),
