@@ -1,0 +1,72 @@
+[
+  { "id": "kmp-012", "subconcepts": ["kmp-complexity"], "type": "complexity", "difficulty": "easy",
+    "stem": "What is the worst-case time of KMP for a text of length n and a pattern of length m (including building the LPS array)?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "O(n + m)", "correct": true },
+      { "text": "O(n · m)", "misconception": "kmp-text-backtracks", "whyWrong": "That is the naive method's worst case; KMP never re-reads text characters." },
+      { "text": "O(n log m)", "misconception": "complexity-miscount", "whyWrong": "Nothing in KMP halves anything." },
+      { "text": "O(m²)", "misconception": "complexity-miscount", "whyWrong": "Building the LPS array is linear in m." }
+    ],
+    "explanation": "LPS takes O(m) and the search O(n): in each, the matched length rises by at most 1 per step and every fallback lowers it, so fallbacks are bounded by the steps." },
+  { "id": "kmp-013", "subconcepts": ["kmp-complexity", "lps-computation"], "type": "complexity", "difficulty": "medium",
+    "stem": "Building the LPS array has a while loop inside a for loop. Why is it still O(m)?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "k increases by at most 1 per iteration of the for loop, and every step of the while loop decreases k, so there are at most m − 1 while steps in total", "correct": true },
+      { "text": "The while loop runs at most once per character", "misconception": "kmp-single-fallback", "whyWrong": "It can run several times for one character; only the TOTAL over all characters is bounded." },
+      { "text": "Because the alphabet is small", "misconception": "complexity-miscount", "whyWrong": "The bound holds for any alphabet." },
+      { "text": "It is not O(m); it is O(m²) in the worst case", "misconception": "complexity-miscount", "whyWrong": "The amortised argument shows the total work is linear." }
+    ],
+    "explanation": "This is an amortised bound: k never goes below 0, rises by at most m − 1 in total, and each fallback lowers it by at least 1." },
+  { "id": "kmp-014", "subconcepts": ["kmp-complexity"], "type": "complexity", "difficulty": "hard",
+    "stem": "Which input makes the NAIVE pattern search take about n · m comparisons, while KMP stays linear?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "Text AAAA…A and pattern AA…AB", "correct": true },
+      { "text": "Text ABCDEF… with no repeated letters and any pattern", "misconception": "complexity-miscount", "whyWrong": "The naive method fails on the first or second character at most positions: about n comparisons." },
+      { "text": "A pattern that does not occur in the text at all", "misconception": "complexity-miscount", "whyWrong": "Absence alone is not enough; the cost comes from long partial matches." },
+      { "text": "A pattern of length 1", "misconception": "complexity-miscount", "whyWrong": "With m = 1, n · m is just n." }
+    ],
+    "explanation": "At every text position the naive method matches m − 1 A's before failing on B, then shifts by one and starts over. KMP keeps the matched A's (lps of AA…A is 0, 1, 2, …), so it never re-reads them." },
+  { "id": "kmp-015", "subconcepts": ["lps-definition"], "type": "concept", "difficulty": "easy",
+    "stem": "What does lps[i] mean for a pattern p?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "The length of the longest proper prefix of p[0..i] that is also a suffix of p[0..i]", "correct": true },
+      { "text": "The length of the longest repeated substring in p[0..i]", "misconception": "lps-any-repeat", "whyWrong": "Only prefixes that are also suffixes count; a repeat in the middle does not." },
+      { "text": "The length of the longest prefix of p[0..i] that is also a suffix, including p[0..i] itself", "misconception": "lps-not-proper", "whyWrong": "The whole string would always qualify, making lps[i] = i + 1. The prefix must be proper." },
+      { "text": "The index of the last occurrence of p[i] in p", "misconception": "concept-confusion", "whyWrong": "That is a bad-character table (used by Boyer–Moore), not LPS." }
+    ],
+    "explanation": "lps stands for longest proper prefix which is also a suffix (a 'border'). It tells KMP how much of a partial match can be kept after a mismatch." },
+  { "id": "kmp-016", "subconcepts": ["kmp-fallback"], "type": "concept", "difficulty": "medium",
+    "stem": "During KMP, j pattern characters have matched and the next text character does not match p[j] (j > 0). What happens?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "The text index stays; j becomes lps[j − 1] and the same text character is compared again", "correct": true },
+      { "text": "The text index moves back j − 1 places and j becomes 0", "misconception": "kmp-text-backtracks", "whyWrong": "That is the naive method. KMP never moves back in the text." },
+      { "text": "Both indices advance by one", "misconception": "kmp-text-backtracks", "whyWrong": "The mismatching character might still match an earlier pattern position, so it is compared again." },
+      { "text": "j becomes 0 and the text index advances", "misconception": "lps-fallback-reset", "whyWrong": "That throws away the border kept by lps and can miss matches." }
+    ],
+    "explanation": "The last lps[j − 1] text characters already match the pattern's first lps[j − 1] characters, so KMP continues from there, comparing the same text character against p[lps[j − 1]]." },
+  { "id": "kmp-017", "subconcepts": ["lps-definition"], "type": "concept", "difficulty": "hard",
+    "stem": "A pattern of length 8 has lps[7] = 5. What is the length of its smallest period (the smallest shift after which the pattern overlaps itself consistently)?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "3", "correct": true },
+      { "text": "5", "misconception": "lps-any-repeat", "whyWrong": "5 is the length of the border; the period is m − lps[m − 1]." },
+      { "text": "8", "misconception": "lps-not-proper", "whyWrong": "A border of length 5 means the pattern repeats sooner than its full length." },
+      { "text": "13", "misconception": "concept-confusion", "whyWrong": "The period cannot exceed the length of the pattern." }
+    ],
+    "explanation": "If a prefix of length 5 equals the suffix of length 5, then p[i] = p[i + 3] for every valid i: the pattern has period 8 − 5 = 3 (for example ABCABCAB)." },
+  { "id": "kmp-018", "subconcepts": ["kmp-fallback"], "type": "concept", "difficulty": "exam_plus",
+    "stem": "After 6 characters matched, a mismatch occurs and lps[5] = 2. By how many positions does the pattern effectively slide along the text?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "4", "correct": true },
+      { "text": "1", "misconception": "kmp-text-backtracks", "whyWrong": "Sliding by one is what the naive method does." },
+      { "text": "2", "misconception": "lps-any-repeat", "whyWrong": "2 is the number of characters KEPT, not the slide." },
+      { "text": "6", "misconception": "lps-fallback-reset", "whyWrong": "Sliding past all 6 matched characters would skip a possible match that uses the 2-character border." }
+    ],
+    "explanation": "The pattern keeps its first 2 characters aligned with the last 2 matched text characters, so it slides by j − lps[j − 1] = 6 − 2 = 4." }
+]
