@@ -1,0 +1,195 @@
+---
+node: ds.bst.balance
+title: "Skewed vs balanced trees, AVL rotations"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Explain why insertion order decides a plain BST's height, and when it degrades to O(n).
+- Compute balance factors and recognise the four AVL cases: LL, RR, LR, RL.
+- Perform single and double rotations by hand and give the resulting preorder.
+- State the AVL height bound and the costs it guarantees.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="skewed-bst,balance-factor,avl-ll-rotation,avl-rr-rotation,avl-lr-rl-rotation,bst-height-complexity">
+
+**Skewed trees.** BST operations cost O(h). Inserting 1, 2, 3, …, n in order makes every key a right child of the previous one: a chain with h = n, so search is O(n) — no better than a list.
+
+**AVL trees** keep every node's **balance factor** — height(left) − height(right) — in {−1, 0, +1}. After an insertion, walk back up; at the **lowest** node whose factor becomes ±2, apply one of four fixes:
+
+| Case | Where the new key went (from the unbalanced node z) | Fix |
+| --- | --- | --- |
+| LL | left child's left subtree | single **right** rotation at z |
+| RR | right child's right subtree | single **left** rotation at z |
+| LR | left child's right subtree | left-rotate z.left, then right-rotate z |
+| RL | right child's left subtree | right-rotate z.right, then left-rotate z |
+
+**Right rotation at y** (x = y.left): x becomes the subtree root, y becomes x's right child, and x's old right subtree becomes y's left subtree. A left rotation is the mirror image. Rotations take O(1) and **keep the inorder order**, so the tree stays a BST.
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="avl-lr-rl-rotation">
+
+Inserting 40, 20, 60, 10, 30, 25 — the last key creates an LR case at 40:
+
+<TreeViz frames={[
+  { op: "before", tree: [40, [20, [10], [30, [25]]], [60]], mark: [40], note: "40: left height 3, right height 1 → balance +2; 25 went into the RIGHT subtree of the left child 20 → LR" },
+  { op: "rotate 20 left", tree: [40, [30, [20, [10], [25]]], [60]], mark: [30], note: "first rotation turns the zig-zag into a straight left line (LL shape)" },
+  { op: "rotate 40 right", tree: [30, [20, [10], [25]], [40, null, [60]]], mark: [30], note: "second rotation: 30 becomes the root; every balance factor is now in {−1, 0, +1}" }
+]} />
+
+Preorder: **30 20 10 25 40 60**. Inorder is still 10 20 25 30 40 60.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="skewed-bst,avl-rr-rotation,avl-ll-rotation">
+
+<WorkedExample id="we1" title="Sorted input: plain BST vs AVL (Python)" lang="python" subconcepts="skewed-bst,avl-rr-rotation,bst-height-complexity"
+  code={`class Node:
+    def __init__(self, key):
+        self.key, self.left, self.right, self.h = key, None, None, 1
+
+def h(n):
+    return n.h if n else 0
+
+def fix(n):
+    n.h = 1 + max(h(n.left), h(n.right))
+
+def rotate_left(x):
+    y = x.right
+    x.right, y.left = y.left, x
+    fix(x); fix(y)
+    return y
+
+def insert(n, k, balance):
+    if n is None:
+        return Node(k)
+    if k < n.key:
+        n.left = insert(n.left, k, balance)
+    else:
+        n.right = insert(n.right, k, balance)
+    fix(n)
+    if balance and h(n.right) - h(n.left) > 1:
+        return rotate_left(n)
+    return n
+
+plain = avl = None
+for k in range(1, 16):
+    plain = insert(plain, k, False)
+    avl = insert(avl, k, True)
+print(h(plain), h(avl), avl.key)`}
+  output="15 4 8"
+  steps={[
+    { line: 31, note: "Without rebalancing, 15 sorted keys form a chain: height 15.", vars: {} },
+    { line: 25, note: "With rebalancing, every right-heavy node is fixed by a left rotation (only RR cases occur with ascending keys).", vars: {} },
+    { line: 33, note: "The AVL tree is perfect: height 4, root 8.", vars: {}, out: "15 4 8" }
+  ]} />
+
+<WorkedExample id="we2" title="An LL case and a rotation below the root (Java)" lang="java" subconcepts="avl-ll-rotation,balance-factor"
+  code={`public class Main {
+    static class Node { int key, h = 1; Node left, right; Node(int k) { key = k; } }
+    static int h(Node n) { return n == null ? 0 : n.h; }
+    static void fix(Node n) { n.h = 1 + Math.max(h(n.left), h(n.right)); }
+    static Node rotateRight(Node y) {
+        Node x = y.left;
+        y.left = x.right;
+        x.right = y;
+        fix(y); fix(x);
+        return x;
+    }
+    static Node insert(Node n, int k) {
+        if (n == null) return new Node(k);
+        if (k < n.key) n.left = insert(n.left, k); else n.right = insert(n.right, k);
+        fix(n);
+        if (h(n.left) - h(n.right) > 1) return rotateRight(n);
+        return n;
+    }
+    static String pre(Node n) { return n == null ? "" : n.key + " " + pre(n.left) + pre(n.right); }
+    public static void main(String[] args) {
+        Node root = null;
+        for (int k : new int[]{50, 40, 30, 20, 10}) root = insert(root, k);
+        System.out.println(pre(root).trim());
+    }
+}`}
+  output="40 20 10 30 50"
+  steps={[
+    { line: 16, note: "Inserting 30 makes 50 left-heavy (+2): right rotation → 40(30, 50).", vars: {} },
+    { line: 16, note: "Inserting 10 makes 30 left-heavy (+2) — the LOWEST unbalanced node, not the root: right rotation there → 20(10, 30).", vars: {} },
+    { line: 23, note: "Preorder of 40(20(10, 30), 50).", vars: {}, out: "40 20 10 30 50" }
+  ]} />
+
+<WorkedExample id="we3" title="Height of a skewed tree (C)" lang="c" subconcepts="skewed-bst"
+  code={`#include <stdio.h>
+struct node { int key; struct node *left, *right; };
+static struct node pool[64];
+static int used = 0;
+struct node *insert(struct node *n, int k) {
+    if (!n) { n = &pool[used++]; n->key = k; n->left = n->right = NULL; return n; }
+    if (k < n->key) n->left = insert(n->left, k); else n->right = insert(n->right, k);
+    return n;
+}
+int height(const struct node *n) {
+    if (!n) return 0;
+    int a = height(n->left), b = height(n->right);
+    return 1 + (a > b ? a : b);
+}
+int main(void) {
+    struct node *desc = NULL, *mixed = NULL;
+    for (int k = 20; k >= 1; k--) desc = insert(desc, k);
+    int order[] = {8, 4, 12, 2, 6, 10, 14, 1, 3, 5, 7, 9, 11, 13, 15};
+    for (int i = 0; i < 15; i++) mixed = insert(mixed, order[i]);
+    printf("%d %d\\n", height(desc), height(mixed));
+    return 0;
+}`}
+  output="20 4"
+  steps={[
+    { line: 17, note: "Descending keys: each new key is the left child of the previous one — a left chain of height 20.", vars: {} },
+    { line: 19, note: "Inserting 15 keys middle-first (level by level) builds a perfect tree of height 4 with no rotations.", vars: {}, out: "20 4" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="avl-lr-rl-rotation,balance-factor">
+
+<Trap title="Zig-zag needs two rotations" misconception="avl-rotation-wrong-type">LR and RL cases cannot be fixed with one rotation.</Trap>
+
+<Trap title="Rotate at the lowest unbalanced node" misconception="avl-rotation-at-root-only">Walk up from the new leaf; the first node with |bf| = 2 is where you rotate.</Trap>
+
+<Trap title="Heights, not node counts" misconception="balance-factor-sign">The balance factor compares subtree heights; ±1 is allowed, ±2 is not.</Trap>
+
+<Trap title="Plain BSTs do not rebalance" misconception="skewed-bst-assumed-balanced">Sorted input gives height n and O(n) operations.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="bst-height-complexity">
+
+| Tree | Height | Search / insert / delete |
+| --- | --- | --- |
+| Plain BST, random order | O(log n) expected | O(log n) expected |
+| Plain BST, sorted order | n | O(n) |
+| AVL | ≤ ≈ 1.44 log₂ n | O(log n) worst case |
+| Rotations per insertion (AVL) | at most one single or double rotation | O(1) each |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="skewed-bst,balance-factor,avl-ll-rotation,avl-rr-rotation,avl-lr-rl-rotation,bst-height-complexity">
+
+<CheatSheet>
+
+- Sorted inserts into a plain BST → chain, height n, O(n) operations
+- Balance factor = h(left) − h(right) ∈ {−1, 0, +1} in an AVL tree
+- LL → right rotate · RR → left rotate · LR → left(child) + right(node) · RL → right(child) + left(node)
+- Rotate at the LOWEST unbalanced ancestor; one (single/double) rotation fixes an insertion
+- Rotations keep inorder order; AVL height ≤ 1.44 log₂ n; min nodes N(h) = F(h + 2) − 1
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="avl-lr-rl-rotation,skewed-bst">
+
+<CheckYourself ids="avl-001,avl-003,avl-006,avl-011" />
+
+</Section>

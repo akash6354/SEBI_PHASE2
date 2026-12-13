@@ -1,0 +1,648 @@
+[
+  {
+    "id": "avl-001",
+    "subconcepts": [
+      "avl-rr-rotation",
+      "skewed-bst"
+    ],
+    "type": "output",
+    "difficulty": "easy",
+    "stem": "Keys 10, 20, 30 are inserted in that order into an empty AVL tree. The program prints the preorder. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Node:",
+          "    def __init__(self, key):",
+          "        self.key, self.left, self.right, self.h = key, None, None, 1",
+          "",
+          "def h(n):",
+          "    return n.h if n else 0",
+          "",
+          "def fix(n):",
+          "    n.h = 1 + max(h(n.left), h(n.right))",
+          "",
+          "def rotate_right(y):",
+          "    x = y.left",
+          "    y.left, x.right = x.right, y",
+          "    fix(y); fix(x)",
+          "    return x",
+          "",
+          "def rotate_left(x):",
+          "    y = x.right",
+          "    x.right, y.left = y.left, x",
+          "    fix(x); fix(y)",
+          "    return y",
+          "",
+          "def insert(n, k):",
+          "    if n is None:",
+          "        return Node(k)",
+          "    if k < n.key:",
+          "        n.left = insert(n.left, k)",
+          "    else:",
+          "        n.right = insert(n.right, k)",
+          "    fix(n)",
+          "    b = h(n.left) - h(n.right)",
+          "    if b > 1 and k < n.left.key:",
+          "        return rotate_right(n)",
+          "    if b < -1 and k >= n.right.key:",
+          "        return rotate_left(n)",
+          "    if b > 1:",
+          "        n.left = rotate_left(n.left)",
+          "        return rotate_right(n)",
+          "    if b < -1:",
+          "        n.right = rotate_right(n.right)",
+          "        return rotate_left(n)",
+          "    return n",
+          "",
+          "def preorder(n):",
+          "    return [] if n is None else [n.key] + preorder(n.left) + preorder(n.right)",
+          "",
+          "root = None",
+          "for k in [10, 20, 30]:",
+          "    root = insert(root, k)",
+          "print(*preorder(root))"
+        ],
+        "lineTags": {
+          "31": "balance-factor",
+          "33": "avl-ll-rotation",
+          "35": "avl-rr-rotation",
+          "37": "avl-lr-rl-rotation"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "20 10 30",
+        "correct": true
+      },
+      {
+        "text": "10 20 30",
+        "misconception": "skewed-bst-assumed-balanced",
+        "whyWrong": "That is the plain BST without rebalancing. AVL rotates whenever a node's balance factor reaches ±2."
+      },
+      {
+        "text": "30 20 10",
+        "misconception": "avl-rotation-wrong-type",
+        "whyWrong": "A left rotation at 10 makes its right child 20 the new root, not 30."
+      },
+      {
+        "text": "20 30 10",
+        "misconception": "bst-direction-swapped",
+        "whyWrong": "After the rotation 10 is 20's LEFT child (smaller) and 30 its right child; preorder lists the left child first."
+      }
+    ],
+    "explanation": "After 30, node 10 has balance factor −2 with the new key in its right child's right subtree (RR case): one left rotation makes 20 the root.",
+    "watchedVars": [
+      "root"
+    ]
+  },
+  {
+    "id": "avl-002",
+    "subconcepts": [
+      "avl-ll-rotation"
+    ],
+    "type": "output",
+    "difficulty": "medium",
+    "stem": "Keys 50, 40, 30, 20, 10 are inserted in that order into an empty AVL tree. The program prints the preorder. What is printed?",
+    "variants": {
+      "java": {
+        "code": [
+          "public class Main {",
+          "    static class Node { int key, ht = 1; Node l, r; Node(int k) { key = k; } }",
+          "    static int ht(Node n) { return n == null ? 0 : n.ht; }",
+          "    static void upd(Node n) { n.ht = 1 + Math.max(ht(n.l), ht(n.r)); }",
+          "    static Node rotR(Node y) { Node x = y.l; y.l = x.r; x.r = y; upd(y); upd(x); return x; }",
+          "    static Node rotL(Node x) { Node y = x.r; x.r = y.l; y.l = x; upd(x); upd(y); return y; }",
+          "    static Node add(Node n, int k) {",
+          "        if (n == null) return new Node(k);",
+          "        if (k < n.key) n.l = add(n.l, k); else n.r = add(n.r, k);",
+          "        upd(n);",
+          "        int bf = ht(n.l) - ht(n.r);",
+          "        if (bf > 1) {",
+          "            if (k >= n.l.key) n.l = rotL(n.l);",
+          "            return rotR(n);",
+          "        }",
+          "        if (bf < -1) {",
+          "            if (k < n.r.key) n.r = rotR(n.r);",
+          "            return rotL(n);",
+          "        }",
+          "        return n;",
+          "    }",
+          "    static void pre(Node n, StringBuilder sb) { if (n == null) return; sb.append(n.key).append(' '); pre(n.l, sb); pre(n.r, sb); }",
+          "    public static void main(String[] args) {",
+          "        Node root = null;",
+          "        for (int k : new int[]{50, 40, 30, 20, 10}) root = add(root, k);",
+          "        StringBuilder sb = new StringBuilder();",
+          "        pre(root, sb);",
+          "        System.out.println(sb.toString().trim());",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "11": "balance-factor",
+          "14": "avl-ll-rotation"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "40 20 10 30 50",
+        "correct": true
+      },
+      {
+        "text": "50 40 30 20 10",
+        "misconception": "skewed-bst-assumed-balanced",
+        "whyWrong": "That is the plain BST without rebalancing. AVL rotates whenever a node's balance factor reaches ±2."
+      },
+      {
+        "text": "10 20 30 40 50",
+        "misconception": "inorder-sorted-any-tree",
+        "whyWrong": "That is the inorder (sorted) order; the program prints PREORDER."
+      },
+      {
+        "text": "30 20 10 40 50",
+        "misconception": "avl-rotation-at-root-only",
+        "whyWrong": "The rotation happens at the LOWEST unbalanced node (30), not at the root."
+      }
+    ],
+    "explanation": "30 unbalances 50 (LL) → right rotation: 40(30, 50). 20 then 10 unbalance 30 (LL) → right rotation there: 20(10, 30). Final preorder 40 20 10 30 50.",
+    "watchedVars": [
+      "root"
+    ]
+  },
+  {
+    "id": "avl-003",
+    "subconcepts": [
+      "avl-lr-rl-rotation",
+      "balance-factor"
+    ],
+    "type": "output",
+    "difficulty": "hard",
+    "stem": "Keys 40, 20, 60, 10, 30, 25 are inserted in that order into an empty AVL tree. The program prints the preorder. What is printed?",
+    "variants": {
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "struct node { int key, ht; struct node *l, *r; };",
+          "static struct node pool[32];",
+          "static int used = 0, first = 1;",
+          "static int ht(struct node *n) { return n ? n->ht : 0; }",
+          "static void upd(struct node *n) { int a = ht(n->l), b = ht(n->r); n->ht = 1 + (a > b ? a : b); }",
+          "static struct node *rot_r(struct node *y) { struct node *x = y->l; y->l = x->r; x->r = y; upd(y); upd(x); return x; }",
+          "static struct node *rot_l(struct node *x) { struct node *y = x->r; x->r = y->l; y->l = x; upd(x); upd(y); return y; }",
+          "struct node *add(struct node *n, int k) {",
+          "    if (!n) { n = &pool[used++]; n->key = k; n->ht = 1; n->l = n->r = NULL; return n; }",
+          "    if (k < n->key) n->l = add(n->l, k); else n->r = add(n->r, k);",
+          "    upd(n);",
+          "    int bf = ht(n->l) - ht(n->r);",
+          "    if (bf > 1) { if (k >= n->l->key) n->l = rot_l(n->l); return rot_r(n); }",
+          "    if (bf < -1) { if (k < n->r->key) n->r = rot_r(n->r); return rot_l(n); }",
+          "    return n;",
+          "}",
+          "void pre(const struct node *n) { if (!n) return; printf(first ? \"%d\" : \" %d\", n->key); first = 0; pre(n->l); pre(n->r); }",
+          "int main(void) {",
+          "    int keys[] = {40, 20, 60, 10, 30, 25};",
+          "    struct node *root = NULL;",
+          "    for (int i = 0; i < 6; i++) root = add(root, keys[i]);",
+          "    pre(root);",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "13": "balance-factor",
+          "14": "avl-lr-rl-rotation"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "30 20 10 25 40 60",
+        "correct": true
+      },
+      {
+        "text": "40 20 10 30 25 60",
+        "misconception": "skewed-bst-assumed-balanced",
+        "whyWrong": "That is the plain BST without rebalancing. AVL rotates whenever a node's balance factor reaches ±2."
+      },
+      {
+        "text": "20 10 40 30 25 60",
+        "misconception": "avl-rotation-wrong-type",
+        "whyWrong": "That applies a SINGLE rotation in a zig-zag (LR/RL) case; it needs a double rotation."
+      },
+      {
+        "text": "10 20 25 30 40 60",
+        "misconception": "inorder-sorted-any-tree",
+        "whyWrong": "That is the inorder (sorted) order; the program prints PREORDER."
+      }
+    ],
+    "explanation": "25 makes 40 unbalanced (+2) with the new key in the RIGHT subtree of its left child 20: an LR case. Rotate 20 left, then 40 right: 30 becomes the root.",
+    "watchedVars": [
+      "root"
+    ]
+  },
+  {
+    "id": "avl-004",
+    "subconcepts": [
+      "avl-lr-rl-rotation"
+    ],
+    "type": "output",
+    "difficulty": "exam_plus",
+    "stem": "Keys 30, 10, 50, 40, 60, 45 are inserted in that order into an empty AVL tree. The program prints the preorder. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "class AVL:",
+          "    def __init__(self):",
+          "        self.root = None",
+          "",
+          "    @staticmethod",
+          "    def _h(n):",
+          "        return n[3] if n else 0",
+          "",
+          "    def _node(self, key, left=None, right=None):",
+          "        return [key, left, right, 1 + max(self._h(left), self._h(right))]",
+          "",
+          "    def _rot_right(self, y):",
+          "        x = y[1]",
+          "        return self._node(x[0], x[1], self._node(y[0], x[2], y[2]))",
+          "",
+          "    def _rot_left(self, x):",
+          "        y = x[2]",
+          "        return self._node(y[0], self._node(x[0], x[1], y[1]), y[2])",
+          "",
+          "    def _add(self, n, k):",
+          "        if n is None:",
+          "            return self._node(k)",
+          "        if k < n[0]:",
+          "            n = self._node(n[0], self._add(n[1], k), n[2])",
+          "        else:",
+          "            n = self._node(n[0], n[1], self._add(n[2], k))",
+          "        bf = self._h(n[1]) - self._h(n[2])",
+          "        if bf > 1:",
+          "            if k >= n[1][0]:",
+          "                n = self._node(n[0], self._rot_left(n[1]), n[2])",
+          "            return self._rot_right(n)",
+          "        if bf < -1:",
+          "            if k < n[2][0]:",
+          "                n = self._node(n[0], n[1], self._rot_right(n[2]))",
+          "            return self._rot_left(n)",
+          "        return n",
+          "",
+          "    def add(self, k):",
+          "        self.root = self._add(self.root, k)",
+          "",
+          "    def preorder(self, n):",
+          "        return [] if n is None else [n[0]] + self.preorder(n[1]) + self.preorder(n[2])",
+          "",
+          "t = AVL()",
+          "for k in [30, 10, 50, 40, 60, 45]:",
+          "    t.add(k)",
+          "print(*t.preorder(t.root))"
+        ],
+        "lineTags": {
+          "27": "balance-factor",
+          "34": "avl-lr-rl-rotation"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "40 30 10 50 45 60",
+        "correct": true
+      },
+      {
+        "text": "30 10 50 40 45 60",
+        "misconception": "skewed-bst-assumed-balanced",
+        "whyWrong": "That is the plain BST without rebalancing. AVL rotates whenever a node's balance factor reaches ±2."
+      },
+      {
+        "text": "50 30 10 40 45 60",
+        "misconception": "avl-rotation-wrong-type",
+        "whyWrong": "That applies a SINGLE rotation in a zig-zag (LR/RL) case; it needs a double rotation."
+      },
+      {
+        "text": "10 30 40 45 50 60",
+        "misconception": "inorder-sorted-any-tree",
+        "whyWrong": "That is the inorder (sorted) order; the program prints PREORDER."
+      }
+    ],
+    "explanation": "45 makes 30 unbalanced (−2) with the new key in the LEFT subtree of its right child 50: an RL case. Rotate 50 right, then 30 left: 40 becomes the root.",
+    "watchedVars": [
+      "root"
+    ]
+  },
+  {
+    "id": "avl-005",
+    "subconcepts": [
+      "avl-rr-rotation",
+      "bst-height-complexity"
+    ],
+    "type": "output",
+    "difficulty": "hard",
+    "stem": "Keys 1, 2, 3, 4, 5, 6, 7 are inserted in that order into an empty AVL tree. (The keys arrive in sorted order.) The program prints the preorder. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Node:",
+          "    def __init__(self, key):",
+          "        self.key, self.left, self.right, self.h = key, None, None, 1",
+          "",
+          "def h(n):",
+          "    return n.h if n else 0",
+          "",
+          "def fix(n):",
+          "    n.h = 1 + max(h(n.left), h(n.right))",
+          "",
+          "def rotate_right(y):",
+          "    x = y.left",
+          "    y.left, x.right = x.right, y",
+          "    fix(y); fix(x)",
+          "    return x",
+          "",
+          "def rotate_left(x):",
+          "    y = x.right",
+          "    x.right, y.left = y.left, x",
+          "    fix(x); fix(y)",
+          "    return y",
+          "",
+          "def insert(n, k):",
+          "    if n is None:",
+          "        return Node(k)",
+          "    if k < n.key:",
+          "        n.left = insert(n.left, k)",
+          "    else:",
+          "        n.right = insert(n.right, k)",
+          "    fix(n)",
+          "    b = h(n.left) - h(n.right)",
+          "    if b > 1 and k < n.left.key:",
+          "        return rotate_right(n)",
+          "    if b < -1 and k >= n.right.key:",
+          "        return rotate_left(n)",
+          "    if b > 1:",
+          "        n.left = rotate_left(n.left)",
+          "        return rotate_right(n)",
+          "    if b < -1:",
+          "        n.right = rotate_right(n.right)",
+          "        return rotate_left(n)",
+          "    return n",
+          "",
+          "def preorder(n):",
+          "    return [] if n is None else [n.key] + preorder(n.left) + preorder(n.right)",
+          "",
+          "root = None",
+          "for k in [1, 2, 3, 4, 5, 6, 7]:",
+          "    root = insert(root, k)",
+          "print(*preorder(root))"
+        ],
+        "lineTags": {
+          "31": "balance-factor",
+          "33": "avl-ll-rotation",
+          "35": "avl-rr-rotation",
+          "37": "avl-lr-rl-rotation"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "4 2 1 3 6 5 7",
+        "correct": true
+      },
+      {
+        "text": "1 2 3 4 5 6 7",
+        "misconception": "skewed-bst-assumed-balanced",
+        "whyWrong": "That is the plain BST without rebalancing. AVL rotates whenever a node's balance factor reaches ±2."
+      },
+      {
+        "text": "4 2 6 1 3 5 7",
+        "misconception": "wrong-traversal-order",
+        "whyWrong": "That is LEVEL order of the final tree; preorder finishes 2's subtree (2 1 3) before visiting 6."
+      },
+      {
+        "text": "1 3 2 5 7 6 4",
+        "misconception": "wrong-traversal-order",
+        "whyWrong": "That is POSTORDER; preorder lists each node before its subtrees."
+      }
+    ],
+    "explanation": "Every RR imbalance is fixed by a left rotation (at 1, 3, 2, then 5). Sorted input that would make a plain BST a chain of height 7 gives a perfect AVL tree of height 3.",
+    "watchedVars": [
+      "root"
+    ]
+  },
+  {
+    "id": "avl-006",
+    "subconcepts": [
+      "skewed-bst",
+      "bst-height-complexity"
+    ],
+    "type": "compute",
+    "difficulty": "medium",
+    "stem": "f(n) inserts 1, 2, …, n in that order into an empty PLAIN (unbalanced) BST and returns its height (number of nodes on the longest path). What does f(n) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Node:",
+          "    def __init__(self, key):",
+          "        self.key, self.left, self.right = key, None, None",
+          "def insert(n, k):",
+          "    if n is None:",
+          "        return Node(k)",
+          "    if k < n.key:",
+          "        n.left = insert(n.left, k)",
+          "    else:",
+          "        n.right = insert(n.right, k)",
+          "    return n",
+          "def height(n):",
+          "    return 0 if n is None else 1 + max(height(n.left), height(n.right))",
+          "def f(n):",
+          "    root = None",
+          "    for k in range(1, n + 1):",
+          "        root = insert(root, k)",
+          "    return height(root)"
+        ],
+        "lineTags": {
+          "16": "skewed-bst"
+        },
+        "verifyCode": [
+          "class Node:",
+          "    def __init__(self, key):",
+          "        self.key, self.left, self.right = key, None, None",
+          "def insert(n, k):",
+          "    if n is None:",
+          "        return Node(k)",
+          "    if k < n.key:",
+          "        n.left = insert(n.left, k)",
+          "    else:",
+          "        n.right = insert(n.right, k)",
+          "    return n",
+          "def height(n):",
+          "    return 0 if n is None else 1 + max(height(n.left), height(n.right))",
+          "def f(n):",
+          "    root = None",
+          "    for k in range(1, n + 1):",
+          "        root = insert(root, k)",
+          "    return height(root)",
+          "import sys",
+          "sys.setrecursionlimit(10000)",
+          "for t in [1, 2, 3, 7, 8, 15, 100]:",
+          "    print(f(t))"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "n",
+        "code": {
+          "python": [
+            "import math",
+            "for t in [1, 2, 3, 7, 8, 15, 100]:",
+            "    print(t)"
+          ]
+        },
+        "correct": true
+      },
+      {
+        "text": "⌊log₂ n⌋ + 1",
+        "code": {
+          "python": [
+            "import math",
+            "for t in [1, 2, 3, 7, 8, 15, 100]:",
+            "    print(t.bit_length())"
+          ]
+        },
+        "misconception": "skewed-bst-assumed-balanced",
+        "whyWrong": "That is the height of a BALANCED tree. Sorted keys always go right, building a chain."
+      },
+      {
+        "text": "⌈n / 2⌉",
+        "code": {
+          "python": [
+            "import math",
+            "for t in [1, 2, 3, 7, 8, 15, 100]:",
+            "    print((t + 1) // 2)"
+          ]
+        },
+        "misconception": "skewed-bst-assumed-balanced",
+        "whyWrong": "Every new key is larger than all previous ones, so each one goes one level deeper."
+      },
+      {
+        "text": "n − 1",
+        "code": {
+          "python": [
+            "import math",
+            "for t in [1, 2, 3, 7, 8, 15, 100]:",
+            "    print(t - 1)"
+          ]
+        },
+        "misconception": "off-by-one-bound",
+        "whyWrong": "Height here counts nodes on the path; a chain of n nodes has height n."
+      }
+    ],
+    "explanation": "Each key is larger than every key already present, so it is added as the right child of the previous one: a chain of height n. Search then costs O(n).",
+    "watchedVars": []
+  },
+  {
+    "id": "avl-007",
+    "subconcepts": [
+      "bst-height-complexity",
+      "balance-factor"
+    ],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "f(h) gives the MINIMUM number of nodes an AVL tree of height h can have (height counted in nodes, F(k) = k-th Fibonacci number with F(1) = F(2) = 1). What does f(h) equal?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(h):",
+          "    # minimum number of nodes in an AVL tree of height h",
+          "    if h == 0:",
+          "        return 0",
+          "    if h == 1:",
+          "        return 1",
+          "    return 1 + f(h - 1) + f(h - 2)"
+        ],
+        "lineTags": {
+          "7": "bst-height-complexity"
+        },
+        "verifyCode": [
+          "def f(h):",
+          "    # minimum number of nodes in an AVL tree of height h",
+          "    if h == 0:",
+          "        return 0",
+          "    if h == 1:",
+          "        return 1",
+          "    return 1 + f(h - 1) + f(h - 2)",
+          "for t in [1, 2, 3, 4, 5, 8, 10]:",
+          "    print(f(t))"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "F(h + 2) − 1",
+        "code": {
+          "python": [
+            "def fib(k):",
+            "    a, b = 0, 1",
+            "    for _ in range(k):",
+            "        a, b = b, a + b",
+            "    return a",
+            "for t in [1, 2, 3, 4, 5, 8, 10]:",
+            "    print(fib(t + 2) - 1)"
+          ]
+        },
+        "correct": true
+      },
+      {
+        "text": "2ʰ − 1",
+        "code": {
+          "python": [
+            "def fib(k):",
+            "    a, b = 0, 1",
+            "    for _ in range(k):",
+            "        a, b = b, a + b",
+            "    return a",
+            "for t in [1, 2, 3, 4, 5, 8, 10]:",
+            "    print(2 ** t - 1)"
+          ]
+        },
+        "misconception": "skewed-bst-assumed-balanced",
+        "whyWrong": "That is the MAXIMUM (a perfect tree). The sparsest AVL tree has subtrees of heights h − 1 and h − 2."
+      },
+      {
+        "text": "h",
+        "code": {
+          "python": [
+            "def fib(k):",
+            "    a, b = 0, 1",
+            "    for _ in range(k):",
+            "        a, b = b, a + b",
+            "    return a",
+            "for t in [1, 2, 3, 4, 5, 8, 10]:",
+            "    print(t)"
+          ]
+        },
+        "misconception": "skewed-bst-assumed-balanced",
+        "whyWrong": "A chain of height h is not AVL for h ≥ 3."
+      },
+      {
+        "text": "2ʰ⁻¹",
+        "code": {
+          "python": [
+            "def fib(k):",
+            "    a, b = 0, 1",
+            "    for _ in range(k):",
+            "        a, b = b, a + b",
+            "    return a",
+            "for t in [1, 2, 3, 4, 5, 8, 10]:",
+            "    print(2 ** (t - 1))"
+          ]
+        },
+        "misconception": "complexity-miscount",
+        "whyWrong": "The recurrence N(h) = N(h − 1) + N(h − 2) + 1 grows like Fibonacci, not like powers of 2."
+      }
+    ],
+    "explanation": "The sparsest AVL tree of height h has one subtree of height h − 1 and one of height h − 2: N(h) = N(h − 1) + N(h − 2) + 1 = F(h + 2) − 1. Because this grows exponentially, h ≤ about 1.44 log₂ n: AVL height is O(log n).",
+    "watchedVars": []
+  }
+]
