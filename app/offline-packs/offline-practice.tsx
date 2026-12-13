@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { offlineDb, type PackMeta } from "@/lib/offline/db";
 import { enqueue, pendingCount } from "@/lib/offline/queue";
 import type { ServedQuestion } from "@/lib/learner/session";
+import { ExplanationText } from "@/components/explanation-text";
 
 export function OfflinePractice() {
   const [packs, setPacks] = useState<PackMeta[] | null>(null);
@@ -84,7 +85,7 @@ export function OfflinePractice() {
           </div>
           {chosen === undefined ? <Button variant="ghost" size="sm" onClick={() => answer(null)}>I don&apos;t know</Button> : (
             <div className="space-y-2 text-sm">
-              <p>{q.explanation}</p>
+              <ExplanationText text={q.explanation} />
               {chosen && chosen !== q.correctOption && <p className="text-muted-foreground">{q.feedback[chosen]?.whyWrong}</p>}
               <Button size="sm" onClick={() => next(pack)}>Next</Button>
             </div>

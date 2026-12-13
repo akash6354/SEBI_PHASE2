@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/identity";
 import { db, schema } from "@/lib/db";
 import { getSyllabus } from "@/lib/content/syllabus";
 import { PrintButton } from "@/components/print-button";
+import { ExplanationText } from "@/components/explanation-text";
 
 export const metadata = { title: "My mistakes this week" };
 
@@ -30,7 +31,7 @@ export default async function MistakesPage() {
               {q.code && <pre className="mt-1 max-h-56 overflow-auto rounded border bg-code-bg p-2 font-mono text-xs">{q.code}</pre>}
               <p className="mt-1">You: <span className="font-mono text-bad">{chosen?.text ?? "I don't know"}</span> · Correct: <span className="font-mono text-ok">{correct?.text}</span></p>
               {m && <p className="text-xs">Misconception: <b>{m.title}</b></p>}
-              <p className="mt-1 text-muted-foreground">{chosen?.whyWrong ?? q.explanation}</p>
+              <ExplanationText className="mt-1 text-muted-foreground" text={chosen?.whyWrong ?? q.explanation} />
             </li>
           );
         })}

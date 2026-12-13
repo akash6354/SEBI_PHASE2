@@ -10,6 +10,7 @@ import type { ServedQuestion } from "@/lib/learner/session";
 import { CheckCircle2, XCircle, HelpCircle, Flag, StickyNote, Keyboard, ArrowRight, Timer, Bot, Play, ListOrdered } from "lucide-react";
 import { TracePanel } from "./trace-panel";
 import { RunPanel } from "./run-panel";
+import { ExplanationText } from "@/components/explanation-text";
 
 type SessionInfo = { title: string; mode: string; nodeId: string | null; answered: number; correct: number; target: number; finished: boolean; outcome: { score: number; passed?: boolean; message: string; changes: { nodeId: string; from: string; to: string }[] } | null; targetSecondsPerQuestion: number | null };
 type Confidence = "sure" | "fifty" | "guess" | null;
@@ -235,7 +236,7 @@ export function Player({ sessionId, back, aiEnabled }: { sessionId: string; back
             <div className="space-y-3 rounded-xl border p-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Explanation</p>
-                <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{q.explanation}</p>
+                <ExplanationText className="mt-1" text={q.explanation} />
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Why the others are wrong</p>

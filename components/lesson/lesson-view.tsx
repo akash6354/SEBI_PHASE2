@@ -1,6 +1,7 @@
 /** Server component: compiles a lesson's MDX and renders it with the lesson components. */
 import "server-only";
 import { evaluate } from "@mdx-js/mdx";
+import remarkGfm from "remark-gfm";
 import * as runtime from "react/jsx-runtime";
 import type { ReactNode, ReactElement } from "react";
 import { highlightLines } from "@/lib/highlight";
@@ -31,6 +32,15 @@ function Section({ id, title, children }: { id: string; title: string; kind: str
   );
 }
 
+/** Wide tables scroll sideways inside their own box instead of stretching the page on a phone. */
+function Table(props: { children?: ReactNode }) {
+  return (
+    <div className="not-prose my-4 overflow-x-auto rounded-lg border">
+      <table className="w-full min-w-max border-collapse text-sm">{props.children}</table>
+    </div>
+  );
+}
+
 /** MDX renders fenced code as <pre><code className="language-x">…</code></pre>. */
 function Pre({ children }: { children?: ReactNode }) {
   const el = children as ReactElement<{ className?: string; children?: string }>;
@@ -44,7 +54,8 @@ async function compile(lesson: LessonMeta) {
   const key = `${lesson.nodeId}`;
   const hit = compiled.get(key);
   if (hit && hit.version === lesson.body) return hit.Content;
-  const mod = await evaluate(lesson.body, { ...runtime, development: false } as Parameters<typeof evaluate>[1]);
+  // remark-gfm: GitHub-style tables (| a | b |), strikethrough and autolinks used throughout the lessons.
+  const mod = await evaluate(lesson.body, { ...runtime, development: false, remarkPlugins: [remarkGfm] } as Parameters<typeof evaluate>[1]);
   const Content = mod.default as unknown as (p: { components: Record<string, unknown> }) => ReactNode;
   compiled.set(key, { version: lesson.body, Content });
   return Content;
@@ -56,7 +67,7 @@ export async function LessonView({
   const Content = await compile(lesson);
   return (
     <LessonShell nodeId={lesson.nodeId} sections={lesson.sections} initialOpened={opened} initialStepped={stepped} focusSections={focusSections}>
-      <Content components={{ Section, WorkedExample, StackViz, Callout, Trap, CheatSheet, CheckYourself, pre: Pre }} />
+      <Content components={{ Section, WorkedExample, StackViz, Callout, Trap, CheatSheet, CheckYourself, pre: Pre, table: Table }} />
     </LessonShell>
   );
 }

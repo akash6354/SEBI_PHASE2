@@ -7,6 +7,7 @@ import { DOUBT_REASONS } from "@/lib/engine/doubts";
 import { StartSessionButton } from "@/components/start-session-button";
 import { DoubtEditor } from "./doubt-editor";
 import { cn } from "@/lib/utils";
+import { ExplanationText } from "@/components/explanation-text";
 
 export const metadata = { title: "Doubts" };
 
@@ -92,7 +93,7 @@ export default async function DoubtsPage({ searchParams }: PageProps<"/doubts">)
                     </div>
                     {chosen?.whyWrong && <p className="rounded bg-bad/5 p-2">{chosen.whyWrong}</p>}
                     {m && <p className="text-xs">Misconception: <b>{m.title}</b> — {m.belief} {m.lesson && <Link className="text-primary underline" href={`/topic/${m.lesson.split("#")[0]}`}>Re-read the lesson</Link>}</p>}
-                    <p className="text-muted-foreground">{q.explanation}</p>
+                    <ExplanationText className="text-muted-foreground" text={q.explanation} />
                     <DoubtEditor id={d.id} reason={d.userReason} notes={d.notes} />
                     {d.aiThread.length > 0 && <details><summary className="cursor-pointer text-xs text-muted-foreground">AI tutor conversation ({d.aiThread.length})</summary>{d.aiThread.map((t, i) => <p key={i} className="mt-1 whitespace-pre-wrap text-xs"><b>{t.role}:</b> {t.content}</p>)}</details>}
                   </div>

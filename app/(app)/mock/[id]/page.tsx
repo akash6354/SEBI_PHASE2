@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/identity";
 import { getMock, mockQuestions, type MockAnswer, type MockScore } from "@/lib/mocks/paper2";
 import { MockExam } from "./mock-exam";
 import { cn } from "@/lib/utils";
+import { ExplanationText } from "@/components/explanation-text";
 
 export const metadata = { title: "Mock exam" };
 
@@ -74,7 +75,7 @@ export default async function MockPage({ params }: PageProps<"/mock/[id]">) {
                     <p className="whitespace-pre-wrap">{q.stem}</p>
                     {q.code && <pre className="max-h-64 overflow-auto rounded border bg-code-bg p-2 font-mono text-xs">{q.code}</pre>}
                     <ul>{q.options.map((o) => <li key={o.id} className={cn("font-mono text-xs", o.id === q.correctOption && "text-ok", o.id === chosen && o.id !== q.correctOption && "text-bad")}>{o.id === q.correctOption ? "✓" : o.id === chosen ? "✗" : "·"} {o.text}{o.id === chosen && o.id !== q.correctOption && q.feedback[o.id]?.whyWrong ? ` — ${q.feedback[o.id].whyWrong}` : ""}</li>)}</ul>
-                    <p className="text-muted-foreground">{q.explanation}</p>
+                    <ExplanationText className="text-muted-foreground" text={q.explanation} />
                   </div>
                 </details>
               </li>

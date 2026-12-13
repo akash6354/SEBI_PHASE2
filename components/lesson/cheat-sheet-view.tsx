@@ -1,12 +1,13 @@
 import "server-only";
 import { evaluate } from "@mdx-js/mdx";
+import remarkGfm from "remark-gfm";
 import * as runtime from "react/jsx-runtime";
 import type { ReactNode } from "react";
 import type { LessonMeta } from "@/lib/content/lessons";
 
 /** Renders only the cheat-sheet section of a lesson (for the revision pages and printing). */
 export async function CheatSheetView({ lesson, kinds = ["cheat-sheet"] }: { lesson: LessonMeta; kinds?: string[] }) {
-  const mod = await evaluate(lesson.body, { ...runtime, development: false } as Parameters<typeof evaluate>[1]);
+  const mod = await evaluate(lesson.body, { ...runtime, development: false, remarkPlugins: [remarkGfm] } as Parameters<typeof evaluate>[1]);
   const Content = mod.default as unknown as (p: { components: Record<string, unknown> }) => ReactNode;
   const none = () => null;
   const pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
