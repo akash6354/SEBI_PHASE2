@@ -7,6 +7,8 @@ import { StateBadge } from "@/components/state-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { readinessFor } from "@/lib/analytics/readiness";
+import { todayPlan } from "@/lib/plan/today";
+import { TodayPlan } from "@/components/today-plan";
 import { Flame, CalendarClock, CircleHelp, AlertTriangle, RotateCcw } from "lucide-react";
 
 export const metadata = { title: "Dashboard" };
@@ -18,6 +20,7 @@ export default async function Dashboard() {
     recommendedNext(user, 5), dueReviews(user), weakTopics(user), openDoubts(user.id), activityByDay(user, 120), dueCards(user), readinessFor(user),
   ]);
   const proj = rd.projection;
+  const plan = await todayPlan(user);
   const examDate = settings.examDate ? new Date(`${settings.examDate}T00:00:00`) : null;
   const daysLeft = examDate ? Math.ceil((examDate.getTime() - Date.now()) / 86_400_000) : null;
   const cont = weak.find((w) => w.weak) ? { href: `/topic/${weak.find((w) => w.weak)!.nodeId}`, label: "Fix a weak topic" }
@@ -60,6 +63,8 @@ export default async function Dashboard() {
       </div>
 
       <Link href={cont.href} className={cn(buttonVariants({ size: "lg" }), "h-12 w-full text-base sm:w-auto")}>{cont.label} →</Link>
+
+      <TodayPlan date={plan.date} items={plan.items} completed={plan.completed} />
 
       <div className="grid gap-4 md:grid-cols-3">
         <Card title="Due reviews" icon={<RotateCcw className="size-4" />} count={reviews.length + cards.length}>
