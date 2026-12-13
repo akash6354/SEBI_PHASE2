@@ -1,0 +1,1151 @@
+[
+  {
+    "id": "stk-bal-015",
+    "subconcepts": [
+      "balanced-match-close",
+      "balanced-mismatch-type"
+    ],
+    "type": "bug",
+    "difficulty": "easy",
+    "stem": "The checker rejects every string, even \"()\" and \"[{}]\". Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": [
+          "PAIRS = {')': '(', ']': '[', '}': '{'}",
+          "def ok(s):",
+          "    st = []",
+          "    for ch in s:",
+          "        if ch in '([{':",
+          "            st.append(ch)",
+          "        elif not st or st.pop() != ch:",
+          "            return False",
+          "    return not st",
+          "print(ok(\"()\"), ok(\"[{}]\"))"
+        ],
+        "lineTags": {
+          "1": "balanced-mismatch-type",
+          "6": "balanced-push-open",
+          "7": "balanced-match-close",
+          "9": "balanced-empty-at-end"
+        },
+        "bugLine": 7
+      },
+      "java": {
+        "code": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    static String ok(String s) {",
+          "        ArrayDeque<Character> st = new ArrayDeque<>();",
+          "        for (char ch : s.toCharArray()) {",
+          "            if (ch == '(' || ch == '[' || ch == '{') { st.push(ch); continue; }",
+          "            char want = ch == ')' ? '(' : ch == ']' ? '[' : '{';",
+          "            if (st.isEmpty() || st.pop() != ch) return \"False\";",
+          "        }",
+          "        return st.isEmpty() ? \"True\" : \"False\";",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        System.out.println(ok(\"()\") + \" \" + ok(\"[{}]\"));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "6": "balanced-push-open",
+          "7": "balanced-mismatch-type",
+          "8": "balanced-match-close",
+          "10": "balanced-empty-at-end"
+        },
+        "bugLine": 8
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "True True",
+      "fixed": {
+        "python": [
+          "PAIRS = {')': '(', ']': '[', '}': '{'}",
+          "def ok(s):",
+          "    st = []",
+          "    for ch in s:",
+          "        if ch in '([{':",
+          "            st.append(ch)",
+          "        elif not st or st.pop() != PAIRS[ch]:",
+          "            return False",
+          "    return not st",
+          "print(ok(\"()\"), ok(\"[{}]\"))"
+        ],
+        "java": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    static String ok(String s) {",
+          "        ArrayDeque<Character> st = new ArrayDeque<>();",
+          "        for (char ch : s.toCharArray()) {",
+          "            if (ch == '(' || ch == '[' || ch == '{') { st.push(ch); continue; }",
+          "            char want = ch == ')' ? '(' : ch == ']' ? '[' : '{';",
+          "            if (st.isEmpty() || st.pop() != want) return \"False\";",
+          "        }",
+          "        return st.isEmpty() ? \"True\" : \"False\";",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        System.out.println(ok(\"()\") + \" \" + ok(\"[{}]\"));",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The popped opener is compared with the closer itself instead of with the closer's partner",
+        "correct": true
+      },
+      {
+        "text": "Openers should not be pushed",
+        "misconception": "concept-confusion",
+        "whyWrong": "Openers must wait on the stack until their closer arrives."
+      },
+      {
+        "text": "The final test should accept a non-empty stack",
+        "misconception": "balanced-ignore-leftover",
+        "whyWrong": "The function returns False inside the loop, long before the final test."
+      },
+      {
+        "text": "The empty-stack test should be removed",
+        "misconception": "stack-overflow-check-wrong",
+        "whyWrong": "That test is needed for extra closers; it is not why \"()\" fails."
+      }
+    ],
+    "explanation": "An opener can never equal a closer ('(' is not ')'), so every closer looks like a mismatch. The popped opener must be compared with the opener that ch needs (PAIRS[ch] / want).",
+    "watchedVars": [
+      "st"
+    ]
+  },
+  {
+    "id": "stk-bal-016",
+    "subconcepts": [
+      "balanced-empty-at-end"
+    ],
+    "type": "bug",
+    "difficulty": "exam_plus",
+    "stem": "The program should print False False for \"((\" and \"{\", but prints False True. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": [
+          "PAIRS = {')': '(', ']': '[', '}': '{'}",
+          "def ok(s):",
+          "    st = []",
+          "    for ch in s:",
+          "        if ch in '([{':",
+          "            st.append(ch)",
+          "        elif not st or st.pop() != PAIRS[ch]:",
+          "            return False",
+          "    return len(st) <= 1",
+          "print(ok(\"((\"), ok(\"{\"))"
+        ],
+        "lineTags": {
+          "6": "balanced-push-open",
+          "7": "balanced-match-close",
+          "9": "balanced-empty-at-end"
+        },
+        "bugLine": 9
+      },
+      "java": {
+        "code": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    static boolean ok(String s) {",
+          "        ArrayDeque<Character> st = new ArrayDeque<>();",
+          "        for (char ch : s.toCharArray()) {",
+          "            if (\"([{\".indexOf(ch) >= 0) { st.push(ch); continue; }",
+          "            char want = \"([{\".charAt(\")]}\".indexOf(ch));",
+          "            if (st.isEmpty() || st.pop() != want) return false;",
+          "        }",
+          "        return st.size() <= 1;",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        System.out.println((ok(\"((\") ? \"True\" : \"False\") + \" \" + (ok(\"{\") ? \"True\" : \"False\"));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "6": "balanced-push-open",
+          "8": "balanced-match-close",
+          "10": "balanced-empty-at-end"
+        },
+        "bugLine": 10
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "False False",
+      "fixed": {
+        "python": [
+          "PAIRS = {')': '(', ']': '[', '}': '{'}",
+          "def ok(s):",
+          "    st = []",
+          "    for ch in s:",
+          "        if ch in '([{':",
+          "            st.append(ch)",
+          "        elif not st or st.pop() != PAIRS[ch]:",
+          "            return False",
+          "    return len(st) == 0",
+          "print(ok(\"((\"), ok(\"{\"))"
+        ],
+        "java": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    static boolean ok(String s) {",
+          "        ArrayDeque<Character> st = new ArrayDeque<>();",
+          "        for (char ch : s.toCharArray()) {",
+          "            if (\"([{\".indexOf(ch) >= 0) { st.push(ch); continue; }",
+          "            char want = \"([{\".charAt(\")]}\".indexOf(ch));",
+          "            if (st.isEmpty() || st.pop() != want) return false;",
+          "        }",
+          "        return st.size() == 0;",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        System.out.println((ok(\"((\") ? \"True\" : \"False\") + \" \" + (ok(\"{\") ? \"True\" : \"False\"));",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The final test: the stack must be completely empty, not 'at most one' item",
+        "correct": true
+      },
+      {
+        "text": "Openers are pushed twice",
+        "misconception": "concept-confusion",
+        "whyWrong": "Each opener is pushed exactly once; ((( leaves three items."
+      },
+      {
+        "text": "The empty-stack test inside the loop is wrong",
+        "misconception": "stack-overflow-check-wrong",
+        "whyWrong": "Neither string has a closer, so the loop never reaches that test."
+      },
+      {
+        "text": "The closer-to-opener mapping is wrong",
+        "misconception": "balanced-ignore-type",
+        "whyWrong": "Neither string contains a closer; the mapping is never used."
+      }
+    ],
+    "explanation": "\"{\" leaves one opener on the stack, and len(st) <= 1 accepts it. A balanced string leaves nothing waiting: the test must be len(st) == 0 (not st / isEmpty()).",
+    "watchedVars": [
+      "st"
+    ]
+  },
+  {
+    "id": "stk-bal-017",
+    "subconcepts": [
+      "balanced-push-open"
+    ],
+    "type": "fill_line",
+    "difficulty": "easy",
+    "stem": "Which line completes the opener case so that the program prints True False for \"([])\" and \"(]\"?",
+    "variants": {
+      "python": {
+        "code": [
+          "PAIRS = {')': '(', ']': '[', '}': '{'}",
+          "def ok(s):",
+          "    st = []",
+          "    for ch in s:",
+          "        if ch in '([{':",
+          "            /*__BLANK__*/",
+          "        elif not st or st.pop() != PAIRS[ch]:",
+          "            return False",
+          "    return not st",
+          "print(ok(\"([])\"), ok(\"(]\"))"
+        ],
+        "lineTags": {
+          "6": "balanced-push-open",
+          "7": "balanced-match-close",
+          "9": "balanced-empty-at-end"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int ok(const char *s) {",
+          "    char st[32];",
+          "    int top = -1;",
+          "    for (int i = 0; s[i]; i++) {",
+          "        char ch = s[i];",
+          "        if (ch == '(' || ch == '[' || ch == '{') {",
+          "            /*__BLANK__*/",
+          "            continue;",
+          "        }",
+          "        char want = ch == ')' ? '(' : ch == ']' ? '[' : '{';",
+          "        if (top < 0 || st[top--] != want) return 0;",
+          "    }",
+          "    return top == -1;",
+          "}",
+          "int main(void) {",
+          "    printf(\"%s %s\\n\", ok(\"([])\") ? \"True\" : \"False\", ok(\"(]\") ? \"True\" : \"False\");",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "8": "balanced-push-open",
+          "12": "balanced-match-close",
+          "14": "balanced-empty-at-end"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "True False"
+    },
+    "options": [
+      {
+        "text": "push the opener on top of the stack",
+        "correct": true,
+        "code": {
+          "python": "st.append(ch)",
+          "c": "st[++top] = ch;"
+        }
+      },
+      {
+        "text": "insert the opener at the bottom of the stack",
+        "misconception": "stack-fifo-confusion",
+        "whyWrong": "A closer must meet the MOST RECENT opener. Inserting at the bottom makes ([]) fail: ']' would meet '('.",
+        "code": {
+          "python": "st.insert(0, ch)",
+          "c": "{ for (int j = ++top; j > 0; j--) st[j] = st[j - 1]; st[0] = ch; }"
+        }
+      },
+      {
+        "text": "do nothing with openers",
+        "misconception": "concept-confusion",
+        "whyWrong": "Every closer then finds an empty stack and the string is rejected.",
+        "code": {
+          "python": "pass",
+          "c": "(void)0;"
+        }
+      },
+      {
+        "text": "push the matching closer instead",
+        "misconception": "balanced-ignore-type",
+        "whyWrong": "The comparison below expects openers on the stack; pushing closers makes every match fail.",
+        "code": {
+          "python": "st.append({'(': ')', '[': ']', '{': '}'}[ch])",
+          "c": "st[++top] = ch == '(' ? ')' : ch == '[' ? ']' : '}';"
+        }
+      }
+    ],
+    "explanation": "Openers wait on top of the stack. A closer then pops the most recent opener and compares it with its partner.",
+    "watchedVars": [
+      "st"
+    ]
+  },
+  {
+    "id": "stk-bal-018",
+    "subconcepts": [
+      "balanced-empty-at-end"
+    ],
+    "type": "fill_line",
+    "difficulty": "hard",
+    "stem": "Which final return makes the program print True False False for \"()\", \"((\" and \"(\"?",
+    "variants": {
+      "python": {
+        "code": [
+          "def ok(s):",
+          "    st = []",
+          "    for ch in s:",
+          "        if ch == '(':",
+          "            st.append(ch)",
+          "        elif not st:",
+          "            return False",
+          "        else:",
+          "            st.pop()",
+          "    /*__BLANK__*/",
+          "print(ok(\"()\"), ok(\"((\"), ok(\"(\"))"
+        ],
+        "lineTags": {
+          "5": "balanced-push-open",
+          "9": "balanced-match-close",
+          "10": "balanced-empty-at-end"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "const char *ok(const char *s) {",
+          "    int top = -1;",
+          "    for (int i = 0; s[i]; i++) {",
+          "        if (s[i] == '(') top++;",
+          "        else if (top < 0) return \"False\";",
+          "        else top--;",
+          "    }",
+          "    /*__BLANK__*/",
+          "}",
+          "int main(void) {",
+          "    printf(\"%s %s %s\\n\", ok(\"()\"), ok(\"((\"), ok(\"(\"));",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "5": "balanced-push-open",
+          "7": "balanced-match-close",
+          "9": "balanced-empty-at-end"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "True False False"
+    },
+    "options": [
+      {
+        "text": "balanced only if the stack is empty",
+        "correct": true,
+        "code": {
+          "python": "return not st",
+          "c": "return top == -1 ? \"True\" : \"False\";"
+        }
+      },
+      {
+        "text": "always balanced (the loop already found no error)",
+        "misconception": "balanced-ignore-leftover",
+        "whyWrong": "(( has no error inside the loop but leaves two openers unmatched.",
+        "code": {
+          "python": "return True",
+          "c": "return \"True\";"
+        }
+      },
+      {
+        "text": "balanced if an even number of openers is left",
+        "misconception": "balanced-ignore-leftover",
+        "whyWrong": "Two leftover openers are still two brackets without partners: (( is not balanced.",
+        "code": {
+          "python": "return len(st) % 2 == 0",
+          "c": "return (top + 1) % 2 == 0 ? \"True\" : \"False\";"
+        }
+      },
+      {
+        "text": "balanced if anything is left on the stack",
+        "misconception": "concept-confusion",
+        "whyWrong": "That is the opposite: leftover openers mean the string is NOT balanced.",
+        "code": {
+          "python": "return len(st) > 0",
+          "c": "return top >= 0 ? \"True\" : \"False\";"
+        }
+      }
+    ],
+    "explanation": "After the loop, every closer has been matched. Any opener still on the stack has no partner, so the string is balanced only if nothing is left.",
+    "watchedVars": [
+      "st",
+      "top"
+    ]
+  },
+  {
+    "id": "stk-bal-019",
+    "subconcepts": [
+      "balanced-mismatch-type"
+    ],
+    "type": "fill_line",
+    "difficulty": "exam_plus",
+    "stem": "OPEN = \"([{\" and CLOSE = \")]}\" list partners at the same index. Which line computes the opener a closer ch needs, so that the program prints True False True?",
+    "variants": {
+      "python": {
+        "code": [
+          "OPEN, CLOSE = \"([{\", \")]}\"",
+          "def ok(s):",
+          "    st = []",
+          "    for ch in s:",
+          "        if ch in OPEN:",
+          "            st.append(ch)",
+          "            continue",
+          "        /*__BLANK__*/",
+          "        if not st or st.pop() != want:",
+          "            return False",
+          "    return not st",
+          "print(ok(\"{[()]}\"), ok(\"([)]\"), ok(\"[]\"))"
+        ],
+        "lineTags": {
+          "1": "balanced-mismatch-type",
+          "6": "balanced-push-open",
+          "8": "balanced-mismatch-type",
+          "9": "balanced-match-close"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    static final String OPEN = \"([{\", CLOSE = \")]}\";",
+          "    static boolean ok(String s) {",
+          "        ArrayDeque<Character> st = new ArrayDeque<>();",
+          "        for (char ch : s.toCharArray()) {",
+          "            if (OPEN.indexOf(ch) >= 0) { st.push(ch); continue; }",
+          "            /*__BLANK__*/",
+          "            if (st.isEmpty() || st.pop() != want) return false;",
+          "        }",
+          "        return st.isEmpty();",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        String r = \"\";",
+          "        for (String t : new String[]{\"{[()]}\", \"([)]\", \"[]\"}) r += (r.isEmpty() ? \"\" : \" \") + (ok(t) ? \"True\" : \"False\");",
+          "        System.out.println(r);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "3": "balanced-mismatch-type",
+          "7": "balanced-push-open",
+          "8": "balanced-mismatch-type",
+          "9": "balanced-match-close"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "True False True"
+    },
+    "options": [
+      {
+        "text": "the opener at the closer's index",
+        "correct": true,
+        "code": {
+          "python": "want = OPEN[CLOSE.index(ch)]",
+          "java": "char want = OPEN.charAt(CLOSE.indexOf(ch));"
+        }
+      },
+      {
+        "text": "the opener one position earlier",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "Partners share the same index. Index - 1 pairs ')' with '{' and ']' with '('.",
+        "code": {
+          "python": "want = OPEN[CLOSE.index(ch) - 1]",
+          "java": "char want = OPEN.charAt((CLOSE.indexOf(ch) + 2) % 3);"
+        }
+      },
+      {
+        "text": "the opener at the mirrored index",
+        "misconception": "balanced-ignore-type",
+        "whyWrong": "Mirroring pairs ')' with '{' and '}' with '('; only ']' still matches.",
+        "code": {
+          "python": "want = OPEN[len(OPEN) - 1 - CLOSE.index(ch)]",
+          "java": "char want = OPEN.charAt(OPEN.length() - 1 - CLOSE.indexOf(ch));"
+        }
+      },
+      {
+        "text": "the closer itself",
+        "misconception": "balanced-ignore-type",
+        "whyWrong": "The stack holds openers, which never equal a closer, so every closer fails.",
+        "code": {
+          "python": "want = ch",
+          "java": "char want = ch;"
+        }
+      }
+    ],
+    "explanation": "CLOSE.index(ch) finds the closer's position; the opener at the same position in OPEN is its partner. {[()]} and [] pass; ([)] fails when ')' pops '['.",
+    "watchedVars": [
+      "st",
+      "want"
+    ]
+  },
+  {
+    "id": "stk-bal-020",
+    "subconcepts": [
+      "balanced-empty-at-end",
+      "balanced-match-close"
+    ],
+    "type": "compute",
+    "difficulty": "easy",
+    "stem": "s contains only '(' and ')'. What does f return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(s):",
+          "    d = 0",
+          "    for ch in s:",
+          "        d += 1 if ch == '(' else -1",
+          "        if d < 0:",
+          "            return False",
+          "    return d == 0"
+        ],
+        "lineTags": {
+          "4": "balanced-push-open",
+          "5": "balanced-match-close",
+          "7": "balanced-empty-at-end"
+        },
+        "verifyCode": [
+          "def f(s):",
+          "    d = 0",
+          "    for ch in s:",
+          "        d += 1 if ch == '(' else -1",
+          "        if d < 0:",
+          "            return False",
+          "    return d == 0",
+          "for t in [\"(())\", \")(\", \"(()\", \"()()\", \"())(\"]:",
+          "    print(f(t))"
+        ]
+      },
+      "c": {
+        "code": [
+          "int f(const char *s) {",
+          "    int d = 0;",
+          "    for (int i = 0; s[i]; i++) {",
+          "        d += s[i] == '(' ? 1 : -1;",
+          "        if (d < 0) return 0;",
+          "    }",
+          "    return d == 0;",
+          "}"
+        ],
+        "lineTags": {
+          "4": "balanced-push-open",
+          "5": "balanced-match-close",
+          "7": "balanced-empty-at-end"
+        },
+        "verifyCode": [
+          "#include <stdio.h>",
+          "int f(const char *s) {",
+          "    int d = 0;",
+          "    for (int i = 0; s[i]; i++) {",
+          "        d += s[i] == '(' ? 1 : -1;",
+          "        if (d < 0) return 0;",
+          "    }",
+          "    return d == 0;",
+          "}",
+          "int main(void) {",
+          "    const char *t[] = {\"(())\", \")(\", \"(()\", \"()()\", \"())(\"};",
+          "    for (int i = 0; i < 5; i++) printf(\"%s\\n\", f(t[i]) ? \"True\" : \"False\");",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "Whether s is balanced",
+        "correct": true,
+        "code": {
+          "python": [
+            "def bal(s):",
+            "    st = []",
+            "    for ch in s:",
+            "        if ch == '(':",
+            "            st.append(ch)",
+            "        elif not st:",
+            "            return False",
+            "        else:",
+            "            st.pop()",
+            "    return not st",
+            "for t in [\"(())\", \")(\", \"(()\", \"()()\", \"())(\"]:",
+            "    print(bal(t))"
+          ]
+        }
+      },
+      {
+        "text": "Whether s has as many '(' as ')'",
+        "misconception": "stack-overflow-check-wrong",
+        "whyWrong": "f also returns False as soon as the count drops below 0: )( has equal counts but f rejects it.",
+        "code": {
+          "python": [
+            "for t in [\"(())\", \")(\", \"(()\", \"()()\", \"())(\"]:",
+            "    print(t.count('(') == t.count(')'))"
+          ]
+        }
+      },
+      {
+        "text": "Whether s starts with '(' and ends with ')'",
+        "misconception": "concept-confusion",
+        "whyWrong": "f checks every prefix, not only the ends: (() starts and ends correctly but is rejected.",
+        "code": {
+          "python": [
+            "for t in [\"(())\", \")(\", \"(()\", \"()()\", \"())(\"]:",
+            "    print(t[0] == '(' and t[-1] == ')')"
+          ]
+        }
+      },
+      {
+        "text": "Whether the nesting depth never exceeds 1",
+        "misconception": "concept-confusion",
+        "whyWrong": "Depth is never limited: (()) has depth 2 and is accepted.",
+        "code": {
+          "python": [
+            "for t in [\"(())\", \")(\", \"(()\", \"()()\", \"())(\"]:",
+            "    d, ok = 0, True",
+            "    for ch in t:",
+            "        d += 1 if ch == '(' else -1",
+            "        ok = ok and d <= 1",
+            "    print(ok)"
+          ]
+        }
+      }
+    ],
+    "explanation": "d is the number of currently open brackets — the stack size, without the stack. It must never go negative (no closer without an opener) and must end at 0 (nothing left open). For one bracket type that is exactly 'balanced'.",
+    "watchedVars": [
+      "d"
+    ]
+  },
+  {
+    "id": "stk-bal-021",
+    "subconcepts": [
+      "balanced-match-close",
+      "balanced-empty-at-end"
+    ],
+    "type": "compute",
+    "difficulty": "medium",
+    "stem": "s contains only '(' and ')'. What does f return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(s):",
+          "    d = best = 0",
+          "    for i, ch in enumerate(s):",
+          "        d += 1 if ch == '(' else -1",
+          "        if d < 0:",
+          "            break",
+          "        if d == 0:",
+          "            best = i + 1",
+          "    return best"
+        ],
+        "lineTags": {
+          "4": "balanced-push-open",
+          "5": "balanced-match-close",
+          "7": "balanced-empty-at-end"
+        },
+        "verifyCode": [
+          "def f(s):",
+          "    d = best = 0",
+          "    for i, ch in enumerate(s):",
+          "        d += 1 if ch == '(' else -1",
+          "        if d < 0:",
+          "            break",
+          "        if d == 0:",
+          "            best = i + 1",
+          "    return best",
+          "for t in [\"(()())(\", \"())(())\", \"((\", \"()()\"]:",
+          "    print(f(t))"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The length of the longest prefix of s that is balanced",
+        "correct": true,
+        "code": {
+          "python": [
+            "def bal(s):",
+            "    st = []",
+            "    for ch in s:",
+            "        if ch == '(':",
+            "            st.append(ch)",
+            "        elif not st:",
+            "            return False",
+            "        else:",
+            "            st.pop()",
+            "    return not st",
+            "for t in [\"(()())(\", \"())(())\", \"((\", \"()()\"]:",
+            "    print(max(k for k in range(len(t) + 1) if bal(t[:k])))"
+          ]
+        }
+      },
+      {
+        "text": "The length of the longest balanced substring anywhere in s",
+        "misconception": "concept-confusion",
+        "whyWrong": "f stops at the first unmatched ')' (break) and only records lengths measured from the start: for ())(()) it returns 2, though (()) appears later.",
+        "code": {
+          "python": [
+            "def bal(s):",
+            "    d = 0",
+            "    for ch in s:",
+            "        d += 1 if ch == '(' else -1",
+            "        if d < 0:",
+            "            return False",
+            "    return d == 0",
+            "for t in [\"(()())(\", \"())(())\", \"((\", \"()()\"]:",
+            "    print(max(j - i for i in range(len(t) + 1) for j in range(i, len(t) + 1) if bal(t[i:j])))"
+          ]
+        }
+      },
+      {
+        "text": "Twice the number of matched pairs in s",
+        "misconception": "balanced-ignore-leftover",
+        "whyWrong": "Matched pairs after the first unmatched ')' are ignored by f: ())(()) has 3 pairs (6) but f returns 2.",
+        "code": {
+          "python": [
+            "for t in [\"(()())(\", \"())(())\", \"((\", \"()()\"]:",
+            "    o = m = 0",
+            "    for ch in t:",
+            "        if ch == '(':",
+            "            o += 1",
+            "        elif o:",
+            "            o -= 1",
+            "            m += 1",
+            "    print(2 * m)"
+          ]
+        }
+      },
+      {
+        "text": "The maximum nesting depth of s",
+        "misconception": "concept-confusion",
+        "whyWrong": "best stores a position (i + 1), not a depth: for ()() f returns 4, the depth is 1.",
+        "code": {
+          "python": [
+            "for t in [\"(()())(\", \"())(())\", \"((\", \"()()\"]:",
+            "    d = best = 0",
+            "    for ch in t:",
+            "        d += 1 if ch == '(' else -1",
+            "        best = max(best, d)",
+            "    print(best)"
+          ]
+        }
+      }
+    ],
+    "explanation": "d counts open brackets. Each time it returns to 0 the prefix so far is balanced, so best = i + 1. When d goes negative no longer prefix can be balanced, so the loop stops.",
+    "watchedVars": [
+      "d",
+      "best"
+    ]
+  },
+  {
+    "id": "stk-bal-022",
+    "subconcepts": [
+      "balanced-empty-at-end",
+      "balanced-match-close"
+    ],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "s contains only '(' and ')'. What does f return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(s):",
+          "    missing = waiting = 0",
+          "    for ch in s:",
+          "        if ch == '(':",
+          "            waiting += 1",
+          "        elif waiting:",
+          "            waiting -= 1",
+          "        else:",
+          "            missing += 1",
+          "    return missing + waiting"
+        ],
+        "lineTags": {
+          "5": "balanced-push-open",
+          "7": "balanced-match-close",
+          "9": "balanced-match-close",
+          "10": "balanced-empty-at-end"
+        },
+        "verifyCode": [
+          "def f(s):",
+          "    missing = waiting = 0",
+          "    for ch in s:",
+          "        if ch == '(':",
+          "            waiting += 1",
+          "        elif waiting:",
+          "            waiting -= 1",
+          "        else:",
+          "            missing += 1",
+          "    return missing + waiting",
+          "for t in [\"())((\", \"()\", \")(\", \"(((\", \"())\"]:",
+          "    print(f(t))"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The minimum number of brackets that must be inserted to make s balanced",
+        "correct": true,
+        "code": {
+          "python": [
+            "for t in [\"())((\", \"()\", \")(\", \"(((\", \"())\"]:",
+            "    s = t",
+            "    while '()' in s:",
+            "        s = s.replace('()', '')",
+            "    print(len(s))"
+          ]
+        }
+      },
+      {
+        "text": "The difference between the numbers of '(' and ')'",
+        "misconception": "stack-overflow-check-wrong",
+        "whyWrong": "Order matters: )( has equal counts but needs 2 insertions; f returns 2.",
+        "code": {
+          "python": [
+            "for t in [\"())((\", \"()\", \")(\", \"(((\", \"())\"]:",
+            "    print(abs(t.count('(') - t.count(')')))"
+          ]
+        }
+      },
+      {
+        "text": "The number of ')' that have no matching '('",
+        "misconception": "balanced-ignore-leftover",
+        "whyWrong": "f also adds the openers still waiting at the end (waiting): ((( returns 3.",
+        "code": {
+          "python": [
+            "for t in [\"())((\", \"()\", \")(\", \"(((\", \"())\"]:",
+            "    o = bad = 0",
+            "    for ch in t:",
+            "        if ch == '(':",
+            "            o += 1",
+            "        elif o:",
+            "            o -= 1",
+            "        else:",
+            "            bad += 1",
+            "    print(bad)"
+          ]
+        }
+      },
+      {
+        "text": "The number of matched pairs",
+        "misconception": "concept-confusion",
+        "whyWrong": "Matched pairs reduce waiting without being counted; f counts the brackets that have NO partner.",
+        "code": {
+          "python": [
+            "for t in [\"())((\", \"()\", \")(\", \"(((\", \"())\"]:",
+            "    o = m = 0",
+            "    for ch in t:",
+            "        if ch == '(':",
+            "            o += 1",
+            "        elif o:",
+            "            o -= 1",
+            "            m += 1",
+            "    print(m)"
+          ]
+        }
+      }
+    ],
+    "explanation": "waiting = openers not yet closed; missing = closers that arrived with nothing to close. Every such unmatched bracket needs exactly one inserted partner, and no fewer insertions can work. So the answer is missing + waiting: 3 for ())((.",
+    "watchedVars": [
+      "missing",
+      "waiting"
+    ]
+  },
+  {
+    "id": "stk-bal-023",
+    "subconcepts": [
+      "balanced-match-close"
+    ],
+    "type": "logic_flow",
+    "difficulty": "easy",
+    "stem": "How many pops happen while checking {[()()]}? The program counts them.",
+    "variants": {
+      "python": {
+        "code": [
+          "PAIRS = {')': '(', ']': '[', '}': '{'}",
+          "st, pops = [], 0",
+          "for ch in \"{[()()]}\":",
+          "    if ch in '([{':",
+          "        st.append(ch)",
+          "    else:",
+          "        st.pop()",
+          "        pops += 1",
+          "print(pops)"
+        ],
+        "lineTags": {
+          "5": "balanced-push-open",
+          "7": "balanced-match-close"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    const char *s = \"{[()()]}\";",
+          "    int top = -1, pops = 0;",
+          "    for (int i = 0; s[i]; i++) {",
+          "        if (s[i] == '(' || s[i] == '[' || s[i] == '{') top++;",
+          "        else { top--; pops++; }",
+          "    }",
+          "    printf(\"%d\\n\", pops);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "6": "balanced-push-open",
+          "7": "balanced-match-close"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "4",
+        "correct": true
+      },
+      {
+        "text": "8",
+        "misconception": "concept-confusion",
+        "whyWrong": "Openers are pushed, not popped. Only the 4 closers cause pops."
+      },
+      {
+        "text": "3",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "There are four closers: ) ) ] }."
+      },
+      {
+        "text": "1",
+        "misconception": "concept-confusion",
+        "whyWrong": "Every closer pops one opener, not only the last."
+      }
+    ],
+    "explanation": "The string has 4 openers and 4 closers. Each closer pops exactly one opener: 4 pops, and the stack ends empty.",
+    "watchedVars": [
+      "st",
+      "pops"
+    ]
+  },
+  {
+    "id": "stk-bal-024",
+    "subconcepts": [
+      "balanced-match-close",
+      "balanced-mismatch-type"
+    ],
+    "type": "logic_flow",
+    "difficulty": "hard",
+    "stem": "The checker stops at the first error. How many characters of \"([]{)}\" does it process? The program counts them.",
+    "variants": {
+      "python": {
+        "code": [
+          "PAIRS = {')': '(', ']': '[', '}': '{'}",
+          "def check(s):",
+          "    st, seen = [], 0",
+          "    for ch in s:",
+          "        seen += 1",
+          "        if ch in '([{':",
+          "            st.append(ch)",
+          "        elif not st or st.pop() != PAIRS[ch]:",
+          "            return seen",
+          "    return seen",
+          "print(check(\"([]{)}\"))"
+        ],
+        "lineTags": {
+          "7": "balanced-push-open",
+          "8": "balanced-match-close",
+          "9": "balanced-mismatch-type"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int check(const char *s) {",
+          "    char st[16];",
+          "    int top = -1, seen = 0;",
+          "    for (int i = 0; s[i]; i++) {",
+          "        char ch = s[i];",
+          "        seen++;",
+          "        if (ch == '(' || ch == '[' || ch == '{') { st[++top] = ch; continue; }",
+          "        char want = ch == ')' ? '(' : ch == ']' ? '[' : '{';",
+          "        if (top < 0 || st[top--] != want) return seen;",
+          "    }",
+          "    return seen;",
+          "}",
+          "int main(void) {",
+          "    printf(\"%d\\n\", check(\"([]{)}\"));",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "8": "balanced-push-open",
+          "9": "balanced-mismatch-type",
+          "10": "balanced-match-close"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "5",
+        "correct": true
+      },
+      {
+        "text": "6",
+        "misconception": "concept-confusion",
+        "whyWrong": "The function returns at the mismatch; the final '}' is never read."
+      },
+      {
+        "text": "4",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "seen is incremented before the test, so the failing ')' itself is counted."
+      },
+      {
+        "text": "2",
+        "misconception": "balanced-ignore-type",
+        "whyWrong": "[] in positions 2–3 is a correct pair; nothing fails there."
+      }
+    ],
+    "explanation": "( [ pushed, ] pops [ ✓, { pushed, then ')' pops '{' — wrong type — and the function returns. It has processed 5 characters.",
+    "watchedVars": [
+      "st",
+      "seen"
+    ]
+  },
+  {
+    "id": "stk-bal-025",
+    "subconcepts": [
+      "balanced-empty-at-end",
+      "balanced-push-open"
+    ],
+    "type": "logic_flow",
+    "difficulty": "exam_plus",
+    "stem": "How many times is the stack empty right after a character, while checking \"()(())[]{}\"? The program counts them.",
+    "variants": {
+      "python": {
+        "code": [
+          "st, empty = [], 0",
+          "for ch in \"()(())[]{}\":",
+          "    if ch in '([{':",
+          "        st.append(ch)",
+          "    else:",
+          "        st.pop()",
+          "    if not st:",
+          "        empty += 1",
+          "print(empty)"
+        ],
+        "lineTags": {
+          "4": "balanced-push-open",
+          "6": "balanced-match-close",
+          "7": "balanced-empty-at-end"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    const char *s = \"()(())[]{}\";",
+          "    int depth = 0, empty = 0;",
+          "    for (int i = 0; s[i]; i++) {",
+          "        if (s[i] == '(' || s[i] == '[' || s[i] == '{') depth++;",
+          "        else depth--;",
+          "        if (depth == 0) empty++;",
+          "    }",
+          "    printf(\"%d\\n\", empty);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "6": "balanced-push-open",
+          "7": "balanced-match-close",
+          "8": "balanced-empty-at-end"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "4",
+        "correct": true
+      },
+      {
+        "text": "5",
+        "misconception": "concept-confusion",
+        "whyWrong": "There are 5 pairs, but inside (()) the stack is not empty after the inner ')'."
+      },
+      {
+        "text": "1",
+        "misconception": "balanced-ignore-leftover",
+        "whyWrong": "The stack becomes empty after every complete top-level group, not only at the end."
+      },
+      {
+        "text": "10",
+        "misconception": "concept-confusion",
+        "whyWrong": "After each opener the stack holds at least one item."
+      }
+    ],
+    "explanation": "The stack is empty after each complete top-level group: () · (()) · [] · {} → 4 times. Inside (()) it still holds the outer '(' after the inner pair closes.",
+    "watchedVars": [
+      "st",
+      "empty"
+    ]
+  }
+]
