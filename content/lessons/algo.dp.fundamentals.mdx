@@ -1,0 +1,179 @@
+---
+node: algo.dp.fundamentals
+title: "Memoization vs tabulation, Fibonacci"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Recognise when dynamic programming applies: overlapping subproblems and optimal substructure.
+- Turn a recurrence into a memoised (top-down) or tabulated (bottom-up) solution, with correct base cases.
+- Count calls and work: naive exponential versus O(n) with DP; reduce space with a rolling window.
+- Define a DP state precisely and see why greedy choices can fail.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="overlapping-subproblems,optimal-substructure,memoization,tabulation,fib-dp,dp-state-definition">
+
+**Naive recursion repeats work.** fib(5) calls fib(4) and fib(3); fib(4) calls fib(3) again, and so on. fib(10) makes **177** calls to compute just 11 distinct values.
+
+**Dynamic programming** computes each distinct subproblem **once**.
+
+*Memoisation (top-down)* — keep the recursion, add a cache:
+
+```python
+memo = {}
+def fib(n):
+    if n < 2:
+        return n
+    if n in memo:            # 1. check the cache
+        return memo[n]
+    memo[n] = fib(n - 1) + fib(n - 2)   # 2. store before returning
+    return memo[n]
+```
+
+*Tabulation (bottom-up)* — fill a table from the base cases upward:
+
+```python
+dp = [0] * (n + 1)
+dp[1] = 1
+for i in range(2, n + 1):
+    dp[i] = dp[i - 1] + dp[i - 2]
+```
+
+| | Calls / steps for fib(10) | Time | Extra space |
+| --- | --- | --- | --- |
+| naive recursion | 177 calls | O(φⁿ) | O(n) stack |
+| memoisation | 19 calls (2n − 1) | O(n) | O(n) cache + O(n) stack |
+| tabulation | 9 loop steps | O(n) | O(n) table |
+| rolling variables | 9 loop steps | O(n) | **O(1)** |
+
+**Designing a DP**
+
+1. **State** — what does `dp[i]` mean, exactly? ("number of ways to reach stair i")
+2. **Recurrence** — how does it follow from smaller states? (last step was 1 or 2: `w[i] = w[i-1] + w[i-2]`)
+3. **Base cases** — `w[0] = 1` (one way to stand still)
+4. **Order** — fill so that every entry's dependencies are ready (left to right)
+5. **Answer** — which entry? (`w[n]`)
+
+**Why not greedy?** For coins {1, 5, 6, 9} and amount 11, taking the largest coin first gives 9 + 1 + 1 (3 coins); DP finds 5 + 6 (2 coins). DP is correct whenever optimal substructure holds; greedy only for special coin systems.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="memoization,tabulation,optimal-substructure">
+
+<WorkedExample id="we1" title="Counting calls: naive vs memoised (Python)" lang="python" subconcepts="memoization,overlapping-subproblems"
+  code={`naive_calls = memo_calls = 0
+memo = {}
+
+def naive(n):
+    global naive_calls
+    naive_calls += 1
+    return n if n < 2 else naive(n - 1) + naive(n - 2)
+
+def memo_fib(n):
+    global memo_calls
+    memo_calls += 1
+    if n < 2:
+        return n
+    if n not in memo:
+        memo[n] = memo_fib(n - 1) + memo_fib(n - 2)
+    return memo[n]
+
+print(naive(20), naive_calls, memo_fib(20), memo_calls)`}
+  output="6765 21891 6765 39"
+  steps={[
+    { line: 7, note: "Naive: every call branches twice; fib(20) makes 21891 calls.", vars: {} },
+    { line: 15, note: "Memoised: each fib(k) is computed once; the second branch is answered from the cache.", vars: {} },
+    { line: 18, note: "39 = 2·20 − 1 calls versus 21891.", vars: {}, out: "6765 21891 6765 39" }
+  ]} />
+
+<WorkedExample id="we2" title="Minimum coins by tabulation vs greedy (Java)" lang="java" subconcepts="tabulation,optimal-substructure"
+  code={`public class Main {
+    public static void main(String[] args) {
+        int[] coins = {1, 5, 6, 9};
+        int amount = 11;
+        int[] dp = new int[amount + 1];
+        int[] last = new int[amount + 1];
+        for (int i = 1; i <= amount; i++) {
+            dp[i] = Integer.MAX_VALUE;
+            for (int c : coins)
+                if (c <= i && dp[i - c] + 1 < dp[i]) { dp[i] = dp[i - c] + 1; last[i] = c; }
+        }
+        StringBuilder used = new StringBuilder();
+        for (int i = amount; i > 0; i -= last[i]) used.append(last[i]).append(' ');
+        System.out.println(dp[amount] + " coins: " + used.toString().trim());
+    }
+}`}
+  output="2 coins: 5 6"
+  steps={[
+    { line: 10, note: "dp[i] = 1 + min over coins of dp[i − c]; every smaller amount is already solved.", vars: {} },
+    { line: 13, note: "last[] records the coin used, so the solution can be reconstructed: 11 − 5 = 6, then 6 − 6 = 0.", vars: {} },
+    { line: 14, note: "Two coins (5 + 6); greedy would use three (9 + 1 + 1).", vars: {}, out: "2 coins: 5 6" }
+  ]} />
+
+<WorkedExample id="we3" title="O(1)-space Fibonacci (C)" lang="c" subconcepts="tabulation,fib-dp"
+  code={`#include <stdio.h>
+int main(void) {
+    long a = 0, b = 1;
+    for (int i = 0; i < 50; i++) {
+        long t = a + b;
+        a = b;
+        b = t;
+    }
+    printf("%ld\\n", a);
+    return 0;
+}`}
+  output="12586269025"
+  steps={[
+    { line: 5, note: "Only the last two values are needed, so two variables replace the table.", vars: {} },
+    { line: 9, note: "After 50 rounds a = fib(50). (A 64-bit long holds it; fib(93) would overflow.)", vars: {}, out: "12586269025" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="memoization,fib-dp,dp-state-definition">
+
+<Trap title="Store what you compute" misconception="memo-not-stored">A memo that is checked but never written leaves the algorithm exponential.</Trap>
+
+<Trap title="Base cases drive everything" misconception="dp-base-wrong">fib(1) = 1, ways(0) = 1. Wrong bases shift or zero every later entry.</Trap>
+
+<Trap title="Greedy is not DP" misconception="dp-greedy-confused">Largest-first can be suboptimal; DP examines every option.</Trap>
+
+<Trap title="Disjoint cases add" misconception="dp-recurrence-wrong">Ways ending with a 1-step and ways ending with a 2-step are separate: add them.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="memoization,tabulation">
+
+| | Time | Space |
+| --- | --- | --- |
+| naive fib(n) | O(φⁿ) ≈ O(1.618ⁿ) | O(n) stack |
+| memoised fib(n) | O(n) — 2n − 1 calls | O(n) |
+| tabulated fib(n) | O(n) | O(n), or O(1) with two variables |
+| min coins, amount A, k coins | O(A·k) | O(A) |
+
+General rule: DP time = (number of states) × (work per state).
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="overlapping-subproblems,optimal-substructure,memoization,tabulation,fib-dp,dp-state-definition">
+
+<CheatSheet>
+
+- DP needs overlapping subproblems + optimal substructure
+- Memoisation: recursion + cache (check first, store before returning) · Tabulation: table filled from the bases
+- fib(10): naive 177 calls, memoised 19 (2n − 1); fib(20): 21891 vs 39
+- Design: state → recurrence → bases → fill order → answer
+- Rolling variables cut space to O(1) when only the last few states are needed
+- Time = states × work per state
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="memoization,tabulation">
+
+<CheckYourself ids="dp-002,dp-003,dp-004,dp-010" />
+
+</Section>

@@ -1,0 +1,108 @@
+[
+  {
+    "id": "dp-001", "subconcepts": ["tabulation", "fib-dp"], "type": "output", "difficulty": "easy",
+    "stem": "What does this program print?",
+    "variants": {
+      "python": { "code": ["n = 10", "dp = [0] * (n + 1)", "dp[1] = 1", "for i in range(2, n + 1):", "    dp[i] = dp[i - 1] + dp[i - 2]", "print(dp[n])"], "lineTags": { "3": "fib-dp", "5": "tabulation" } },
+      "java": { "code": ["public class Main {", "    public static void main(String[] args) {", "        int n = 10;", "        long[] dp = new long[n + 1];", "        dp[1] = 1;", "        for (int i = 2; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];", "        System.out.println(dp[n]);", "    }", "}"], "lineTags": { "5": "fib-dp", "6": "tabulation" } },
+      "c": { "code": ["#include <stdio.h>", "int main(void) {", "    long dp[11] = {0, 1};", "    for (int i = 2; i <= 10; i++) dp[i] = dp[i - 1] + dp[i - 2];", "    printf(\"%ld\\n\", dp[10]);", "    return 0;", "}"], "lineTags": { "3": "fib-dp", "4": "tabulation" } }
+    },
+    "options": [
+      { "text": "55", "correct": true },
+      { "text": "89", "misconception": "dp-base-wrong", "whyWrong": "89 is fib(11). With dp[0] = 0 and dp[1] = 1, dp[10] is 55." },
+      { "text": "34", "misconception": "off-by-one-bound", "whyWrong": "34 is fib(9); the loop fills up to index 10." },
+      { "text": "10", "misconception": "dp-base-wrong", "whyWrong": "Each entry is the sum of the two before it, not a count of steps." }
+    ],
+    "explanation": "The table fills 0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55: dp[10] = 55, each entry computed once from the two before it.",
+    "watchedVars": ["dp"] },
+  {
+    "id": "dp-002", "subconcepts": ["memoization", "overlapping-subproblems"], "type": "output", "difficulty": "medium",
+    "stem": "calls counts every call of fib, including calls answered from the memo or the base case. What is printed?",
+    "variants": { "python": { "code": ["calls = 0", "memo = {}", "def fib(n):", "    global calls", "    calls += 1", "    if n < 2:", "        return n", "    if n in memo:", "        return memo[n]", "    memo[n] = fib(n - 1) + fib(n - 2)", "    return memo[n]", "", "print(fib(10), calls)"], "lineTags": { "8": "memoization", "10": "memoization" } } },
+    "options": [
+      { "text": "55 19", "correct": true },
+      { "text": "55 177", "misconception": "memo-call-count", "whyWrong": "177 is the call count WITHOUT memoisation. Here each fib(k) is computed once; repeated requests return from the memo." },
+      { "text": "55 10", "misconception": "memo-call-count", "whyWrong": "Each computed fib(k) makes two calls; the second (fib(k − 2)) is answered from the memo but still counts as a call." },
+      { "text": "55 11", "misconception": "memo-call-count", "whyWrong": "Calls answered from the memo or the base case are counted too: 2n − 1 = 19." }
+    ],
+    "explanation": "fib(10) → fib(9) → … → fib(1) is a chain of 10 calls; each of fib(10)…fib(2) also makes one more call (fib(k − 2)) that returns immediately: 10 + 9 = 19 = 2n − 1.",
+    "watchedVars": ["calls"] },
+  {
+    "id": "dp-003", "subconcepts": ["dp-state-definition", "tabulation"], "type": "output", "difficulty": "hard",
+    "stem": "ways(n, steps) counts the ways to climb n stairs taking any of the given step sizes. What is printed?",
+    "variants": { "python": { "code": ["def ways(n, steps):", "    w = [1] + [0] * n", "    for i in range(1, n + 1):", "        w[i] = sum(w[i - s] for s in steps if i >= s)", "    return w[n]", "", "print(ways(5, [1, 2]), ways(5, [1, 2, 3]))"], "lineTags": { "2": "dp-state-definition", "4": "tabulation" } } },
+    "options": [
+      { "text": "8 13", "correct": true },
+      { "text": "5 5", "misconception": "dp-base-wrong", "whyWrong": "The number of ways grows like Fibonacci: the last step can be 1 or 2, so w[i] = w[i − 1] + w[i − 2]." },
+      { "text": "8 8", "misconception": "dp-recurrence-wrong", "whyWrong": "Allowing steps of 3 adds w[i − 3] for every i ≥ 3, so there are more ways." },
+      { "text": "0 0", "misconception": "dp-base-wrong", "whyWrong": "w[0] = 1 (one way to climb zero stairs: do nothing), so the sums are non-zero." }
+    ],
+    "explanation": "State w[i] = ways to reach stair i; w[0] = 1. Steps {1,2}: 1, 1, 2, 3, 5, 8. Steps {1,2,3}: 1, 1, 2, 4, 7, 13.",
+    "watchedVars": ["w"] },
+  {
+    "id": "dp-004", "subconcepts": ["optimal-substructure"], "type": "output", "difficulty": "exam_plus",
+    "stem": "The program compares a DP minimum-coin count with the greedy method (largest coin first) for amount 11 with coins 1, 5, 6, 9. What is printed?",
+    "variants": { "java": { "code": ["public class Main {", "    public static void main(String[] args) {", "        int[] coins = {1, 5, 6, 9};", "        int amount = 11;", "        int[] dp = new int[amount + 1];", "        for (int i = 1; i <= amount; i++) {", "            dp[i] = Integer.MAX_VALUE;", "            for (int c : coins)", "                if (c <= i && dp[i - c] + 1 < dp[i]) dp[i] = dp[i - c] + 1;", "        }", "        int left = amount, greedy = 0;", "        for (int k = coins.length - 1; k >= 0; k--) { greedy += left / coins[k]; left %= coins[k]; }", "        System.out.println(dp[amount] + \" \" + greedy);", "    }", "}"], "lineTags": { "9": "optimal-substructure" } } },
+    "options": [
+      { "text": "2 3", "correct": true },
+      { "text": "3 3", "misconception": "dp-greedy-confused", "whyWrong": "DP tries every last coin: 5 + 6 = 11 uses only two coins." },
+      { "text": "2 2", "misconception": "dp-greedy-confused", "whyWrong": "Greedy takes 9 first and is left with 2 = 1 + 1: three coins." },
+      { "text": "11 3", "misconception": "dp-base-wrong", "whyWrong": "dp[i] takes the best over all coins, not only coins of 1." }
+    ],
+    "explanation": "dp[i] = 1 + min over coins c of dp[i − c]. dp[11] = dp[5] + 1 = dp[6] + 1 = 2 (5 + 6). Greedy grabs 9, then 1 + 1: 3 coins. Greedy is not always optimal; DP is.",
+    "watchedVars": ["dp"] },
+  {
+    "id": "dp-005", "subconcepts": ["tabulation"], "type": "trace", "difficulty": "medium",
+    "stem": "What does the table contain right after the loop iteration with i = 5?",
+    "variants": { "python": {
+      "code": ["n = 8", "dp = [0] * (n + 1)", "dp[1] = 1", "for i in range(2, n + 1):", "    dp[i] = dp[i - 1] + dp[i - 2]", "print(dp[n])"],
+      "lineTags": { "5": "tabulation" },
+      "verifyCode": ["n = 8", "dp = [0] * (n + 1)", "dp[1] = 1", "for i in range(2, n + 1):", "    dp[i] = dp[i - 1] + dp[i - 2]", "    if i == 5:", "        print(dp)"] } },
+    "options": [
+      { "text": "[0, 1, 1, 2, 3, 5, 0, 0, 0]", "correct": true },
+      { "text": "[0, 1, 1, 2, 3, 5, 8, 13, 21]", "misconception": "tabulation-order-wrong", "whyWrong": "Entries 6–8 are filled only in later iterations." },
+      { "text": "[0, 1, 2, 3, 5, 8, 0, 0, 0]", "misconception": "dp-base-wrong", "whyWrong": "dp[2] = dp[1] + dp[0] = 1, not 2." },
+      { "text": "[1, 1, 2, 3, 5, 8, 0, 0, 0]", "misconception": "dp-base-wrong", "whyWrong": "dp[0] is 0 here (Fibonacci with fib(0) = 0)." }
+    ],
+    "explanation": "Tabulation fills the table left to right; after i = 5 the entries 0…5 are 0, 1, 1, 2, 3, 5 and the rest are still 0.",
+    "watchedVars": ["dp"] },
+  {
+    "id": "dp-006", "subconcepts": ["memoization"], "type": "bug", "difficulty": "medium",
+    "stem": "The memoised version should print 55 19, but prints 55 177 — the memo never helps. Which line is wrong?",
+    "variants": { "python": { "code": ["calls = 0", "memo = {}", "def fib(n):", "    global calls", "    calls += 1", "    if n < 2:", "        return n", "    if n in memo:", "        return memo[n]", "    r = fib(n - 1) + fib(n - 2)", "    return r", "", "print(fib(10), calls)"], "lineTags": { "10": "memoization" }, "bugLine": 10 } },
+    "verify": { "kind": "bug", "expectedOutput": "55 19", "fixed": { "python": ["calls = 0", "memo = {}", "def fib(n):", "    global calls", "    calls += 1", "    if n < 2:", "        return n", "    if n in memo:", "        return memo[n]", "    r = memo[n] = fib(n - 1) + fib(n - 2)", "    return r", "", "print(fib(10), calls)"] } },
+    "options": [
+      { "text": "Line 10: the result is never stored in memo; it must be r = memo[n] = fib(n - 1) + fib(n - 2)", "correct": true },
+      { "text": "Line 8: the memo check must come after the recursive calls", "misconception": "memo-not-stored", "whyWrong": "Checking AFTER computing would save nothing; the check belongs before, and the store is missing." },
+      { "text": "Line 6: the base case must be n < 1", "misconception": "dp-base-wrong", "whyWrong": "The base case is correct — the answer 55 shows that." },
+      { "text": "Line 2: memo must be a list", "misconception": "memo-not-stored", "whyWrong": "A dictionary works fine as a cache; it just has to be written to." }
+    ],
+    "explanation": "A cache that is read but never written is always empty, so every subproblem is recomputed: 177 calls (exponential). Storing memo[n] makes it 2n − 1 = 19.",
+    "watchedVars": ["memo"] },
+  {
+    "id": "dp-007", "subconcepts": ["fib-dp", "tabulation"], "type": "bug", "difficulty": "hard",
+    "stem": "The program should print fib(10) = 55, but prints 0. Which line is wrong?",
+    "variants": { "c": { "code": ["#include <stdio.h>", "int main(void) {", "    long dp[11];", "    dp[0] = 0;", "    dp[1] = 0;", "    for (int i = 2; i <= 10; i++) dp[i] = dp[i - 1] + dp[i - 2];", "    printf(\"%ld\\n\", dp[10]);", "    return 0;", "}"], "lineTags": { "5": "fib-dp" }, "bugLine": 5 } },
+    "verify": { "kind": "bug", "expectedOutput": "55", "fixed": { "c": ["#include <stdio.h>", "int main(void) {", "    long dp[11];", "    dp[0] = 0;", "    dp[1] = 1;", "    for (int i = 2; i <= 10; i++) dp[i] = dp[i - 1] + dp[i - 2];", "    printf(\"%ld\\n\", dp[10]);", "    return 0;", "}"] } },
+    "options": [
+      { "text": "Line 5: the base case fib(1) must be 1; with two zero bases every sum is 0", "correct": true },
+      { "text": "Line 6: the loop must start at 1", "misconception": "off-by-one-bound", "whyWrong": "Starting at 1 would read dp[−1]; indices 0 and 1 are the bases." },
+      { "text": "Line 3: the array must have 10 elements", "misconception": "off-by-one-bound", "whyWrong": "Indices 0…10 need 11 elements." },
+      { "text": "Line 7: %ld must be %d", "misconception": "concept-confusion", "whyWrong": "%ld is correct for long; the value itself is wrong." }
+    ],
+    "explanation": "Every DP entry is built from the bases. If both bases are 0, every later entry is 0 + 0. fib(0) = 0, fib(1) = 1.",
+    "watchedVars": ["dp"] },
+  {
+    "id": "dp-008", "subconcepts": ["tabulation", "dp-state-definition"], "type": "fill_line", "difficulty": "medium",
+    "stem": "w[i] is the number of ways to climb i stairs with steps of 1 or 2. Which line completes the loop so that the program prints 13?",
+    "variants": { "java": { "code": ["public class Main {", "    public static void main(String[] args) {", "        int n = 6;", "        long[] w = new long[n + 1];", "        w[0] = 1;", "        w[1] = 1;", "        for (int i = 2; i <= n; i++) {", "            /*__BLANK__*/", "        }", "        System.out.println(w[n]);", "    }", "}"], "lineTags": { "8": "tabulation" } } },
+    "verify": { "kind": "fill_line", "expectedOutput": "13" },
+    "options": [
+      { "text": "w[i] = w[i - 1] + w[i - 2];", "correct": true, "code": { "java": "w[i] = w[i - 1] + w[i - 2];" } },
+      { "text": "w[i] = w[i - 1] * w[i - 2];", "misconception": "dp-recurrence-wrong", "whyWrong": "The ways ending with a 1-step and those ending with a 2-step are separate cases: add, don't multiply.", "code": { "java": "w[i] = w[i - 1] * w[i - 2];" } },
+      { "text": "w[i] = w[i - 1] + 1;", "misconception": "dp-recurrence-wrong", "whyWrong": "That counts stairs, not ways.", "code": { "java": "w[i] = w[i - 1] + 1;" } },
+      { "text": "w[i] = 2 * w[i - 1];", "misconception": "dp-recurrence-wrong", "whyWrong": "Doubling assumes every way extends in two ways at every stair, overcounting.", "code": { "java": "w[i] = 2 * w[i - 1];" } }
+    ],
+    "explanation": "The last step to stair i is either 1 (from i − 1) or 2 (from i − 2), so w[i] = w[i − 1] + w[i − 2]: 1, 1, 2, 3, 5, 8, 13.",
+    "watchedVars": ["w"] }
+]
