@@ -1,0 +1,52 @@
+[
+  { "id": "oa-010", "subconcepts": ["probe-sequence"], "type": "complexity", "difficulty": "easy",
+    "stem": "With open addressing and a good hash function, what are the expected and worst-case costs of a search?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "Expected O(1) while the load factor stays well below 1; worst case O(n)", "correct": true },
+      { "text": "Always O(1)", "misconception": "hash-probe-step", "whyWrong": "If many keys collide (or the table is nearly full), a probe sequence can pass through most of the table." },
+      { "text": "Always O(log n)", "misconception": "complexity-miscount", "whyWrong": "Hashing does not halve anything; probes are near-constant on average." },
+      { "text": "Expected O(n)", "misconception": "complexity-miscount", "whyWrong": "With a low load factor the expected number of probes is a small constant." }
+    ],
+    "explanation": "Expected probes depend on the load factor α = n/m (for linear probing about ½(1 + 1/(1 − α)²) for an unsuccessful search). Keeping α ≤ about 0.7 keeps searches O(1); the worst case visits every slot." },
+  { "id": "oa-011", "subconcepts": ["primary-clustering", "linear-probing", "quadratic-probing"], "type": "concept", "difficulty": "easy",
+    "stem": "Which probing method suffers from PRIMARY clustering?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "Linear probing", "correct": true },
+      { "text": "Quadratic probing", "misconception": "clustering-confused", "whyWrong": "Quadratic probing avoids long runs; it suffers the milder SECONDARY clustering (keys with the same home slot share a probe sequence)." },
+      { "text": "Double hashing", "misconception": "clustering-confused", "whyWrong": "Double hashing gives different keys different step sizes, avoiding both kinds of clustering in practice." },
+      { "text": "None of them", "misconception": "clustering-confused", "whyWrong": "Linear probing's runs of occupied slots grow and merge: that is primary clustering." }
+    ],
+    "explanation": "In linear probing, any key whose home slot falls inside a run must walk to its end and then lengthens it, so runs keep growing and merging." },
+  { "id": "oa-012", "subconcepts": ["deletion-tombstone"], "type": "concept", "difficulty": "medium",
+    "stem": "Why does deletion in an open-addressed hash table use a tombstone (DELETED marker) instead of emptying the slot?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "An empty slot would stop later searches early, so keys placed beyond the deleted one could no longer be found", "correct": true },
+      { "text": "To save memory", "misconception": "tombstone-forgotten", "whyWrong": "A tombstone uses the same slot; memory is not the reason." },
+      { "text": "Because the slot can never be reused", "misconception": "tombstone-forgotten", "whyWrong": "Insertions may reuse tombstones." },
+      { "text": "To keep the keys sorted", "misconception": "concept-confusion", "whyWrong": "Hash tables do not keep keys in order." }
+    ],
+    "explanation": "Searches stop at the first empty slot. A key inserted after a collision may sit beyond the deleted one; the tombstone says 'keep probing' to searches but 'free' to inserts." },
+  { "id": "oa-013", "subconcepts": ["double-hashing"], "type": "concept", "difficulty": "hard",
+    "stem": "What must be true of the second hash function h2 in double hashing with table size m?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "h2(k) must never be 0 and should be coprime to m (e.g. m prime and 1 ≤ h2 < m)", "correct": true },
+      { "text": "h2 must equal h1", "misconception": "double-hash-step-zero", "whyWrong": "Then every key with the same home slot would follow the same sequence — no better than a fixed step." },
+      { "text": "h2(k) may be 0 for some keys", "misconception": "double-hash-step-zero", "whyWrong": "A step of 0 repeats the home slot forever." },
+      { "text": "h2 must always return 1", "misconception": "clustering-confused", "whyWrong": "A constant step of 1 is just linear probing." }
+    ],
+    "explanation": "The probe sequence h1 + i·h2 mod m visits every slot exactly when h2 is non-zero and gcd(h2, m) = 1. A common choice is h2(k) = R − (k mod R) with prime R < m and m prime." },
+  { "id": "oa-014", "subconcepts": ["quadratic-probing"], "type": "concept", "difficulty": "exam_plus",
+    "stem": "When is quadratic probing (h + i²) mod m guaranteed to find an empty slot for a new key?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "When m is prime and the table is at most half full", "correct": true },
+      { "text": "Whenever at least one slot is empty", "misconception": "quadratic-covers-all", "whyWrong": "The sequence reaches only about half the slots, so an empty slot may never be probed." },
+      { "text": "Only when m is a power of 2", "misconception": "quadratic-covers-all", "whyWrong": "With m a power of 2 the plain i² sequence reaches even fewer slots." },
+      { "text": "Never; insertion can always fail", "misconception": "quadratic-covers-all", "whyWrong": "With a prime size and load ≤ ½ the first ⌈m/2⌉ probes are distinct, so a free slot is found." }
+    ],
+    "explanation": "For prime m, the offsets i² for i = 0 … (m − 1)/2 are all different, covering (m + 1)/2 slots; if at most half the table is full, one of them is free." }
+]

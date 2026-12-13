@@ -1,0 +1,177 @@
+---
+node: ds.hash.open-addressing
+title: "Linear, quadratic probing and double hashing"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Insert keys by hand with linear probing, quadratic probing and double hashing, and write the final table.
+- Count probes and explain primary and secondary clustering.
+- Search and delete correctly using tombstones.
+- State the conditions that make each probe sequence work (table size, load factor, second hash).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="linear-probing,quadratic-probing,double-hashing,probe-sequence,primary-clustering">
+
+**Open addressing** stores every key in the array itself. On a collision, the key tries a sequence of other slots — its **probe sequence** — until it finds a free one. Probe i (i = 0, 1, 2, …) is:
+
+| Method | Probe i | Weakness |
+| --- | --- | --- |
+| Linear | (h(k) + i) mod m | **primary clustering**: occupied runs grow and merge |
+| Quadratic | (h(k) + i²) mod m | **secondary clustering** (same home slot ⇒ same sequence); reaches only about half the slots |
+| Double hashing | (h1(k) + i·h2(k)) mod m | needs h2 ≠ 0 and coprime to m |
+
+Example — m = 7, h(k) = k mod 7, keys 10, 17, 24, 5 (10, 17, 24 all hash to 3):
+
+| Method | Slot 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Linear | – | – | – | 10 | 17 | 24 | 5 |
+| Quadratic | 24 | – | – | 10 | 17 | 5 | – |
+
+With linear probing, 5 (home slot 5) collides with 24, a key from a *different* home slot — that spill-over is primary clustering. With quadratic probing, 24's third try is 3 + 2² = 7 → 0, jumping away from the run.
+
+**Search** follows the same probe sequence and stops at the key (found) or at an **empty** slot (absent). **Deletion** must leave a **tombstone**: searches skip it, inserts may reuse it.
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="double-hashing,probe-sequence">
+
+Double hashing, m = 11, h1(k) = k mod 11, h2(k) = 7 − (k mod 7). Keys 14, 25, 36, 47 all have h1 = 3:
+
+| Key | h2 | Probes | Slot |
+| --- | --- | --- | --- |
+| 14 | 7 | 3 | 3 |
+| 25 | 3 | 3 → 6 | 6 |
+| 36 | 6 | 3 → 9 | 9 |
+| 47 | 2 | 3 → 5 | 5 |
+
+Same home slot, different step sizes — no pile-up.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="linear-probing,quadratic-probing,deletion-tombstone">
+
+<WorkedExample id="we1" title="Linear probing and probe counts (Python)" lang="python" subconcepts="linear-probing,primary-clustering"
+  code={`m = 10
+table = [None] * m
+probes = []
+for k in [20, 30, 21, 40, 22]:
+    h = k % m
+    for i in range(m):
+        idx = (h + i) % m
+        if table[idx] is None:
+            table[idx] = k
+            probes.append(i + 1)
+            break
+print(*probes, "|", *["-" if v is None else v for v in table])`}
+  output="1 2 2 4 3 | 20 30 21 40 22 - - - - -"
+  steps={[
+    { line: 7, note: "20 → 0. 30 → 0 taken → 1. 21's home slot 1 is now taken by 30 → 2.", vars: { table: "[20, 30, 21, …]" } },
+    { line: 10, note: "40 → 0, 1, 2 taken → 3 (4 probes). 22 → 2, 3 taken → 4 (3 probes).", vars: {}, out: "1 2 2 4 3 | 20 30 21 40 22 - - - - -" }
+  ]} />
+
+<WorkedExample id="we2" title="Quadratic probing wraps around (Java)" lang="java" subconcepts="quadratic-probing"
+  code={`public class Main {
+    public static void main(String[] args) {
+        int m = 11;
+        Integer[] t = new Integer[m];
+        for (int k : new int[]{9, 20, 31, 42}) {
+            int h = k % m;
+            for (int i = 0; i < m; i++) {
+                int idx = (h + i * i) % m;
+                if (t[idx] == null) { t[idx] = k; break; }
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        for (Integer v : t) sb.append(v == null ? "-" : v.toString()).append(' ');
+        System.out.println(sb.toString().trim());
+    }
+}`}
+  output="- - 31 - - - - 42 - 9 20"
+  steps={[
+    { line: 8, note: "All keys hash to 9. 9 → 9; 20 → 9, 10; 31 → 9, 10, then 9 + 4 = 13 mod 11 = 2.", vars: {} },
+    { line: 8, note: "42 → 9, 10, 2 taken; next 9 + 9 = 18 mod 11 = 7.", vars: {}, out: "- - 31 - - - - 42 - 9 20" }
+  ]} />
+
+<WorkedExample id="we3" title="Delete with a tombstone (Python)" lang="python" subconcepts="deletion-tombstone"
+  code={`m, DEL = 7, "DEL"
+t = [None] * m
+def slots(k):
+    return [(k % m + i) % m for i in range(m)]
+def insert(k):
+    for s in slots(k):
+        if t[s] is None or t[s] == DEL:
+            t[s] = k
+            return
+def find(k):
+    for s in slots(k):
+        if t[s] is None:
+            return False
+        if t[s] == k:
+            return True
+    return False
+def delete(k):
+    for s in slots(k):
+        if t[s] == k:
+            t[s] = DEL
+            return
+for k in [10, 17, 24]:
+    insert(k)
+delete(17)
+print(find(24), find(17), t[3:6])`}
+  output="True False [10, 'DEL', 24]"
+  steps={[
+    { line: 23, note: "10, 17, 24 fill slots 3, 4, 5.", vars: {} },
+    { line: 20, note: "Deleting 17 leaves DEL in slot 4, not None.", vars: {} },
+    { line: 25, note: "find(24) passes the tombstone and reaches slot 5. With None in slot 4 it would stop and say False.", vars: {}, out: "True False [10, 'DEL', 24]" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="deletion-tombstone,quadratic-probing,double-hashing">
+
+<Trap title="Delete with a tombstone" misconception="tombstone-forgotten">Emptying a slot breaks the probe chain of every key stored beyond it.</Trap>
+
+<Trap title="Take the WHOLE index mod m" misconception="hash-probe-step">(h + i * i) % m — not h + i * i % m.</Trap>
+
+<Trap title="Quadratic probing reaches about half the table" misconception="quadratic-covers-all">Keep m prime and the load factor ≤ ½ to guarantee a free slot.</Trap>
+
+<Trap title="h2 must never be 0" misconception="double-hash-step-zero">Use h2(k) = R − (k mod R); it is between 1 and R.</Trap>
+
+<Trap title="Which clustering?" misconception="clustering-confused">Linear → primary; quadratic → secondary; double hashing → neither (in practice).</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="probe-sequence,primary-clustering">
+
+| | Cost |
+| --- | --- |
+| insert / search / delete — expected | O(1) for a load factor α kept below about 0.7 |
+| worst case | O(n) (all keys collide or the table is nearly full) |
+| linear probing, unsuccessful search | ≈ ½ (1 + 1/(1 − α)²) probes — grows sharply as α → 1 |
+| space | O(m), m ≥ n |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="linear-probing,quadratic-probing,double-hashing,primary-clustering,probe-sequence,deletion-tombstone">
+
+<CheatSheet>
+
+- Linear (h + i) % m · Quadratic (h + i²) % m · Double (h1 + i·h2) % m
+- Linear → primary clustering; quadratic → secondary; double hashing avoids both
+- Search stops at EMPTY; tombstones (DEL) are skipped by search, reused by insert
+- Quadratic: prime m, load ≤ ½ guarantees success; reaches (m + 1)/2 slots
+- Double hashing: h2 ≠ 0, coprime to m — e.g. h2 = R − (k mod R)
+- Expected O(1) at moderate load; worst O(n)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="linear-probing,quadratic-probing,deletion-tombstone">
+
+<CheckYourself ids="oa-001,oa-002,oa-006,oa-011" />
+
+</Section>
