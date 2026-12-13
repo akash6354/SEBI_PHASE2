@@ -1,0 +1,194 @@
+---
+node: oop.ctor.types
+title: "Default, parameterized and copy constructors; initialization order"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Tell which constructor runs for any object creation: **default**, **parameterized** or **copy**.
+- Know when the compiler provides a default constructor — and when it silently stops providing one.
+- Count copy-constructor calls in C++ (`T b = a;`, `T b(a);`, pass by value) and tell copy construction from **assignment**.
+- Predict initialisation order: C++ members in **declaration** order; Java field initialisers and instance blocks before the constructor body; constructor chaining with `this(...)`.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="default-constructor,parameterized-constructor,copy-constructor,implicit-default-lost">
+
+A **constructor** initialises a new object. It has the class's name and no return type (C++/Java); in Python it is `__init__`.
+
+| Kind | Example (C++ / Java) | Runs when |
+| --- | --- | --- |
+| **Default** (no arguments) | `Point() { … }` | `Point p;` (C++) · `new Point()` (Java) |
+| **Parameterized** | `Point(int x, int y) { … }` | `Point p(1, 2);` · `new Point(1, 2)` |
+| **Copy** (C++) | `Point(const Point &o) { … }` | `Point b = a;` · `Point b(a);` · passing `a` **by value** |
+
+**The implicit default constructor.** If a class declares **no** constructor at all, C++ and Java provide a no-argument one. As soon as you declare **any** constructor, that free default constructor is gone: `new Point()` no longer compiles unless you write `Point()` yourself (C++ can also say `Point() = default;`).
+
+**Copy construction vs assignment (C++).**
+
+```cpp
+Point a;          // default constructor
+Point b = a;      // COPY constructor (b is being created)
+Point c(a);       // copy constructor
+c = b;            // copy ASSIGNMENT operator (c already exists)
+f(a);             // copy constructor, if f takes Point by value
+g(a);             // no copy, if g takes const Point&
+```
+
+The `=` in `Point b = a;` is not an assignment: `b` is being **created**, so a constructor must run.
+
+**Python** has one `__init__` per class (a second `def __init__` replaces the first). "Several constructors" are written with default arguments or `@classmethod` factories.
+
+<Callout>Java has no copy constructor called implicitly: `Point b = a;` copies the **reference** — both names refer to the same object. A Java "copy constructor" `Point(Point o)` runs only when you call it: `new Point(a)`.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="member-init-order,initializer-list">
+
+What happens, in order, when `new Point()` runs in Java for
+
+```java
+class Point {
+    int x = 1;                         // field initialiser
+    { System.out.print("block "); }    // instance initialiser
+    Point() { this(10); System.out.print("default "); }
+    Point(int x) { this.x = x; System.out.print("param "); }
+}
+```
+
+| Step | What runs | x |
+| --- | --- | --- |
+| 1 | memory set to defaults | 0 |
+| 2 | `Point()` delegates to `this(10)` — the instance initialisers run in the constructor that (implicitly) calls `super()`, i.e. in `Point(int)` | 0 |
+| 3 | `super()` (Object) | 0 |
+| 4 | field initialiser `x = 1`, then the block prints `block` | 1 |
+| 5 | body of `Point(int)`: `x = 10`, prints `param` | 10 |
+| 6 | back in `Point()`: prints `default` | 10 |
+
+Output: `block param default`.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="copy-constructor,member-init-order,default-constructor,parameterized-constructor">
+
+<WorkedExample id="we1" title="Copy constructor vs assignment (C++)" lang="cpp" subconcepts="copy-constructor"
+  code={`#include <iostream>
+struct T {
+    T() { std::cout << "D "; }
+    T(const T &) { std::cout << "C "; }
+    T &operator=(const T &) { std::cout << "A "; return *this; }
+};
+void byValue(T) {}
+void byRef(const T &) {}
+int main() {
+    T a;
+    T b = a;
+    T c(a);
+    c = b;
+    byValue(a);
+    byRef(a);
+    std::cout << std::endl;
+    return 0;
+}`}
+  output="D C C A C"
+  steps={[
+    { line: 10, note: "T a; → default constructor.", vars: {}, out: "D" },
+    { line: 11, note: "T b = a; creates b from a → copy constructor (not assignment!).", vars: {}, out: "D C" },
+    { line: 12, note: "T c(a); → copy constructor.", vars: {}, out: "D C C" },
+    { line: 13, note: "c = b; c already exists → copy assignment operator.", vars: {}, out: "D C C A" },
+    { line: 14, note: "Pass by value: the parameter is a new T made from a → copy constructor.", vars: {}, out: "D C C A C" },
+    { line: 15, note: "Pass by reference: no new object, nothing printed.", vars: {}, out: "D C C A C" }
+  ]} />
+
+<WorkedExample id="we2" title="Field initialisers and this(...) chaining (Java)" lang="java" subconcepts="member-init-order,default-constructor,parameterized-constructor"
+  code={`public class Main {
+    static class Point {
+        int x = 1;
+        { System.out.print("init x=" + x + " "); }
+        Point() { this(10); System.out.print("default "); }
+        Point(int x) { this.x = x; System.out.print("param x=" + this.x + " "); }
+    }
+    public static void main(String[] args) {
+        new Point();
+        System.out.println();
+    }
+}`}
+  output="init x=1 param x=10 default"
+  steps={[
+    { line: 5, note: "Point() starts with this(10): delegate to the other constructor first.", vars: {} },
+    { line: 3, note: "Point(int) implicitly calls super(); then field initialisers and instance blocks run: x = 1, block prints.", vars: { x: "1" }, out: "init x=1" },
+    { line: 6, note: "Point(int)'s body sets x = 10.", vars: { x: "10" }, out: "init x=1 param x=10" },
+    { line: 5, note: "Back in Point(): the rest of its body.", vars: { x: "10" }, out: "init x=1 param x=10 default" }
+  ]} />
+
+<WorkedExample id="we3" title="One __init__ with default arguments (Python)" lang="python" subconcepts="default-constructor,parameterized-constructor"
+  code={`class Account:
+    def __init__(self, owner="guest", balance=0):
+        self.owner, self.balance = owner, balance
+a = Account()
+b = Account("ana", 50)
+c = Account(balance=5)
+print(a.owner, a.balance, b.owner, b.balance, c.owner, c.balance)`}
+  output="guest 0 ana 50 guest 5"
+  steps={[
+    { line: 2, note: "Python keeps one __init__; default arguments give 'no-argument' and 'parameterized' forms.", vars: {} },
+    { line: 4, note: "No arguments: both defaults.", vars: { "a.owner": "guest", "a.balance": "0" } },
+    { line: 5, note: "Both given.", vars: { "b.owner": "ana", "b.balance": "50" } },
+    { line: 6, note: "Keyword argument: owner keeps its default.", vars: { "c.owner": "guest", "c.balance": "5" }, out: "guest 0 ana 50 guest 5" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="copy-constructor,implicit-default-lost,initializer-list">
+
+| | Default constructor provided? | Copying an object | Member initialisation | Several constructors |
+| --- | --- | --- | --- | --- |
+| **C++** | only if no constructor is declared (or `= default`) | `T b = a;` calls the copy constructor (implicit memberwise copy if not written) | initializer list `: a(1), b(2)`, done in **declaration** order | overloading |
+| **Java** | only if no constructor is declared | `T b = a;` copies the reference; copying an object needs `new T(a)` or `clone()` | field initialisers / instance blocks in textual order, after `super()`; constructor delegation with `this(...)` (first statement) | overloading |
+| **Python** | `object.__init__` if the class defines none | `b = a` binds a second name; copies via `copy.copy` / `copy.deepcopy` | anything assigned in `__init__` | one `__init__` (last definition wins); default arguments or `@classmethod` factories |
+
+<Callout>C++ initializer lists are the only way to initialise `const` members, reference members, and base classes or members without a default constructor. Assigning in the body is too late — those parts were already constructed.</Callout>
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="implicit-default-lost,copy-constructor,member-init-order">
+
+<Trap title="The free default constructor disappears" misconception="implicit-default-kept">Declare `Point(int, int)` and `new Point()` / `Point p;` stops compiling — unless you also declare `Point()`.</Trap>
+
+<Trap title="T b = a is a construction" misconception="copy-vs-assignment">With `T b = a;` the copy constructor runs; with `b = a;` on an existing `b`, the assignment operator runs.</Trap>
+
+<Trap title="Hidden copies" misconception="copy-ctor-missed">Every by-value parameter is a new object made with the copy constructor. Pass `const T&` to avoid it.</Trap>
+
+<Trap title="Initializer-list order" misconception="member-init-list-order">Members are initialised in declaration order. `S(int v) : b(v), a(b) {}` with `int a, b;` declared in that order reads `b` before it is set.</Trap>
+
+<Trap title="Java copies references" misconception="aliasing-vs-copy">`Point b = a;` in Java does not run any constructor: both variables refer to one object.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="copy-constructor">
+
+Constructors cost whatever they do; the important cost is **copying**. A copy constructor of a class holding an n-element container copies all n elements: passing such an object **by value** costs O(n) per call, by `const&` O(1). That is why C++ code passes objects by reference and why Java and Python never copy objects implicitly.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="default-constructor,parameterized-constructor,copy-constructor,implicit-default-lost,member-init-order,initializer-list">
+
+<CheatSheet>
+
+- Declare any constructor → no free default constructor (C++, Java)
+- C++ copy ctor: `T b = a;` · `T b(a);` · pass by value · (assignment `b = a;` is NOT a copy ctor)
+- C++ members: declaration order, whatever the initializer list says
+- Java: `super()` → field initialisers & instance blocks (textual order) → constructor body; `this(...)` delegates first
+- Java/Python `b = a` copies the reference, not the object
+- Python: one `__init__`; use default arguments / classmethods
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="copy-constructor,implicit-default-lost">
+
+<CheckYourself ids="oop-ct-001,oop-ct-002,oop-ct-005,oop-ct-013" />
+
+</Section>
