@@ -1,0 +1,296 @@
+[
+  {
+    "id": "stk-ev-017",
+    "subconcepts": ["postfix-eval-algorithm"],
+    "type": "bug",
+    "difficulty": "easy",
+    "stem": "evaluate(\"2 3 +\") should print 5. What is wrong?",
+    "variants": {
+      "python": {
+        "code": ["def evaluate(p):", "    st = []", "    for tok in p.split():", "        if tok.isdigit():", "            st.append(tok)", "        else:", "            b = st.pop()", "            a = st.pop()", "            st.append(a + b if tok == '+' else a * b)", "    return st.pop()", "print(evaluate(\"2 3 +\"))"],
+        "lineTags": { "5": "postfix-eval-algorithm", "7": "operand-order-pop", "9": "postfix-eval-algorithm" },
+        "bugLine": 5
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "int st[16], top = -1;", "int main(void) {", "    const char *p = \"2 3 +\";", "    for (int i = 0; p[i]; i++) {", "        char t = p[i];", "        if (t == ' ') continue;", "        if (t >= '0' && t <= '9') { st[++top] = t; continue; }", "        int b = st[top--];", "        int a = st[top--];", "        st[++top] = t == '+' ? a + b : a * b;", "    }", "    printf(\"%d\\n\", st[top]);", "    return 0;", "}"],
+        "lineTags": { "8": "postfix-eval-algorithm", "9": "operand-order-pop", "11": "postfix-eval-algorithm" },
+        "bugLine": 8
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "5",
+      "fixed": {
+        "python": ["def evaluate(p):", "    st = []", "    for tok in p.split():", "        if tok.isdigit():", "            st.append(int(tok))", "        else:", "            b = st.pop()", "            a = st.pop()", "            st.append(a + b if tok == '+' else a * b)", "    return st.pop()", "print(evaluate(\"2 3 +\"))"],
+        "c": ["#include <stdio.h>", "int st[16], top = -1;", "int main(void) {", "    const char *p = \"2 3 +\";", "    for (int i = 0; p[i]; i++) {", "        char t = p[i];", "        if (t == ' ') continue;", "        if (t >= '0' && t <= '9') { st[++top] = t - '0'; continue; }", "        int b = st[top--];", "        int a = st[top--];", "        st[++top] = t == '+' ? a + b : a * b;", "    }", "    printf(\"%d\\n\", st[top]);", "    return 0;", "}"]
+      }
+    },
+    "options": [
+      { "text": "The digit is pushed as a character/string, not as its numeric value", "correct": true },
+      { "text": "The operands are popped in the wrong order", "misconception": "postfix-operand-order", "whyWrong": "For + the order does not matter. The values themselves are wrong: Python joins the strings into \"23\", C adds the character codes 50 + 51." },
+      { "text": "The result should be read from the bottom of the stack", "misconception": "stack-fifo-confusion", "whyWrong": "Only one value is left at the end; the problem is how the digits were pushed." },
+      { "text": "Operators must be pushed onto the stack too", "misconception": "concept-confusion", "whyWrong": "In postfix evaluation operators are applied immediately; only values are pushed." }
+    ],
+    "explanation": "Python pushes the strings '2' and '3', and '2' + '3' is '23'. C pushes the characters, whose codes are 50 and 51, giving 101. Convert first: int(tok) in Python, t - '0' in C.",
+    "watchedVars": ["st"]
+  },
+  {
+    "id": "stk-ev-018",
+    "subconcepts": ["prefix-eval-right-to-left", "operand-order-pop"],
+    "type": "bug",
+    "difficulty": "exam_plus",
+    "stem": "prefix(\"- / 8 2 1\") should print 3 (that is, 8/2 - 1), but it prints 1. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": ["def prefix(expr):", "    st = []", "    for tok in reversed(expr.split()):", "        if tok.isdigit():", "            st.append(int(tok))", "            continue", "        a = st.pop()", "        b = st.pop()", "        st.append(b - a if tok == '-' else b // a if tok == '/' else a + b)", "    return st.pop()", "print(prefix(\"- / 8 2 1\"))"],
+        "lineTags": { "3": "prefix-eval-right-to-left", "7": "operand-order-pop", "9": "operand-order-pop" },
+        "bugLine": 9
+      },
+      "java": {
+        "code": ["import java.util.ArrayDeque;", "public class Main {", "    public static void main(String[] args) {", "        String[] t = \"- / 8 2 1\".split(\" \");", "        ArrayDeque<Integer> st = new ArrayDeque<>();", "        for (int i = t.length - 1; i >= 0; i--) {", "            char c = t[i].charAt(0);", "            if (Character.isDigit(c)) { st.push(c - '0'); continue; }", "            int a = st.pop(), b = st.pop();", "            st.push(c == '-' ? b - a : c == '/' ? b / a : a + b);", "        }", "        System.out.println(st.pop());", "    }", "}"],
+        "lineTags": { "6": "prefix-eval-right-to-left", "9": "operand-order-pop", "10": "operand-order-pop" },
+        "bugLine": 10
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "3",
+      "fixed": {
+        "python": ["def prefix(expr):", "    st = []", "    for tok in reversed(expr.split()):", "        if tok.isdigit():", "            st.append(int(tok))", "            continue", "        a = st.pop()", "        b = st.pop()", "        st.append(a - b if tok == '-' else a // b if tok == '/' else a + b)", "    return st.pop()", "print(prefix(\"- / 8 2 1\"))"],
+        "java": ["import java.util.ArrayDeque;", "public class Main {", "    public static void main(String[] args) {", "        String[] t = \"- / 8 2 1\".split(\" \");", "        ArrayDeque<Integer> st = new ArrayDeque<>();", "        for (int i = t.length - 1; i >= 0; i--) {", "            char c = t[i].charAt(0);", "            if (Character.isDigit(c)) { st.push(c - '0'); continue; }", "            int a = st.pop(), b = st.pop();", "            st.push(c == '-' ? a - b : c == '/' ? a / b : a + b);", "        }", "        System.out.println(st.pop());", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "The result line uses the postfix order (b op a); in prefix the first popped value a is the LEFT operand", "correct": true },
+      { "text": "The scan must go left to right", "misconception": "prefix-scan-direction", "whyWrong": "A prefix expression starts with an operator; scanning from the left would pop an empty stack at once." },
+      { "text": "The pops must be swapped (b first, then a)", "misconception": "postfix-operand-order", "whyWrong": "Swapping the pops AND keeping b op a would be correct, but the pops are not the wrong line: with a popped first, a is the left operand and the formula should be a op b." },
+      { "text": "Integer division should round up", "misconception": "div-truncation-direction", "whyWrong": "8 / 2 is exact; rounding is not the issue." }
+    ],
+    "explanation": "Scanning right to left: push 1, 2, 8. '/' pops a = 8 (left) and b = 2: it must push 8 / 2 = 4, but b // a pushes 2 // 8 = 0. Then '-' pops a = 0, b = 1 and pushes b - a = 1. With a op b: 4, then 4 - 1 = 3.",
+    "watchedVars": ["st", "a", "b"]
+  },
+  {
+    "id": "stk-ev-019",
+    "subconcepts": ["postfix-eval-algorithm"],
+    "type": "fill_line",
+    "difficulty": "easy",
+    "stem": "Which line completes the operand case so that the program prints 14 for 2 3 4 * + ?",
+    "variants": {
+      "python": {
+        "code": ["def evaluate(p):", "    st = []", "    for tok in p.split():", "        if tok.isdigit():", "            /*__BLANK__*/", "        else:", "            b = st.pop()", "            a = st.pop()", "            st.append(a + b if tok == '+' else a * b)", "    return st.pop()", "print(evaluate(\"2 3 4 * +\"))"],
+        "lineTags": { "5": "postfix-eval-algorithm", "7": "operand-order-pop", "9": "postfix-eval-algorithm" }
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "int st[16], top = -1;", "int main(void) {", "    const char *p = \"2 3 4 * +\";", "    for (int i = 0; p[i]; i++) {", "        char ch = p[i];", "        if (ch == ' ') continue;", "        if (ch >= '0' && ch <= '9') {", "            /*__BLANK__*/", "            continue;", "        }", "        int b = st[top--];", "        int a = st[top--];", "        st[++top] = ch == '+' ? a + b : a * b;", "    }", "    printf(\"%d\\n\", st[top]);", "    return 0;", "}"],
+        "lineTags": { "9": "postfix-eval-algorithm", "12": "operand-order-pop", "14": "postfix-eval-algorithm" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "14" },
+    "options": [
+      { "text": "push the digit's numeric value", "correct": true, "code": { "python": "st.append(int(tok))", "c": "st[++top] = ch - '0';" } },
+      { "text": "push the digit as a character", "misconception": "char-int-arithmetic", "whyWrong": "Python cannot multiply two strings ('3' * '4' is an error); C would use the codes 51 and 52.", "code": { "python": "st.append(tok)", "c": "st[++top] = ch;" } },
+      { "text": "insert the value at the bottom of the stack", "misconception": "stack-fifo-confusion", "whyWrong": "Operators must find the most recent values on top; inserting at the bottom reverses them (the result is 10).", "code": { "python": "st.insert(0, int(tok))", "c": "{ for (int j = ++top; j > 0; j--) st[j] = st[j - 1]; st[0] = ch - '0'; }" } },
+      { "text": "push the negated value", "misconception": "concept-confusion", "whyWrong": "Nothing in postfix negates operands: -2 + (-3 * -4) = 10.", "code": { "python": "st.append(-int(tok))", "c": "st[++top] = '0' - ch;" } }
+    ],
+    "explanation": "Each digit is pushed as a number on top of the stack. Then * pops 4 and 3 → 12, and + pops 12 and 2 → 14.",
+    "watchedVars": ["st"]
+  },
+  {
+    "id": "stk-ev-020",
+    "subconcepts": ["prefix-eval-right-to-left"],
+    "type": "fill_line",
+    "difficulty": "hard",
+    "stem": "Which loop header completes the prefix evaluator so that it prints 3 for - 9 * 2 3 ?",
+    "variants": {
+      "python": {
+        "code": ["def prefix(expr):", "    st = []", "    /*__BLANK__*/", "        if tok.isdigit():", "            st.append(int(tok))", "        else:", "            a = st.pop()", "            b = st.pop()", "            st.append(a - b if tok == '-' else a * b)", "    return st.pop()", "print(prefix(\"- 9 * 2 3\"))"],
+        "lineTags": { "3": "prefix-eval-right-to-left", "7": "operand-order-pop", "9": "operand-order-pop" }
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "#include <string.h>", "int st[16], top = -1;", "int main(void) {", "    const char *e = \"- 9 * 2 3\";", "    /*__BLANK__*/ {", "        char c = e[i];", "        if (c == ' ') continue;", "        if (c >= '0' && c <= '9') { st[++top] = c - '0'; continue; }", "        if (top < 1) { printf(\"stack underflow\\n\"); return 0; }", "        int a = st[top--];", "        int b = st[top--];", "        st[++top] = c == '-' ? a - b : a * b;", "    }", "    printf(\"%d\\n\", st[top]);", "    return 0;", "}"],
+        "lineTags": { "6": "prefix-eval-right-to-left", "11": "operand-order-pop", "13": "operand-order-pop" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "3" },
+    "options": [
+      { "text": "go through the tokens from the last to the first", "correct": true, "code": { "python": "for tok in reversed(expr.split()):", "c": "for (int i = (int)strlen(e) - 1; i >= 0; i--)" } },
+      { "text": "go through the tokens from the first to the last", "misconception": "prefix-scan-direction", "whyWrong": "The first token is an operator and the stack is still empty: it fails immediately.", "code": { "python": "for tok in expr.split():", "c": "for (int i = 0; e[i] != '\\0'; i++)" } },
+      { "text": "go from the last token, but skip the first token", "misconception": "off-by-one-bound", "whyWrong": "The leading - is never applied, so two values are left and the top (9) is printed.", "code": { "python": "for tok in reversed(expr.split()[1:]):", "c": "for (int i = (int)strlen(e) - 1; i > 0; i--)" } },
+      { "text": "go from the second-to-last token backwards", "misconception": "off-by-one-bound", "whyWrong": "The last operand (3) is never pushed, so * finds only one value.", "code": { "python": "for tok in reversed(expr.split()[:-1]):", "c": "for (int i = (int)strlen(e) - 2; i >= 0; i--)" } }
+    ],
+    "explanation": "Prefix is evaluated right to left: push 3, 2; * gives 6; push 9; - pops a = 9 (left) and b = 6 → 3. Every token must be visited, last to first.",
+    "watchedVars": ["st", "a", "b"]
+  },
+  {
+    "id": "stk-ev-021",
+    "subconcepts": ["eval-int-division", "operand-order-pop"],
+    "type": "fill_line",
+    "difficulty": "exam_plus",
+    "stem": "The evaluator must follow C/Java integer division (truncate toward zero) in every language. Which line completes the / case so that 1 8 - 3 / prints -2?",
+    "variants": {
+      "python": {
+        "code": ["def evaluate(p):", "    st = []", "    for tok in p.split():", "        if tok.isdigit():", "            st.append(int(tok))", "            continue", "        b = st.pop()", "        a = st.pop()", "        if tok == '-':", "            st.append(a - b)", "        else:", "            /*__BLANK__*/", "    return st.pop()", "print(evaluate(\"1 8 - 3 /\"))"],
+        "lineTags": { "7": "operand-order-pop", "8": "operand-order-pop", "12": "eval-int-division" }
+      },
+      "java": {
+        "code": ["import java.util.ArrayDeque;", "public class Main {", "    public static void main(String[] args) {", "        ArrayDeque<Integer> st = new ArrayDeque<>();", "        for (String tok : \"1 8 - 3 /\".split(\" \")) {", "            if (Character.isDigit(tok.charAt(0))) { st.push(Integer.parseInt(tok)); continue; }", "            int b = st.pop(), a = st.pop();", "            if (tok.equals(\"-\")) st.push(a - b);", "            else /*__BLANK__*/", "        }", "        System.out.println(st.pop());", "    }", "}"],
+        "lineTags": { "7": "operand-order-pop", "8": "operand-order-pop", "9": "eval-int-division" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "-2" },
+    "options": [
+      { "text": "a divided by b, truncated toward zero", "correct": true, "code": { "python": "st.append(int(a / b))", "java": "st.push(a / b);" } },
+      { "text": "a divided by b, rounded down (floor)", "misconception": "div-truncation-direction", "whyWrong": "-7 / 3 = -2.33…; rounding down gives -3. Truncation toward zero gives -2. (Python's // floors.)", "code": { "python": "st.append(a // b)", "java": "st.push(Math.floorDiv(a, b));" } },
+      { "text": "b divided by a", "misconception": "postfix-operand-order", "whyWrong": "b = 3 was popped first and is the divisor; 3 / -7 is 0 (or -1 with floor).", "code": { "python": "st.append(b // a)", "java": "st.push(b / a);" } },
+      { "text": "the remainder a % b", "misconception": "concept-confusion", "whyWrong": "% gives the remainder (2 in Python, -1 in Java), not the quotient.", "code": { "python": "st.append(a % b)", "java": "st.push(a % b);" } }
+    ],
+    "explanation": "1 8 - gives -7. Then / pops b = 3 and a = -7. -7 / 3 = -2.33…: truncating toward zero gives -2 (C, C++, Java's /). Python's // floors to -3, so Python needs int(a / b) to truncate.",
+    "watchedVars": ["st", "a", "b"]
+  },
+  {
+    "id": "stk-ev-022",
+    "subconcepts": ["postfix-eval-algorithm"],
+    "type": "compute",
+    "difficulty": "easy",
+    "stem": "p is a valid postfix expression of single digits and + - *. What does f return?",
+    "variants": {
+      "python": {
+        "code": ["def f(p):", "    st = []", "    for tok in p.split():", "        if tok.isdigit():", "            st.append(int(tok))", "        else:", "            st.append(st.pop() + st.pop())", "    return st.pop()"],
+        "lineTags": { "5": "postfix-eval-algorithm", "7": "postfix-eval-algorithm" },
+        "verifyCode": ["def f(p):", "    st = []", "    for tok in p.split():", "        if tok.isdigit():", "            st.append(int(tok))", "        else:", "            st.append(st.pop() + st.pop())", "    return st.pop()", "for t in [\"1 2 +\", \"2 3 *\", \"5 1 -\", \"1 2 3 + *\"]:", "    print(f(t))"]
+      }
+    },
+    "options": [
+      { "text": "The sum of all the operands (every operator acts as +)", "correct": true, "code": { "python": ["for t in [\"1 2 +\", \"2 3 *\", \"5 1 -\", \"1 2 3 + *\"]:", "    print(sum(int(x) for x in t.split() if x.isdigit()))"] } },
+      { "text": "The value of the postfix expression", "misconception": "concept-confusion", "whyWrong": "f never looks at which operator it read: 2 3 * gives 5, not 6.", "code": { "python": ["for t in [\"1 2 +\", \"2 3 *\", \"5 1 -\", \"1 2 3 + *\"]:", "    st = []", "    for x in t.split():", "        if x.isdigit():", "            st.append(int(x))", "        else:", "            b, a = st.pop(), st.pop()", "            st.append(a + b if x == '+' else a - b if x == '-' else a * b)", "    print(st[0])"] } },
+      { "text": "The last operand", "misconception": "stack-pop-is-peek", "whyWrong": "Each operator pops two values and pushes their sum, so all operands end up added together.", "code": { "python": ["for t in [\"1 2 +\", \"2 3 *\", \"5 1 -\", \"1 2 3 + *\"]:", "    print([x for x in t.split() if x.isdigit()][-1])"] } },
+      { "text": "The number of operands", "misconception": "concept-confusion", "whyWrong": "Values, not counts, are pushed and added.", "code": { "python": ["for t in [\"1 2 +\", \"2 3 *\", \"5 1 -\", \"1 2 3 + *\"]:", "    print(sum(x.isdigit() for x in t.split()))"] } }
+    ],
+    "explanation": "Every operator, whatever it is, pops two values and pushes their sum. After the last operator one value is left: the sum of all operands. For 2 3 * that is 5, although the real value is 6.",
+    "watchedVars": ["st"]
+  },
+  {
+    "id": "stk-ev-023",
+    "subconcepts": ["prefix-eval-right-to-left", "operand-order-pop"],
+    "type": "compute",
+    "difficulty": "hard",
+    "stem": "toks is a list of tokens (single digits and + - *). What does f(toks) return?",
+    "variants": {
+      "python": {
+        "code": ["def f(toks):", "    t = toks.pop(0)", "    if t.isdigit():", "        return int(t)", "    a = f(toks)", "    b = f(toks)", "    return a + b if t == '+' else a - b if t == '-' else a * b"],
+        "lineTags": { "2": "prefix-eval-right-to-left", "5": "operand-order-pop", "6": "operand-order-pop" },
+        "verifyCode": ["def f(toks):", "    t = toks.pop(0)", "    if t.isdigit():", "        return int(t)", "    a = f(toks)", "    b = f(toks)", "    return a + b if t == '+' else a - b if t == '-' else a * b", "for e in [\"- 9 4\", \"* + 1 2 3\", \"- 2 * 3 4\", \"+ 7 - 5 1\"]:", "    print(f(e.split()))"]
+      },
+      "java": {
+        "code": ["static int f(ArrayDeque<String> toks) {", "    String t = toks.pollFirst();", "    if (Character.isDigit(t.charAt(0))) return t.charAt(0) - '0';", "    int a = f(toks);", "    int b = f(toks);", "    return t.equals(\"+\") ? a + b : t.equals(\"-\") ? a - b : a * b;", "}"],
+        "lineTags": { "2": "prefix-eval-right-to-left", "4": "operand-order-pop", "5": "operand-order-pop" },
+        "verifyCode": ["import java.util.*;", "public class Main {", "    static int f(ArrayDeque<String> toks) {", "        String t = toks.pollFirst();", "        if (Character.isDigit(t.charAt(0))) return t.charAt(0) - '0';", "        int a = f(toks);", "        int b = f(toks);", "        return t.equals(\"+\") ? a + b : t.equals(\"-\") ? a - b : a * b;", "    }", "    public static void main(String[] args) {", "        for (String e : new String[]{\"- 9 4\", \"* + 1 2 3\", \"- 2 * 3 4\", \"+ 7 - 5 1\"})", "            System.out.println(f(new ArrayDeque<>(Arrays.asList(e.split(\" \")))));", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "The value of the tokens read as a PREFIX expression", "correct": true, "code": { "python": ["for e in [\"- 9 4\", \"* + 1 2 3\", \"- 2 * 3 4\", \"+ 7 - 5 1\"]:", "    st = []", "    for x in reversed(e.split()):", "        if x.isdigit():", "            st.append(int(x))", "        else:", "            a, b = st.pop(), st.pop()", "            st.append(a + b if x == '+' else a - b if x == '-' else a * b)", "    print(st[0])"] } },
+      { "text": "The prefix value, but with the two operands of every operator swapped", "misconception": "postfix-operand-order", "whyWrong": "a is evaluated first from the tokens right after the operator, so it is the LEFT operand; f computes a - b, as prefix requires.", "code": { "python": ["for e in [\"- 9 4\", \"* + 1 2 3\", \"- 2 * 3 4\", \"+ 7 - 5 1\"]:", "    st = []", "    for x in reversed(e.split()):", "        if x.isdigit():", "            st.append(int(x))", "        else:", "            a, b = st.pop(), st.pop()", "            st.append(a + b if x == '+' else b - a if x == '-' else a * b)", "    print(st[0])"] } },
+      { "text": "The sum of all the digits", "misconception": "concept-confusion", "whyWrong": "f applies each operator: - 9 4 gives 5, not 13.", "code": { "python": ["for e in [\"- 9 4\", \"* + 1 2 3\", \"- 2 * 3 4\", \"+ 7 - 5 1\"]:", "    print(sum(int(x) for x in e.split() if x.isdigit()))"] } },
+      { "text": "The first digit in the list", "misconception": "recursion-base-case", "whyWrong": "Only a single digit returns immediately; for an operator f recurses twice and combines the results.", "code": { "python": ["for e in [\"- 9 4\", \"* + 1 2 3\", \"- 2 * 3 4\", \"+ 7 - 5 1\"]:", "    print([x for x in e.split() if x.isdigit()][0])"] } }
+    ],
+    "explanation": "This is the recursive definition of prefix: an expression is a digit, or an operator followed by two expressions. f takes the operator, evaluates the first expression (left operand) and then the second (right operand). The call stack does the work an explicit stack would.",
+    "watchedVars": ["toks", "a", "b"]
+  },
+  {
+    "id": "stk-ev-024",
+    "subconcepts": ["operand-order-pop", "postfix-eval-algorithm"],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "p is a valid postfix expression of single digits and + - *. What does f return?",
+    "variants": {
+      "python": {
+        "code": ["def f(p):", "    st, k = [], 0", "    for tok in p.split():", "        if tok.isdigit():", "            st.append(int(tok))", "        else:", "            b, a = st.pop(), st.pop()", "            v = a - b if tok == '-' else a * b if tok == '*' else a + b", "            k += v < 0", "            st.append(v)", "    return k"],
+        "lineTags": { "7": "operand-order-pop", "8": "operand-order-pop", "9": "postfix-eval-algorithm" },
+        "verifyCode": ["def f(p):", "    st, k = [], 0", "    for tok in p.split():", "        if tok.isdigit():", "            st.append(int(tok))", "        else:", "            b, a = st.pop(), st.pop()", "            v = a - b if tok == '-' else a * b if tok == '*' else a + b", "            k += v < 0", "            st.append(v)", "    return k", "for t in [\"3 5 -\", \"3 5 - 2 *\", \"5 3 -\", \"1 9 - 2 9 - *\"]:", "    print(f(t))"]
+      }
+    },
+    "options": [
+      { "text": "How many intermediate results (including the final one) are negative", "correct": true, "code": { "python": ["def vals(p):", "    st, out = [], []", "    for x in p.split():", "        if x.isdigit():", "            st.append(int(x))", "        else:", "            b = st.pop()", "            a = st.pop()", "            r = a - b if x == '-' else a * b if x == '*' else a + b", "            out.append(r)", "            st.append(r)", "    return out", "for t in [\"3 5 -\", \"3 5 - 2 *\", \"5 3 -\", \"1 9 - 2 9 - *\"]:", "    print(len([r for r in vals(t) if r < 0]))"] } },
+      { "text": "1 if the final value is negative, otherwise 0", "misconception": "concept-confusion", "whyWrong": "k is incremented after every operator, not just the last: 3 5 - 2 * has two negative results (-2 and -4).", "code": { "python": ["def value(p):", "    st = []", "    for x in p.split():", "        if x.isdigit():", "            st.append(int(x))", "        else:", "            b = st.pop()", "            a = st.pop()", "            st.append(a - b if x == '-' else a * b if x == '*' else a + b)", "    return st[0]", "for t in [\"3 5 -\", \"3 5 - 2 *\", \"5 3 -\", \"1 9 - 2 9 - *\"]:", "    print(int(value(t) < 0))"] } },
+      { "text": "The number of - operators", "misconception": "postfix-operand-order", "whyWrong": "A subtraction is negative only when the left operand is smaller: 5 3 - is 2, not negative.", "code": { "python": ["for t in [\"3 5 -\", \"3 5 - 2 *\", \"5 3 -\", \"1 9 - 2 9 - *\"]:", "    print(t.split().count('-'))"] } },
+      { "text": "The number of negative operands", "misconception": "concept-confusion", "whyWrong": "Operands are single digits and never negative; f counts results.", "code": { "python": ["for t in [\"3 5 -\", \"3 5 - 2 *\", \"5 3 -\", \"1 9 - 2 9 - *\"]:", "    print(0)"] } }
+    ],
+    "explanation": "Each operator computes v = a op b with b popped first (right operand). k counts the operator results that are below zero. 1 9 - 2 9 - * → -8 (neg), -7 (neg), 56 → 2.",
+    "watchedVars": ["st", "k", "v"]
+  },
+  {
+    "id": "stk-ev-025",
+    "subconcepts": ["postfix-eval-algorithm"],
+    "type": "logic_flow",
+    "difficulty": "easy",
+    "stem": "The program counts every push (operands and results) while evaluating 3 4 + 2 *. What does it print?",
+    "variants": {
+      "python": {
+        "code": ["st, pushes = [], 0", "for tok in \"3 4 + 2 *\".split():", "    if tok.isdigit():", "        st.append(int(tok))", "    else:", "        b, a = st.pop(), st.pop()", "        st.append(a + b if tok == '+' else a * b)", "    pushes += 1", "print(pushes)"],
+        "lineTags": { "4": "postfix-eval-algorithm", "7": "postfix-eval-algorithm", "8": "postfix-eval-algorithm" }
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "int main(void) {", "    const char *p = \"3 4 + 2 *\";", "    int st[8], top = -1, pushes = 0;", "    for (int i = 0; p[i]; i++) {", "        char t = p[i];", "        if (t == ' ') continue;", "        if (t >= '0' && t <= '9') st[++top] = t - '0';", "        else { int b = st[top--], a = st[top--]; st[++top] = t == '+' ? a + b : a * b; }", "        pushes++;", "    }", "    printf(\"%d\\n\", pushes);", "    return 0;", "}"],
+        "lineTags": { "8": "postfix-eval-algorithm", "9": "postfix-eval-algorithm", "10": "postfix-eval-algorithm" }
+      }
+    },
+    "options": [
+      { "text": "5", "correct": true },
+      { "text": "3", "misconception": "concept-confusion", "whyWrong": "Results are pushed too: each operator pushes its answer after popping two values." },
+      { "text": "7", "misconception": "concept-confusion", "whyWrong": "7 would count characters including spaces; there are 5 tokens and each causes exactly one push." },
+      { "text": "2", "misconception": "concept-confusion", "whyWrong": "2 is the number of operators; operands are pushed as well." }
+    ],
+    "explanation": "Every token ends with exactly one push: operands push themselves, operators push their result. 3, 4, +, 2, * → 5 pushes.",
+    "watchedVars": ["st", "pushes"]
+  },
+  {
+    "id": "stk-ev-026",
+    "subconcepts": ["postfix-eval-algorithm"],
+    "type": "logic_flow",
+    "difficulty": "hard",
+    "stem": "The program counts how many times, right after a token, the stack holds exactly one value. What does it print for 2 3 + 4 * 5 - ?",
+    "variants": {
+      "python": {
+        "code": ["st, ones = [], 0", "for tok in \"2 3 + 4 * 5 -\".split():", "    if tok.isdigit():", "        st.append(int(tok))", "    else:", "        b, a = st.pop(), st.pop()", "        st.append(a + b if tok == '+' else a - b if tok == '-' else a * b)", "    if len(st) == 1:", "        ones += 1", "print(ones)"],
+        "lineTags": { "4": "postfix-eval-algorithm", "6": "postfix-eval-algorithm", "8": "postfix-eval-algorithm" }
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "int main(void) {", "    const char *p = \"2 3 + 4 * 5 -\";", "    int st[8], top = -1, ones = 0;", "    for (int i = 0; p[i]; i++) {", "        char t = p[i];", "        if (t == ' ') continue;", "        if (t >= '0' && t <= '9') st[++top] = t - '0';", "        else { int b = st[top--], a = st[top--]; st[++top] = t == '+' ? a + b : t == '-' ? a - b : a * b; }", "        if (top == 0) ones++;", "    }", "    printf(\"%d\\n\", ones);", "    return 0;", "}"],
+        "lineTags": { "8": "postfix-eval-algorithm", "9": "postfix-eval-algorithm", "10": "postfix-eval-algorithm" }
+      }
+    },
+    "options": [
+      { "text": "4", "correct": true },
+      { "text": "3", "misconception": "off-by-one-bound", "whyWrong": "Right after the very first token (2) the stack already holds exactly one value." },
+      { "text": "1", "misconception": "concept-confusion", "whyWrong": "The stack returns to a single value after every operator here, not only at the end." },
+      { "text": "7", "misconception": "concept-confusion", "whyWrong": "After each operand except the first, the stack holds two values." }
+    ],
+    "explanation": "Sizes after each token: 2 → 1, 3 → 2, + → 1, 4 → 2, * → 1, 5 → 2, - → 1. Size 1 occurs 4 times.",
+    "watchedVars": ["st", "ones"]
+  },
+  {
+    "id": "stk-ev-027",
+    "subconcepts": ["postfix-eval-algorithm"],
+    "type": "logic_flow",
+    "difficulty": "exam_plus",
+    "stem": "The operand stack has capacity 3 and checks for overflow before every push. What does the program print for 1 2 3 4 + + + ?",
+    "variants": {
+      "python": {
+        "code": ["CAP = 3", "st = []", "def push(x, pos):", "    if len(st) == CAP:", "        print(\"overflow at token\", pos)", "        raise SystemExit", "    st.append(x)", "for pos, tok in enumerate(\"1 2 3 4 + + +\".split(), 1):", "    if tok.isdigit():", "        push(int(tok), pos)", "    else:", "        b, a = st.pop(), st.pop()", "        push(a + b, pos)", "print(\"value\", st[0])"],
+        "lineTags": { "4": "postfix-eval-algorithm", "7": "postfix-eval-algorithm", "13": "postfix-eval-algorithm" }
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "#define CAP 3", "int st[CAP], top = -1;", "int push(int x) {", "    if (top == CAP - 1) return 0;", "    st[++top] = x;", "    return 1;", "}", "int main(void) {", "    const char *p = \"1234+++\";", "    for (int i = 0; p[i]; i++) {", "        int ok;", "        if (p[i] >= '0' && p[i] <= '9') ok = push(p[i] - '0');", "        else { int b = st[top--], a = st[top--]; ok = push(a + b); }", "        if (!ok) { printf(\"overflow at token %d\\n\", i + 1); return 0; }", "    }", "    printf(\"value %d\\n\", st[0]);", "    return 0;", "}"],
+        "lineTags": { "5": "postfix-eval-algorithm", "6": "postfix-eval-algorithm", "14": "postfix-eval-algorithm" }
+      }
+    },
+    "options": [
+      { "text": "overflow at token 4", "correct": true },
+      { "text": "value 10", "misconception": "stack-overflow-check-wrong", "whyWrong": "Four operands are pushed before the first +; a stack of capacity 3 cannot hold them." },
+      { "text": "overflow at token 3", "misconception": "stack-overflow-check-wrong", "whyWrong": "The third value fits (the stack becomes full); the check fails only when a fourth push is attempted." },
+      { "text": "overflow at token 5", "misconception": "off-by-one-bound", "whyWrong": "The + at token 5 would pop first, but it is never reached: the push of 4 fails before." }
+    ],
+    "explanation": "Pushing 1, 2, 3 fills the stack (size 3 = CAP). The 4th token tries to push 4 while the stack is full, so the overflow check fires at token 4.",
+    "watchedVars": ["st", "top"]
+  }
+]

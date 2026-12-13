@@ -6,9 +6,9 @@ import { prng, tagLines, type Template } from "@/lib/templates/types";
 import type { Difficulty, Lang } from "@/lib/content/schemas";
 
 type Tree = { op: string; l: Tree; r: Tree } | null; // null = operand leaf
-type Mut = null | "noprec" | "strict" | "caretleft" | "fifoend" | "parenout" | "neverpop" | "lowerpop";
+export type Mut = null | "noprec" | "strict" | "caretleft" | "fifoend" | "parenout" | "neverpop" | "lowerpop";
 
-const PREC: Record<string, number> = { "+": 1, "-": 1, "*": 2, "/": 2, "^": 3 };
+export const PREC: Record<string, number> = { "+": 1, "-": 1, "*": 2, "/": 2, "^": 3 };
 const rightAssoc = (op: string) => op === "^";
 
 function build(r: ReturnType<typeof prng>, n: number, ops: string[]): Tree {
@@ -31,7 +31,7 @@ function render(t: Tree, letters: string[]): string {
   return `${l}${t.op}${r}`;
 }
 
-function makeExpr(seed: number): { expr: string; difficulty: Difficulty } | null {
+export function makeExpr(seed: number): { expr: string; difficulty: Difficulty } | null {
   const r = prng(seed);
   const difficulty: Difficulty = (["easy", "medium", "hard", "exam_plus"] as const)[seed % 4];
   const spec = {
@@ -92,7 +92,9 @@ function popsExpr(lang: Lang, mut: Mut): string {
   }
 }
 
-function program(lang: Lang, expr: string, mut: Mut): string {
+/** traceAt: stop right after the character at this 0-based index and print the operator stack, bottom → top. */
+export function program(lang: Lang, expr: string, mut: Mut, traceAt?: number): string {
+  const T = traceAt !== undefined;
   const pops = popsExpr(lang, mut);
   const po = mut === "parenout";
   const fifo = mut === "fifoend";
@@ -105,7 +107,7 @@ function program(lang: Lang, expr: string, mut: Mut): string {
       "",
       "def to_postfix(e):",
       "    out, st = [], []",
-      "    for c in e:",
+      T ? "    for i, c in enumerate(e):" : "    for c in e:",
       "        if c.isalpha():",
       "            out.append(c)",
       "        elif c == '(':",
@@ -120,11 +122,12 @@ function program(lang: Lang, expr: string, mut: Mut): string {
       "            while st and st[-1] != '(' and pops(st[-1], c):",
       "                out.append(st.pop())",
       "            st.append(c)",
+      ...(T ? [`        if i == ${traceAt}:`, "            print(''.join(st))", "            return ''"] : []),
       "    while st:",
       `        out.append(st.pop(${fifo ? "0" : ""}))`,
       "    return ''.join(out)",
       "",
-      `print(to_postfix("${expr}"))`,
+      T ? `to_postfix("${expr}")` : `print(to_postfix("${expr}"))`,
     ].join("\n");
   }
   if (lang === "c") {
@@ -149,6 +152,7 @@ function program(lang: Lang, expr: string, mut: Mut): string {
       "            while (top >= 0 && st[top] != '(' && pops(st[top], c)) out[k++] = st[top--];",
       "            st[++top] = c;",
       "        }",
+      ...(T ? [`        if (i == ${traceAt}) { st[top + 1] = '\\0'; printf("%s\\n", st); return 0; }`] : []),
       "    }",
       fifo ? "    while (bot <= top) out[k++] = st[bot++];" : "    while (top >= 0) out[k++] = st[top--];",
       "    out[k] = '\\0';",
@@ -168,6 +172,7 @@ function program(lang: Lang, expr: string, mut: Mut): string {
       "std::string toPostfix(const std::string &e) {",
       "    std::string out;",
       fifo ? "    std::deque<char> st;" : "    std::stack<char> st;",
+      ...(T ? ["    int idx = 0;"] : []),
       "    for (char c : e) {",
       "        if (std::isalpha(static_cast<unsigned char>(c))) out += c;",
       `        else if (c == '(') ${po ? "{ out += c; " : ""}st.${fifo ? "push_back" : "push"}(c);${po ? " }" : ""}`,
@@ -179,6 +184,7 @@ function program(lang: Lang, expr: string, mut: Mut): string {
       `            while (!st.empty() && st.${fifo ? "back" : "top"}() != '(' && pops(st.${fifo ? "back" : "top"}(), c)) { out += st.${fifo ? "back" : "top"}(); st.${fifo ? "pop_back" : "pop"}(); }`,
       `            st.${fifo ? "push_back" : "push"}(c);`,
       "        }",
+      ...(T ? [`        if (idx++ == ${traceAt}) {`, "            std::string s;", ...(fifo ? ["            for (char x : st) s += x;"] : ["            std::stack<char> t = st;", "            while (!t.empty()) { s = t.top() + s; t.pop(); }"]), "            std::cout << s << std::endl;", "            return \"\";", "        }"] : []),
       "    }",
       fifo ? "    while (!st.empty()) { out += st.front(); st.pop_front(); }" : "    while (!st.empty()) { out += st.top(); st.pop(); }",
       "    return out;",
@@ -197,6 +203,7 @@ function program(lang: Lang, expr: string, mut: Mut): string {
     "    static String toPostfix(String e) {",
     "        StringBuilder out = new StringBuilder();",
     "        ArrayDeque<Character> st = new ArrayDeque<>();",
+    ...(T ? ["        int idx = 0;"] : []),
     "        for (char c : e.toCharArray()) {",
     "            if (Character.isLetter(c)) out.append(c);",
     `            else if (c == '(') ${po ? "{ out.append(c); st.push(c); }" : "st.push(c);"}`,
@@ -208,6 +215,7 @@ function program(lang: Lang, expr: string, mut: Mut): string {
     "                while (!st.isEmpty() && st.peek() != '(' && pops(st.peek(), c)) out.append(st.pop());",
     "                st.push(c);",
     "            }",
+    ...(T ? [`            if (idx++ == ${traceAt}) {`, "                StringBuilder s = new StringBuilder();", "                for (char x : st) s.insert(0, x);", "                System.out.println(s);", "                return \"\";", "            }"] : []),
     "        }",
     fifo ? "        while (!st.isEmpty()) out.append(st.pollLast());" : "        while (!st.isEmpty()) out.append(st.pop());",
     "        return out.toString();",
@@ -221,7 +229,7 @@ function program(lang: Lang, expr: string, mut: Mut): string {
 
 const LANGS: Lang[] = ["c", "cpp", "java", "python"];
 
-const WHY: Record<Exclude<Mut, null>, [string, string]> = {
+export const WHY: Record<Exclude<Mut, null>, [string, string]> = {
   noprec: ["conversion-precedence-pop", "This ignores precedence: it pops every waiting operator before pushing the new one, so operators come out strictly left to right. A higher-precedence operator on the stack is popped, but a lower one must stay."],
   strict: ["conversion-associativity", "This pops only operators of strictly higher precedence, i.e. it treats + - * / as right-associative. For a left-associative operator of EQUAL precedence the waiting operator must be popped first (a-b-c → ab-c-)."],
   caretleft: ["conversion-associativity", "This treats ^ as left-associative (pops an equal-precedence ^). Exponentiation is right-associative: a^b^c means a^(b^c), so its postfix is abc^^."],

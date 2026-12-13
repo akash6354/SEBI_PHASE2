@@ -1,0 +1,323 @@
+[
+  {
+    "id": "stk-cv-015",
+    "subconcepts": ["infix-postfix-algorithm"],
+    "type": "compute",
+    "difficulty": "easy",
+    "stem": "e is an infix expression with single-letter operands. What does f return?",
+    "variants": {
+      "python": {
+        "code": ["def f(e):", "    return ''.join(c for c in e if c.isalpha())"],
+        "lineTags": { "2": "infix-postfix-algorithm" },
+        "verifyCode": ["def f(e):", "    return ''.join(c for c in e if c.isalpha())", "for t in [\"a+b*c\", \"(a+b)*c\", \"a*(b-c)/d\", \"a^b^c\"]:", "    print(f(t))"]
+      }
+    },
+    "options": [
+      { "text": "The operands in the order they appear in e — which is also their order in the postfix form", "correct": true, "code": { "python": ["for t in [\"abc*+\", \"ab+c*\", \"abc-*d/\", \"abc^^\"]:", "    print(''.join(c for c in t if c.isalpha()))"] } },
+      { "text": "The operands in reverse order, as they leave the stack", "misconception": "stack-fifo-confusion", "whyWrong": "Operands never go on the stack in infix → postfix; they are written out immediately, so their order never changes.", "code": { "python": ["for t in [\"a+b*c\", \"(a+b)*c\", \"a*(b-c)/d\", \"a^b^c\"]:", "    print(''.join(c for c in t if c.isalpha())[::-1])"] } },
+      { "text": "The postfix form of e", "misconception": "concept-confusion", "whyWrong": "f drops every operator; the postfix form keeps them (abc*+ for a+b*c).", "code": { "python": ["for t in [\"abc*+\", \"ab+c*\", \"abc-*d/\", \"abc^^\"]:", "    print(t)"] } },
+      { "text": "The operators of e", "misconception": "concept-confusion", "whyWrong": "isalpha() keeps letters, which are the operands.", "code": { "python": ["for t in [\"a+b*c\", \"(a+b)*c\", \"a*(b-c)/d\", \"a^b^c\"]:", "    print(''.join(c for c in t if c in '+-*/^'))"] } }
+    ],
+    "explanation": "f keeps only the letters. In the conversion algorithm operands go straight to the output, so infix, postfix and prefix all list the operands in the same left-to-right order; only the operators move.",
+    "watchedVars": []
+  },
+  {
+    "id": "stk-cv-016",
+    "subconcepts": ["infix-prefix"],
+    "type": "compute",
+    "difficulty": "medium",
+    "stem": "p is a valid postfix expression of single-letter operands. What does g return?",
+    "variants": {
+      "python": {
+        "code": ["def g(p):", "    st = []", "    for c in p:", "        if c.isalpha():", "            st.append(c)", "        else:", "            b = st.pop()", "            a = st.pop()", "            st.append(c + a + b)", "    return st.pop()"],
+        "lineTags": { "5": "infix-prefix", "7": "infix-prefix", "9": "infix-prefix" },
+        "verifyCode": ["def g(p):", "    st = []", "    for c in p:", "        if c.isalpha():", "            st.append(c)", "        else:", "            b = st.pop()", "            a = st.pop()", "            st.append(c + a + b)", "    return st.pop()", "for t in [\"ab+\", \"ab+c*\", \"abc*+\", \"ab-c-\"]:", "    print(g(t))"]
+      },
+      "java": {
+        "code": ["static String g(String p) {", "    ArrayDeque<String> st = new ArrayDeque<>();", "    for (char c : p.toCharArray()) {", "        if (Character.isLetter(c)) { st.push(\"\" + c); continue; }", "        String b = st.pop(), a = st.pop();", "        st.push(c + a + b);", "    }", "    return st.pop();", "}"],
+        "lineTags": { "4": "infix-prefix", "5": "infix-prefix", "6": "infix-prefix" },
+        "verifyCode": ["import java.util.ArrayDeque;", "public class Main {", "    static String g(String p) {", "        ArrayDeque<String> st = new ArrayDeque<>();", "        for (char c : p.toCharArray()) {", "            if (Character.isLetter(c)) { st.push(\"\" + c); continue; }", "            String b = st.pop(), a = st.pop();", "            st.push(c + a + b);", "        }", "        return st.pop();", "    }", "    public static void main(String[] args) {", "        for (String t : new String[]{\"ab+\", \"ab+c*\", \"abc*+\", \"ab-c-\"}) System.out.println(g(t));", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "The prefix form of the same expression", "correct": true, "code": { "python": ["def pre(p, i):", "    c = p[i]", "    if c.isalpha():", "        return c, i - 1", "    r, j = pre(p, i - 1)", "    l, k = pre(p, j)", "    return c + l + r, k", "for t in [\"ab+\", \"ab+c*\", \"abc*+\", \"ab-c-\"]:", "    print(pre(t, len(t) - 1)[0])"] } },
+      { "text": "p read backwards", "misconception": "concept-confusion", "whyWrong": "Reversing postfix also reverses each operator's operands: ab- backwards is -ba, but g gives -ab.", "code": { "python": ["for t in [\"ab+\", \"ab+c*\", \"abc*+\", \"ab-c-\"]:", "    print(t[::-1])"] } },
+      { "text": "Prefix with the two operands of every operator swapped", "misconception": "postfix-operand-order", "whyWrong": "b is popped first and is the RIGHT operand; g builds c + a + b, keeping left before right.", "code": { "python": ["def pre(p, i):", "    c = p[i]", "    if c.isalpha():", "        return c, i - 1", "    r, j = pre(p, i - 1)", "    l, k = pre(p, j)", "    return c + r + l, k", "for t in [\"ab+\", \"ab+c*\", \"abc*+\", \"ab-c-\"]:", "    print(pre(t, len(t) - 1)[0])"] } },
+      { "text": "The infix form without brackets", "misconception": "concept-confusion", "whyWrong": "g puts each operator in FRONT of its two operands (c + a + b), not between them.", "code": { "python": ["def inf(p, i):", "    c = p[i]", "    if c.isalpha():", "        return c, i - 1", "    r, j = inf(p, i - 1)", "    l, k = inf(p, j)", "    return l + c + r, k", "for t in [\"ab+\", \"ab+c*\", \"abc*+\", \"ab-c-\"]:", "    print(inf(t, len(t) - 1)[0])"] } }
+    ],
+    "explanation": "It evaluates the postfix expression with strings: operands are pushed; an operator pops its right operand b, then its left operand a, and pushes op + a + b — exactly prefix notation for that sub-expression. ab+c* → +ab → *+abc.",
+    "watchedVars": ["st"]
+  },
+  {
+    "id": "stk-cv-017",
+    "subconcepts": ["infix-prefix", "associativity-pop-rule"],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "to_postfix is the usual converter (pop while top ≥ new operator; brackets handled). g builds a 'prefix' form by reversing, converting and reversing. What does g return?",
+    "variants": {
+      "python": {
+        "code": ["PREC = {'+': 1, '-': 1, '*': 2, '/': 2}", "def to_postfix(e):", "    out, st = [], []", "    for c in e:", "        if c.isalpha():", "            out.append(c)", "        elif c == '(':", "            st.append(c)", "        elif c == ')':", "            while st[-1] != '(':", "                out.append(st.pop())", "            st.pop()", "        else:", "            while st and st[-1] != '(' and PREC[st[-1]] >= PREC[c]:", "                out.append(st.pop())", "            st.append(c)", "    while st:", "        out.append(st.pop())", "    return ''.join(out)", "def g(e):", "    r = e[::-1].translate(str.maketrans('()', ')('))", "    return to_postfix(r)[::-1]"],
+        "lineTags": { "14": "associativity-pop-rule", "21": "infix-prefix", "22": "infix-prefix" },
+        "verifyCode": ["PREC = {'+': 1, '-': 1, '*': 2, '/': 2}", "def to_postfix(e):", "    out, st = [], []", "    for c in e:", "        if c.isalpha():", "            out.append(c)", "        elif c == '(':", "            st.append(c)", "        elif c == ')':", "            while st[-1] != '(':", "                out.append(st.pop())", "            st.pop()", "        else:", "            while st and st[-1] != '(' and PREC[st[-1]] >= PREC[c]:", "                out.append(st.pop())", "            st.append(c)", "    while st:", "        out.append(st.pop())", "    return ''.join(out)", "def g(e):", "    r = e[::-1].translate(str.maketrans('()', ')('))", "    return to_postfix(r)[::-1]", "for t in [\"a-b-c\", \"(a+b)*c\", \"a*b+c\", \"a-b+c*d\", \"a/b/c\"]:", "    print(g(t))"]
+      }
+    },
+    "options": [
+      {
+        "text": "A prefix expression that groups equal-precedence operators from the RIGHT (a-b-c becomes -a-bc, i.e. a-(b-c))",
+        "correct": true,
+        "code": { "python": [
+          "def prefix(s, right):",
+          "    pos = 0",
+          "    def level(ops, nxt):",
+          "        nonlocal pos",
+          "        left = nxt()",
+          "        if right:",
+          "            if pos < len(s) and s[pos] in ops:",
+          "                op = s[pos]; pos += 1",
+          "                return op + left + level(ops, nxt)",
+          "            return left",
+          "        while pos < len(s) and s[pos] in ops:",
+          "            op = s[pos]; pos += 1",
+          "            left = op + left + nxt()",
+          "        return left",
+          "    def atom():",
+          "        nonlocal pos",
+          "        c = s[pos]; pos += 1",
+          "        if c == '(':",
+          "            r = expr(); pos += 1",
+          "            return r",
+          "        return c",
+          "    def term():",
+          "        return level('*/', atom)",
+          "    def expr():",
+          "        return level('+-', term)",
+          "    return expr()",
+          "for t in [\"a-b-c\", \"(a+b)*c\", \"a*b+c\", \"a-b+c*d\", \"a/b/c\"]:",
+          "    print(prefix(t, True))"
+        ] }
+      },
+      {
+        "text": "The correct prefix form for every input (a-b-c becomes --abc)",
+        "misconception": "conversion-associativity",
+        "whyWrong": "Reversing the expression turns left associativity into right associativity, so the reversed scan must NOT pop equal-precedence operators. With the usual >= rule, a-b-c comes out as -a-bc, which means a-(b-c).",
+        "code": { "python": [
+          "def prefix(s, right):",
+          "    pos = 0",
+          "    def level(ops, nxt):",
+          "        nonlocal pos",
+          "        left = nxt()",
+          "        if right:",
+          "            if pos < len(s) and s[pos] in ops:",
+          "                op = s[pos]; pos += 1",
+          "                return op + left + level(ops, nxt)",
+          "            return left",
+          "        while pos < len(s) and s[pos] in ops:",
+          "            op = s[pos]; pos += 1",
+          "            left = op + left + nxt()",
+          "        return left",
+          "    def atom():",
+          "        nonlocal pos",
+          "        c = s[pos]; pos += 1",
+          "        if c == '(':",
+          "            r = expr(); pos += 1",
+          "            return r",
+          "        return c",
+          "    def term():",
+          "        return level('*/', atom)",
+          "    def expr():",
+          "        return level('+-', term)",
+          "    return expr()",
+          "for t in [\"a-b-c\", \"(a+b)*c\", \"a*b+c\", \"a-b+c*d\", \"a/b/c\"]:",
+          "    print(prefix(t, False))"
+        ] }
+      },
+      {
+        "text": "The postfix form of e",
+        "misconception": "concept-confusion",
+        "whyWrong": "The final reversal puts every operator before its operands, e.g. (a+b)*c gives *+abc, not ab+c*.",
+        "code": { "python": [
+          "PREC = {'+': 1, '-': 1, '*': 2, '/': 2}",
+          "def to_postfix(e):",
+          "    out, st = [], []",
+          "    for c in e:",
+          "        if c.isalpha():",
+          "            out.append(c)",
+          "        elif c == '(':",
+          "            st.append(c)",
+          "        elif c == ')':",
+          "            while st[-1] != '(':",
+          "                out.append(st.pop())",
+          "            st.pop()",
+          "        else:",
+          "            while st and st[-1] != '(' and PREC[st[-1]] >= PREC[c]:",
+          "                out.append(st.pop())",
+          "            st.append(c)",
+          "    while st:",
+          "        out.append(st.pop())",
+          "    return ''.join(out)",
+          "for t in [\"a-b-c\", \"(a+b)*c\", \"a*b+c\", \"a-b+c*d\", \"a/b/c\"]:",
+          "    print(to_postfix(t))"
+        ] }
+      },
+      {
+        "text": "e written backwards with the brackets swapped",
+        "misconception": "concept-confusion",
+        "whyWrong": "That is only the first step (r). g then converts r and reverses the result, so the operators move in front of their operands.",
+        "code": { "python": [
+          "for t in [\"a-b-c\", \"(a+b)*c\", \"a*b+c\", \"a-b+c*d\", \"a/b/c\"]:",
+          "    print(t[::-1].translate(str.maketrans('()', ')(')))"
+        ] }
+      }
+    ],
+    "explanation": "Reverse–convert–reverse gives prefix, but reversing the input also reverses associativity. Using the normal pop-on-equal rule on the reversed string makes equal-precedence chains group from the right: a-b-c → -a-bc (= a-(b-c)), a/b/c → /a/bc. For a correct prefix form the reversed scan must pop only strictly higher precedence.",
+    "watchedVars": ["st", "out"]
+  },
+  {
+    "id": "stk-cv-018",
+    "subconcepts": ["infix-postfix-algorithm"],
+    "type": "bug",
+    "difficulty": "easy",
+    "stem": "to_postfix(\"a+b\") should print ab+, but it prints ab. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": ["PREC = {'+': 1, '-': 1, '*': 2, '/': 2}", "def to_postfix(e):", "    out, st = [], []", "    for c in e:", "        if c.isalpha():", "            out.append(c)", "        else:", "            while st and PREC[st[-1]] >= PREC[c]:", "                out.append(st.pop())", "            st.append(c)", "    while st:", "        st.pop()", "    return ''.join(out)", "print(to_postfix(\"a+b\"))"],
+        "lineTags": { "6": "infix-postfix-algorithm", "10": "infix-postfix-algorithm", "12": "infix-postfix-algorithm" },
+        "bugLine": 12
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "int prec(char c) { return (c == '*' || c == '/') ? 2 : 1; }", "int main(void) {", "    const char *e = \"a+b\";", "    char st[16], out[16];", "    int top = -1, k = 0;", "    for (int i = 0; e[i]; i++) {", "        if (e[i] >= 'a' && e[i] <= 'z') { out[k++] = e[i]; continue; }", "        while (top >= 0 && prec(st[top]) >= prec(e[i])) out[k++] = st[top--];", "        st[++top] = e[i];", "    }", "    while (top >= 0) top--;", "    out[k] = '\\0';", "    printf(\"%s\\n\", out);", "    return 0;", "}"],
+        "lineTags": { "8": "infix-postfix-algorithm", "10": "infix-postfix-algorithm", "12": "infix-postfix-algorithm" },
+        "bugLine": 12
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "ab+",
+      "fixed": {
+        "python": ["PREC = {'+': 1, '-': 1, '*': 2, '/': 2}", "def to_postfix(e):", "    out, st = [], []", "    for c in e:", "        if c.isalpha():", "            out.append(c)", "        else:", "            while st and PREC[st[-1]] >= PREC[c]:", "                out.append(st.pop())", "            st.append(c)", "    while st:", "        out.append(st.pop())", "    return ''.join(out)", "print(to_postfix(\"a+b\"))"],
+        "c": ["#include <stdio.h>", "int prec(char c) { return (c == '*' || c == '/') ? 2 : 1; }", "int main(void) {", "    const char *e = \"a+b\";", "    char st[16], out[16];", "    int top = -1, k = 0;", "    for (int i = 0; e[i]; i++) {", "        if (e[i] >= 'a' && e[i] <= 'z') { out[k++] = e[i]; continue; }", "        while (top >= 0 && prec(st[top]) >= prec(e[i])) out[k++] = st[top--];", "        st[++top] = e[i];", "    }", "    while (top >= 0) out[k++] = st[top--];", "    out[k] = '\\0';", "    printf(\"%s\\n\", out);", "    return 0;", "}"]
+      }
+    },
+    "options": [
+      { "text": "The final loop discards the remaining operators instead of writing them to the output", "correct": true },
+      { "text": "Operands should be pushed onto the stack", "misconception": "concept-confusion", "whyWrong": "Operands go straight to the output; both a and b are already there." },
+      { "text": "The pop condition should use > instead of >=", "misconception": "conversion-associativity", "whyWrong": "There is only one operator here, so the condition never matters; the + is lost at the end." },
+      { "text": "The final loop should take operators from the bottom", "misconception": "stack-fifo-confusion", "whyWrong": "Order is not the problem — nothing at all is written by the final loop." }
+    ],
+    "explanation": "At the end of the scan the + is still waiting on the stack. The final loop must pop each waiting operator TO THE OUTPUT; just popping throws it away, leaving ab.",
+    "watchedVars": ["st", "out"]
+  },
+  {
+    "id": "stk-cv-019",
+    "subconcepts": ["associativity-pop-rule"],
+    "type": "bug",
+    "difficulty": "exam_plus",
+    "stem": "With ^ right-associative, a^b^c should convert to abc^^, but this converter prints ab^c^. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": ["PREC = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3}", "def pops(top, c):", "    return PREC[top] >= PREC[c]", "def to_postfix(e):", "    out, st = [], []", "    for c in e:", "        if c.isalpha():", "            out.append(c)", "            continue", "        while st and pops(st[-1], c):", "            out.append(st.pop())", "        st.append(c)", "    return ''.join(out + st[::-1])", "print(to_postfix(\"a^b^c\"))"],
+        "lineTags": { "1": "operator-precedence-stack", "3": "associativity-pop-rule", "13": "infix-postfix-algorithm" },
+        "bugLine": 3
+      },
+      "java": {
+        "code": ["import java.util.ArrayDeque;", "public class Main {", "    static int prec(char c) { return c == '^' ? 3 : (c == '*' || c == '/') ? 2 : 1; }", "    static boolean pops(char top, char c) {", "        return prec(top) >= prec(c);", "    }", "    public static void main(String[] args) {", "        StringBuilder out = new StringBuilder();", "        ArrayDeque<Character> st = new ArrayDeque<>();", "        for (char c : \"a^b^c\".toCharArray()) {", "            if (Character.isLetter(c)) { out.append(c); continue; }", "            while (!st.isEmpty() && pops(st.peek(), c)) out.append(st.pop());", "            st.push(c);", "        }", "        while (!st.isEmpty()) out.append(st.pop());", "        System.out.println(out);", "    }", "}"],
+        "lineTags": { "3": "operator-precedence-stack", "5": "associativity-pop-rule", "12": "infix-postfix-algorithm" },
+        "bugLine": 5
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "abc^^",
+      "fixed": {
+        "python": ["PREC = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3}", "def pops(top, c):", "    return PREC[top] > PREC[c] or (PREC[top] == PREC[c] and c != '^')", "def to_postfix(e):", "    out, st = [], []", "    for c in e:", "        if c.isalpha():", "            out.append(c)", "            continue", "        while st and pops(st[-1], c):", "            out.append(st.pop())", "        st.append(c)", "    return ''.join(out + st[::-1])", "print(to_postfix(\"a^b^c\"))"],
+        "java": ["import java.util.ArrayDeque;", "public class Main {", "    static int prec(char c) { return c == '^' ? 3 : (c == '*' || c == '/') ? 2 : 1; }", "    static boolean pops(char top, char c) {", "        return prec(top) > prec(c) || (prec(top) == prec(c) && c != '^');", "    }", "    public static void main(String[] args) {", "        StringBuilder out = new StringBuilder();", "        ArrayDeque<Character> st = new ArrayDeque<>();", "        for (char c : \"a^b^c\".toCharArray()) {", "            if (Character.isLetter(c)) { out.append(c); continue; }", "            while (!st.isEmpty() && pops(st.peek(), c)) out.append(st.pop());", "            st.push(c);", "        }", "        while (!st.isEmpty()) out.append(st.pop());", "        System.out.println(out);", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "pops: an equal-precedence ^ must NOT be popped (right associativity)", "correct": true },
+      { "text": "^ should get a lower precedence than * and /", "misconception": "precedence-misread", "whyWrong": "^ binds tightest. Lowering it would break a*b^c, and a^b^c would still come out wrong." },
+      { "text": "The remaining operators are emptied in the wrong order at the end", "misconception": "stack-fifo-confusion", "whyWrong": "The end order is fine (top first). The first ^ is popped too early, when the second ^ arrives." },
+      { "text": "pops should use > for every operator", "misconception": "conversion-associativity", "whyWrong": "That fixes ^ but breaks the left-associative operators: a-b-c would become abc--." }
+    ],
+    "explanation": "a^b^c means a^(b^c), so the first ^ must wait for the second. With >= the waiting ^ is popped when the second ^ arrives, giving ab^c^ = (a^b)^c. The rule is: pop higher precedence, or equal precedence only for left-associative operators.",
+    "watchedVars": ["st", "out"]
+  },
+  {
+    "id": "stk-cv-020",
+    "subconcepts": ["infix-postfix-algorithm"],
+    "type": "fill_line",
+    "difficulty": "easy",
+    "stem": "Which line completes the operand case so that the program prints abc*+?",
+    "variants": {
+      "python": {
+        "code": ["PREC = {'+': 1, '-': 1, '*': 2, '/': 2}", "def to_postfix(e):", "    out, st = [], []", "    for c in e:", "        if c.isalpha():", "            /*__BLANK__*/", "        else:", "            while st and PREC[st[-1]] >= PREC[c]:", "                out.append(st.pop())", "            st.append(c)", "    while st:", "        out.append(st.pop())", "    return ''.join(out)", "print(to_postfix(\"a+b*c\"))"],
+        "lineTags": { "6": "infix-postfix-algorithm", "10": "infix-postfix-algorithm" }
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "int prec(char c) { return (c == '*' || c == '/') ? 2 : 1; }", "int main(void) {", "    const char *e = \"a+b*c\";", "    char st[16], out[16];", "    int top = -1, k = 0;", "    for (int i = 0; e[i]; i++) {", "        char c = e[i];", "        if (c >= 'a' && c <= 'z') {", "            /*__BLANK__*/", "            continue;", "        }", "        while (top >= 0 && prec(st[top]) >= prec(c)) out[k++] = st[top--];", "        st[++top] = c;", "    }", "    while (top >= 0) out[k++] = st[top--];", "    out[k] = '\\0';", "    printf(\"%s\\n\", out);", "    return 0;", "}"],
+        "lineTags": { "10": "infix-postfix-algorithm", "14": "infix-postfix-algorithm" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "abc*+" },
+    "options": [
+      { "text": "write the operand to the output", "correct": true, "code": { "python": "out.append(c)", "c": "out[k++] = c;" } },
+      { "text": "push the operand onto the stack", "misconception": "concept-confusion", "whyWrong": "Operands never wait: on the stack they would come out mixed with the operators and reversed.", "code": { "python": "st.append(c)", "c": "st[++top] = c;" } },
+      { "text": "skip the operand", "misconception": "concept-confusion", "whyWrong": "Every operand must appear in the postfix form; skipping them leaves only *+.", "code": { "python": "pass", "c": "(void)0;" } },
+      { "text": "write the operand at the front of the output", "misconception": "stack-fifo-confusion", "whyWrong": "Operands keep their left-to-right order in postfix; inserting at the front reverses them.", "code": { "python": "out.insert(0, c)", "c": "{ for (int j = k; j > 0; j--) out[j] = out[j - 1]; out[0] = c; k++; }" } }
+    ],
+    "explanation": "Operands go straight to the output in the order they are read. Only operators (and brackets) wait on the stack.",
+    "watchedVars": ["st", "out"]
+  },
+  {
+    "id": "stk-cv-021",
+    "subconcepts": ["parentheses-handling"],
+    "type": "fill_line",
+    "difficulty": "hard",
+    "stem": "Which line completes the ')' case so that the program prints ab+c* abc+*?",
+    "variants": {
+      "python": {
+        "code": ["PREC = {'+': 1, '-': 1, '*': 2, '/': 2}", "def to_postfix(e):", "    out, st = [], []", "    for c in e:", "        if c.isalpha():", "            out.append(c)", "        elif c == '(':", "            st.append(c)", "        elif c == ')':", "            while st[-1] != '(':", "                out.append(st.pop())", "            /*__BLANK__*/", "        else:", "            while st and st[-1] != '(' and PREC[st[-1]] >= PREC[c]:", "                out.append(st.pop())", "            st.append(c)", "    while st:", "        out.append(st.pop())", "    return ''.join(out)", "print(to_postfix(\"(a+b)*c\"), to_postfix(\"a*(b+c)\"))"],
+        "lineTags": { "8": "parentheses-handling", "10": "parentheses-handling", "12": "parentheses-handling" }
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "int prec(char c) { return (c == '*' || c == '/') ? 2 : 1; }", "void conv(const char *e, char *out) {", "    char st[16];", "    int top = -1, k = 0;", "    for (int i = 0; e[i]; i++) {", "        char c = e[i];", "        if (c >= 'a' && c <= 'z') out[k++] = c;", "        else if (c == '(') st[++top] = c;", "        else if (c == ')') {", "            while (st[top] != '(') out[k++] = st[top--];", "            /*__BLANK__*/", "        } else {", "            while (top >= 0 && st[top] != '(' && prec(st[top]) >= prec(c)) out[k++] = st[top--];", "            st[++top] = c;", "        }", "    }", "    while (top >= 0) out[k++] = st[top--];", "    out[k] = '\\0';", "}", "int main(void) {", "    char x[16], y[16];", "    conv(\"(a+b)*c\", x);", "    conv(\"a*(b+c)\", y);", "    printf(\"%s %s\\n\", x, y);", "    return 0;", "}"],
+        "lineTags": { "9": "parentheses-handling", "11": "parentheses-handling", "12": "parentheses-handling" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "ab+c* abc+*" },
+    "options": [
+      { "text": "pop the '(' and discard it", "correct": true, "code": { "python": "st.pop()", "c": "top--;" } },
+      { "text": "pop the '(' to the output", "misconception": "conversion-paren-output", "whyWrong": "Brackets never appear in postfix; this writes ab+(c*.", "code": { "python": "out.append(st.pop())", "c": "out[k++] = st[top--];" } },
+      { "text": "do nothing more", "misconception": "conversion-paren-output", "whyWrong": "The '(' stays on the stack, later operators stop at it, and the final loop writes it to the output.", "code": { "python": "pass", "c": "(void)0;" } },
+      { "text": "empty the whole stack", "misconception": "conversion-precedence-pop", "whyWrong": "Only the bracket's own contents end at ')'. In a*(b+c) this throws away the * waiting outside the bracket.", "code": { "python": "st.clear()", "c": "top = -1;" } }
+    ],
+    "explanation": "')' pops operators to the output until the matching '(' is on top; then that '(' is removed and discarded. Operators below the '(' (like the * in a*(b+c)) must stay.",
+    "watchedVars": ["st", "out"]
+  },
+  {
+    "id": "stk-cv-022",
+    "subconcepts": ["associativity-pop-rule", "operator-precedence-stack"],
+    "type": "fill_line",
+    "difficulty": "exam_plus",
+    "stem": "^ is right-associative; + - * / are left-associative. Which line completes pops so that the program prints abc^^ ab-c- ?",
+    "variants": {
+      "python": {
+        "code": ["PREC = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3}", "def pops(top, c):", "    /*__BLANK__*/", "def to_postfix(e):", "    out, st = [], []", "    for c in e:", "        if c.isalpha():", "            out.append(c)", "            continue", "        while st and pops(st[-1], c):", "            out.append(st.pop())", "        st.append(c)", "    return ''.join(out + st[::-1])", "print(to_postfix(\"a^b^c\"), to_postfix(\"a-b-c\"))"],
+        "lineTags": { "1": "operator-precedence-stack", "3": "associativity-pop-rule", "10": "associativity-pop-rule" }
+      },
+      "java": {
+        "code": ["import java.util.ArrayDeque;", "public class Main {", "    static int prec(char c) { return c == '^' ? 3 : (c == '*' || c == '/') ? 2 : 1; }", "    static boolean pops(char top, char c) {", "        /*__BLANK__*/", "    }", "    static String conv(String e) {", "        StringBuilder out = new StringBuilder();", "        ArrayDeque<Character> st = new ArrayDeque<>();", "        for (char c : e.toCharArray()) {", "            if (Character.isLetter(c)) { out.append(c); continue; }", "            while (!st.isEmpty() && pops(st.peek(), c)) out.append(st.pop());", "            st.push(c);", "        }", "        while (!st.isEmpty()) out.append(st.pop());", "        return out.toString();", "    }", "    public static void main(String[] args) {", "        System.out.println(conv(\"a^b^c\") + \" \" + conv(\"a-b-c\"));", "    }", "}"],
+        "lineTags": { "3": "operator-precedence-stack", "5": "associativity-pop-rule", "12": "associativity-pop-rule" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "abc^^ ab-c-" },
+    "options": [
+      { "text": "higher precedence, or equal precedence when c is not ^", "correct": true, "code": { "python": "return PREC[top] > PREC[c] or (PREC[top] == PREC[c] and c != '^')", "java": "return prec(top) > prec(c) || (prec(top) == prec(c) && c != '^');" } },
+      { "text": "higher or equal precedence", "misconception": "conversion-associativity", "whyWrong": "That treats ^ as left-associative: a^b^c becomes ab^c^.", "code": { "python": "return PREC[top] >= PREC[c]", "java": "return prec(top) >= prec(c);" } },
+      { "text": "strictly higher precedence only", "misconception": "conversion-associativity", "whyWrong": "That treats - as right-associative: a-b-c becomes abc--.", "code": { "python": "return PREC[top] > PREC[c]", "java": "return prec(top) > prec(c);" } },
+      { "text": "lower precedence", "misconception": "conversion-precedence-pop", "whyWrong": "Lower-precedence operators must stay; popping them reverses the meaning of mixed expressions.", "code": { "python": "return PREC[top] < PREC[c]", "java": "return prec(top) < prec(c);" } }
+    ],
+    "explanation": "A waiting operator leaves first if it binds tighter, or if it binds equally and the new operator is left-associative. ^ is the exception: an equal ^ waits, so a^b^c → abc^^ while a-b-c → ab-c-.",
+    "watchedVars": ["st", "out"]
+  }
+]
