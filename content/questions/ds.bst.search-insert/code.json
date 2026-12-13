@@ -1,0 +1,257 @@
+[
+  {
+    "id": "bst-si-008", "subconcepts": ["bst-search-path", "bst-insert"], "type": "trace", "difficulty": "medium",
+    "stem": "The tree is built from 50, 30, 70, 20, 40, 60, 80. Which existing keys does insert compare with, in order, when 45 is inserted?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key = key", "        self.left = None", "        self.right = None", "def insert(node, key):", "    if node is None:", "        return Node(key)", "    if key < node.key:", "        node.left = insert(node.left, key)", "    else:", "        node.right = insert(node.right, key)", "    return node", "root = None", "for k in [50, 30, 70, 20, 40, 60, 80]:", "    root = insert(root, k)", "root = insert(root, 45)", "print(root.left.right.right.key)"],
+        "lineTags": { "8": "bst-insert", "9": "bst-search-path", "10": "bst-insert", "17": "bst-insert" },
+        "verifyCode": ["class Node:", "    def __init__(self, key):", "        self.key = key", "        self.left = None", "        self.right = None", "seen = []", "def insert(node, key):", "    if node is None:", "        return Node(key)", "    seen.append(node.key)", "    if key < node.key:", "        node.left = insert(node.left, key)", "    else:", "        node.right = insert(node.right, key)", "    return node", "root = None", "for k in [50, 30, 70, 20, 40, 60, 80]:", "    root = insert(root, k)", "seen.clear()", "root = insert(root, 45)", "print(*seen)"]
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static Node insert(Node n, int k) {", "        if (n == null) return new Node(k);", "        if (k < n.key) n.left = insert(n.left, k);", "        else n.right = insert(n.right, k);", "        return n;", "    }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);", "        root = insert(root, 45);", "        System.out.println(root.left.right.right.key);", "    }", "}"],
+        "lineTags": { "4": "bst-insert", "5": "bst-search-path", "12": "bst-insert" },
+        "verifyCode": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static StringBuilder seen = new StringBuilder();", "    static Node insert(Node n, int k) {", "        if (n == null) return new Node(k);", "        seen.append(seen.length() > 0 ? \" \" : \"\").append(n.key);", "        if (k < n.key) n.left = insert(n.left, k);", "        else n.right = insert(n.right, k);", "        return n;", "    }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);", "        seen.setLength(0);", "        root = insert(root, 45);", "        System.out.println(seen);", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "50 30 40", "correct": true },
+      { "text": "50 70 60", "misconception": "bst-direction-swapped", "whyWrong": "45 < 50, so the walk goes LEFT to 30, not right to 70." },
+      { "text": "50 30 40 45", "misconception": "off-by-one-bound", "whyWrong": "45 is the new node; it is created in the empty spot, not compared with." },
+      { "text": "50 40", "misconception": "concept-confusion", "whyWrong": "The walk cannot skip a level: from 50 it reaches 30 first, then 30's right child 40." }
+    ],
+    "explanation": "45 < 50 → left to 30; 45 > 30 → right to 40; 45 > 40 → right child of 40 is empty, so 45 becomes that leaf. Compared keys: 50, 30, 40.",
+    "watchedVars": ["root"]
+  },
+  {
+    "id": "bst-si-009", "subconcepts": ["bst-search-path"], "type": "bug", "difficulty": "medium",
+    "stem": "contains should print True False (60 is in the tree, 25 is not), but prints False False. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def insert(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = insert(n.left, key)", "    else:", "        n.right = insert(n.right, key)", "    return n", "def contains(n, key):", "    while n is not None:", "        if key == n.key:", "            return True", "        n = n.right if key < n.key else n.left", "    return False", "root = None", "for k in [50, 30, 70, 20, 40, 60, 80]:", "    root = insert(root, k)", "print(contains(root, 60), contains(root, 25))"],
+        "lineTags": { "14": "bst-search-path", "16": "bst-search-path", "21": "bst-search-path" },
+        "bugLine": 16
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static Node insert(Node n, int k) {", "        if (n == null) return new Node(k);", "        if (k < n.key) n.left = insert(n.left, k); else n.right = insert(n.right, k);", "        return n;", "    }", "    static boolean contains(Node n, int k) {", "        while (n != null) {", "            if (k == n.key) return true;", "            n = k < n.key ? n.right : n.left;", "        }", "        return false;", "    }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);", "        System.out.println((contains(root, 60) ? \"True\" : \"False\") + \" \" + (contains(root, 25) ? \"True\" : \"False\"));", "    }", "}"],
+        "lineTags": { "10": "bst-search-path", "11": "bst-search-path", "18": "bst-search-path" },
+        "bugLine": 11
+      }
+    },
+    "verify": {
+      "kind": "bug", "expectedOutput": "True False",
+      "fixed": {
+        "python": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def insert(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = insert(n.left, key)", "    else:", "        n.right = insert(n.right, key)", "    return n", "def contains(n, key):", "    while n is not None:", "        if key == n.key:", "            return True", "        n = n.left if key < n.key else n.right", "    return False", "root = None", "for k in [50, 30, 70, 20, 40, 60, 80]:", "    root = insert(root, k)", "print(contains(root, 60), contains(root, 25))"],
+        "java": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static Node insert(Node n, int k) {", "        if (n == null) return new Node(k);", "        if (k < n.key) n.left = insert(n.left, k); else n.right = insert(n.right, k);", "        return n;", "    }", "    static boolean contains(Node n, int k) {", "        while (n != null) {", "            if (k == n.key) return true;", "            n = k < n.key ? n.left : n.right;", "        }", "        return false;", "    }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);", "        System.out.println((contains(root, 60) ? \"True\" : \"False\") + \" \" + (contains(root, 25) ? \"True\" : \"False\"));", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "The search goes right for smaller keys and left for larger ones", "correct": true },
+      { "text": "The equality test should come after moving to a child", "misconception": "concept-confusion", "whyWrong": "Testing the current node first is right; otherwise the root itself could never be found." },
+      { "text": "insert puts smaller keys on the wrong side", "misconception": "bst-direction-swapped", "whyWrong": "insert is correct (smaller keys left). The search must follow the same rule, and it does the opposite." },
+      { "text": "The loop should stop when a leaf is reached", "misconception": "concept-confusion", "whyWrong": "A leaf may hold the key; the loop must test it and stop only on an empty child." }
+    ],
+    "explanation": "Searching must follow the same rule as insertion: smaller → left, larger → right. With the directions swapped, the search for 60 goes 50 → left (30) → left (20) → off the tree, missing 60.",
+    "watchedVars": ["n"]
+  },
+  {
+    "id": "bst-si-010", "subconcepts": ["bst-insert"], "type": "bug", "difficulty": "hard",
+    "stem": "Inserting 2, 1, 3 should make inorder print 1 2 3, but it prints 2 3. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def insert(node, key):", "    if node is None:", "        return Node(key)", "    if key < node.key:", "        insert(node.left, key)", "    else:", "        node.right = insert(node.right, key)", "    return node", "def inorder(n):", "    return inorder(n.left) + [n.key] + inorder(n.right) if n else []", "root = None", "for k in [2, 1, 3]:", "    root = insert(root, k)", "print(*inorder(root))"],
+        "lineTags": { "6": "bst-insert", "8": "bst-insert", "10": "bst-insert", "13": "bst-property" },
+        "bugLine": 8
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static Node insert(Node n, int k) {", "        if (n == null) return new Node(k);", "        if (k < n.key) insert(n.left, k);", "        else n.right = insert(n.right, k);", "        return n;", "    }", "    static void inorder(Node n, StringBuilder sb) {", "        if (n == null) return;", "        inorder(n.left, sb); sb.append(sb.length() > 0 ? \" \" : \"\").append(n.key); inorder(n.right, sb);", "    }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{2, 1, 3}) root = insert(root, k);", "        StringBuilder sb = new StringBuilder();", "        inorder(root, sb);", "        System.out.println(sb);", "    }", "}"],
+        "lineTags": { "4": "bst-insert", "5": "bst-insert", "6": "bst-insert", "11": "bst-property" },
+        "bugLine": 5
+      }
+    },
+    "verify": {
+      "kind": "bug", "expectedOutput": "1 2 3",
+      "fixed": {
+        "python": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def insert(node, key):", "    if node is None:", "        return Node(key)", "    if key < node.key:", "        node.left = insert(node.left, key)", "    else:", "        node.right = insert(node.right, key)", "    return node", "def inorder(n):", "    return inorder(n.left) + [n.key] + inorder(n.right) if n else []", "root = None", "for k in [2, 1, 3]:", "    root = insert(root, k)", "print(*inorder(root))"],
+        "java": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static Node insert(Node n, int k) {", "        if (n == null) return new Node(k);", "        if (k < n.key) n.left = insert(n.left, k);", "        else n.right = insert(n.right, k);", "        return n;", "    }", "    static void inorder(Node n, StringBuilder sb) {", "        if (n == null) return;", "        inorder(n.left, sb); sb.append(sb.length() > 0 ? \" \" : \"\").append(n.key); inorder(n.right, sb);", "    }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{2, 1, 3}) root = insert(root, k);", "        StringBuilder sb = new StringBuilder();", "        inorder(root, sb);", "        System.out.println(sb);", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "The left recursive call's result is never stored in node.left", "correct": true },
+      { "text": "Smaller keys should go right", "misconception": "bst-direction-swapped", "whyWrong": "Smaller keys belong on the left; the direction is fine." },
+      { "text": "inorder visits the node before its left subtree", "misconception": "wrong-traversal-order", "whyWrong": "inorder is left, node, right — correct. The 1 is missing from the tree itself." },
+      { "text": "insert should not return the node", "misconception": "concept-confusion", "whyWrong": "Returning the node is what lets the caller link a newly created child." }
+    ],
+    "explanation": "When node.left is empty, insert(node.left, key) creates a new node and returns it — but the result is thrown away, so 1 is never linked into the tree. The right side stores its result correctly, so 3 survives.",
+    "watchedVars": ["root"]
+  },
+  {
+    "id": "bst-si-011", "subconcepts": ["bst-insert"], "type": "fill_line", "difficulty": "easy",
+    "stem": "Which line completes the base case so that inorder prints 10 20 30?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def insert(node, key):", "    if node is None:", "        /*__BLANK__*/", "    if key < node.key:", "        node.left = insert(node.left, key)", "    else:", "        node.right = insert(node.right, key)", "    return node", "def inorder(n):", "    return inorder(n.left) + [n.key] + inorder(n.right) if n else []", "root = None", "for k in [20, 10, 30]:", "    root = insert(root, k)", "print(*inorder(root))"],
+        "lineTags": { "6": "bst-insert", "8": "bst-insert", "13": "bst-property" }
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static Node insert(Node n, int k) {", "        if (n == null) {", "            /*__BLANK__*/", "        }", "        if (k < n.key) n.left = insert(n.left, k); else n.right = insert(n.right, k);", "        return n;", "    }", "    static String inorder(Node n) { return n == null ? \"\" : (inorder(n.left) + \" \" + n.key + \" \" + inorder(n.right)).trim(); }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{20, 10, 30}) root = insert(root, k);", "        System.out.println(inorder(root).replaceAll(\" +\", \" \"));", "    }", "}"],
+        "lineTags": { "5": "bst-insert", "7": "bst-insert", "10": "bst-property" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "10 20 30" },
+    "options": [
+      { "text": "return a new node holding key", "correct": true, "code": { "python": "return Node(key)", "java": "return new Node(k);" } },
+      { "text": "return nothing (None / null)", "misconception": "concept-confusion", "whyWrong": "Then no node is ever created and the tree stays empty.", "code": { "python": "return None", "java": "return null;" } },
+      { "text": "assign a new node to the parameter and carry on", "misconception": "concept-confusion", "whyWrong": "Execution continues to the comparisons with the new node itself and recurses forever (key is equal, so it keeps going right into new empty spots).", "code": { "python": "node = Node(key)", "java": "n = new Node(k);" } },
+      { "text": "return the key itself", "misconception": "concept-confusion", "whyWrong": "The caller stores the result as a child link, so it must be a node, not a number (Python fails later; Java does not compile).", "code": { "python": "return key", "java": "return k;" } }
+    ],
+    "explanation": "An empty subtree is exactly where the new key belongs: create the node and return it, so the caller can link it with node.left = … or node.right = ….",
+    "watchedVars": ["root"]
+  },
+  {
+    "id": "bst-si-012", "subconcepts": ["bst-search-path"], "type": "fill_line", "difficulty": "hard",
+    "stem": "Which line completes the iterative search so that the program prints True False True (for 60, 25 and 80)?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def insert(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = insert(n.left, key)", "    else:", "        n.right = insert(n.right, key)", "    return n", "def contains(n, key):", "    while n is not None:", "        if key == n.key:", "            return True", "        /*__BLANK__*/", "    return False", "root = None", "for k in [50, 30, 70, 20, 40, 60, 80]:", "    root = insert(root, k)", "print(contains(root, 60), contains(root, 25), contains(root, 80))"],
+        "lineTags": { "14": "bst-search-path", "16": "bst-search-path", "21": "bst-search-path" }
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static Node insert(Node n, int k) {", "        if (n == null) return new Node(k);", "        if (k < n.key) n.left = insert(n.left, k); else n.right = insert(n.right, k);", "        return n;", "    }", "    static String contains(Node n, int k) {", "        while (n != null) {", "            if (k == n.key) return \"True\";", "            /*__BLANK__*/", "        }", "        return \"False\";", "    }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);", "        System.out.println(contains(root, 60) + \" \" + contains(root, 25) + \" \" + contains(root, 80));", "    }", "}"],
+        "lineTags": { "10": "bst-search-path", "11": "bst-search-path", "18": "bst-search-path" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "True False True" },
+    "options": [
+      { "text": "move to the left child if key is smaller, otherwise to the right child", "correct": true, "code": { "python": "n = n.left if key < n.key else n.right", "java": "n = k < n.key ? n.left : n.right;" } },
+      { "text": "move to the left child if key is LARGER, otherwise to the right child", "misconception": "bst-direction-swapped", "whyWrong": "That searches the wrong side at every step and misses 60 and 80.", "code": { "python": "n = n.left if key > n.key else n.right", "java": "n = k > n.key ? n.left : n.right;" } },
+      { "text": "move to the left child if there is one, otherwise to the right child", "misconception": "concept-confusion", "whyWrong": "Ignoring the key means the walk always follows the leftmost path and misses keys on the right.", "code": { "python": "n = n.left if n.left else n.right", "java": "n = n.left != null ? n.left : n.right;" } },
+      { "text": "always move to the right child", "misconception": "concept-confusion", "whyWrong": "Only keys on the rightmost path (50, 70, 80) can be found; 60 is missed.", "code": { "python": "n = n.right", "java": "n = n.right;" } }
+    ],
+    "explanation": "At each node the BST property says where the key can be: only in the left subtree if it is smaller, only in the right subtree if it is larger. One comparison per level.",
+    "watchedVars": ["n"]
+  },
+  {
+    "id": "bst-si-013", "subconcepts": ["bst-property", "bst-search-path"], "type": "compute", "difficulty": "medium",
+    "stem": "node is the root of a non-empty BST. What does f return?",
+    "variants": {
+      "python": {
+        "code": ["def f(node):", "    while node.left is not None:", "        node = node.left", "    return node.key"],
+        "lineTags": { "2": "bst-property", "3": "bst-search-path" },
+        "verifyCode": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def insert(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = insert(n.left, key)", "    else:", "        n.right = insert(n.right, key)", "    return n", "def f(node):", "    while node.left is not None:", "        node = node.left", "    return node.key", "for keys in [[50, 30, 70, 20], [5, 8, 9], [7, 3, 1, 9, 2], [4]]:", "    root = None", "    for k in keys:", "        root = insert(root, k)", "    print(f(root))"]
+      }
+    },
+    "options": [
+      { "text": "The smallest key in the tree", "correct": true, "code": { "python": ["for keys in [[50, 30, 70, 20], [5, 8, 9], [7, 3, 1, 9, 2], [4]]:", "    print(min(keys))"] } },
+      { "text": "The largest key in the tree", "misconception": "bst-direction-swapped", "whyWrong": "Larger keys are on the right; following left links leads to the smallest key.", "code": { "python": ["for keys in [[50, 30, 70, 20], [5, 8, 9], [7, 3, 1, 9, 2], [4]]:", "    print(max(keys))"] } },
+      { "text": "The key of the root's left child", "misconception": "concept-confusion", "whyWrong": "The loop keeps going left until there is no left child, not just one step.", "code": { "python": ["for keys in [[50, 30, 70, 20], [5, 8, 9], [7, 3, 1, 9, 2], [4]]:", "    s = [k for k in keys[1:] if k < keys[0]]", "    print(s[0] if s else keys[0])"] } },
+      { "text": "The first key that was inserted", "misconception": "bst-insert-restructures", "whyWrong": "The first key is the root; f only returns it when the root has no left child.", "code": { "python": ["for keys in [[50, 30, 70, 20], [5, 8, 9], [7, 3, 1, 9, 2], [4]]:", "    print(keys[0])"] } }
+    ],
+    "explanation": "Every left step goes to a smaller key, and the node with no left child has nothing smaller below it — and nothing smaller anywhere else either. The leftmost node holds the minimum. O(h) time.",
+    "watchedVars": ["node"]
+  },
+  {
+    "id": "bst-si-014", "subconcepts": ["bst-search-path"], "type": "compute", "difficulty": "hard",
+    "stem": "node is the root of a BST. What does f(node, key) return?",
+    "variants": {
+      "python": {
+        "code": ["def f(node, key):", "    d = 0", "    while node is not None and node.key != key:", "        node = node.left if key < node.key else node.right", "        d += 1", "    return d if node else -1"],
+        "lineTags": { "3": "bst-search-path", "4": "bst-search-path", "6": "bst-search-path" },
+        "verifyCode": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def insert(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = insert(n.left, key)", "    else:", "        n.right = insert(n.right, key)", "    return n", "def f(node, key):", "    d = 0", "    while node is not None and node.key != key:", "        node = node.left if key < node.key else node.right", "        d += 1", "    return d if node else -1", "root = None", "for k in [50, 30, 70, 20, 40, 60, 80, 65]:", "    root = insert(root, k)", "print(*[f(root, q) for q in [50, 40, 65, 99, 20]])"]
+      }
+    },
+    "options": [
+      { "text": "The depth of key (the root has depth 0), or -1 if key is not in the tree", "correct": true, "code": { "python": ["depth = {50: 0, 30: 1, 70: 1, 20: 2, 40: 2, 60: 2, 80: 2, 65: 3}", "print(*[depth.get(q, -1) for q in [50, 40, 65, 99, 20]])"] } },
+      { "text": "The depth of key counting the root as 1, or -1", "misconception": "off-by-one-bound", "whyWrong": "d starts at 0 and only increases when moving down, so the root gives 0.", "code": { "python": ["depth = {50: 1, 30: 2, 70: 2, 20: 3, 40: 3, 60: 3, 80: 3, 65: 4}", "print(*[depth.get(q, -1) for q in [50, 40, 65, 99, 20]])"] } },
+      { "text": "The number of keys smaller than key", "misconception": "concept-confusion", "whyWrong": "f counts steps down one path, not keys in the whole tree.", "code": { "python": ["keys = [50, 30, 70, 20, 40, 60, 80, 65]", "print(*[sum(k < q for k in keys) for q in [50, 40, 65, 99, 20]])"] } },
+      { "text": "The height of the subtree rooted at key, or -1", "misconception": "concept-confusion", "whyWrong": "f measures the distance from the root DOWN to key, not how tall the subtree below key is.", "code": { "python": ["height = {50: 3, 30: 1, 70: 2, 20: 0, 40: 0, 60: 1, 80: 0, 65: 0}", "print(*[height.get(q, -1) for q in [50, 40, 65, 99, 20]])"] } }
+    ],
+    "explanation": "f walks the search path and counts the edges it follows. Stopping on the key gives its depth (root = 0); falling off the tree means the key is absent: -1.",
+    "watchedVars": ["node", "d"]
+  },
+  {
+    "id": "bst-si-015", "subconcepts": ["bst-search-path"], "type": "logic_flow", "difficulty": "easy",
+    "stem": "The tree is built from 50, 30, 70, 20, 40, 60, 80. How many key comparisons (== tests) does the search for 80 make? The program counts them.",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def insert(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = insert(n.left, key)", "    else:", "        n.right = insert(n.right, key)", "    return n", "root = None", "for k in [50, 30, 70, 20, 40, 60, 80]:", "    root = insert(root, k)", "n, tests = root, 0", "while n is not None:", "    tests += 1", "    if n.key == 80:", "        break", "    n = n.left if 80 < n.key else n.right", "print(tests)"],
+        "lineTags": { "17": "bst-search-path", "18": "bst-search-path", "20": "bst-search-path" }
+      },
+      "c": {
+        "code": ["#include <stdio.h>", "#include <stdlib.h>", "struct Node { int key; struct Node *left, *right; };", "struct Node *insert(struct Node *n, int k) {", "    if (!n) { n = malloc(sizeof *n); n->key = k; n->left = n->right = NULL; return n; }", "    if (k < n->key) n->left = insert(n->left, k); else n->right = insert(n->right, k);", "    return n;", "}", "void destroy(struct Node *n) { if (n) { destroy(n->left); destroy(n->right); free(n); } }", "int main(void) {", "    int keys[] = {50, 30, 70, 20, 40, 60, 80};", "    struct Node *root = NULL;", "    for (int i = 0; i < 7; i++) root = insert(root, keys[i]);", "    int tests = 0;", "    for (struct Node *n = root; n; n = 80 < n->key ? n->left : n->right) {", "        tests++;", "        if (n->key == 80) break;", "    }", "    printf(\"%d\\n\", tests);", "    destroy(root);", "    return 0;", "}"],
+        "lineTags": { "15": "bst-search-path", "16": "bst-search-path", "17": "bst-search-path" }
+      }
+    },
+    "options": [
+      { "text": "3", "correct": true },
+      { "text": "7", "misconception": "bst-always-logn", "whyWrong": "A BST search follows one path, not every node: 50 → 70 → 80." },
+      { "text": "2", "misconception": "off-by-one-bound", "whyWrong": "The node holding 80 is also tested (that is where the search stops)." },
+      { "text": "1", "misconception": "concept-confusion", "whyWrong": "80 is not the root; the search must go down two levels." }
+    ],
+    "explanation": "50 (80 > 50, right) → 70 (80 > 70, right) → 80 (found). Three nodes tested.",
+    "watchedVars": ["n", "tests"]
+  },
+  {
+    "id": "bst-si-016", "subconcepts": ["bst-shape-from-order", "bst-insert"], "type": "logic_flow", "difficulty": "hard",
+    "stem": "1, 2, 3, 4, 5 are inserted in that order into an empty BST. How many key comparisons happen in total? The program counts them.",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "comparisons = 0", "def insert(n, key):", "    global comparisons", "    if n is None:", "        return Node(key)", "    comparisons += 1", "    if key < n.key:", "        n.left = insert(n.left, key)", "    else:", "        n.right = insert(n.right, key)", "    return n", "root = None", "for k in [1, 2, 3, 4, 5]:", "    root = insert(root, k)", "print(comparisons)"],
+        "lineTags": { "9": "bst-insert", "10": "bst-shape-from-order", "13": "bst-insert" }
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static int comparisons = 0;", "    static Node insert(Node n, int k) {", "        if (n == null) return new Node(k);", "        comparisons++;", "        if (k < n.key) n.left = insert(n.left, k); else n.right = insert(n.right, k);", "        return n;", "    }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k = 1; k <= 5; k++) root = insert(root, k);", "        System.out.println(comparisons);", "    }", "}"],
+        "lineTags": { "6": "bst-insert", "7": "bst-shape-from-order", "12": "bst-insert" }
+      }
+    },
+    "options": [
+      { "text": "10", "correct": true },
+      { "text": "5", "misconception": "bst-always-logn", "whyWrong": "Each insert walks the whole chain built so far, not one step." },
+      { "text": "15", "misconception": "off-by-one-bound", "whyWrong": "The i-th key is compared with the i - 1 keys already in the chain: 0 + 1 + 2 + 3 + 4." },
+      { "text": "7", "misconception": "bst-always-logn", "whyWrong": "That would be about log-sized walks; sorted input gives a chain." }
+    ],
+    "explanation": "Sorted input builds a right-going chain. Inserting 1 compares nothing, 2 compares with 1, 3 with 1 and 2, … 5 with four keys: 0 + 1 + 2 + 3 + 4 = 10 — the O(n²) behaviour of sorted input.",
+    "watchedVars": ["comparisons"]
+  },
+  {
+    "id": "bst-si-017", "subconcepts": ["bst-insert", "bst-shape-from-order"], "type": "output", "difficulty": "easy",
+    "stem": "What does this program print (preorder: node, left subtree, right subtree)?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def insert(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = insert(n.left, key)", "    else:", "        n.right = insert(n.right, key)", "    return n", "def pre(n):", "    return [n.key] + pre(n.left) + pre(n.right) if n else []", "root = None", "for k in [5, 3, 8, 1, 4]:", "    root = insert(root, k)", "print(*pre(root))"],
+        "lineTags": { "7": "bst-insert", "13": "bst-shape-from-order", "16": "bst-insert" }
+      },
+      "java": {
+        "code": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static Node insert(Node n, int k) {", "        if (n == null) return new Node(k);", "        if (k < n.key) n.left = insert(n.left, k); else n.right = insert(n.right, k);", "        return n;", "    }", "    static void pre(Node n, StringBuilder sb) {", "        if (n == null) return;", "        sb.append(sb.length() > 0 ? \" \" : \"\").append(n.key);", "        pre(n.left, sb);", "        pre(n.right, sb);", "    }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{5, 3, 8, 1, 4}) root = insert(root, k);", "        StringBuilder sb = new StringBuilder();", "        pre(root, sb);", "        System.out.println(sb);", "    }", "}"],
+        "lineTags": { "5": "bst-insert", "10": "bst-shape-from-order", "16": "bst-insert" }
+      }
+    },
+    "options": [
+      { "text": "5 3 1 4 8", "correct": true },
+      { "text": "1 3 4 5 8", "misconception": "wrong-traversal-order", "whyWrong": "That is inorder (sorted). Preorder lists each node before its subtrees." },
+      { "text": "5 3 8 1 4", "misconception": "concept-confusion", "whyWrong": "That is the insertion order (here also the level order), not preorder." },
+      { "text": "5 8 3 4 1", "misconception": "bst-direction-swapped", "whyWrong": "That mirrors the tree, as if larger keys went left." }
+    ],
+    "explanation": "Tree: 5 with left child 3 (children 1 and 4) and right child 8. Preorder: 5, then 3's subtree (3, 1, 4), then 8.",
+    "watchedVars": ["root"]
+  },
+  {
+    "id": "bst-si-018", "subconcepts": ["bst-duplicates-policy", "bst-insert"], "type": "trace", "difficulty": "exam_plus",
+    "stem": "5, 5, 3, 5 are inserted in that order. What is root.right.right.key at the end?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def insert(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = insert(n.left, key)", "    else:", "        n.right = insert(n.right, key)", "    return n", "root = None", "for k in [5, 5, 3, 5]:", "    root = insert(root, k)", "print(root.key)"],
+        "lineTags": { "7": "bst-duplicates-policy", "10": "bst-duplicates-policy", "14": "bst-insert" },
+        "verifyCode": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def insert(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = insert(n.left, key)", "    else:", "        n.right = insert(n.right, key)", "    return n", "root = None", "for k in [5, 5, 3, 5]:", "    root = insert(root, k)", "print(root.right.right.key)"]
+      }
+    },
+    "options": [
+      { "text": "5", "correct": true },
+      { "text": "None — duplicates are not inserted", "misconception": "bst-duplicates-policy", "whyWrong": "This code has no duplicate check: an equal key is not < n.key, so it goes right and is inserted." },
+      { "text": "3", "misconception": "bst-direction-swapped", "whyWrong": "3 < 5 goes to the root's LEFT." },
+      { "text": "None — the second 5 replaces the root's key", "misconception": "bst-insert-restructures", "whyWrong": "Insertion never overwrites; every call that reaches an empty spot creates a new node." }
+    ],
+    "explanation": "Equal keys go right (the test is key < n.key). Second 5 → root.right. 3 → root.left. Third 5: at the root go right, at root.right (5) go right again → root.right.right = 5.",
+    "watchedVars": ["root"]
+  }
+]

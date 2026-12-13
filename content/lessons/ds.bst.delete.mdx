@@ -1,0 +1,254 @@
+---
+node: ds.bst.delete
+title: "BST deletion (all 3 cases)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Delete any key from a BST and draw the tree afterwards, for all **three cases**: leaf, one child, two children.
+- Find the **inorder successor** (and predecessor) of a node with two children, quickly and correctly.
+- Write recursive deletion in C, C++, Java and Python, including relinking the parent and freeing memory in C.
+- State the cost of deletion and why it can be O(n).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="bst-delete-leaf,bst-delete-one-child,bst-delete-two-children,inorder-successor-replace,inorder-predecessor-replace">
+
+First **search** for the key (smaller → left, larger → right). Then it depends on how many children the node has:
+
+| Case | What to do | Why the BST property survives |
+| --- | --- | --- |
+| **Leaf** (no children) | remove it: the parent's link becomes empty | nothing below it |
+| **One child** | replace the node by its only child (the parent now points to that child) | the child's whole subtree was already on the correct side of the parent |
+| **Two children** | copy the **inorder successor**'s key into the node, then delete the successor from the right subtree | the successor is the smallest key larger than the node, so it fits exactly where the node was |
+
+The **inorder successor** of a node with a right subtree is the **leftmost node of its right subtree**: go right once, then left as far as possible. It has no left child, so deleting it is always the easy leaf or one-child case.
+
+The mirror choice also works: copy the **inorder predecessor** (the rightmost node of the left subtree) and delete it from the left subtree. Exam questions say which one to use — read carefully.
+
+```
+delete 50 (two children):         successor = leftmost of right subtree = 60
+        50                                 60
+      /    \                             /    \
+    30      70          →              30      70
+   /  \    /  \                       /  \       \
+  20  40  60  80                     20  40      80
+```
+
+<Callout>The successor is **not** simply the right child. In the tree above, 50's right child is 70, but the next larger key is 60 — the leftmost node under 70.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="bst-delete-leaf,bst-delete-one-child,bst-delete-two-children">
+
+Deleting 20 (leaf), then 30 (one child), then 50 (two children, using the successor).
+
+<TreeViz frames={[
+  { op: "start", tree: [50, [30, [20], [40]], [70, [60], [80]]], note: "the tree built from 50, 30, 70, 20, 40, 60, 80" },
+  { op: "delete 20", tree: [50, [30, [20], [40]], [70, [60], [80]]], path: [50, 30], mark: [20], note: "20 < 50 → left, 20 < 30 → left: found a LEAF" },
+  { op: "  …removed", tree: [50, [30, null, [40]], [70, [60], [80]]], note: "30's left link becomes empty" },
+  { op: "delete 30", tree: [50, [30, null, [40]], [70, [60], [80]]], path: [50], mark: [30], note: "30 has ONE child (40)" },
+  { op: "  …replaced", tree: [50, [40], [70, [60], [80]]], mark: [40], note: "50's left link now points straight to 40" },
+  { op: "delete 50", tree: [50, [40], [70, [60], [80]]], path: [70, 60], mark: [50], note: "TWO children: successor = right once (70), then left as far as possible (60)" },
+  { op: "  …copy 60", tree: [60, [40], [70, [60], [80]]], mark: [60], note: "copy the successor's key into the node…" },
+  { op: "  …delete old 60", tree: [60, [40], [70, null, [80]]], note: "…then delete 60 from the right subtree (it was a leaf)" }
+]} />
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="bst-delete-leaf,bst-delete-one-child,bst-delete-two-children,inorder-successor-replace,inorder-predecessor-replace">
+
+<WorkedExample id="we1" title="All three cases with the successor (Python)" lang="python" subconcepts="bst-delete-leaf,bst-delete-one-child,bst-delete-two-children,inorder-successor-replace"
+  code={`class Node:
+    def __init__(self, key):
+        self.key, self.left, self.right = key, None, None
+def insert(n, key):
+    if n is None:
+        return Node(key)
+    if key < n.key:
+        n.left = insert(n.left, key)
+    else:
+        n.right = insert(n.right, key)
+    return n
+def delete(n, key):
+    if n is None:
+        return None
+    if key < n.key:
+        n.left = delete(n.left, key)
+    elif key > n.key:
+        n.right = delete(n.right, key)
+    else:
+        if n.left is None:
+            return n.right
+        if n.right is None:
+            return n.left
+        s = n.right
+        while s.left:
+            s = s.left
+        n.key = s.key
+        n.right = delete(n.right, s.key)
+    return n
+def pre(n):
+    return [n.key] + pre(n.left) + pre(n.right) if n else []
+root = None
+for k in [50, 30, 70, 20, 40, 60, 80]:
+    root = insert(root, k)
+for k in [20, 30, 50]:
+    root = delete(root, k)
+print(*pre(root))`}
+  output="60 40 70 80"
+  steps={[
+    { line: 15, note: "Search exactly as for find, storing each recursive result back into the link.", vars: {} },
+    { line: 20, note: "delete 20: a leaf; n.left is None so return n.right (None): 30's left link becomes empty.", vars: {} },
+    { line: 22, note: "delete 30: only a right child (40); return it, so 50.left = 40.", vars: {} },
+    { line: 24, note: "delete 50: two children. Successor search starts at 70…", vars: { s: "70" } },
+    { line: 26, note: "…and goes left to 60, which has no left child.", vars: { s: "60" } },
+    { line: 27, note: "Copy 60 into the root, then delete 60 from the right subtree (a leaf there).", vars: { "n.key": "60" } },
+    { line: 37, note: "Preorder of the result: 60, 40, 70, 80.", vars: {}, out: "60 40 70 80" }
+  ]} />
+
+<WorkedExample id="we2" title="Using the predecessor instead (Java)" lang="java" subconcepts="inorder-predecessor-replace,bst-delete-two-children"
+  code={`public class Main {
+    static class Node { int key; Node left, right; Node(int k) { key = k; } }
+    static Node insert(Node n, int k) {
+        if (n == null) return new Node(k);
+        if (k < n.key) n.left = insert(n.left, k); else n.right = insert(n.right, k);
+        return n;
+    }
+    static Node delete(Node n, int k) {
+        if (n == null) return null;
+        if (k < n.key) n.left = delete(n.left, k);
+        else if (k > n.key) n.right = delete(n.right, k);
+        else if (n.left == null) return n.right;
+        else if (n.right == null) return n.left;
+        else {
+            Node p = n.left;
+            while (p.right != null) p = p.right;
+            n.key = p.key;
+            n.left = delete(n.left, p.key);
+        }
+        return n;
+    }
+    static String pre(Node n) { return n == null ? "" : n.key + " " + pre(n.left) + pre(n.right); }
+    public static void main(String[] args) {
+        Node root = null;
+        for (int k : new int[]{50, 30, 70, 20, 40}) root = insert(root, k);
+        root = delete(root, 50);
+        System.out.println(pre(root).trim());
+    }
+}`}
+  output="40 30 20 70"
+  steps={[
+    { line: 15, note: "Predecessor: go LEFT once (30)…", vars: { p: "30" } },
+    { line: 16, note: "…then right as far as possible: 40, the largest key smaller than 50.", vars: { p: "40" } },
+    { line: 17, note: "Copy 40 into the root.", vars: { "n.key": "40" } },
+    { line: 18, note: "Delete the old 40 from the LEFT subtree (it was a leaf).", vars: {} },
+    { line: 26, note: "Preorder: 40, 30, 20, 70.", vars: {}, out: "40 30 20 70" }
+  ]} />
+
+<WorkedExample id="we3" title="Deletion with free() (C)" lang="c" subconcepts="bst-delete-two-children,inorder-successor-replace"
+  code={`#include <stdio.h>
+#include <stdlib.h>
+struct Node { int key; struct Node *left, *right; };
+struct Node *insert(struct Node *n, int k) {
+    if (!n) { n = malloc(sizeof *n); n->key = k; n->left = n->right = NULL; return n; }
+    if (k < n->key) n->left = insert(n->left, k); else n->right = insert(n->right, k);
+    return n;
+}
+struct Node *delete(struct Node *n, int k) {
+    if (!n) return NULL;
+    if (k < n->key) n->left = delete(n->left, k);
+    else if (k > n->key) n->right = delete(n->right, k);
+    else if (!n->left || !n->right) {
+        struct Node *child = n->left ? n->left : n->right;
+        free(n);
+        return child;
+    } else {
+        struct Node *s = n->right;
+        while (s->left) s = s->left;
+        n->key = s->key;
+        n->right = delete(n->right, s->key);
+    }
+    return n;
+}
+void pre(struct Node *n) { if (n) { printf("%d ", n->key); pre(n->left); pre(n->right); } }
+void destroy(struct Node *n) { if (n) { destroy(n->left); destroy(n->right); free(n); } }
+int main(void) {
+    int keys[] = {8, 3, 10, 1, 6, 14, 4, 7, 13};
+    struct Node *root = NULL;
+    for (int i = 0; i < 9; i++) root = insert(root, keys[i]);
+    root = delete(root, 3);
+    pre(root);
+    printf("\\n");
+    destroy(root);
+    return 0;
+}`}
+  output="8 4 1 6 7 10 14 13"
+  steps={[
+    { line: 13, note: "Leaf and one-child cases together: keep the (possibly NULL) child, free the node, return the child.", vars: {} },
+    { line: 18, note: "3 has two children: successor search starts at 6…", vars: { s: "6" } },
+    { line: 19, note: "…goes left to 4 (no left child).", vars: { s: "4" } },
+    { line: 20, note: "Copy 4 into the node, then delete the old 4 from 3's former right subtree (a leaf: freed).", vars: { "n->key": "4" } },
+    { line: 32, note: "Preorder: 8, 4, 1, 6, 7, 10, 14, 13.", vars: {}, out: "8 4 1 6 7 10 14 13" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="bst-delete-one-child,bst-delete-two-children">
+
+| | Removing the node | Relinking style | Notes |
+| --- | --- | --- | --- |
+| **C** | `free(n)` after saving its child | `n->left = delete(n->left, k)` (return the new subtree root) | save `child` before `free`; reading `n` after `free` is undefined behaviour |
+| **C++** | `delete n` (or let a `std::unique_ptr` do it) | same as C, or take `Node *&` and assign directly | never `delete` a node still linked from the tree |
+| **Java** | garbage collector | `n.left = delete(n.left, k)` | the removed node becomes unreachable and is collected |
+| **Python** | garbage collector | `n.left = delete(n.left, k)` | same as Java |
+
+Library containers do all of this for you: `std::set::erase`, `TreeSet.remove`, `TreeMap.remove` (balanced trees, O(log n)).
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="inorder-successor-replace,bst-delete-two-children,bst-delete-one-child">
+
+<Trap title="The successor is not the right child" misconception="bst-successor-wrong">Go right ONCE, then left all the way. Only if the right child has no left child is it the successor itself.</Trap>
+
+<Trap title="Two children: copy, don't replace" misconception="bst-delete-two-children-wrong">Replacing the node with one of its children loses the other subtree (or breaks the order). Copy the successor's key, then delete the successor.</Trap>
+
+<Trap title="Store the recursive result" misconception="bst-delete-relink-forgotten">`delete(n.left, k)` returns the new root of that subtree. Without `n.left = …` the parent still points to the deleted node.</Trap>
+
+<Trap title="Delete the successor from the RIGHT subtree" misconception="bst-delete-two-children-wrong">After copying the successor's key, the duplicate must be removed from `n.right` (where the successor lives), not from the whole tree — searching from the root would find the copied key first and loop.</Trap>
+
+<Trap title="Successor vs predecessor answers differ" misconception="bst-successor-wrong">Both are valid, but they give different trees. Use the one the question specifies (the successor is the usual default).</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="bst-delete-two-children">
+
+| | Cost |
+| --- | --- |
+| Find the node | O(h) |
+| Find the successor | O(h) (one walk down the right subtree) |
+| Delete the successor | O(h) (it has at most one child) |
+| Total | **O(h)**: O(log n) balanced, O(n) for a chain |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="bst-delete-leaf,bst-delete-one-child,bst-delete-two-children,inorder-successor-replace,inorder-predecessor-replace">
+
+<CheatSheet>
+
+- Leaf → remove · one child → parent points to that child
+- Two children → copy successor key, delete successor from the right subtree
+- Successor = right once, then left all the way · predecessor = left once, then right all the way
+- Always `n.left = delete(n.left, k)` / `n.right = …` · C: save child, then free
+- Cost O(h)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="bst-delete-two-children,inorder-successor-replace">
+
+<CheckYourself ids="bst-del-001,bst-del-002,bst-del-007,bst-del-009" />
+
+</Section>

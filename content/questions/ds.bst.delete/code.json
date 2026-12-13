@@ -1,0 +1,218 @@
+[
+  {
+    "id": "bst-del-008", "subconcepts": ["bst-delete-leaf"], "type": "output", "difficulty": "easy",
+    "stem": "What does this program print (keys in preorder after the deletion)?",
+    "variants": {
+      "python": {
+        "code": ["class BST:", "    class _N:", "        def __init__(self, k):", "            self.k, self.l, self.r = k, None, None", "    def __init__(self):", "        self.root = None", "    def add(self, k):", "        self.root = self._add(self.root, k)", "    def _add(self, n, k):", "        if not n:", "            return BST._N(k)", "        if k < n.k:", "            n.l = self._add(n.l, k)", "        else:", "            n.r = self._add(n.r, k)", "        return n", "    def remove_leaf(self, k):", "        parent, n = None, self.root", "        while n and n.k != k:", "            parent, n = n, (n.l if k < n.k else n.r)", "        if parent.l is n:", "            parent.l = None", "        else:", "            parent.r = None", "    def preorder(self, n, out):", "        if n:", "            out.append(n.k)", "            self.preorder(n.l, out)", "            self.preorder(n.r, out)", "        return out", "t = BST()", "for k in [40, 20, 60, 10]:", "    t.add(k)", "t.remove_leaf(10)", "print(*t.preorder(t.root, []))"],
+        "lineTags": { "19": "bst-delete-leaf", "21": "bst-delete-leaf", "22": "bst-delete-leaf", "34": "bst-delete-leaf" }
+      }
+    },
+    "options": [
+      { "text": "40 20 60", "correct": true },
+      { "text": "40 20 10 60", "misconception": "bst-delete-relink-forgotten", "whyWrong": "Setting the parent's link to None really removes the leaf from the tree." },
+      { "text": "20 40 60", "misconception": "wrong-traversal-order", "whyWrong": "That is inorder; preorder lists the root first." },
+      { "text": "40 60", "misconception": "bst-delete-two-children-wrong", "whyWrong": "Only the leaf 10 is removed; its parent 20 stays." }
+    ],
+    "explanation": "10 is a leaf under 20. Deleting a leaf only clears its parent's link (20.l). The tree is 40(20, 60): preorder 40 20 60.",
+    "watchedVars": ["t"]
+  },
+  {
+    "id": "bst-del-009", "subconcepts": ["bst-delete-two-children", "inorder-successor-replace"], "type": "output", "difficulty": "medium",
+    "stem": "What does this program print?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def insert(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = insert(n.left, key)", "    else:", "        n.right = insert(n.right, key)", "    return n", "def delete(n, key):", "    if n is None:", "        return None", "    if key < n.key:", "        n.left = delete(n.left, key)", "    elif key > n.key:", "        n.right = delete(n.right, key)", "    elif n.left is None:", "        return n.right", "    elif n.right is None:", "        return n.left", "    else:", "        s = n.right", "        while s.left:", "            s = s.left", "        n.key = s.key", "        n.right = delete(n.right, s.key)", "    return n", "def pre(n):", "    return [n.key] + pre(n.left) + pre(n.right) if n else []", "root = None", "for k in [8, 3, 10, 1, 6, 14]:", "    root = insert(root, k)", "root = delete(root, 8)", "print(*pre(root))"],
+        "lineTags": { "24": "inorder-successor-replace", "26": "inorder-successor-replace", "27": "bst-delete-two-children", "28": "bst-delete-two-children" }
+      }
+    },
+    "options": [
+      { "text": "10 3 1 6 14", "correct": true },
+      { "text": "6 3 1 10 14", "misconception": "bst-successor-wrong", "whyWrong": "6 is the inorder PREDECESSOR. The code walks the right subtree, so the successor (10) is used." },
+      { "text": "3 1 6 10 14", "misconception": "bst-delete-two-children-wrong", "whyWrong": "The left child is not promoted; the node keeps its place and takes the successor's key." },
+      { "text": "14 3 1 6 10", "misconception": "bst-successor-wrong", "whyWrong": "The successor is the LEFTMOST node of the right subtree; 10 has no left child, so it is 10 itself." }
+    ],
+    "explanation": "8 has two children. Successor: right to 10; 10 has no left child, so s = 10. Copy 10 into the root and delete the old 10 from the right subtree (it has one child, 14, which moves up). Tree: 10(3(1, 6), 14).",
+    "watchedVars": ["root", "s"]
+  },
+  {
+    "id": "bst-del-010", "subconcepts": ["inorder-successor-replace"], "type": "trace", "difficulty": "hard",
+    "stem": "During delete(root, 50), which key does s hold when the successor loop ends?",
+    "variants": {
+      "java": {
+        "code": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static Node insert(Node n, int k) {", "        if (n == null) return new Node(k);", "        if (k < n.key) n.left = insert(n.left, k); else n.right = insert(n.right, k);", "        return n;", "    }", "    static Node delete(Node n, int k) {", "        if (n == null) return null;", "        if (k < n.key) n.left = delete(n.left, k);", "        else if (k > n.key) n.right = delete(n.right, k);", "        else if (n.left == null) return n.right;", "        else if (n.right == null) return n.left;", "        else {", "            Node s = n.right;", "            while (s.left != null) s = s.left;", "            n.key = s.key;", "            n.right = delete(n.right, s.key);", "        }", "        return n;", "    }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{50, 30, 70, 20, 40, 60, 80, 65}) root = insert(root, k);", "        root = delete(root, 50);", "        System.out.println(root.key);", "    }", "}"],
+        "lineTags": { "15": "inorder-successor-replace", "16": "inorder-successor-replace", "17": "bst-delete-two-children", "18": "bst-delete-two-children" },
+        "verifyCode": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static Node insert(Node n, int k) {", "        if (n == null) return new Node(k);", "        if (k < n.key) n.left = insert(n.left, k); else n.right = insert(n.right, k);", "        return n;", "    }", "    static Node delete(Node n, int k) {", "        if (n == null) return null;", "        if (k < n.key) n.left = delete(n.left, k);", "        else if (k > n.key) n.right = delete(n.right, k);", "        else if (n.left == null) return n.right;", "        else if (n.right == null) return n.left;", "        else {", "            Node s = n.right;", "            while (s.left != null) s = s.left;", "            System.out.println(s.key);", "            n.key = s.key;", "            n.right = delete(n.right, s.key);", "        }", "        return n;", "    }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{50, 30, 70, 20, 40, 60, 80, 65}) root = insert(root, k);", "        delete(root, 50);", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "60", "correct": true },
+      { "text": "70", "misconception": "bst-successor-wrong", "whyWrong": "70 has a left child (60), so the loop moves on to it." },
+      { "text": "65", "misconception": "bst-successor-wrong", "whyWrong": "65 is 60's RIGHT child; the loop only follows left links, and 60 has no left child." },
+      { "text": "40", "misconception": "bst-successor-wrong", "whyWrong": "40 is the predecessor (in the left subtree); the loop starts in the right subtree." }
+    ],
+    "explanation": "s starts at 70 (the right child) and follows left links: 70 → 60. 60 has no left child (its child 65 is on the right), so the loop stops at 60 — the smallest key larger than 50.",
+    "watchedVars": ["s"]
+  },
+  {
+    "id": "bst-del-011", "subconcepts": ["inorder-predecessor-replace", "bst-delete-two-children"], "type": "bug", "difficulty": "medium",
+    "stem": "Deleting 50 with the PREDECESSOR should give preorder 40 30 20 70 80, but the output is different. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def add(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = add(n.left, key)", "    else:", "        n.right = add(n.right, key)", "    return n", "def remove(n, key):", "    if n is None:", "        return n", "    if key < n.key:", "        n.left = remove(n.left, key)", "    elif key > n.key:", "        n.right = remove(n.right, key)", "    elif not n.left or not n.right:", "        return n.left or n.right", "    else:", "        p = n.left", "        while p.right:", "            p = p.right", "        n.key = p.key", "        n.left = remove(n.right, p.key)", "    return n", "def walk(n):", "    return [n.key] + walk(n.left) + walk(n.right) if n else []", "root = None", "for k in [50, 30, 70, 20, 40, 80]:", "    root = add(root, k)", "root = remove(root, 50)", "print(*walk(root))"],
+        "lineTags": { "22": "inorder-predecessor-replace", "24": "inorder-predecessor-replace", "25": "bst-delete-two-children", "26": "bst-delete-two-children" },
+        "bugLine": 26
+      }
+    },
+    "verify": {
+      "kind": "bug", "expectedOutput": "40 30 20 70 80",
+      "fixed": {
+        "python": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def add(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = add(n.left, key)", "    else:", "        n.right = add(n.right, key)", "    return n", "def remove(n, key):", "    if n is None:", "        return n", "    if key < n.key:", "        n.left = remove(n.left, key)", "    elif key > n.key:", "        n.right = remove(n.right, key)", "    elif not n.left or not n.right:", "        return n.left or n.right", "    else:", "        p = n.left", "        while p.right:", "            p = p.right", "        n.key = p.key", "        n.left = remove(n.left, p.key)", "    return n", "def walk(n):", "    return [n.key] + walk(n.left) + walk(n.right) if n else []", "root = None", "for k in [50, 30, 70, 20, 40, 80]:", "    root = add(root, k)", "root = remove(root, 50)", "print(*walk(root))"]
+      }
+    },
+    "options": [
+      { "text": "The old predecessor must be removed from the LEFT subtree, not from the right one", "correct": true },
+      { "text": "The predecessor loop should follow left links", "misconception": "bst-successor-wrong", "whyWrong": "The predecessor is the largest key in the left subtree: left once, then RIGHT all the way. The loop is right." },
+      { "text": "A node with one child must not return that child", "misconception": "bst-delete-relink-forgotten", "whyWrong": "Returning the only child is exactly how the parent gets relinked." },
+      { "text": "add puts equal keys on the wrong side", "misconception": "bst-duplicates-policy", "whyWrong": "There are no equal keys here; insertion is fine." }
+    ],
+    "explanation": "After copying the predecessor 40 into the root, the old 40 lives in the LEFT subtree and must be deleted there: n.left = remove(n.left, p.key). The buggy line searches the right subtree (not found) and then stores that subtree as n.left, duplicating 70 and 80 and losing 30 and 20.",
+    "watchedVars": ["p"]
+  },
+  {
+    "id": "bst-del-012", "subconcepts": ["bst-delete-leaf"], "type": "bug", "difficulty": "hard",
+    "stem": "After deleting 20 the program should print 50 30 70, but prints 50 30 20 70. Which line is wrong?",
+    "variants": {
+      "java": {
+        "code": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static Node put(Node n, int k) {", "        if (n == null) return new Node(k);", "        if (k < n.key) n.left = put(n.left, k); else n.right = put(n.right, k);", "        return n;", "    }", "    static Node erase(Node n, int k) {", "        if (n == null) return null;", "        if (k < n.key) erase(n.left, k);", "        else if (k > n.key) n.right = erase(n.right, k);", "        else if (n.left == null) return n.right;", "        else if (n.right == null) return n.left;", "        return n;", "    }", "    static String pre(Node n) { return n == null ? \"\" : n.key + \" \" + pre(n.left) + pre(n.right); }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{50, 30, 70, 20}) root = put(root, k);", "        root = erase(root, 20);", "        System.out.println(pre(root).trim());", "    }", "}"],
+        "lineTags": { "10": "bst-delete-leaf", "11": "bst-delete-leaf", "12": "bst-delete-leaf" },
+        "bugLine": 10
+      }
+    },
+    "verify": {
+      "kind": "bug", "expectedOutput": "50 30 70",
+      "fixed": {
+        "java": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static Node put(Node n, int k) {", "        if (n == null) return new Node(k);", "        if (k < n.key) n.left = put(n.left, k); else n.right = put(n.right, k);", "        return n;", "    }", "    static Node erase(Node n, int k) {", "        if (n == null) return null;", "        if (k < n.key) n.left = erase(n.left, k);", "        else if (k > n.key) n.right = erase(n.right, k);", "        else if (n.left == null) return n.right;", "        else if (n.right == null) return n.left;", "        return n;", "    }", "    static String pre(Node n) { return n == null ? \"\" : n.key + \" \" + pre(n.left) + pre(n.right); }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{50, 30, 70, 20}) root = put(root, k);", "        root = erase(root, 20);", "        System.out.println(pre(root).trim());", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "The result of erase on the left subtree is not stored back into n.left", "correct": true },
+      { "text": "A leaf must return null explicitly", "misconception": "bst-delete-relink-forgotten", "whyWrong": "It does: for a leaf, n.left is null, so 'return n.right' returns null. The problem is that the caller ignores it on the left side." },
+      { "text": "Smaller keys should be searched on the right", "misconception": "bst-direction-swapped", "whyWrong": "20 < 50 and 20 < 30, so going left is right." },
+      { "text": "pre prints the root before the children", "misconception": "wrong-traversal-order", "whyWrong": "That is preorder, as intended; 20 is printed because it is still in the tree." }
+    ],
+    "explanation": "erase(n.left, k) returns the new left subtree (null once the leaf 20 is removed), but the left branch discards it, so 30.left still points to 20. The right branch stores its result correctly; the left one must too: n.left = erase(n.left, k).",
+    "watchedVars": ["root"]
+  },
+  {
+    "id": "bst-del-013", "subconcepts": ["bst-delete-one-child"], "type": "fill_line", "difficulty": "easy",
+    "stem": "Which line completes the 'no left child' case so that deleting 30 prints 50 40 70?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def ins(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = ins(n.left, key)", "    else:", "        n.right = ins(n.right, key)", "    return n", "def rm(n, key):", "    if key < n.key:", "        n.left = rm(n.left, key)", "    elif key > n.key:", "        n.right = rm(n.right, key)", "    elif n.left is None:", "        /*__BLANK__*/", "    return n", "def pre(n):", "    return [n.key] + pre(n.left) + pre(n.right) if n else []", "root = None", "for k in [50, 30, 70, 40]:", "    root = ins(root, k)", "root = rm(root, 30)", "print(*pre(root))"],
+        "lineTags": { "17": "bst-delete-one-child", "18": "bst-delete-one-child", "25": "bst-delete-one-child" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "50 40 70" },
+    "options": [
+      { "text": "return the right child", "correct": true, "code": { "python": "return n.right" } },
+      { "text": "return the left child", "misconception": "bst-delete-relink-forgotten", "whyWrong": "The left child is None here, so 30's whole right subtree (40) would be lost.", "code": { "python": "return n.left" } },
+      { "text": "return None", "misconception": "bst-delete-relink-forgotten", "whyWrong": "That deletes 40 along with 30; the child must take the node's place.", "code": { "python": "return None" } },
+      { "text": "return the node itself", "misconception": "concept-confusion", "whyWrong": "Returning n keeps 30 in the tree: nothing is deleted.", "code": { "python": "return n" } }
+    ],
+    "explanation": "With no left child, the node is replaced by its right child: returning n.right makes the parent's link (50.left) point to 40.",
+    "watchedVars": ["root"]
+  },
+  {
+    "id": "bst-del-014", "subconcepts": ["inorder-successor-replace"], "type": "fill_line", "difficulty": "hard",
+    "stem": "Which line finds the successor so that deleting 50 prints 55 30 20 40 70 60 80?",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def ins(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = ins(n.left, key)", "    else:", "        n.right = ins(n.right, key)", "    return n", "def rm(n, key):", "    if n is None:", "        return None", "    if key < n.key:", "        n.left = rm(n.left, key)", "    elif key > n.key:", "        n.right = rm(n.right, key)", "    elif n.left is None or n.right is None:", "        return n.left or n.right", "    else:", "        s = n.right", "        /*__BLANK__*/", "        n.key = s.key", "        n.right = rm(n.right, s.key)", "    return n", "def pre(n):", "    return [n.key] + pre(n.left) + pre(n.right) if n else []", "root = None", "for k in [50, 30, 70, 20, 40, 60, 80, 55]:", "    root = ins(root, k)", "root = rm(root, 50)", "print(*pre(root))"],
+        "lineTags": { "22": "inorder-successor-replace", "23": "inorder-successor-replace", "25": "bst-delete-two-children" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "55 30 20 40 70 60 80" },
+    "options": [
+      { "text": "follow left links as far as possible", "correct": true, "code": { "python": "while s.left: s = s.left" } },
+      { "text": "follow right links as far as possible", "misconception": "bst-successor-wrong", "whyWrong": "That reaches the LARGEST key of the right subtree (80), not the next larger key after 50.", "code": { "python": "while s.right: s = s.right" } },
+      { "text": "take one step left if possible", "misconception": "bst-successor-wrong", "whyWrong": "One step reaches 60, but 55 is even smaller; the walk must continue.", "code": { "python": "s = s.left or s" } },
+      { "text": "keep the right child as it is", "misconception": "bst-successor-wrong", "whyWrong": "The right child (70) is not the successor when it has a left subtree.", "code": { "python": "pass" } }
+    ],
+    "explanation": "The successor is the leftmost node of the right subtree: 70 → 60 → 55. Copying 55 into the root and deleting the old 55 (a leaf) keeps every key in order.",
+    "watchedVars": ["s"]
+  },
+  {
+    "id": "bst-del-015", "subconcepts": ["inorder-successor-replace"], "type": "compute", "difficulty": "medium",
+    "stem": "node has a right subtree. What does f(node) return?",
+    "variants": {
+      "python": {
+        "code": ["def f(node):", "    s = node.right", "    while s.left is not None:", "        s = s.left", "    return s.key"],
+        "lineTags": { "2": "inorder-successor-replace", "3": "inorder-successor-replace" },
+        "verifyCode": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def ins(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = ins(n.left, key)", "    else:", "        n.right = ins(n.right, key)", "    return n", "def f(node):", "    s = node.right", "    while s.left is not None:", "        s = s.left", "    return s.key", "for keys in [[50, 30, 70, 60, 80, 65], [8, 3, 10, 14], [20, 10, 40, 30, 25, 50]]:", "    root = None", "    for k in keys:", "        root = ins(root, k)", "    print(f(root))"]
+      }
+    },
+    "options": [
+      { "text": "The next larger key after node.key in the tree (its inorder successor)", "correct": true, "code": { "python": ["for keys in [[50, 30, 70, 60, 80, 65], [8, 3, 10, 14], [20, 10, 40, 30, 25, 50]]:", "    print(min(k for k in keys if k > keys[0]))"] } },
+      { "text": "The key of node's right child", "misconception": "bst-successor-wrong", "whyWrong": "The loop keeps going left below the right child.", "code": { "python": ["for keys in [[50, 30, 70, 60, 80, 65], [8, 3, 10, 14], [20, 10, 40, 30, 25, 50]]:", "    print(next(k for k in keys if k > keys[0]))"] } },
+      { "text": "The largest key in node's right subtree", "misconception": "bst-direction-swapped", "whyWrong": "Left links lead to smaller keys, so the walk finds the smallest key of the right subtree.", "code": { "python": ["for keys in [[50, 30, 70, 60, 80, 65], [8, 3, 10, 14], [20, 10, 40, 30, 25, 50]]:", "    print(max(keys))"] } },
+      { "text": "The smallest key in the whole tree", "misconception": "concept-confusion", "whyWrong": "The walk starts at the RIGHT child, so it never enters the left subtree where smaller keys live.", "code": { "python": ["for keys in [[50, 30, 70, 60, 80, 65], [8, 3, 10, 14], [20, 10, 40, 30, 25, 50]]:", "    print(min(keys))"] } }
+    ],
+    "explanation": "Going right once leaves only larger keys; then going left as far as possible finds the smallest of those — the key that comes right after node.key in sorted order.",
+    "watchedVars": ["s"]
+  },
+  {
+    "id": "bst-del-016", "subconcepts": ["bst-delete-two-children"], "type": "logic_flow", "difficulty": "medium",
+    "stem": "How many times is delete called in total (including recursive calls) by delete(root, 50)? The program counts them.",
+    "variants": {
+      "python": {
+        "code": ["class Node:", "    def __init__(self, key):", "        self.key, self.left, self.right = key, None, None", "def ins(n, key):", "    if n is None:", "        return Node(key)", "    if key < n.key:", "        n.left = ins(n.left, key)", "    else:", "        n.right = ins(n.right, key)", "    return n", "calls = 0", "def delete(n, key):", "    global calls", "    calls += 1", "    if n is None:", "        return None", "    if key < n.key:", "        n.left = delete(n.left, key)", "    elif key > n.key:", "        n.right = delete(n.right, key)", "    elif n.left is None or n.right is None:", "        return n.left or n.right", "    else:", "        s = n.right", "        while s.left:", "            s = s.left", "        n.key = s.key", "        n.right = delete(n.right, s.key)", "    return n", "root = None", "for k in [50, 30, 70, 20, 40, 60, 80]:", "    root = ins(root, k)", "root = delete(root, 50)", "print(calls)"],
+        "lineTags": { "15": "bst-delete-two-children", "21": "bst-delete-two-children", "29": "bst-delete-two-children" }
+      }
+    },
+    "options": [
+      { "text": "3", "correct": true },
+      { "text": "1", "misconception": "bst-delete-two-children-wrong", "whyWrong": "After copying the successor's key, delete is called again to remove the old successor." },
+      { "text": "2", "misconception": "off-by-one-bound", "whyWrong": "The second-level call (on 70) has to recurse once more to reach 60." },
+      { "text": "4", "misconception": "concept-confusion", "whyWrong": "60 is a leaf: the call on it returns immediately without further calls." }
+    ],
+    "explanation": "Call 1: delete(50) finds the node (two children), copies successor 60. Call 2: delete(70, 60) goes left. Call 3: delete(60, 60) finds the leaf and returns None. Total 3.",
+    "watchedVars": ["calls"]
+  },
+  {
+    "id": "bst-del-017", "subconcepts": ["bst-delete-two-children", "bst-delete-leaf", "bst-delete-one-child"], "type": "logic_flow", "difficulty": "exam_plus",
+    "stem": "The keys 40, 20, 60, 10, 30 are inserted, then deleted in the order 40, 20, 60, 10, 30 (successor method). How many of the five deletions hit the TWO-children case? The program counts them.",
+    "variants": {
+      "java": {
+        "code": ["public class Main {", "    static class Node { int key; Node left, right; Node(int k) { key = k; } }", "    static int twoChildren = 0;", "    static Node ins(Node n, int k) {", "        if (n == null) return new Node(k);", "        if (k < n.key) n.left = ins(n.left, k); else n.right = ins(n.right, k);", "        return n;", "    }", "    static Node del(Node n, int k, boolean top) {", "        if (n == null) return null;", "        if (k < n.key) n.left = del(n.left, k, top);", "        else if (k > n.key) n.right = del(n.right, k, top);", "        else if (n.left == null) return n.right;", "        else if (n.right == null) return n.left;", "        else {", "            if (top) twoChildren++;", "            Node s = n.right;", "            while (s.left != null) s = s.left;", "            n.key = s.key;", "            n.right = del(n.right, s.key, false);", "        }", "        return n;", "    }", "    public static void main(String[] args) {", "        Node root = null;", "        for (int k : new int[]{40, 20, 60, 10, 30}) root = ins(root, k);", "        for (int k : new int[]{40, 20, 60, 10, 30}) root = del(root, k, true);", "        System.out.println(twoChildren);", "    }", "}"],
+        "lineTags": { "13": "bst-delete-one-child", "16": "bst-delete-two-children", "20": "bst-delete-two-children" }
+      }
+    },
+    "options": [
+      { "text": "2", "correct": true },
+      { "text": "1", "misconception": "bst-delete-two-children-wrong", "whyWrong": "After 40 is replaced by 60, the node now holding 20 still has two children (10 and 30) when 20 is deleted." },
+      { "text": "3", "misconception": "bst-successor-wrong", "whyWrong": "When 60 is deleted it has only one child left (the subtree of 30), so it is the one-child case." },
+      { "text": "0", "misconception": "concept-confusion", "whyWrong": "The root 40 starts with two children (20 and 60)." }
+    ],
+    "explanation": "Delete 40: two children → copy successor 60, tree 60(20(10, 30)). Delete 20: two children (10, 30) → copy 30, tree 60(30(10)). Delete 60: one child. Delete 10: leaf. Delete 30: leaf. Two-children case: twice.",
+    "watchedVars": ["twoChildren"]
+  },
+  {
+    "id": "bst-del-018", "subconcepts": ["inorder-predecessor-replace", "bst-delete-one-child"], "type": "output", "difficulty": "exam_plus",
+    "stem": "This version replaces a two-children node by its inorder PREDECESSOR. What does it print?",
+    "variants": {
+      "c": {
+        "code": ["#include <stdio.h>", "#include <stdlib.h>", "struct N { int k; struct N *l, *r; };", "struct N *put(struct N *n, int k) {", "    if (!n) { n = calloc(1, sizeof *n); n->k = k; return n; }", "    if (k < n->k) n->l = put(n->l, k); else n->r = put(n->r, k);", "    return n;", "}", "struct N *del(struct N *n, int k) {", "    if (!n) return NULL;", "    if (k < n->k) { n->l = del(n->l, k); return n; }", "    if (k > n->k) { n->r = del(n->r, k); return n; }", "    if (!n->l || !n->r) { struct N *c = n->l ? n->l : n->r; free(n); return c; }", "    struct N *p = n->l;", "    while (p->r) p = p->r;", "    n->k = p->k;", "    n->l = del(n->l, p->k);", "    return n;", "}", "void show(struct N *n) { if (n) { printf(\"%d \", n->k); show(n->l); show(n->r); } }", "void drop(struct N *n) { if (n) { drop(n->l); drop(n->r); free(n); } }", "int main(void) {", "    int ks[] = {50, 30, 70, 20, 40, 35};", "    struct N *root = NULL;", "    for (int i = 0; i < 6; i++) root = put(root, ks[i]);", "    root = del(root, 50);", "    show(root);", "    printf(\"\\n\");", "    drop(root);", "    return 0;", "}"],
+        "lineTags": { "13": "bst-delete-one-child", "14": "inorder-predecessor-replace", "15": "inorder-predecessor-replace", "17": "bst-delete-one-child" }
+      }
+    },
+    "options": [
+      { "text": "40 30 20 35 70", "correct": true },
+      { "text": "70 30 20 40 35", "misconception": "bst-successor-wrong", "whyWrong": "That uses the successor (70). This code walks the LEFT subtree to the right: the predecessor 40." },
+      { "text": "40 30 20 70", "misconception": "bst-delete-relink-forgotten", "whyWrong": "The old 40 had a left child 35; deleting it is the one-child case, so 35 moves up instead of disappearing." },
+      { "text": "30 20 40 35 70", "misconception": "bst-delete-two-children-wrong", "whyWrong": "The left child is not promoted; the root keeps its place and takes the predecessor's key." }
+    ],
+    "explanation": "Predecessor of 50: left to 30, then right to 40 (no right child). Copy 40 into the root. Deleting the old 40 from the left subtree is the one-child case: 35 takes its place under 30. Tree: 40(30(20, 35), 70).",
+    "watchedVars": ["root"]
+  }
+]
