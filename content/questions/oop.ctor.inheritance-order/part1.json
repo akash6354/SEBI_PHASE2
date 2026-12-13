@@ -1,0 +1,235 @@
+[
+  {
+    "id": "oop-co-001", "subconcepts": ["base-ctor-first", "derived-dtor-first"], "type": "output", "difficulty": "easy",
+    "stem": "What does this program print?",
+    "variants": {
+      "cpp": {
+        "code": ["#include <iostream>", "struct Base {", "    Base() { std::cout << \"B \"; }", "    virtual ~Base() { std::cout << \"~B \"; }", "};", "struct Derived : Base {", "    Derived() { std::cout << \"D \"; }", "    ~Derived() override { std::cout << \"~D \"; }", "};", "int main() {", "    { Derived d; }", "    std::cout << std::endl;", "    return 0;", "}"],
+        "lineTags": { "3": "base-ctor-first", "7": "base-ctor-first", "8": "derived-dtor-first", "11": "derived-dtor-first" }
+      }
+    },
+    "options": [
+      { "text": "B D ~D ~B", "correct": true },
+      { "text": "D B ~D ~B", "misconception": "ctor-order-derived-first", "whyWrong": "The base part is constructed before the derived constructor's body runs." },
+      { "text": "B D ~B ~D", "misconception": "dtor-order-same-as-ctor", "whyWrong": "Destructors run in the REVERSE order of construction: derived first, then base." },
+      { "text": "D ~D", "misconception": "concept-confusion", "whyWrong": "The base constructor and destructor run automatically for the base part of every Derived." }
+    ],
+    "explanation": "Construction: base first (B), then the derived body (D). At the closing brace destruction runs in reverse: ~D, then ~B.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-co-002", "subconcepts": ["super-call-first-java", "base-ctor-first"], "type": "output", "difficulty": "medium",
+    "stem": "What does this program print?",
+    "variants": {
+      "java": {
+        "code": ["class A {", "    A(int x) { System.out.print(\"A\" + x + \" \"); }", "}", "class B extends A {", "    B(int x) { super(x + 1); System.out.print(\"B\" + x + \" \"); }", "}", "class C extends B {", "    C() { super(10); System.out.print(\"C \"); }", "}", "public class Main {", "    public static void main(String[] args) {", "        new C();", "        System.out.println();", "    }", "}"],
+        "lineTags": { "2": "base-ctor-first", "5": "super-call-first-java", "8": "super-call-first-java" }
+      },
+      "python": {
+        "code": ["class A:", "    def __init__(self, x):", "        print(\"A\" + str(x), end=\" \")", "class B(A):", "    def __init__(self, x):", "        super().__init__(x + 1)", "        print(\"B\" + str(x), end=\" \")", "class C(B):", "    def __init__(self):", "        super().__init__(10)", "        print(\"C\", end=\" \")", "C()", "print()"],
+        "lineTags": { "3": "base-ctor-first", "6": "super-call-first-java", "10": "super-call-first-java" }
+      }
+    },
+    "options": [
+      { "text": "A11 B10 C", "correct": true },
+      { "text": "C B10 A11", "misconception": "ctor-order-derived-first", "whyWrong": "Each constructor calls its parent's constructor first, so the topmost class prints first." },
+      { "text": "A10 B10 C", "misconception": "concept-confusion", "whyWrong": "B passes x + 1 = 11 up to A." },
+      { "text": "A11 B11 C", "misconception": "concept-confusion", "whyWrong": "B prints its own parameter x, which is 10; only the value passed to A is 11." }
+    ],
+    "explanation": "new C() → C calls super(10) → B(10) calls super(11) → A prints A11. Back in B: B10. Back in C: C.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-co-003", "subconcepts": ["member-ctor-order"], "type": "output", "difficulty": "hard",
+    "stem": "What does this program print? (The initializer list is written in a different order from the member declarations.)",
+    "variants": {
+      "cpp": {
+        "code": ["#include <iostream>", "struct Log {", "    Log(const char *s) { std::cout << s << ' '; }", "};", "struct Box {", "    Log first;", "    Log second;", "    Box() : second(\"second\"), first(\"first\") { std::cout << \"body\"; }", "};", "int main() {", "    Box b;", "    std::cout << std::endl;", "    return 0;", "}"],
+        "lineTags": { "6": "member-ctor-order", "7": "member-ctor-order", "8": "member-ctor-order" },
+        "allowWarnings": ["-Wreorder"]
+      }
+    },
+    "options": [
+      { "text": "first second body", "correct": true },
+      { "text": "second first body", "misconception": "member-init-list-order", "whyWrong": "Members are initialised in DECLARATION order (first, then second), whatever order the initializer list uses." },
+      { "text": "body first second", "misconception": "ctor-order-derived-first", "whyWrong": "All members are fully constructed before the constructor body runs." },
+      { "text": "body second first", "misconception": "ctor-order-derived-first", "whyWrong": "The body runs last, and members follow declaration order." }
+    ],
+    "explanation": "C++ initialises members in the order they are declared in the class: first, then second (g++ warns about the mismatched list with -Wreorder). Only then does the constructor body run.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-co-004", "subconcepts": ["static-init-order", "super-call-first-java"], "type": "output", "difficulty": "exam_plus",
+    "stem": "What does this program print?",
+    "variants": {
+      "java": {
+        "code": ["class P {", "    static { System.out.print(\"P0 \"); }", "    { System.out.print(\"P1 \"); }", "    P() { System.out.print(\"P2 \"); }", "}", "class Q extends P {", "    static { System.out.print(\"Q0 \"); }", "    int v = init();", "    Q() { System.out.print(\"Q2 \"); }", "    int init() { System.out.print(\"Q1 \"); return 1; }", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.print(\"M \");", "        new Q();", "        new P();", "        System.out.println();", "    }", "}"],
+        "lineTags": { "2": "static-init-order", "3": "base-ctor-first", "8": "super-call-first-java", "15": "static-init-order" }
+      }
+    },
+    "options": [
+      { "text": "M P0 Q0 P1 P2 Q1 Q2 P1 P2", "correct": true },
+      { "text": "P0 Q0 M P1 P2 Q1 Q2 P1 P2", "misconception": "java-static-init-order", "whyWrong": "Classes are initialised lazily, the first time they are used — after M is printed." },
+      { "text": "M P0 Q0 P1 P2 Q1 Q2 P0 P1 P2", "misconception": "java-static-init-order", "whyWrong": "Static blocks run once per class; P is already initialised when new P() runs." },
+      { "text": "M Q0 P0 Q1 P1 P2 Q2 P1 P2", "misconception": "ctor-order-derived-first", "whyWrong": "The superclass is initialised (statics) and constructed (instance part) before the subclass." }
+    ],
+    "explanation": "M first. new Q() initialises P then Q (static blocks once): P0 Q0. Then super(): P's instance block P1, P's body P2; then Q's field initialiser calls init (Q1), then Q's body Q2. new P(): only P1 P2 — statics already done.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-co-005", "subconcepts": ["base-ctor-first"], "type": "trace", "difficulty": "medium",
+    "stem": "What is the list log right after Leaf() has been created?",
+    "variants": {
+      "python": {
+        "code": ["log = []", "class Base:", "    def __init__(self):", "        log.append(\"Base\")", "class Mid(Base):", "    def __init__(self):", "        log.append(\"Mid\")", "class Leaf(Mid):", "    def __init__(self):", "        super().__init__()", "        log.append(\"Leaf\")", "obj = Leaf()", "print(len(log))"],
+        "lineTags": { "7": "base-ctor-first", "10": "base-ctor-first", "12": "base-ctor-first" },
+        "verifyCode": ["log = []", "class Base:", "    def __init__(self):", "        log.append(\"Base\")", "class Mid(Base):", "    def __init__(self):", "        log.append(\"Mid\")", "class Leaf(Mid):", "    def __init__(self):", "        super().__init__()", "        log.append(\"Leaf\")", "obj = Leaf()", "print(log)"]
+      }
+    },
+    "options": [
+      { "text": "['Mid', 'Leaf']", "correct": true },
+      { "text": "['Base', 'Mid', 'Leaf']", "misconception": "python-super-init-auto", "whyWrong": "Mid.__init__ never calls super().__init__(), so Base.__init__ does not run." },
+      { "text": "['Leaf', 'Mid']", "misconception": "ctor-order-derived-first", "whyWrong": "Leaf calls super().__init__() BEFORE appending its own name." },
+      { "text": "['Leaf']", "misconception": "concept-confusion", "whyWrong": "Leaf's super().__init__() does run Mid.__init__." }
+    ],
+    "explanation": "Leaf.__init__ calls Mid.__init__ (via super), which appends 'Mid' and stops — it does not call Base.__init__. Then Leaf appends 'Leaf'.",
+    "watchedVars": ["log"]
+  },
+  {
+    "id": "oop-co-006", "subconcepts": ["derived-dtor-first", "member-ctor-order"], "type": "trace", "difficulty": "hard",
+    "stem": "Counter::alive counts live Counter objects. What is Counter::alive right after the inner block { … } has ended?",
+    "variants": {
+      "cpp": {
+        "code": ["#include <iostream>", "struct Counter {", "    static int alive;", "    Counter() { ++alive; }", "    ~Counter() { --alive; }", "};", "int Counter::alive = 0;", "struct Pair : Counter {", "    Counter a, b;", "};", "int main() {", "    Pair outer;", "    {", "        Pair p;", "        Counter c;", "    }", "    std::cout << Counter::alive << std::endl;", "    return 0;", "}"],
+        "lineTags": { "4": "base-ctor-first", "5": "derived-dtor-first", "9": "member-ctor-order", "16": "derived-dtor-first" },
+        "verifyCode": ["#include <iostream>", "struct Counter {", "    static int alive;", "    Counter() { ++alive; }", "    ~Counter() { --alive; }", "};", "int Counter::alive = 0;", "struct Pair : Counter {", "    Counter a, b;", "};", "int main() {", "    Pair outer;", "    {", "        Pair p;", "        Counter c;", "    }", "    std::cout << Counter::alive << std::endl;", "    return 0;", "}"]
+      }
+    },
+    "options": [
+      { "text": "3", "correct": true },
+      { "text": "1", "misconception": "concept-confusion", "whyWrong": "outer is ONE Pair, but a Pair contains three Counter objects: its base part and the members a and b." },
+      { "text": "7", "misconception": "dtor-order-same-as-ctor", "whyWrong": "When the block ends, p (3 Counters) and c (1) are destroyed, so 4 are subtracted." },
+      { "text": "0", "misconception": "concept-confusion", "whyWrong": "outer is still alive; only the objects inside the block were destroyed." }
+    ],
+    "explanation": "Each Pair constructs 3 Counters (base + a + b). outer: 3. Inside the block: p adds 3, c adds 1 (total 7). At the closing brace c and p are destroyed (reverse order), removing 4. Left: 3.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-co-007", "subconcepts": ["base-ctor-first"], "type": "bug", "difficulty": "medium",
+    "stem": "The program should print rex 4, but it crashes with an AttributeError. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": ["class Animal:", "    def __init__(self, name):", "        self.name = name", "class Dog(Animal):", "    def __init__(self, name):", "        self.legs = 4", "d = Dog(\"rex\")", "print(d.name, d.legs)"],
+        "lineTags": { "3": "base-ctor-first", "6": "base-ctor-first", "7": "base-ctor-first" },
+        "bugLine": 6
+      }
+    },
+    "verify": {
+      "kind": "bug", "expectedOutput": "rex 4",
+      "fixed": { "python": ["class Animal:", "    def __init__(self, name):", "        self.name = name", "class Dog(Animal):", "    def __init__(self, name):", "        super().__init__(name); self.legs = 4", "d = Dog(\"rex\")", "print(d.name, d.legs)"] }
+    },
+    "options": [
+      { "text": "Dog.__init__ never calls super().__init__(name), so self.name is never set", "correct": true },
+      { "text": "Animal.__init__ must return self", "misconception": "concept-confusion", "whyWrong": "__init__ must return None; the object already exists." },
+      { "text": "Dog must not define __init__ at all", "misconception": "concept-confusion", "whyWrong": "Then legs would not be set. Defining __init__ is fine as long as it calls the parent's." },
+      { "text": "Python calls Animal.__init__ after Dog.__init__, too late", "misconception": "python-super-init-auto", "whyWrong": "Python never calls the parent's __init__ by itself." }
+    ],
+    "explanation": "In Python, defining __init__ in the subclass replaces the parent's completely. Without super().__init__(name), Animal.__init__ never runs and d has no name attribute.",
+    "watchedVars": ["d"]
+  },
+  {
+    "id": "oop-co-008", "subconcepts": ["super-call-first-java", "base-ctor-first"], "type": "bug", "difficulty": "hard",
+    "stem": "The program should print rex, but it does not compile. Which line is wrong?",
+    "variants": {
+      "java": {
+        "code": ["class Animal {", "    String name;", "    Animal(String n) { name = n; }", "}", "class Dog extends Animal {", "    Dog(String n) { System.out.print(\"\"); }", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Dog(\"rex\").name);", "    }", "}"],
+        "lineTags": { "3": "base-ctor-first", "6": "super-call-first-java" },
+        "bugLine": 6
+      }
+    },
+    "verify": {
+      "kind": "bug", "expectedOutput": "rex",
+      "fixed": { "java": ["class Animal {", "    String name;", "    Animal(String n) { name = n; }", "}", "class Dog extends Animal {", "    Dog(String n) { super(n); }", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Dog(\"rex\").name);", "    }", "}"] }
+    },
+    "options": [
+      { "text": "Dog's constructor needs super(n): the implicit super() finds no no-argument constructor in Animal", "correct": true },
+      { "text": "Animal needs a constructor that returns the name", "misconception": "concept-confusion", "whyWrong": "Constructors have no return type; the problem is which constructor Dog calls." },
+      { "text": "name must be declared in Dog too", "misconception": "concept-confusion", "whyWrong": "Dog inherits name; redeclaring it would hide the inherited field." },
+      { "text": "main must create an Animal first", "misconception": "ctor-order-derived-first", "whyWrong": "Every Dog automatically contains its Animal part; it is built by the super(...) call." }
+    ],
+    "explanation": "If a constructor does not start with super(...) or this(...), Java inserts super(). Animal has only Animal(String), so that call does not compile. Calling super(n) explicitly builds the Animal part with the name.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-co-009", "subconcepts": ["super-call-first-java"], "type": "error_class", "difficulty": "easy",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": {
+      "java": {
+        "code": ["class Base {", "    Base(int x) { }", "}", "class Child extends Base {", "    Child() { }", "}", "public class Main {", "    public static void main(String[] args) {", "        new Child();", "        System.out.println(\"ok\");", "    }", "}"],
+        "lineTags": { "2": "base-ctor-first", "5": "super-call-first-java" }
+      }
+    },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: Base has no no-argument constructor for the implicit super()", "correct": true },
+      { "text": "It prints ok", "misconception": "compile-vs-runtime-confusion", "whyWrong": "Child() implicitly calls super(), and Base() does not exist because Base declares Base(int)." },
+      { "text": "Runtime error when Child is constructed", "misconception": "compile-vs-runtime-confusion", "whyWrong": "The missing constructor is detected by the compiler." }
+    ],
+    "explanation": "Declaring Base(int x) removes the implicit default constructor. Child() implicitly starts with super(), which has nothing to call: compile error.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-co-010", "subconcepts": ["base-ctor-first"], "type": "error_class", "difficulty": "medium",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": {
+      "cpp": {
+        "code": ["#include <iostream>", "struct Base {", "    int v;", "    explicit Base(int x) : v(x) {}", "};", "struct Derived : Base {", "    Derived() {}", "};", "int main() {", "    Derived d;", "    std::cout << d.v << std::endl;", "    return 0;", "}"],
+        "lineTags": { "4": "base-ctor-first", "7": "base-ctor-first" }
+      }
+    },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: Derived() must initialise Base, which has no default constructor", "correct": true },
+      { "text": "It prints 0", "misconception": "compile-vs-runtime-confusion", "whyWrong": "There is no default Base() to call, so Derived() cannot be compiled." },
+      { "text": "It prints an indeterminate value", "misconception": "compile-vs-runtime-confusion", "whyWrong": "It never runs; the compiler rejects Derived()." }
+    ],
+    "explanation": "Derived's constructor does not name a Base constructor in its initializer list, so the compiler tries Base(), which does not exist. The fix is Derived() : Base(0) {}.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-co-011", "subconcepts": ["super-call-first-java"], "type": "error_class", "difficulty": "hard",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": {
+      "java": {
+        "code": ["class Base {", "    Base(int x) { System.out.print(x); }", "}", "class Child extends Base {", "    Child(int x) {", "        int y = x * 2;", "        super(y);", "    }", "}", "public class Main {", "    public static void main(String[] args) {", "        new Child(5);", "        System.out.println();", "    }", "}"],
+        "lineTags": { "6": "super-call-first-java", "7": "super-call-first-java" }
+      }
+    },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: super(...) must be the first statement of the constructor", "correct": true },
+      { "text": "It prints 10", "misconception": "ctor-order-derived-first", "whyWrong": "Java does not allow statements before super(...) in Java 15 (this program's version); the base part must be built first." },
+      { "text": "Runtime error", "misconception": "compile-vs-runtime-confusion", "whyWrong": "The rule is checked at compile time." }
+    ],
+    "explanation": "In Java (before the preview feature of much later versions), an explicit super(...) call must be the very first statement of a constructor. Computing y first is a compile error; super(x * 2) would work.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-co-012", "subconcepts": ["base-ctor-first"], "type": "error_class", "difficulty": "exam_plus",
+    "stem": "What happens when this program runs?",
+    "variants": {
+      "python": {
+        "code": ["class Shape:", "    def __init__(self, name, sides):", "        self.name, self.sides = name, sides", "class Square(Shape):", "    def __init__(self, side):", "        super().__init__(\"square\")", "        self.side = side", "print(Square(3).sides)"],
+        "lineTags": { "2": "base-ctor-first", "6": "base-ctor-first" }
+      }
+    },
+    "verify": { "kind": "error_class", "outcomes": { "0": "runtime_error", "1": "compile_error", "2": "ok" } },
+    "options": [
+      { "text": "Runtime error: Shape.__init__() is missing the argument sides (TypeError)", "correct": true },
+      { "text": "A syntax error is reported before running", "misconception": "compile-vs-runtime-confusion", "whyWrong": "Argument counts are checked only when the call executes." },
+      { "text": "It prints None", "misconception": "concept-confusion", "whyWrong": "Missing parameters are not filled with None; the call fails." }
+    ],
+    "explanation": "super().__init__(\"square\") passes one argument where Shape.__init__ needs two (name and sides). Python raises TypeError when the call runs.",
+    "watchedVars": []
+  }
+]

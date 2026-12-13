@@ -1,0 +1,187 @@
+---
+node: oop.ctor.inheritance-order
+title: "Constructor and destructor call order in inheritance"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict the exact output of programs that print from constructors and destructors across a class hierarchy.
+- Apply the rule **base → members → derived body** for construction, and its **exact reverse** for destruction (C++).
+- Explain Java's implicit `super()`, instance initialisers and **static initialisers** (once per class, superclass first).
+- Know when Python calls a parent `__init__` (only when you call `super().__init__()`), and why a C++ polymorphic base needs a **virtual destructor**.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="base-ctor-first,derived-dtor-first,member-ctor-order,super-call-first-java">
+
+A derived object **contains** a base-class part. The base part must exist before the derived constructor can use it, so construction goes **from the inside out**:
+
+1. **Base class** constructor (and, recursively, its own bases first).
+2. **Member objects** of the derived class, in the order they are **declared** in the class.
+3. The **derived constructor's body**.
+
+Destruction (C++) undoes this **in exactly the reverse order**: derived destructor body, then members (reverse declaration order), then the base destructor.
+
+```cpp
+struct M { M() { cout << "M "; } ~M() { cout << "~M "; } };
+struct B { B() { cout << "B "; } virtual ~B() { cout << "~B "; } };
+struct D : B { M m; D() { cout << "D "; } ~D() { cout << "~D "; } };
+
+{ D d; }      // prints:  B M D ~D ~M ~B
+```
+
+**Choosing a base constructor.** C++ picks it in the initializer list (`D() : B(42) {}`); Java with `super(42);` as the **first statement**; Python with `super().__init__(42)` anywhere in `__init__`. If you write nothing:
+
+- C++ and Java call the base's **default** (no-argument) constructor — a compile error if it does not exist;
+- Python calls **nothing**: the parent's `__init__` simply does not run.
+
+<Callout>"Base first" is about the base constructor **finishing** before the derived constructor body starts. In C++ and Java you cannot run derived code before the base part is built (Java even requires `super(...)` to be the first statement).</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="base-ctor-first,derived-dtor-first,member-ctor-order">
+
+Lifetime of `{ D d; }` for `struct D : B { M m; … }` — think of it as a stack of layers that is built bottom-up and torn down top-down.
+
+<StackViz frames={[
+  { op: "enter scope", items: [], note: "nothing built yet" },
+  { op: "B()", items: ["B part"], note: "prints B — the base part is built first" },
+  { op: "M()", items: ["B part", "member m"], note: "prints M — members in declaration order" },
+  { op: "D() body", items: ["B part", "member m", "D body"], note: "prints D — the object is complete" },
+  { op: "~D()", items: ["B part", "member m"], note: "prints ~D — leaving the scope, last built is first destroyed" },
+  { op: "~M()", items: ["B part"], note: "prints ~M" },
+  { op: "~B()", items: [], note: "prints ~B — output: B M D ~D ~M ~B" }
+]} />
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="base-ctor-first,derived-dtor-first,static-init-order,super-call-first-java">
+
+<WorkedExample id="we1" title="Base, member, derived — and back (C++)" lang="cpp" subconcepts="base-ctor-first,member-ctor-order,derived-dtor-first"
+  code={`#include <iostream>
+struct M { M() { std::cout << "M "; } ~M() { std::cout << "~M "; } };
+struct B { B() { std::cout << "B "; } virtual ~B() { std::cout << "~B "; } };
+struct D : B {
+    M m;
+    D() { std::cout << "D "; }
+    ~D() override { std::cout << "~D "; }
+};
+int main() {
+    { D d; }
+    std::cout << std::endl;
+    return 0;
+}`}
+  output="B M D ~D ~M ~B"
+  steps={[
+    { line: 10, note: "Creating d: the base part B is constructed first.", vars: {}, out: "B" },
+    { line: 5, note: "Then members in declaration order: m.", vars: {}, out: "B M" },
+    { line: 6, note: "Then the body of D's constructor.", vars: {}, out: "B M D" },
+    { line: 10, note: "The closing brace ends d's lifetime: ~D body first…", vars: {}, out: "B M D ~D" },
+    { line: 2, note: "…then members (~M), then the base (~B): exact reverse.", vars: {}, out: "B M D ~D ~M ~B" }
+  ]} />
+
+<WorkedExample id="we2" title="Static and instance initialisation (Java)" lang="java" subconcepts="static-init-order,super-call-first-java,base-ctor-first"
+  code={`class A {
+    static { System.out.print("sA "); }
+    { System.out.print("iA "); }
+    A() { System.out.print("cA "); }
+}
+class B extends A {
+    static { System.out.print("sB "); }
+    { System.out.print("iB "); }
+    B() { System.out.print("cB "); }
+}
+public class Main {
+    public static void main(String[] args) {
+        new B();
+        new B();
+        System.out.println();
+    }
+}`}
+  output="sA sB iA cA iB cB iA cA iB cB"
+  steps={[
+    { line: 13, note: "First use of B: classes are initialised, superclass first — static blocks run ONCE.", vars: {}, out: "sA sB" },
+    { line: 9, note: "B() starts with an implicit super(): A's instance initialiser, then A's constructor body.", vars: {}, out: "sA sB iA cA" },
+    { line: 8, note: "After super() returns, B's instance initialiser runs, then B's body.", vars: {}, out: "sA sB iA cA iB cB" },
+    { line: 14, note: "Second new B(): no static blocks this time.", vars: {}, out: "sA sB iA cA iB cB iA cA iB cB" }
+  ]} />
+
+<WorkedExample id="we3" title="super().__init__() decides (Python)" lang="python" subconcepts="base-ctor-first,super-call-first-java"
+  code={`class Base:
+    def __init__(self):
+        print("Base", end=" ")
+class Mid(Base):
+    def __init__(self):
+        print("Mid", end=" ")
+        super().__init__()
+class Leaf(Mid):
+    def __init__(self):
+        super().__init__()
+        print("Leaf", end=" ")
+Leaf()
+print()`}
+  output="Mid Base Leaf"
+  steps={[
+    { line: 10, note: "Leaf.__init__ first calls super().__init__() → Mid.__init__.", vars: {} },
+    { line: 6, note: "Mid prints BEFORE calling its parent — Python lets you, C++/Java do not.", vars: {}, out: "Mid" },
+    { line: 7, note: "Mid then calls Base.__init__.", vars: {}, out: "Mid Base" },
+    { line: 11, note: "Back in Leaf, which prints last.", vars: {}, out: "Mid Base Leaf" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="super-call-first-java,static-init-order,virtual-destructor">
+
+| | Base constructor call | If you write nothing | Destruction | Class-level initialisation |
+| --- | --- | --- | --- | --- |
+| **C++** | initializer list `D() : B(1), m(2) {}` | base default constructor (error if none) | destructors, reverse order, automatically at end of scope / `delete` | static members initialised before `main` (in-file order) |
+| **Java** | `super(args);` must be the FIRST statement | implicit `super()` (error if the base has no no-arg constructor) | garbage collector; no destructors | static blocks once, when the class is first used, superclass first |
+| **Python** | `super().__init__(args)` anywhere in `__init__` | **nothing** — the parent `__init__` does not run | `__del__` when collected (timing not guaranteed) | class body runs once when the `class` statement executes |
+
+Java's full order for `new B()` when `B extends A`: (once) static A, static B → A's field initialisers and instance blocks → A's constructor body → B's field initialisers and instance blocks → B's constructor body.
+
+<Callout>C++: if objects are deleted through a base pointer, the base destructor must be `virtual` — otherwise `delete basePtr` is undefined behaviour and the derived destructor typically never runs.</Callout>
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="base-ctor-first,derived-dtor-first,member-ctor-order,static-init-order">
+
+<Trap title="Base before derived" misconception="ctor-order-derived-first">The derived constructor body always runs after the base constructor has finished (C++, Java).</Trap>
+
+<Trap title="Destruction is reversed" misconception="dtor-order-same-as-ctor">C++ destroys in the reverse of construction: derived body, members (reverse declaration order), base.</Trap>
+
+<Trap title="Members by declaration order" misconception="member-init-list-order">C++ ignores the order you write in the initializer list; members are initialised in the order they are declared in the class (compilers warn with -Wreorder).</Trap>
+
+<Trap title="Static blocks run once" misconception="java-static-init-order">A Java static initialiser runs once per class, the first time the class is used, superclass first — not once per object.</Trap>
+
+<Trap title="Python does not call the parent automatically" misconception="python-super-init-auto">If a subclass defines `__init__`, the parent's `__init__` runs only if you call `super().__init__()`; attributes it would set are missing otherwise.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="base-ctor-first">
+
+Construction of an object of a class at depth d in a hierarchy runs d + 1 constructors (plus one per member object): **O(depth + members)**, a fixed cost per object. Java static initialisers add a one-time cost per class. Destructors in C++ mirror the constructor cost.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="base-ctor-first,derived-dtor-first,member-ctor-order,super-call-first-java,static-init-order,virtual-destructor">
+
+<CheatSheet>
+
+- Construct: base → members (declaration order) → derived body
+- Destroy (C++): derived body → members (reverse) → base · `{ D d; }` → `B M D ~D ~M ~B`
+- Java: `super(...)` first statement (implicit `super()` if omitted); static blocks once per class, superclass first; instance blocks run right after `super()` returns
+- Python: parent `__init__` runs only via `super().__init__()`
+- Base needs a no-arg constructor if the derived constructor does not choose one (C++/Java)
+- Polymorphic C++ base → `virtual ~Base()`
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="base-ctor-first,derived-dtor-first">
+
+<CheckYourself ids="oop-co-001,oop-co-002,oop-co-004,oop-co-018" />
+
+</Section>
