@@ -1,0 +1,186 @@
+---
+node: oop.encap.access
+title: "Access modifiers"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- List Java's four access levels and C++'s three, and say exactly **who** can see each.
+- Predict whether code **compiles** when it touches private, default, protected or public members.
+- Know the defaults: Java no-modifier = **package**; C++ `class` = **private**, `struct` = **public** (for members *and* for inheritance).
+- Use C++ `friend` correctly and know its limits.
+- Spot encapsulation leaks such as a getter returning a private array.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="java-access-levels,java-default-package,cpp-access-levels,protected-access">
+
+**Encapsulation** keeps an object's data behind its methods, so the class can guarantee its rules (a balance never negative, a date always valid). Access modifiers are how the compiler enforces it.
+
+```java
+class Account {
+    private int balance;                    // only code inside Account
+    public void deposit(int amt) {          // anyone
+        if (amt > 0) balance += amt;        // the rule is enforced in one place
+    }
+    public int getBalance() { return balance; }
+}
+// elsewhere:  acc.balance = -500;   → compile error: balance has private access
+```
+
+**Java access levels**, from most to least restrictive:
+
+| Modifier | Same class | Same package | Subclass (other package) | Everyone |
+| --- | --- | --- | --- | --- |
+| `private` | ✓ | | | |
+| *(none)* — package-private | ✓ | ✓ | | |
+| `protected` | ✓ | ✓ | ✓ | |
+| `public` | ✓ | ✓ | ✓ | ✓ |
+
+Note the two surprises: **no modifier is not private** — it opens the member to the whole package; and **`protected` includes the package** as well as subclasses.
+
+**C++** has `public`, `protected` and `private` as **section labels** (`public:`), and every member after a label has that access. A `class` starts in `private`, a `struct` in `public` — that is the **only** difference between them.
+
+Access is checked **by the compiler**: a violation is a compile error, never a run-time error.
+
+**Private is per class, not per object.** A method of `Account` may read `other.balance` of a *different* `Account` — this is how `equals` and copy constructors work.
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="cpp-struct-vs-class-default,cpp-access-levels">
+
+The same body, two keywords (C++):
+
+| | `struct S { int x; };` | `class C { int x; };` |
+| --- | --- | --- |
+| default member access | public — `s.x = 1;` compiles | private — `c.x = 1;` is a compile error |
+| default inheritance: `struct D : S {}` / `class D : C {}` | public inheritance | private inheritance — inherited public members become private in D |
+| everything else (methods, constructors, virtuals) | identical | identical |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="java-access-levels,java-default-package,protected-access,cpp-struct-vs-class-default,friend-cpp">
+
+<WorkedExample id="we1" title="Package and protected access, private per class (Java)" lang="java" subconcepts="java-default-package,protected-access,java-access-levels"
+  code={`class Account {
+    private int balance;
+    int branch = 7;
+    protected String owner = "ravi";
+    Account(int b) { balance = b; }
+    boolean richerThan(Account other) { return balance > other.balance; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Account a = new Account(500), b = new Account(300);
+        System.out.println(a.richerThan(b) + " " + a.branch + " " + a.owner);
+    }
+}`}
+  output="true 7 ravi"
+  steps={[
+    { line: 6, note: "Inside Account, other.balance is allowed: private is per CLASS, not per object.", vars: { "a.balance": "500", "b.balance": "300" } },
+    { line: 11, note: "branch (no modifier) and owner (protected) are both visible to Main because all classes in this file are in the same package. a.balance would not compile here.", vars: {}, out: "true 7 ravi" }
+  ]} />
+
+<WorkedExample id="we2" title="struct vs class, and a friend (C++)" lang="cpp" subconcepts="cpp-struct-vs-class-default,friend-cpp,cpp-access-levels"
+  code={`#include <iostream>
+struct S { int x = 1; };
+class Box {
+    int w = 6;
+public:
+    int h = 2;
+    friend int area(const Box &b);
+};
+int area(const Box &b) { return b.w * b.h; }
+int main() {
+    S s;
+    Box b;
+    s.x = 5;
+    std::cout << s.x << " " << b.h << " " << area(b) << std::endl;
+    return 0;
+}`}
+  output="5 2 12"
+  steps={[
+    { line: 2, note: "struct: members are public by default, so main can write s.x.", vars: { "s.x": "1" } },
+    { line: 4, note: "class: w comes before any label, so it is private. h is after public:.", vars: { "b.w": "6 (private)", "b.h": "2" } },
+    { line: 9, note: "area is declared a friend inside Box, so it may read the private w.", vars: { "area(b)": "12" } },
+    { line: 14, note: "main reads s.x and b.h (public). b.w here would be a compile error.", vars: {}, out: "5 2 12" }
+  ]} />
+
+<WorkedExample id="we3" title="A getter that leaks, and the fix (Java)" lang="java" subconcepts="java-access-levels"
+  code={`class Scores {
+    private int[] data = {10, 20};
+    int[] leaky() { return data; }
+    int[] safe() { return data.clone(); }
+    int first() { return data[0]; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Scores s = new Scores();
+        s.safe()[0] = 50;
+        int afterSafe = s.first();
+        s.leaky()[0] = 99;
+        System.out.println(afterSafe + " " + s.first());
+    }
+}`}
+  output="10 99"
+  steps={[
+    { line: 10, note: "safe() returns a copy; changing the copy leaves data alone.", vars: { "data[0]": "10" } },
+    { line: 12, note: "leaky() returns the private array itself, so outside code can change it — private protects the field, not the object it refers to.", vars: { "data[0]": "99" } },
+    { line: 13, note: "Printed.", vars: {}, out: "10 99" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="java-access-levels,cpp-access-levels,cpp-struct-vs-class-default,friend-cpp">
+
+| | Levels | Default member access | Syntax | Extra |
+| --- | --- | --- | --- | --- |
+| **Java** | private, (package), protected, public | package-private | modifier on each member | top-level classes are public or package-private only |
+| **C++** | private, protected, public | `class`: private · `struct`: public | section labels `public:` | `friend` functions/classes; inheritance also has an access level |
+| **Python** | none enforced | everything public | `_x` = "internal" by convention, `__x` = name-mangled | covered in the next topic |
+| **C** | none | — | hide data with opaque pointers and `static` functions in a `.c` file | — |
+
+C++ **protected** is stricter than Java's: a derived class may use a protected member only through objects of its **own** type (or a type derived from it), not through an arbitrary base-class object.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="java-default-package,protected-access,friend-cpp">
+
+<Trap title="No modifier ≠ private" misconception="java-default-is-private">In Java, a member with no modifier is visible to every class in the same package. Single-file exam programs put all classes in one package, so such access compiles.</Trap>
+
+<Trap title="Java protected includes the package" misconception="java-protected-subclass-only">A non-subclass in the same package can use a protected member.</Trap>
+
+<Trap title="Private is per class" misconception="private-per-object">`other.balance` inside an `Account` method is legal for any other `Account` object.</Trap>
+
+<Trap title="class D : B is private inheritance" misconception="cpp-class-default-public">With `class`, the default inheritance is private: B's public members become private in D, and `d.v` from main does not compile. Write `class D : public B`.</Trap>
+
+<Trap title="friend is not inherited, mutual or transitive" misconception="friend-inherited-or-mutual">If A declares B a friend, B can see A's privates — not the other way round, not B's subclasses, and not B's friends.</Trap>
+
+<Trap title="Compile time, not run time" misconception="access-checked-at-runtime">Access violations never get as far as running.</Trap>
+
+<Trap title="Leaky getters" misconception="getter-leaks-internal-ref">Returning a private array or list hands out the object itself. Return a copy or an unmodifiable view.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="java-access-levels,java-default-package,cpp-access-levels,cpp-struct-vs-class-default,protected-access,friend-cpp">
+
+<CheatSheet>
+
+- Java: private < (none) package < protected (package + subclasses) < public
+- C++: `class` default private; `struct` default public — for members AND inheritance
+- C++ labels: `public:` / `protected:` / `private:` apply to everything after them
+- Private is per class: methods may read private fields of other objects of the same class
+- Access errors are COMPILE errors
+- friend: grants access to one function/class; not inherited, not mutual, not transitive
+- Getters returning internal arrays/lists leak them — return copies
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="java-default-package,cpp-struct-vs-class-default,protected-access">
+
+<CheckYourself ids="oop-ac-001,oop-ac-004,oop-ac-006,oop-ac-016" />
+
+</Section>

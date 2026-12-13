@@ -1,0 +1,196 @@
+[
+  {
+    "id": "oop-ac-001", "subconcepts": ["java-access-levels"], "type": "error_class", "difficulty": "easy",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": { "java": { "code": ["class Account {", "    private int balance = 100;", "}", "public class Main {", "    public static void main(String[] args) {", "        Account a = new Account();", "        a.balance = -50;", "        System.out.println(a.balance);", "    }", "}"], "lineTags": { "2": "java-access-levels", "7": "java-access-levels" } } },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: balance has private access in Account", "correct": true },
+      { "text": "It prints -50", "misconception": "java-default-is-private", "whyWrong": "private members can be used only inside their own class; Main is a different class." },
+      { "text": "Runtime error (IllegalAccessError)", "misconception": "access-checked-at-runtime", "whyWrong": "Access is checked by the compiler; the program never runs." }
+    ],
+    "explanation": "balance is private, so only code inside Account may use it. The compiler rejects lines 7 and 8.",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-002", "subconcepts": ["cpp-struct-vs-class-default"], "type": "error_class", "difficulty": "easy",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": { "cpp": { "code": ["#include <iostream>", "class Counter {", "    int n = 0;", "};", "int main() {", "    Counter c;", "    c.n = 5;", "    std::cout << c.n << std::endl;", "    return 0;", "}"], "lineTags": { "3": "cpp-struct-vs-class-default", "7": "cpp-access-levels" } } },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: n is private", "correct": true },
+      { "text": "It prints 5", "misconception": "cpp-class-default-public", "whyWrong": "Members of a C++ class are private until a public: label; n has no label." },
+      { "text": "Runtime error", "misconception": "access-checked-at-runtime", "whyWrong": "Access violations are found at compile time." }
+    ],
+    "explanation": "In a class, members before any access label are private. main cannot access c.n. (With struct instead of class it would print 5.)",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-003", "subconcepts": ["cpp-struct-vs-class-default", "cpp-access-levels"], "type": "output", "difficulty": "medium",
+    "stem": "What does this program print?",
+    "variants": { "cpp": { "code": ["#include <iostream>", "struct S {", "    int a = 1;", "private:", "    int b = 2;", "public:", "    int sum() const { return a + b; }", "};", "int main() {", "    S s;", "    s.a = 10;", "    std::cout << s.a << \" \" << s.sum() << std::endl;", "    return 0;", "}"], "lineTags": { "3": "cpp-struct-vs-class-default", "4": "cpp-access-levels", "7": "cpp-access-levels" } } },
+    "options": [
+      { "text": "10 12", "correct": true },
+      { "text": "10 11", "misconception": "concept-confusion", "whyWrong": "b is private but still exists and is 2; sum() is a member, so it can read it." },
+      { "text": "1 3", "misconception": "cpp-class-default-public", "whyWrong": "a is public (struct default), so main's assignment s.a = 10 works." },
+      { "text": "Compile error: a is private", "misconception": "cpp-class-default-public", "whyWrong": "In a struct, members before any label are public." }
+    ],
+    "explanation": "struct members default to public, so main can set a. b is private, but sum() is a member function and may read it: 10 + 2 = 12.",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-004", "subconcepts": ["java-access-levels"], "type": "output", "difficulty": "medium",
+    "stem": "What does this program print?",
+    "variants": {
+      "java": { "code": ["class Wallet {", "    private int cash;", "    Wallet(int c) { cash = c; }", "    void takeAll(Wallet other) {", "        cash += other.cash;", "        other.cash = 0;", "    }", "    int get() { return cash; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Wallet a = new Wallet(30), b = new Wallet(12);", "        a.takeAll(b);", "        System.out.println(a.get() + \" \" + b.get());", "    }", "}"], "lineTags": { "5": "java-access-levels", "6": "java-access-levels" } },
+      "cpp": { "code": ["#include <iostream>", "class Wallet {", "    int cash;", "public:", "    Wallet(int c) : cash(c) {}", "    void takeAll(Wallet &other) {", "        cash += other.cash;", "        other.cash = 0;", "    }", "    int get() const { return cash; }", "};", "int main() {", "    Wallet a(30), b(12);", "    a.takeAll(b);", "    std::cout << a.get() << \" \" << b.get() << std::endl;", "    return 0;", "}"], "lineTags": { "7": "cpp-access-levels", "8": "cpp-access-levels" } }
+    },
+    "options": [
+      { "text": "42 0", "correct": true },
+      { "text": "Compile error: other.cash is private", "misconception": "private-per-object", "whyWrong": "Private is per CLASS: a Wallet method may access the private fields of any Wallet object." },
+      { "text": "30 12", "misconception": "private-per-object", "whyWrong": "The method does read and change other's private field." },
+      { "text": "42 12", "misconception": "aliasing-vs-copy", "whyWrong": "other refers to b itself (a reference), so other.cash = 0 empties b." }
+    ],
+    "explanation": "takeAll runs inside Wallet, so it may use other.cash even though other is a different object. a gets 30 + 12 = 42 and b is set to 0.",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-005", "subconcepts": ["friend-cpp"], "type": "output", "difficulty": "hard",
+    "stem": "What does this program print?",
+    "variants": { "cpp": { "code": ["#include <iostream>", "class Vault {", "    int code = 41;", "    friend class Auditor;", "};", "class Auditor {", "public:", "    int peek(const Vault &v) const { return v.code + 1; }", "};", "int main() {", "    Vault v;", "    Auditor a;", "    std::cout << a.peek(v) << std::endl;", "    return 0;", "}"], "lineTags": { "4": "friend-cpp", "8": "friend-cpp" } } },
+    "options": [
+      { "text": "42", "correct": true },
+      { "text": "Compile error: code is private", "misconception": "friend-inherited-or-mutual", "whyWrong": "Vault declares Auditor a friend, so every Auditor member function may read Vault's private members." },
+      { "text": "41", "misconception": "concept-confusion", "whyWrong": "peek returns code + 1." },
+      { "text": "Compile error: friend must be public", "misconception": "concept-confusion", "whyWrong": "A friend declaration may appear in any section; the label does not affect it." }
+    ],
+    "explanation": "friend class Auditor; grants all of Auditor's member functions access to Vault's private members, so peek returns 41 + 1. Where the declaration sits (private section here) does not matter.",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-006", "subconcepts": ["protected-access", "java-default-package"], "type": "error_class", "difficulty": "hard",
+    "stem": "All classes are in one file (the same package). What happens when the program is compiled and run?",
+    "variants": { "java": { "code": ["class Config {", "    protected int level = 3;", "    int retries = 2;", "}", "class Reader {", "    int total(Config c) { return c.level + c.retries; }", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Reader().total(new Config()));", "    }", "}"], "lineTags": { "2": "protected-access", "3": "java-default-package", "6": "protected-access" } } },
+    "verify": { "kind": "error_class", "outcomes": { "0": "ok", "1": "compile_error", "2": "runtime_error" } },
+    "options": [
+      { "text": "It compiles and prints 5", "correct": true },
+      { "text": "Compile error: level is protected and Reader is not a subclass", "misconception": "java-protected-subclass-only", "whyWrong": "Java protected also grants access to every class in the same package." },
+      { "text": "Runtime error", "misconception": "access-checked-at-runtime", "whyWrong": "Access is checked at compile time; and here it is allowed." }
+    ],
+    "explanation": "Reader is in the same package as Config, so both the protected level and the package-private retries are accessible: 3 + 2 = 5.",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-007", "subconcepts": ["java-default-package"], "type": "error_class", "difficulty": "medium",
+    "stem": "All classes are in one file (the same package). What happens when the program is compiled and run?",
+    "variants": { "java": { "code": ["class Item {", "    int qty = 4;", "    private int cost = 10;", "    int total() { return qty * cost; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Item it = new Item();", "        it.qty = 6;", "        System.out.println(it.total());", "    }", "}"], "lineTags": { "2": "java-default-package", "9": "java-default-package" } } },
+    "verify": { "kind": "error_class", "outcomes": { "0": "ok", "1": "compile_error", "2": "runtime_error" } },
+    "options": [
+      { "text": "It compiles and prints 60", "correct": true },
+      { "text": "Compile error: qty is not accessible", "misconception": "java-default-is-private", "whyWrong": "No modifier means package-private, and Main is in the same package." },
+      { "text": "Runtime error", "misconception": "access-checked-at-runtime", "whyWrong": "Nothing here is illegal, and access is never checked at run time anyway." }
+    ],
+    "explanation": "qty has no modifier (package access), so Main may change it. cost is private but used only inside Item. 6 × 10 = 60.",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-008", "subconcepts": ["protected-access", "cpp-access-levels"], "type": "error_class", "difficulty": "exam_plus",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": { "cpp": { "code": ["#include <iostream>", "class Base {", "protected:", "    int p = 1;", "};", "class Derived : public Base {", "public:", "    int mine() { return p; }", "    int other(Base &b) { return b.p; }", "};", "int main() {", "    Derived d;", "    Base b;", "    std::cout << d.mine() + d.other(b) << std::endl;", "    return 0;", "}"], "lineTags": { "8": "protected-access", "9": "protected-access" } } },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: Derived may not access p through a plain Base object", "correct": true },
+      { "text": "It prints 2", "misconception": "java-protected-subclass-only", "whyWrong": "In C++ a derived class can use a protected member only through its own type; b.p on a Base reference is rejected." },
+      { "text": "Runtime error", "misconception": "access-checked-at-runtime", "whyWrong": "Access is checked by the compiler." }
+    ],
+    "explanation": "mine() is fine (p of this Derived object). other() reads p through a Base&, which might be a different class's object — C++ forbids that. Java would allow the equivalent within the same package.",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-009", "subconcepts": ["cpp-struct-vs-class-default", "cpp-access-levels"], "type": "error_class", "difficulty": "exam_plus",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": { "cpp": { "code": ["#include <iostream>", "class B {", "public:", "    int v = 1;", "};", "class D : B {", "};", "int main() {", "    D d;", "    std::cout << d.v << std::endl;", "    return 0;", "}"], "lineTags": { "6": "cpp-struct-vs-class-default", "10": "cpp-access-levels" } } },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: v is inaccessible because D inherits B privately", "correct": true },
+      { "text": "It prints 1", "misconception": "cpp-class-default-public", "whyWrong": "class D : B means private inheritance; B's public members become private in D." },
+      { "text": "Runtime error", "misconception": "access-checked-at-runtime", "whyWrong": "Access is checked at compile time." }
+    ],
+    "explanation": "With the class keyword, inheritance defaults to private (with struct it defaults to public). So v is private in D and main cannot read d.v. Fix: class D : public B.",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-010", "subconcepts": ["java-access-levels"], "type": "bug", "difficulty": "medium",
+    "stem": "The Scores object should stay unchanged by outside code, so the program should print 10 — but it prints 99. Which line is wrong?",
+    "variants": { "java": { "code": ["class Scores {", "    private int[] data = {10, 20};", "    int[] getData() { return data; }", "    int first() { return data[0]; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Scores s = new Scores();", "        int[] copy = s.getData();", "        copy[0] = 99;", "        System.out.println(s.first());", "    }", "}"], "lineTags": { "2": "java-access-levels", "3": "java-access-levels" }, "bugLine": 3 } },
+    "verify": { "kind": "bug", "expectedOutput": "10", "fixed": { "java": ["class Scores {", "    private int[] data = {10, 20};", "    int[] getData() { return data.clone(); }", "    int first() { return data[0]; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Scores s = new Scores();", "        int[] copy = s.getData();", "        copy[0] = 99;", "        System.out.println(s.first());", "    }", "}"] } },
+    "options": [
+      { "text": "Line 3: the getter returns the private array itself; it should return data.clone()", "correct": true },
+      { "text": "Line 2: data should be public", "misconception": "getter-leaks-internal-ref", "whyWrong": "That would make the leak worse; the problem is handing out the internal array." },
+      { "text": "Line 10: Java should have rejected writing to a private array", "misconception": "getter-leaks-internal-ref", "whyWrong": "private protects the FIELD name; once the reference is handed out, the array itself can be changed." },
+      { "text": "Line 4: first() must copy data before reading", "misconception": "concept-confusion", "whyWrong": "Reading does not change anything; the damage was done through the reference returned on line 3." }
+    ],
+    "explanation": "getData returns a reference to the private array, so copy and data are the same array. Returning a copy (data.clone()) keeps the object's state under its own control.",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-011", "subconcepts": ["java-access-levels", "cpp-access-levels"], "type": "bug", "difficulty": "hard",
+    "stem": "setX should store its argument in the private field x, so the program should print 5 — but it prints 0. Which line is wrong?",
+    "variants": {
+      "java": { "code": ["class P {", "    private int x = 0;", "    void setX(int x) { x = x; }", "    int getX() { return x; }", "}", "public class Main {", "    public static void main(String[] args) {", "        P p = new P();", "        p.setX(5);", "        System.out.println(p.getX());", "    }", "}"], "lineTags": { "3": "java-access-levels" }, "bugLine": 3 },
+      "cpp": { "code": ["#include <iostream>", "class P {", "    int x = 0;", "public:", "    void setX(int x) { x = x; }", "    int getX() const { return x; }", "};", "int main() {", "    P p;", "    p.setX(5);", "    std::cout << p.getX() << std::endl;", "    return 0;", "}"], "lineTags": { "5": "cpp-access-levels" }, "bugLine": 5 }
+    },
+    "verify": { "kind": "bug", "expectedOutput": "5", "fixed": {
+      "java": ["class P {", "    private int x = 0;", "    void setX(int x) { this.x = x; }", "    int getX() { return x; }", "}", "public class Main {", "    public static void main(String[] args) {", "        P p = new P();", "        p.setX(5);", "        System.out.println(p.getX());", "    }", "}"],
+      "cpp": ["#include <iostream>", "class P {", "    int x = 0;", "public:", "    void setX(int x) { this->x = x; }", "    int getX() const { return x; }", "};", "int main() {", "    P p;", "    p.setX(5);", "    std::cout << p.getX() << std::endl;", "    return 0;", "}"] } },
+    "options": [
+      { "text": "The setter assigns to its own parameter; it must write to the field (this.x / this->x)", "correct": true },
+      { "text": "A private field cannot be changed by a setter", "misconception": "private-per-object", "whyWrong": "Member functions may change private fields; that is what setters are for." },
+      { "text": "getX must be public to return the new value", "misconception": "concept-confusion", "whyWrong": "getX is reachable from main already; it returns 0 because the field never changed." },
+      { "text": "x must be initialised in a constructor instead", "misconception": "concept-confusion", "whyWrong": "The initial value is fine; the setter simply never touches the field." }
+    ],
+    "explanation": "Inside setX the parameter x hides the field x, so the assignment changes only the parameter. this.x (Java) or this->x (C++) names the field.",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-012", "subconcepts": ["cpp-access-levels"], "type": "syntax", "difficulty": "medium",
+    "stem": "Which class definition compiles and lets the program print 4?",
+    "variants": { "cpp": { "code": ["#include <iostream>", "/* class C definition ? */", "int main() {", "    C c;", "    std::cout << c.get() << std::endl;", "    return 0;", "}"], "lineTags": { "2": "cpp-access-levels" } } },
+    "verify": { "kind": "syntax" },
+    "options": [
+      { "text": "class C { int v = 4; public: int get() { return v; } };", "correct": true, "code": { "cpp": ["#include <iostream>", "class C { int v = 4; public: int get() { return v; } };", "int main() {", "    C c;", "    std::cout << c.get() << std::endl;", "    return 0;", "}"] } },
+      { "text": "class C { int v = 4; int get() { return v; } };", "misconception": "cpp-class-default-public", "whyWrong": "Without a public: label, get() is private too, so main cannot call it.", "code": { "cpp": ["#include <iostream>", "class C { int v = 4; int get() { return v; } };", "int main() {", "    C c;", "    std::cout << c.get() << std::endl;", "    return 0;", "}"] } },
+      { "text": "class C { int v = 4; public int get() { return v; } };", "misconception": "concept-confusion", "whyWrong": "That is Java syntax; C++ uses the label form public: followed by a colon.", "code": { "cpp": ["#include <iostream>", "class C { int v = 4; public int get() { return v; } };", "int main() {", "    C c;", "    std::cout << c.get() << std::endl;", "    return 0;", "}"] } },
+      { "text": "class C { public: int v = 4; private: int get() { return v; } };", "misconception": "cpp-class-default-public", "whyWrong": "get() is in the private section, so main cannot call it.", "code": { "cpp": ["#include <iostream>", "class C { public: int v = 4; private: int get() { return v; } };", "int main() {", "    C c;", "    std::cout << c.get() << std::endl;", "    return 0;", "}"] } }
+    ],
+    "explanation": "In C++, public: is a label that applies to every member after it. v stays private (before the label) and get() is public.",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-013", "subconcepts": ["java-access-levels"], "type": "syntax", "difficulty": "hard",
+    "stem": "Which declaration of count compiles and lets the program print 3?",
+    "variants": { "java": { "code": ["class Stats {", "    /* count declaration ? */", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Stats().count);", "    }", "}"], "lineTags": { "2": "java-access-levels" } } },
+    "verify": { "kind": "syntax" },
+    "options": [
+      { "text": "public int count = 3;", "correct": true, "code": { "java": ["class Stats {", "    public int count = 3;", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Stats().count);", "    }", "}"] } },
+      { "text": "private int count = 3;", "misconception": "private-per-object", "whyWrong": "Main is a different class, so a private field is not accessible.", "code": { "java": ["class Stats {", "    private int count = 3;", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Stats().count);", "    }", "}"] } },
+      { "text": "public: int count = 3;", "misconception": "concept-confusion", "whyWrong": "Section labels are C++ syntax; Java puts a modifier on each member.", "code": { "java": ["class Stats {", "    public: int count = 3;", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Stats().count);", "    }", "}"] } },
+      { "text": "int public count = 3;", "misconception": "concept-confusion", "whyWrong": "Modifiers come before the type.", "code": { "java": ["class Stats {", "    int public count = 3;", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Stats().count);", "    }", "}"] } }
+    ],
+    "explanation": "Java writes the access modifier before the type of each member. A private field would not be visible to Main.",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-014", "subconcepts": ["java-access-levels"], "type": "fill_line", "difficulty": "medium",
+    "stem": "Which line completes Account so that the program prints 70?",
+    "variants": { "java": { "code": ["class Account {", "    private int balance = 70;", "    /*__BLANK__*/", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Account().getBalance());", "    }", "}"], "lineTags": { "2": "java-access-levels", "3": "java-access-levels" } } },
+    "verify": { "kind": "fill_line", "expectedOutput": "70" },
+    "options": [
+      { "text": "a public getter that returns balance", "correct": true, "code": { "java": "public int getBalance() { return balance; }" } },
+      { "text": "a private getter that returns balance", "misconception": "private-per-object", "whyWrong": "A private method cannot be called from Main: compile error.", "code": { "java": "private int getBalance() { return balance; }" } },
+      { "text": "a getter that prints balance and returns nothing", "misconception": "concept-confusion", "whyWrong": "println cannot print a void result: compile error.", "code": { "java": "public void getBalance() { System.out.println(balance); }" } },
+      { "text": "a getter that returns a fresh local balance", "misconception": "concept-confusion", "whyWrong": "The local variable hides the field and is 0.", "code": { "java": "public int getBalance() { int balance = 0; return balance; }" } }
+    ],
+    "explanation": "The field stays private; a public method exposes its value in a controlled way.",
+    "watchedVars": [] },
+  {
+    "id": "oop-ac-015", "subconcepts": ["friend-cpp"], "type": "fill_line", "difficulty": "hard",
+    "stem": "Which line completes Box so that the program compiles and prints 36?",
+    "variants": { "cpp": { "code": ["#include <iostream>", "class Box {", "    int w = 6;", "    /*__BLANK__*/", "};", "int area(const Box &b) { return b.w * b.w; }", "int main() {", "    Box b;", "    std::cout << area(b) << std::endl;", "    return 0;", "}"], "lineTags": { "3": "cpp-access-levels", "4": "friend-cpp" } } },
+    "verify": { "kind": "fill_line", "expectedOutput": "36" },
+    "options": [
+      { "text": "declare area a friend of Box", "correct": true, "code": { "cpp": "friend int area(const Box &b);" } },
+      { "text": "declare area as a member function", "misconception": "friend-inherited-or-mutual", "whyWrong": "Then the free function area defined below is a different function with no access to w: compile error.", "code": { "cpp": "int area(const Box &b);" } },
+      { "text": "make the section public with a label after w", "misconception": "cpp-class-default-public", "whyWrong": "A label affects only the members AFTER it; w stays private.", "code": { "cpp": "public:" } },
+      { "text": "declare Box a friend of itself", "misconception": "friend-inherited-or-mutual", "whyWrong": "This grants nothing to the free function area: compile error.", "code": { "cpp": "friend class Box;" } }
+    ],
+    "explanation": "A friend declaration inside the class grants that one function access to the private members. area then reads w: 6 × 6 = 36.",
+    "watchedVars": [] }
+]
