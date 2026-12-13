@@ -1,0 +1,170 @@
+---
+node: oop.inherit.types
+title: "Single, multilevel, hierarchical and multiple inheritance"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Name the **type of inheritance** from a class diagram or code: single, multilevel, hierarchical, multiple (and hybrid).
+- Say what a subclass inherits, what it can access, and what it can add or override.
+- Know which languages allow **multiple inheritance** of classes (C++, Python) and what Java does instead (interfaces).
+- Apply the **is-a** rule: a child object can be used wherever a parent is expected — never the other way round without a cast.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="single-inheritance,multilevel-inheritance,hierarchical-inheritance,multiple-inheritance,is-a-relationship">
+
+Inheritance lets a **subclass** (child, derived class) reuse and extend a **superclass** (parent, base class). The subclass gets the parent's fields and methods, can **add** new ones, and can **override** inherited methods.
+
+| Type | Shape | Example |
+| --- | --- | --- |
+| **Single** | B → A | `class Dog extends Animal` |
+| **Multilevel** | C → B → A | `SportsCar extends Car`, `Car extends Vehicle` |
+| **Hierarchical** | B → A and C → A | `Circle extends Shape`, `Square extends Shape` |
+| **Multiple** | C → A and C → B | C++ `struct Copier : Printer, Scanner` · Python `class Copier(Printer, Scanner)` |
+| **Hybrid** | a mix (e.g. a diamond: D → B, C → A) | see *Diamond problem* |
+
+**is-a.** Inheritance models "a Dog **is an** Animal". So:
+
+- an `Animal` variable may refer to a `Dog` object (upcast, always safe);
+- a `Dog` variable may **not** refer to an `Animal` object — not every animal is a dog (Java/C++: compile error without a cast; a wrong cast fails at run time).
+
+"has-a" is different: a `Car` **has an** `Engine` — that is a field (composition), not inheritance.
+
+**What is inherited and accessible.** Public and protected members are inherited and usable in the subclass. **Private** members exist inside the subclass object but cannot be named in the subclass's code; use the parent's public/protected methods. Constructors are not inherited (each class has its own; see *Constructor order*).
+
+<Callout>Java allows a class to `extends` exactly **one** class, but it may `implements` any number of interfaces. C++ and Python allow several base classes, at the price of possible name clashes and the diamond problem.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="multilevel-inheritance,hierarchical-inheritance,multiple-inheritance">
+
+How a method call is resolved: start at the object's own class and walk **up** the inheritance chain until a class defines the method.
+
+| Call on a `SportsCar` object | SportsCar | Car | Vehicle | Result |
+| --- | --- | --- | --- | --- |
+| `topSpeed()` | defined ✓ | | | SportsCar's |
+| `kind()` | — | defined ✓ (overrides) | (also defined) | Car's — the nearest one wins |
+| `wheels()` | — | — | defined ✓ | Vehicle's |
+| `fly()` | — | — | — | error: no such method |
+
+With **multiple** inheritance there are several parents to search; C++ reports an **ambiguity** if two bases both provide the name, while Python searches the bases left to right along the method resolution order (MRO).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="multilevel-inheritance,multiple-inheritance,hierarchical-inheritance,is-a-relationship">
+
+<WorkedExample id="we1" title="Multilevel inheritance (Java)" lang="java" subconcepts="multilevel-inheritance,is-a-relationship"
+  code={`class Vehicle {
+    int wheels() { return 4; }
+    String kind() { return "vehicle"; }
+}
+class Car extends Vehicle {
+    @Override String kind() { return "car"; }
+}
+class SportsCar extends Car {
+    int topSpeed() { return 300; }
+}
+public class Main {
+    public static void main(String[] args) {
+        SportsCar s = new SportsCar();
+        System.out.println(s.wheels() + " " + s.kind() + " " + s.topSpeed() + " " + (s instanceof Vehicle));
+    }
+}`}
+  output="4 car 300 true"
+  steps={[
+    { line: 2, note: "wheels() is found two levels up, in Vehicle.", vars: {} },
+    { line: 6, note: "kind() is found in Car, which overrides Vehicle's version — the nearest definition wins.", vars: {} },
+    { line: 9, note: "topSpeed() is SportsCar's own addition.", vars: {} },
+    { line: 14, note: "A SportsCar is a Car and a Vehicle: instanceof Vehicle is true.", vars: {}, out: "4 car 300 true" }
+  ]} />
+
+<WorkedExample id="we2" title="Multiple inheritance (C++)" lang="cpp" subconcepts="multiple-inheritance"
+  code={`#include <iostream>
+#include <string>
+struct Printer { std::string print() const { return "printing"; } };
+struct Scanner { std::string scan() const { return "scanning"; } };
+struct Copier : Printer, Scanner {
+    std::string copy() const { return scan() + "+" + print(); }
+};
+int main() {
+    Copier c;
+    std::cout << c.copy() << std::endl;
+    return 0;
+}`}
+  output="scanning+printing"
+  steps={[
+    { line: 5, note: "Copier has two base classes; with struct, both are public bases by default.", vars: {} },
+    { line: 6, note: "It inherits scan() from Scanner and print() from Printer and combines them.", vars: {} },
+    { line: 10, note: "Printed.", vars: {}, out: "scanning+printing" }
+  ]} />
+
+<WorkedExample id="we3" title="Hierarchical inheritance and is-a (Python)" lang="python" subconcepts="hierarchical-inheritance,is-a-relationship"
+  code={`class Shape:
+    def name(self):
+        return type(self).__name__
+class Circle(Shape):
+    pass
+class Square(Shape):
+    pass
+shapes = [Circle(), Square()]
+print([s.name() for s in shapes], isinstance(shapes[0], Shape), isinstance(shapes[0], Square))`}
+  output="['Circle', 'Square'] True False"
+  steps={[
+    { line: 2, note: "Both subclasses inherit name() from Shape; type(self) is the object's actual class.", vars: {} },
+    { line: 9, note: "A Circle is a Shape (True) but not a Square (False): siblings are unrelated.", vars: {}, out: "['Circle', 'Square'] True False" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="java-no-multiple-class,multiple-inheritance">
+
+| | Syntax | Multiple base classes | Interfaces | Default visibility of inheritance |
+| --- | --- | --- | --- | --- |
+| **C++** | `class D : public B` | yes | abstract classes play that role | `class` → private, `struct` → public |
+| **Java** | `class D extends B implements I, J` | **no** (one class) | many | n/a (always public-style) |
+| **Python** | `class D(B, C):` | yes, searched by MRO | abstract base classes (`abc`) | n/a |
+
+Java blocks multiple class inheritance to avoid ambiguity; since Java 8 interfaces may have `default` methods, and a class that inherits the same default method from two interfaces must override it.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="java-no-multiple-class,is-a-relationship,single-inheritance">
+
+<Trap title="One class only in Java" misconception="java-multiple-class-inheritance">`class C extends A, B` does not compile. Use `extends A implements I`.</Trap>
+
+<Trap title="Private stays private" misconception="private-access-in-subclass">A subclass object contains the parent's private fields, but subclass code cannot name them — use `protected` or a getter.</Trap>
+
+<Trap title="is-a only goes one way" misconception="is-a-direction">`Animal a = new Dog();` is fine; `Dog d = new Animal();` is a compile error; casting a `Cat` to `Dog` compiles but throws ClassCastException.</Trap>
+
+<Trap title="Nearest definition wins" misconception="dynamic-dispatch-ignored">In a multilevel chain the closest override is used; the grandparent's version runs only if nobody below overrides it.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="multilevel-inheritance">
+
+Method lookup is resolved at compile/load time in C++ and Java (vtables), so a call costs O(1) whatever the depth of the hierarchy. Python looks names up along the MRO at run time, but caches make it effectively constant. Deep hierarchies cost **design** complexity (fragile base classes) more than run time.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="single-inheritance,multilevel-inheritance,hierarchical-inheritance,multiple-inheritance,java-no-multiple-class,is-a-relationship">
+
+<CheatSheet>
+
+- Single B→A · multilevel C→B→A · hierarchical B→A, C→A · multiple C→A, C→B · hybrid = mix
+- Java: extends ONE class, implements MANY interfaces · C++/Python: several bases
+- Inherited and usable: public, protected · private: present but not accessible · constructors: not inherited
+- is-a: parent variable ← child object ✓ · child variable ← parent object ✗
+- has-a = composition (a field), not inheritance
+- Method lookup: nearest class up the chain wins
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="is-a-relationship,java-no-multiple-class">
+
+<CheckYourself ids="oop-in-001,oop-in-009,oop-in-011,oop-in-019" />
+
+</Section>
