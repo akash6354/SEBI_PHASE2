@@ -1,0 +1,185 @@
+---
+node: oop.class.references-equality
+title: "References vs objects and equality"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Tell a **variable** (a reference, or in C++ the object itself) from the **object** it names.
+- Predict Java `==` vs `equals`, Python `is` vs `==`, and C++ `==` on pointers vs objects.
+- Know what the **default** `equals` / `__eq__` does when a class does not override it — identity.
+- Explain why `a = b` **copies the object** in C++ but **copies the reference** in Java and Python.
+- Avoid the classic traps: `new String` with `==`, `Integer` caching, `equals` without `hashCode`.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="reference-vs-object,java-eq-vs-equals,python-is-vs-eq,default-equals-identity">
+
+In **Java** and **Python**, a variable of a class type does not hold the object — it holds a **reference** (an arrow) to an object that lives on the heap.
+
+```java
+Point p = new Point(1, 2);
+Point q = new Point(1, 2);   // a second, separate object with the same fields
+Point r = p;                 // r is a second arrow to p's object — no new object
+```
+
+Two questions can be asked about two variables:
+
+| Question | Java | Python | C++ |
+| --- | --- | --- | --- |
+| Are they the **same object**? (identity) | `p == q` | `p is q` | `&a == &b` (or `ptr1 == ptr2`) |
+| Do they have the **same value**? (equality) | `p.equals(q)` | `p == q` (calls `__eq__`) | `a == b` (needs `operator==`) |
+
+So here `p == q` is **false** (two objects), `p == r` is **true** (one object), and `p.equals(q)` depends on the class:
+
+- If `Point` **does not override** `equals`, it inherits `Object.equals`, which is just `==` — **false**.
+- If it overrides `equals` to compare `x` and `y`, it is **true**.
+
+Python is the same: without `__eq__`, `==` falls back to identity. With `__eq__`, `==` compares whatever `__eq__` compares, while `is` still checks identity.
+
+**Strings and boxed numbers are objects too.** `new String("hi") == new String("hi")` is false; always compare strings with `equals`. (Literals may share one pooled object, which is why `==` sometimes seems to work — never rely on it.)
+
+<Callout>Rule of thumb: use identity (`==` in Java on objects, `is` in Python) only to ask "is this the very same object?" — mainly for `null`/`None` checks. Use `equals` / `==` (Python) to compare values.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="reference-vs-object,cpp-object-copy-assignment">
+
+What `b = a` does, followed by `b.x = 9`:
+
+| | Java / Python (`b = a` copies the **reference**) | C++ (`b = a` copies the **object**) |
+| --- | --- | --- |
+| after `b = a` | a ──▶ [x = 1] ◀── b (one object) | a: [x = 1]  b: [x = 1] (two objects) |
+| after `b.x = 9` | a.x is **9** too | a.x is still **1** |
+| `a == b` (identity in Java) | true | — (C++ `==` on objects compares values, if defined) |
+
+To get the Java/Python behaviour in C++ use a reference (`P &b = a;`) or a pointer (`P *b = &a;`). To get the C++ behaviour in Java/Python you must copy explicitly (a copy constructor, `clone`, `copy.copy`).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="java-eq-vs-equals,python-is-vs-eq,default-equals-identity,cpp-object-copy-assignment">
+
+<WorkedExample id="we1" title="== vs equals, with and without an override (Java)" lang="java" subconcepts="java-eq-vs-equals,default-equals-identity"
+  code={`class Point {
+    int x;
+    Point(int x) { this.x = x; }
+}
+class Money {
+    int v;
+    Money(int v) { this.v = v; }
+    @Override public boolean equals(Object o) {
+        return o instanceof Money && ((Money) o).v == v;
+    }
+    @Override public int hashCode() { return Integer.hashCode(v); }
+}
+public class Main {
+    public static void main(String[] args) {
+        Point p = new Point(1), q = new Point(1), r = p;
+        Money a = new Money(5), b = new Money(5);
+        String s = new String("hi"), t = new String("hi");
+        System.out.println((p == q) + " " + p.equals(q) + " " + (p == r) + " | "
+            + (a == b) + " " + a.equals(b) + " | " + (s == t) + " " + s.equals(t));
+    }
+}`}
+  output="false false true | false true | false true"
+  steps={[
+    { line: 15, note: "p and q are two objects with equal fields; r is a second reference to p's object.", vars: { "p == q": "false", "p == r": "true" } },
+    { line: 18, note: "Point does not override equals, so Object.equals compares identity: p.equals(q) is false.", vars: { "p.equals(q)": "false" } },
+    { line: 19, note: "Money overrides equals to compare v, so a.equals(b) is true although a != b. String.equals compares characters.", vars: {}, out: "false false true | false true | false true" }
+  ]} />
+
+<WorkedExample id="we2" title="is vs == (Python)" lang="python" subconcepts="python-is-vs-eq,default-equals-identity"
+  code={`class Point:
+    def __init__(self, x):
+        self.x = x
+
+class Money:
+    def __init__(self, v):
+        self.v = v
+    def __eq__(self, other):
+        return isinstance(other, Money) and self.v == other.v
+
+a, b = Point(1), Point(1)
+c = a
+m, n = Money(5), Money(5)
+print(a == b, a is c, m == n, m is n)`}
+  output="False True True False"
+  steps={[
+    { line: 11, note: "Two separate Point objects; c = a adds a second name for the first one.", vars: { "a is c": "True" } },
+    { line: 14, note: "Point has no __eq__, so == falls back to identity: False. Money's __eq__ compares v: True. is always checks identity.", vars: {}, out: "False True True False" }
+  ]} />
+
+<WorkedExample id="we3" title="Assignment copies the object (C++)" lang="cpp" subconcepts="cpp-object-copy-assignment,reference-vs-object"
+  code={`#include <iostream>
+struct P { int x; };
+int main() {
+    P a{1};
+    P b = a;
+    b.x = 9;
+    P &r = a;
+    r.x = 7;
+    P *p = &a;
+    P *q = &b;
+    std::cout << a.x << " " << b.x << " " << (p == q) << std::endl;
+    return 0;
+}`}
+  output="7 9 0"
+  steps={[
+    { line: 5, note: "b is a COPY of a: a separate object.", vars: { "a.x": "1", "b.x": "1" } },
+    { line: 6, note: "Changing b does not touch a.", vars: { "a.x": "1", "b.x": "9" } },
+    { line: 8, note: "r is a reference (another name) for a, so r.x = 7 changes a.", vars: { "a.x": "7", "b.x": "9" } },
+    { line: 11, note: "p and q point to different objects: p == q is false, printed as 0.", vars: {}, out: "7 9 0" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="java-eq-vs-equals,python-is-vs-eq,cpp-object-copy-assignment">
+
+| | Identity | Value equality | Default value equality | `b = a` on objects |
+| --- | --- | --- | --- | --- |
+| **Java** | `a == b` | `a.equals(b)` | identity (`Object.equals`) | copies the reference |
+| **Python** | `a is b` | `a == b` → `__eq__` | identity | copies the reference |
+| **C++** | `&a == &b`, or compare pointers | `a == b` → `operator==` | none: `a == b` does not compile without `operator==` (C++20 can default it) | copies the object |
+| **C** | compare pointers | compare fields yourself (`memcmp` is unreliable because of padding) | — | copies the struct |
+
+Python's `is` with small integers or short strings can appear to "work" because CPython caches some objects. That is an implementation detail: compare values with `==` and reserve `is` for `None`.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="java-eq-vs-equals,default-equals-identity">
+
+<Trap title="Strings with ==" misconception="java-eq-compares-content">`new String("a") == new String("a")` is false. Two literals `"a" == "a"` happen to be true (pooled). Strings built at run time (concatenation of variables, `substring`, input) are usually separate objects. Always use `equals`.</Trap>
+
+<Trap title="Default equals is identity" misconception="default-equals-content">A class without its own `equals` / `__eq__` compares identity, even if every field is equal.</Trap>
+
+<Trap title="Integer caching" misconception="java-boxed-equality">`Integer a = 100, b = 100; a == b` is true (values −128…127 are cached), but with 1000 it is false. Compare boxed numbers with `equals` or unbox them.</Trap>
+
+<Trap title="equals without hashCode" misconception="equals-without-hashcode">If you override `equals`, override `hashCode` too, or `HashSet`/`HashMap` will treat equal objects as different keys. (Python: defining `__eq__` without `__hash__` makes instances unhashable.)</Trap>
+
+<Trap title="C++ assignment copies" misconception="cpp-assign-copies-reference">`P b = a;` gives an independent object. Use `P &b = a;` for an alias.</Trap>
+
+<Trap title="is for values" misconception="python-is-vs-eq">`x is 1000` may be false even when `x == 1000`. Use `==` for values and `is` only for `None` and deliberate identity checks.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="reference-vs-object,java-eq-vs-equals,python-is-vs-eq,default-equals-identity,cpp-object-copy-assignment">
+
+<CheatSheet>
+
+- Java: `==` on objects = same object; `equals` = same value (only if overridden; default is `==`)
+- Python: `is` = same object; `==` = `__eq__` (default is identity)
+- C++: `b = a` copies the whole object; `&` reference / pointer for aliasing; `==` needs `operator==`
+- Strings and `Integer`: compare with `equals`; `==` "works" only by pooling/caching accidents
+- Override `equals` ⇒ override `hashCode` (Python: `__eq__` without `__hash__` → unhashable)
+- `null` / `None` checks: `x == null`, `x is None`
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="java-eq-vs-equals,python-is-vs-eq,cpp-object-copy-assignment">
+
+<CheckYourself ids="oop-re-001,oop-re-003,oop-re-005,oop-re-012" />
+
+</Section>
