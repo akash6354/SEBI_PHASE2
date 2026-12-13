@@ -1,0 +1,141 @@
+---
+node: oop.inherit.mro-super
+title: "Python MRO and super"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Compute a Python class's MRO (C3 linearisation) for common hierarchies.
+- Predict what `super()` calls: the next class in the object's MRO, not simply the parent.
+- Write cooperative methods with `super()` and `**kwargs`.
+- Contrast with Java's `super.m()`, which always means the immediate superclass.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="c3-mro,super-follows-mro,cooperative-super,java-super-call">
+
+**MRO** (method resolution order) is the list of classes Python searches for an attribute. For
+
+```python
+class A: ...
+class B(A): ...
+class C(A): ...
+class D(B, C): ...
+```
+
+`D.__mro__` is **D, B, C, A, object**. C3 linearisation guarantees two things: a class always comes **before its parents**, and bases keep the **order they are listed**. (The old depth-first order D, B, A, C would put A before its subclass C.)
+
+**super()** returns a proxy for the class **after the current one in `type(self).__mro__`**:
+
+| Object | Inside B, super() means |
+| --- | --- |
+| a `B` (MRO B, A, object) | A |
+| a `D` (MRO D, B, C, A, object) | **C** — a sibling of B, not its parent |
+
+That is what makes **cooperative** multiple inheritance work: if every class calls `super().method(...)`, each class in the MRO runs exactly once, in order. Pass unknown arguments along with `**kwargs` so each class can take what it needs.
+
+**Java** has single class inheritance, so `super.m()` always calls the immediate superclass's version; `super.super.m()` is not allowed.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="c3-mro,super-follows-mro,cooperative-super,java-super-call">
+
+<WorkedExample id="we1" title="super() depends on the object (Python)" lang="python" subconcepts="super-follows-mro,c3-mro"
+  code={`class A:
+    def chain(self):
+        return ["A"]
+
+class B(A):
+    def chain(self):
+        return ["B"] + super().chain()
+
+class C(A):
+    def chain(self):
+        return ["C"] + super().chain()
+
+class D(B, C):
+    pass
+
+print(*D().chain(), "|", *B().chain())`}
+  output="B C A | B A"
+  steps={[
+    { line: 15, note: "For a D object, the MRO is D, B, C, A. B.chain's super() → C.", vars: {} },
+    { line: 15, note: "For a plain B object, the MRO is B, A. B.chain's super() → A.", vars: {}, out: "B C A | B A" }
+  ]} />
+
+<WorkedExample id="we2" title="Cooperative initialisers with **kwargs (Python)" lang="python" subconcepts="cooperative-super"
+  code={`class Base:
+    def __init__(self, **kw):
+        self.fields = {}
+
+class WithName(Base):
+    def __init__(self, name, **kw):
+        super().__init__(**kw)
+        self.fields["name"] = name
+
+class WithRate(Base):
+    def __init__(self, rate, **kw):
+        super().__init__(**kw)
+        self.fields["rate"] = rate
+
+class Bond(WithName, WithRate):
+    pass
+
+b = Bond(name="GSEC", rate=7)
+print(b.fields, [k.__name__ for k in Bond.__mro__])`}
+  output="{'rate': 7, 'name': 'GSEC'} ['Bond', 'WithName', 'WithRate', 'Base', 'object']"
+  steps={[
+    { line: 7, note: "WithName takes name and passes rate on; its super() is WithRate (next in Bond's MRO).", vars: {} },
+    { line: 12, note: "WithRate takes rate and calls Base, which creates the dict.", vars: {} },
+    { line: 18, note: "Assignments happen on the way back: rate first, then name.", vars: {}, out: "{'rate': 7, 'name': 'GSEC'} ['Bond', 'WithName', 'WithRate', 'Base', 'object']" }
+  ]} />
+
+<WorkedExample id="we3" title="super in Java is the immediate superclass" lang="java" subconcepts="java-super-call"
+  code={`class Fee { double charge(double amt) { return 10; } }
+class PercentFee extends Fee { double charge(double amt) { return super.charge(amt) + amt * 0.01; } }
+class CappedFee extends PercentFee { double charge(double amt) { return Math.min(super.charge(amt), 50); } }
+public class Main {
+    public static void main(String[] args) {
+        Fee f = new CappedFee();
+        System.out.println(f.charge(1000) + " " + f.charge(10000));
+    }
+}`}
+  output="20.0 50.0"
+  steps={[
+    { line: 3, note: "CappedFee.charge calls super.charge → PercentFee's version.", vars: {} },
+    { line: 2, note: "PercentFee's version calls super.charge → Fee's (10) and adds 1 %.", vars: {} },
+    { line: 7, note: "1000 → 10 + 10 = 20; 10000 → 10 + 100 = 110, capped at 50.", vars: {}, out: "20.0 50.0" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="super-follows-mro,c3-mro">
+
+<Trap title="super() is not 'the parent'" misconception="super-is-parent">It is the next class in the object's MRO — possibly a sibling.</Trap>
+
+<Trap title="Not depth-first" misconception="mro-depth-first">D(B, C) with a common base A gives D, B, C, A, object.</Trap>
+
+<Trap title="Inconsistent bases" misconception="mro-depth-first">class C(A, B) where B is a subclass of A raises TypeError: no consistent MRO.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="c3-mro,super-follows-mro,cooperative-super,java-super-call">
+
+<CheatSheet>
+
+- Diamond D(B, C), B(A), C(A): MRO D, B, C, A, object
+- C3: child before parents; listed base order kept; otherwise TypeError
+- super() = next class in type(self).__mro__ (not necessarily the parent)
+- Cooperative: every class calls super().__init__(**kw) → each runs once
+- Java: super.m() = immediate superclass; no super.super
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="c3-mro,super-follows-mro">
+
+<CheckYourself ids="mro-001,mro-002,mro-003,mro-006" />
+
+</Section>

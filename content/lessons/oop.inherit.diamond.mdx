@@ -1,0 +1,152 @@
+---
+node: oop.inherit.diamond
+title: "Diamond problem and virtual inheritance"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Explain the diamond problem: duplicated base subobjects, double construction and ambiguous names.
+- Predict constructor output for C++ diamonds with and without `virtual` inheritance.
+- Know who initialises a virtual base, and how Python and Java handle diamonds.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="diamond-problem,virtual-base-class,ambiguous-member,diamond-ctor-count">
+
+```
+      A
+     / \
+    B   C
+     \ /
+      D
+```
+
+**C++ without virtual inheritance**: D contains **two** A subobjects (one inside B, one inside C). A's constructor runs twice, and `d.x` (a member of A) is **ambiguous** — a compile error.
+
+**C++ with virtual inheritance** (`struct B : virtual A`, `struct C : virtual A`): B and C **share one** A. It is constructed **once, first**, and initialised by the **most-derived** class (D) — B's and C's initializers for A are ignored when a D is built.
+
+| Construct a D | Output (each constructor prints its name) |
+| --- | --- |
+| non-virtual | A B A C D |
+| virtual | A B C D |
+
+**Python** always has one copy of each class's methods; the issue is running A's `__init__` twice. Cooperative `super().__init__()` in every class follows the MRO (D, B, C, A) and runs each initialiser once.
+
+**Java** avoids the problem by design: a class extends only one class; interfaces carry no instance state, and two conflicting default methods must be overridden.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="diamond-ctor-count,virtual-base-class">
+
+<WorkedExample id="we1" title="Non-virtual vs virtual diamond (C++)" lang="cpp" subconcepts="diamond-ctor-count,virtual-base-class"
+  code={`#include <iostream>
+struct A { A() { std::cout << "A"; } };
+struct B1 : A { B1() { std::cout << "B"; } };
+struct C1 : A { C1() { std::cout << "C"; } };
+struct D1 : B1, C1 { D1() { std::cout << "D "; } };
+struct B2 : virtual A { B2() { std::cout << "B"; } };
+struct C2 : virtual A { C2() { std::cout << "C"; } };
+struct D2 : B2, C2 { D2() { std::cout << "D"; } };
+int main() {
+    D1 x;
+    D2 y;
+    std::cout << " " << sizeof(D1) << ">=" << (sizeof(D1) >= 2) << std::endl;
+    return 0;
+}`}
+  output="ABACD ABCD 2>=1"
+  steps={[
+    { line: 10, note: "D1: B1 builds its A, C1 builds another A → ABACD.", vars: {} },
+    { line: 11, note: "D2: one shared virtual A is built first → ABCD.", vars: {} },
+    { line: 12, note: "D1 really contains two (empty) A subobjects, so its size is at least 2 bytes.", vars: {}, out: "ABACD ABCD 2>=1" }
+  ]} />
+
+<WorkedExample id="we2" title="The most-derived class initialises the virtual base (C++)" lang="cpp" subconcepts="virtual-base-class"
+  code={`#include <iostream>
+struct Account { int id; Account(int i) : id(i) {} };
+struct Savings : virtual Account { Savings() : Account(10) {} };
+struct Trading : virtual Account { Trading() : Account(20) {} };
+struct Combo : Savings, Trading { Combo() : Account(99) {} };
+int main() {
+    Combo c;
+    Savings s;
+    std::cout << c.id << " " << s.id << std::endl;
+    return 0;
+}`}
+  output="99 10"
+  steps={[
+    { line: 5, note: "Combo is the most-derived class, so its Account(99) initialises the single shared Account.", vars: {} },
+    { line: 3, note: "Savings' Account(10) is ignored inside a Combo — but used for a stand-alone Savings.", vars: {} },
+    { line: 9, note: "One shared id: 99. A plain Savings: 10.", vars: {}, out: "99 10" }
+  ]} />
+
+<WorkedExample id="we3" title="Cooperative super() in a Python diamond" lang="python" subconcepts="diamond-ctor-count"
+  code={`class A:
+    def __init__(self):
+        self.log = ["A"]
+
+class B(A):
+    def __init__(self):
+        super().__init__()
+        self.log.append("B")
+
+class C(A):
+    def __init__(self):
+        super().__init__()
+        self.log.append("C")
+
+class D(B, C):
+    def __init__(self):
+        super().__init__()
+        self.log.append("D")
+
+print(*D().log, "|", *[k.__name__ for k in D.__mro__])`}
+  output="A C B D | D B C A object"
+  steps={[
+    { line: 17, note: "MRO D, B, C, A: D's super() → B; B's super() → C (not A!); C's super() → A.", vars: {} },
+    { line: 3, note: "A runs once and creates the list; the appends happen as the calls return.", vars: {} },
+    { line: 20, note: "Each initialiser ran exactly once.", vars: {}, out: "A C B D | D B C A object" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="diamond-problem">
+
+| | Multiple class inheritance? | Diamond handling |
+| --- | --- | --- |
+| **C++** | yes | duplicate bases by default; `virtual` inheritance shares them |
+| **Python** | yes | one MRO (C3); cooperative `super()` runs each class once |
+| **Java** | no (one superclass) | interfaces have no state; conflicting defaults must be overridden |
+| **C** | — | no classes |
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="diamond-ctor-count,virtual-base-class,ambiguous-member">
+
+<Trap title="Two copies by default (C++)" misconception="diamond-single-copy-assumed">Without virtual, A's constructor runs twice and its members are ambiguous.</Trap>
+
+<Trap title="Who initialises the virtual base" misconception="virtual-base-init-by-middle">The most-derived class; middle classes' initializers are skipped.</Trap>
+
+<Trap title="Explicit parent calls in Python" misconception="diamond-single-copy-assumed">A.__init__(self) from both B and C runs A twice; use super().</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="diamond-problem,virtual-base-class,ambiguous-member,diamond-ctor-count">
+
+<CheatSheet>
+
+- Diamond: D(B, C), B(A), C(A)
+- C++ non-virtual: two A subobjects, output A B A C D, d.x ambiguous
+- C++ virtual: one shared A, built first by the most-derived class, output A B C D
+- Python: MRO D B C A object; cooperative super() → A C B D (each once)
+- Java: single class inheritance; conflicting interface defaults must be overridden
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="diamond-ctor-count,virtual-base-class">
+
+<CheckYourself ids="dia-001,dia-002,dia-004,dia-006" />
+
+</Section>

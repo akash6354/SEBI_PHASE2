@@ -1,0 +1,92 @@
+[
+  {
+    "id": "mro-001", "subconcepts": ["c3-mro"], "type": "output", "difficulty": "easy",
+    "stem": "What does this program print?",
+    "variants": { "python": { "code": ["class A: pass", "class B(A): pass", "class C(A): pass", "class D(B, C): pass", "", "print(*[k.__name__ for k in D.__mro__])"], "lineTags": { "4": "c3-mro", "6": "c3-mro" } } },
+    "options": [
+      { "text": "D B C A object", "correct": true },
+      { "text": "D B A C object", "misconception": "mro-depth-first", "whyWrong": "C3 linearisation never puts a class (A) before another class that inherits from it (C)." },
+      { "text": "D C B A object", "misconception": "mro-depth-first", "whyWrong": "Bases keep the order they are listed in: B before C." },
+      { "text": "D B C A", "misconception": "mro-depth-first", "whyWrong": "Every Python 3 class ends its MRO with object." }
+    ],
+    "explanation": "C3 keeps each class before its parents and the listed order of bases: D, B, C, A, object.",
+    "watchedVars": [] },
+  {
+    "id": "mro-002", "subconcepts": ["super-follows-mro"], "type": "output", "difficulty": "medium",
+    "stem": "What does this program print?",
+    "variants": { "python": { "code": ["class A:", "    def who(self):", "        return \"A\"", "class B(A):", "    def who(self):", "        return \"B>\" + super().who()", "class C(A):", "    def who(self):", "        return \"C>\" + super().who()", "class D(B, C):", "    pass", "", "print(D().who(), B().who())"], "lineTags": { "6": "super-follows-mro" } } },
+    "options": [
+      { "text": "B>C>A B>A", "correct": true },
+      { "text": "B>A B>A", "misconception": "super-is-parent", "whyWrong": "For a D object, super() inside B goes to the next class in D's MRO, which is C." },
+      { "text": "C>B>A B>A", "misconception": "mro-depth-first", "whyWrong": "D's MRO is D, B, C, A: B's who() runs first." },
+      { "text": "B>C>A B>C>A", "misconception": "super-is-parent", "whyWrong": "For a plain B object, the MRO is B, A — there is no C." }
+    ],
+    "explanation": "super() depends on the instance's MRO. For D: B → C → A. For B alone: B → A.",
+    "watchedVars": [] },
+  {
+    "id": "mro-003", "subconcepts": ["cooperative-super"], "type": "output", "difficulty": "hard",
+    "stem": "Each class takes the keyword arguments it needs and passes the rest on. What does the program print?",
+    "variants": { "python": { "code": ["class Base:", "    def __init__(self, **kw):", "        self.parts = []", "class Named(Base):", "    def __init__(self, name, **kw):", "        super().__init__(**kw)", "        self.parts.append(name)", "class Priced(Base):", "    def __init__(self, price, **kw):", "        super().__init__(**kw)", "        self.parts.append(str(price))", "class Item(Named, Priced):", "    pass", "", "print(*Item(name=\"pen\", price=10).parts)"], "lineTags": { "6": "cooperative-super", "10": "cooperative-super" } } },
+    "options": [
+      { "text": "10 pen", "correct": true },
+      { "text": "pen 10", "misconception": "super-is-parent", "whyWrong": "Named calls super().__init__ FIRST (reaching Priced), and appends its name only afterwards." },
+      { "text": "pen", "misconception": "super-is-parent", "whyWrong": "super() in Named goes to Priced (next in Item's MRO), so both run." },
+      { "text": "TypeError: missing argument price", "misconception": "super-is-parent", "whyWrong": "price is passed along in **kw to Priced, which takes it." }
+    ],
+    "explanation": "Item's MRO: Item, Named, Priced, Base. Named strips name and calls Priced, which strips price and calls Base (parts = []). On the way back Priced appends '10', then Named appends 'pen'.",
+    "watchedVars": [] },
+  {
+    "id": "mro-004", "subconcepts": ["java-super-call"], "type": "output", "difficulty": "medium",
+    "stem": "What does this program print?",
+    "variants": { "java": { "code": ["class A { String tag() { return \"A\"; } }", "class B extends A { String tag() { return \"B\" + super.tag(); } }", "class C extends B { String tag() { return \"C\" + super.tag(); } }", "public class Main {", "    public static void main(String[] args) {", "        A obj = new C();", "        System.out.println(obj.tag() + \" \" + new B().tag());", "    }", "}"], "lineTags": { "2": "java-super-call", "3": "java-super-call" } } },
+    "options": [
+      { "text": "CBA BA", "correct": true },
+      { "text": "A A", "misconception": "dynamic-dispatch-ignored", "whyWrong": "obj refers to a C, so C's tag() runs (dynamic dispatch)." },
+      { "text": "CA BA", "misconception": "super-is-parent", "whyWrong": "super.tag() in C calls B's version, which itself calls A's." },
+      { "text": "C BA", "misconception": "super-call-forgotten", "whyWrong": "C's tag() appends the result of super.tag()." }
+    ],
+    "explanation": "In Java, super.m() calls the parent class's version (statically known). C → B → A gives CBA; a plain B gives BA.",
+    "watchedVars": [] },
+  {
+    "id": "mro-005", "subconcepts": ["c3-mro"], "type": "error_class", "difficulty": "exam_plus",
+    "stem": "What happens when this program runs?",
+    "variants": { "python": { "code": ["class A: pass", "class B(A): pass", "class C(A, B): pass", "print(\"created\")"], "lineTags": { "3": "c3-mro" } } },
+    "verify": { "kind": "error_class", "outcomes": { "0": "runtime_error", "1": "ok", "2": "compile_error" } },
+    "options": [
+      { "text": "TypeError: Cannot create a consistent method resolution order (MRO)", "correct": true },
+      { "text": "It prints created", "misconception": "mro-depth-first", "whyWrong": "Listing A before its own subclass B makes a consistent C3 order impossible." },
+      { "text": "SyntaxError", "misconception": "compile-vs-runtime-confusion", "whyWrong": "The syntax is valid; the error is raised when the class statement executes." }
+    ],
+    "explanation": "C3 must put B before A (B is A's subclass) and also A before B (the order listed in C's bases). These conflict, so Python refuses to create C.",
+    "watchedVars": [] },
+  { "id": "mro-006", "subconcepts": ["super-follows-mro"], "type": "concept", "difficulty": "medium",
+    "stem": "Inside class B, what does Python's super() refer to?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "The class after B in the MRO of the actual object (type(self).__mro__)", "correct": true },
+      { "text": "Always B's direct parent class", "misconception": "super-is-parent", "whyWrong": "In multiple inheritance the next class in the MRO can be a sibling of B." },
+      { "text": "The object class", "misconception": "super-is-parent", "whyWrong": "Only at the end of the chain." },
+      { "text": "The class that called B's method", "misconception": "super-is-parent", "whyWrong": "super() is about the MRO, not the call stack." }
+    ],
+    "explanation": "That is why the same method in B may delegate to A for a B object but to C for a D(B, C) object." },
+  { "id": "mro-007", "subconcepts": ["c3-mro"], "type": "concept", "difficulty": "hard",
+    "stem": "Which two rules does Python's C3 linearisation guarantee for the MRO?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "A class appears before its parents, and the order of bases in each class statement is preserved", "correct": true },
+      { "text": "Depth-first, left to right, keeping the first occurrence", "misconception": "mro-depth-first", "whyWrong": "That old rule gave D, B, A, C for the diamond — A before C, a subclass of A." },
+      { "text": "Alphabetical order of class names", "misconception": "concept-confusion", "whyWrong": "Names play no role." },
+      { "text": "Most recently defined class first", "misconception": "concept-confusion", "whyWrong": "Definition time plays no role." }
+    ],
+    "explanation": "C3 merges the parents' MROs while keeping local precedence (bases in listed order) and monotonicity (children before parents). If impossible, class creation fails with TypeError." },
+  { "id": "mro-008", "subconcepts": ["java-super-call"], "type": "concept", "difficulty": "exam_plus",
+    "stem": "In Java, class C extends B, which extends A. Can a method in C call A's version of a method that B overrides, using super.super.m()?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "No — super.super is not allowed; C can only reach B's version with super.m()", "correct": true },
+      { "text": "Yes, super.super.m() calls A's version", "misconception": "super-is-parent", "whyWrong": "Java deliberately forbids skipping a level of the hierarchy." },
+      { "text": "Yes, with A.m() inside C", "misconception": "super-is-parent", "whyWrong": "A.m() would only work for static methods; instance calls still dispatch to C's override." },
+      { "text": "Only if B's method is private", "misconception": "private-access-in-subclass", "whyWrong": "Then B would not override it, but super.super would still be illegal syntax." }
+    ],
+    "explanation": "Java's super refers to the immediate superclass only, preserving encapsulation: B decides whether its override exposes A's behaviour." }
+]

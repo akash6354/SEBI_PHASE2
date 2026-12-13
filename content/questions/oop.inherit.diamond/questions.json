@@ -1,0 +1,74 @@
+[
+  {
+    "id": "dia-001", "subconcepts": ["diamond-problem", "diamond-ctor-count"], "type": "output", "difficulty": "easy",
+    "stem": "B and C both inherit from A (without virtual); D inherits from B and C. What does constructing a D print?",
+    "variants": { "cpp": { "code": ["#include <iostream>", "struct A { A() { std::cout << \"A \"; } };", "struct B : A { B() { std::cout << \"B \"; } };", "struct C : A { C() { std::cout << \"C \"; } };", "struct D : B, C { D() { std::cout << \"D\"; } };", "int main() {", "    D d;", "    std::cout << std::endl;", "    return 0;", "}"], "lineTags": { "3": "diamond-problem", "5": "diamond-ctor-count" } } },
+    "options": [
+      { "text": "A B A C D", "correct": true },
+      { "text": "A B C D", "misconception": "diamond-single-copy-assumed", "whyWrong": "Without virtual inheritance, B and C each have their own A subobject, so A's constructor runs twice." },
+      { "text": "D C B A", "misconception": "ctor-order-derived-first", "whyWrong": "Bases are constructed before the derived class, in declaration order." },
+      { "text": "A C A B D", "misconception": "ctor-order-derived-first", "whyWrong": "Base classes are constructed in the order they are LISTED (B, then C)." }
+    ],
+    "explanation": "D lists B then C. Building B builds its own A first (A B), then C builds its own A (A C), then D's body runs: A B A C D — two separate A subobjects.",
+    "watchedVars": [] },
+  {
+    "id": "dia-002", "subconcepts": ["virtual-base-class", "diamond-ctor-count"], "type": "output", "difficulty": "medium",
+    "stem": "Now B and C inherit from A VIRTUALLY. What does constructing a D print?",
+    "variants": { "cpp": { "code": ["#include <iostream>", "struct A { A() { std::cout << \"A \"; } };", "struct B : virtual A { B() { std::cout << \"B \"; } };", "struct C : virtual A { C() { std::cout << \"C \"; } };", "struct D : B, C { D() { std::cout << \"D\"; } };", "int main() {", "    D d;", "    std::cout << std::endl;", "    return 0;", "}"], "lineTags": { "3": "virtual-base-class", "5": "diamond-ctor-count" } } },
+    "options": [
+      { "text": "A B C D", "correct": true },
+      { "text": "A B A C D", "misconception": "diamond-single-copy-assumed", "whyWrong": "Virtual inheritance makes B and C share ONE A subobject, constructed once." },
+      { "text": "B C A D", "misconception": "ctor-order-derived-first", "whyWrong": "Virtual bases are constructed first of all, before the non-virtual bases B and C." },
+      { "text": "A B C A D", "misconception": "diamond-single-copy-assumed", "whyWrong": "The shared A is built exactly once, at the start." }
+    ],
+    "explanation": "With virtual inheritance there is a single shared A, constructed first (by the most-derived class), then B, C and D.",
+    "watchedVars": [] },
+  {
+    "id": "dia-003", "subconcepts": ["ambiguous-member"], "type": "error_class", "difficulty": "hard",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": { "cpp": { "code": ["#include <iostream>", "struct A { int x = 1; };", "struct B : A {};", "struct C : A {};", "struct D : B, C {};", "int main() {", "    D d;", "    std::cout << d.x << std::endl;", "    return 0;", "}"], "lineTags": { "8": "ambiguous-member" } } },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: d.x is ambiguous (there are two x, via B and via C)", "correct": true },
+      { "text": "It prints 1", "misconception": "diamond-single-copy-assumed", "whyWrong": "D contains two A subobjects, so the name x refers to two different members." },
+      { "text": "Runtime error", "misconception": "compile-vs-runtime-confusion", "whyWrong": "Name lookup ambiguity is detected by the compiler." }
+    ],
+    "explanation": "Without virtual inheritance D has B::A::x and C::A::x. Write d.B::x, or make B and C inherit virtually from A so there is only one x.",
+    "watchedVars": [] },
+  {
+    "id": "dia-004", "subconcepts": ["virtual-base-class"], "type": "output", "difficulty": "exam_plus",
+    "stem": "The shared virtual base A takes a value. B and C each pass a different value. What does the program print?",
+    "variants": { "cpp": { "code": ["#include <iostream>", "struct A { int v; A(int v) : v(v) {} };", "struct B : virtual A { B() : A(1) {} };", "struct C : virtual A { C() : A(2) {} };", "struct D : B, C { D() : A(3) {} };", "int main() {", "    D d;", "    B b;", "    std::cout << d.v << \" \" << b.v << std::endl;", "    return 0;", "}"], "lineTags": { "3": "virtual-base-class", "5": "virtual-base-class" } } },
+    "options": [
+      { "text": "3 1", "correct": true },
+      { "text": "1 1", "misconception": "virtual-base-init-by-middle", "whyWrong": "When a D is built, the MOST-DERIVED class (D) initialises the virtual base; B's A(1) is ignored." },
+      { "text": "2 1", "misconception": "virtual-base-init-by-middle", "whyWrong": "C's initializer for A is also ignored when building a D." },
+      { "text": "3 3", "misconception": "virtual-base-init-by-middle", "whyWrong": "A stand-alone B is the most-derived object, so its own A(1) is used." }
+    ],
+    "explanation": "A virtual base is initialised by the most-derived class being constructed: D's A(3) for d, B's A(1) for a plain B.",
+    "watchedVars": [] },
+  {
+    "id": "dia-005", "subconcepts": ["diamond-problem", "diamond-ctor-count"], "type": "output", "difficulty": "medium",
+    "stem": "Each __init__ calls its parent DIRECTLY by name. What does the program print?",
+    "variants": { "python": { "code": ["class A:", "    def __init__(self):", "        print(\"A\", end=\" \")", "", "class B(A):", "    def __init__(self):", "        A.__init__(self)", "        print(\"B\", end=\" \")", "", "class C(A):", "    def __init__(self):", "        A.__init__(self)", "        print(\"C\", end=\" \")", "", "class D(B, C):", "    def __init__(self):", "        B.__init__(self)", "        C.__init__(self)", "        print(\"D\")", "", "D()"], "lineTags": { "7": "diamond-ctor-count", "17": "diamond-problem" } } },
+    "options": [
+      { "text": "A B A C D", "correct": true },
+      { "text": "A B C D", "misconception": "diamond-single-copy-assumed", "whyWrong": "Explicit parent calls run A.__init__ once from B and once from C." },
+      { "text": "A C B D", "misconception": "super-is-parent", "whyWrong": "That is the order cooperative super() would give; here each class calls its parent by name." },
+      { "text": "D B A C A", "misconception": "ctor-order-derived-first", "whyWrong": "The parent calls come before each print, so A prints first." }
+    ],
+    "explanation": "B.__init__ prints A B; C.__init__ prints A C; then D. A's initialiser runs twice — the diamond problem in Python when super() is not used.",
+    "watchedVars": [] },
+  {
+    "id": "dia-006", "subconcepts": ["diamond-ctor-count"], "type": "output", "difficulty": "hard",
+    "stem": "Each __init__ uses super(). What does the program print?",
+    "variants": { "python": { "code": ["class A:", "    def __init__(self):", "        print(\"A\", end=\" \")", "", "class B(A):", "    def __init__(self):", "        super().__init__()", "        print(\"B\", end=\" \")", "", "class C(A):", "    def __init__(self):", "        super().__init__()", "        print(\"C\", end=\" \")", "", "class D(B, C):", "    def __init__(self):", "        super().__init__()", "        print(\"D\")", "", "D()"], "lineTags": { "7": "diamond-ctor-count", "17": "diamond-ctor-count" } } },
+    "options": [
+      { "text": "A C B D", "correct": true },
+      { "text": "A B A C D", "misconception": "diamond-single-copy-assumed", "whyWrong": "Cooperative super() follows the MRO, so each class runs once." },
+      { "text": "A B C D", "misconception": "super-is-parent", "whyWrong": "B's super() goes to C (next in D's MRO), and the prints happen AFTER the super() calls return: A, then C, then B." },
+      { "text": "D B C A", "misconception": "ctor-order-derived-first", "whyWrong": "Each print comes after its super() call, so the deepest (A) prints first." }
+    ],
+    "explanation": "D's MRO is D, B, C, A. super() in D → B; in B → C (not A!); in C → A. Prints happen on the way back: A, C, B, D. A runs once.",
+    "watchedVars": [] }
+]
