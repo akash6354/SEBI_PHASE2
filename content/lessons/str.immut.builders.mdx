@@ -1,0 +1,176 @@
+---
+node: str.immut.builders
+title: "Immutability, StringBuilder and concatenation cost"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict output when string methods are called **without assigning the result** — the most common string trap in exam code.
+- Use `StringBuilder` (Java) and `''.join` (Python) correctly, and know that `StringBuilder` methods change the builder **in place**.
+- Explain why repeated `+=` in a loop is **O(n²)** and building with a builder or join is **O(n)**.
+- Contrast immutable Java/Python strings with mutable C++ `std::string`.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="string-immutable,string-method-returns-new,stringbuilder-mutable">
+
+In **Java** and **Python**, a string object can never change after it is created. Every "changing" method **returns a new string**:
+
+```java
+String s = "exam";
+s.toUpperCase();          // creates "EXAM" and throws it away
+System.out.println(s);    // exam
+s = s.toUpperCase();      // now s refers to the new string
+System.out.println(s);    // EXAM
+```
+
+The same in Python: `s.upper()`, `s.replace(...)`, `s.strip()` all return new strings; `s` is unchanged unless you write `s = s.upper()`.
+
+`s += "x"` does not modify the old string either: it builds a **new** string from `s` and `"x"` and makes `s` refer to it. Any other variable that referred to the old string still sees the old text.
+
+**Builders are mutable.** Java's `StringBuilder` holds a resizable character buffer. `append`, `insert`, `delete`, `reverse`, `setCharAt` change **that** builder and return the same builder (so calls can be chained). Call `toString()` to get an immutable `String`. Python's equivalent pattern is to collect pieces in a list and call `''.join(pieces)` once.
+
+**C++** `std::string` is mutable: `s[0] = 'b'`, `s += "x"` and `s.append(...)` change the object itself. Copying (`std::string t = s;`) creates an independent copy.
+
+<Callout>Immutability is why Java and Python strings can be shared safely: two variables may refer to the same string object, and neither can change it behind the other's back. It also makes strings safe as hash-map keys.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="concat-in-loop-cost,stringbuilder-mutable">
+
+Building a 5-character string one character at a time:
+
+| Step | `s += c` (new string each time) — characters copied | `sb.append(c)` (same buffer) — characters copied |
+| --- | --- | --- |
+| 1 | 1 | 1 |
+| 2 | 2 | 1 |
+| 3 | 3 | 1 |
+| 4 | 4 | 1 |
+| 5 | 5 | 1 |
+| total for n characters | 1 + 2 + … + n = **n(n+1)/2 → O(n²)** | **n**, plus occasional buffer doubling (amortised O(1) each) → **O(n)** |
+
+For n = 100 000, that is about 5 × 10⁹ character copies versus about 10⁵ — the difference between minutes and milliseconds.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="string-immutable,string-method-returns-new,stringbuilder-mutable,python-join,cpp-string-mutable">
+
+<WorkedExample id="we1" title="Unassigned results and a chained builder (Java)" lang="java" subconcepts="string-method-returns-new,stringbuilder-mutable"
+  code={`public class Main {
+    public static void main(String[] args) {
+        String s = "exam";
+        s.toUpperCase();
+        String t = s.concat("!");
+        StringBuilder sb = new StringBuilder("ab");
+        sb.append("cd").insert(0, "x").reverse();
+        System.out.println(s + " " + t + " " + sb);
+    }
+}`}
+  output="exam exam! dcbax"
+  steps={[
+    { line: 4, note: "toUpperCase() returns a NEW string, which is discarded. s is still \"exam\".", vars: { s: "\"exam\"" } },
+    { line: 5, note: "concat also returns a new string; t is \"exam!\", s unchanged.", vars: { s: "\"exam\"", t: "\"exam!\"" } },
+    { line: 7, note: "The builder changes in place: \"ab\" → \"abcd\" → \"xabcd\" → \"dcbax\".", vars: { sb: "dcbax" } },
+    { line: 8, note: "String concatenation calls sb.toString().", vars: {}, out: "exam exam! dcbax" }
+  ]} />
+
+<WorkedExample id="we2" title="New strings and join (Python)" lang="python" subconcepts="string-immutable,python-join"
+  code={`s = "data"
+s.upper()
+t = s.replace("a", "o")
+parts = []
+for i in range(3):
+    parts.append(str(i))
+joined = "-".join(parts)
+print(s, t, joined)`}
+  output="data doto 0-1-2"
+  steps={[
+    { line: 2, note: "upper() returns 'DATA', but nothing stores it.", vars: { s: "'data'" } },
+    { line: 3, note: "replace returns a new string with every 'a' replaced.", vars: { t: "'doto'" } },
+    { line: 6, note: "Collect pieces in a list (cheap appends).", vars: { parts: "['0', '1', '2']" } },
+    { line: 7, note: "join builds the final string once: O(total length).", vars: { joined: "'0-1-2'" } },
+    { line: 8, note: "Printed.", vars: {}, out: "data doto 0-1-2" }
+  ]} />
+
+<WorkedExample id="we3" title="std::string is mutable (C++)" lang="cpp" subconcepts="cpp-string-mutable"
+  code={`#include <iostream>
+#include <string>
+int main() {
+    std::string s = "cat";
+    s[0] = 'b';
+    s += "s";
+    std::string t = s;
+    t[0] = 'r';
+    std::cout << s << " " << t << std::endl;
+    return 0;
+}`}
+  output="bats rats"
+  steps={[
+    { line: 5, note: "C++ strings can be changed in place: \"cat\" → \"bat\".", vars: { s: "\"bat\"" } },
+    { line: 6, note: "+= appends to the same object.", vars: { s: "\"bats\"" } },
+    { line: 7, note: "Copy-initialisation makes an independent copy.", vars: { s: "\"bats\"", t: "\"bats\"" } },
+    { line: 8, note: "Changing t does not affect s.", vars: { s: "\"bats\"", t: "\"rats\"" }, out: "bats rats" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="string-immutable,stringbuilder-mutable,cpp-string-mutable,python-join">
+
+| | String type | Change in place? | Efficient building | Notes |
+| --- | --- | --- | --- | --- |
+| **C** | `char[]` / `char *` | yes (arrays); string **literals** must not be modified | write into a large enough buffer | you manage the `'\0'` and the size |
+| **C++** | `std::string` | **yes** | `s += …` / `append` (amortised O(1) per char) | copies are independent |
+| **Java** | `String` (immutable) | no | `StringBuilder` (or thread-safe `StringBuffer`) | `+` in a loop creates a new String each time |
+| **Python** | `str` (immutable) | no | collect in a list, then `''.join(list)` | `s += x` in a loop may be optimised by CPython, but is not guaranteed |
+
+`StringBuffer` is the older, synchronised (thread-safe, slightly slower) version of `StringBuilder`.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="string-method-returns-new,stringbuilder-mutable,concat-in-loop-cost">
+
+<Trap title="Result not stored" misconception="strings-mutable">`s.trim();`, `s.toUpperCase();`, `s.replace(…)`, `s.strip()` change nothing unless you assign the result: `s = s.trim();`.</Trap>
+
+<Trap title="Builders change in place" misconception="builder-returns-copy">`sb.append("x");` modifies `sb`; there is no need for `sb = sb.append("x")`. Two variables referring to the same builder both see the change.</Trap>
+
+<Trap title="+= in a loop is quadratic" misconception="concat-loop-linear">Each `s += c` copies the whole string so far. Use `StringBuilder` or `''.join`.</Trap>
+
+<Trap title="Passing strings to methods" misconception="aliasing-vs-copy">In Java, a method that does `s += "x"` on its String parameter changes only its local variable; a method that calls `sb.append("x")` on a StringBuilder parameter changes the caller's builder.</Trap>
+
+<Trap title="C++ is different" misconception="cpp-string-immutable">`std::string` is mutable: `s[0] = 'b'` changes s.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="concat-in-loop-cost,python-join">
+
+| Building a string of n characters | Cost |
+| --- | --- |
+| `s = s + c` / `s += c` repeated n times (Java, Python in general) | **O(n²)** total |
+| `StringBuilder.append(c)` n times, then `toString()` | **O(n)** total (amortised O(1) per append) |
+| collect in a list, `''.join(list)` | **O(n)** |
+| `sb.insert(0, c)` n times | **O(n²)**: every insert at the front shifts all characters |
+| C++ `s += c` n times | **O(n)** (amortised, like a dynamic array) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="string-immutable,string-method-returns-new,stringbuilder-mutable,concat-in-loop-cost,python-join,cpp-string-mutable">
+
+<CheatSheet>
+
+- Java/Python strings are immutable: methods return NEW strings — assign the result
+- `s += x` makes a new string; other references keep the old one
+- `StringBuilder`: append/insert/delete/reverse change it in place and return it (chainable); `toString()` at the end
+- Python: build a list, then `''.join(list)`
+- Loop of `+=`: O(n²) · builder / join: O(n) · insert at front: O(n²)
+- C++ `std::string` is mutable; copies are independent
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="string-method-returns-new,concat-in-loop-cost">
+
+<CheckYourself ids="str-sb-001,str-sb-006,str-sb-010,str-sb-013" />
+
+</Section>
