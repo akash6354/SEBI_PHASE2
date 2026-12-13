@@ -1,0 +1,124 @@
+---
+node: str.immut.string-pool
+title: "Java string pool and == vs equals"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict `==` between Java strings: literals, `new String`, compile-time constants, runtime concatenation and `intern()`.
+- Explain why `equals` is always the right comparison, and why `==` sometimes "works".
+- Know Python's equivalent rule: `==` for values, never `is` for strings.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="string-pool-literals,new-string-separate-object,compile-time-constant-concat,intern">
+
+Java keeps a **string pool**: one shared object for each distinct literal (and constant expression). Because strings are immutable, sharing is safe.
+
+| Expression | Same object as the literal `"java"`? | Why |
+| --- | --- | --- |
+| `"java"` (another literal) | **yes** | literals are interned |
+| `"ja" + "va"` | **yes** | constant expression, folded by the compiler |
+| `final String x = "ja"; x + "va"` | **yes** | x is a constant variable → still a constant expression |
+| `String y = "ja"; y + "va"` | no | y is not final → built at run time |
+| `new String("java")` | no | `new` always creates a new object |
+| `sb.toString()`, `s.substring(…)`, `s += …` | no | built at run time |
+| `anything.intern()` | **yes** | returns the pooled instance with that content |
+
+`==` on strings compares **references**, so its result depends on the table above. `equals` compares **characters** and is always correct.
+
+<Callout>Rule: compare strings with `equals` (or `equalsIgnoreCase`, `compareTo`). Use `==` only to check for `null`.</Callout>
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="compile-time-constant-concat,new-string-separate-object,intern">
+
+<WorkedExample id="we1" title="Every case in one program (Java)" lang="java" subconcepts="string-pool-literals,compile-time-constant-concat,new-string-separate-object"
+  code={`public class Main {
+    public static void main(String[] args) {
+        String lit = "java";
+        final String fin = "ja";
+        String var = "ja";
+        System.out.println((lit == "java") + " " + (lit == "ja" + "va") + " " + (lit == fin + "va")
+            + " " + (lit == var + "va") + " " + (lit == new String("java")) + " " + lit.equals(var + "va"));
+    }
+}`}
+  output="true true true false false true"
+  steps={[
+    { line: 6, note: "Literal vs literal, literal vs folded constant, literal vs final-variable constant: all the same pooled object.", vars: {} },
+    { line: 7, note: "var + \"va\" is built at run time and new String is a fresh object: == is false. equals compares characters: true.", vars: {}, out: "true true true false false true" }
+  ]} />
+
+<WorkedExample id="we2" title="intern() returns the pooled copy (Java)" lang="java" subconcepts="intern"
+  code={`public class Main {
+    public static void main(String[] args) {
+        String lit = "bond";
+        String built = new StringBuilder("bo").append("nd").toString();
+        String pooled = built.intern();
+        System.out.println((built == lit) + " " + (pooled == lit) + " " + (built == pooled));
+    }
+}`}
+  output="false true false"
+  steps={[
+    { line: 3, note: "Using the literal first puts \"bond\" in the pool.", vars: {} },
+    { line: 4, note: "toString() creates a new String object with the characters bond.", vars: {} },
+    { line: 5, note: "intern() finds \"bond\" already pooled and returns that object. (If nothing equal were pooled yet, intern() would add the built object itself — which is why the literal is used first here.)", vars: {} },
+    { line: 6, note: "built is still the separate object; pooled is the literal's object.", vars: {}, out: "false true false" }
+  ]} />
+
+<WorkedExample id="we3" title="Python compares values with == (Python)" lang="python" subconcepts="python-string-is"
+  code={`a = "market"
+b = "".join(["mar", "ket"])
+c = a[:3] + a[3:]
+print(a == b, a == c, a.lower() == "MARKET".lower())`}
+  output="True True True"
+  steps={[
+    { line: 2, note: "b and c are built at run time from pieces.", vars: {} },
+    { line: 4, note: "== compares characters, so all comparisons are True. Whether 'a is b' holds is an implementation detail — never rely on it.", vars: {}, out: "True True True" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="python-string-is">
+
+| | Value comparison | Identity comparison | Pooling |
+| --- | --- | --- | --- |
+| **Java** | `equals` | `==` | literals and constant expressions guaranteed; `intern()` |
+| **Python** | `==` | `is` | CPython interns some strings; not guaranteed — never use `is` for strings |
+| **C++** | `==` on `std::string` (compares content) | compare addresses | literals may or may not be merged by the compiler |
+| **C** | `strcmp(a, b) == 0` | `a == b` compares pointers | identical literals may share storage (unspecified) |
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="new-string-separate-object,compile-time-constant-concat">
+
+<Trap title="Runtime strings are new objects" misconception="runtime-concat-pooled">substring, StringBuilder, += and non-final concatenation never return the pooled literal (unless you intern).</Trap>
+
+<Trap title="Constants are folded" misconception="constant-concat-not-pooled">"ja" + "va" and final-variable concatenations are computed by the compiler: == with the literal is true.</Trap>
+
+<Trap title="== 'working' is luck" misconception="java-eq-compares-content">Code that compares literals with == passes tests and then fails on user input. Use equals.</Trap>
+
+<Trap title="Python is" misconception="python-is-for-strings">Use == for strings in Python.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="string-pool-literals,new-string-separate-object,compile-time-constant-concat,intern,python-string-is">
+
+<CheatSheet>
+
+- Same literal → same pooled object (== true)
+- "a" + "b" and final-constant concatenation → folded, pooled
+- new String, substring, toString, +=, non-final concat → new object (== false)
+- intern() → the pooled object
+- Always compare content with equals (Java) / == (Python, C++ std::string) / strcmp (C)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="compile-time-constant-concat,intern">
+
+<CheckYourself ids="spool-002,spool-003,spool-004,spool-009" />
+
+</Section>
