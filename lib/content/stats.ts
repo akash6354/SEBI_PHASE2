@@ -7,6 +7,7 @@ import { loadAuthoredQuestions } from "./questions";
 import { loadTemplates, readPool } from "@/lib/templates/pool";
 import { readLedger, isVerified } from "@/lib/verify/ledger";
 import { DIFFICULTIES, MCQ_TYPES } from "./schemas";
+import { loadCodingFiles } from "./coding";
 
 export const TARGETS = {
   paper2Leaves: 150,
@@ -141,7 +142,7 @@ export async function contentStats(syl: Syllabus) {
     pool: nodes.reduce((s, n) => s + n.poolInstances, 0),
     flashcards: [...flash.values()].reduce((a, b) => a + b, 0),
     leavesDone: nodes.filter((n) => n.gaps.length === 0).length,
-    codingProblems: countJsonItems("coding"),
+    codingProblems: loadCodingFiles().problems.length,
   };
   const paper1 = {
     essayTopics: countJsonItems("english/essays"),

@@ -31,11 +31,16 @@ npm run dev                   # http://localhost:3000
 | `npm test` | Vitest unit tests (engine, generators, verifiers) |
 | `npm run test:e2e` | Playwright flows |
 | `npm run seed` | Validate all content with Zod and load it into Postgres |
-| `npm run content:verify` | Run every question through the verification pipeline (Piston) |
+| `npm run content:verify` | Run every question (and coding problem) through the verification pipeline (Piston); `-- --fill-coding` fills hidden-test outputs from reference solutions |
+| `npm run content:blind` | Two independent blind passes for theory questions (API key, or `--export` / `--import` for other solvers) |
 | `npm run content:pool` | Generate and verify template instances into the offline pool |
 | `npm run content:stats` | Coverage report vs targets (also at `/admin/content`) |
 | `npm run grader:calibrate` | Compare AI grader scores with calibration targets (needs API key) |
 | `npm run piston:setup` | Install the 4 language runtimes into Piston |
+
+## Project status
+
+All feature areas are built; content is still small (one complete leaf). See [`docs/AUDIT.md`](docs/AUDIT.md) and `npm run content:stats`.
 
 ## Without an API key
 
