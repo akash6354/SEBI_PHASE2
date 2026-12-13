@@ -54,9 +54,24 @@ function isSanitizerReport(s: string): boolean {
   return /runtime error:|AddressSanitizer|UndefinedBehaviorSanitizer|LeakSanitizer/.test(s);
 }
 
+/**
+ * Java's single-file launcher runs the FIRST top-level class, so helper classes written before
+ * `public class Main` would be launched instead. Move them after Main (order of top-level classes is
+ * irrelevant to Java); imports stay on top. Learners always see the code as written.
+ */
+export function mainFirstJava(code: string): string {
+  const lines = code.split("\n");
+  let i = 0;
+  while (i < lines.length && (/^\s*(import|package)\b/.test(lines[i]) || lines[i].trim() === "")) i++;
+  const mainAt = lines.findIndex((l) => /^\s*public\s+(final\s+)?class\s+Main\b/.test(l));
+  if (mainAt <= i) return code;
+  return [...lines.slice(0, i), ...lines.slice(mainAt), ...lines.slice(i, mainAt)].join("\n");
+}
+
 export async function run(req: RunRequest): Promise<RunResult> {
   const rt = RUNTIME[req.lang];
-  const files: { name: string; content: string }[] = [{ name: rt.file, content: req.code }, ...(req.extraFiles ?? [])];
+  const source = req.lang === "java" ? mainFirstJava(req.code) : req.code;
+  const files: { name: string; content: string }[] = [{ name: rt.file, content: source }, ...(req.extraFiles ?? [])];
   if (req.strict && (req.lang === "c" || req.lang === "cpp")) {
     files.push({ name: "dryrun_flags", content: STRICT_C_FLAGS.join(" ") });
   }

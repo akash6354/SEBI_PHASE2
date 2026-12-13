@@ -1,0 +1,207 @@
+[
+  {
+    "id": "oop-ov-009",
+    "subconcepts": ["method-overriding"],
+    "type": "bug",
+    "difficulty": "easy",
+    "stem": "Withdrawing 20 from a FeeAccount should take the 20 plus a fee of 1, printing 79, but the program prints 99. What is wrong?",
+    "variants": {
+      "java": {
+        "code": ["class Account {", "    int balance = 100;", "    void withdraw(int x) { balance -= x; }", "}", "class FeeAccount extends Account {", "    @Override void withdraw(int x) { balance -= 1; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Account a = new FeeAccount();", "        a.withdraw(20);", "        System.out.println(a.balance);", "    }", "}"],
+        "lineTags": { "3": "method-overriding", "6": "method-overriding", "10": "dynamic-dispatch" },
+        "bugLine": 6
+      },
+      "python": {
+        "code": ["class Account:", "    def __init__(self):", "        self.balance = 100", "    def withdraw(self, x):", "        self.balance -= x", "class FeeAccount(Account):", "    def withdraw(self, x):", "        self.balance -= 1", "a = FeeAccount()", "a.withdraw(20)", "print(a.balance)"],
+        "lineTags": { "5": "method-overriding", "8": "method-overriding", "10": "dynamic-dispatch" },
+        "bugLine": 8
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "79",
+      "fixed": {
+        "java": ["class Account {", "    int balance = 100;", "    void withdraw(int x) { balance -= x; }", "}", "class FeeAccount extends Account {", "    @Override void withdraw(int x) { super.withdraw(x); balance -= 1; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Account a = new FeeAccount();", "        a.withdraw(20);", "        System.out.println(a.balance);", "    }", "}"],
+        "python": ["class Account:", "    def __init__(self):", "        self.balance = 100", "    def withdraw(self, x):", "        self.balance -= x", "class FeeAccount(Account):", "    def withdraw(self, x):", "        super().withdraw(x); self.balance -= 1", "a = FeeAccount()", "a.withdraw(20)", "print(a.balance)"]
+      }
+    },
+    "options": [
+      { "text": "The override must also call the parent's withdraw (super) before charging the fee", "correct": true },
+      { "text": "a must be declared as FeeAccount for the override to run", "misconception": "dynamic-dispatch-ignored", "whyWrong": "The override already runs (that is why the balance changed by 1): the object's type decides, not the declared type." },
+      { "text": "withdraw should be static", "misconception": "concept-confusion", "whyWrong": "Static methods are not overridden at all; that would make things worse." },
+      { "text": "balance should be private", "misconception": "concept-confusion", "whyWrong": "Visibility does not change which code subtracts what." }
+    ],
+    "explanation": "An override replaces the inherited method completely. FeeAccount.withdraw only subtracts the fee. To extend the parent's behaviour it must call super.withdraw(x) / super().withdraw(x) and then subtract 1: 100 - 20 - 1 = 79.",
+    "watchedVars": ["balance"]
+  },
+  {
+    "id": "oop-ov-010",
+    "subconcepts": ["virtual-function-cpp", "non-virtual-static-binding"],
+    "type": "bug",
+    "difficulty": "medium",
+    "stem": "total(q) should print 9 (the area of a 3×3 square) but prints 0. Which line must change?",
+    "variants": {
+      "cpp": {
+        "code": ["#include <iostream>", "struct Shape {", "    double area() const { return 0; }", "    virtual ~Shape() = default;", "};", "struct Sq : Shape {", "    double side;", "    explicit Sq(double s) : side(s) {}", "    double area() const { return side * side; }", "};", "double total(const Shape &x) { return x.area(); }", "int main() {", "    Sq q(3);", "    std::cout << total(q) << std::endl;", "    return 0;", "}"],
+        "lineTags": { "3": "non-virtual-static-binding", "9": "method-overriding", "11": "dynamic-dispatch" },
+        "bugLine": 3
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "9",
+      "fixed": {
+        "cpp": ["#include <iostream>", "struct Shape {", "    virtual double area() const { return 0; }", "    virtual ~Shape() = default;", "};", "struct Sq : Shape {", "    double side;", "    explicit Sq(double s) : side(s) {}", "    double area() const { return side * side; }", "};", "double total(const Shape &x) { return x.area(); }", "int main() {", "    Sq q(3);", "    std::cout << total(q) << std::endl;", "    return 0;", "}"]
+      }
+    },
+    "options": [
+      { "text": "Shape::area must be declared virtual", "correct": true },
+      { "text": "total must take the Shape by value", "misconception": "object-slicing", "whyWrong": "By value would slice the Sq into a plain Shape and still print 0. The reference is right." },
+      { "text": "Sq::area must be declared static", "misconception": "concept-confusion", "whyWrong": "Static member functions have no object and cannot override anything." },
+      { "text": "The destructor must not be virtual", "misconception": "concept-confusion", "whyWrong": "A virtual destructor is correct for a polymorphic base; it does not affect area()." }
+    ],
+    "explanation": "area() is not virtual, so x.area() through a const Shape& is bound at compile time to Shape::area. Declaring it virtual in the base makes the call dispatch on the object: Sq::area → 9.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-011",
+    "subconcepts": ["method-overriding", "dynamic-dispatch"],
+    "type": "bug",
+    "difficulty": "hard",
+    "stem": "Two boxes of width 3 should count as the same, so the program should print true. It prints false. Which line is wrong?",
+    "variants": {
+      "java": {
+        "code": ["class Item {", "    boolean same(Item o) { return this == o; }", "}", "class Box extends Item {", "    int w;", "    Box(int w) { this.w = w; }", "    boolean same(Box o) { return w == o.w; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Item a = new Box(3), b = new Box(3);", "        System.out.println(a.same(b));", "    }", "}"],
+        "lineTags": { "2": "method-overriding", "7": "method-overriding", "12": "dynamic-dispatch" },
+        "bugLine": 7
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "true",
+      "fixed": {
+        "java": ["class Item {", "    boolean same(Item o) { return this == o; }", "}", "class Box extends Item {", "    int w;", "    Box(int w) { this.w = w; }", "    @Override boolean same(Item o) { return o instanceof Box && w == ((Box) o).w; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Item a = new Box(3), b = new Box(3);", "        System.out.println(a.same(b));", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "Box.same takes a Box, so it OVERLOADS instead of overriding; a.same(b) with declared types Item picks Item.same", "correct": true },
+      { "text": "== must be replaced by equals for ints", "misconception": "java-boxed-equality", "whyWrong": "w is a primitive int; == compares the values correctly." },
+      { "text": "a and b must be declared as Box for the override to run", "misconception": "dynamic-dispatch-ignored", "whyWrong": "A real override would run whatever the declared type. The problem is that Box.same is not an override at all." },
+      { "text": "Item.same should be static", "misconception": "concept-confusion", "whyWrong": "Static methods cannot be overridden." }
+    ],
+    "explanation": "Overload resolution happens at compile time on the declared argument type: a.same(b) with b declared Item can only match same(Item). Box.same(Box) is a different method (an overload), so Item.same runs and compares references: false. Overriding same(Item) in Box fixes it — @Override would have caught the mistake.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-012",
+    "subconcepts": ["virtual-function-cpp", "dynamic-dispatch"],
+    "type": "bug",
+    "difficulty": "exam_plus",
+    "stem": "The program should print woof meow, but prints ... ... (the base version twice). What is wrong?",
+    "variants": {
+      "cpp": {
+        "code": ["#include <iostream>", "#include <string>", "#include <vector>", "struct Animal { virtual std::string sound() const { return \"...\"; } virtual ~Animal() = default; };", "struct Dog : Animal { std::string sound() const override { return \"woof\"; } };", "struct Cat : Animal { std::string sound() const override { return \"meow\"; } };", "int main() {", "    Dog d;", "    Cat c;", "    std::vector<Animal> zoo{d, c};", "    for (const Animal &a : zoo) std::cout << a.sound() << ' ';", "    std::cout << std::endl;", "    return 0;", "}"],
+        "lineTags": { "4": "virtual-function-cpp", "10": "dynamic-dispatch", "11": "dynamic-dispatch" }
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "woof meow",
+      "fixed": {
+        "cpp": ["#include <iostream>", "#include <string>", "#include <vector>", "struct Animal { virtual std::string sound() const { return \"...\"; } virtual ~Animal() = default; };", "struct Dog : Animal { std::string sound() const override { return \"woof\"; } };", "struct Cat : Animal { std::string sound() const override { return \"meow\"; } };", "int main() {", "    Dog d;", "    Cat c;", "    std::vector<const Animal *> zoo{&d, &c};", "    for (const Animal *a : zoo) std::cout << a->sound() << ' ';", "    std::cout << std::endl;", "    return 0;", "}"]
+      }
+    },
+    "options": [
+      { "text": "vector<Animal> stores sliced Animal copies; store pointers (or references) to keep the Dog and Cat objects", "correct": true },
+      { "text": "sound() must also be declared virtual in Dog and Cat", "misconception": "static-binding-assumed-dynamic", "whyWrong": "Once a base function is virtual, overrides are virtual automatically; override already checks that." },
+      { "text": "The loop variable must not be a reference", "misconception": "object-slicing", "whyWrong": "Copying by value in the loop would slice too. The objects were already sliced when the vector was built." },
+      { "text": "Animal needs a constructor", "misconception": "concept-confusion", "whyWrong": "The implicit constructor is fine; the problem is what the vector stores." }
+    ],
+    "explanation": "A std::vector<Animal> holds Animal objects. Initialising it from d and c copies only their Animal parts (object slicing), so every element really is an Animal and prints \"...\". Storing pointers keeps the original objects and their dynamic types.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-013",
+    "subconcepts": ["method-overriding"],
+    "type": "error_class",
+    "difficulty": "easy",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": {
+      "java": {
+        "code": ["class Shape {", "    String name() { return \"shape\"; }", "}", "class Circle extends Shape {", "    @Override String nane() { return \"circle\"; }", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Circle().name());", "    }", "}"],
+        "lineTags": { "2": "method-overriding", "5": "method-overriding" }
+      }
+    },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: nane does not override any method", "correct": true },
+      { "text": "It prints shape", "misconception": "compile-vs-runtime-confusion", "whyWrong": "Without @Override this would compile and print shape, but @Override asks the compiler to check that a method is really overridden — and nane is not." },
+      { "text": "Runtime error when name() is called", "misconception": "compile-vs-runtime-confusion", "whyWrong": "The program never runs: the check happens at compile time." }
+    ],
+    "explanation": "@Override is a promise that the method overrides an inherited one. The typo nane matches nothing in Shape, so the compiler rejects the program. That is exactly why @Override is worth writing.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-014",
+    "subconcepts": ["method-overriding"],
+    "type": "error_class",
+    "difficulty": "medium",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": {
+      "java": {
+        "code": ["class Base {", "    public String hello() { return \"base\"; }", "}", "class Sub extends Base {", "    @Override String hello() { return \"sub\"; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Base b = new Sub();", "        System.out.println(b.hello());", "    }", "}"],
+        "lineTags": { "2": "method-overriding", "5": "method-overriding", "10": "dynamic-dispatch" }
+      }
+    },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: the override has weaker access than public", "correct": true },
+      { "text": "It prints sub", "misconception": "compile-vs-runtime-confusion", "whyWrong": "It would, if the override kept public access. Package-private is weaker than public, which Java forbids for an override." },
+      { "text": "Runtime error: IllegalAccessError", "misconception": "compile-vs-runtime-confusion", "whyWrong": "Access rules for overrides are checked by the compiler." }
+    ],
+    "explanation": "An overriding method may not reduce visibility: a public method must stay public. hello() in Sub has no modifier (package-private), so compilation fails with 'attempting to assign weaker access privileges'.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-015",
+    "subconcepts": ["virtual-function-cpp", "non-virtual-static-binding"],
+    "type": "error_class",
+    "difficulty": "hard",
+    "stem": "What happens when this program is compiled and run?",
+    "variants": {
+      "cpp": {
+        "code": ["#include <iostream>", "struct Base {", "    int id() const { return 1; }", "    virtual ~Base() = default;", "};", "struct Derived : Base {", "    int id() const override { return 2; }", "};", "int main() {", "    Derived d;", "    std::cout << d.id() << std::endl;", "    return 0;", "}"],
+        "lineTags": { "3": "non-virtual-static-binding", "7": "virtual-function-cpp" }
+      }
+    },
+    "verify": { "kind": "error_class", "outcomes": { "0": "compile_error", "1": "ok", "2": "runtime_error" } },
+    "options": [
+      { "text": "Compile error: id() marked override does not override a virtual function", "correct": true },
+      { "text": "It prints 2", "misconception": "static-binding-assumed-dynamic", "whyWrong": "Without the override keyword it would print 2 (d is a Derived). With override, the compiler checks that a base VIRTUAL id() exists — and Base::id is not virtual." },
+      { "text": "It prints 1", "misconception": "compile-vs-runtime-confusion", "whyWrong": "The program does not compile, so nothing is printed." }
+    ],
+    "explanation": "override is a compile-time check: the function must override a virtual function of a base class. Base::id is not virtual, so 'marked override, but does not override' is reported and compilation fails.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-016",
+    "subconcepts": ["method-overriding"],
+    "type": "error_class",
+    "difficulty": "exam_plus",
+    "stem": "What happens when this program runs?",
+    "variants": {
+      "python": {
+        "code": ["class A:", "    def hello(self):", "        return \"hi\"", "class B(A):", "    def hello(self):", "        return super().hello() + super().greet()", "print(B().hello())"],
+        "lineTags": { "5": "method-overriding", "6": "method-overriding" }
+      }
+    },
+    "verify": { "kind": "error_class", "outcomes": { "0": "runtime_error", "1": "compile_error", "2": "ok" } },
+    "options": [
+      { "text": "Runtime error: super() finds no greet method (AttributeError)", "correct": true },
+      { "text": "A syntax error is reported before anything runs", "misconception": "compile-vs-runtime-confusion", "whyWrong": "The code is valid Python; the missing attribute is discovered only when the line executes." },
+      { "text": "It prints hi", "misconception": "concept-confusion", "whyWrong": "super().greet() must find greet in a class after B in the MRO; A has none, so the call fails." }
+    ],
+    "explanation": "Python resolves super().greet when the line runs: it looks in the classes after B in the method resolution order (A, then object). Neither defines greet, so AttributeError is raised at run time.",
+    "watchedVars": []
+  }
+]

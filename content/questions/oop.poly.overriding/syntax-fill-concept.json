@@ -1,0 +1,242 @@
+[
+  {
+    "id": "oop-ov-017",
+    "subconcepts": ["virtual-function-cpp", "method-overriding"],
+    "type": "syntax",
+    "difficulty": "medium",
+    "stem": "Which declaration inside struct D correctly overrides B::f, so that the program compiles and prints 2?",
+    "variants": {
+      "cpp": {
+        "code": ["#include <iostream>", "struct B { virtual int f() const { return 1; } virtual ~B() = default; };", "struct D : B { /* ? */ };", "int main() { D d; const B &r = d; std::cout << r.f() << std::endl; return 0; }"],
+        "lineTags": { "2": "virtual-function-cpp", "3": "method-overriding", "4": "dynamic-dispatch" }
+      }
+    },
+    "verify": { "kind": "syntax" },
+    "options": [
+      { "text": "int f() const override { return 2; }", "correct": true, "code": { "cpp": ["#include <iostream>", "struct B { virtual int f() const { return 1; } virtual ~B() = default; };", "struct D : B { int f() const override { return 2; } };", "int main() { D d; const B &r = d; std::cout << r.f() << std::endl; return 0; }"] } },
+      { "text": "override int f() const { return 2; }", "misconception": "concept-confusion", "whyWrong": "override is not a leading keyword; it goes after the parameter list and cv-qualifiers.", "code": { "cpp": ["#include <iostream>", "struct B { virtual int f() const { return 1; } virtual ~B() = default; };", "struct D : B { override int f() const { return 2; } };", "int main() { D d; const B &r = d; std::cout << r.f() << std::endl; return 0; }"] } },
+      { "text": "int f() override const { return 2; }", "misconception": "concept-confusion", "whyWrong": "const belongs to the function's type and must come before override.", "code": { "cpp": ["#include <iostream>", "struct B { virtual int f() const { return 1; } virtual ~B() = default; };", "struct D : B { int f() override const { return 2; } };", "int main() { D d; const B &r = d; std::cout << r.f() << std::endl; return 0; }"] } },
+      { "text": "int f() const override = { return 2; }", "misconception": "concept-confusion", "whyWrong": "A function body is written directly after the declarator; '= { … }' is not valid (only = 0, = default or = delete may follow)." , "code": { "cpp": ["#include <iostream>", "struct B { virtual int f() const { return 1; } virtual ~B() = default; };", "struct D : B { int f() const override = { return 2; } };", "int main() { D d; const B &r = d; std::cout << r.f() << std::endl; return 0; }"] } }
+    ],
+    "explanation": "The order is: return type, name, parameters, cv-qualifier (const), then the override specifier, then the body. int f() const override { … } matches B's virtual int f() const, so r.f() dispatches to D::f.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-018",
+    "subconcepts": ["method-overriding"],
+    "type": "syntax",
+    "difficulty": "hard",
+    "stem": "Sub.describe should return the parent's description plus \"+sub\" (printing base+sub). Which expression compiles and does that?",
+    "variants": {
+      "java": {
+        "code": ["class Base { String describe() { return \"base\"; } }", "class Sub extends Base {", "    @Override String describe() { return /* ? */ + \"+sub\"; }", "}", "public class Main { public static void main(String[] a) { System.out.println(new Sub().describe()); } }"],
+        "lineTags": { "1": "method-overriding", "3": "method-overriding" }
+      }
+    },
+    "verify": { "kind": "syntax" },
+    "options": [
+      { "text": "super.describe()", "correct": true, "code": { "java": ["class Base { String describe() { return \"base\"; } }", "class Sub extends Base {", "    @Override String describe() { return super.describe() + \"+sub\"; }", "}", "public class Main { public static void main(String[] a) { System.out.println(new Sub().describe()); } }"] } },
+      { "text": "super().describe()", "misconception": "concept-confusion", "whyWrong": "super() is a constructor call and is only allowed as the first statement of a constructor.", "code": { "java": ["class Base { String describe() { return \"base\"; } }", "class Sub extends Base {", "    @Override String describe() { return super().describe() + \"+sub\"; }", "}", "public class Main { public static void main(String[] a) { System.out.println(new Sub().describe()); } }"] } },
+      { "text": "Base.describe()", "misconception": "static-vs-instance", "whyWrong": "describe is an instance method; ClassName.method() only works for static methods.", "code": { "java": ["class Base { String describe() { return \"base\"; } }", "class Sub extends Base {", "    @Override String describe() { return Base.describe() + \"+sub\"; }", "}", "public class Main { public static void main(String[] a) { System.out.println(new Sub().describe()); } }"] } },
+      { "text": "this.super.describe()", "misconception": "concept-confusion", "whyWrong": "super is a keyword, not a field of this; the syntax is just super.describe().", "code": { "java": ["class Base { String describe() { return \"base\"; } }", "class Sub extends Base {", "    @Override String describe() { return this.super.describe() + \"+sub\"; }", "}", "public class Main { public static void main(String[] a) { System.out.println(new Sub().describe()); } }"] } }
+    ],
+    "explanation": "Inside an instance method, super.m() calls the parent class's version of m on the same object. super(...) is reserved for constructor chaining; Base.m() requires a static method.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-019",
+    "subconcepts": ["method-overriding"],
+    "type": "fill_line",
+    "difficulty": "easy",
+    "stem": "Which line completes Polite.greet so that the program prints Hello! Welcome.?",
+    "variants": {
+      "python": {
+        "code": ["class Greeter:", "    def greet(self):", "        return \"Hello!\"", "class Polite(Greeter):", "    def greet(self):", "        /*__BLANK__*/", "print(Polite().greet())"],
+        "lineTags": { "2": "method-overriding", "5": "method-overriding", "6": "method-overriding" }
+      },
+      "java": {
+        "code": ["class Greeter { String greet() { return \"Hello!\"; } }", "class Polite extends Greeter {", "    @Override String greet() {", "        /*__BLANK__*/", "    }", "}", "public class Main { public static void main(String[] a) { System.out.println(new Polite().greet()); } }"],
+        "lineTags": { "1": "method-overriding", "3": "method-overriding", "4": "method-overriding" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "Hello! Welcome." },
+    "options": [
+      { "text": "return the parent's greeting (via super) plus \" Welcome.\"", "correct": true, "code": { "python": "return super().greet() + \" Welcome.\"", "java": "return super.greet() + \" Welcome.\";" } },
+      { "text": "return this object's greet() plus \" Welcome.\"", "misconception": "super-call-forgotten", "whyWrong": "self.greet() / this.greet() calls the override itself again: infinite recursion (RecursionError / StackOverflowError).", "code": { "python": "return self.greet() + \" Welcome.\"", "java": "return this.greet() + \" Welcome.\";" } },
+      { "text": "return Greeter.greet() plus \" Welcome.\"", "misconception": "static-vs-instance", "whyWrong": "greet is an instance method: calling it on the class without an object fails (TypeError in Python, compile error in Java).", "code": { "python": "return Greeter.greet() + \" Welcome.\"", "java": "return Greeter.greet() + \" Welcome.\";" } },
+      { "text": "return super (without parentheses in Python / with them in Java) … greet()", "misconception": "concept-confusion", "whyWrong": "Python needs super() (a call); Java uses super without parentheses outside constructors. Swapping the forms fails.", "code": { "python": "return super.greet() + \" Welcome.\"", "java": "return super().greet() + \" Welcome.\";" } }
+    ],
+    "explanation": "The override replaces greet, so to reuse the parent's text it must call the parent's version explicitly: super().greet() in Python, super.greet() in Java.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-020",
+    "subconcepts": ["virtual-function-cpp"],
+    "type": "fill_line",
+    "difficulty": "medium",
+    "stem": "Which declaration of name() in Base makes the program compile and print derived?",
+    "variants": {
+      "cpp": {
+        "code": ["#include <iostream>", "#include <string>", "struct Base {", "    /*__BLANK__*/", "    virtual ~Base() = default;", "};", "struct Derived : Base {", "    std::string name() const override { return \"derived\"; }", "};", "int main() {", "    Derived d;", "    Base &b = d;", "    std::cout << b.name() << std::endl;", "    return 0;", "}"],
+        "lineTags": { "4": "virtual-function-cpp", "8": "method-overriding", "13": "dynamic-dispatch" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "derived" },
+    "options": [
+      { "text": "virtual std::string name() const { return \"base\"; }", "correct": true, "code": { "cpp": "virtual std::string name() const { return \"base\"; }" } },
+      { "text": "std::string name() const { return \"base\"; }", "misconception": "static-binding-assumed-dynamic", "whyWrong": "Without virtual there is nothing to override: Derived's 'override' is a compile error (and even without override, b.name() would be bound statically to Base).", "code": { "cpp": "std::string name() const { return \"base\"; }" } },
+      { "text": "virtual std::string name() { return \"base\"; }", "misconception": "concept-confusion", "whyWrong": "The base function is not const, so Derived's const name() has a different signature and overrides nothing: compile error.", "code": { "cpp": "virtual std::string name() { return \"base\"; }" } },
+      { "text": "static std::string name() { return \"base\"; }", "misconception": "static-vs-instance", "whyWrong": "Static member functions are never virtual and cannot be overridden.", "code": { "cpp": "static std::string name() { return \"base\"; }" } }
+    ],
+    "explanation": "An override needs a virtual base function with exactly the same signature, including const. Then b.name() through a Base& dispatches to Derived::name.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-021",
+    "subconcepts": ["method-overriding"],
+    "type": "fill_line",
+    "difficulty": "hard",
+    "stem": "Which method header makes println print (1, 2)?",
+    "variants": {
+      "java": {
+        "code": ["class Point {", "    int x, y;", "    Point(int x, int y) { this.x = x; this.y = y; }", "    /*__BLANK__*/ { return \"(\" + x + \", \" + y + \")\"; }", "}", "public class Main { public static void main(String[] a) { System.out.println(new Point(1, 2)); } }"],
+        "lineTags": { "4": "method-overriding", "6": "dynamic-dispatch" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "(1, 2)" },
+    "options": [
+      { "text": "@Override public String toString()", "correct": true, "code": { "java": "@Override public String toString()" } },
+      { "text": "@Override String toString()", "misconception": "concept-confusion", "whyWrong": "Object.toString is public; an override cannot reduce visibility to package-private: compile error.", "code": { "java": "@Override String toString()" } },
+      { "text": "public String toString(int pad)", "misconception": "overload-vs-override", "whyWrong": "A different parameter list is an overload. println still calls the inherited toString(), printing something like Point@1b6d3586.", "code": { "java": "public String toString(int pad)" } },
+      { "text": "@Override public String tostring()", "misconception": "concept-confusion", "whyWrong": "Java is case-sensitive: tostring overrides nothing, so @Override makes it a compile error.", "code": { "java": "@Override public String tostring()" } }
+    ],
+    "explanation": "println(obj) calls obj.toString(), dispatched on the object. Overriding Object's public String toString() (same name, no parameters, public) makes Point's version run.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-022",
+    "subconcepts": ["method-overriding", "dynamic-dispatch"],
+    "type": "fill_line",
+    "difficulty": "exam_plus",
+    "stem": "Which class header makes the program print ['leaf', 'right', 'left', 'base']?",
+    "variants": {
+      "python": {
+        "code": ["class Base:", "    def tag(self):", "        return [\"base\"]", "class Left(Base):", "    def tag(self):", "        return [\"left\"] + super().tag()", "class Right(Base):", "    def tag(self):", "        return [\"right\"] + super().tag()", "/*__BLANK__*/", "    def tag(self):", "        return [\"leaf\"] + super().tag()", "print(Leaf().tag())"],
+        "lineTags": { "6": "method-overriding", "10": "dynamic-dispatch", "12": "method-overriding" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "['leaf', 'right', 'left', 'base']" },
+    "options": [
+      { "text": "class Leaf(Right, Left):", "correct": true, "code": { "python": "class Leaf(Right, Left):" } },
+      { "text": "class Leaf(Left, Right):", "misconception": "concept-confusion", "whyWrong": "The method resolution order follows the order of the bases: this gives leaf, left, right, base.", "code": { "python": "class Leaf(Left, Right):" } },
+      { "text": "class Leaf(Right):", "misconception": "concept-confusion", "whyWrong": "Without Left among the bases, Left.tag is never reached: leaf, right, base.", "code": { "python": "class Leaf(Right):" } },
+      { "text": "class Leaf(Base, Right, Left):", "misconception": "concept-confusion", "whyWrong": "Listing Base before its own subclasses makes a consistent MRO impossible: TypeError when the class is created.", "code": { "python": "class Leaf(Base, Right, Left):" } }
+    ],
+    "explanation": "Each super().tag() continues with the next class in Leaf's MRO. With class Leaf(Right, Left) the MRO is Leaf, Right, Left, Base, so the list is built leaf → right → left → base.",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-023",
+    "subconcepts": ["method-overriding"],
+    "type": "concept",
+    "difficulty": "easy",
+    "stem": "When does a method in a subclass OVERRIDE an inherited method?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "When it has the same name and the same parameter list as the inherited method", "correct": true },
+      { "text": "Whenever it has the same name, whatever its parameters", "misconception": "overload-vs-override", "whyWrong": "Same name with different parameters is an overload, a separate method chosen at compile time." },
+      { "text": "When it has the same return type", "misconception": "concept-confusion", "whyWrong": "The return type alone never makes a method an override; name and parameters must match." },
+      { "text": "When it is declared static", "misconception": "static-vs-instance", "whyWrong": "Static methods are not overridden; a static method with the same signature only hides the parent's." }
+    ],
+    "explanation": "Overriding = same name + same parameter list (in Java also a compatible return type and no weaker access). The subclass version then replaces the inherited one for objects of the subclass."
+  },
+  {
+    "id": "oop-ov-024",
+    "subconcepts": ["method-overriding", "dynamic-dispatch"],
+    "type": "concept",
+    "difficulty": "medium",
+    "stem": "In Java, which methods can NOT be overridden by a subclass?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "static, private and final methods", "correct": true },
+      { "text": "abstract methods", "misconception": "concept-confusion", "whyWrong": "Abstract methods MUST be overridden by a concrete subclass." },
+      { "text": "public methods", "misconception": "concept-confusion", "whyWrong": "Public methods are the most common ones to override." },
+      { "text": "methods that take parameters", "misconception": "concept-confusion", "whyWrong": "Parameters are fine; the override just has to use the same parameter list." }
+    ],
+    "explanation": "final forbids overriding; private methods are not inherited (a same-named method in the subclass is a new method); static methods belong to the class and are hidden, not overridden."
+  },
+  {
+    "id": "oop-ov-025",
+    "subconcepts": ["virtual-function-cpp", "vtable-concept"],
+    "type": "concept",
+    "difficulty": "hard",
+    "stem": "In C++, Base has no virtual destructor. Base *p = new Derived; delete p; — what does the standard say?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "The behaviour is undefined (typically Derived's destructor does not run)", "correct": true },
+      { "text": "Derived's destructor runs, then Base's, as usual", "misconception": "static-binding-assumed-dynamic", "whyWrong": "That is only guaranteed when Base's destructor is virtual; otherwise deleting through a Base* is undefined behaviour." },
+      { "text": "It does not compile", "misconception": "compile-vs-runtime-confusion", "whyWrong": "It compiles (perhaps with a warning); the problem is at run time." },
+      { "text": "Only memory for the Base part is freed, safely", "misconception": "object-slicing", "whyWrong": "Nothing about it is safe: the standard makes the whole delete undefined." }
+    ],
+    "explanation": "Deleting a derived object through a pointer to a base without a virtual destructor is undefined behaviour. A polymorphic base class should declare virtual ~Base() so that delete dispatches to the full destructor chain."
+  },
+  {
+    "id": "oop-ov-026",
+    "subconcepts": ["dynamic-dispatch", "non-virtual-static-binding"],
+    "type": "concept",
+    "difficulty": "exam_plus",
+    "stem": "In Java, which of these is decided at COMPILE time?",
+    "verify": { "kind": "theory" },
+    "options": [
+      { "text": "Which overloaded method signature a call uses", "correct": true },
+      { "text": "Which class's override runs for an instance method call", "misconception": "dynamic-dispatch-ignored", "whyWrong": "That is dynamic dispatch, decided at run time from the object's class." },
+      { "text": "The runtime class of the object a variable refers to", "misconception": "compile-vs-runtime-confusion", "whyWrong": "The compiler knows only the declared type; the actual object is known at run time." },
+      { "text": "Whether a downcast throws ClassCastException", "misconception": "compile-vs-runtime-confusion", "whyWrong": "A legal-looking downcast is checked at run time." }
+    ],
+    "explanation": "The compiler picks the overload (the method signature) from the declared types of the receiver and arguments. At run time the JVM then dispatches that signature to the most specific override in the object's class."
+  },
+  {
+    "id": "oop-ov-027",
+    "subconcepts": ["dynamic-dispatch", "method-overriding"],
+    "type": "equivalence",
+    "difficulty": "medium",
+    "stem": "Which program prints exactly the same as the one shown?",
+    "variants": {
+      "python": {
+        "code": ["class Shape:", "    def area(self):", "        return 0", "class Sq(Shape):", "    def __init__(self, s):", "        self.s = s", "    def area(self):", "        return self.s * self.s", "shapes = [Shape(), Sq(3)]", "print([s.area() for s in shapes])"],
+        "lineTags": { "7": "method-overriding", "10": "dynamic-dispatch" }
+      }
+    },
+    "verify": { "kind": "equivalence" },
+    "options": [
+      { "text": "Same classes, last line: print([type(s).area(s) for s in shapes])", "correct": true, "code": { "python": ["class Shape:", "    def area(self):", "        return 0", "class Sq(Shape):", "    def __init__(self, s):", "        self.s = s", "    def area(self):", "        return self.s * self.s", "shapes = [Shape(), Sq(3)]", "print([type(s).area(s) for s in shapes])"] } },
+      { "text": "Same classes, last line: print([Shape.area(s) for s in shapes])", "misconception": "static-binding-assumed-dynamic", "whyWrong": "Naming the class explicitly calls Shape's version for both objects: [0, 0].", "code": { "python": ["class Shape:", "    def area(self):", "        return 0", "class Sq(Shape):", "    def __init__(self, s):", "        self.s = s", "    def area(self):", "        return self.s * self.s", "shapes = [Shape(), Sq(3)]", "print([Shape.area(s) for s in shapes])"] } },
+      { "text": "Same classes, last line: print([s.area for s in shapes])", "misconception": "concept-confusion", "whyWrong": "Without parentheses the method is not called; the list holds bound-method objects.", "code": { "python": ["class Shape:", "    def area(self):", "        return 0", "class Sq(Shape):", "    def __init__(self, s):", "        self.s = s", "    def area(self):", "        return self.s * self.s", "shapes = [Shape(), Sq(3)]", "print([s.area for s in shapes])"] } },
+      { "text": "Same classes, last line: print([super(type(s), s).area() for s in shapes])", "misconception": "super-call-forgotten", "whyWrong": "super(type(s), s) skips the object's own class: for the Shape it finds no area at all (AttributeError).", "code": { "python": ["class Shape:", "    def area(self):", "        return 0", "class Sq(Shape):", "    def __init__(self, s):", "        self.s = s", "    def area(self):", "        return self.s * self.s", "shapes = [Shape(), Sq(3)]", "print([super(type(s), s).area() for s in shapes])"] } }
+    ],
+    "explanation": "s.area() looks the method up on the object's class. type(s).area(s) does exactly that lookup explicitly and passes the object as self, so it also prints [0, 9].",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-028",
+    "subconcepts": ["dynamic-dispatch"],
+    "type": "equivalence",
+    "difficulty": "hard",
+    "stem": "Which program prints exactly the same as the one shown?",
+    "variants": {
+      "java": {
+        "code": ["class Animal { String speak() { return \"animal\"; } static String kind() { return \"animal\"; } }", "class Dog extends Animal { @Override String speak() { return \"dog\"; } }", "public class Main {", "    public static void main(String[] args) {", "        Animal a = new Dog();", "        System.out.println(a.speak());", "    }", "}"],
+        "lineTags": { "2": "method-overriding", "5": "dynamic-dispatch", "6": "dynamic-dispatch" }
+      }
+    },
+    "verify": { "kind": "equivalence" },
+    "options": [
+      { "text": "Same, but printing ((Animal) a).speak()", "correct": true, "code": { "java": ["class Animal { String speak() { return \"animal\"; } static String kind() { return \"animal\"; } }", "class Dog extends Animal { @Override String speak() { return \"dog\"; } }", "public class Main {", "    public static void main(String[] args) {", "        Animal a = new Dog();", "        System.out.println(((Animal) a).speak());", "    }", "}"] } },
+      { "text": "Same, but printing new Animal().speak()", "misconception": "dynamic-dispatch-ignored", "whyWrong": "That creates a different object whose class is Animal: it prints animal.", "code": { "java": ["class Animal { String speak() { return \"animal\"; } static String kind() { return \"animal\"; } }", "class Dog extends Animal { @Override String speak() { return \"dog\"; } }", "public class Main {", "    public static void main(String[] args) {", "        Animal a = new Dog();", "        System.out.println(new Animal().speak());", "    }", "}"] } },
+      { "text": "Same, but printing Animal.kind()", "misconception": "static-vs-instance", "whyWrong": "kind is a static method of Animal: it prints animal.", "code": { "java": ["class Animal { String speak() { return \"animal\"; } static String kind() { return \"animal\"; } }", "class Dog extends Animal { @Override String speak() { return \"dog\"; } }", "public class Main {", "    public static void main(String[] args) {", "        Animal a = new Dog();", "        System.out.println(Animal.kind());", "    }", "}"] } },
+      { "text": "Same, but printing a.getClass() == Animal.class ? \"dog\" : \"animal\"", "misconception": "dynamic-dispatch-ignored", "whyWrong": "a's class is Dog, not Animal, so the condition is false and it prints animal.", "code": { "java": ["class Animal { String speak() { return \"animal\"; } static String kind() { return \"animal\"; } }", "class Dog extends Animal { @Override String speak() { return \"dog\"; } }", "public class Main {", "    public static void main(String[] args) {", "        Animal a = new Dog();", "        System.out.println(a.getClass() == Animal.class ? \"dog\" : \"animal\");", "    }", "}"] } }
+    ],
+    "explanation": "Casting a reference to its own declared type changes nothing about the object: ((Animal) a).speak() still dispatches to Dog.speak and prints dog.",
+    "watchedVars": []
+  }
+]

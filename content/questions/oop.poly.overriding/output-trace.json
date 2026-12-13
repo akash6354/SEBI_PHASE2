@@ -1,0 +1,192 @@
+[
+  {
+    "id": "oop-ov-001",
+    "subconcepts": ["method-overriding", "dynamic-dispatch"],
+    "type": "output",
+    "difficulty": "easy",
+    "stem": "What does this program print?",
+    "variants": {
+      "java": {
+        "code": ["class A { String f() { return \"A\"; } }", "class B extends A { @Override String f() { return \"B\"; } }", "public class Main {", "    public static void main(String[] args) {", "        A x = new B();", "        A y = new A();", "        System.out.println(x.f() + y.f());", "    }", "}"],
+        "lineTags": { "2": "method-overriding", "5": "dynamic-dispatch", "7": "dynamic-dispatch" }
+      },
+      "python": {
+        "code": ["class A:", "    def f(self):", "        return \"A\"", "class B(A):", "    def f(self):", "        return \"B\"", "x: A = B()", "y: A = A()", "print(x.f() + y.f())"],
+        "lineTags": { "5": "method-overriding", "7": "dynamic-dispatch", "9": "dynamic-dispatch" }
+      },
+      "cpp": {
+        "code": ["#include <iostream>", "#include <string>", "struct A { virtual std::string f() const { return \"A\"; } virtual ~A() = default; };", "struct B : A { std::string f() const override { return \"B\"; } };", "int main() {", "    B b;", "    A a;", "    const A &x = b;", "    const A &y = a;", "    std::cout << x.f() + y.f() << std::endl;", "    return 0;", "}"],
+        "lineTags": { "4": "method-overriding", "8": "dynamic-dispatch", "10": "dynamic-dispatch" }
+      }
+    },
+    "options": [
+      { "text": "BA", "correct": true },
+      { "text": "AA", "misconception": "dynamic-dispatch-ignored", "whyWrong": "x is DECLARED as A but refers to a B object; the object's type decides which f runs." },
+      { "text": "BB", "misconception": "concept-confusion", "whyWrong": "y refers to a plain A object, which has no override: A.f runs." },
+      { "text": "AB", "misconception": "dynamic-dispatch-ignored", "whyWrong": "The order of the calls is x then y; x's object is the B." }
+    ],
+    "explanation": "x refers to a B object, so the overriding B.f runs: \"B\". y refers to an A object: \"A\". The declared type (A for both) does not decide which override runs.",
+    "watchedVars": ["x", "y"]
+  },
+  {
+    "id": "oop-ov-002",
+    "subconcepts": ["virtual-function-cpp", "non-virtual-static-binding"],
+    "type": "output",
+    "difficulty": "medium",
+    "stem": "What does this program print?",
+    "variants": {
+      "cpp": {
+        "code": ["#include <iostream>", "struct A {", "    virtual char v() const { return 'a'; }", "    char n() const { return 'a'; }", "    virtual ~A() = default;", "};", "struct B : A {", "    char v() const override { return 'b'; }", "    char n() const { return 'b'; }", "};", "int main() {", "    B b;", "    A *p = &b;", "    std::cout << p->v() << p->n() << b.n() << std::endl;", "    return 0;", "}"],
+        "lineTags": { "3": "virtual-function-cpp", "4": "non-virtual-static-binding", "8": "method-overriding", "14": "dynamic-dispatch" }
+      }
+    },
+    "options": [
+      { "text": "bab", "correct": true },
+      { "text": "bbb", "misconception": "static-binding-assumed-dynamic", "whyWrong": "n() is not virtual, so p->n() is bound at compile time to A::n because p is an A*." },
+      { "text": "aaa", "misconception": "dynamic-dispatch-ignored", "whyWrong": "v() is virtual, so p->v() dispatches on the object, which is a B." },
+      { "text": "baa", "misconception": "concept-confusion", "whyWrong": "b.n() is called on a B object through its own type, so B::n runs." }
+    ],
+    "explanation": "p->v(): virtual, the object is a B → 'b'. p->n(): non-virtual, chosen from the declared type A* → 'a'. b.n(): called directly on a B → 'b'.",
+    "watchedVars": ["p"]
+  },
+  {
+    "id": "oop-ov-003",
+    "subconcepts": ["override-in-constructor", "dynamic-dispatch"],
+    "type": "output",
+    "difficulty": "hard",
+    "stem": "What does this program print?",
+    "variants": {
+      "java": {
+        "code": ["class Base {", "    Base() { System.out.print(describe() + \" \"); }", "    String describe() { return \"base\"; }", "}", "class Child extends Base {", "    private int size = 5;", "    Child() { System.out.print(describe()); }", "    @Override String describe() { return \"child\" + size; }", "}", "public class Main {", "    public static void main(String[] args) {", "        new Child();", "        System.out.println();", "    }", "}"],
+        "lineTags": { "2": "override-in-constructor", "6": "override-in-constructor", "8": "method-overriding" }
+      }
+    },
+    "options": [
+      { "text": "child0 child5", "correct": true },
+      { "text": "child5 child5", "misconception": "ctor-virtual-call", "whyWrong": "When Base's constructor runs, Child's field initialiser (size = 5) has not run yet, so size is still 0." },
+      { "text": "base child5", "misconception": "ctor-virtual-call", "whyWrong": "That is what C++ would do. In Java the override already runs from the base constructor." },
+      { "text": "base base", "misconception": "dynamic-dispatch-ignored", "whyWrong": "The object is a Child from the start, so describe() dispatches to Child.describe in both calls." }
+    ],
+    "explanation": "new Child() first runs Base(), which calls describe(). The object is a Child, so Child.describe runs — but Child's fields are initialised only after Base() returns, so size is 0: \"child0\". Then size = 5 and Child() prints \"child5\".",
+    "watchedVars": ["size"]
+  },
+  {
+    "id": "oop-ov-004",
+    "subconcepts": ["method-overriding", "dynamic-dispatch"],
+    "type": "output",
+    "difficulty": "exam_plus",
+    "stem": "What does this program print?",
+    "variants": {
+      "python": {
+        "code": ["class A:", "    def go(self):", "        return \"A\"", "class B(A):", "    def go(self):", "        return \"B\" + super().go()", "class C(A):", "    def go(self):", "        return \"C\" + super().go()", "class D(B, C):", "    def go(self):", "        return \"D\" + super().go()", "print(D().go())"],
+        "lineTags": { "6": "method-overriding", "10": "dynamic-dispatch", "12": "method-overriding" }
+      }
+    },
+    "options": [
+      { "text": "DBCA", "correct": true },
+      { "text": "DBA", "misconception": "concept-confusion", "whyWrong": "super() does not mean 'my parent class': it means 'the next class in the object's method resolution order'. For a D object, after B comes C." },
+      { "text": "DCBA", "misconception": "concept-confusion", "whyWrong": "The order of the bases in class D(B, C) puts B before C." },
+      { "text": "DA", "misconception": "super-call-forgotten", "whyWrong": "Each go() calls super().go() and adds its own letter, so every class in the chain contributes." }
+    ],
+    "explanation": "D's method resolution order is D, B, C, A. Each super().go() continues with the NEXT class in that order for the D object: D → B → C → A, giving \"DBCA\".",
+    "watchedVars": []
+  },
+  {
+    "id": "oop-ov-005",
+    "subconcepts": ["virtual-function-cpp", "dynamic-dispatch"],
+    "type": "trace",
+    "difficulty": "medium",
+    "stem": "What is the value of s right after the line s = byValue(c); has run?",
+    "variants": {
+      "cpp": {
+        "code": ["#include <iostream>", "#include <string>", "struct Pet { virtual std::string sound() const { return \"...\"; } virtual ~Pet() = default; };", "struct Cat : Pet { std::string sound() const override { return \"meow\"; } };", "std::string byValue(Pet p) { return p.sound(); }", "std::string byRef(const Pet &p) { return p.sound(); }", "int main() {", "    Cat c;", "    std::string s = byValue(c);", "    s += \"/\" + byRef(c);", "    std::cout << s << std::endl;", "    return 0;", "}"],
+        "lineTags": { "3": "virtual-function-cpp", "5": "dynamic-dispatch", "6": "dynamic-dispatch", "9": "dynamic-dispatch" },
+        "verifyCode": ["#include <iostream>", "#include <string>", "struct Pet { virtual std::string sound() const { return \"...\"; } virtual ~Pet() = default; };", "struct Cat : Pet { std::string sound() const override { return \"meow\"; } };", "std::string byValue(Pet p) { return p.sound(); }", "int main() {", "    Cat c;", "    std::string s = byValue(c);", "    std::cout << s << std::endl;", "    return 0;", "}"]
+      }
+    },
+    "options": [
+      { "text": "...", "correct": true },
+      { "text": "meow", "misconception": "object-slicing", "whyWrong": "byValue takes a Pet BY VALUE: the Cat is copied into a new Pet object (slicing), whose sound() is Pet's." },
+      { "text": "meow/meow", "misconception": "off-by-one-bound", "whyWrong": "That is the final value after the next line; and even then the first part is \"...\"." },
+      { "text": "...//meow", "misconception": "concept-confusion", "whyWrong": "Only one call has run at this point." }
+    ],
+    "explanation": "Passing c by value constructs a brand-new Pet from the Pet part of the Cat — object slicing. That object really is a Pet, so p.sound() returns \"...\". By reference (byRef) the Cat keeps its identity and \"meow\" comes out.",
+    "watchedVars": ["s"]
+  },
+  {
+    "id": "oop-ov-006",
+    "subconcepts": ["method-overriding"],
+    "type": "trace",
+    "difficulty": "easy",
+    "stem": "What is c.n right after the FIRST call c.add()?",
+    "variants": {
+      "python": {
+        "code": ["class Counter:", "    def __init__(self):", "        self.n = 0", "    def add(self):", "        self.n += 1", "class Double(Counter):", "    def add(self):", "        super().add()", "        super().add()", "c = Double()", "c.add()", "c.add()", "print(c.n)"],
+        "lineTags": { "7": "method-overriding", "8": "method-overriding", "11": "method-overriding" },
+        "verifyCode": ["class Counter:", "    def __init__(self):", "        self.n = 0", "    def add(self):", "        self.n += 1", "class Double(Counter):", "    def add(self):", "        super().add()", "        super().add()", "c = Double()", "c.add()", "print(c.n)"]
+      },
+      "java": {
+        "code": ["class Counter {", "    int n = 0;", "    void add() { n += 1; }", "}", "class Twice extends Counter {", "    @Override void add() { super.add(); super.add(); }", "}", "public class Main {", "    public static void main(String[] args) {", "        Counter c = new Twice();", "        c.add();", "        c.add();", "        System.out.println(c.n);", "    }", "}"],
+        "lineTags": { "6": "method-overriding", "10": "dynamic-dispatch", "11": "method-overriding" },
+        "verifyCode": ["class Counter {", "    int n = 0;", "    void add() { n += 1; }", "}", "class Twice extends Counter {", "    @Override void add() { super.add(); super.add(); }", "}", "public class Main {", "    public static void main(String[] args) {", "        Counter c = new Twice();", "        c.add();", "        System.out.println(c.n);", "    }", "}"]
+      }
+    },
+    "options": [
+      { "text": "2", "correct": true },
+      { "text": "1", "misconception": "dynamic-dispatch-ignored", "whyWrong": "The object is the subclass, so its add() runs, which calls the parent's add() twice." },
+      { "text": "3", "misconception": "super-call-forgotten", "whyWrong": "The override REPLACES the parent's add; the parent's version runs only through the two explicit super calls." },
+      { "text": "4", "misconception": "off-by-one-bound", "whyWrong": "4 is the value after the SECOND call." }
+    ],
+    "explanation": "The first c.add() runs the override, which calls the parent's add twice: n goes 0 → 1 → 2. (After the second call it is 4.)",
+    "watchedVars": ["c"]
+  },
+  {
+    "id": "oop-ov-007",
+    "subconcepts": ["dynamic-dispatch", "method-overriding"],
+    "type": "trace",
+    "difficulty": "hard",
+    "stem": "What is total right after the SECOND iteration of the loop (i = 1)?",
+    "variants": {
+      "java": {
+        "code": ["class Logger {", "    int calls = 0;", "    void log() { calls++; }", "}", "class LoudLogger extends Logger {", "    @Override void log() { calls += 10; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Logger[] ls = { new Logger(), new LoudLogger(), new LoudLogger() };", "        int total = 0;", "        for (int i = 0; i < ls.length; i++) {", "            ls[i].log();", "            total += ls[i].calls;", "        }", "        System.out.println(total);", "    }", "}"],
+        "lineTags": { "6": "method-overriding", "10": "dynamic-dispatch", "13": "dynamic-dispatch" },
+        "verifyCode": ["class Logger {", "    int calls = 0;", "    void log() { calls++; }", "}", "class LoudLogger extends Logger {", "    @Override void log() { calls += 10; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Logger[] ls = { new Logger(), new LoudLogger(), new LoudLogger() };", "        int total = 0;", "        for (int i = 0; i < ls.length; i++) {", "            ls[i].log();", "            total += ls[i].calls;", "            if (i == 1) System.out.println(total);", "        }", "    }", "}"]
+      },
+      "python": {
+        "code": ["class Logger:", "    def __init__(self):", "        self.calls = 0", "    def log(self):", "        self.calls += 1", "class LoudLogger(Logger):", "    def log(self):", "        self.calls += 10", "ls = [Logger(), LoudLogger(), LoudLogger()]", "total = 0", "for i in range(len(ls)):", "    ls[i].log()", "    total += ls[i].calls", "print(total)"],
+        "lineTags": { "7": "method-overriding", "9": "dynamic-dispatch", "12": "dynamic-dispatch" },
+        "verifyCode": ["class Logger:", "    def __init__(self):", "        self.calls = 0", "    def log(self):", "        self.calls += 1", "class LoudLogger(Logger):", "    def log(self):", "        self.calls += 10", "ls = [Logger(), LoudLogger(), LoudLogger()]", "total = 0", "for i in range(len(ls)):", "    ls[i].log()", "    total += ls[i].calls", "    if i == 1:", "        print(total)"]
+      }
+    },
+    "options": [
+      { "text": "11", "correct": true },
+      { "text": "2", "misconception": "dynamic-dispatch-ignored", "whyWrong": "The array's element type is Logger, but the second object is a LoudLogger, so its log() adds 10." },
+      { "text": "21", "misconception": "off-by-one-bound", "whyWrong": "21 is the final total after the third iteration." },
+      { "text": "12", "misconception": "super-call-forgotten", "whyWrong": "LoudLogger.log replaces Logger.log; it does not also do calls++." }
+    ],
+    "explanation": "i = 0: plain Logger, calls = 1, total = 1. i = 1: LoudLogger, its override adds 10, calls = 10, total = 11. (i = 2 adds another 10: 21.)",
+    "watchedVars": ["total", "ls"]
+  },
+  {
+    "id": "oop-ov-008",
+    "subconcepts": ["dynamic-dispatch"],
+    "type": "trace",
+    "difficulty": "exam_plus",
+    "stem": "What is the value of second when the program prints?",
+    "variants": {
+      "python": {
+        "code": ["class P:", "    kind = \"P\"", "    def label(self):", "        return self.kind", "class Q(P):", "    kind = \"Q\"", "obj = Q()", "first = obj.label()", "P.kind = \"X\"", "Q.kind = \"Y\"", "second = obj.label()", "print(first, second)"],
+        "lineTags": { "4": "dynamic-dispatch", "6": "method-overriding", "11": "dynamic-dispatch" },
+        "verifyCode": ["class P:", "    kind = \"P\"", "    def label(self):", "        return self.kind", "class Q(P):", "    kind = \"Q\"", "obj = Q()", "first = obj.label()", "P.kind = \"X\"", "Q.kind = \"Y\"", "second = obj.label()", "print(second)"]
+      }
+    },
+    "options": [
+      { "text": "Y", "correct": true },
+      { "text": "X", "misconception": "dynamic-dispatch-ignored", "whyWrong": "label is defined in P, but self.kind is looked up on the object at call time: first the instance, then Q, which has kind." },
+      { "text": "Q", "misconception": "concept-confusion", "whyWrong": "Nothing is captured when the class is defined; the lookup happens on each call, and Q.kind is now \"Y\"." },
+      { "text": "P", "misconception": "dynamic-dispatch-ignored", "whyWrong": "Q's own kind shadows P's; and P.kind has been changed to \"X\" anyway." }
+    ],
+    "explanation": "self.kind is resolved at call time along the object's class chain: obj has no own kind, Q has one. After Q.kind = \"Y\", label() returns \"Y\". (The program prints Q Y.)",
+    "watchedVars": ["first", "second"]
+  }
+]

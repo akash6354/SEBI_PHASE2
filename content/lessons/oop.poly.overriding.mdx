@@ -1,0 +1,200 @@
+---
+node: oop.poly.overriding
+title: "Overriding, virtual functions and dynamic dispatch"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict which version of a method runs when a subclass **overrides** it, for any declared type and object type.
+- Tell **dynamic dispatch** (runtime type decides) from **static binding** (declared type decides), in C++, Java and Python.
+- Explain what `virtual` does in C++, and why Java and Python need no keyword.
+- Avoid the classic traps: non-virtual calls through a base pointer, **object slicing**, overridable calls from constructors, and forgetting `super()`.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="method-overriding,dynamic-dispatch,virtual-function-cpp,non-virtual-static-binding">
+
+A subclass **overrides** a method when it defines a method with the **same name and parameter list** as one it inherits. Then the question is always: *when the method is called, which version runs?*
+
+```java
+class Shape { String name() { return "shape"; } }
+class Circle extends Shape { @Override String name() { return "circle"; } }
+
+Shape s = new Circle();   // declared type Shape, runtime type Circle
+s.name();                 // "circle"
+```
+
+**Dynamic dispatch:** for an overridden instance method, the **runtime type of the object** decides — not the declared type of the variable. `s` is declared `Shape`, but the object is a `Circle`, so `Circle.name()` runs.
+
+| Language | Instance methods are… | To get dynamic dispatch |
+| --- | --- | --- |
+| **Java** | virtual by default | nothing (`final` / `static` / `private` methods are not overridden) |
+| **Python** | always looked up on the object at run time | nothing |
+| **C++** | **non-virtual** by default | declare the base method `virtual`, call through a pointer or reference |
+
+**Static binding** (C++ non-virtual methods): the **declared type** decides, at compile time. Calling a non-virtual method through a `Base&` runs `Base`'s version even if the object is a `Derived`.
+
+An override **replaces** the inherited method. If you also want the parent's behaviour, call it explicitly: `super.m()` (Java), `super().m()` (Python), `Base::m()` (C++).
+
+<Callout>Overloading (same name, different parameters) is resolved at **compile time** from the declared types of the arguments. Overriding (same signature in a subclass) is resolved at **run time** from the object. Exam questions love to mix the two.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="vtable-concept,dynamic-dispatch">
+
+How C++ (and conceptually Java) finds the right method: every object of a class with virtual methods carries a hidden pointer to its class's **virtual table** (vtable), an array of function addresses.
+
+| Object | hidden vptr → | slot 0: `who()` | slot 1: `area()` |
+| --- | --- | --- | --- |
+| `Shape` object | Shape's vtable | `Shape::who` | `Shape::area` |
+| `Circle` object | Circle's vtable | `Circle::who` (overridden) | `Shape::area` (inherited) |
+| `Square` object | Square's vtable | `Square::who` (overridden) | `Square::area` (overridden) |
+
+A virtual call `p->who()` compiles to: *follow the object's vptr, take slot 0, call that function*. The declared type of `p` only decides **which slot number** to use; the object decides **which table**. A non-virtual call skips the table and calls the declared class's function directly.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="dynamic-dispatch,non-virtual-static-binding,method-overriding">
+
+<WorkedExample id="we1" title="Dispatch inside an inherited method (Java)" lang="java" subconcepts="dynamic-dispatch,method-overriding"
+  code={`class Animal {
+    String name() { return "animal"; }
+    String speak() { return name() + " makes a sound"; }
+}
+class Dog extends Animal {
+    @Override String name() { return "dog"; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Animal a = new Dog();
+        System.out.println(a.speak() + " | " + new Animal().speak());
+    }
+}`}
+  output="dog makes a sound | animal makes a sound"
+  steps={[
+    { line: 10, note: "Declared type Animal, runtime type Dog.", vars: { a: "Dog object" } },
+    { line: 11, note: "a.speak(): Dog does not override speak, so Animal.speak runs…", vars: {} },
+    { line: 3, note: "…but inside it, name() is called on the SAME object (this is a Dog), so Dog.name() runs: \"dog\".", vars: { "this": "Dog object" } },
+    { line: 11, note: "new Animal().speak() uses Animal.name(): \"animal\".", vars: {} },
+    { line: 11, note: "Printed.", vars: {}, out: "dog makes a sound | animal makes a sound" }
+  ]} />
+
+<WorkedExample id="we2" title="virtual vs non-virtual, and slicing (C++)" lang="cpp" subconcepts="virtual-function-cpp,non-virtual-static-binding"
+  code={`#include <iostream>
+#include <string>
+struct Base {
+    virtual std::string who() const { return "Base"; }
+    std::string plain() const { return "Base"; }
+    virtual ~Base() = default;
+};
+struct Derived : Base {
+    std::string who() const override { return "Derived"; }
+    std::string plain() const { return "Derived"; }
+};
+int main() {
+    Derived d;
+    Base &r = d;
+    Base copy = d;
+    std::cout << r.who() << " " << r.plain() << " " << copy.who() << std::endl;
+    return 0;
+}`}
+  output="Derived Base Base"
+  steps={[
+    { line: 4, note: "who() is virtual: calls through a reference or pointer dispatch on the object.", vars: {} },
+    { line: 5, note: "plain() is NOT virtual: the declared type decides at compile time.", vars: {} },
+    { line: 14, note: "r is a Base& referring to a Derived object.", vars: { r: "Base& → Derived" } },
+    { line: 15, note: "Base copy = d copies only the Base part: object slicing. copy IS a Base.", vars: { copy: "Base object" } },
+    { line: 16, note: "r.who() → Derived (virtual). r.plain() → Base (static binding). copy.who() → Base (the object really is a Base).", vars: {}, out: "Derived Base Base" }
+  ]} />
+
+<WorkedExample id="we3" title="Extending, not replacing, with super() (Python)" lang="python" subconcepts="method-overriding,dynamic-dispatch"
+  code={`class Account:
+    def __init__(self, balance):
+        self.balance = balance
+    def fee(self):
+        return 10
+    def charge(self):
+        self.balance -= self.fee()
+        return self.balance
+class Premium(Account):
+    def fee(self):
+        return super().fee() // 2
+accounts = [Account(100), Premium(100)]
+print([a.charge() for a in accounts])`}
+  output="[90, 95]"
+  steps={[
+    { line: 7, note: "charge() calls self.fee(): looked up on the actual object.", vars: {} },
+    { line: 12, note: "Account(100).charge(): fee() is Account.fee → 10, balance 90.", vars: {} },
+    { line: 11, note: "Premium(100).charge(): self.fee() is Premium.fee, which calls super().fee() (10) and halves it → 5.", vars: {} },
+    { line: 13, note: "Balances 90 and 95.", vars: {}, out: "[90, 95]" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="virtual-function-cpp,non-virtual-static-binding,override-in-constructor">
+
+| | Overriding needs | Marker | Called from a base constructor | Copy into a base variable |
+| --- | --- | --- | --- |  --- |
+| **C++** | `virtual` in the base | `override` (checked by the compiler) | the **base** version runs (the object is still being built as a Base) | **slices**: keeps only the Base part |
+| **Java** | nothing; not for `static`, `private`, `final` | `@Override` (compile error if nothing is overridden) | the **subclass** version runs, before subclass fields are initialised (they hold 0 / null) | variables hold references: no slicing |
+| **Python** | nothing | none | the **subclass** version runs | variables hold references: no slicing |
+
+Other rules worth knowing:
+
+- **Java:** an override may not reduce visibility (`public` → `protected` is a compile error) and must have a compatible return type (the same, or a subtype: covariant return).
+- **C++:** a base class with virtual functions should have a **virtual destructor**, otherwise `delete basePtr` on a derived object is undefined behaviour.
+- **Python:** there are no access modifiers; a name starting with `__` is mangled (`_Class__name`), so it is *not* overridden by a subclass's `__name`.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="non-virtual-static-binding,override-in-constructor,method-overriding,dynamic-dispatch">
+
+<Trap title="Non-virtual call through a base pointer (C++)" misconception="static-binding-assumed-dynamic">Without `virtual`, `Base* p = new Derived; p->f();` runs `Base::f`. The derived version runs only for virtual functions.</Trap>
+
+<Trap title="The declared type does not choose the override" misconception="dynamic-dispatch-ignored">In Java and Python (and for C++ virtual functions), `Animal a = new Dog(); a.name()` runs `Dog.name()`. Only the object counts.</Trap>
+
+<Trap title="Overridable method called from a constructor" misconception="ctor-virtual-call">Java: the subclass override runs before the subclass constructor body, so its fields are still 0/null. C++: during the base constructor the object is a Base, so the base version runs.</Trap>
+
+<Trap title="Object slicing (C++)" misconception="object-slicing">`Base b = derived;` copies only the Base part. Use references or pointers (`Base&`, `Base*`) to keep polymorphic behaviour.</Trap>
+
+<Trap title="An override does not call the parent automatically" misconception="super-call-forgotten">If the subclass method should add to the parent's work, it must call `super.m()` / `super().m()` / `Base::m()` itself.</Trap>
+
+<Trap title="Overload is not override" misconception="overload-vs-override">A method with a different parameter type in the subclass is an **overload**, chosen at compile time from the declared argument types — it does not replace the parent's method.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="vtable-concept">
+
+| | Cost |
+| --- | --- |
+| A virtual / dynamically dispatched call | O(1): one extra indirection (vptr → table slot → function) |
+| Memory per object | one hidden pointer (vptr) in C++ objects whose class has virtual functions |
+| Memory per class | one vtable, shared by all objects of the class |
+
+Dynamic dispatch never searches through the hierarchy at run time in C++ or Java; the table is built at compile/load time. (Python looks names up in the class dictionaries along the method resolution order, also effectively constant for a fixed hierarchy.)
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="method-overriding,dynamic-dispatch,virtual-function-cpp,non-virtual-static-binding,override-in-constructor">
+
+<CheatSheet>
+
+- Override = same name + same parameters in a subclass; resolved at **run time** by the **object's** type
+- Overload = different parameters; resolved at **compile time** by the **declared** argument types
+- Java / Python: instance methods dispatch dynamically by default (not `static`, `private`, `final` in Java)
+- C++: only `virtual` methods dispatch dynamically, and only through pointers / references
+- C++ `Base b = derived;` slices · base needs a virtual destructor
+- Constructor calling an overridable method: Java → subclass version, fields not yet set · C++ → base version
+- Parent behaviour only via `super.m()` / `super().m()` / `Base::m()`
+- Java `@Override` and C++ `override` turn signature mistakes into compile errors
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="dynamic-dispatch,non-virtual-static-binding">
+
+<CheckYourself ids="oop-ov-001,oop-ov-002,oop-ov-004,oop-ov-009" />
+
+</Section>
