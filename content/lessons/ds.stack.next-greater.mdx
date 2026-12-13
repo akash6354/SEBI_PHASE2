@@ -1,0 +1,184 @@
+---
+node: ds.stack.next-greater
+title: "Next greater element (monotonic stack)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Compute the **next greater element** of every array element in one pass with a stack of indices.
+- State the stack's **invariant** and why the algorithm is **O(n)** despite the nested loop.
+- Adapt it to the **previous smaller element** and the **stock span** problem.
+- Get the details right: strict `>` versus `>=`, the `-1` default, left versus right.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="monotonic-stack,next-greater-element">
+
+The **next greater element (NGE)** of `a[i]` is the first value to its **right** that is **strictly greater**; `-1` if there is none.
+
+`[4, 5, 2, 25, 7]` → `5 25 25 -1 -1`.
+
+Checking every element against everything to its right is O(n²). The stack trick: keep the indices that are **still waiting** for a greater value.
+
+```python
+res = [-1] * len(a)
+st = []                       # indices still waiting
+for i in range(len(a)):
+    while st and a[i] > a[st[-1]]:
+        res[st.pop()] = a[i]  # a[i] is the answer for that index
+    st.append(i)
+```
+
+When `a[i]` arrives, every waiting index with a smaller value has just found its answer, so it is popped. Whatever is left keeps `-1`.
+
+**Invariant:** bottom → top, the waiting values **never increase**. A larger value always clears the smaller ones above it before being pushed. That is why it is called a **monotonic stack**.
+
+<Callout>Change one thing and you get a different problem: pop on `<` → next **smaller** element. Read the answer from the top **after** popping (instead of writing it when popping) → **previous** greater/smaller element.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="monotonic-stack,next-greater-element">
+
+`a = [4, 5, 2, 25, 7]`. The stack shows the waiting **values** (their indices are what is really stored).
+
+<StackViz frames={[
+  { op: "i=0 (4)", items: [4], note: "nothing waiting; push" },
+  { op: "i=1 (5)", items: [5], note: "5 > 4 → NGE of 4 is 5; pop; push 5" },
+  { op: "i=2 (2)", items: [5, 2], note: "2 < 5: nothing resolved; push" },
+  { op: "i=3 (25)", items: [25], note: "25 > 2 → 25; 25 > 5 → 25; push 25" },
+  { op: "i=4 (7)", items: [25, 7], note: "7 < 25; push" },
+  { op: "end", items: [25, 7], note: "25 and 7 never resolved → -1. Result: 5 25 25 -1 -1" }
+]} />
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="next-greater-element,stock-span,previous-smaller">
+
+<WorkedExample id="we1" title="Next greater element (Python)" lang="python" subconcepts="next-greater-element,monotonic-stack"
+  code={`def next_greater(a):
+    res = [-1] * len(a)
+    st = []
+    for i in range(len(a)):
+        while st and a[i] > a[st[-1]]:
+            res[st.pop()] = a[i]
+        st.append(i)
+    return res
+print(*next_greater([4, 5, 2, 25, 7]))`}
+  output="5 25 25 -1 -1"
+  steps={[
+    { line: 2, note: "Everyone starts with 'no greater element'.", vars: { res: "[-1, -1, -1, -1, -1]" } },
+    { line: 7, note: "i=0: push index 0 (value 4).", vars: { st: "[0]" } },
+    { line: 6, note: "i=1: 5 > a[0]=4 → res[0] = 5, pop.", vars: { st: "[]", res: "[5, -1, -1, -1, -1]" } },
+    { line: 7, note: "Push 1. i=2: 2 < 5, push 2.", vars: { st: "[1, 2]" } },
+    { line: 6, note: "i=3: 25 > 2 → res[2] = 25; 25 > 5 → res[1] = 25.", vars: { st: "[]", res: "[5, 25, 25, -1, -1]" } },
+    { line: 7, note: "Push 3. i=4: 7 < 25, push 4.", vars: { st: "[3, 4]" } },
+    { line: 9, note: "Indices 3 and 4 stay -1.", vars: {}, out: "5 25 25 -1 -1" }
+  ]} />
+
+<WorkedExample id="we2" title="Stock span (C)" lang="c" subconcepts="stock-span,monotonic-stack"
+  code={`#include <stdio.h>
+int main(void) {
+    int p[] = {30, 20, 25, 40, 35, 38, 50}, n = 7;
+    int st[7], top = -1;
+    for (int i = 0; i < n; i++) {
+        while (top >= 0 && p[st[top]] <= p[i]) top--;
+        int span = top < 0 ? i + 1 : i - st[top];
+        printf(i ? " %d" : "%d", span);
+        st[++top] = i;
+    }
+    printf("\\n");
+    return 0;
+}`}
+  output="1 1 2 4 1 2 7"
+  steps={[
+    { line: 6, note: "Pop every earlier day whose price is ≤ today's: they are inside today's span.", vars: {} },
+    { line: 7, note: "What remains on top is the previous strictly HIGHER day; the span is the distance to it.", vars: {} },
+    { line: 7, note: "i=2 (25): pops 20; top is day 0 (30) → span 2 - 0 = 2.", vars: { i: "2", span: "2" } },
+    { line: 7, note: "i=3 (40): pops 25 and 30; stack empty → span 3 + 1 = 4.", vars: { i: "3", span: "4" } },
+    { line: 7, note: "i=5 (38): pops 35; top is day 3 (40) → span 2.", vars: { i: "5", span: "2" } },
+    { line: 7, note: "i=6 (50): pops everything → span 7.", vars: { i: "6", span: "7" }, out: "1 1 2 4 1 2 7" }
+  ]} />
+
+<WorkedExample id="we3" title="Previous smaller element (Java)" lang="java" subconcepts="previous-smaller,monotonic-stack"
+  code={`import java.util.ArrayDeque;
+public class Main {
+    public static void main(String[] args) {
+        int[] a = {4, 2, 5, 2, 3};
+        ArrayDeque<Integer> st = new ArrayDeque<>();
+        StringBuilder out = new StringBuilder();
+        for (int x : a) {
+            while (!st.isEmpty() && st.peek() >= x) st.pop();
+            out.append(st.isEmpty() ? -1 : st.peek()).append(' ');
+            st.push(x);
+        }
+        System.out.println(out.toString().trim());
+    }
+}`}
+  output="-1 -1 2 -1 2"
+  steps={[
+    { line: 8, note: "Pop values ≥ x: they can never be a strictly smaller answer (for x or anyone later).", vars: {} },
+    { line: 9, note: "4: stack empty → -1. 2: pops 4 → -1.", vars: { st: "[2]" } },
+    { line: 9, note: "5: top 2 < 5 → 2. Push 5.", vars: { st: "[2, 5]" } },
+    { line: 9, note: "2: pops 5 and the equal 2 → -1.", vars: { st: "[2]" } },
+    { line: 9, note: "3: top 2 → 2.", vars: { st: "[2, 3]" }, out: "-1 -1 2 -1 2" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="monotonic-stack">
+
+| | Stack of indices | Default -1 | Note |
+| --- | --- | --- | --- |
+| **C** | `int st[N]`, `top` | loop `res[i] = -1` | `int res[4] = {-1}` sets only `res[0]`! |
+| **C++** | `std::stack<int>` | `std::vector<int> res(n, -1)` | read `top()` before `pop()` |
+| **Java** | `ArrayDeque<Integer>` | `Arrays.fill(res, -1)` | `new int[n]` starts at **0** |
+| **Python** | `list` | `[-1] * n` | `print(*res)` prints space-separated |
+
+<Callout>In Java, `st.peek() >= x` on `Integer` unboxes and compares values. Writing `st.peek() == other.peek()` with two `Integer`s compares references — avoid `==` between boxed values.</Callout>
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="monotonic-stack,next-greater-element">
+
+<Trap title="> versus >=" misconception="lt-vs-le">Next GREATER means strictly greater: `[2, 2, 3]` → `3 3 -1`. Popping on `>=` makes the second 2 the "answer" for the first.</Trap>
+
+<Trap title="Forgetting -1" misconception="nge-default-value">Indices left on the stack never found a greater value. If the array starts at 0 (Java `new int[n]`, Python `[0] * n`), they print 0.</Trap>
+
+<Trap title="Wrong direction" misconception="monotonic-stack-direction">Pop on `>` for next greater, on `<` for next smaller. The stack is non-increasing for NGE, non-decreasing for next smaller.</Trap>
+
+<Trap title="Left versus right" misconception="wrong-traversal-order">Writing the answer when an index is popped gives the NEXT element (to the right). Reading the top after popping gives the PREVIOUS one (to the left).</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="monotonic-stack">
+
+| | Cost | Why |
+| --- | --- | --- |
+| Time | O(n) | n pushes; each pop removes an earlier push, so at most n pops in total |
+| Space | O(n) | worst case a decreasing array keeps every index waiting |
+
+This "each element enters and leaves once" argument is called **amortised analysis**. A single step can pop many indices; the total cannot exceed n.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="monotonic-stack,next-greater-element,stock-span,previous-smaller">
+
+<CheatSheet>
+
+- NGE: `while st and a[i] > a[st[-1]]: res[st.pop()] = a[i]` then push i; default -1
+- Stack (values, bottom→top) is non-increasing
+- Next smaller: pop on `<` · previous greater/smaller: pop, then read the top
+- Stock span = i − (previous strictly higher day), or i + 1 if none
+- `[4, 5, 2, 25, 7]` → `5 25 25 -1 -1`
+- O(n) amortised time, O(n) space
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="monotonic-stack,next-greater-element">
+
+<CheckYourself ids="stk-ng-001,stk-ng-003,stk-ng-005,stk-ng-007" />
+
+</Section>

@@ -1,0 +1,670 @@
+[
+  {
+    "id": "stk-ng-005",
+    "subconcepts": [
+      "monotonic-stack"
+    ],
+    "type": "trace",
+    "difficulty": "medium",
+    "stem": "For a = [6, 3, 4, 2, 5, 1, 7], what are the VALUES of the indices on the stack (bottom → top) right after index 4 has been processed?",
+    "variants": {
+      "python": {
+        "code": [
+          "a = [6, 3, 4, 2, 5, 1, 7]",
+          "res = [-1] * len(a)",
+          "st = []",
+          "for i in range(len(a)):",
+          "    while st and a[i] > a[st[-1]]:",
+          "        res[st.pop()] = a[i]",
+          "    st.append(i)",
+          "print(*res)"
+        ],
+        "lineTags": {
+          "2": "next-greater-element",
+          "5": "monotonic-stack",
+          "6": "next-greater-element",
+          "7": "monotonic-stack"
+        },
+        "verifyCode": [
+          "a = [6, 3, 4, 2, 5, 1, 7]",
+          "res = [-1] * len(a)",
+          "st = []",
+          "for i in range(len(a)):",
+          "    while st and a[i] > a[st[-1]]:",
+          "        res[st.pop()] = a[i]",
+          "    st.append(i)",
+          "    if i == 4:",
+          "        print(*[a[k] for k in st])"
+        ]
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int a[] = {6, 3, 4, 2, 5, 1, 7}, n = 7;",
+          "    int res[7], st[7], top = -1;",
+          "    for (int i = 0; i < n; i++) res[i] = -1;",
+          "    for (int i = 0; i < n; i++) {",
+          "        while (top >= 0 && a[i] > a[st[top]]) res[st[top--]] = a[i];",
+          "        st[++top] = i;",
+          "    }",
+          "    for (int i = 0; i < n; i++) printf(\"%d \", res[i]);",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "5": "next-greater-element",
+          "7": "monotonic-stack",
+          "8": "monotonic-stack"
+        },
+        "verifyCode": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int a[] = {6, 3, 4, 2, 5, 1, 7}, n = 7;",
+          "    int res[7], st[7], top = -1;",
+          "    for (int i = 0; i < n; i++) res[i] = -1;",
+          "    for (int i = 0; i < n; i++) {",
+          "        while (top >= 0 && a[i] > a[st[top]]) res[st[top--]] = a[i];",
+          "        st[++top] = i;",
+          "        if (i == 4) { for (int k = 0; k <= top; k++) printf(k ? \" %d\" : \"%d\", a[st[k]]); printf(\"\\n\"); }",
+          "    }",
+          "    (void)res;",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "6 5",
+        "correct": true
+      },
+      {
+        "text": "6 4 2 5",
+        "misconception": "monotonic-stack-direction",
+        "whyWrong": "When 5 arrives it is greater than 2 and 4, so both are resolved (their next greater is 5) and popped before 5 is pushed."
+      },
+      {
+        "text": "5",
+        "misconception": "lt-vs-le",
+        "whyWrong": "6 is greater than 5, so it is not popped: its next greater element (7) has not arrived yet."
+      },
+      {
+        "text": "5 6",
+        "misconception": "stack-print-order",
+        "whyWrong": "That lists the top first. Bottom → top it is 6, then 5."
+      }
+    ],
+    "explanation": "i0: push 6. i1: push 3. i2: 4 > 3, pop (3 → 4), push 4. i3: push 2. i4: 5 > 2 pop, 5 > 4 pop, 5 < 6 stop, push 5. Stack values: 6 5 — non-increasing from bottom to top.",
+    "watchedVars": [
+      "st",
+      "res"
+    ]
+  },
+  {
+    "id": "stk-ng-006",
+    "subconcepts": [
+      "next-greater-element"
+    ],
+    "type": "bug",
+    "difficulty": "medium",
+    "stem": "For [3, 1, 2] the program should print -1 2 -1. What is wrong?",
+    "variants": {
+      "python": {
+        "code": [
+          "def nge(a):",
+          "    ans = [0] * len(a)",
+          "    waiting = []",
+          "    for i, x in enumerate(a):",
+          "        while waiting and x > a[waiting[-1]]:",
+          "            ans[waiting.pop()] = x",
+          "        waiting.append(i)",
+          "    return ans",
+          "print(*nge([3, 1, 2]))"
+        ],
+        "lineTags": {
+          "2": "next-greater-element",
+          "5": "monotonic-stack",
+          "6": "next-greater-element"
+        },
+        "bugLine": 2
+      },
+      "java": {
+        "code": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int[] a = {3, 1, 2};",
+          "        int[] ans = new int[a.length];",
+          "        ArrayDeque<Integer> waiting = new ArrayDeque<>();",
+          "        for (int i = 0; i < a.length; i++) {",
+          "            while (!waiting.isEmpty() && a[i] > a[waiting.peek()]) ans[waiting.pop()] = a[i];",
+          "            waiting.push(i);",
+          "        }",
+          "        System.out.println(ans[0] + \" \" + ans[1] + \" \" + ans[2]);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "5": "next-greater-element",
+          "8": "monotonic-stack",
+          "9": "monotonic-stack"
+        },
+        "bugLine": 5
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "-1 2 -1",
+      "fixed": {
+        "python": [
+          "def nge(a):",
+          "    ans = [-1] * len(a)",
+          "    waiting = []",
+          "    for i, x in enumerate(a):",
+          "        while waiting and x > a[waiting[-1]]:",
+          "            ans[waiting.pop()] = x",
+          "        waiting.append(i)",
+          "    return ans",
+          "print(*nge([3, 1, 2]))"
+        ],
+        "java": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int[] a = {3, 1, 2};",
+          "        int[] ans = new int[a.length]; java.util.Arrays.fill(ans, -1);",
+          "        ArrayDeque<Integer> waiting = new ArrayDeque<>();",
+          "        for (int i = 0; i < a.length; i++) {",
+          "            while (!waiting.isEmpty() && a[i] > a[waiting.peek()]) ans[waiting.pop()] = a[i];",
+          "            waiting.push(i);",
+          "        }",
+          "        System.out.println(ans[0] + \" \" + ans[1] + \" \" + ans[2]);",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The answers must start as -1: indices never popped have no greater element",
+        "correct": true
+      },
+      {
+        "text": "The comparison should be >= so equal values count",
+        "misconception": "lt-vs-le",
+        "whyWrong": "There are no equal values here, and the next greater element must be strictly greater anyway."
+      },
+      {
+        "text": "The loop should run from right to left",
+        "misconception": "wrong-traversal-order",
+        "whyWrong": "Left-to-right with a stack of waiting indices is a correct design. The problem is only the default for indices that are never resolved."
+      },
+      {
+        "text": "The stack should hold values instead of indices",
+        "misconception": "concept-confusion",
+        "whyWrong": "Indices are needed to know WHERE to write the answer when an element is resolved."
+      }
+    ],
+    "explanation": "3 and 2 are never popped (nothing greater follows them), so their answers keep the initial value. The answer for 'no greater element' is -1, so the array must start filled with -1 (Java's new int[] starts at 0).",
+    "watchedVars": [
+      "ans",
+      "waiting"
+    ]
+  },
+  {
+    "id": "stk-ng-007",
+    "subconcepts": [
+      "monotonic-stack",
+      "next-greater-element"
+    ],
+    "type": "bug",
+    "difficulty": "hard",
+    "stem": "For [2, 2, 3, 1] the program should print 3 3 -1 -1 (strictly greater). Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": [
+          "a = [2, 2, 3, 1]",
+          "res = [-1] * len(a)",
+          "st = []",
+          "for i in range(len(a)):",
+          "    while st and a[i] >= a[st[-1]]:",
+          "        res[st.pop()] = a[i]",
+          "    st.append(i)",
+          "print(*res)"
+        ],
+        "lineTags": {
+          "2": "next-greater-element",
+          "5": "monotonic-stack",
+          "6": "next-greater-element"
+        },
+        "bugLine": 5
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int a[] = {2, 2, 3, 1}, n = 4;",
+          "    int res[4] = {-1, -1, -1, -1}, st[4], top = -1;",
+          "    for (int i = 0; i < n; i++) {",
+          "        while (top >= 0 && a[i] >= a[st[top]]) res[st[top--]] = a[i];",
+          "        st[++top] = i;",
+          "    }",
+          "    printf(\"%d %d %d %d\\n\", res[0], res[1], res[2], res[3]);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "4": "next-greater-element",
+          "6": "monotonic-stack",
+          "7": "monotonic-stack"
+        },
+        "bugLine": 6
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "3 3 -1 -1",
+      "fixed": {
+        "python": [
+          "a = [2, 2, 3, 1]",
+          "res = [-1] * len(a)",
+          "st = []",
+          "for i in range(len(a)):",
+          "    while st and a[i] > a[st[-1]]:",
+          "        res[st.pop()] = a[i]",
+          "    st.append(i)",
+          "print(*res)"
+        ],
+        "c": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int a[] = {2, 2, 3, 1}, n = 4;",
+          "    int res[4] = {-1, -1, -1, -1}, st[4], top = -1;",
+          "    for (int i = 0; i < n; i++) {",
+          "        while (top >= 0 && a[i] > a[st[top]]) res[st[top--]] = a[i];",
+          "        st[++top] = i;",
+          "    }",
+          "    printf(\"%d %d %d %d\\n\", res[0], res[1], res[2], res[3]);",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The pop condition: it must be strictly greater (>), not >=",
+        "correct": true
+      },
+      {
+        "text": "The default value: res should start at 0",
+        "misconception": "nge-default-value",
+        "whyWrong": "-1 is the right default for 'no greater element'; the last two entries are correct."
+      },
+      {
+        "text": "Indices should be pushed before the while loop",
+        "misconception": "monotonic-stack-direction",
+        "whyWrong": "Pushing i first would make a[i] compare with itself and pop immediately; the push belongs after the pops."
+      },
+      {
+        "text": "The stack should be emptied at the end, setting the remaining answers",
+        "misconception": "nge-default-value",
+        "whyWrong": "The remaining indices already hold -1 from the initialisation, so nothing needs to be done at the end."
+      }
+    ],
+    "explanation": "With >= the second 2 'resolves' the first 2, printing 2 3 -1 -1. An equal value is not greater, so the first 2 must wait for 3: use >.",
+    "watchedVars": [
+      "st",
+      "res"
+    ]
+  },
+  {
+    "id": "stk-ng-008",
+    "subconcepts": [
+      "monotonic-stack",
+      "next-greater-element"
+    ],
+    "type": "fill_line",
+    "difficulty": "medium",
+    "stem": "Which line completes the algorithm so that it prints 8 8 -1 4 -1 -1 and then 3 3 -1?",
+    "variants": {
+      "python": {
+        "code": [
+          "def next_greater(a):",
+          "    res = [-1] * len(a)",
+          "    st = []",
+          "    for i in range(len(a)):",
+          "        /*__BLANK__*/",
+          "            res[st.pop()] = a[i]",
+          "        st.append(i)",
+          "    return res",
+          "print(*next_greater([5, 3, 8, 3, 4, 1]))",
+          "print(*next_greater([2, 2, 3]))"
+        ],
+        "lineTags": {
+          "2": "next-greater-element",
+          "5": "monotonic-stack",
+          "6": "next-greater-element",
+          "7": "monotonic-stack"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "void next_greater(const int *a, int n) {",
+          "    int res[16], st[16], top = -1;",
+          "    for (int i = 0; i < n; i++) res[i] = -1;",
+          "    for (int i = 0; i < n; i++) {",
+          "        /*__BLANK__*/",
+          "            res[st[top--]] = a[i];",
+          "        st[++top] = i;",
+          "    }",
+          "    for (int i = 0; i < n; i++) printf(i ? \" %d\" : \"%d\", res[i]);",
+          "    printf(\"\\n\");",
+          "}",
+          "int main(void) {",
+          "    int x[] = {5, 3, 8, 3, 4, 1}, y[] = {2, 2, 3};",
+          "    next_greater(x, 6);",
+          "    next_greater(y, 3);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "4": "next-greater-element",
+          "6": "monotonic-stack",
+          "7": "next-greater-element",
+          "8": "monotonic-stack"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "8 8 -1 4 -1 -1\n3 3 -1"
+    },
+    "options": [
+      {
+        "text": "while the stack is not empty and a[i] > a[top]",
+        "correct": true,
+        "code": {
+          "python": "while st and a[i] > a[st[-1]]:",
+          "c": "while (top >= 0 && a[i] > a[st[top]])"
+        }
+      },
+      {
+        "text": "while the stack is not empty and a[i] >= a[top]",
+        "misconception": "lt-vs-le",
+        "whyWrong": "An equal value would resolve the waiting index: [2, 2, 3] would give 2 3 -1 instead of 3 3 -1.",
+        "code": {
+          "python": "while st and a[i] >= a[st[-1]]:",
+          "c": "while (top >= 0 && a[i] >= a[st[top]])"
+        }
+      },
+      {
+        "text": "while the stack is not empty and a[i] < a[top]",
+        "misconception": "monotonic-stack-direction",
+        "whyWrong": "That resolves indices when a SMALLER value arrives: it computes the next smaller element.",
+        "code": {
+          "python": "while st and a[i] < a[st[-1]]:",
+          "c": "while (top >= 0 && a[i] < a[st[top]])"
+        }
+      },
+      {
+        "text": "while the stack is not empty and a[i] > top (the stored index itself)",
+        "misconception": "concept-confusion",
+        "whyWrong": "The stack holds INDICES; comparing a value with an index is meaningless. The comparison must be with a[top].",
+        "code": {
+          "python": "while st and a[i] > st[-1]:",
+          "c": "while (top >= 0 && a[i] > st[top])"
+        }
+      }
+    ],
+    "explanation": "The stack holds indices still waiting for a greater value. When a[i] is strictly greater than the value at the top index, that index is resolved with a[i] and popped, repeatedly. Strictly: [2, 2, 3] gives 3 3 -1.",
+    "watchedVars": [
+      "st",
+      "res"
+    ]
+  },
+  {
+    "id": "stk-ng-009",
+    "subconcepts": [
+      "previous-smaller",
+      "monotonic-stack"
+    ],
+    "type": "compute",
+    "difficulty": "hard",
+    "stem": "What list does f return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(a):",
+          "    out, st = [], []",
+          "    for x in a:",
+          "        while st and st[-1] >= x:",
+          "            st.pop()",
+          "        out.append(st[-1] if st else -1)",
+          "        st.append(x)",
+          "    return out"
+        ],
+        "lineTags": {
+          "4": "monotonic-stack",
+          "6": "previous-smaller",
+          "7": "monotonic-stack"
+        },
+        "verifyCode": [
+          "def f(a):",
+          "    out, st = [], []",
+          "    for x in a:",
+          "        while st and st[-1] >= x:",
+          "            st.pop()",
+          "        out.append(st[-1] if st else -1)",
+          "        st.append(x)",
+          "    return out",
+          "for t in [[4, 2, 5, 2, 3], [1, 2, 3], [3, 2, 1], [2, 2], [6, 1, 4, 3, 5]]:",
+          "    print(f(t))"
+        ]
+      },
+      "java": {
+        "code": [
+          "static List<Integer> f(int[] a) {",
+          "    List<Integer> out = new ArrayList<>();",
+          "    ArrayDeque<Integer> st = new ArrayDeque<>();",
+          "    for (int x : a) {",
+          "        while (!st.isEmpty() && st.peek() >= x) st.pop();",
+          "        out.add(st.isEmpty() ? -1 : st.peek());",
+          "        st.push(x);",
+          "    }",
+          "    return out;",
+          "}"
+        ],
+        "lineTags": {
+          "5": "monotonic-stack",
+          "6": "previous-smaller",
+          "7": "monotonic-stack"
+        },
+        "verifyCode": [
+          "import java.util.*;",
+          "public class Main {",
+          "    static List<Integer> f(int[] a) {",
+          "        List<Integer> out = new ArrayList<>();",
+          "        ArrayDeque<Integer> st = new ArrayDeque<>();",
+          "        for (int x : a) {",
+          "            while (!st.isEmpty() && st.peek() >= x) st.pop();",
+          "            out.add(st.isEmpty() ? -1 : st.peek());",
+          "            st.push(x);",
+          "        }",
+          "        return out;",
+          "    }",
+          "    public static void main(String[] args) {",
+          "        int[][] tests = {{4, 2, 5, 2, 3}, {1, 2, 3}, {3, 2, 1}, {2, 2}, {6, 1, 4, 3, 5}};",
+          "        for (int[] t : tests) System.out.println(f(t));",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "For each element, the nearest element to its LEFT that is strictly smaller (-1 if none)",
+        "correct": true,
+        "code": {
+          "python": [
+            "def g(a):",
+            "    out = []",
+            "    for i in range(len(a)):",
+            "        v = -1",
+            "        for j in range(i - 1, -1, -1):",
+            "            if a[j] < a[i]:",
+            "                v = a[j]",
+            "                break",
+            "        out.append(v)",
+            "    return out",
+            "for t in [[4, 2, 5, 2, 3], [1, 2, 3], [3, 2, 1], [2, 2], [6, 1, 4, 3, 5]]:",
+            "    print(g(t))"
+          ]
+        }
+      },
+      {
+        "text": "For each element, the nearest element to its RIGHT that is strictly smaller (-1 if none)",
+        "misconception": "wrong-traversal-order",
+        "whyWrong": "Each answer is taken from the stack when x arrives, i.e. from values seen EARLIER (to the left).",
+        "code": {
+          "python": [
+            "def g(a):",
+            "    out = []",
+            "    for i in range(len(a)):",
+            "        v = -1",
+            "        for j in range(i + 1, len(a)):",
+            "            if a[j] < a[i]:",
+            "                v = a[j]",
+            "                break",
+            "        out.append(v)",
+            "    return out",
+            "for t in [[4, 2, 5, 2, 3], [1, 2, 3], [3, 2, 1], [2, 2], [6, 1, 4, 3, 5]]:",
+            "    print(g(t))"
+          ]
+        }
+      },
+      {
+        "text": "For each element, the nearest element to its left that is smaller OR EQUAL (-1 if none)",
+        "misconception": "lt-vs-le",
+        "whyWrong": "Values >= x are popped before the answer is read, so an equal value can never be the answer. For [2, 2] f gives [-1, -1].",
+        "code": {
+          "python": [
+            "def g(a):",
+            "    out = []",
+            "    for i in range(len(a)):",
+            "        v = -1",
+            "        for j in range(i - 1, -1, -1):",
+            "            if a[j] <= a[i]:",
+            "                v = a[j]",
+            "                break",
+            "        out.append(v)",
+            "    return out",
+            "for t in [[4, 2, 5, 2, 3], [1, 2, 3], [3, 2, 1], [2, 2], [6, 1, 4, 3, 5]]:",
+            "    print(g(t))"
+          ]
+        }
+      },
+      {
+        "text": "For each element, the nearest element to its left that is strictly GREATER (-1 if none)",
+        "misconception": "monotonic-stack-direction",
+        "whyWrong": "Larger-or-equal values are popped, so only smaller values survive on the stack. For [1, 2, 3] f gives [-1, 1, 2].",
+        "code": {
+          "python": [
+            "def g(a):",
+            "    out = []",
+            "    for i in range(len(a)):",
+            "        v = -1",
+            "        for j in range(i - 1, -1, -1):",
+            "            if a[j] > a[i]:",
+            "                v = a[j]",
+            "                break",
+            "        out.append(v)",
+            "    return out",
+            "for t in [[4, 2, 5, 2, 3], [1, 2, 3], [3, 2, 1], [2, 2], [6, 1, 4, 3, 5]]:",
+            "    print(g(t))"
+          ]
+        }
+      }
+    ],
+    "explanation": "Before recording x's answer, every stack value >= x is popped, so the top (if any) is the nearest earlier value strictly smaller than x. Popped values can never be the answer for later elements either: x is smaller or equal and closer. This is the previous smaller element.",
+    "watchedVars": [
+      "st",
+      "out"
+    ]
+  },
+  {
+    "id": "stk-ng-010",
+    "subconcepts": [
+      "monotonic-stack"
+    ],
+    "type": "logic_flow",
+    "difficulty": "medium",
+    "stem": "For a = [5, 1, 4, 2, 3, 6] the program counts how many times an index is popped in total. What does it print?",
+    "variants": {
+      "python": {
+        "code": [
+          "a = [5, 1, 4, 2, 3, 6]",
+          "st, pops = [], 0",
+          "for i in range(len(a)):",
+          "    while st and a[i] > a[st[-1]]:",
+          "        st.pop()",
+          "        pops += 1",
+          "    st.append(i)",
+          "print(pops)"
+        ],
+        "lineTags": {
+          "4": "monotonic-stack",
+          "6": "monotonic-stack",
+          "7": "monotonic-stack"
+        }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int a[] = {5, 1, 4, 2, 3, 6}, n = 6;",
+          "    int st[6], top = -1, pops = 0;",
+          "    for (int i = 0; i < n; i++) {",
+          "        while (top >= 0 && a[i] > a[st[top]]) { top--; pops++; }",
+          "        st[++top] = i;",
+          "    }",
+          "    printf(\"%d\\n\", pops);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "6": "monotonic-stack",
+          "7": "monotonic-stack"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "5",
+        "correct": true
+      },
+      {
+        "text": "6",
+        "misconception": "off-by-one-bound",
+        "whyWrong": "The last index (6) is pushed but never popped: nothing comes after it."
+      },
+      {
+        "text": "3",
+        "misconception": "concept-confusion",
+        "whyWrong": "6 pops three indices (values 3, 4 and 5), but that is not all: earlier, 4 popped the 1 and 3 popped the 2."
+      },
+      {
+        "text": "2",
+        "misconception": "monotonic-stack-direction",
+        "whyWrong": "An index is popped whenever a strictly GREATER value arrives: 1 by 4, 2 by 3, and 3, 4, 5 by 6 — five pops."
+      }
+    ],
+    "explanation": "i0 push 5. i1 push 1. i2: 4 > 1 pop (1), push 4. i3 push 2. i4: 3 > 2 pop (2), 3 < 4 stop, push 3. i5: 6 pops 3, 4, 5 (5). Total 5; only the 6 is left.",
+    "watchedVars": [
+      "st",
+      "pops"
+    ]
+  }
+]

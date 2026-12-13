@@ -1,0 +1,184 @@
+---
+node: ds.stack.recursion-sim
+title: "Simulating recursion with a stack"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Explain how the **call stack** runs recursion, frame by frame.
+- Rewrite a recursive traversal or computation as a **loop with an explicit stack**.
+- Get the visiting order right by **pushing children in reverse**.
+- Estimate the stack space of a recursive function and of its iterative version.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="call-stack-frames,recursion-to-stack,push-order-reversal,explicit-stack-dfs">
+
+Every function call pushes a **frame** (its arguments, local variables and where to continue) on the **call stack**; `return` pops it. The most recent call always finishes first — LIFO.
+
+So recursion can be replaced by a loop that does the same bookkeeping on your own stack:
+
+```
+push the first piece of work
+while the stack is not empty:
+    pop a piece of work
+    if it is a base case: handle it
+    else: push the smaller pieces it depends on
+```
+
+**Order.** The piece pushed **last** is popped **first**. To handle children in their natural order (left before right), push them in **reverse** (right first).
+
+Why bother? The explicit stack lives on the heap, so it does not hit the call-stack limit (Python's recursion limit is about 1000 frames), and it makes the order of work visible — which is exactly what exam trace questions ask about.
+
+<Callout>A queue instead of a stack turns depth-first into breadth-first (level order). The data structure, not the loop, decides the order.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="explicit-stack-dfs,push-order-reversal">
+
+Iterative preorder of the tree 1 → (2, 3), 2 → (4, 5). Children are pushed right first.
+
+<StackViz frames={[
+  { op: "start", items: [1], note: "push the root" },
+  { op: "pop 1", items: [3, 2], note: "visit 1; push 3, then 2 (reverse)   · visited: 1" },
+  { op: "pop 2", items: [3, 5, 4], note: "visit 2; push 5, then 4   · visited: 1 2" },
+  { op: "pop 4", items: [3, 5], note: "leaf   · visited: 1 2 4" },
+  { op: "pop 5", items: [3], note: "leaf   · visited: 1 2 4 5" },
+  { op: "pop 3", items: [], note: "leaf   · visited: 1 2 4 5 3 — same as recursive preorder" }
+]} />
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="recursion-to-stack,explicit-stack-dfs,call-stack-frames">
+
+<WorkedExample id="we1" title="Recursive and iterative preorder agree (Python)" lang="python" subconcepts="explicit-stack-dfs,push-order-reversal"
+  code={`kids = {1: [2, 3], 2: [4, 5]}
+def rec(v, out):
+    out.append(v)
+    for c in kids.get(v, []):
+        rec(c, out)
+def it(root):
+    st, out = [root], []
+    while st:
+        v = st.pop()
+        out.append(v)
+        for c in reversed(kids.get(v, [])):
+            st.append(c)
+    return out
+r = []
+rec(1, r)
+print(r, it(1))`}
+  output="[1, 2, 4, 5, 3] [1, 2, 4, 5, 3]"
+  steps={[
+    { line: 4, note: "Recursive: visit, then recurse into children in order. The call stack holds the unfinished calls.", vars: {} },
+    { line: 9, note: "Iterative: pop the most recent work item — like returning to the most recent call.", vars: { st: "[1]" } },
+    { line: 11, note: "Push children in reverse so the first child is on top.", vars: { st: "[3, 2]", out: "[1]" } },
+    { line: 9, note: "Pop 2, push 5 and 4.", vars: { st: "[3, 5, 4]", out: "[1, 2]" } },
+    { line: 9, note: "Pop 4, 5, 3 (leaves).", vars: { st: "[]", out: "[1, 2, 4, 5, 3]" } },
+    { line: 16, note: "Both give the same order.", vars: {}, out: "[1, 2, 4, 5, 3] [1, 2, 4, 5, 3]" }
+  ]} />
+
+<WorkedExample id="we2" title="Factorial: calls, then returns (C)" lang="c" subconcepts="call-stack-frames,recursion-to-stack"
+  code={`#include <stdio.h>
+int main(void) {
+    int n = 5, st[16], top = -1;
+    while (n > 1) st[++top] = n--;
+    long result = 1;
+    while (top >= 0) result *= st[top--];
+    printf("%ld\\n", result);
+    return 0;
+}`}
+  output="120"
+  steps={[
+    { line: 4, note: "The 'calls': fact(5) waits for fact(4)… — save each pending n. Stack: 5 4 3 2.", vars: { st: "[5, 4, 3, 2]", top: "3" } },
+    { line: 5, note: "Base case fact(1) = 1.", vars: { result: "1" } },
+    { line: 6, note: "The 'returns' happen in LIFO order: 2, then 3, 4, 5.", vars: { result: "120", top: "-1" } },
+    { line: 7, note: "The recursive version would have 5 frames on the call stack at the deepest point.", vars: {}, out: "120" }
+  ]} />
+
+<WorkedExample id="we3" title="Depth-first search on a graph (Java)" lang="java" subconcepts="explicit-stack-dfs,push-order-reversal"
+  code={`import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        int[][] adj = {{1, 2}, {3}, {3}, {}};
+        boolean[] seen = new boolean[4];
+        ArrayDeque<Integer> st = new ArrayDeque<>();
+        st.push(0);
+        StringBuilder out = new StringBuilder();
+        while (!st.isEmpty()) {
+            int v = st.pop();
+            if (seen[v]) continue;
+            seen[v] = true;
+            out.append(v).append(' ');
+            for (int k = adj[v].length - 1; k >= 0; k--) if (!seen[adj[v][k]]) st.push(adj[v][k]);
+        }
+        System.out.println(out.toString().trim());
+    }
+}`}
+  output="0 1 3 2"
+  steps={[
+    { line: 10, note: "Pop 0, mark it, visit it.", vars: { out: "0" } },
+    { line: 14, note: "Push neighbours in reverse: 2, then 1 (1 on top).", vars: { st: "[2, 1]" } },
+    { line: 10, note: "Pop 1, visit, push 3.", vars: { st: "[2, 3]", out: "0 1" } },
+    { line: 10, note: "Pop 3, visit (no neighbours).", vars: { st: "[2]", out: "0 1 3" } },
+    { line: 11, note: "Pop 2, visit; its neighbour 3 is already seen.", vars: { st: "[]", out: "0 1 3 2" } },
+    { line: 16, note: "Graphs need the seen check: node 3 is reachable twice.", vars: {}, out: "0 1 3 2" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="call-stack-frames">
+
+| | Call-stack limit | When it is exceeded | Explicit stack |
+| --- | --- | --- | --- |
+| **C / C++** | fixed thread stack (often 8 MB on Linux) | segmentation fault (stack overflow) | array or `std::stack` / `std::vector` |
+| **Java** | thread stack size (`-Xss`) | `StackOverflowError` | `ArrayDeque` |
+| **Python** | recursion limit ≈ 1000 (`sys.getrecursionlimit()`) | `RecursionError` | `list` |
+
+None of these languages guarantees tail-call optimisation, so even tail-recursive code uses one frame per call.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="push-order-reversal,explicit-stack-dfs,call-stack-frames">
+
+<Trap title="Pushing children in natural order" misconception="stack-push-order-reversal">Pushing left then right visits right first. Push in reverse to match the recursive order.</Trap>
+
+<Trap title="Using a queue" misconception="stack-fifo-confusion">A queue gives breadth-first order (1 2 3 4 5), not the depth-first order of recursion (1 2 4 5 3).</Trap>
+
+<Trap title="Forgetting the base case" misconception="recursion-base-case">In the loop, a base case must not push anything new — otherwise the stack never empties, just as recursion without a base case never returns.</Trap>
+
+<Trap title="Preorder vs other orders" misconception="wrong-traversal-order">Visiting when a node is popped gives preorder. Inorder and postorder need extra bookkeeping (a "visited" flag or a second stack).</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="call-stack-frames,explicit-stack-dfs">
+
+| | Time | Stack space |
+| --- | --- | --- |
+| Recursive or iterative DFS of n nodes | O(n) | O(height) recursive; O(n) worst case iterative (all siblings pushed) |
+| `fact(n)` recursive | O(n) | O(n) frames |
+| naive `fib(n)` recursive or simulated | O(2^n) roughly | O(n) depth |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="recursion-to-stack,push-order-reversal,call-stack-frames,explicit-stack-dfs">
+
+<CheatSheet>
+
+- Each call = one frame on the call stack; returns happen LIFO
+- Loop: push start → pop → base case? handle : push sub-problems
+- Push children in REVERSE to visit them in order
+- Stack → depth-first; queue → breadth-first
+- Graphs: keep a seen set
+- fact(n): O(n) frames · Python limit ≈ 1000
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="push-order-reversal,explicit-stack-dfs">
+
+<CheckYourself ids="stk-rs-002,stk-rs-004,stk-rs-005,stk-rs-006" />
+
+</Section>

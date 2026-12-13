@@ -1,0 +1,185 @@
+---
+node: ds.stack.balanced
+title: "Balanced parentheses"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Decide whether a string of `()`, `[]`, `{}` is balanced, writing the stack after each character.
+- Name the **three ways** a string can fail: wrong type, closer on an empty stack, openers left at the end.
+- Write the checker in C, C++, Java and Python, and spot the classic bugs in someone else's.
+- Explain why counters are not enough when there is more than one bracket type.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="balanced-push-open,balanced-match-close,balanced-empty-at-end,balanced-mismatch-type">
+
+A string is **balanced** when every closer closes the **most recent** unclosed opener of the **same type**, and nothing is left open at the end. "Most recent" is exactly what a stack gives you.
+
+1. **Opener** `(` `[` `{` → push it.
+2. **Closer** `)` `]` `}` → the stack must be **non-empty**, and the popped opener must be its **partner**. Otherwise: not balanced.
+3. **End** → balanced only if the stack is **empty**.
+
+| String | What happens | Balanced? |
+| --- | --- | --- |
+| `{[()]}` | every closer meets its partner; stack ends empty | yes |
+| `([)]` | `)` pops `[` — wrong type | no |
+| `())` | the second `)` finds an empty stack | no |
+| `(()` | one `(` is left at the end | no |
+
+<Callout>Counting `(` and `)` is not enough: `)(` has one of each. With a single bracket type a counter works if it is never allowed below zero and ends at zero. With several types even that fails (`([)]`): only a stack remembers the **order**.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="balanced-push-open,balanced-match-close">
+
+Checking `{[()]}` and then the broken `{[(])}`.
+
+<StackViz frames={[
+  { op: "{", items: ["{"], note: "opener: push" },
+  { op: "[", items: ["{", "["], note: "push" },
+  { op: "(", items: ["{", "[", "("], note: "push" },
+  { op: ")", items: ["{", "["], note: "pop ( — partner of ) ✓" },
+  { op: "]", items: ["{"], note: "pop [ ✓" },
+  { op: "}", items: [], note: "pop { ✓ — stack empty at the end: BALANCED" },
+  { op: "now {[(])}", items: ["{", "[", "("], note: "after { [ (" },
+  { op: "]", items: ["{", "["], note: "pop ( — but ] needs [ ✗ NOT BALANCED (stop here)" }
+]} />
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="balanced-push-open,balanced-match-close,balanced-empty-at-end">
+
+<WorkedExample id="we1" title="The checker (Python)" lang="python" subconcepts="balanced-push-open,balanced-match-close,balanced-empty-at-end"
+  code={`PAIRS = {')': '(', ']': '[', '}': '{'}
+def balanced(s):
+    st = []
+    for ch in s:
+        if ch in '([{':
+            st.append(ch)
+        elif not st or st.pop() != PAIRS[ch]:
+            return False
+    return not st
+print(balanced("{[()()]}"), balanced("(()"))`}
+  output="True False"
+  steps={[
+    { line: 1, note: "Each closer maps to the opener it needs.", vars: {} },
+    { line: 6, note: "{ [ ( are pushed.", vars: { st: "['{', '[', '(']" } },
+    { line: 7, note: ") : stack not empty, pop ( = PAIRS[')'] ✓.", vars: { st: "['{', '[']" } },
+    { line: 6, note: "( pushed, ) pops it ✓.", vars: { st: "['{', '[']" } },
+    { line: 7, note: "] pops [ ✓, } pops { ✓.", vars: { st: "[]" } },
+    { line: 9, note: "Stack empty at the end: True.", vars: { st: "[]" } },
+    { line: 9, note: "For (() : ( ( pushed, ) pops one, the loop ends with ['('] left → not st is False.", vars: { st: "['(']" } },
+    { line: 10, note: "Printed.", vars: {}, out: "True False" }
+  ]} />
+
+<WorkedExample id="we2" title="Type mismatch (C)" lang="c" subconcepts="balanced-mismatch-type,balanced-match-close"
+  code={`#include <stdio.h>
+int balanced(const char *s) {
+    char st[32];
+    int top = -1;
+    for (int i = 0; s[i]; i++) {
+        char c = s[i];
+        if (c == '(' || c == '[' || c == '{') { st[++top] = c; continue; }
+        char want = c == ')' ? '(' : c == ']' ? '[' : '{';
+        if (top < 0 || st[top--] != want) return 0;
+    }
+    return top == -1;
+}
+int main(void) {
+    printf("%d %d\\n", balanced("([)]"), balanced("[{}]"));
+    return 0;
+}`}
+  output="0 1"
+  steps={[
+    { line: 7, note: "([)] : ( and [ are pushed.", vars: { top: "1", st: "([" } },
+    { line: 8, note: ") needs '('.", vars: { want: "(" } },
+    { line: 9, note: "Pop gives '[' ≠ '(' → return 0. The order of openers matters.", vars: { top: "0" } },
+    { line: 9, note: "[{}] : [ { pushed, } pops { ✓, ] pops [ ✓.", vars: { top: "-1" } },
+    { line: 11, note: "top == -1: balanced, returns 1.", vars: {} },
+    { line: 14, note: "Printed.", vars: {}, out: "0 1" }
+  ]} />
+
+<WorkedExample id="we3" title="Extra closer and leftover opener (Java)" lang="java" subconcepts="balanced-empty-at-end,balanced-match-close"
+  code={`import java.util.ArrayDeque;
+public class Main {
+    static String check(String s) {
+        ArrayDeque<Character> st = new ArrayDeque<>();
+        for (int i = 0; i < s.length(); i++) {
+            if (s.charAt(i) == '(') { st.push('('); continue; }
+            if (st.isEmpty()) return "extra ) at " + i;
+            st.pop();
+        }
+        return st.isEmpty() ? "ok" : st.size() + " left open";
+    }
+    public static void main(String[] args) {
+        System.out.println(check("(())") + ", " + check("())") + ", " + check("((()"));
+    }
+}`}
+  output="ok, extra ) at 2, 2 left open"
+  steps={[
+    { line: 6, note: "(()) : push, push; each ) pops one.", vars: { st: "[]" } },
+    { line: 10, note: "Stack empty → ok.", vars: {} },
+    { line: 7, note: "()) : at index 2 the second ) finds an empty stack → reported at once.", vars: { st: "[]", i: "2" } },
+    { line: 10, note: "((() : three pushes, one pop → 2 left open.", vars: { st: "[(, (]" } },
+    { line: 13, note: "Printed.", vars: {}, out: "ok, extra ) at 2, 2 left open" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="balanced-match-close,balanced-push-open">
+
+| | Stack | Closer → opener | Pop on empty |
+| --- | --- | --- | --- |
+| **C** | `char st[N]`, `top` | ternary or `switch` | must test `top < 0` first — reading `st[-1]` is undefined behaviour |
+| **C++** | `std::stack<char>` | `std::map` or `switch` | `top()` / `pop()` on empty is undefined behaviour — test `empty()` |
+| **Java** | `ArrayDeque<Character>` | `Map.of(')', '(', …)` or ternary | `pop()` throws `NoSuchElementException` |
+| **Python** | `list` | dict `{')': '(', …}` | `pop()` raises `IndexError` |
+
+<Callout>Test emptiness **before** popping: `if not st or st.pop() != PAIRS[ch]` relies on `or` short-circuiting. Writing the two tests in the other order pops an empty stack.</Callout>
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="balanced-mismatch-type,balanced-empty-at-end,balanced-match-close">
+
+<Trap title="Ignoring the bracket type" misconception="balanced-ignore-type">`([)]` has matching counts but is not balanced. The popped opener must be the partner of the closer.</Trap>
+
+<Trap title="Forgetting the final check" misconception="balanced-ignore-leftover">`(()` never causes a mismatch inside the loop. Only `return not st` catches the opener left behind.</Trap>
+
+<Trap title="Closer on an empty stack" misconception="stack-overflow-check-wrong">`())` must be rejected when the second `)` arrives. Skipping it, or popping anyway, is wrong (and undefined behaviour in C/C++).</Trap>
+
+<Trap title="Comparing without popping" misconception="stack-pop-is-peek">Checking `st[-1]` but not popping leaves matched openers behind; `{[]}` is then rejected.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="balanced-push-open">
+
+| | Cost | Why |
+| --- | --- | --- |
+| Time | O(n) | one push or one pop per character |
+| Space | O(n) | worst case all openers: `(((((` |
+
+With a single bracket type a counter does it in O(1) space.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="balanced-push-open,balanced-match-close,balanced-empty-at-end,balanced-mismatch-type">
+
+<CheatSheet>
+
+- Opener → push · closer → stack non-empty AND popped == partner · end → stack empty
+- Three failures: wrong type `([)]` · empty stack `())` · leftover `(()`
+- Test empty before popping (short-circuit `or` / `||`)
+- Counters work for ONE type only (never negative, end at 0)
+- O(n) time, O(n) space
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="balanced-match-close,balanced-empty-at-end">
+
+<CheckYourself ids="stk-bal-001,stk-bal-003,stk-bal-004,stk-bal-010" />
+
+</Section>

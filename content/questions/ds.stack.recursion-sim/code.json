@@ -1,0 +1,449 @@
+[
+  {
+    "id": "stk-rs-004",
+    "subconcepts": ["explicit-stack-dfs", "push-order-reversal"],
+    "type": "output",
+    "difficulty": "easy",
+    "stem": "Node 1 has children 2 (left) and 3 (right); node 2 has children 4 (left) and 5 (right). What does this program print?",
+    "variants": {
+      "python": {
+        "code": [
+          "left = {1: 2, 2: 4}",
+          "right = {1: 3, 2: 5}",
+          "st, out = [1], []",
+          "while st:",
+          "    node = st.pop()",
+          "    out.append(node)",
+          "    if node in right:",
+          "        st.append(right[node])",
+          "    if node in left:",
+          "        st.append(left[node])",
+          "print(*out)"
+        ],
+        "lineTags": { "5": "explicit-stack-dfs", "8": "push-order-reversal", "10": "push-order-reversal" }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int left[6] = {0, 2, 4, 0, 0, 0};",
+          "    int right[6] = {0, 3, 5, 0, 0, 0};",
+          "    int st[8], top = -1;",
+          "    st[++top] = 1;",
+          "    while (top >= 0) {",
+          "        int node = st[top--];",
+          "        printf(\"%d \", node);",
+          "        if (right[node]) st[++top] = right[node];",
+          "        if (left[node]) st[++top] = left[node];",
+          "    }",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": { "8": "explicit-stack-dfs", "10": "push-order-reversal", "11": "push-order-reversal" }
+      }
+    },
+    "options": [
+      { "text": "1 2 4 5 3", "correct": true },
+      { "text": "1 3 2 5 4", "misconception": "stack-push-order-reversal", "whyWrong": "That would happen if left were pushed before right. Here right is pushed first, so left is popped first." },
+      { "text": "1 2 3 4 5", "misconception": "stack-fifo-confusion", "whyWrong": "That is level order, which needs a queue. A stack goes deep first: after 2 come its children 4 and 5, before 3." },
+      { "text": "4 2 5 1 3", "misconception": "wrong-traversal-order", "whyWrong": "That is inorder. Here each node is printed as soon as it is popped, before its children: preorder." }
+    ],
+    "explanation": "Pop 1, print it, push 3 then 2. Pop 2, print, push 5 then 4. Pop 4, then 5, then 3. Output 1 2 4 5 3 — the same as recursive preorder.",
+    "watchedVars": ["st", "out", "node"]
+  },
+  {
+    "id": "stk-rs-005",
+    "subconcepts": ["explicit-stack-dfs", "push-order-reversal"],
+    "type": "trace",
+    "difficulty": "medium",
+    "stem": "What does the stack hold (bottom → top) right after node 2 has been processed?",
+    "variants": {
+      "python": {
+        "code": [
+          "children = {1: [2, 3], 2: [4, 5]}",
+          "stack = [1]",
+          "order = []",
+          "while stack:",
+          "    v = stack.pop()",
+          "    order.append(v)",
+          "    for c in reversed(children.get(v, [])):",
+          "        stack.append(c)",
+          "print(order)"
+        ],
+        "lineTags": { "5": "explicit-stack-dfs", "7": "push-order-reversal", "8": "push-order-reversal" },
+        "verifyCode": [
+          "children = {1: [2, 3], 2: [4, 5]}",
+          "stack = [1]",
+          "order = []",
+          "while stack:",
+          "    v = stack.pop()",
+          "    order.append(v)",
+          "    for c in reversed(children.get(v, [])):",
+          "        stack.append(c)",
+          "    if v == 2:",
+          "        print(*stack)"
+        ]
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Map<Integer, List<Integer>> children = Map.of(1, List.of(2, 3), 2, List.of(4, 5));",
+          "        ArrayDeque<Integer> stack = new ArrayDeque<>();",
+          "        stack.push(1);",
+          "        List<Integer> order = new ArrayList<>();",
+          "        while (!stack.isEmpty()) {",
+          "            int v = stack.pop();",
+          "            order.add(v);",
+          "            List<Integer> cs = children.getOrDefault(v, List.of());",
+          "            for (int k = cs.size() - 1; k >= 0; k--) stack.push(cs.get(k));",
+          "        }",
+          "        System.out.println(order);",
+          "    }",
+          "}"
+        ],
+        "lineTags": { "9": "explicit-stack-dfs", "12": "push-order-reversal" },
+        "verifyCode": [
+          "import java.util.*;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Map<Integer, List<Integer>> children = Map.of(1, List.of(2, 3), 2, List.of(4, 5));",
+          "        ArrayDeque<Integer> stack = new ArrayDeque<>();",
+          "        stack.push(1);",
+          "        List<Integer> order = new ArrayList<>();",
+          "        while (!stack.isEmpty()) {",
+          "            int v = stack.pop();",
+          "            order.add(v);",
+          "            List<Integer> cs = children.getOrDefault(v, List.of());",
+          "            for (int k = cs.size() - 1; k >= 0; k--) stack.push(cs.get(k));",
+          "            if (v == 2) {",
+          "                List<Integer> bottomToTop = new ArrayList<>(stack);",
+          "                Collections.reverse(bottomToTop);",
+          "                StringBuilder sb = new StringBuilder();",
+          "                for (int x : bottomToTop) sb.append(sb.length() > 0 ? \" \" : \"\").append(x);",
+          "                System.out.println(sb);",
+          "            }",
+          "        }",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      { "text": "3 5 4", "correct": true },
+      { "text": "3 4 5", "misconception": "stack-push-order-reversal", "whyWrong": "The children are pushed in REVERSE (5 first, then 4), so 4 ends up on top." },
+      { "text": "4 5 3", "misconception": "stack-print-order", "whyWrong": "That lists the stack top first. Bottom → top, 3 (pushed when 1 was processed) is at the bottom." },
+      { "text": "5 4", "misconception": "stack-pop-is-peek", "whyWrong": "3 is still waiting: it was pushed under 2 when node 1 was processed and has not been popped yet." }
+    ],
+    "explanation": "Pop 1: push 3, then 2 (reversed). Stack 3 2. Pop 2: push 5, then 4. Stack 3 5 4 (bottom → top). Next pops: 4, 5, 3.",
+    "watchedVars": ["stack", "order", "v"]
+  },
+  {
+    "id": "stk-rs-006",
+    "subconcepts": ["push-order-reversal"],
+    "type": "bug",
+    "difficulty": "medium",
+    "stem": "This iterative traversal should print the same order as recursive preorder, 1 2 4 5 3, but it prints 1 3 2 5 4. Which line is wrong?",
+    "variants": {
+      "python": {
+        "code": [
+          "kids = {1: [2, 3], 2: [4, 5], 3: [], 4: [], 5: []}",
+          "def preorder(root):",
+          "    todo, seen = [root], []",
+          "    while todo:",
+          "        node = todo.pop()",
+          "        seen.append(node)",
+          "        for c in kids[node]:",
+          "            todo.append(c)",
+          "    return seen",
+          "print(*preorder(1))"
+        ],
+        "lineTags": { "5": "explicit-stack-dfs", "7": "push-order-reversal", "8": "push-order-reversal" },
+        "bugLine": 7
+      },
+      "java": {
+        "code": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    static int[][] kids = {{}, {2, 3}, {4, 5}, {}, {}, {}};",
+          "    public static void main(String[] args) {",
+          "        ArrayDeque<Integer> todo = new ArrayDeque<>();",
+          "        todo.push(1);",
+          "        StringBuilder seen = new StringBuilder();",
+          "        while (!todo.isEmpty()) {",
+          "            int node = todo.pop();",
+          "            seen.append(seen.length() > 0 ? \" \" : \"\").append(node);",
+          "            for (int k = 0; k < kids[node].length; k++) todo.push(kids[node][k]);",
+          "        }",
+          "        System.out.println(seen);",
+          "    }",
+          "}"
+        ],
+        "lineTags": { "9": "explicit-stack-dfs", "11": "push-order-reversal" },
+        "bugLine": 11
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "1 2 4 5 3",
+      "fixed": {
+        "python": [
+          "kids = {1: [2, 3], 2: [4, 5], 3: [], 4: [], 5: []}",
+          "def preorder(root):",
+          "    todo, seen = [root], []",
+          "    while todo:",
+          "        node = todo.pop()",
+          "        seen.append(node)",
+          "        for c in reversed(kids[node]):",
+          "            todo.append(c)",
+          "    return seen",
+          "print(*preorder(1))"
+        ],
+        "java": [
+          "import java.util.ArrayDeque;",
+          "public class Main {",
+          "    static int[][] kids = {{}, {2, 3}, {4, 5}, {}, {}, {}};",
+          "    public static void main(String[] args) {",
+          "        ArrayDeque<Integer> todo = new ArrayDeque<>();",
+          "        todo.push(1);",
+          "        StringBuilder seen = new StringBuilder();",
+          "        while (!todo.isEmpty()) {",
+          "            int node = todo.pop();",
+          "            seen.append(seen.length() > 0 ? \" \" : \"\").append(node);",
+          "            for (int k = kids[node].length - 1; k >= 0; k--) todo.push(kids[node][k]);",
+          "        }",
+          "        System.out.println(seen);",
+          "    }",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      { "text": "The children must be pushed in reverse order (last child first)", "correct": true },
+      { "text": "The node must be visited after its children are pushed", "misconception": "wrong-traversal-order", "whyWrong": "Visiting before or after pushing makes no difference to the order of visits; the push order decides which child is popped first." },
+      { "text": "A queue must be used instead of a stack", "misconception": "stack-fifo-confusion", "whyWrong": "A queue gives level order (1 2 3 4 5), not preorder." },
+      { "text": "The root must not be put on the stack at the start", "misconception": "recursion-base-case", "whyWrong": "The root is the first frame of the simulated recursion; without it the loop never runs." }
+    ],
+    "explanation": "Pushing 2 then 3 puts 3 on top, so 3's subtree is visited before 2's. Recursive preorder visits the first child first, so the children must be pushed last-to-first.",
+    "watchedVars": ["todo", "seen", "node"]
+  },
+  {
+    "id": "stk-rs-007",
+    "subconcepts": ["explicit-stack-dfs", "recursion-to-stack"],
+    "type": "fill_line",
+    "difficulty": "medium",
+    "stem": "Which line completes the loop so that it prints 1 2 4 5 3 (depth-first, like recursion)?",
+    "variants": {
+      "python": {
+        "code": [
+          "kids = {1: [2, 3], 2: [4, 5]}",
+          "st, out = [1], []",
+          "while st:",
+          "    /*__BLANK__*/",
+          "    out.append(node)",
+          "    for c in reversed(kids.get(node, [])):",
+          "        st.append(c)",
+          "print(*out)"
+        ],
+        "lineTags": { "4": "explicit-stack-dfs", "6": "push-order-reversal", "7": "recursion-to-stack" }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Map<Integer, int[]> kids = Map.of(1, new int[]{2, 3}, 2, new int[]{4, 5});",
+          "        ArrayDeque<Integer> st = new ArrayDeque<>();",
+          "        st.push(1);",
+          "        StringBuilder out = new StringBuilder();",
+          "        while (!st.isEmpty()) {",
+          "            /*__BLANK__*/",
+          "            out.append(out.length() > 0 ? \" \" : \"\").append(node);",
+          "            int[] cs = kids.getOrDefault(node, new int[0]);",
+          "            for (int k = cs.length - 1; k >= 0; k--) st.push(cs[k]);",
+          "        }",
+          "        System.out.println(out);",
+          "    }",
+          "}"
+        ],
+        "lineTags": { "9": "explicit-stack-dfs", "12": "push-order-reversal" }
+      }
+    },
+    "verify": { "kind": "fill_line", "expectedOutput": "1 2 4 5 3" },
+    "options": [
+      { "text": "take the node from the top of the stack (pop)", "correct": true, "code": { "python": "node = st.pop()", "java": "int node = st.pop();" } },
+      { "text": "take the node from the bottom of the stack", "misconception": "stack-fifo-confusion", "whyWrong": "Taking the oldest item makes it a queue: the traversal becomes level order, 1 2 3 4 5.", "code": { "python": "node = st.pop(0)", "java": "int node = st.pollLast();" } },
+      { "text": "read the top without removing it", "misconception": "stack-pop-is-peek", "whyWrong": "The node is never removed, so the loop keeps visiting it and pushing its children: it never ends.", "code": { "python": "node = st[-1]", "java": "int node = st.peek();" } },
+      { "text": "take the smallest node on the stack", "misconception": "concept-confusion", "whyWrong": "Choosing by value ignores the order in which work was saved; here it visits 1 2 3 4 5.", "code": { "python": "node = min(st); st.remove(node)", "java": "int node = Collections.min(st); st.remove(node);" } }
+    ],
+    "explanation": "Simulating recursion means always continuing with the most recently saved work: pop from the top. With children pushed in reverse, that reproduces the recursive order 1 2 4 5 3.",
+    "watchedVars": ["st", "out", "node"]
+  },
+  {
+    "id": "stk-rs-008",
+    "subconcepts": ["recursion-to-stack", "call-stack-frames"],
+    "type": "compute",
+    "difficulty": "hard",
+    "stem": "What does f(n) return for n ≥ 0?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(n):",
+          "    st, total = [n], 0",
+          "    while st:",
+          "        k = st.pop()",
+          "        if k <= 1:",
+          "            total += k",
+          "        else:",
+          "            st.append(k - 1)",
+          "            st.append(k - 2)",
+          "    return total"
+        ],
+        "lineTags": { "4": "recursion-to-stack", "6": "call-stack-frames", "8": "recursion-to-stack", "9": "recursion-to-stack" },
+        "verifyCode": [
+          "def f(n):",
+          "    st, total = [n], 0",
+          "    while st:",
+          "        k = st.pop()",
+          "        if k <= 1:",
+          "            total += k",
+          "        else:",
+          "            st.append(k - 1)",
+          "            st.append(k - 2)",
+          "    return total",
+          "print(*[f(n) for n in [0, 1, 2, 5, 7, 10]])"
+        ]
+      },
+      "c": {
+        "code": [
+          "long f(int n) {",
+          "    int st[64], top = -1;",
+          "    long total = 0;",
+          "    st[++top] = n;",
+          "    while (top >= 0) {",
+          "        int k = st[top--];",
+          "        if (k <= 1) total += k;",
+          "        else { st[++top] = k - 1; st[++top] = k - 2; }",
+          "    }",
+          "    return total;",
+          "}"
+        ],
+        "lineTags": { "6": "recursion-to-stack", "7": "call-stack-frames", "8": "recursion-to-stack" },
+        "verifyCode": [
+          "#include <stdio.h>",
+          "long f(int n) {",
+          "    int st[64], top = -1;",
+          "    long total = 0;",
+          "    st[++top] = n;",
+          "    while (top >= 0) {",
+          "        int k = st[top--];",
+          "        if (k <= 1) total += k;",
+          "        else { st[++top] = k - 1; st[++top] = k - 2; }",
+          "    }",
+          "    return total;",
+          "}",
+          "int main(void) {",
+          "    int ns[] = {0, 1, 2, 5, 7, 10};",
+          "    for (int i = 0; i < 6; i++) printf(i ? \" %ld\" : \"%ld\", f(ns[i]));",
+          "    printf(\"\\n\");",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The n-th Fibonacci number, with F(0) = 0 and F(1) = 1",
+        "correct": true,
+        "code": { "python": [
+          "def fib(n):",
+          "    a, b = 0, 1",
+          "    for _ in range(n):",
+          "        a, b = b, a + b",
+          "    return a",
+          "print(*[fib(n) for n in [0, 1, 2, 5, 7, 10]])"
+        ] }
+      },
+      {
+        "text": "The number of calls a naive recursive fib(n) would make",
+        "misconception": "recursion-base-case",
+        "whyWrong": "Counting calls would add 1 for EVERY popped value. f adds k only at the leaves (0 or 1), which sums to the Fibonacci number itself.",
+        "code": { "python": [
+          "def calls(n):",
+          "    return 1 if n <= 1 else 1 + calls(n - 1) + calls(n - 2)",
+          "print(*[calls(n) for n in [0, 1, 2, 5, 7, 10]])"
+        ] }
+      },
+      {
+        "text": "2 to the power n",
+        "misconception": "complexity-miscount",
+        "whyWrong": "The work grows roughly like 2^n, but the returned value is the sum of the leaf values: f(5) is 5, not 32.",
+        "code": { "python": [
+          "print(*[2 ** n for n in [0, 1, 2, 5, 7, 10]])"
+        ] }
+      },
+      {
+        "text": "n factorial",
+        "misconception": "concept-confusion",
+        "whyWrong": "Nothing is multiplied; values are only added at the leaves. f(5) is 5, not 120.",
+        "code": { "python": [
+          "import math",
+          "print(*[math.factorial(n) for n in [0, 1, 2, 5, 7, 10]])"
+        ] }
+      }
+    ],
+    "explanation": "It simulates fib(n) = fib(n-1) + fib(n-2) with fib(0) = 0, fib(1) = 1: instead of calling, it pushes the two sub-problems; a popped 0 or 1 is a base case and is added to the total. The total is the sum of all base-case values reached, which is F(n).",
+    "watchedVars": ["st", "total", "k"]
+  },
+  {
+    "id": "stk-rs-009",
+    "subconcepts": ["explicit-stack-dfs", "call-stack-frames"],
+    "type": "logic_flow",
+    "difficulty": "medium",
+    "stem": "Same tree as before (1 → 2, 3; 2 → 4, 5). The program prints the largest stack size reached. What does it print?",
+    "variants": {
+      "python": {
+        "code": [
+          "kids = {1: [2, 3], 2: [4, 5]}",
+          "st, most = [1], 1",
+          "while st:",
+          "    v = st.pop()",
+          "    for c in reversed(kids.get(v, [])):",
+          "        st.append(c)",
+          "    most = max(most, len(st))",
+          "print(most)"
+        ],
+        "lineTags": { "4": "explicit-stack-dfs", "6": "explicit-stack-dfs", "7": "call-stack-frames" }
+      },
+      "c": {
+        "code": [
+          "#include <stdio.h>",
+          "int main(void) {",
+          "    int first[6] = {0, 2, 4, 0, 0, 0}, second[6] = {0, 3, 5, 0, 0, 0};",
+          "    int st[8], top = 0, most = 1;",
+          "    st[0] = 1;",
+          "    while (top >= 0) {",
+          "        int v = st[top--];",
+          "        if (second[v]) st[++top] = second[v];",
+          "        if (first[v]) st[++top] = first[v];",
+          "        if (top + 1 > most) most = top + 1;",
+          "    }",
+          "    printf(\"%d\\n\", most);",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": { "7": "explicit-stack-dfs", "9": "explicit-stack-dfs", "10": "call-stack-frames" }
+      }
+    },
+    "options": [
+      { "text": "3", "correct": true },
+      { "text": "5", "misconception": "concept-confusion", "whyWrong": "5 is the number of nodes. Nodes are popped as they are visited, so never all five wait at once." },
+      { "text": "2", "misconception": "off-by-one-bound", "whyWrong": "After 2 is popped, 5 and 4 are pushed on top of the waiting 3: three items." },
+      { "text": "4", "misconception": "stack-pop-is-peek", "whyWrong": "That would count node 2 as still on the stack; it was popped before its children were pushed." }
+    ],
+    "explanation": "Sizes after each step: start 1; pop 1, push 3, 2 → 2; pop 2, push 5, 4 → 3; pop 4 → 2; pop 5 → 1; pop 3 → 0. The maximum is 3.",
+    "watchedVars": ["st", "most"]
+  }
+]

@@ -5,7 +5,7 @@ Status as of 2026-12-13. ✅ built and exercised · 🟡 built, partial or not e
 
 ## The honest headline
 
-The **engine and every feature area exist**; the **content is at roughly 1–7 % of the volume targets**. Only one leaf (`ds.stack.basics`) has a lesson, banked questions, a template, flashcards and coding problems in its subtree. The spec expects content to be written "topic by topic, across sessions"; `npm run content:stats` and `/admin/content` list exactly what is missing, in priority order.
+The **engine and every feature area exist**; the **content is at roughly 1–7 % of the volume targets**. All seven Stacks leaves have a full lesson (3 execution-verified worked examples each), 9–48 banked questions and ≥10 flashcards; five have parametric templates (6 templates, 2,688 verified pool instances). No other topic has content yet. The spec expects content to be written "topic by topic, across sessions"; `npm run content:stats` and `/admin/content` list exactly what is missing, in priority order.
 
 ## By section
 
@@ -19,7 +19,7 @@ The **engine and every feature area exist**; the **content is at roughly 1–7 %
 | 5 | Stack (Next 16, Drizzle, Piston 4 runtimes, Shiki, CodeMirror, ts-fsrs, Serwist, Dexie, Anthropic, Recharts, Vitest, Playwright, compose) | ✅ | Full `docker compose up -d --build` verified: app image builds (fonts self-hosted, no network needed), migrates, seeds, serves; all 5 Playwright flows pass against the container; C (with sanitizers), Java, Python and Groq reachable from it |
 | 6.1 | Syllabus map, strict, all nodes | ✅ | 228 leaves (183 Paper 2, 37 English, 8 extended), 64 misconception tags |
 | 6.2 | Topic states, pure module, tested | ✅ | `lib/engine/state.ts`, every (state × event) pair tested |
-| 6.3 | Lesson structure + visualizers | 🟡 | Lesson renderer, worked-example stepper and StackViz done. ArrayViz, MatrixViz, LinkedListViz, QueueViz, TreeViz, HeapViz, HashTableViz, RecursionTreeViz, DPTableViz, StringPointerViz, CallStackViz, VariableTableViz **not built yet** (the shared frame player exists) |
+| 6.3 | Lesson structure + visualizers | 🟡 | Worked-example outputs are verified by execution in `content:verify`. Lesson renderer, worked-example stepper and StackViz done. ArrayViz, MatrixViz, LinkedListViz, QueueViz, TreeViz, HeapViz, HashTableViz, RecursionTreeViz, DPTableViz, StringPointerViz, CallStackViz, VariableTableViz **not built yet** (the shared frame player exists) |
 | 6.4 | 13 question types, language variants | ✅ | All verification kinds implemented; coding problems in coding mode |
 | 6.5 | Coverage matrix, Gauntlet, completion rule | ✅ | Re-queues fresh variants per missed misconception |
 | 6.6 | Doubts + 2-fresh-variants-on-2-days resolution | ✅ | Timezone-aware days |
@@ -31,7 +31,7 @@ The **engine and every feature area exist**; the **content is at roughly 1–7 %
 | 7 | Writing Lab: editor, checks, AI grading, rewrite + diff, error log, drills, knowledge bank, calibration | ✅ | AI grading + calibration run via Groq (2 calibration answers: MAE 3 marks, grader slightly harsh; need ≥10 per task) |
 | 7.1 | English skills use topic states/doubts/weak | ❌ | Drills and writing do not yet drive Track E topic states (D-016) |
 | 8 | Practice modes 1–10 | 🟡 | All present; coding mock has no auto-lock at time-up (shows "time is up") |
-| 9.2 | Parametric generators, mutation operators, Piston-derived answers | 🟡 | Framework + pool done; **1 template** (target 300). Mutation operators are implemented per template, not yet as a shared library covering all 18 listed operators |
+| 9.2 | Parametric generators, mutation operators, Piston-derived answers | 🟡 | Framework + pool done; **6 templates** (target 300). Mutation operators are implemented per template, not yet as a shared library covering all 18 listed operators |
 | 9.3 | Verification pipeline | ✅ | Execution ×3, sanitizers (ASan+UBSan verified), warnings, nondeterminism, pg_trgm near-duplicates, theory blind passes (run via Groq: gpt-oss-120b + qwen3.8-27b; all 513 rows servable) |
 | 9.4 | Banked questions; LLM drafting via Message Batches | 🟡 | 47 authored for one leaf; `content:generate:llm` not built |
 | 9.5 | Volume targets | ❌ | See `npm run content:stats` |

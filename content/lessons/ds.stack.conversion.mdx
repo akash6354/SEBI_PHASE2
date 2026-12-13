@@ -1,0 +1,238 @@
+---
+node: ds.stack.conversion
+title: "Infix to postfix and prefix"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Convert any infix expression to **postfix** with an operator stack, writing the stack and the output after every character.
+- Apply the **pop rule** exactly: higher precedence always pops; equal precedence pops only for left-associative operators.
+- Handle **parentheses**: `(` waits on the stack, `)` pops back to it, and neither ever reaches the output.
+- Convert infix to **prefix**, both by hand and with the reverse–convert–reverse method, without the associativity trap.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="infix-postfix-algorithm,operator-precedence-stack,associativity-pop-rule,parentheses-handling">
+
+In **infix** the operator sits between its operands: `a + b * c`. You need precedence rules and brackets to know what is computed first.
+In **postfix** (Reverse Polish) the operator comes after its operands: `a b c * +`. In **prefix** (Polish) it comes before: `+ a * b c`.
+Postfix and prefix need no brackets and no precedence rules: the order of the symbols says everything.
+
+| Infix | Postfix | Prefix |
+| --- | --- | --- |
+| `a+b` | `ab+` | `+ab` |
+| `a+b*c` | `abc*+` | `+a*bc` |
+| `(a+b)*c` | `ab+c*` | `*+abc` |
+| `a-b-c` | `ab-c-` | `--abc` |
+| `a^b^c` | `abc^^` | `^a^bc` |
+
+**The operator-stack algorithm (infix → postfix).** Scan left to right:
+
+1. **Operand** → straight to the output.
+2. **`(`** → push.
+3. **`)`** → pop operators to the output until the `(`; pop the `(` and throw it away.
+4. **Operator `c`** → while the top of the stack is an operator that must go first, pop it to the output; then push `c`.
+   The top goes first if it has **higher** precedence than `c`, or **equal** precedence and `c` is **left-associative**.
+5. **End** → pop everything left on the stack to the output.
+
+Precedence: `^` (3) > `*` `/` (2) > `+` `-` (1). `+ - * /` are left-associative; `^` is right-associative.
+
+<Callout>Why equal precedence pops for `-` but not for `^`: `a-b-c` means `(a-b)-c`, so the first `-` must be applied first and leave the stack first. `a^b^c` means `a^(b^c)`, so the first `^` has to wait for the second.</Callout>
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="infix-postfix-algorithm,operator-precedence-stack">
+
+Converting `a+b*c-d`. The stack holds waiting operators; the note shows the output so far.
+
+<StackViz frames={[
+  { op: "start", items: [], note: "output: (empty)" },
+  { op: "read a", items: [], note: "operand → output: a" },
+  { op: "read +", items: ["+"], note: "stack empty, push +   · output: a" },
+  { op: "read b", items: ["+"], note: "output: ab" },
+  { op: "read *", items: ["+", "*"], note: "+ has LOWER precedence than *, so it stays; push *   · output: ab" },
+  { op: "read c", items: ["+", "*"], note: "output: abc" },
+  { op: "read -", items: ["+"], note: "* is higher than -: pop it   · output: abc*" },
+  { op: "  …", items: [], note: "+ has EQUAL precedence and - is left-associative: pop it too   · output: abc*+" },
+  { op: "push -", items: ["-"], note: "output: abc*+" },
+  { op: "read d", items: ["-"], note: "output: abc*+d" },
+  { op: "end", items: [], note: "pop the rest   · output: abc*+d-" }
+]} />
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="infix-postfix-algorithm,parentheses-handling,associativity-pop-rule">
+
+<WorkedExample id="we1" title="No brackets: precedence and left associativity (Python)" lang="python" subconcepts="infix-postfix-algorithm,operator-precedence-stack"
+  code={`PREC = {'+': 1, '-': 1, '*': 2, '/': 2}
+def to_postfix(e):
+    out, st = [], []
+    for c in e:
+        if c.isalpha():
+            out.append(c)
+        else:
+            while st and PREC[st[-1]] >= PREC[c]:
+                out.append(st.pop())
+            st.append(c)
+    while st:
+        out.append(st.pop())
+    return ''.join(out)
+print(to_postfix("a+b*c-d"))`}
+  output="abc*+d-"
+  steps={[
+    { line: 1, note: "Only left-associative operators here, so 'pop while top >= c' is the whole rule.", vars: {} },
+    { line: 6, note: "a is an operand: output.", vars: { c: "a", st: "[]", out: "a" } },
+    { line: 10, note: "+ : stack empty, push.", vars: { c: "+", st: "[+]", out: "a" } },
+    { line: 6, note: "b → output.", vars: { c: "b", st: "[+]", out: "ab" } },
+    { line: 8, note: "* : is PREC[+] = 1 >= PREC[*] = 2? No. Nothing pops.", vars: { c: "*", st: "[+]", out: "ab" } },
+    { line: 10, note: "Push *.", vars: { c: "*", st: "[+, *]", out: "ab" } },
+    { line: 6, note: "c → output.", vars: { c: "c", st: "[+, *]", out: "abc" } },
+    { line: 9, note: "- : PREC[*] = 2 >= 1, pop * to the output.", vars: { c: "-", st: "[+]", out: "abc*" } },
+    { line: 9, note: "PREC[+] = 1 >= 1 (equal, left-associative): pop + too.", vars: { c: "-", st: "[]", out: "abc*+" } },
+    { line: 10, note: "Push -.", vars: { c: "-", st: "[-]", out: "abc*+" } },
+    { line: 6, note: "d → output.", vars: { c: "d", st: "[-]", out: "abc*+d" } },
+    { line: 12, note: "End: pop what is left.", vars: { st: "[]", out: "abc*+d-" } },
+    { line: 14, note: "Printed.", vars: {}, out: "abc*+d-" }
+  ]} />
+
+<WorkedExample id="we2" title="Brackets on both sides (C)" lang="c" subconcepts="parentheses-handling,infix-postfix-algorithm"
+  code={`#include <stdio.h>
+int prec(char c) { return (c == '*' || c == '/') ? 2 : (c == '(' ? 0 : 1); }
+int main(void) {
+    const char *e = "(a+b)*(c-d)";
+    char st[16], out[16];
+    int top = -1, k = 0;
+    for (int i = 0; e[i]; i++) {
+        char c = e[i];
+        if (c >= 'a' && c <= 'z') out[k++] = c;
+        else if (c == '(') st[++top] = c;
+        else if (c == ')') {
+            while (st[top] != '(') out[k++] = st[top--];
+            top--;
+        } else {
+            while (top >= 0 && prec(st[top]) >= prec(c)) out[k++] = st[top--];
+            st[++top] = c;
+        }
+    }
+    while (top >= 0) out[k++] = st[top--];
+    out[k] = '\\0';
+    printf("%s\\n", out);
+    return 0;
+}`}
+  output="ab+cd-*"
+  steps={[
+    { line: 2, note: "Giving '(' precedence 0 means no operator ever pops it: it is a wall on the stack.", vars: {} },
+    { line: 10, note: "'(' is pushed.", vars: { st: "(", out: "" } },
+    { line: 9, note: "a → output.", vars: { st: "(", out: "a" } },
+    { line: 16, note: "+ : top is '(' (precedence 0), nothing pops; push +.", vars: { st: "(+", out: "a" } },
+    { line: 9, note: "b → output.", vars: { st: "(+", out: "ab" } },
+    { line: 12, note: "')' pops + to the output...", vars: { st: "(", out: "ab+" } },
+    { line: 13, note: "...then top-- discards the '('. No bracket is written.", vars: { st: "", out: "ab+" } },
+    { line: 16, note: "* : stack empty, push.", vars: { st: "*", out: "ab+" } },
+    { line: 10, note: "'(' pushed on top of *.", vars: { st: "*(", out: "ab+" } },
+    { line: 16, note: "c → output, then - is pushed above the '('.", vars: { st: "*(-", out: "ab+c" } },
+    { line: 12, note: "d → output; ')' pops - and discards '('.", vars: { st: "*", out: "ab+cd-" } },
+    { line: 19, note: "End: pop *.", vars: { st: "", out: "ab+cd-*" } },
+    { line: 21, note: "Printed.", vars: {}, out: "ab+cd-*" }
+  ]} />
+
+<WorkedExample id="we3" title="Right-associative ^ (Java)" lang="java" subconcepts="associativity-pop-rule,operator-precedence-stack"
+  code={`import java.util.ArrayDeque;
+public class Main {
+    static int prec(char c) { return c == '^' ? 3 : (c == '*' || c == '/') ? 2 : 1; }
+    public static void main(String[] args) {
+        String e = "a^b^c*d";
+        StringBuilder out = new StringBuilder();
+        ArrayDeque<Character> st = new ArrayDeque<>();
+        for (char c : e.toCharArray()) {
+            if (Character.isLetter(c)) { out.append(c); continue; }
+            while (!st.isEmpty() && (prec(st.peek()) > prec(c) || (prec(st.peek()) == prec(c) && c != '^')))
+                out.append(st.pop());
+            st.push(c);
+        }
+        while (!st.isEmpty()) out.append(st.pop());
+        System.out.println(out);
+    }
+}`}
+  output="abc^^d*"
+  steps={[
+    { line: 9, note: "a → output.", vars: { st: "[]", out: "a" } },
+    { line: 12, note: "First ^ : stack empty, push.", vars: { st: "[^]", out: "a" } },
+    { line: 9, note: "b → output.", vars: { st: "[^]", out: "ab" } },
+    { line: 10, note: "Second ^ : equal precedence, but c is '^' (right-associative), so the waiting ^ does NOT pop.", vars: { st: "[^]", out: "ab" } },
+    { line: 12, note: "Push it: two ^ waiting.", vars: { st: "[^, ^]", out: "ab" } },
+    { line: 9, note: "c → output.", vars: { st: "[^, ^]", out: "abc" } },
+    { line: 11, note: "* : both ^ have higher precedence (3 > 2): pop them, top first.", vars: { st: "[]", out: "abc^^" } },
+    { line: 12, note: "Push *.", vars: { st: "[*]", out: "abc^^" } },
+    { line: 14, note: "d → output, then the end pops *.", vars: { st: "[]", out: "abc^^d*" } },
+    { line: 15, note: "Printed: (a^(b^c))*d.", vars: {}, out: "abc^^d*" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="infix-postfix-algorithm,infix-prefix">
+
+The algorithm is identical in every language; what differs is the stack API and the meaning of `^`.
+
+| | Operator stack | Peek / pop | `^` in the language itself |
+| --- | --- | --- | --- |
+| **C** | `char st[N]` + `top` | `st[top]` / `st[top--]` | bitwise XOR — never power |
+| **C++** | `std::stack<char>` | `st.top()` then `st.pop()` (pop returns void) | bitwise XOR |
+| **Java** | `ArrayDeque<Character>` | `peek()` / `pop()` | bitwise XOR (power is `Math.pow`) |
+| **Python** | `list` | `st[-1]` / `st.pop()` | bitwise XOR (power is `**`, also right-associative) |
+
+<Callout>In conversion questions `^` means **exponentiation**, right-associative, by convention of the question — not the `^` operator of the language.</Callout>
+
+**Infix → prefix.** By hand: fully bracket the expression, then move each operator to just **before** its left operand. `(a+b)*c` → `*(+ab)c` → `*+abc`.
+
+With a stack: reverse the infix and swap `(` with `)`, convert to postfix **with the associativity rule reversed** (equal-precedence `+ - * /` stay; equal `^` pops), then reverse the result. For `a-b-c`: reverse → `c-b-a` → postfix `cba--` → reverse → `--abc`.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="associativity-pop-rule,parentheses-handling,operator-precedence-stack,infix-prefix">
+
+<Trap title="Popping lower precedence" misconception="conversion-precedence-pop">Only waiting operators of **higher** (or equal, left-associative) precedence are popped. In `a+b*c` the `+` stays when `*` arrives: the answer is `abc*+`, not `ab+c*`.</Trap>
+
+<Trap title="Equal precedence and associativity" misconception="conversion-associativity">`a-b+c` → `ab-c+` (equal, left-associative: pop). `a^b^c` → `abc^^` (equal, right-associative: do not pop).</Trap>
+
+<Trap title="Brackets in the output" misconception="conversion-paren-output">Postfix and prefix never contain brackets. If you wrote `(ab+)c*`, you copied a bracket.</Trap>
+
+<Trap title="Emptying the stack in the wrong order" misconception="stack-fifo-confusion">At the end, operators leave from the **top**: in `a+b*c` the stack is `+ *` and the output ends `*+`.</Trap>
+
+<Trap title="Prefix by reversing the postfix" misconception="conversion-associativity">Prefix is not the postfix read backwards: `ab+c*` reversed is `*c+ba`, but the prefix is `*+abc`. And reverse–convert–reverse with the normal pop rule turns `a-b-c` into `-a-bc`, which means `a-(b-c)`.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="infix-postfix-algorithm">
+
+| | Cost | Why |
+| --- | --- | --- |
+| Time | O(n) | every symbol is read once; every operator is pushed once and popped once |
+| Extra space | O(n) | the operator stack (worst case: all operators wait, e.g. `a^b^c^d` or deep brackets) plus the output |
+
+The inner `while` loop does not make it O(n²): across the whole scan it pops at most as many operators as were pushed.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="infix-postfix-algorithm,associativity-pop-rule,parentheses-handling,infix-prefix">
+
+<CheatSheet>
+
+- Operand → output · `(` → push · `)` → pop to output until `(`, discard `(`
+- Operator `c`: pop while top is higher, or equal and `c` is left-associative; then push `c`
+- End: pop everything (top first)
+- Precedence `^` > `* /` > `+ -` · only `^` is right-associative
+- `a+b*c` → `abc*+` · `(a+b)*c` → `ab+c*` · `a-b-c` → `ab-c-` · `a^b^c` → `abc^^`
+- Prefix: bracket fully, move operators before operands · `(a+b)*c` → `*+abc` · `a-b-c` → `--abc`
+- O(n) time, O(n) stack
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="infix-postfix-algorithm,associativity-pop-rule">
+
+<CheckYourself ids="stk-cv-001,stk-cv-003,stk-cv-005,stk-cv-010" />
+
+</Section>

@@ -1,0 +1,205 @@
+---
+node: ds.stack.evaluation
+title: "Postfix and prefix evaluation"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Evaluate any **postfix** expression with an operand stack, writing the stack after every token.
+- Say which popped value is the **left** and which is the **right** operand — in postfix and in prefix.
+- Evaluate **prefix** by scanning from the right.
+- Predict integer division results in each language, including negative values.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="postfix-eval-algorithm,operand-order-pop,prefix-eval-right-to-left">
+
+Postfix needs no brackets because every operator works on the values **just before it**. A stack keeps exactly those values.
+
+**Postfix (scan left → right):**
+
+1. **Operand** → push it.
+2. **Operator** → pop **b**, then pop **a**, push **a op b**.
+3. **End** → exactly one value is left: the answer.
+
+`8 2 -` : push 8, push 2; `-` pops b = 2, a = 8 and pushes 8 − 2 = **6**.
+
+<Callout>The **first** value popped is the **right** operand, because it was pushed **last**. For `+` and `*` the order does not matter; for `-` and `/` it decides the answer.</Callout>
+
+**Prefix (scan right → left):** the same loop run over the reversed tokens. Now the **left** operand is pushed last, so the **first** value popped is the **left** operand: pop **a**, then **b**, push **a op b**.
+
+`- 8 2` : from the right push 2, push 8; `-` pops a = 8, b = 2 and pushes **6**.
+
+| | Scan | First pop is | Push |
+| --- | --- | --- | --- |
+| Postfix | left → right | right operand **b** | a op b |
+| Prefix | right → left | left operand **a** | a op b |
+
+A well-formed expression never pops an empty stack and leaves exactly one value. Counting helps: each operand adds 1, each operator needs 2 and leaves 1.
+
+</Section>
+
+<Section id="visual" kind="visual" title="Watch it happen" subconcepts="postfix-eval-algorithm,operand-order-pop">
+
+Evaluating the postfix expression `5 1 2 + 4 * + 3 -`.
+
+<StackViz frames={[
+  { op: "start", items: [], note: "empty stack" },
+  { op: "5", items: [5], note: "push" },
+  { op: "1", items: [5, 1], note: "push" },
+  { op: "2", items: [5, 1, 2], note: "push" },
+  { op: "+", items: [5, 3], note: "pop b = 2, a = 1 → push 1 + 2 = 3" },
+  { op: "4", items: [5, 3, 4], note: "push" },
+  { op: "*", items: [5, 12], note: "pop b = 4, a = 3 → push 12" },
+  { op: "+", items: [17], note: "pop b = 12, a = 5 → push 17" },
+  { op: "3", items: [17, 3], note: "push" },
+  { op: "-", items: [14], note: "pop b = 3, a = 17 → push 17 - 3 = 14. Answer: 14" }
+]} />
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="postfix-eval-algorithm,prefix-eval-right-to-left,eval-int-division">
+
+<WorkedExample id="we1" title="Postfix evaluation (Python)" lang="python" subconcepts="postfix-eval-algorithm,operand-order-pop"
+  code={`def evaluate(expr):
+    st = []
+    for tok in expr.split():
+        if tok.isdigit():
+            st.append(int(tok))
+        else:
+            b = st.pop()
+            a = st.pop()
+            if tok == '+':
+                st.append(a + b)
+            elif tok == '-':
+                st.append(a - b)
+            else:
+                st.append(a * b)
+    return st.pop()
+print(evaluate("5 1 2 + 4 * + 3 -"))`}
+  output="14"
+  steps={[
+    { line: 5, note: "5, 1, 2 are pushed.", vars: { st: "[5, 1, 2]" } },
+    { line: 7, note: "+ : b = pop() = 2 (pushed last).", vars: { st: "[5, 1]", b: "2" } },
+    { line: 8, note: "a = pop() = 1.", vars: { st: "[5]", a: "1", b: "2" } },
+    { line: 10, note: "Push a + b = 3.", vars: { st: "[5, 3]" } },
+    { line: 14, note: "4 is pushed; * pops b = 4, a = 3 and pushes 12.", vars: { st: "[5, 12]" } },
+    { line: 10, note: "+ pops b = 12, a = 5 and pushes 17.", vars: { st: "[17]" } },
+    { line: 12, note: "3 is pushed; - pops b = 3, a = 17 and pushes a - b = 14.", vars: { st: "[14]" } },
+    { line: 16, note: "One value left: the answer.", vars: { st: "[]" }, out: "14" }
+  ]} />
+
+<WorkedExample id="we2" title="Prefix evaluation, right to left (C)" lang="c" subconcepts="prefix-eval-right-to-left,operand-order-pop"
+  code={`#include <stdio.h>
+#include <string.h>
+int st[16], top = -1;
+int main(void) {
+    const char *e = "- * 4 5 / 9 3";
+    for (int i = (int)strlen(e) - 1; i >= 0; i--) {
+        char c = e[i];
+        if (c == ' ') continue;
+        if (c >= '0' && c <= '9') { st[++top] = c - '0'; continue; }
+        int a = st[top--];
+        int b = st[top--];
+        if (c == '+') st[++top] = a + b;
+        else if (c == '-') st[++top] = a - b;
+        else if (c == '*') st[++top] = a * b;
+        else st[++top] = a / b;
+    }
+    printf("%d\\n", st[top]);
+    return 0;
+}`}
+  output="17"
+  steps={[
+    { line: 6, note: "The loop starts at the LAST character and moves left.", vars: { top: "-1" } },
+    { line: 9, note: "3, then 9 are pushed.", vars: { st: "[3, 9]" } },
+    { line: 10, note: "/ : a = pop() = 9 — the LEFT operand, because it was pushed last.", vars: { st: "[3]", a: "9" } },
+    { line: 15, note: "b = 3; push 9 / 3 = 3.", vars: { st: "[3]", a: "9", b: "3" } },
+    { line: 9, note: "5, then 4 are pushed.", vars: { st: "[3, 5, 4]" } },
+    { line: 14, note: "* : a = 4, b = 5, push 20.", vars: { st: "[3, 20]" } },
+    { line: 13, note: "- : a = 20, b = 3, push 20 - 3 = 17.", vars: { st: "[17]" } },
+    { line: 17, note: "In infix: (4 * 5) - (9 / 3).", vars: {}, out: "17" }
+  ]} />
+
+<WorkedExample id="we3" title="Negative integer division (Java)" lang="java" subconcepts="eval-int-division,operand-order-pop"
+  code={`import java.util.ArrayDeque;
+public class Main {
+    public static void main(String[] args) {
+        ArrayDeque<Integer> st = new ArrayDeque<>();
+        for (String t : "2 9 - 4 /".split(" ")) {
+            if (Character.isDigit(t.charAt(0))) { st.push(Integer.parseInt(t)); continue; }
+            int b = st.pop(), a = st.pop();
+            st.push(t.equals("-") ? a - b : a / b);
+        }
+        System.out.println(st.pop());
+    }
+}`}
+  output="-1"
+  steps={[
+    { line: 6, note: "Push 2, then 9.", vars: { st: "[2, 9]" } },
+    { line: 7, note: "- : b = 9, a = 2.", vars: { a: "2", b: "9" } },
+    { line: 8, note: "Push 2 - 9 = -7.", vars: { st: "[-7]" } },
+    { line: 7, note: "Push 4; / : b = 4, a = -7.", vars: { a: "-7", b: "4" } },
+    { line: 8, note: "Java truncates toward zero: -7 / 4 = -1 (-1.75 → -1).", vars: { st: "[-1]" } },
+    { line: 10, note: "Python's -7 // 4 would give -2 (it rounds down).", vars: {}, out: "-1" }
+  ]} />
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="eval-int-division,postfix-eval-algorithm">
+
+| | Operand stack | Integer division `-7 / 4` | Pop on empty |
+| --- | --- | --- | --- |
+| **C** | `int st[N]` + `top` | `-1` (truncates toward zero, C99+) | no check: reading `st[-1]` is undefined behaviour |
+| **C++** | `std::stack<int>` | `-1` | `top()`/`pop()` on empty is undefined behaviour |
+| **Java** | `ArrayDeque<Integer>` | `-1` | `pop()` throws `NoSuchElementException` |
+| **Python** | `list` | `-7 // 4` is `-2` (floors); `-7 / 4` is `-1.75` | `IndexError` |
+
+<Callout>Digits read as characters must be converted: in C/C++/Java `ch - '0'`, in Python `int(tok)`. Pushing `ch` itself pushes its character code (`'5'` is 53).</Callout>
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="operand-order-pop,prefix-eval-right-to-left,eval-int-division">
+
+<Trap title="Operand order in postfix" misconception="postfix-operand-order">First pop = right operand. `9 4 -` is 9 − 4 = 5, not −5. `8 2 /` is 4, not 0.</Trap>
+
+<Trap title="Operand order in prefix" misconception="postfix-operand-order">In prefix (scanning from the right) the first pop is the **left** operand. Using the postfix rule turns `- 8 2` into −6.</Trap>
+
+<Trap title="Scanning prefix from the left" misconception="prefix-scan-direction">A prefix expression starts with an operator; scanning left to right with an operand stack pops an empty stack immediately.</Trap>
+
+<Trap title="Integer division" misconception="int-div-in-expression-eval">Use integer division for integer expressions (`//` in Python). And know the direction: C/C++/Java truncate (−7/4 = −1), Python floors (−7//4 = −2).</Trap>
+
+<Trap title="Pop vs peek" misconception="stack-pop-is-peek">Both operands are popped. Reading one with peek leaves it on the stack and every later result is wrong.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="postfix-eval-algorithm">
+
+| | Cost | Why |
+| --- | --- | --- |
+| Time | O(n) | each token: one push, or two pops and one push |
+| Space | O(n) | the operand stack, worst case when operands come first (`1 2 3 4 + + +`) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="postfix-eval-algorithm,operand-order-pop,prefix-eval-right-to-left,eval-int-division">
+
+<CheatSheet>
+
+- Postfix: scan L→R · operand → push · operator → b = pop, a = pop, push a op b
+- Prefix: scan R→L · operator → a = pop, b = pop, push a op b
+- End: exactly one value left · never pop an empty stack
+- `6 2 3 * +` = 12 · `8 2 - 3 /` = 2 · `- * 2 5 3` = 7
+- −7/4: C/C++/Java −1 · Python // −2
+- O(n) time, O(n) space
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="postfix-eval-algorithm,operand-order-pop">
+
+<CheckYourself ids="stk-ev-001,stk-ev-002,stk-ev-005,stk-ev-006" />
+
+</Section>

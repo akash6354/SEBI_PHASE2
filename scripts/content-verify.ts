@@ -14,6 +14,8 @@ import { normalizeOutput } from "@/lib/runner/piston";
 import { verifyCoding } from "@/lib/coding/verify";
 import { run, runtimesAvailable } from "@/lib/runner/piston";
 import { loadTemplatePoolRows } from "@/lib/content/pool";
+import { loadLessons } from "@/lib/content/lessons";
+import { extractWorkedExamples, verifyWorkedExample } from "@/lib/verify/worked-examples";
 
 const args = process.argv.slice(2);
 const flag = (n: string) => args.includes(`--${n}`);
@@ -121,6 +123,18 @@ async function main() {
   console.log(`\ncontent:verify — ${rows.length} rows in scope: ${checked} checked (${passed} passed, ${failed} failed), ${pending} theory rows awaiting blind passes, ${skipped} unchanged`);
   console.log(`verified and servable: ${totalOk}/${all.length} rows (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
   if (pistonUp) {
+    // Lesson worked examples: the stated output must be what the program actually prints.
+    let weOk = 0;
+    for (const lesson of loadLessons().lessons) {
+      const { examples, errors } = extractWorkedExamples(lesson.body);
+      failures.push(...errors.map((e) => `lesson ${lesson.nodeId} ${e}`));
+      for (const ex of examples) {
+        const err = await verifyWorkedExample(ex, run);
+        if (err) failures.push(`lesson ${lesson.nodeId} ${ex.id} (${ex.lang}): ${err}`);
+        else weOk++;
+      }
+    }
+    console.log(`lesson worked examples: ${weOk} verified by execution`);
     const c = await verifyCoding({ fill: flag("fill-coding") });
     console.log(`coding problems: ${c.ok} verified against their reference solutions${c.failed.length ? `, ${c.failed.length} failed` : ""}`);
     failures.push(...c.failed.map((f) => `coding ${f}`));
