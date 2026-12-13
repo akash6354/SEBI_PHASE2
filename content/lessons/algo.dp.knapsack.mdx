@@ -1,0 +1,183 @@
+---
+node: algo.dp.knapsack
+title: "0/1 knapsack"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- State the 0/1 knapsack recurrence and fill the (n + 1) × (W + 1) table by hand.
+- Reduce the table to one array and explain why the capacity loop must run downward.
+- Recover which items were chosen by walking back through the table.
+- Tell 0/1, unbounded and fractional knapsack apart, and say when greedy works.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="knapsack-recurrence,knapsack-table-fill,knapsack-1d-reverse-loop,knapsack-reconstruct">
+
+**The problem.** n items, item i has weight wᵢ and value vᵢ. A bag holds total weight at most W. Choose a subset (each item **whole, at most once**) with the largest total value.
+
+Example: weights **[1, 2, 3]**, values **[6, 10, 12]**, W = **5**.
+
+**State.** K[i][w] = best value using only the first i items with capacity w.
+
+**Recurrence.** For item i (weight wᵢ, value vᵢ):
+
+- skip it → K[i − 1][w]
+- take it (only if wᵢ ≤ w) → vᵢ + K[i − 1][w − wᵢ]
+- K[i][w] = max(skip, take)
+
+**Bases.** K[0][w] = 0 (no items) and K[i][0] = 0 (no capacity).
+
+**The filled table** (rows = items considered, columns = capacity):
+
+| i \ w | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 (none) | 0 | 0 | 0 | 0 | 0 | 0 |
+| 1 (w 1, v 6) | 0 | 6 | 6 | 6 | 6 | 6 |
+| 2 (w 2, v 10) | 0 | 6 | 10 | 16 | 16 | 16 |
+| 3 (w 3, v 12) | 0 | 6 | 10 | 16 | 18 | **22** |
+
+K[3][5] = max(K[2][5], 12 + K[2][2]) = max(16, 22) = **22** (items 1 and 2).
+
+**Which items?** Walk back from K[n][W]: item i was taken exactly when K[i][w] ≠ K[i − 1][w]; then subtract its weight. 22 ≠ 16 → item 3 taken, w = 2; 10 ≠ 6 → item 2 taken, w = 0; done.
+
+**One array.** Each row reads only the row above, so keep one array dp[0..W] and loop **w from W down to wᵢ**:
+
+```python
+for i in range(n):
+    for w in range(W, wt[i] - 1, -1):     # downward!
+        dp[w] = max(dp[w], val[i] + dp[w - wt[i]])
+```
+
+Going down, dp[w − wᵢ] has not yet been updated for item i, so it still means "previous row". Going **up** lets an item be added again: that is the **unbounded** knapsack (here 30 = item 1 five times).
+
+| Variant | Rule | Method | Example answer |
+| --- | --- | --- | --- |
+| 0/1 | each item whole, at most once | DP, capacity loop downward | 22 |
+| Unbounded | unlimited copies of each item | DP, capacity loop upward | 30 |
+| Fractional | any fraction of an item | greedy by value/weight | 24 |
+
+Greedy by value/weight is optimal **only** for fractional knapsack. For 0/1 with weights [10, 20, 30], values [60, 100, 120], W = 50, greedy takes items 1 and 2 (160); the optimum is items 2 and 3 (220).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="knapsack-recurrence,knapsack-1d-reverse-loop,knapsack-reconstruct">
+
+<WorkedExample id="we1" title="Table fill and reconstruction (Python)" lang="python" subconcepts="knapsack-recurrence,knapsack-reconstruct"
+  code={`wt, val, W = [1, 2, 3], [6, 10, 12], 5
+n = len(wt)
+K = [[0] * (W + 1) for _ in range(n + 1)]
+for i in range(1, n + 1):
+    for w in range(W + 1):
+        K[i][w] = K[i - 1][w]
+        if wt[i - 1] <= w:
+            K[i][w] = max(K[i][w], val[i - 1] + K[i - 1][w - wt[i - 1]])
+
+taken, w = [], W
+for i in range(n, 0, -1):
+    if K[i][w] != K[i - 1][w]:
+        taken.append(i)
+        w -= wt[i - 1]
+print(K[n][W], sorted(taken))`}
+  output="22 [2, 3]"
+  steps={[
+    { line: 6, note: "Start from 'skip': the best without this item.", vars: {} },
+    { line: 8, note: "If it fits, compare with taking it plus the best for the remaining capacity from earlier items.", vars: {} },
+    { line: 12, note: "K[3][5] = 22 ≠ K[2][5] = 16 → item 3 taken, w = 2. K[2][2] = 10 ≠ K[1][2] = 6 → item 2 taken, w = 0.", vars: {} },
+    { line: 15, note: "Best value 22 from items 2 and 3 (1-based).", vars: {}, out: "22 [2, 3]" }
+  ]} />
+
+<WorkedExample id="we2" title="One array: downward vs upward (Java)" lang="java" subconcepts="knapsack-1d-reverse-loop"
+  code={`public class Main {
+    static int solve(int[] wt, int[] val, int W, boolean down) {
+        int[] dp = new int[W + 1];
+        for (int i = 0; i < wt.length; i++) {
+            if (down) {
+                for (int w = W; w >= wt[i]; w--) dp[w] = Math.max(dp[w], val[i] + dp[w - wt[i]]);
+            } else {
+                for (int w = wt[i]; w <= W; w++) dp[w] = Math.max(dp[w], val[i] + dp[w - wt[i]]);
+            }
+        }
+        return dp[W];
+    }
+    public static void main(String[] args) {
+        int[] wt = {1, 2, 3}, val = {6, 10, 12};
+        System.out.println(solve(wt, val, 5, true) + " " + solve(wt, val, 5, false));
+    }
+}`}
+  output="22 30"
+  steps={[
+    { line: 6, note: "Downward: dp[w - wt[i]] is still the value without item i, so each item is used at most once (0/1).", vars: {} },
+    { line: 8, note: "Upward: dp[w - wt[i]] may already contain item i, so it can be added again (unbounded).", vars: {} },
+    { line: 15, note: "0/1 gives 22; unbounded gives 30 (five copies of the weight-1 item).", vars: {}, out: "22 30" }
+  ]} />
+
+<WorkedExample id="we3" title="DP vs greedy by ratio (C)" lang="c" subconcepts="knapsack-recurrence"
+  code={`#include <stdio.h>
+int main(void) {
+    int wt[] = {10, 20, 30}, val[] = {60, 100, 120};
+    int W = 50, dp[51] = {0};
+    for (int i = 0; i < 3; i++)
+        for (int w = W; w >= wt[i]; w--)
+            if (val[i] + dp[w - wt[i]] > dp[w]) dp[w] = val[i] + dp[w - wt[i]];
+    int left = W, greedy = 0;
+    for (int i = 0; i < 3; i++)          /* already in decreasing value/weight order */
+        if (wt[i] <= left) { left -= wt[i]; greedy += val[i]; }
+    printf("%d %d\\n", dp[W], greedy);
+    return 0;
+}`}
+  output="220 160"
+  steps={[
+    { line: 7, note: "The DP considers taking or skipping every item for every capacity.", vars: {} },
+    { line: 10, note: "Greedy takes ratios 6, 5, then cannot fit the 30-kg item: 60 + 100 = 160.", vars: {} },
+    { line: 11, note: "The optimum is items 2 + 3 (20 + 30 kg) = 220.", vars: {}, out: "220 160" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="knapsack-recurrence,knapsack-1d-reverse-loop">
+
+<Trap title="Read the previous row" misconception="knap-item-reused">take = vᵢ + K[i − 1][w − wᵢ]. Using K[i][…], or an upward 1D loop, reuses the item.</Trap>
+
+<Trap title="Fitting is not choosing" misconception="knap-skip-case-dropped">Always compare with skipping: K[i][w] = max(skip, take).</Trap>
+
+<Trap title="Greedy only for fractions" misconception="knap-greedy-ratio">Value/weight greedy is optimal for fractional knapsack only.</Trap>
+
+<Trap title="Python table rows" misconception="aliasing-vs-copy">[[0] * (W + 1)] * (n + 1) makes every row the SAME list. Use a list comprehension.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="knapsack-table-fill">
+
+| | Time | Space |
+| --- | --- | --- |
+| brute force over subsets | O(2ⁿ · n) | O(n) |
+| 2D table | O(n·W) | O(n·W) |
+| 1D array | O(n·W) | O(W) — cannot reconstruct items without extra data |
+| fractional (greedy) | O(n log n) | O(1) extra |
+
+O(n·W) is **pseudo-polynomial**: polynomial in the value W, but exponential in the number of bits needed to write W.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="knapsack-recurrence,knapsack-table-fill,knapsack-1d-reverse-loop,knapsack-reconstruct">
+
+<CheatSheet>
+
+- K[i][w] = max(K[i−1][w], vᵢ + K[i−1][w−wᵢ]) if wᵢ ≤ w, else K[i−1][w]
+- Bases: row 0 and column 0 are 0; answer K[n][W]
+- 1D: loop w from W **down** to wᵢ (0/1); upward = unbounded
+- Item i taken ⇔ K[i][w] ≠ K[i−1][w]; then w −= wᵢ
+- Greedy by ratio: optimal for fractional only
+- Time O(nW) (pseudo-polynomial); space O(nW) or O(W)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="knapsack-recurrence,knapsack-1d-reverse-loop">
+
+<CheckYourself ids="knap-001,knap-002,knap-007,knap-013" />
+
+</Section>

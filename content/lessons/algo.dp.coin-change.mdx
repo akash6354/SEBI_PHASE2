@@ -1,0 +1,177 @@
+---
+node: algo.dp.coin-change
+title: "Coin change: number of ways and minimum coins"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Count the ways to make an amount with unlimited coins, as combinations or as ordered sequences, and know which loop order gives which.
+- Compute the fewest coins for an amount and report unreachable amounts safely.
+- Explain why largest-coin-first greedy can fail.
+- Switch between unlimited and single-use coins by changing the loop direction.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="coin-ways-combinations,coin-ways-loop-order,min-coins-dp,coin-unreachable">
+
+Coins **{1, 2, 5}**, unlimited supply, amount **5**.
+
+**1. Number of ways (combinations).** Order does not matter: 5 · 2+2+1 · 2+1+1+1 · 1+1+1+1+1 → **4** ways.
+
+```python
+ways = [1] + [0] * amount      # ways[0] = 1: use no coins
+for c in coins:                # coins OUTSIDE
+    for a in range(c, amount + 1):
+        ways[a] += ways[a - c]
+```
+
+| after coin | 0 | 1 | 2 | 3 | 4 | 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| (start) | 1 | 0 | 0 | 0 | 0 | 0 |
+| 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| 2 | 1 | 1 | 2 | 2 | 3 | 3 |
+| 5 | 1 | 1 | 2 | 2 | 3 | **4** |
+
+**2. Loop order matters.** With the **amount loop outside**, every coin may be the *last* coin at every amount, so 1+2+2, 2+1+2 and 2+2+1 are counted separately — that counts **ordered sequences**: **9** for amount 5.
+
+| Loops | Counts | Amount 5 with {1, 2, 5} |
+| --- | --- | --- |
+| coins outside, amounts upward | combinations (unlimited coins) | 4 |
+| amounts outside, coins inside | ordered sequences | 9 |
+| coins outside, amounts **downward** | subsets (each coin once) | 1 |
+
+**3. Minimum coins.** dp[a] = fewest coins for a.
+
+- dp[0] = 0; every other entry starts at "infinity" (unreachable)
+- dp[a] = 1 + min over coins c ≤ a of dp[a − c]
+- if dp[amount] is still infinity, report −1
+
+Coins {1, 3, 4}, amount 6 → dp = 0, 1, 2, 1, 1, 2, **2** (3 + 3).
+
+**Greedy is not safe.** Largest-first takes 4, then 1 + 1 → 3 coins. It is optimal only for special ("canonical") systems such as 1, 2, 5, 10.
+
+**Unreachable amounts.** Coins {4, 6} can never make 7. In Java or C, using `Integer.MAX_VALUE` as infinity and computing dp[a − c] + 1 overflows; use **amount + 1** as the sentinel (no real answer needs more than amount coins), or skip unreachable entries.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="coin-ways-combinations,coin-ways-loop-order,min-coins-dp,coin-unreachable">
+
+<WorkedExample id="we1" title="Combinations vs sequences (Python)" lang="python" subconcepts="coin-ways-combinations,coin-ways-loop-order"
+  code={`def combinations(coins, amount):
+    ways = [1] + [0] * amount
+    for c in coins:
+        for a in range(c, amount + 1):
+            ways[a] += ways[a - c]
+    return ways[amount]
+
+def sequences(coins, amount):
+    ways = [1] + [0] * amount
+    for a in range(1, amount + 1):
+        for c in coins:
+            if c <= a:
+                ways[a] += ways[a - c]
+    return ways[amount]
+
+print(combinations([1, 2, 5], 5), sequences([1, 2, 5], 5))`}
+  output="4 9"
+  steps={[
+    { line: 3, note: "Coins outside: each coin is added only after all uses of the earlier coins, so each multiset is built once.", vars: {} },
+    { line: 10, note: "Amounts outside: any coin can be the last one, so different orders are separate ways.", vars: {} },
+    { line: 16, note: "4 combinations, 9 ordered sequences.", vars: {}, out: "4 9" }
+  ]} />
+
+<WorkedExample id="we2" title="Minimum coins with a safe sentinel (Java)" lang="java" subconcepts="min-coins-dp,coin-unreachable"
+  code={`public class Main {
+    static int minCoins(int[] coins, int amount) {
+        int[] dp = new int[amount + 1];
+        for (int a = 1; a <= amount; a++) {
+            dp[a] = amount + 1;
+            for (int c : coins)
+                if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);
+        }
+        return dp[amount] > amount ? -1 : dp[amount];
+    }
+    public static void main(String[] args) {
+        System.out.println(minCoins(new int[]{1, 3, 4}, 6) + " " + minCoins(new int[]{4, 6}, 7) + " " + minCoins(new int[]{4, 6}, 10));
+    }
+}`}
+  output="2 -1 2"
+  steps={[
+    { line: 5, note: "amount + 1 means 'unreachable' and cannot overflow when 1 is added.", vars: {} },
+    { line: 7, note: "Try every coin as the last coin.", vars: {} },
+    { line: 12, note: "6 = 3 + 3; 7 cannot be made from 4 and 6; 10 = 4 + 6.", vars: {}, out: "2 -1 2" }
+  ]} />
+
+<WorkedExample id="we3" title="Reusable vs single-use coins (C)" lang="c" subconcepts="coin-ways-combinations"
+  code={`#include <stdio.h>
+long count(const int *coins, int k, int amount, int reuse) {
+    long ways[64] = {1};
+    for (int i = 0; i < k; i++) {
+        int c = coins[i];
+        if (reuse)
+            for (int a = c; a <= amount; a++) ways[a] += ways[a - c];
+        else
+            for (int a = amount; a >= c; a--) ways[a] += ways[a - c];
+    }
+    return ways[amount];
+}
+int main(void) {
+    int coins[] = {1, 2, 3, 4};
+    printf("%ld %ld\\n", count(coins, 4, 6, 1), count(coins, 4, 6, 0));
+    return 0;
+}`}
+  output="9 2"
+  steps={[
+    { line: 7, note: "Upward: ways[a - c] may already include coin c, so it can be used again.", vars: {} },
+    { line: 9, note: "Downward: ways[a - c] is from before coin c, so it is used at most once (the 0/1 knapsack trick).", vars: {} },
+    { line: 15, note: "9 multisets with reuse; only {2, 4} and {1, 2, 3} without.", vars: {}, out: "9 2" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="coin-ways-combinations,coin-ways-loop-order,coin-unreachable">
+
+<Trap title="ways[0] = 1" misconception="coin-ways-base-zero">One way to make 0. With 0, every count is 0.</Trap>
+
+<Trap title="Loop order changes the question" misconception="coin-permutations-counted">Coins outside → combinations; amounts outside → ordered sequences.</Trap>
+
+<Trap title="Infinity + 1" misconception="coin-unreachable-mishandled">MAX_VALUE + 1 wraps negative in Java/C. Use amount + 1 or skip unreachable entries.</Trap>
+
+<Trap title="Largest-first is a guess" misconception="coin-min-greedy">{1, 3, 4} and 6: greedy 3 coins, DP 2.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="min-coins-dp,coin-ways-combinations">
+
+| | Time | Space |
+| --- | --- | --- |
+| ways (either loop order) | O(A·k) | O(A) |
+| minimum coins | O(A·k) | O(A) |
+| greedy (not always optimal) | O(k log k) | O(1) |
+| brute-force recursion | exponential | O(A) stack |
+
+A = amount, k = number of coin types. O(A·k) is pseudo-polynomial in A.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="coin-ways-combinations,coin-ways-loop-order,min-coins-dp,coin-unreachable">
+
+<CheatSheet>
+
+- Ways: ways[0] = 1; for c in coins: for a = c..A: ways[a] += ways[a − c]
+- Coins outer = combinations; amounts outer = ordered sequences; amounts downward = each coin once
+- Min: dp[0] = 0, others ∞; dp[a] = 1 + min dp[a − c]; ∞ at the end → −1
+- Sentinel amount + 1 avoids overflow
+- {1, 2, 5}, 5 → 4 combinations, 9 sequences · {1, 3, 4}, 6 → 2 coins (greedy 3)
+- O(A·k) time, O(A) space
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="coin-ways-loop-order,min-coins-dp">
+
+<CheckYourself ids="coin-001,coin-002,coin-007,coin-012" />
+
+</Section>

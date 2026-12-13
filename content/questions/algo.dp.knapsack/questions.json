@@ -1,0 +1,929 @@
+[
+ {
+  "id": "knap-001",
+  "subconcepts": [
+   "knapsack-recurrence",
+   "knapsack-table-fill"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Items have weights [1, 2, 3] and values [6, 10, 12]; the capacity is 5. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "wt = [1, 2, 3]",
+     "val = [6, 10, 12]",
+     "W = 5",
+     "n = len(wt)",
+     "K = [[0] * (W + 1) for _ in range(n + 1)]",
+     "for i in range(1, n + 1):",
+     "    for w in range(W + 1):",
+     "        K[i][w] = K[i - 1][w]",
+     "        if wt[i - 1] <= w:",
+     "            K[i][w] = max(K[i][w], val[i - 1] + K[i - 1][w - wt[i - 1]])",
+     "print(K[n][W])"
+    ],
+    "lineTags": {
+     "8": "knapsack-recurrence",
+     "10": "knapsack-recurrence"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int[] wt = {1, 2, 3}, val = {6, 10, 12};",
+     "        int n = 3, W = 5;",
+     "        int[][] K = new int[n + 1][W + 1];",
+     "        for (int i = 1; i <= n; i++)",
+     "            for (int w = 0; w <= W; w++) {",
+     "                K[i][w] = K[i - 1][w];",
+     "                if (wt[i - 1] <= w) K[i][w] = Math.max(K[i][w], val[i - 1] + K[i - 1][w - wt[i - 1]]);",
+     "            }",
+     "        System.out.println(K[n][W]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "knapsack-recurrence",
+     "9": "knapsack-recurrence"
+    }
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "int main(void) {",
+     "    int wt[] = {1, 2, 3}, val[] = {6, 10, 12};",
+     "    int K[4][6] = {{0}};",
+     "    for (int i = 1; i <= 3; i++)",
+     "        for (int w = 0; w <= 5; w++) {",
+     "            K[i][w] = K[i - 1][w];",
+     "            int take = (wt[i - 1] <= w) ? val[i - 1] + K[i - 1][w - wt[i - 1]] : 0;",
+     "            if (take > K[i][w]) K[i][w] = take;",
+     "        }",
+     "    printf(\"%d\\n\", K[3][5]);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "knapsack-recurrence",
+     "8": "knapsack-recurrence"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "22",
+    "correct": true
+   },
+   {
+    "text": "30",
+    "misconception": "knap-item-reused",
+    "whyWrong": "30 would need item 0 five times. Each row reads the PREVIOUS row K[i − 1], so every item is used at most once."
+   },
+   {
+    "text": "16",
+    "misconception": "knap-greedy-ratio",
+    "whyWrong": "16 is the greedy answer (best value per weight first: items 0 and 1). The table checks every combination; items 1 + 2 give 22."
+   },
+   {
+    "text": "28",
+    "misconception": "knap-capacity-ignored",
+    "whyWrong": "28 is all three items, but their total weight 6 exceeds the capacity 5."
+   }
+  ],
+  "explanation": "K[i][w] = best value using the first i items within capacity w: either skip item i − 1 (K[i − 1][w]) or take it (its value + K[i − 1][w − its weight]). The best fit for capacity 5 is items 1 and 2: weight 2 + 3 = 5, value 10 + 12 = 22.",
+  "watchedVars": [
+   "K"
+  ]
+ },
+ {
+  "id": "knap-002",
+  "subconcepts": [
+   "knapsack-1d-reverse-loop"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "best uses a single 1D array. The only difference between the two calls is the direction of the inner capacity loop. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def best(wt, val, W, down):",
+     "    dp = [0] * (W + 1)",
+     "    for i in range(len(wt)):",
+     "        ws = range(W, wt[i] - 1, -1) if down else range(wt[i], W + 1)",
+     "        for w in ws:",
+     "            dp[w] = max(dp[w], val[i] + dp[w - wt[i]])",
+     "    return dp[W]",
+     "",
+     "print(best([1, 2, 3], [6, 10, 12], 5, True), best([1, 2, 3], [6, 10, 12], 5, False))"
+    ],
+    "lineTags": {
+     "4": "knapsack-1d-reverse-loop",
+     "6": "knapsack-recurrence"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "22 30",
+    "correct": true
+   },
+   {
+    "text": "22 22",
+    "misconception": "knap-item-reused",
+    "whyWrong": "Looping upward reads dp[w − wt[i]] after it has already been updated for the same item, so an item can be counted again (item 0 five times = 30)."
+   },
+   {
+    "text": "30 22",
+    "misconception": "knap-item-reused",
+    "whyWrong": "It is the downward loop that protects 0/1: smaller capacities still hold the previous item's values when they are read."
+   },
+   {
+    "text": "30 30",
+    "misconception": "knap-item-reused",
+    "whyWrong": "The downward loop reads only values from before the current item, giving the 0/1 answer 22."
+   }
+  ],
+  "explanation": "Downward: dp[w − wt[i]] has not been touched yet for item i, so it is the 'previous row' value — 0/1 knapsack, 22. Upward: dp[w − wt[i]] may already include item i, so the item is reused — that is the unbounded knapsack, 30 (item 0 × 5).",
+  "watchedVars": [
+   "dp"
+  ]
+ },
+ {
+  "id": "knap-003",
+  "subconcepts": [
+   "knapsack-table-fill",
+   "knapsack-1d-reverse-loop"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "What does dp contain right after the outer iteration with i = 1 (the second item) finishes?",
+  "variants": {
+   "python": {
+    "code": [
+     "wt = [1, 2, 3]",
+     "val = [6, 10, 12]",
+     "W = 5",
+     "dp = [0] * (W + 1)",
+     "for i in range(len(wt)):",
+     "    for w in range(W, wt[i] - 1, -1):",
+     "        dp[w] = max(dp[w], val[i] + dp[w - wt[i]])",
+     "print(dp[W])"
+    ],
+    "lineTags": {
+     "6": "knapsack-1d-reverse-loop",
+     "7": "knapsack-recurrence"
+    },
+    "verifyCode": [
+     "wt = [1, 2, 3]",
+     "val = [6, 10, 12]",
+     "W = 5",
+     "dp = [0] * (W + 1)",
+     "for i in range(len(wt)):",
+     "    for w in range(W, wt[i] - 1, -1):",
+     "        dp[w] = max(dp[w], val[i] + dp[w - wt[i]])",
+     "    if i == 1:",
+     "        print(dp)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "[0, 6, 10, 16, 16, 16]",
+    "correct": true
+   },
+   {
+    "text": "[0, 6, 12, 18, 24, 30]",
+    "misconception": "knap-item-reused",
+    "whyWrong": "That is item 0 used repeatedly, which only an upward loop allows."
+   },
+   {
+    "text": "[0, 6, 10, 16, 18, 22]",
+    "misconception": "tabulation-order-wrong",
+    "whyWrong": "That is the final array, after item 2 has also been processed."
+   },
+   {
+    "text": "[0, 0, 10, 10, 10, 10]",
+    "misconception": "knap-skip-case-dropped",
+    "whyWrong": "The array still holds item 0's values; max keeps them where they are better (dp[1] = 6) and combines them (dp[3] = 6 + 10)."
+   }
+  ],
+  "explanation": "After item 0: [0, 6, 6, 6, 6, 6]. Item 1 (weight 2, value 10), w from 5 down to 2: dp[5] = max(6, 10 + dp[3]) = 16, dp[4] = 16, dp[3] = 16, dp[2] = max(6, 10 + 0) = 10.",
+  "watchedVars": [
+   "dp"
+  ]
+ },
+ {
+  "id": "knap-004",
+  "subconcepts": [
+   "knapsack-1d-reverse-loop"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "This 0/1 knapsack should print 22, but prints 30. Which line is wrong?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int[] wt = {1, 2, 3}, val = {6, 10, 12};",
+     "        int W = 5;",
+     "        int[] dp = new int[W + 1];",
+     "        for (int i = 0; i < wt.length; i++)",
+     "            for (int w = wt[i]; w <= W; w++)",
+     "                dp[w] = Math.max(dp[w], val[i] + dp[w - wt[i]]);",
+     "        System.out.println(dp[W]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "knapsack-1d-reverse-loop",
+     "8": "knapsack-recurrence"
+    },
+    "bugLine": 7
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "22",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int[] wt = {1, 2, 3}, val = {6, 10, 12};",
+     "        int W = 5;",
+     "        int[] dp = new int[W + 1];",
+     "        for (int i = 0; i < wt.length; i++)",
+     "            for (int w = W; w >= wt[i]; w--)",
+     "                dp[w] = Math.max(dp[w], val[i] + dp[w - wt[i]]);",
+     "        System.out.println(dp[W]);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Line 7: the capacity loop must run downward (w = W down to wt[i]) so each item is used at most once",
+    "correct": true
+   },
+   {
+    "text": "Line 8: use dp[w - 1] instead of dp[w - wt[i]]",
+    "misconception": "knap-skip-case-dropped",
+    "whyWrong": "Taking item i frees exactly wt[i] units of capacity, so dp[w − wt[i]] is the right lookup."
+   },
+   {
+    "text": "Line 5: the array needs W + 2 entries",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "Capacities 0…W need W + 1 entries; the size is fine."
+   },
+   {
+    "text": "Line 6: the items must be sorted by value first",
+    "misconception": "knap-greedy-ratio",
+    "whyWrong": "The DP considers every subset, so item order does not change the result."
+   }
+  ],
+  "explanation": "With an upward loop, dp[w − wt[i]] may already include item i, so one item is added again and again (5 × item 0 = 30). The downward loop reads only values from before item i.",
+  "watchedVars": [
+   "dp"
+  ]
+ },
+ {
+  "id": "knap-005",
+  "subconcepts": [
+   "knapsack-recurrence"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The program should print 35 for weights [1, 3, 4], values [15, 20, 30] and capacity 4, but prints 30. Which line is wrong?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "int main(void) {",
+     "    int wt[] = {1, 3, 4}, val[] = {15, 20, 30};",
+     "    int K[4][5] = {{0}};",
+     "    for (int i = 1; i <= 3; i++)",
+     "        for (int w = 0; w <= 4; w++) {",
+     "            int skip = K[i - 1][w];",
+     "            int take = (wt[i - 1] <= w) ? val[i - 1] + K[i - 1][w - wt[i - 1]] : -1;",
+     "            K[i][w] = (take >= 0) ? take : skip;",
+     "        }",
+     "    printf(\"%d\\n\", K[3][4]);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "knapsack-recurrence",
+     "8": "knapsack-recurrence",
+     "9": "knapsack-recurrence"
+    },
+    "bugLine": 9
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "35",
+   "fixed": {
+    "c": [
+     "#include <stdio.h>",
+     "int main(void) {",
+     "    int wt[] = {1, 3, 4}, val[] = {15, 20, 30};",
+     "    int K[4][5] = {{0}};",
+     "    for (int i = 1; i <= 3; i++)",
+     "        for (int w = 0; w <= 4; w++) {",
+     "            int skip = K[i - 1][w];",
+     "            int take = (wt[i - 1] <= w) ? val[i - 1] + K[i - 1][w - wt[i - 1]] : -1;",
+     "            K[i][w] = (take > skip) ? take : skip;",
+     "        }",
+     "    printf(\"%d\\n\", K[3][4]);",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Line 9: it always takes an item that fits; it must keep the better of take and skip",
+    "correct": true
+   },
+   {
+    "text": "Line 8: take must read K[i][w − wt[i − 1]]",
+    "misconception": "knap-item-reused",
+    "whyWrong": "Reading row i would allow the same item twice; row i − 1 is correct."
+   },
+   {
+    "text": "Line 7: skip must be K[i][w − 1]",
+    "misconception": "knap-skip-case-dropped",
+    "whyWrong": "Skipping item i − 1 leaves the capacity unchanged: the answer is K[i − 1][w]."
+   },
+   {
+    "text": "Line 4: the table must have 3 rows",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "Row 0 is the base case 'no items', so 3 items need 4 rows."
+   }
+  ],
+  "explanation": "Taking an item that fits is not always better: at capacity 4, taking item 2 (weight 4, value 30) leaves no room, while skipping it allows items 0 + 1 (value 35). Without max, the table always takes and ends at 30. The recurrence is K[i][w] = max(skip, take).",
+  "watchedVars": [
+   "K"
+  ]
+ },
+ {
+  "id": "knap-006",
+  "subconcepts": [
+   "knapsack-recurrence"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which statement completes the 0/1 knapsack table so that the program prints 9 (weights [3, 4, 2], values [4, 5, 3], capacity 7)?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int[] wt = {3, 4, 2}, val = {4, 5, 3};",
+     "        int n = 3, W = 7;",
+     "        int[][] K = new int[n + 1][W + 1];",
+     "        for (int i = 1; i <= n; i++)",
+     "            for (int w = 0; w <= W; w++)",
+     "                if (wt[i - 1] > w) K[i][w] = K[i - 1][w];",
+     "                else /*__BLANK__*/",
+     "        System.out.println(K[n][W]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "knapsack-recurrence",
+     "9": "knapsack-recurrence"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "9"
+  },
+  "options": [
+   {
+    "text": "K[i][w] = Math.max(K[i - 1][w], val[i - 1] + K[i - 1][w - wt[i - 1]]);",
+    "code": {
+     "java": "K[i][w] = Math.max(K[i - 1][w], val[i - 1] + K[i - 1][w - wt[i - 1]]);"
+    },
+    "correct": true
+   },
+   {
+    "text": "K[i][w] = Math.max(K[i - 1][w], val[i - 1] + K[i][w - wt[i - 1]]);",
+    "code": {
+     "java": "K[i][w] = Math.max(K[i - 1][w], val[i - 1] + K[i][w - wt[i - 1]]);"
+    },
+    "misconception": "knap-item-reused",
+    "whyWrong": "Reading row i lets item i − 1 be taken again: that is the unbounded knapsack (it prints 10)."
+   },
+   {
+    "text": "K[i][w] = val[i - 1] + K[i - 1][w - wt[i - 1]];",
+    "code": {
+     "java": "K[i][w] = val[i - 1] + K[i - 1][w - wt[i - 1]];"
+    },
+    "misconception": "knap-skip-case-dropped",
+    "whyWrong": "It always takes the item when it fits and never considers skipping it."
+   },
+   {
+    "text": "K[i][w] = Math.max(K[i - 1][w], val[i - 1]);",
+    "code": {
+     "java": "K[i][w] = Math.max(K[i - 1][w], val[i - 1]);"
+    },
+    "misconception": "knap-skip-case-dropped",
+    "whyWrong": "Taking the item must add the best value for the REMAINING capacity, K[i − 1][w − wt[i − 1]]."
+   }
+  ],
+  "explanation": "Each cell chooses between skipping item i − 1 (K[i − 1][w]) and taking it (its value plus the best for the remaining capacity using earlier items).",
+  "watchedVars": [
+   "K"
+  ]
+ },
+ {
+  "id": "knap-007",
+  "subconcepts": [
+   "knapsack-reconstruct"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "After filling the table, the program walks back from K[n][W] to find which items were taken (0-based indices). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "wt = [1, 2, 3]",
+     "val = [6, 10, 12]",
+     "W = 5",
+     "n = len(wt)",
+     "K = [[0] * (W + 1) for _ in range(n + 1)]",
+     "for i in range(1, n + 1):",
+     "    for w in range(W + 1):",
+     "        K[i][w] = K[i - 1][w]",
+     "        if wt[i - 1] <= w:",
+     "            K[i][w] = max(K[i][w], val[i - 1] + K[i - 1][w - wt[i - 1]])",
+     "",
+     "chosen, w = [], W",
+     "for i in range(n, 0, -1):",
+     "    if K[i][w] != K[i - 1][w]:",
+     "        chosen.append(i - 1)",
+     "        w -= wt[i - 1]",
+     "print(chosen, w)"
+    ],
+    "lineTags": {
+     "14": "knapsack-reconstruct",
+     "16": "knapsack-reconstruct"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[2, 1] 0",
+    "correct": true
+   },
+   {
+    "text": "[1, 2] 0",
+    "misconception": "knap-reconstruct-wrong",
+    "whyWrong": "The walk starts at the LAST item (i = n) and moves backwards, so item 2 is appended first."
+   },
+   {
+    "text": "[1, 0] 2",
+    "misconception": "knap-greedy-ratio",
+    "whyWrong": "Items 0 and 1 are the greedy choice (value 16); the table's optimum is 22, reached with items 1 and 2."
+   },
+   {
+    "text": "[2, 1, 0] -1",
+    "misconception": "knap-reconstruct-wrong",
+    "whyWrong": "Item 0 is taken only if K[1][w] differs from K[0][w] at the remaining capacity w = 0 — it does not (both 0)."
+   }
+  ],
+  "explanation": "K[3][5] = 22 ≠ K[2][5] = 16, so item 2 was taken; w = 5 − 3 = 2. K[2][2] = 10 ≠ K[1][2] = 6, so item 1 was taken; w = 0. K[1][0] = K[0][0] = 0, so item 0 was not. Remaining capacity 0.",
+  "watchedVars": [
+   "chosen",
+   "w"
+  ]
+ },
+ {
+  "id": "knap-008",
+  "subconcepts": [
+   "knapsack-recurrence"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "best(i, w) is the best value from items i onwards with capacity w. Weights [10, 20, 30], values [60, 100, 120], capacity 50. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.HashMap;",
+     "import java.util.Map;",
+     "",
+     "public class Main {",
+     "    static int[] wt = {10, 20, 30}, val = {60, 100, 120};",
+     "    static Map<String, Integer> memo = new HashMap<>();",
+     "",
+     "    static int best(int i, int w) {",
+     "        if (i == wt.length || w == 0) return 0;",
+     "        String key = i + \",\" + w;",
+     "        if (memo.containsKey(key)) return memo.get(key);",
+     "        int r = best(i + 1, w);",
+     "        if (wt[i] <= w) r = Math.max(r, val[i] + best(i + 1, w - wt[i]));",
+     "        memo.put(key, r);",
+     "        return r;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(best(0, 50));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "knapsack-recurrence",
+     "13": "knapsack-recurrence"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "220",
+    "correct": true
+   },
+   {
+    "text": "160",
+    "misconception": "knap-greedy-ratio",
+    "whyWrong": "160 is greedy by value per kilogram (items 0 and 1). The recursion tries both choices for every item and finds items 1 + 2 = 220."
+   },
+   {
+    "text": "240",
+    "misconception": "knap-fractional-confused",
+    "whyWrong": "240 is the FRACTIONAL knapsack (items 0, 1 and two-thirds of item 2). In 0/1 knapsack an item is taken whole or not at all."
+   },
+   {
+    "text": "300",
+    "misconception": "knap-item-reused",
+    "whyWrong": "300 would be item 0 five times; best(i + 1, …) moves past item i, so it is used at most once."
+   }
+  ],
+  "explanation": "Top-down: skip item i (best(i + 1, w)) or take it (val[i] + best(i + 1, w − wt[i])), cached by (i, w). The best subset is items 1 and 2: weight 50, value 220.",
+  "watchedVars": [
+   "memo"
+  ]
+ },
+ {
+  "id": "knap-009",
+  "subconcepts": [
+   "knapsack-table-fill",
+   "knapsack-1d-reverse-loop"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Look carefully at how the table is created on line 5. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "wt = [1, 2, 3]",
+     "val = [6, 10, 12]",
+     "W = 5",
+     "n = len(wt)",
+     "K = [[0] * (W + 1)] * (n + 1)",
+     "for i in range(1, n + 1):",
+     "    for w in range(W + 1):",
+     "        if wt[i - 1] <= w:",
+     "            K[i][w] = max(K[i - 1][w], val[i - 1] + K[i - 1][w - wt[i - 1]])",
+     "print(K[n][W])"
+    ],
+    "lineTags": {
+     "5": "knapsack-table-fill",
+     "9": "knapsack-recurrence"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "30",
+    "correct": true
+   },
+   {
+    "text": "22",
+    "misconception": "aliasing-vs-copy",
+    "whyWrong": "[[0] * (W + 1)] * (n + 1) repeats a reference to ONE list, so K[i] and K[i − 1] are the same row. The table behaves like a 1D array filled upward."
+   },
+   {
+    "text": "16",
+    "misconception": "knap-greedy-ratio",
+    "whyWrong": "The code never sorts by value per weight; it is a DP whose rows happen to be shared."
+   },
+   {
+    "text": "0",
+    "misconception": "aliasing-vs-copy",
+    "whyWrong": "The shared row is still updated; the updates are just visible through every K[i]."
+   }
+  ],
+  "explanation": "All n + 1 'rows' are one list. Reading K[i − 1][w − wt] therefore reads a value already updated for the current item, and w goes upward — exactly the unbounded knapsack, so item 0 is used five times: 30. Build rows with [[0] * (W + 1) for _ in range(n + 1)].",
+  "watchedVars": [
+   "K"
+  ]
+ },
+ {
+  "id": "knap-010",
+  "subconcepts": [
+   "knapsack-recurrence",
+   "knapsack-1d-reverse-loop"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "wt and val are lists of positive integers of equal length; W ≥ 0. What does f(wt, val, W) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(wt, val, W):",
+     "    dp = [0] * (W + 1)",
+     "    for i in range(len(wt)):",
+     "        for w in range(W, wt[i] - 1, -1):",
+     "            dp[w] = max(dp[w], val[i] + dp[w - wt[i]])",
+     "    return dp[W]"
+    ],
+    "lineTags": {
+     "4": "knapsack-1d-reverse-loop",
+     "5": "knapsack-recurrence"
+    },
+    "verifyCode": [
+     "def f(wt, val, W):",
+     "    dp = [0] * (W + 1)",
+     "    for i in range(len(wt)):",
+     "        for w in range(W, wt[i] - 1, -1):",
+     "            dp[w] = max(dp[w], val[i] + dp[w - wt[i]])",
+     "    return dp[W]",
+     "for wt, val, W in [([1, 2, 3], [6, 10, 12], 5), ([3], [5], 4), ([10, 20, 30], [60, 100, 120], 50), ([4, 5], [7, 8], 3), ([2, 2, 3], [3, 3, 5], 4)]:",
+     "    print(f(wt, val, W))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The largest total value of a set of items, each used at most once, whose total weight is at most W",
+    "code": {
+     "python": [
+      "from itertools import combinations, product",
+      "def subsets(n):",
+      "    return [c for r in range(n + 1) for c in combinations(range(n), r)]",
+      "def unbounded(wt, val, W):",
+      "    return max(sum(val[i] * k for i, k in enumerate(c)) for c in product(range(W + 1), repeat=len(wt)) if sum(wt[i] * k for i, k in enumerate(c)) <= W)",
+      "def greedy(wt, val, W):",
+      "    tot = 0",
+      "    for i in sorted(range(len(wt)), key=lambda i: -val[i] / wt[i]):",
+      "        if wt[i] <= W:",
+      "            W -= wt[i]",
+      "            tot += val[i]",
+      "    return tot",
+      "for wt, val, W in [([1, 2, 3], [6, 10, 12], 5), ([3], [5], 4), ([10, 20, 30], [60, 100, 120], 50), ([4, 5], [7, 8], 3), ([2, 2, 3], [3, 3, 5], 4)]:",
+      "    print(max(sum(val[i] for i in s) for s in subsets(len(wt)) if sum(wt[i] for i in s) <= W))"
+     ]
+    },
+    "correct": true
+   },
+   {
+    "text": "The largest total value when each item may be used any number of times, total weight at most W",
+    "code": {
+     "python": [
+      "from itertools import combinations, product",
+      "def subsets(n):",
+      "    return [c for r in range(n + 1) for c in combinations(range(n), r)]",
+      "def unbounded(wt, val, W):",
+      "    return max(sum(val[i] * k for i, k in enumerate(c)) for c in product(range(W + 1), repeat=len(wt)) if sum(wt[i] * k for i, k in enumerate(c)) <= W)",
+      "def greedy(wt, val, W):",
+      "    tot = 0",
+      "    for i in sorted(range(len(wt)), key=lambda i: -val[i] / wt[i]):",
+      "        if wt[i] <= W:",
+      "            W -= wt[i]",
+      "            tot += val[i]",
+      "    return tot",
+      "for wt, val, W in [([1, 2, 3], [6, 10, 12], 5), ([3], [5], 4), ([10, 20, 30], [60, 100, 120], 50), ([4, 5], [7, 8], 3), ([2, 2, 3], [3, 3, 5], 4)]:",
+      "    print(unbounded(wt, val, W))"
+     ]
+    },
+    "misconception": "knap-item-reused",
+    "whyWrong": "The capacity loop runs downward, so each item is used at most once (for weights [1, 2, 3], values [6, 10, 12], W = 5 it returns 22, not 30)."
+   },
+   {
+    "text": "The largest total value of a set of items whose total weight is exactly W",
+    "code": {
+     "python": [
+      "from itertools import combinations, product",
+      "def subsets(n):",
+      "    return [c for r in range(n + 1) for c in combinations(range(n), r)]",
+      "def unbounded(wt, val, W):",
+      "    return max(sum(val[i] * k for i, k in enumerate(c)) for c in product(range(W + 1), repeat=len(wt)) if sum(wt[i] * k for i, k in enumerate(c)) <= W)",
+      "def greedy(wt, val, W):",
+      "    tot = 0",
+      "    for i in sorted(range(len(wt)), key=lambda i: -val[i] / wt[i]):",
+      "        if wt[i] <= W:",
+      "            W -= wt[i]",
+      "            tot += val[i]",
+      "    return tot",
+      "for wt, val, W in [([1, 2, 3], [6, 10, 12], 5), ([3], [5], 4), ([10, 20, 30], [60, 100, 120], 50), ([4, 5], [7, 8], 3), ([2, 2, 3], [3, 3, 5], 4)]:",
+      "    print(max([0] + [sum(val[i] for i in s) for s in subsets(len(wt)) if sum(wt[i] for i in s) == W]))"
+     ]
+    },
+    "misconception": "knap-capacity-ignored",
+    "whyWrong": "dp starts as all zeros, so dp[w] means 'weight at most w': with one item of weight 3 and W = 4 it returns 5, not 0."
+   },
+   {
+    "text": "The value collected by taking items in decreasing value-per-weight order while they fit",
+    "code": {
+     "python": [
+      "from itertools import combinations, product",
+      "def subsets(n):",
+      "    return [c for r in range(n + 1) for c in combinations(range(n), r)]",
+      "def unbounded(wt, val, W):",
+      "    return max(sum(val[i] * k for i, k in enumerate(c)) for c in product(range(W + 1), repeat=len(wt)) if sum(wt[i] * k for i, k in enumerate(c)) <= W)",
+      "def greedy(wt, val, W):",
+      "    tot = 0",
+      "    for i in sorted(range(len(wt)), key=lambda i: -val[i] / wt[i]):",
+      "        if wt[i] <= W:",
+      "            W -= wt[i]",
+      "            tot += val[i]",
+      "    return tot",
+      "for wt, val, W in [([1, 2, 3], [6, 10, 12], 5), ([3], [5], 4), ([10, 20, 30], [60, 100, 120], 50), ([4, 5], [7, 8], 3), ([2, 2, 3], [3, 3, 5], 4)]:",
+      "    print(greedy(wt, val, W))"
+     ]
+    },
+    "misconception": "knap-greedy-ratio",
+    "whyWrong": "The DP tries both choices for every item; greedy by ratio returns 160 instead of 220 for the 10/20/30 example."
+   }
+  ],
+  "explanation": "dp[w] = best value within capacity w using the items seen so far. Starting from zeros makes it 'at most w'; the downward loop makes it 0/1.",
+  "watchedVars": [
+   "dp"
+  ]
+ },
+ {
+  "id": "knap-011",
+  "subconcepts": [
+   "knapsack-table-fill"
+  ],
+  "type": "complexity",
+  "difficulty": "easy",
+  "stem": "What are the time and space of the 2D table solution for 0/1 knapsack with n items and capacity W?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "O(n·W) time and O(n·W) space (O(W) space with a single array)",
+    "correct": true
+   },
+   {
+    "text": "O(2ⁿ) time",
+    "misconception": "complexity-miscount",
+    "whyWrong": "That is trying every subset by brute force; the table has (n + 1)(W + 1) cells, each filled in O(1)."
+   },
+   {
+    "text": "O(n log n) time",
+    "misconception": "knap-greedy-ratio",
+    "whyWrong": "That is the cost of sorting for a greedy method, which is not optimal for 0/1 knapsack."
+   },
+   {
+    "text": "O(n + W) time",
+    "misconception": "complexity-miscount",
+    "whyWrong": "Every (item, capacity) pair is a separate state, so the counts multiply."
+   }
+  ],
+  "explanation": "States = (n + 1) × (W + 1); each is a max of two values. Time O(nW). Only the previous row is ever read, so a single array of W + 1 entries is enough."
+ },
+ {
+  "id": "knap-012",
+  "subconcepts": [
+   "knapsack-1d-reverse-loop"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "In the 1D-array version of 0/1 knapsack, why must the capacity loop run from W down to wt[i]?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "So that dp[w − wt[i]] still holds the value from before item i was considered, which means item i is used at most once",
+    "correct": true
+   },
+   {
+    "text": "Because larger capacities are more valuable and should be filled first",
+    "misconception": "tabulation-order-wrong",
+    "whyWrong": "The direction is about which values have already been overwritten, not about importance."
+   },
+   {
+    "text": "To make the loop faster",
+    "misconception": "complexity-miscount",
+    "whyWrong": "Both directions do the same number of steps."
+   },
+   {
+    "text": "It does not matter; both directions give the same answer",
+    "misconception": "knap-item-reused",
+    "whyWrong": "Upward, dp[w − wt[i]] may already include item i, so the item is reused: that computes the unbounded knapsack."
+   }
+  ],
+  "explanation": "In the 2D table, take reads row i − 1. In one array, the cells for smaller capacities play the role of row i − 1 only while they have not yet been updated for item i — guaranteed by going downward."
+ },
+ {
+  "id": "knap-013",
+  "subconcepts": [
+   "knapsack-recurrence"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "For which knapsack variant is choosing items greedily by value per unit weight guaranteed to be optimal?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Fractional knapsack, where any fraction of an item may be taken",
+    "correct": true
+   },
+   {
+    "text": "0/1 knapsack",
+    "misconception": "knap-greedy-ratio",
+    "whyWrong": "Weights 10, 20, 30, values 60, 100, 120, capacity 50: greedy gives 160, the optimum is 220."
+   },
+   {
+    "text": "Both 0/1 and fractional knapsack",
+    "misconception": "knap-fractional-confused",
+    "whyWrong": "Greedy fails for 0/1 because a high-ratio item can waste capacity that a better combination would use."
+   },
+   {
+    "text": "Neither; both need dynamic programming",
+    "misconception": "knap-fractional-confused",
+    "whyWrong": "For the fractional version, filling by best ratio (splitting the last item) is provably optimal."
+   }
+  ],
+  "explanation": "Fractional: sort by value/weight and fill, taking part of the last item — O(n log n). 0/1: items are indivisible, so DP is needed."
+ },
+ {
+  "id": "knap-014",
+  "subconcepts": [
+   "knapsack-reconstruct"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "After the 2D table K is filled, how do you tell whether item i (row i) belongs to the optimal set, while walking back from K[n][W] with remaining capacity w?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Item i was taken exactly when K[i][w] ≠ K[i − 1][w]; if so, reduce w by its weight and continue with row i − 1",
+    "correct": true
+   },
+   {
+    "text": "Item i was taken whenever its weight is at most w",
+    "misconception": "knap-skip-case-dropped",
+    "whyWrong": "Fitting is not the same as being chosen; the table may have preferred to skip it."
+   },
+   {
+    "text": "Item i was taken when K[i][w] = K[i − 1][w]",
+    "misconception": "knap-reconstruct-wrong",
+    "whyWrong": "Equal values mean skipping the item already achieved the best value."
+   },
+   {
+    "text": "Take the items with the highest values until w is used up",
+    "misconception": "knap-greedy-ratio",
+    "whyWrong": "That ignores the table entirely and can give a non-optimal set."
+   }
+  ],
+  "explanation": "If including item i changed the best value, it was used. Moving to row i − 1 with w − wt[i] follows the decision back. Ties (K[i][w] = K[i − 1][w]) mean some optimal set skips the item."
+ },
+ {
+  "id": "knap-015",
+  "subconcepts": [
+   "knapsack-table-fill"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "The O(n·W) knapsack algorithm is called pseudo-polynomial. Why?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Its running time is polynomial in the numeric value W, but W takes only about log₂ W bits to write, so the time is exponential in the input's length",
+    "correct": true
+   },
+   {
+    "text": "Because it only approximates the optimum",
+    "misconception": "knap-greedy-ratio",
+    "whyWrong": "The DP is exact; 'pseudo' refers to how the running time grows with the input size."
+   },
+   {
+    "text": "Because it uses recursion",
+    "misconception": "concept-confusion",
+    "whyWrong": "Tabulated or memoised, the time is the same O(nW)."
+   },
+   {
+    "text": "Because n·W is always smaller than 2ⁿ",
+    "misconception": "complexity-miscount",
+    "whyWrong": "Not necessarily: with W around 2¹⁰⁰ the table is astronomically large while the input is short."
+   }
+  ],
+  "explanation": "Each extra bit in W can double the table size. Polynomial algorithms must be polynomial in the number of bits of the input; 0/1 knapsack is NP-hard, and the DP is efficient only when W is modest."
+ }
+]

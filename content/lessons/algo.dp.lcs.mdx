@@ -1,0 +1,183 @@
+---
+node: algo.dp.lcs
+title: "Longest common subsequence"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Distinguish a subsequence from a substring and count how many a string has.
+- Fill the LCS table with the match / mismatch rules and read off the length.
+- Walk back through the table to recover an actual LCS.
+- Reduce space to two rows, and use LCS for related problems (palindromic subsequence, insert/delete distance).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="lcs-recurrence,lcs-table-fill,lcs-reconstruct,subsequence-vs-substring">
+
+**Subsequence vs substring.** From PORTFOLIO:
+
+- *substring* — one contiguous block: PORT, FOLIO
+- *subsequence* — same order, letters may be skipped: PTFO, POLO
+- every substring is a subsequence; a string of length n has 2ⁿ subsequences
+
+**LCS** of x and y = the longest string that is a subsequence of both. LCS(TRADING, GRADIENT) = RADIN (length 5); the longest common *substring* is only RADI (4).
+
+**State.** L[i][j] = LCS length of the first i letters of x and the first j letters of y. Row 0 and column 0 (empty prefixes) are 0. The letters for cell (i, j) are **x[i − 1]** and **y[j − 1]**.
+
+**Recurrence.**
+
+- match (x[i − 1] = y[j − 1]): L[i][j] = **L[i − 1][j − 1] + 1** — both letters are used, both prefixes shrink
+- mismatch: L[i][j] = **max(L[i − 1][j], L[i][j − 1])** — one of the two letters is unused; drop whichever helps
+
+**The table for x = ABAC, y = BACA:**
+
+| | "" | B | A | C | A |
+| --- | --- | --- | --- | --- | --- |
+| "" | 0 | 0 | 0 | 0 | 0 |
+| A | 0 | 0 | 1 | 1 | 1 |
+| B | 0 | 1 | 1 | 1 | 1 |
+| A | 0 | 1 | 2 | 2 | 2 |
+| C | 0 | 1 | 2 | **3** | 3 |
+
+LCS length 3 (BAC).
+
+**Recovering the subsequence.** Start at (m, n). On a match, record the letter and move diagonally. Otherwise move to the larger of up / left. Stop when i or j is 0. The letters come out **in reverse**.
+
+**Substring version (contrast).** S[i][j] = S[i − 1][j − 1] + 1 on a match, **0** on a mismatch; the answer is the largest cell anywhere, not the corner.
+
+**Uses.**
+
+- longest palindromic subsequence of s = LCS(s, reverse(s)) — CHARACTER → CARAC (5)
+- insert/delete-only edit distance = m + n − 2·LCS
+- `diff` tools find the lines two files have in common the same way
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="lcs-recurrence,lcs-reconstruct,subsequence-vs-substring">
+
+<WorkedExample id="we1" title="Length and one LCS (Python)" lang="python" subconcepts="lcs-recurrence,lcs-reconstruct"
+  code={`x, y = "TRADING", "GRADIENT"
+m, n = len(x), len(y)
+L = [[0] * (n + 1) for _ in range(m + 1)]
+for i in range(1, m + 1):
+    for j in range(1, n + 1):
+        if x[i - 1] == y[j - 1]:
+            L[i][j] = L[i - 1][j - 1] + 1
+        else:
+            L[i][j] = max(L[i - 1][j], L[i][j - 1])
+
+out, i, j = [], m, n
+while i > 0 and j > 0:
+    if x[i - 1] == y[j - 1]:
+        out.append(x[i - 1])
+        i, j = i - 1, j - 1
+    elif L[i - 1][j] >= L[i][j - 1]:
+        i -= 1
+    else:
+        j -= 1
+print(L[m][n], "".join(reversed(out)))`}
+  output="5 RADIN"
+  steps={[
+    { line: 7, note: "Match: extend the diagonal by 1.", vars: {} },
+    { line: 9, note: "Mismatch: keep the better of dropping x's letter or y's letter.", vars: {} },
+    { line: 13, note: "Walk back: take the letter on a match and move diagonally; otherwise follow the larger neighbour.", vars: {} },
+    { line: 20, note: "The letters were collected backwards (N, I, D, A, R), so reverse them.", vars: {}, out: "5 RADIN" }
+  ]} />
+
+<WorkedExample id="we2" title="Subsequence vs substring (Java)" lang="java" subconcepts="subsequence-vs-substring"
+  code={`public class Main {
+    public static void main(String[] args) {
+        String x = "ABCBDAB", y = "BDCABA";
+        int[][] L = new int[x.length() + 1][y.length() + 1];
+        int[][] S = new int[x.length() + 1][y.length() + 1];
+        int best = 0;
+        for (int i = 1; i <= x.length(); i++)
+            for (int j = 1; j <= y.length(); j++)
+                if (x.charAt(i - 1) == y.charAt(j - 1)) {
+                    L[i][j] = L[i - 1][j - 1] + 1;
+                    S[i][j] = S[i - 1][j - 1] + 1;
+                    best = Math.max(best, S[i][j]);
+                } else {
+                    L[i][j] = Math.max(L[i - 1][j], L[i][j - 1]);
+                }
+        System.out.println(L[x.length()][y.length()] + " " + best);
+    }
+}`}
+  output="4 2"
+  steps={[
+    { line: 10, note: "Both tables extend the diagonal on a match.", vars: {} },
+    { line: 14, note: "On a mismatch only L carries a value forward; S stays 0 (a substring must be contiguous).", vars: {} },
+    { line: 16, note: "Longest common subsequence 4 (e.g. BCBA); longest common substring 2 (e.g. AB).", vars: {}, out: "4 2" }
+  ]} />
+
+<WorkedExample id="we3" title="Two rows and the palindrome trick (C)" lang="c" subconcepts="lcs-recurrence"
+  code={`#include <stdio.h>
+#include <string.h>
+int lcs(const char *x, const char *y) {
+    int n = (int)strlen(y), prev[64] = {0}, cur[64] = {0};
+    for (int i = 0; x[i]; i++) {
+        for (int j = 1; j <= n; j++)
+            cur[j] = (x[i] == y[j - 1]) ? prev[j - 1] + 1
+                   : (prev[j] > cur[j - 1] ? prev[j] : cur[j - 1]);
+        memcpy(prev, cur, sizeof prev);
+    }
+    return prev[n];
+}
+int main(void) {
+    const char *s = "CHARACTER", *r = "RETCARAHC";
+    printf("%d %d\\n", lcs("TRADING", "GRADIENT"), lcs(s, r));
+    return 0;
+}`}
+  output="5 5"
+  steps={[
+    { line: 7, note: "Only the previous row is needed, so two arrays of length n + 1 replace the table.", vars: {} },
+    { line: 9, note: "The current row becomes the previous row for the next letter of x.", vars: {} },
+    { line: 15, note: "LCS(TRADING, GRADIENT) = 5; LCS of CHARACTER and its reverse = 5 (CARAC, the longest palindromic subsequence).", vars: {}, out: "5 5" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="lcs-recurrence,lcs-table-fill,subsequence-vs-substring">
+
+<Trap title="Match uses the diagonal" misconception="lcs-match-wrong-cell">+1 goes on L[i − 1][j − 1]. Adding 1 to up or left can pair a letter twice.</Trap>
+
+<Trap title="Mismatch takes the max" misconception="lcs-mismatch-wrong">Not the diagonal, not a sum, not 0 — max(up, left).</Trap>
+
+<Trap title="Shifted indices" misconception="lcs-index-offset">Cell (i, j) compares x[i − 1] and y[j − 1]; x[i] runs off the end.</Trap>
+
+<Trap title="Subsequence ≠ substring" misconception="lcs-substring-confused">Gaps are allowed in a subsequence; resetting to 0 is the substring rule.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="lcs-table-fill">
+
+| | Time | Space |
+| --- | --- | --- |
+| brute force (all subsequences of x) | O(2ᵐ · n) | O(m) |
+| full table | O(m·n) | O(m·n) |
+| length only, two rows | O(m·n) | O(min(m, n)) |
+| recover the LCS from the table | O(m + n) extra | needs the full table |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="lcs-recurrence,lcs-table-fill,lcs-reconstruct,subsequence-vs-substring">
+
+<CheatSheet>
+
+- Match: L[i][j] = L[i−1][j−1] + 1 · Mismatch: max(L[i−1][j], L[i][j−1])
+- Row/column 0 = empty prefix = 0; cell (i, j) compares x[i−1], y[j−1]; answer L[m][n]
+- Reconstruct from (m, n): match → record, go diagonal; else go to larger neighbour; reverse at the end
+- Substring table: 0 on mismatch, answer = max cell
+- LPS(s) = LCS(s, reverse s) · insert/delete distance = m + n − 2·LCS
+- O(mn) time; O(min(m, n)) space for the length
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="lcs-recurrence,subsequence-vs-substring">
+
+<CheckYourself ids="lcs-001,lcs-003,lcs-007,lcs-013" />
+
+</Section>
