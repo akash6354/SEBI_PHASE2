@@ -1,0 +1,800 @@
+[
+ {
+  "id": "cb-001",
+  "subconcepts": [
+   "upcasting",
+   "static-vs-dynamic-binding"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "A Dog is used through a variable of type Animal. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal { String speak() { return \"...\"; } }",
+     "    static class Dog extends Animal { String speak() { return \"Woof\"; } }",
+     "    public static void main(String[] args) {",
+     "        Animal a = new Dog();",
+     "        System.out.println(a.speak());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "upcasting",
+     "6": "static-vs-dynamic-binding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Animal {",
+     "    virtual ~Animal() = default;",
+     "    virtual std::string speak() const { return \"...\"; }",
+     "};",
+     "struct Dog : Animal {",
+     "    std::string speak() const override { return \"Woof\"; }",
+     "};",
+     "int main() {",
+     "    Dog d;",
+     "    Animal &a = d;",
+     "    std::cout << a.speak() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "upcasting",
+     "13": "static-vs-dynamic-binding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Woof",
+    "correct": true
+   },
+   {
+    "text": "...",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "The declared type (Animal) only decides what you MAY call; an overridden (virtual) method runs the version of the actual object, Dog."
+   },
+   {
+    "text": "It does not compile",
+    "misconception": "is-a-direction",
+    "whyWrong": "A Dog IS-A Animal, so the upcast is implicit and legal."
+   },
+   {
+    "text": "Woof...",
+    "misconception": "concept-confusion",
+    "whyWrong": "Only one version runs; overriding replaces, it does not chain."
+   }
+  ],
+  "explanation": "Upcasting is implicit and safe. Instance methods are bound dynamically (Java always; C++ when virtual), so the runtime type Dog decides.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-002",
+  "subconcepts": [
+   "fields-bound-statically",
+   "downcasting-classcastexception"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Both classes declare a field named x. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A { int x = 1; }",
+     "    static class B extends A { int x = 2; }",
+     "    public static void main(String[] args) {",
+     "        A a = new B();",
+     "        System.out.println(a.x + \" \" + ((B) a).x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "fields-bound-statically"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    int x = 1;",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    int x = 2;",
+     "};",
+     "int main() {",
+     "    B b;",
+     "    A *a = &b;",
+     "    std::cout << a->x << ' ' << static_cast<B *>(a)->x << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "fields-bound-statically"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2",
+    "correct": true
+   },
+   {
+    "text": "2 2",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "Fields are not overridden: the subclass's x HIDES A's x, and which one you get depends on the declared type of the expression."
+   },
+   {
+    "text": "1 1",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "After the cast the expression has type B, so B's x (2) is used."
+   },
+   {
+    "text": "It does not compile",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "Hiding a field with the same name is legal (though confusing)."
+   }
+  ],
+  "explanation": "The object holds both fields. Through a reference of type A you see A.x (1); cast to B you see B.x (2). Only methods are dynamically bound.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-003",
+  "subconcepts": [
+   "static-vs-dynamic-binding"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "who() is static in Java and non-virtual in C++; dyn() is an ordinary overridden (virtual) method. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String dyn() { return \"A\"; }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        String dyn() { return \"B\"; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        A a = new B();",
+     "        System.out.println(a.who() + \" \" + a.dyn());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "static-vs-dynamic-binding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    virtual ~A() = default;",
+     "    std::string who() const { return \"A\"; }",
+     "    virtual std::string dyn() const { return \"A\"; }",
+     "};",
+     "struct B : A {",
+     "    std::string who() const { return \"B\"; }",
+     "    std::string dyn() const override { return \"B\"; }",
+     "};",
+     "int main() {",
+     "    B b;",
+     "    A *a = &b;",
+     "    std::cout << a->who() << ' ' << a->dyn() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "static-vs-dynamic-binding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "A B",
+    "correct": true
+   },
+   {
+    "text": "B B",
+    "misconception": "static-binding-assumed-dynamic",
+    "whyWrong": "Static methods (Java) and non-virtual methods (C++) are bound at compile time by the declared type, A."
+   },
+   {
+    "text": "A A",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "dyn() is overridden and dynamically bound, so B's version runs."
+   },
+   {
+    "text": "B A",
+    "misconception": "static-binding-assumed-dynamic",
+    "whyWrong": "It is the other way round."
+   }
+  ],
+  "explanation": "Static binding: chosen at compile time from the declared type (static methods, non-virtual methods, fields). Dynamic binding: chosen at run time from the object (overridden instance methods).",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-004",
+  "subconcepts": [
+   "downcasting-classcastexception"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "What happens when this Java program runs?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal { }",
+     "    static class Dog extends Animal { }",
+     "    public static void main(String[] args) {",
+     "        Animal a = new Animal();",
+     "        Dog d = (Dog) a;",
+     "        System.out.println(\"ok\");",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "downcasting-classcastexception"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "compile_error",
+    "2": "ok"
+   }
+  },
+  "options": [
+   {
+    "text": "It compiles, then throws ClassCastException at the cast",
+    "correct": true
+   },
+   {
+    "text": "Compile error: an Animal cannot be cast to Dog",
+    "misconception": "is-a-direction",
+    "whyWrong": "The compiler allows a downcast because an Animal variable MIGHT hold a Dog; the check happens at run time."
+   },
+   {
+    "text": "It prints ok",
+    "misconception": "is-a-direction",
+    "whyWrong": "The object is a plain Animal, not a Dog, so the run-time check fails."
+   }
+  ],
+  "explanation": "Downcasts compile when the types are related, but the JVM checks the real object at run time. Guard with instanceof first.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-005",
+  "subconcepts": [
+   "instanceof",
+   "downcasting-classcastexception"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Only circles contribute their radius. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Shape { }",
+     "    static class Circle extends Shape { int r; Circle(int r) { this.r = r; } }",
+     "    static class Square extends Shape { int side; Square(int s) { side = s; } }",
+     "    public static void main(String[] args) {",
+     "        Shape[] shapes = {new Circle(2), new Square(4), new Circle(3)};",
+     "        int total = 0;",
+     "        for (Shape s : shapes)",
+     "            if (s instanceof Circle) total += ((Circle) s).r;",
+     "        System.out.println(total);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "instanceof"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <vector>",
+     "struct Shape { virtual ~Shape() = default; };",
+     "struct Circle : Shape { int r; explicit Circle(int r) : r(r) {} };",
+     "struct Square : Shape { int side; explicit Square(int s) : side(s) {} };",
+     "int main() {",
+     "    std::vector<std::unique_ptr<Shape>> shapes;",
+     "    shapes.push_back(std::make_unique<Circle>(2));",
+     "    shapes.push_back(std::make_unique<Square>(4));",
+     "    shapes.push_back(std::make_unique<Circle>(3));",
+     "    int total = 0;",
+     "    for (const auto &s : shapes)",
+     "        if (auto *c = dynamic_cast<Circle *>(s.get())) total += c->r;",
+     "    std::cout << total << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "instanceof"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5",
+    "correct": true
+   },
+   {
+    "text": "9",
+    "misconception": "concept-confusion",
+    "whyWrong": "Squares fail the type check, so their side is never added."
+   },
+   {
+    "text": "It crashes when it reaches the Square",
+    "misconception": "downcast-unchecked",
+    "whyWrong": "The check (instanceof / dynamic_cast) happens before any cast, so the Square is simply skipped."
+   },
+   {
+    "text": "0",
+    "misconception": "concept-confusion",
+    "whyWrong": "Both circles pass the check: 2 + 3."
+   }
+  ],
+  "explanation": "instanceof (Java) and dynamic_cast (C++, returns nullptr on failure) test the runtime type before downcasting, so the subclass field r is read only from real Circles.",
+  "watchedVars": [
+   "total"
+  ]
+ },
+ {
+  "id": "cb-006",
+  "subconcepts": [
+   "upcasting",
+   "static-vs-dynamic-binding"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "A Derived object is upcast twice: copied into a Base, and bound to a Base reference. What does the C++ program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Base {",
+     "    virtual ~Base() = default;",
+     "    virtual std::string name() const { return \"Base\"; }",
+     "};",
+     "struct Derived : Base {",
+     "    std::string name() const override { return \"Derived\"; }",
+     "};",
+     "int main() {",
+     "    Derived d;",
+     "    Base copy = d;",
+     "    Base &ref = d;",
+     "    std::cout << copy.name() << ' ' << ref.name() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "upcasting",
+     "13": "upcasting"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Base Derived",
+    "correct": true
+   },
+   {
+    "text": "Derived Derived",
+    "misconception": "object-slicing",
+    "whyWrong": "Copying into a Base object slices off the Derived part: copy really is a Base, so Base::name runs."
+   },
+   {
+    "text": "Base Base",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "ref refers to the original Derived object, so the virtual call reaches Derived::name."
+   },
+   {
+    "text": "It does not compile",
+    "misconception": "object-slicing",
+    "whyWrong": "Copying a derived object into a base object is legal (and a classic trap)."
+   }
+  ],
+  "explanation": "In C++, polymorphism works through pointers and references. Assigning by value copies only the Base sub-object (slicing). Java has no slicing because variables hold references.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-007",
+  "subconcepts": [
+   "static-vs-dynamic-binding"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The C++ program should print Woof, but prints .... Which line is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Animal {",
+     "    virtual ~Animal() = default;",
+     "    std::string speak() const { return \"...\"; }",
+     "};",
+     "struct Dog : Animal {",
+     "    std::string speak() const { return \"Woof\"; }",
+     "};",
+     "int main() {",
+     "    Dog d;",
+     "    const Animal &a = d;",
+     "    std::cout << a.speak() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-vs-dynamic-binding"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "Woof",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Animal {",
+     "    virtual ~Animal() = default;",
+     "    virtual std::string speak() const { return \"...\"; }",
+     "};",
+     "struct Dog : Animal {",
+     "    std::string speak() const { return \"Woof\"; }",
+     "};",
+     "int main() {",
+     "    Dog d;",
+     "    const Animal &a = d;",
+     "    std::cout << a.speak() << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Line 5: speak must be declared virtual in Animal, or calls through an Animal reference are bound statically",
+    "correct": true
+   },
+   {
+    "text": "Line 8: Dog::speak must be static",
+    "misconception": "static-binding-assumed-dynamic",
+    "whyWrong": "Static members are never dynamically bound."
+   },
+   {
+    "text": "Line 12: a must be a copy, not a reference",
+    "misconception": "object-slicing",
+    "whyWrong": "A copy would slice the object and always call Animal::speak."
+   },
+   {
+    "text": "Line 4: the destructor must not be virtual",
+    "misconception": "concept-confusion",
+    "whyWrong": "A virtual destructor is correct and unrelated."
+   }
+  ],
+  "explanation": "C++ methods are non-virtual by default: without virtual, a.speak() is chosen at compile time from the declared type Animal. (In Java every non-static, non-private, non-final method is virtual.)",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-008",
+  "subconcepts": [
+   "downcasting-classcastexception",
+   "instanceof"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "The Java program should print 16, but throws ClassCastException. Which line is wrong?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Shape { }",
+     "    static class Circle extends Shape { }",
+     "    static class Square extends Shape { int side = 4; }",
+     "    public static void main(String[] args) {",
+     "        Shape s = new Square();",
+     "        Object q = (Circle) s;",
+     "        System.out.println(((Square) s).side * ((Square) s).side);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "downcasting-classcastexception"
+    },
+    "bugLine": 7
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "16",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static class Shape { }",
+     "    static class Circle extends Shape { }",
+     "    static class Square extends Shape { int side = 4; }",
+     "    public static void main(String[] args) {",
+     "        Shape s = new Square();",
+     "        Object q = (Square) s;",
+     "        System.out.println(((Square) s).side * ((Square) s).side);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Line 7: s refers to a Square, so casting it to Circle fails at run time",
+    "correct": true
+   },
+   {
+    "text": "Line 6: a Square cannot be stored in a Shape variable",
+    "misconception": "is-a-direction",
+    "whyWrong": "Upcasting is implicit and always allowed."
+   },
+   {
+    "text": "Line 8: the casts to Square must be removed",
+    "misconception": "downcast-unchecked",
+    "whyWrong": "Without them, side is not visible through a Shape reference — that would not compile."
+   },
+   {
+    "text": "Line 3: Circle must declare a side field",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "Fields have nothing to do with whether a cast succeeds."
+   }
+  ],
+  "explanation": "A downcast succeeds only if the object really is of the target type (or a subtype). Casting a Square to Circle compiles — both are Shapes — but fails when it runs.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-009",
+  "subconcepts": [
+   "instanceof",
+   "static-vs-dynamic-binding"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which test completes the loop so that it counts the circles and prints 2?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Shape { }",
+     "    static class Circle extends Shape { }",
+     "    static class Square extends Shape { }",
+     "    public static void main(String[] args) {",
+     "        Shape[] shapes = {new Circle(), new Square(), new Circle()};",
+     "        int count = 0;",
+     "        for (Shape s : shapes) {",
+     "            /*__BLANK__*/",
+     "                count++;",
+     "        }",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "instanceof"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <typeinfo>",
+     "struct Shape { virtual ~Shape() = default; };",
+     "struct Circle : Shape { };",
+     "struct Square : Shape { };",
+     "int main() {",
+     "    Circle c1, c2;",
+     "    Square s1;",
+     "    Shape *shapes[] = {&c1, &s1, &c2};",
+     "    int count = 0;",
+     "    for (Shape *s : shapes) {",
+     "        /*__BLANK__*/",
+     "            count++;",
+     "    }",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "instanceof"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "2"
+  },
+  "options": [
+   {
+    "text": "test whether the object's runtime type is Circle",
+    "correct": true,
+    "code": {
+     "java": "if (s instanceof Circle)",
+     "cpp": "if (dynamic_cast<Circle *>(s) != nullptr)"
+    }
+   },
+   {
+    "text": "test whether the object is a Shape",
+    "misconception": "is-a-direction",
+    "whyWrong": "Every element is a Shape, so all three are counted.",
+    "code": {
+     "java": "if (s instanceof Shape)",
+     "cpp": "if (dynamic_cast<Shape *>(s) != nullptr)"
+    }
+   },
+   {
+    "text": "test whether the object's exact class is Shape",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "No element's dynamic type is exactly Shape: they are Circles and Squares, so nothing is counted.",
+    "code": {
+     "java": "if (s.getClass() == Shape.class)",
+     "cpp": "if (typeid(*s) == typeid(Shape))"
+    }
+   }
+  ],
+  "explanation": "The declared type is Shape for every element; only a run-time check (instanceof, dynamic_cast, or the dynamic type) can tell circles from squares.",
+  "watchedVars": [
+   "count"
+  ]
+ },
+ {
+  "id": "cb-010",
+  "subconcepts": [
+   "upcasting",
+   "downcasting-classcastexception"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "Which statement about upcasting and downcasting is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Upcasting (subclass to superclass) is implicit and always safe; downcasting needs an explicit cast and can fail at run time",
+    "correct": true
+   },
+   {
+    "text": "Both need explicit casts and both can fail",
+    "misconception": "is-a-direction",
+    "whyWrong": "Every Dog is an Animal, so the upcast cannot fail and needs no cast."
+   },
+   {
+    "text": "Downcasting is implicit; upcasting needs a cast",
+    "misconception": "is-a-direction",
+    "whyWrong": "It is the other way round."
+   },
+   {
+    "text": "A failed downcast is always a compile error",
+    "misconception": "downcast-unchecked",
+    "whyWrong": "Related types compile; the failure is detected at run time (ClassCastException, or nullptr from dynamic_cast)."
+   }
+  ],
+  "explanation": "Upcast: generalise (always valid). Downcast: specialise (valid only if the object really is that subtype) — check first with instanceof / dynamic_cast."
+ },
+ {
+  "id": "cb-011",
+  "subconcepts": [
+   "static-vs-dynamic-binding"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "With Animal a = new Dog(); a.speak(); where Dog overrides speak, what decides which speak runs, and when?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The runtime type of the object (Dog), chosen while the program runs (dynamic binding)",
+    "correct": true
+   },
+   {
+    "text": "The declared type (Animal), chosen at compile time",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "That is static binding, used for fields, static and (in C++) non-virtual methods."
+   },
+   {
+    "text": "Whichever class was loaded first",
+    "misconception": "concept-confusion",
+    "whyWrong": "Load order has nothing to do with dispatch."
+   },
+   {
+    "text": "The compiler picks Dog because it can see new Dog()",
+    "misconception": "static-binding-assumed-dynamic",
+    "whyWrong": "In general the compiler cannot know the object's type; the choice is made at run time via the vtable."
+   }
+  ],
+  "explanation": "The declared type only decides which methods are visible and which overload is chosen; the overriding version is picked at run time."
+ },
+ {
+  "id": "cb-012",
+  "subconcepts": [
+   "fields-bound-statically",
+   "static-vs-dynamic-binding"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Which members are bound by the DECLARED type of the reference rather than the object's runtime type?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Fields, static methods (Java) and non-virtual methods (C++)",
+    "correct": true
+   },
+   {
+    "text": "All methods",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "Overridden instance methods (virtual in C++) are bound dynamically."
+   },
+   {
+    "text": "Only private fields",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "All fields, public or private, are bound statically."
+   },
+   {
+    "text": "Nothing; everything uses the runtime type",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "A field with the same name in a subclass hides, rather than overrides, the parent's field."
+   }
+  ],
+  "explanation": "Hiding (fields, static methods) is resolved at compile time; overriding (virtual instance methods) at run time."
+ },
+ {
+  "id": "cb-013",
+  "subconcepts": [
+   "static-vs-dynamic-binding"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "How do Java and C++ differ in which methods are dynamically bound?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Java: every non-static, non-private, non-final instance method is virtual by default. C++: only methods declared virtual, and only when called through a pointer or reference",
+    "correct": true
+   },
+   {
+    "text": "Both bind every method dynamically",
+    "misconception": "static-binding-assumed-dynamic",
+    "whyWrong": "C++ methods are non-virtual unless declared virtual."
+   },
+   {
+    "text": "Java needs the virtual keyword",
+    "misconception": "concept-confusion",
+    "whyWrong": "Java has no virtual keyword; dynamic binding is the default."
+   },
+   {
+    "text": "C++ binds virtual methods dynamically even when called on a sliced copy",
+    "misconception": "object-slicing",
+    "whyWrong": "A copied Base object really is a Base; virtual calls on it run Base's version."
+   }
+  ],
+  "explanation": "Forgetting virtual in C++ is a classic bug: calls through a base pointer silently run the base version."
+ }
+]

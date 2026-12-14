@@ -1,0 +1,157 @@
+---
+node: oop.poly.casting-binding
+title: "Upcasting, downcasting, static vs dynamic binding"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Upcast safely and downcast only after checking the runtime type (instanceof / dynamic_cast).
+- Predict ClassCastException and failed dynamic_cast results.
+- Say which members are bound statically (fields, static and non-virtual methods) and which dynamically (overridden virtual methods).
+- Explain C++ slicing and why polymorphism needs pointers or references there.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="upcasting,downcasting-classcastexception,instanceof,static-vs-dynamic-binding,fields-bound-statically">
+
+Every variable has a **declared (static) type**; every object has a **runtime (dynamic) type**.
+
+```java
+Animal a = new Dog();     // upcast: implicit, always safe (a Dog IS-AN Animal)
+Dog d = (Dog) a;          // downcast: explicit, checked when it runs
+```
+
+**Downcasting** compiles whenever the types are related, but succeeds only if the object really is that type:
+
+| | Java | C++ |
+| --- | --- | --- |
+| check first | `if (a instanceof Dog)` | `if (auto *d = dynamic_cast<Dog *>(a))` |
+| wrong cast | `ClassCastException` at run time | `dynamic_cast` returns `nullptr` (a wrong `static_cast` is undefined behaviour) |
+
+**Binding** — which code a name refers to:
+
+| Member | Bound by | When |
+| --- | --- | --- |
+| overridden instance method (Java default; C++ `virtual`) | runtime type | run time (dynamic) |
+| field (even with the same name in a subclass) | declared type | compile time (static) |
+| static method (Java) / non-virtual method (C++) | declared type | compile time (static) |
+| overload choice | declared types of the arguments | compile time |
+
+So with `A a = new B();` where both declare a field `x`: `a.x` reads **A's** x, `((B) a).x` reads **B's**.
+
+**C++ specifics:** methods are non-virtual unless declared `virtual`; dynamic binding works only through **pointers or references**. `Base b = derived;` copies just the Base part (**slicing**), so `b.name()` runs Base's version.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="upcasting,instanceof,static-vs-dynamic-binding,fields-bound-statically">
+
+<WorkedExample id="we1" title="Methods dynamic, fields static (Java)" lang="java" subconcepts="static-vs-dynamic-binding,fields-bound-statically"
+  code={`public class Main {
+    static class Parent {
+        String tag = "P-field";
+        String who() { return "P-method"; }
+    }
+    static class Child extends Parent {
+        String tag = "C-field";
+        String who() { return "C-method"; }
+    }
+    public static void main(String[] args) {
+        Parent p = new Child();
+        System.out.println(p.who() + " " + p.tag);
+    }
+}`}
+  output="C-method P-field"
+  steps={[
+    { line: 11, note: "Upcast: declared type Parent, runtime type Child.", vars: {} },
+    { line: 12, note: "who() is overridden → Child's version; tag is a field → Parent's (declared type).", vars: {}, out: "C-method P-field" }
+  ]} />
+
+<WorkedExample id="we2" title="Safe downcast with dynamic_cast (C++)" lang="cpp" subconcepts="instanceof,downcasting-classcastexception"
+  code={`#include <iostream>
+struct Shape { virtual ~Shape() = default; };
+struct Circle : Shape { int r = 3; };
+struct Square : Shape { int side = 4; };
+int main() {
+    Circle c;
+    Square s;
+    Shape *items[] = {&c, &s};
+    for (Shape *p : items) {
+        if (auto *ci = dynamic_cast<Circle *>(p)) std::cout << "circle " << ci->r << ' ';
+        else std::cout << "not-circle ";
+    }
+    std::cout << std::endl;
+    return 0;
+}`}
+  output="circle 3 not-circle"
+  steps={[
+    { line: 10, note: "dynamic_cast checks the runtime type and returns nullptr for the Square.", vars: {} },
+    { line: 13, note: "No crash, no undefined behaviour.", vars: {}, out: "circle 3 not-circle" }
+  ]} />
+
+<WorkedExample id="we3" title="Slicing vs reference (C++)" lang="cpp" subconcepts="upcasting,static-vs-dynamic-binding"
+  code={`#include <iostream>
+#include <string>
+struct Base {
+    virtual ~Base() = default;
+    virtual std::string name() const { return "Base"; }
+};
+struct Derived : Base {
+    std::string name() const override { return "Derived"; }
+};
+void show(const Base &b) { std::cout << b.name() << ' '; }
+int main() {
+    Derived d;
+    Base sliced = d;
+    show(d);
+    show(sliced);
+    std::cout << std::endl;
+    return 0;
+}`}
+  output="Derived Base"
+  steps={[
+    { line: 13, note: "Copying into a Base object keeps only the Base part.", vars: {} },
+    { line: 14, note: "Passed by reference: the virtual call reaches Derived::name.", vars: {} },
+    { line: 15, note: "sliced really is a Base.", vars: {}, out: "Derived Base" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="downcasting-classcastexception,fields-bound-statically,static-vs-dynamic-binding">
+
+<Trap title="Check before you downcast" misconception="downcast-unchecked">A wrong downcast compiles; it fails when it runs (ClassCastException / nullptr).</Trap>
+
+<Trap title="Fields are not polymorphic" misconception="fields-are-polymorphic">A same-named subclass field hides the parent's; the declared type picks.</Trap>
+
+<Trap title="C++ needs virtual" misconception="static-binding-assumed-dynamic">Without virtual, a call through a base pointer runs the base version.</Trap>
+
+<Trap title="Slicing" misconception="object-slicing">Copy a derived object into a base object and the derived behaviour is gone.</Trap>
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="static-vs-dynamic-binding">
+
+- **Java:** instance methods are virtual by default (except static, private, final); variables hold references, so there is no slicing; bad casts throw ClassCastException.
+- **C++:** methods must be declared virtual; polymorphism through pointers/references only; use dynamic_cast for checked downcasts (requires a polymorphic base, i.e. at least one virtual function).
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="upcasting,downcasting-classcastexception,instanceof,static-vs-dynamic-binding,fields-bound-statically">
+
+<CheatSheet>
+
+- Upcast: implicit, safe · Downcast: explicit, checked at run time
+- Guard: instanceof (Java), dynamic_cast → nullptr (C++)
+- Dynamic: overridden instance methods · Static: fields, static/non-virtual methods, overload choice
+- A a = new B(): a.x → A's field, a.m() → B's override
+- C++: virtual + pointer/reference; value copy slices
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="static-vs-dynamic-binding,fields-bound-statically">
+
+<CheckYourself ids="cb-002,cb-003,cb-004,cb-012" />
+
+</Section>
