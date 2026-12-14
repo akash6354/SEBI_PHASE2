@@ -1,0 +1,116 @@
+---
+node: ds.heap.array-index
+title: "Array representation and index arithmetic"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Map between a heap drawn as a tree and the array that stores it.
+- Use the parent/child formulas for 0-based and 1-based arrays without mixing them.
+- Check the heap property, find levels, internal nodes and leaves by index.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="heap-parent-index,heap-child-index,heap-property,heap-is-complete-tree,heap-one-based-vs-zero-based">
+
+A heap is a **complete** binary tree, so it can be stored **level by level** in an array with no gaps.
+
+```
+array (0-based):  90  70  80  40  60  75  30  10  20
+index:             0   1   2   3   4   5   6   7   8
+
+                 90
+             /        \
+           70          80
+          /  \        /  \
+        40    60    75    30
+       /  \
+     10    20
+```
+
+| | Root at 0 | Root at 1 |
+| --- | --- | --- |
+| left child | 2i + 1 | 2i |
+| right child | 2i + 2 | 2i + 1 |
+| parent | ⌊(i − 1)/2⌋ | ⌊i/2⌋ |
+| internal nodes | 0 … ⌊n/2⌋ − 1 | 1 … ⌊n/2⌋ |
+| leaves | ⌊n/2⌋ … n − 1 | ⌊n/2⌋ + 1 … n |
+
+**Levels (0-based):** level k holds indices 2^k − 1 to 2^(k+1) − 2, so index i is on level ⌊log₂(i + 1)⌋ (index 6 → level 2, index 7 → level 3).
+
+**Heap property (max-heap):** every node ≥ its children — equivalently, `a[parent(i)] ≥ a[i]` for every i > 0. It says nothing about siblings, so a heap is usually **not** sorted (but a descending array is always a max-heap).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="heap-child-index,heap-parent-index,heap-property">
+
+<WorkedExample id="we1" title="Children and parent by index (C)" lang="c" subconcepts="heap-child-index,heap-parent-index"
+  code={`#include <stdio.h>
+int main(void) {
+    int a[] = {90, 70, 80, 40, 60, 75, 30, 10, 20};
+    int i = 2, j = 7;
+    printf("%d %d %d\\n", a[2 * i + 1], a[2 * i + 2], a[(j - 1) / 2]);
+    return 0;
+}`}
+  output="75 30 40"
+  steps={[
+    { line: 5, note: "Children of index 2 are 5 and 6; the parent of index 7 is 3.", vars: {}, out: "75 30 40" }
+  ]} />
+
+<WorkedExample id="we2" title="Checking the heap property (Python)" lang="python" subconcepts="heap-property"
+  code={`def is_max_heap(a):
+    return all(a[(i - 1) // 2] >= a[i] for i in range(1, len(a)))
+
+print(is_max_heap([9, 7, 8, 1, 6]), is_max_heap([9, 7, 8, 8, 6]), is_max_heap([5, 4, 3, 2, 1]))`}
+  output="True False True"
+  steps={[
+    { line: 2, note: "Each non-root element is compared with its own parent only.", vars: {} },
+    { line: 4, note: "[9, 7, 8, 8, 6]: index 3 (8) exceeds its parent index 1 (7). A descending array is always a heap.", vars: {}, out: "True False True" }
+  ]} />
+
+<WorkedExample id="we3" title="1-based storage (Java)" lang="java" subconcepts="heap-one-based-vs-zero-based"
+  code={`public class Main {
+    public static void main(String[] args) {
+        int[] h = {0, 90, 70, 80, 40, 60};   // index 0 unused
+        int i = 2, j = 5;
+        System.out.println(h[2 * i] + " " + h[2 * i + 1] + " " + h[j / 2]);
+    }
+}`}
+  output="40 60 70"
+  steps={[
+    { line: 3, note: "With the root at index 1, the formulas are 2i, 2i + 1 and i / 2.", vars: {} },
+    { line: 5, note: "Children of 2 are 4 and 5; the parent of 5 is 2.", vars: {}, out: "40 60 70" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="heap-one-based-vs-zero-based,heap-property">
+
+<Trap title="Pick one indexing and stick to it" misconception="heap-index-base-mixed">0-based: 2i+1, 2i+2, (i−1)/2. 1-based: 2i, 2i+1, i/2.</Trap>
+
+<Trap title="A heap is not sorted" misconception="heap-property-misread">Only parent ≥ child; siblings can be in any order.</Trap>
+
+<Trap title="Half the array is leaves" misconception="heap-is-complete-misread">Indices ⌊n/2⌋ … n−1 (0-based) have no children.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="heap-parent-index,heap-child-index,heap-property,heap-is-complete-tree,heap-one-based-vs-zero-based">
+
+<CheatSheet>
+
+- 0-based: kids 2i+1, 2i+2; parent (i−1)/2 · 1-based: kids 2i, 2i+1; parent i/2
+- Complete tree → no gaps → array works
+- Level of i (0-based) = ⌊log₂(i+1)⌋
+- Internal 0…n/2−1, leaves n/2…n−1
+- Max-heap: a[parent] ≥ a[child] only
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="heap-child-index,heap-property">
+
+<CheckYourself ids="hai-001,hai-002,hai-006,hai-009" />
+
+</Section>
