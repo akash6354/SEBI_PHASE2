@@ -1,0 +1,152 @@
+---
+node: ds.bt.construct
+title: "Building a tree from traversals"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Rebuild a binary tree from preorder + inorder and from postorder + inorder, by hand and in code.
+- Compute the index ranges of the left and right subtrees correctly.
+- Explain which traversal pairs determine a tree uniquely, and why preorder + postorder does not.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="pre-in-construct,post-in-construct,unique-reconstruction,level-in-construct">
+
+**Preorder** = root, left, right → the **first** value is the root.
+**Postorder** = left, right, root → the **last** value is the root.
+**Inorder** = left, root, right → the root's position **splits** left from right.
+
+Example: preorder 1 2 4 5 3 6, inorder 4 2 5 1 3 6.
+
+1. Root = 1 (first in preorder). In inorder: **4 2 5** | 1 | **3 6** → left has k = 3 nodes, right has 2.
+2. Preorder of the left subtree = next 3 values (2 4 5); of the right = the rest (3 6).
+3. Recurse: left root 2 splits 4 | 2 | 5; right root 3 splits (empty) | 3 | 6.
+
+```
+        1
+      /   \
+     2     3
+    / \     \
+   4   5     6        postorder: 4 5 2 6 3 1
+```
+
+**Index ranges** for a subtree of n nodes, preorder starting at p, inorder at i, left size k:
+
+| Part | Preorder range | Inorder range |
+| --- | --- | --- |
+| root | p | i + k |
+| left | p + 1 … p + k | i … i + k − 1 |
+| right | p + k + 1 … p + n − 1 | i + k + 1 … i + n − 1 |
+
+With **postorder** starting at p: left = p … p + k − 1, right = p + k … p + n − 2, root = p + n − 1.
+
+**Which pairs work?** Inorder plus any one of preorder, postorder or level order (distinct keys). **Preorder + postorder** cannot tell a single left child from a single right child: 1→left 2 and 1→right 2 both give pre 1 2, post 2 1. (It works only for full binary trees.)
+
+**Level order + inorder:** for each inorder range, the root is the value that appears earliest in the level order.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="pre-in-construct,post-in-construct">
+
+<WorkedExample id="we1" title="Preorder + inorder → postorder (Python)" lang="python" subconcepts="pre-in-construct"
+  code={`def post_from(pre, ino):
+    if not pre:
+        return []
+    root = pre[0]
+    k = ino.index(root)
+    left = post_from(pre[1:k + 1], ino[:k])
+    right = post_from(pre[k + 1:], ino[k + 1:])
+    return left + right + [root]
+
+print(*post_from([1, 2, 4, 5, 3, 6], [4, 2, 5, 1, 3, 6]))`}
+  output="4 5 2 6 3 1"
+  steps={[
+    { line: 4, note: "The first preorder value is the root.", vars: {} },
+    { line: 5, note: "Its inorder position k is the size of the left subtree.", vars: {} },
+    { line: 10, note: "Postorder is produced directly, without building nodes.", vars: {}, out: "4 5 2 6 3 1" }
+  ]} />
+
+<WorkedExample id="we2" title="Postorder + inorder → preorder (Java)" lang="java" subconcepts="post-in-construct"
+  code={`public class Main {
+    static StringBuilder out = new StringBuilder();
+    static void pre(int[] post, int[] ino, int p, int i, int n) {
+        if (n <= 0) return;
+        int root = post[p + n - 1], k = 0;
+        while (ino[i + k] != root) k++;
+        out.append(out.length() > 0 ? " " : "").append(root);
+        pre(post, ino, p, i, k);
+        pre(post, ino, p + k, i + k + 1, n - k - 1);
+    }
+    public static void main(String[] args) {
+        pre(new int[]{8, 7, 9, 5, 6}, new int[]{8, 5, 7, 9, 6}, 0, 0, 5);
+        System.out.println(out);
+    }
+}`}
+  output="6 5 8 9 7"
+  steps={[
+    { line: 5, note: "With postorder, the root is the LAST value of the range.", vars: {} },
+    { line: 9, note: "The right part's postorder starts right after the k left values.", vars: {} },
+    { line: 13, note: "Root 6; left subtree from 8 5 7 9 (root 5).", vars: {}, out: "6 5 8 9 7" }
+  ]} />
+
+<WorkedExample id="we3" title="Pre + post is ambiguous (C++)" lang="cpp" subconcepts="unique-reconstruction"
+  code={`#include <iostream>
+#include <string>
+struct Node { int val; const Node *left, *right; };
+std::string pre(const Node *n) { return n ? std::to_string(n->val) + pre(n->left) + pre(n->right) : ""; }
+std::string post(const Node *n) { return n ? post(n->left) + post(n->right) + std::to_string(n->val) : ""; }
+std::string in(const Node *n) { return n ? in(n->left) + std::to_string(n->val) + in(n->right) : ""; }
+int main() {
+    Node two{2, nullptr, nullptr};
+    Node a{1, &two, nullptr}, b{1, nullptr, &two};
+    std::cout << (pre(&a) == pre(&b)) << (post(&a) == post(&b)) << (in(&a) == in(&b)) << std::endl;
+    return 0;
+}`}
+  output="110"
+  steps={[
+    { line: 9, note: "Same nodes; 2 is the left child in a and the right child in b.", vars: {} },
+    { line: 10, note: "Preorder and postorder agree; only inorder differs.", vars: {}, out: "110" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="pre-in-construct,post-in-construct,unique-reconstruction">
+
+<Trap title="Which end is the root" misconception="construct-root-wrong">Preorder: first. Postorder: last.</Trap>
+
+<Trap title="Skip the root in preorder" misconception="construct-split-wrong">Left subtree starts at p + 1, right at p + 1 + k.</Trap>
+
+<Trap title="Pre + post is not enough" misconception="construct-unique-assumed">You need inorder to know left from right.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="pre-in-construct">
+
+| | Time | Space |
+| --- | --- | --- |
+| scan inorder for each root | O(n²) worst case (skewed tree) | O(h) recursion |
+| with a value → inorder-index map | O(n) | O(n) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="pre-in-construct,post-in-construct,unique-reconstruction,level-in-construct">
+
+<CheatSheet>
+
+- Root: preorder first / postorder last; split inorder at it (left size k)
+- Pre ranges: left p+1…p+k, right p+k+1…; post ranges: left p…p+k−1, right p+k…p+n−2
+- Unique: inorder + (pre | post | level); pre + post only for full trees
+- Level + in: root = earliest level-order value inside the range
+- O(n²) by scanning; O(n) with an index map
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="pre-in-construct,unique-reconstruction">
+
+<CheckYourself ids="con-001,con-002,con-005,con-007" />
+
+</Section>
