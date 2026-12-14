@@ -1,0 +1,97 @@
+---
+node: algo.sort.non-comparison
+title: "Counting, radix and bucket sort"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Build the cumulative count array and place records stably with counting sort.
+- Trace LSD radix sort digit by digit.
+- Compute bucket indices and say when bucket sort is linear.
+- Explain why these sorts are not limited by the Ω(n log n) comparison bound.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="counting-sort-cumulative,counting-sort-stable-backward,radix-lsd,bucket-sort,non-comparison-bounds">
+
+**Counting sort** (keys 0…k):
+
+```python
+count = [0] * (k + 1)
+for key in keys: count[key] += 1             # 1. count
+for v in range(1, k + 1):
+    count[v] += count[v - 1]                 # 2. prefix sums: count[v] = #keys ≤ v
+for rec in reversed(records):                # 3. place, BACKWARDS → stable
+    count[rec.key] -= 1
+    out[count[rec.key]] = rec
+```
+
+Keys 3 1 3 0 1 2 → counts 1 2 1 2 → cumulative **1 3 4 6**.
+
+**LSD radix sort** sorts by the ones digit, then tens, then hundreds, each pass with a *stable* counting sort. [170, 45, 75, 90, 802, 24, 2, 66] after the ones pass: **170 90 802 2 24 45 75 66**.
+
+**Bucket sort** spreads values over a known range into buckets (bucket = v·B / range), sorts each bucket, and concatenates.
+
+| Sort | Time | Space | Stable | Needs |
+| --- | --- | --- | --- | --- |
+| counting | O(n + k) | O(n + k) | yes (backward placement) | small integer key range |
+| LSD radix | O(d·(n + b)) | O(n + b) | yes | fixed-width keys, d digits in base b |
+| bucket | O(n) expected | O(n + B) | depends on inner sort | roughly uniform input |
+
+They never compare two elements, so the Ω(n log n) comparison lower bound does not apply.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="counting-sort-stable-backward,radix-lsd,bucket-sort">
+
+**Example 1 (stable placement).** Records 3a 1b 3c 0d 1e 2f with cumulative counts 1 3 4 6. Going backwards: 2f → slot 3, 1e → slot 2, 0d → slot 0, 3c → slot 5, 1b → slot 1, 3a → slot 4. Result 0d 1b 1e 2f 3a 3c — equal keys keep their order.
+
+**Example 2 (radix).** After the tens pass the array is 802 2 24 45 66 170 75 90; after the hundreds pass, 2 24 45 66 75 90 170 802.
+
+**Example 3 (bucket index).** 5 buckets for 0…99: each covers 20 values. 42 → 2, 7 → 0, 95 → 4, 63 → 3, 18 → 0, 50 → 2.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="counting-sort-cumulative,counting-sort-stable-backward,radix-lsd,bucket-sort">
+
+<Trap title="Plain vs cumulative counts" misconception="counting-cumulative-wrong">After prefix sums, count[v] is the number of keys ≤ v — one past the last slot for v.</Trap>
+
+<Trap title="Place backwards" misconception="counting-stable-direction">Decrementing while scanning forwards reverses equal keys.</Trap>
+
+<Trap title="Least significant digit first" misconception="radix-order-wrong">LSD radix starts with the ones digit.</Trap>
+
+<Trap title="Each pass must be stable" misconception="radix-stability-ignored">Otherwise later passes destroy the order from earlier digits.</Trap>
+
+<Trap title="Bucket sort is not always linear" misconception="bucket-index-wrong">If everything lands in one bucket, the inner sort decides the cost.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="non-comparison-bounds">
+
+| Sort | Best/average | Worst |
+| --- | --- | --- |
+| counting | O(n + k) | O(n + k) |
+| LSD radix | O(d·(n + b)) | O(d·(n + b)) |
+| bucket | O(n) expected | O(n²) with insertion-sorted buckets |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="counting-sort-cumulative,counting-sort-stable-backward,radix-lsd,bucket-sort,non-comparison-bounds">
+
+<CheatSheet>
+
+- Counting: count → prefix sums → place backwards (stable); O(n + k)
+- Radix LSD: ones → tens → …, stable pass each; O(d(n + b))
+- Bucket: index v·B/range, sort buckets, concatenate; O(n) if uniform
+- No comparisons → Ω(n log n) bound does not apply
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="counting-sort-cumulative,radix-lsd">
+
+<CheckYourself ids="nc-001,nc-002,nc-005,nc-010" />
+
+</Section>
