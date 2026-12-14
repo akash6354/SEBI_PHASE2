@@ -1,0 +1,158 @@
+---
+node: ds.bt.measures
+title: "Height, size, leaves, mirror and diameter"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Compute height (in edges or in nodes), size and leaf count with one recursive pass.
+- Mirror a tree and predict its traversals.
+- Compute the diameter correctly, including paths that do not pass through the root.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="tree-height,tree-size,leaf-count,mirror-tree,diameter">
+
+All of these are **postorder** computations: solve both subtrees, then combine at the node.
+
+| Measure | Empty tree | Combine at node n |
+| --- | --- | --- |
+| height (edges) | −1 | 1 + max(h(left), h(right)) |
+| height (nodes) | 0 | 1 + max(h(left), h(right)) |
+| size | 0 | 1 + size(left) + size(right) |
+| leaves | 0 | 1 if both children empty, else leaves(left) + leaves(right) |
+| mirror | — | swap left and right, then mirror both |
+
+For the tree 1(2(4, 5), 3(—, 6)): height 2 (edges) or 3 (nodes), size 6, leaves 3.
+
+**Diameter** = number of edges on the longest path between ANY two nodes. A path that bends at node n uses both sides: with heights counted in nodes, it has `hl + hr` edges. Track the best value over **all** nodes while returning heights:
+
+```python
+best = 0
+def depth(n):                 # nodes on the longest downward path
+    global best
+    if n is None: return 0
+    hl, hr = depth(n.left), depth(n.right)
+    best = max(best, hl + hr) # longest path bending here
+    return 1 + max(hl, hr)
+```
+
+The longest path may **miss the root**: if the left subtree has two long branches and the right subtree is tiny, the best bend is inside the left subtree.
+
+**Mirror:** after swapping every pair of children, the inorder sequence is the original inorder **reversed** (a BST's mirror lists keys in descending order).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="tree-height,leaf-count,diameter">
+
+<WorkedExample id="we1" title="Height, size and leaves in one pass (Python)" lang="python" subconcepts="tree-height,tree-size,leaf-count"
+  code={`class Node:
+    def __init__(self, val, left=None, right=None):
+        self.val, self.left, self.right = val, left, right
+
+def stats(n):
+    if n is None:
+        return -1, 0, 0                  # height (edges), size, leaves
+    hl, sl, ll = stats(n.left)
+    hr, sr, lr = stats(n.right)
+    leaf = 1 if n.left is None and n.right is None else 0
+    return 1 + max(hl, hr), 1 + sl + sr, leaf + ll + lr
+
+print(*stats(Node(1, Node(2, Node(4), Node(5)), Node(3, None, Node(6)))))`}
+  output="2 6 3"
+  steps={[
+    { line: 7, note: "Empty tree: height −1 (so a leaf gets 0), size 0, no leaves.", vars: {} },
+    { line: 11, note: "Combine both subtrees at the node — a postorder pass.", vars: {}, out: "2 6 3" }
+  ]} />
+
+<WorkedExample id="we2" title="Diameter that misses the root (Java)" lang="java" subconcepts="diameter"
+  code={`public class Main {
+    static class Node { Node left, right; Node(Node l, Node r) { left = l; right = r; } }
+    static int best = 0;
+    static int depth(Node n) {
+        if (n == null) return 0;
+        int hl = depth(n.left), hr = depth(n.right);
+        best = Math.max(best, hl + hr);
+        return 1 + Math.max(hl, hr);
+    }
+    public static void main(String[] args) {
+        Node deepLeft = new Node(new Node(new Node(null, null), null), null);
+        Node deepRight = new Node(null, new Node(null, new Node(null, null)));
+        Node root = new Node(new Node(deepLeft, deepRight), new Node(null, null));
+        depth(root);
+        System.out.println(best);
+    }
+}`}
+  output="6"
+  steps={[
+    { line: 7, note: "Every node offers a path bending there: hl + hr edges.", vars: {} },
+    { line: 13, note: "The root's left child has two branches of 3 nodes each.", vars: {} },
+    { line: 15, note: "Bending at the root's left child gives 3 + 3 = 6 edges; through the root only 4 + 1 = 5.", vars: {}, out: "6" }
+  ]} />
+
+<WorkedExample id="we3" title="Mirror and its inorder (C)" lang="c" subconcepts="mirror-tree"
+  code={`#include <stdio.h>
+struct node { int val; struct node *left, *right; };
+void mirror(struct node *n) {
+    if (n == NULL) return;
+    struct node *t = n->left; n->left = n->right; n->right = t;
+    mirror(n->left);
+    mirror(n->right);
+}
+void inorder(const struct node *n) { if (n) { inorder(n->left); printf("%d ", n->val); inorder(n->right); } }
+int main(void) {
+    struct node a = {1, NULL, NULL}, c = {3, NULL, NULL}, b = {2, &a, &c}, e = {5, NULL, NULL}, root = {4, &b, &e};
+    mirror(&root);
+    inorder(&root);
+    printf("\\n");
+    return 0;
+}`}
+  output="5 4 3 2 1"
+  steps={[
+    { line: 5, note: "Swap the children, then recurse into both.", vars: {} },
+    { line: 13, note: "A BST 1..5 mirrored lists its keys in descending order.", vars: {}, out: "5 4 3 2 1" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="tree-height,leaf-count,diameter,mirror-tree">
+
+<Trap title="Edges or nodes?" misconception="height-convention-mixed">Empty = −1 counts edges; empty = 0 counts nodes.</Trap>
+
+<Trap title="Empty is not a leaf" misconception="leaf-count-wrong">The empty-tree case must return 0 leaves.</Trap>
+
+<Trap title="Diameter can miss the root" misconception="diameter-through-root">Check hl + hr at every node.</Trap>
+
+<Trap title="Mirror reverses inorder" misconception="mirror-confused">Not the same sequence — the reverse.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="tree-height,diameter">
+
+| | Time | Space |
+| --- | --- | --- |
+| height / size / leaves / mirror | O(n) | O(h) recursion |
+| diameter with heights returned | O(n) | O(h) |
+| diameter recomputing heights at every node | O(n²) worst case | O(h) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="tree-height,tree-size,leaf-count,mirror-tree,diameter">
+
+<CheatSheet>
+
+- height = 1 + max(h(L), h(R)); empty −1 (edges) or 0 (nodes)
+- size = 1 + size(L) + size(R); leaves: empty 0, leaf 1, else sum
+- diameter = max over nodes of hl + hr (heights in nodes) — one O(n) pass
+- mirror: swap children everywhere; inorder reverses
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="tree-height,diameter">
+
+<CheckYourself ids="msr-001,msr-002,msr-006,msr-009" />
+
+</Section>
