@@ -1,0 +1,1530 @@
+[
+ {
+  "id": "rk-001",
+  "subconcepts": [
+   "rolling-hash",
+   "rk-modulus"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Digits are read as numbers in base 10, hashes are taken mod 11, and the window length is 2. The program prints the hash of every window of 31415. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "D, Q = 10, 11",
+     "",
+     "def rabin_karp(text, pat):",
+     "    n, m = len(text), len(pat)",
+     "    h = pow(D, m - 1, Q)",
+     "    p = t = 0",
+     "    for i in range(m):",
+     "        p = (D * p + int(pat[i])) % Q",
+     "        t = (D * t + int(text[i])) % Q",
+     "    found, spurious, hashes = [], 0, [t]",
+     "    for i in range(n - m + 1):",
+     "        if p == t:",
+     "            if text[i:i + m] == pat:",
+     "                found.append(i)",
+     "            else:",
+     "                spurious += 1",
+     "        if i < n - m:",
+     "            t = (D * (t - int(text[i]) * h) + int(text[i + m])) % Q",
+     "            hashes.append(t)",
+     "    return found, spurious, hashes",
+     "",
+     "found, spurious, hashes = rabin_karp(\"31415\", \"41\")",
+     "print(*hashes)"
+    ],
+    "lineTags": {
+     "18": "rolling-hash"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static final int D = 10, Q = 11;",
+     "    static int spurious = 0;",
+     "    static StringBuilder found = new StringBuilder(), hashes = new StringBuilder();",
+     "    static void rabinKarp(String s, String pat) {",
+     "        char[] text = s.toCharArray(), p0 = pat.toCharArray();",
+     "        int n = text.length, m = p0.length;",
+     "        int h = 1, p = 0, t = 0;",
+     "        for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "        for (int i = 0; i < m; i++) {",
+     "            p = (D * p + (p0[i] - '0')) % Q;",
+     "            t = (D * t + (text[i] - '0')) % Q;",
+     "        }",
+     "        hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "        for (int i = 0; i <= n - m; i++) {",
+     "            if (p == t) {",
+     "                if (s.regionMatches(i, pat, 0, m)) found.append(found.length() > 0 ? \" \" : \"\").append(i);",
+     "                else spurious++;",
+     "            }",
+     "            if (i < n - m) {",
+     "                t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "                hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rabinKarp(\"31415\", \"41\");",
+     "        System.out.println(hashes);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "21": "rolling-hash"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "const int D = 10, Q = 11;",
+     "int spurious = 0;",
+     "std::vector<int> found, hashes;",
+     "void rabinKarp(const std::string &text, const std::string &pat) {",
+     "    int n = (int)text.size(), m = (int)pat.size();",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes.push_back(t);",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (text.compare(i, m, pat) == 0) found.push_back(i);",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes.push_back(t);",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rabinKarp(\"31415\", \"41\");",
+     "    for (size_t k = 0; k < hashes.size(); k++) std::cout << (k ? \" \" : \"\") << hashes[k];",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "22": "rolling-hash"
+    }
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "#include <string.h>",
+     "#define D 10",
+     "#define Q 11",
+     "static int spurious = 0, nfound = 0, nhash = 0, found[64], hashes[64];",
+     "void rabin_karp(const char *text, const char *pat) {",
+     "    int n = (int)strlen(text), m = (int)strlen(pat);",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes[nhash++] = t;",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (strncmp(text + i, pat, (size_t)m) == 0) found[nfound++] = i;",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes[nhash++] = t;",
+     "        }",
+     "    }",
+     "}",
+     "int main(void) {",
+     "    rabin_karp(\"31415\", \"41\");",
+     "    for (int k = 0; k < nhash; k++) printf(k ? \" %d\" : \"%d\", hashes[k]);",
+     "    printf(\"\\n\");",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "21": "rolling-hash"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "9 3 8 4",
+    "correct": true
+   },
+   {
+    "text": "31 14 41 15",
+    "misconception": "rk-mod-forgotten",
+    "whyWrong": "Every hash is reduced mod 11: 31 mod 11 = 9, 14 mod 11 = 3, …"
+   },
+   {
+    "text": "9 3 8",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "A text of length 5 has 5 − 2 + 1 = 4 windows."
+   },
+   {
+    "text": "4 5 5 6",
+    "misconception": "rk-rolling-wrong",
+    "whyWrong": "The hash is the window's value (31, 14, …) mod 11, not the sum of its digits."
+   }
+  ],
+  "explanation": "Windows 31, 14, 41, 15 → mod 11: 9, 3, 8, 4. The rolling update produces each next hash from the previous one in O(1).",
+  "watchedVars": [
+   "t"
+  ]
+ },
+ {
+  "id": "rk-002",
+  "subconcepts": [
+   "spurious-hit",
+   "rk-modulus"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Searching for 26 in 3141592653589793 with base 10 and modulus 11. The program prints the match positions, then '|' and the number of spurious hits. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "D, Q = 10, 11",
+     "",
+     "def rabin_karp(text, pat):",
+     "    n, m = len(text), len(pat)",
+     "    h = pow(D, m - 1, Q)",
+     "    p = t = 0",
+     "    for i in range(m):",
+     "        p = (D * p + int(pat[i])) % Q",
+     "        t = (D * t + int(text[i])) % Q",
+     "    found, spurious, hashes = [], 0, [t]",
+     "    for i in range(n - m + 1):",
+     "        if p == t:",
+     "            if text[i:i + m] == pat:",
+     "                found.append(i)",
+     "            else:",
+     "                spurious += 1",
+     "        if i < n - m:",
+     "            t = (D * (t - int(text[i]) * h) + int(text[i + m])) % Q",
+     "            hashes.append(t)",
+     "    return found, spurious, hashes",
+     "",
+     "found, spurious, hashes = rabin_karp(\"3141592653589793\", \"26\")",
+     "print(*found, \"|\", spurious)"
+    ],
+    "lineTags": {
+     "13": "spurious-hit",
+     "18": "rolling-hash"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static final int D = 10, Q = 11;",
+     "    static int spurious = 0;",
+     "    static StringBuilder found = new StringBuilder(), hashes = new StringBuilder();",
+     "    static void rabinKarp(String s, String pat) {",
+     "        char[] text = s.toCharArray(), p0 = pat.toCharArray();",
+     "        int n = text.length, m = p0.length;",
+     "        int h = 1, p = 0, t = 0;",
+     "        for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "        for (int i = 0; i < m; i++) {",
+     "            p = (D * p + (p0[i] - '0')) % Q;",
+     "            t = (D * t + (text[i] - '0')) % Q;",
+     "        }",
+     "        hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "        for (int i = 0; i <= n - m; i++) {",
+     "            if (p == t) {",
+     "                if (s.regionMatches(i, pat, 0, m)) found.append(found.length() > 0 ? \" \" : \"\").append(i);",
+     "                else spurious++;",
+     "            }",
+     "            if (i < n - m) {",
+     "                t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "                hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rabinKarp(\"3141592653589793\", \"26\");",
+     "        System.out.println(found + \" | \" + spurious);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "spurious-hit",
+     "21": "rolling-hash"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "const int D = 10, Q = 11;",
+     "int spurious = 0;",
+     "std::vector<int> found, hashes;",
+     "void rabinKarp(const std::string &text, const std::string &pat) {",
+     "    int n = (int)text.size(), m = (int)pat.size();",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes.push_back(t);",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (text.compare(i, m, pat) == 0) found.push_back(i);",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes.push_back(t);",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rabinKarp(\"3141592653589793\", \"26\");",
+     "    for (size_t k = 0; k < found.size(); k++) std::cout << (k ? \" \" : \"\") << found[k];",
+     "    std::cout << \" | \" << spurious << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "spurious-hit",
+     "22": "rolling-hash"
+    }
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "#include <string.h>",
+     "#define D 10",
+     "#define Q 11",
+     "static int spurious = 0, nfound = 0, nhash = 0, found[64], hashes[64];",
+     "void rabin_karp(const char *text, const char *pat) {",
+     "    int n = (int)strlen(text), m = (int)strlen(pat);",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes[nhash++] = t;",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (strncmp(text + i, pat, (size_t)m) == 0) found[nfound++] = i;",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes[nhash++] = t;",
+     "        }",
+     "    }",
+     "}",
+     "int main(void) {",
+     "    rabin_karp(\"3141592653589793\", \"26\");",
+     "    for (int k = 0; k < nfound; k++) printf(k ? \" %d\" : \"%d\", found[k]);",
+     "    printf(\" | %d\\n\", spurious);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "spurious-hit",
+     "21": "rolling-hash"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6 | 3",
+    "correct": true
+   },
+   {
+    "text": "6 | 0",
+    "misconception": "spurious-hit-ignored",
+    "whyWrong": "Different windows can share a hash mod 11 (e.g. 59 and 26 both give 4); those are spurious hits caught by the character check."
+   },
+   {
+    "text": "5 | 3",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "Positions are 0-based: '26' starts at index 6."
+   },
+   {
+    "text": "3 4 5 6 | 0",
+    "misconception": "spurious-hit-ignored",
+    "whyWrong": "Windows 3, 4 and 5 only share the pattern's hash; the character check rejects them as spurious hits."
+   }
+  ],
+  "explanation": "Equal hashes do not prove equal strings: with q = 11 several windows collide with 26 (≡ 4). Each candidate is confirmed character by character; the false ones are spurious hits.",
+  "watchedVars": [
+   "p",
+   "t"
+  ]
+ },
+ {
+  "id": "rk-003",
+  "subconcepts": [
+   "rolling-hash"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "Searching 2718281828459045 for 28 should print the positions 4 8, but prints '8'. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "D, Q = 10, 13",
+     "",
+     "def rabin_karp(text, pat):",
+     "    n, m = len(text), len(pat)",
+     "    h = pow(D, m - 1, Q)",
+     "    p = t = 0",
+     "    for i in range(m):",
+     "        p = (D * p + int(pat[i])) % Q",
+     "        t = (D * t + int(text[i])) % Q",
+     "    found, spurious, hashes = [], 0, [t]",
+     "    for i in range(n - m + 1):",
+     "        if p == t:",
+     "            if text[i:i + m] == pat:",
+     "                found.append(i)",
+     "            else:",
+     "                spurious += 1",
+     "        if i < n - m:",
+     "            t = (D * t + int(text[i + m])) % Q",
+     "            hashes.append(t)",
+     "    return found, spurious, hashes",
+     "",
+     "found, spurious, hashes = rabin_karp(\"2718281828459045\", \"28\")",
+     "print(*found)"
+    ],
+    "lineTags": {
+     "18": "rolling-hash"
+    },
+    "bugLine": 18
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static final int D = 10, Q = 13;",
+     "    static int spurious = 0;",
+     "    static StringBuilder found = new StringBuilder(), hashes = new StringBuilder();",
+     "    static void rabinKarp(String s, String pat) {",
+     "        char[] text = s.toCharArray(), p0 = pat.toCharArray();",
+     "        int n = text.length, m = p0.length;",
+     "        int h = 1, p = 0, t = 0;",
+     "        for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "        for (int i = 0; i < m; i++) {",
+     "            p = (D * p + (p0[i] - '0')) % Q;",
+     "            t = (D * t + (text[i] - '0')) % Q;",
+     "        }",
+     "        hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "        for (int i = 0; i <= n - m; i++) {",
+     "            if (p == t) {",
+     "                if (s.regionMatches(i, pat, 0, m)) found.append(found.length() > 0 ? \" \" : \"\").append(i);",
+     "                else spurious++;",
+     "            }",
+     "            if (i < n - m) {",
+     "                t = ((D * t + (text[i + m] - '0')) % Q + Q) % Q;",
+     "                hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rabinKarp(\"2718281828459045\", \"28\");",
+     "        System.out.println(found);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "21": "rolling-hash"
+    },
+    "bugLine": 21
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "const int D = 10, Q = 13;",
+     "int spurious = 0;",
+     "std::vector<int> found, hashes;",
+     "void rabinKarp(const std::string &text, const std::string &pat) {",
+     "    int n = (int)text.size(), m = (int)pat.size();",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes.push_back(t);",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (text.compare(i, m, pat) == 0) found.push_back(i);",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * t + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes.push_back(t);",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rabinKarp(\"2718281828459045\", \"28\");",
+     "    for (size_t k = 0; k < found.size(); k++) std::cout << (k ? \" \" : \"\") << found[k];",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "22": "rolling-hash"
+    },
+    "bugLine": 22
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "#include <string.h>",
+     "#define D 10",
+     "#define Q 13",
+     "static int spurious = 0, nfound = 0, nhash = 0, found[64], hashes[64];",
+     "void rabin_karp(const char *text, const char *pat) {",
+     "    int n = (int)strlen(text), m = (int)strlen(pat);",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes[nhash++] = t;",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (strncmp(text + i, pat, (size_t)m) == 0) found[nfound++] = i;",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * t + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes[nhash++] = t;",
+     "        }",
+     "    }",
+     "}",
+     "int main(void) {",
+     "    rabin_karp(\"2718281828459045\", \"28\");",
+     "    for (int k = 0; k < nfound; k++) printf(k ? \" %d\" : \"%d\", found[k]);",
+     "    printf(\"\\n\");",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "21": "rolling-hash"
+    },
+    "bugLine": 21
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "4 8",
+   "fixed": {
+    "python": [
+     "D, Q = 10, 13",
+     "",
+     "def rabin_karp(text, pat):",
+     "    n, m = len(text), len(pat)",
+     "    h = pow(D, m - 1, Q)",
+     "    p = t = 0",
+     "    for i in range(m):",
+     "        p = (D * p + int(pat[i])) % Q",
+     "        t = (D * t + int(text[i])) % Q",
+     "    found, spurious, hashes = [], 0, [t]",
+     "    for i in range(n - m + 1):",
+     "        if p == t:",
+     "            if text[i:i + m] == pat:",
+     "                found.append(i)",
+     "            else:",
+     "                spurious += 1",
+     "        if i < n - m:",
+     "            t = (D * (t - int(text[i]) * h) + int(text[i + m])) % Q",
+     "            hashes.append(t)",
+     "    return found, spurious, hashes",
+     "",
+     "found, spurious, hashes = rabin_karp(\"2718281828459045\", \"28\")",
+     "print(*found)"
+    ],
+    "java": [
+     "public class Main {",
+     "    static final int D = 10, Q = 13;",
+     "    static int spurious = 0;",
+     "    static StringBuilder found = new StringBuilder(), hashes = new StringBuilder();",
+     "    static void rabinKarp(String s, String pat) {",
+     "        char[] text = s.toCharArray(), p0 = pat.toCharArray();",
+     "        int n = text.length, m = p0.length;",
+     "        int h = 1, p = 0, t = 0;",
+     "        for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "        for (int i = 0; i < m; i++) {",
+     "            p = (D * p + (p0[i] - '0')) % Q;",
+     "            t = (D * t + (text[i] - '0')) % Q;",
+     "        }",
+     "        hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "        for (int i = 0; i <= n - m; i++) {",
+     "            if (p == t) {",
+     "                if (s.regionMatches(i, pat, 0, m)) found.append(found.length() > 0 ? \" \" : \"\").append(i);",
+     "                else spurious++;",
+     "            }",
+     "            if (i < n - m) {",
+     "                t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "                hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rabinKarp(\"2718281828459045\", \"28\");",
+     "        System.out.println(found);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "const int D = 10, Q = 13;",
+     "int spurious = 0;",
+     "std::vector<int> found, hashes;",
+     "void rabinKarp(const std::string &text, const std::string &pat) {",
+     "    int n = (int)text.size(), m = (int)pat.size();",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes.push_back(t);",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (text.compare(i, m, pat) == 0) found.push_back(i);",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes.push_back(t);",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rabinKarp(\"2718281828459045\", \"28\");",
+     "    for (size_t k = 0; k < found.size(); k++) std::cout << (k ? \" \" : \"\") << found[k];",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "c": [
+     "#include <stdio.h>",
+     "#include <string.h>",
+     "#define D 10",
+     "#define Q 13",
+     "static int spurious = 0, nfound = 0, nhash = 0, found[64], hashes[64];",
+     "void rabin_karp(const char *text, const char *pat) {",
+     "    int n = (int)strlen(text), m = (int)strlen(pat);",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes[nhash++] = t;",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (strncmp(text + i, pat, (size_t)m) == 0) found[nfound++] = i;",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes[nhash++] = t;",
+     "        }",
+     "    }",
+     "}",
+     "int main(void) {",
+     "    rabin_karp(\"2718281828459045\", \"28\");",
+     "    for (int k = 0; k < nfound; k++) printf(k ? \" %d\" : \"%d\", found[k]);",
+     "    printf(\"\\n\");",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The rolling update never subtracts the leaving digit (times h), so the hash no longer describes the current window",
+    "correct": true
+   },
+   {
+    "text": "h must be D^m mod Q",
+    "misconception": "rk-rolling-wrong",
+    "whyWrong": "The leading digit has weight D^(m−1); h is correct."
+   },
+   {
+    "text": "Hash equality must not be confirmed with a character comparison",
+    "misconception": "spurious-hit-ignored",
+    "whyWrong": "The confirmation is required; the hashes themselves are wrong here."
+   },
+   {
+    "text": "The modulus must be larger",
+    "misconception": "rk-mod-forgotten",
+    "whyWrong": "A larger modulus reduces spurious hits but cannot fix a wrong window hash."
+   }
+  ],
+  "explanation": "Sliding the window = remove the leftmost digit's contribution (digit · D^(m−1)), shift (× D), add the new digit, all mod Q. Without the removal the 'hash' keeps growing with old digits.",
+  "watchedVars": [
+   "t"
+  ]
+ },
+ {
+  "id": "rk-004",
+  "subconcepts": [
+   "spurious-hit"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Searching 3141592653589793 for 26 should print only 6, but prints 3 4 5 6. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "D, Q = 10, 11",
+     "",
+     "def rabin_karp(text, pat):",
+     "    n, m = len(text), len(pat)",
+     "    h = pow(D, m - 1, Q)",
+     "    p = t = 0",
+     "    for i in range(m):",
+     "        p = (D * p + int(pat[i])) % Q",
+     "        t = (D * t + int(text[i])) % Q",
+     "    found, spurious, hashes = [], 0, [t]",
+     "    for i in range(n - m + 1):",
+     "        if p == t:",
+     "            if True:",
+     "                found.append(i)",
+     "            else:",
+     "                spurious += 1",
+     "        if i < n - m:",
+     "            t = (D * (t - int(text[i]) * h) + int(text[i + m])) % Q",
+     "            hashes.append(t)",
+     "    return found, spurious, hashes",
+     "",
+     "found, spurious, hashes = rabin_karp(\"3141592653589793\", \"26\")",
+     "print(*found)"
+    ],
+    "lineTags": {
+     "13": "spurious-hit"
+    },
+    "bugLine": 13
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static final int D = 10, Q = 11;",
+     "    static int spurious = 0;",
+     "    static StringBuilder found = new StringBuilder(), hashes = new StringBuilder();",
+     "    static void rabinKarp(String s, String pat) {",
+     "        char[] text = s.toCharArray(), p0 = pat.toCharArray();",
+     "        int n = text.length, m = p0.length;",
+     "        int h = 1, p = 0, t = 0;",
+     "        for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "        for (int i = 0; i < m; i++) {",
+     "            p = (D * p + (p0[i] - '0')) % Q;",
+     "            t = (D * t + (text[i] - '0')) % Q;",
+     "        }",
+     "        hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "        for (int i = 0; i <= n - m; i++) {",
+     "            if (p == t) {",
+     "                if (true) found.append(found.length() > 0 ? \" \" : \"\").append(i);",
+     "                else spurious++;",
+     "            }",
+     "            if (i < n - m) {",
+     "                t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "                hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rabinKarp(\"3141592653589793\", \"26\");",
+     "        System.out.println(found);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "spurious-hit"
+    },
+    "bugLine": 17
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "const int D = 10, Q = 11;",
+     "int spurious = 0;",
+     "std::vector<int> found, hashes;",
+     "void rabinKarp(const std::string &text, const std::string &pat) {",
+     "    int n = (int)text.size(), m = (int)pat.size();",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes.push_back(t);",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (true) found.push_back(i);",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes.push_back(t);",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rabinKarp(\"3141592653589793\", \"26\");",
+     "    for (size_t k = 0; k < found.size(); k++) std::cout << (k ? \" \" : \"\") << found[k];",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "spurious-hit"
+    },
+    "bugLine": 18
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "#include <string.h>",
+     "#define D 10",
+     "#define Q 11",
+     "static int spurious = 0, nfound = 0, nhash = 0, found[64], hashes[64];",
+     "void rabin_karp(const char *text, const char *pat) {",
+     "    int n = (int)strlen(text), m = (int)strlen(pat);",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes[nhash++] = t;",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (1) found[nfound++] = i;",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes[nhash++] = t;",
+     "        }",
+     "    }",
+     "}",
+     "int main(void) {",
+     "    rabin_karp(\"3141592653589793\", \"26\");",
+     "    for (int k = 0; k < nfound; k++) printf(k ? \" %d\" : \"%d\", found[k]);",
+     "    printf(\"\\n\");",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "spurious-hit"
+    },
+    "bugLine": 17
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "6",
+   "fixed": {
+    "python": [
+     "D, Q = 10, 11",
+     "",
+     "def rabin_karp(text, pat):",
+     "    n, m = len(text), len(pat)",
+     "    h = pow(D, m - 1, Q)",
+     "    p = t = 0",
+     "    for i in range(m):",
+     "        p = (D * p + int(pat[i])) % Q",
+     "        t = (D * t + int(text[i])) % Q",
+     "    found, spurious, hashes = [], 0, [t]",
+     "    for i in range(n - m + 1):",
+     "        if p == t:",
+     "            if text[i:i + m] == pat:",
+     "                found.append(i)",
+     "            else:",
+     "                spurious += 1",
+     "        if i < n - m:",
+     "            t = (D * (t - int(text[i]) * h) + int(text[i + m])) % Q",
+     "            hashes.append(t)",
+     "    return found, spurious, hashes",
+     "",
+     "found, spurious, hashes = rabin_karp(\"3141592653589793\", \"26\")",
+     "print(*found)"
+    ],
+    "java": [
+     "public class Main {",
+     "    static final int D = 10, Q = 11;",
+     "    static int spurious = 0;",
+     "    static StringBuilder found = new StringBuilder(), hashes = new StringBuilder();",
+     "    static void rabinKarp(String s, String pat) {",
+     "        char[] text = s.toCharArray(), p0 = pat.toCharArray();",
+     "        int n = text.length, m = p0.length;",
+     "        int h = 1, p = 0, t = 0;",
+     "        for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "        for (int i = 0; i < m; i++) {",
+     "            p = (D * p + (p0[i] - '0')) % Q;",
+     "            t = (D * t + (text[i] - '0')) % Q;",
+     "        }",
+     "        hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "        for (int i = 0; i <= n - m; i++) {",
+     "            if (p == t) {",
+     "                if (s.regionMatches(i, pat, 0, m)) found.append(found.length() > 0 ? \" \" : \"\").append(i);",
+     "                else spurious++;",
+     "            }",
+     "            if (i < n - m) {",
+     "                t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "                hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rabinKarp(\"3141592653589793\", \"26\");",
+     "        System.out.println(found);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "const int D = 10, Q = 11;",
+     "int spurious = 0;",
+     "std::vector<int> found, hashes;",
+     "void rabinKarp(const std::string &text, const std::string &pat) {",
+     "    int n = (int)text.size(), m = (int)pat.size();",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes.push_back(t);",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (text.compare(i, m, pat) == 0) found.push_back(i);",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes.push_back(t);",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rabinKarp(\"3141592653589793\", \"26\");",
+     "    for (size_t k = 0; k < found.size(); k++) std::cout << (k ? \" \" : \"\") << found[k];",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "c": [
+     "#include <stdio.h>",
+     "#include <string.h>",
+     "#define D 10",
+     "#define Q 11",
+     "static int spurious = 0, nfound = 0, nhash = 0, found[64], hashes[64];",
+     "void rabin_karp(const char *text, const char *pat) {",
+     "    int n = (int)strlen(text), m = (int)strlen(pat);",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes[nhash++] = t;",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (strncmp(text + i, pat, (size_t)m) == 0) found[nfound++] = i;",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes[nhash++] = t;",
+     "        }",
+     "    }",
+     "}",
+     "int main(void) {",
+     "    rabin_karp(\"3141592653589793\", \"26\");",
+     "    for (int k = 0; k < nfound; k++) printf(k ? \" %d\" : \"%d\", found[k]);",
+     "    printf(\"\\n\");",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "A hash match is reported without comparing the characters, so spurious hits are counted as matches",
+    "correct": true
+   },
+   {
+    "text": "The rolling update must use + instead of −",
+    "misconception": "rk-rolling-wrong",
+    "whyWrong": "The update is fine: the reported extra positions really do have the same hash."
+   },
+   {
+    "text": "The loop must stop at n − m − 1",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "Then the last window would never be checked."
+   },
+   {
+    "text": "The pattern hash must be recomputed for every window",
+    "misconception": "rk-rolling-wrong",
+    "whyWrong": "The pattern hash never changes."
+   }
+  ],
+  "explanation": "Hashes collide. Rabin–Karp is correct only because every hash match is confirmed character by character; skipping that turns collisions into false matches.",
+  "watchedVars": [
+   "p",
+   "t"
+  ]
+ },
+ {
+  "id": "rk-005",
+  "subconcepts": [
+   "rolling-hash",
+   "rk-modulus"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which rolling update completes the search so that the program prints 4 8?",
+  "variants": {
+   "python": {
+    "code": [
+     "D, Q = 10, 13",
+     "",
+     "def rabin_karp(text, pat):",
+     "    n, m = len(text), len(pat)",
+     "    h = pow(D, m - 1, Q)",
+     "    p = t = 0",
+     "    for i in range(m):",
+     "        p = (D * p + int(pat[i])) % Q",
+     "        t = (D * t + int(text[i])) % Q",
+     "    found, spurious, hashes = [], 0, [t]",
+     "    for i in range(n - m + 1):",
+     "        if p == t:",
+     "            if text[i:i + m] == pat:",
+     "                found.append(i)",
+     "            else:",
+     "                spurious += 1",
+     "        if i < n - m:",
+     "            /*__BLANK__*/",
+     "            hashes.append(t)",
+     "    return found, spurious, hashes",
+     "",
+     "found, spurious, hashes = rabin_karp(\"2718281828459045\", \"28\")",
+     "print(*found)"
+    ],
+    "lineTags": {
+     "18": "rolling-hash"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static final int D = 10, Q = 13;",
+     "    static int spurious = 0;",
+     "    static StringBuilder found = new StringBuilder(), hashes = new StringBuilder();",
+     "    static void rabinKarp(String s, String pat) {",
+     "        char[] text = s.toCharArray(), p0 = pat.toCharArray();",
+     "        int n = text.length, m = p0.length;",
+     "        int h = 1, p = 0, t = 0;",
+     "        for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "        for (int i = 0; i < m; i++) {",
+     "            p = (D * p + (p0[i] - '0')) % Q;",
+     "            t = (D * t + (text[i] - '0')) % Q;",
+     "        }",
+     "        hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "        for (int i = 0; i <= n - m; i++) {",
+     "            if (p == t) {",
+     "                if (s.regionMatches(i, pat, 0, m)) found.append(found.length() > 0 ? \" \" : \"\").append(i);",
+     "                else spurious++;",
+     "            }",
+     "            if (i < n - m) {",
+     "                /*__BLANK__*/",
+     "                hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rabinKarp(\"2718281828459045\", \"28\");",
+     "        System.out.println(found);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "21": "rolling-hash"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "const int D = 10, Q = 13;",
+     "int spurious = 0;",
+     "std::vector<int> found, hashes;",
+     "void rabinKarp(const std::string &text, const std::string &pat) {",
+     "    int n = (int)text.size(), m = (int)pat.size();",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes.push_back(t);",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (text.compare(i, m, pat) == 0) found.push_back(i);",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            /*__BLANK__*/",
+     "            hashes.push_back(t);",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rabinKarp(\"2718281828459045\", \"28\");",
+     "    for (size_t k = 0; k < found.size(); k++) std::cout << (k ? \" \" : \"\") << found[k];",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "22": "rolling-hash"
+    }
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "#include <string.h>",
+     "#define D 10",
+     "#define Q 13",
+     "static int spurious = 0, nfound = 0, nhash = 0, found[64], hashes[64];",
+     "void rabin_karp(const char *text, const char *pat) {",
+     "    int n = (int)strlen(text), m = (int)strlen(pat);",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes[nhash++] = t;",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (strncmp(text + i, pat, (size_t)m) == 0) found[nfound++] = i;",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            /*__BLANK__*/",
+     "            hashes[nhash++] = t;",
+     "        }",
+     "    }",
+     "}",
+     "int main(void) {",
+     "    rabin_karp(\"2718281828459045\", \"28\");",
+     "    for (int k = 0; k < nfound; k++) printf(k ? \" %d\" : \"%d\", found[k]);",
+     "    printf(\"\\n\");",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "21": "rolling-hash"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "4 8"
+  },
+  "options": [
+   {
+    "text": "t = (D · (t − old · h) + new) mod Q",
+    "correct": true,
+    "code": {
+     "python": "t = (D * (t - int(text[i]) * h) + int(text[i + m])) % Q",
+     "java": "t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "cpp": "t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "c": "t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;"
+    }
+   },
+   {
+    "text": "t = (D · t + new) mod Q",
+    "misconception": "rk-rolling-wrong",
+    "whyWrong": "The leaving digit is never removed.",
+    "code": {
+     "python": "t = (D * t + int(text[i + m])) % Q",
+     "java": "t = ((D * t + (text[i + m] - '0')) % Q + Q) % Q;",
+     "cpp": "t = ((D * t + (text[i + m] - '0')) % Q + Q) % Q;",
+     "c": "t = ((D * t + (text[i + m] - '0')) % Q + Q) % Q;"
+    }
+   },
+   {
+    "text": "t = (D · (t − old) + new) mod Q",
+    "misconception": "rk-rolling-wrong",
+    "whyWrong": "The leaving digit has weight h = D^(m−1); subtracting just the digit is not enough.",
+    "code": {
+     "python": "t = (D * (t - int(text[i])) + int(text[i + m])) % Q",
+     "java": "t = ((D * (t - (text[i] - '0')) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "cpp": "t = ((D * (t - (text[i] - '0')) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "c": "t = ((D * (t - (text[i] - '0')) + (text[i + m] - '0')) % Q + Q) % Q;"
+    }
+   },
+   {
+    "text": "t = (D · (t + old · h) + new) mod Q",
+    "misconception": "rk-rolling-wrong",
+    "whyWrong": "The leaving digit's contribution must be SUBTRACTED.",
+    "code": {
+     "python": "t = (D * (t + int(text[i]) * h) + int(text[i + m])) % Q",
+     "java": "t = ((D * (t + (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "cpp": "t = ((D * (t + (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "c": "t = ((D * (t + (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;"
+    }
+   }
+  ],
+  "explanation": "Remove the leftmost digit (old · h), shift left (· D), add the new digit, reduce mod Q (C, C++ and Java add Q once more so the result is never negative).",
+  "watchedVars": [
+   "t"
+  ]
+ },
+ {
+  "id": "rk-006",
+  "subconcepts": [
+   "rk-modulus",
+   "spurious-hit"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "The same search (26 in 3141592653589793) is repeated with modulus 101 instead of 11 (with 11 there were 3 spurious hits). What is printed now?",
+  "variants": {
+   "python": {
+    "code": [
+     "D, Q = 10, 101",
+     "",
+     "def rabin_karp(text, pat):",
+     "    n, m = len(text), len(pat)",
+     "    h = pow(D, m - 1, Q)",
+     "    p = t = 0",
+     "    for i in range(m):",
+     "        p = (D * p + int(pat[i])) % Q",
+     "        t = (D * t + int(text[i])) % Q",
+     "    found, spurious, hashes = [], 0, [t]",
+     "    for i in range(n - m + 1):",
+     "        if p == t:",
+     "            if text[i:i + m] == pat:",
+     "                found.append(i)",
+     "            else:",
+     "                spurious += 1",
+     "        if i < n - m:",
+     "            t = (D * (t - int(text[i]) * h) + int(text[i + m])) % Q",
+     "            hashes.append(t)",
+     "    return found, spurious, hashes",
+     "",
+     "found, spurious, hashes = rabin_karp(\"3141592653589793\", \"26\")",
+     "print(*found, \"|\", spurious)"
+    ],
+    "lineTags": {
+     "13": "spurious-hit",
+     "18": "rk-modulus"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static final int D = 10, Q = 101;",
+     "    static int spurious = 0;",
+     "    static StringBuilder found = new StringBuilder(), hashes = new StringBuilder();",
+     "    static void rabinKarp(String s, String pat) {",
+     "        char[] text = s.toCharArray(), p0 = pat.toCharArray();",
+     "        int n = text.length, m = p0.length;",
+     "        int h = 1, p = 0, t = 0;",
+     "        for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "        for (int i = 0; i < m; i++) {",
+     "            p = (D * p + (p0[i] - '0')) % Q;",
+     "            t = (D * t + (text[i] - '0')) % Q;",
+     "        }",
+     "        hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "        for (int i = 0; i <= n - m; i++) {",
+     "            if (p == t) {",
+     "                if (s.regionMatches(i, pat, 0, m)) found.append(found.length() > 0 ? \" \" : \"\").append(i);",
+     "                else spurious++;",
+     "            }",
+     "            if (i < n - m) {",
+     "                t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "                hashes.append(hashes.length() > 0 ? \" \" : \"\").append(t);",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rabinKarp(\"3141592653589793\", \"26\");",
+     "        System.out.println(found + \" | \" + spurious);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "spurious-hit",
+     "21": "rk-modulus"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "const int D = 10, Q = 101;",
+     "int spurious = 0;",
+     "std::vector<int> found, hashes;",
+     "void rabinKarp(const std::string &text, const std::string &pat) {",
+     "    int n = (int)text.size(), m = (int)pat.size();",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes.push_back(t);",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (text.compare(i, m, pat) == 0) found.push_back(i);",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes.push_back(t);",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rabinKarp(\"3141592653589793\", \"26\");",
+     "    for (size_t k = 0; k < found.size(); k++) std::cout << (k ? \" \" : \"\") << found[k];",
+     "    std::cout << \" | \" << spurious << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "spurious-hit",
+     "22": "rk-modulus"
+    }
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "#include <string.h>",
+     "#define D 10",
+     "#define Q 101",
+     "static int spurious = 0, nfound = 0, nhash = 0, found[64], hashes[64];",
+     "void rabin_karp(const char *text, const char *pat) {",
+     "    int n = (int)strlen(text), m = (int)strlen(pat);",
+     "    int h = 1, p = 0, t = 0;",
+     "    for (int i = 0; i < m - 1; i++) h = (h * D) % Q;",
+     "    for (int i = 0; i < m; i++) {",
+     "        p = (D * p + (pat[i] - '0')) % Q;",
+     "        t = (D * t + (text[i] - '0')) % Q;",
+     "    }",
+     "    hashes[nhash++] = t;",
+     "    for (int i = 0; i <= n - m; i++) {",
+     "        if (p == t) {",
+     "            if (strncmp(text + i, pat, (size_t)m) == 0) found[nfound++] = i;",
+     "            else spurious++;",
+     "        }",
+     "        if (i < n - m) {",
+     "            t = ((D * (t - (text[i] - '0') * h) + (text[i + m] - '0')) % Q + Q) % Q;",
+     "            hashes[nhash++] = t;",
+     "        }",
+     "    }",
+     "}",
+     "int main(void) {",
+     "    rabin_karp(\"3141592653589793\", \"26\");",
+     "    for (int k = 0; k < nfound; k++) printf(k ? \" %d\" : \"%d\", found[k]);",
+     "    printf(\" | %d\\n\", spurious);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "spurious-hit",
+     "21": "rk-modulus"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6 | 0",
+    "correct": true
+   },
+   {
+    "text": "6 | 3",
+    "misconception": "rk-mod-forgotten",
+    "whyWrong": "With q = 101 far fewer windows share the pattern's hash value."
+   },
+   {
+    "text": "| 0",
+    "misconception": "spurious-hit-ignored",
+    "whyWrong": "The real occurrence at index 6 is still found."
+   },
+   {
+    "text": "6 | 1",
+    "misconception": "rk-mod-forgotten",
+    "whyWrong": "Count the collisions: none of the other windows is ≡ 26 (mod 101)."
+   }
+  ],
+  "explanation": "Hash values spread over q buckets, so a bigger prime modulus makes collisions (spurious hits) rarer; the matches found are the same.",
+  "watchedVars": [
+   "p",
+   "t"
+  ]
+ },
+ {
+  "id": "rk-007",
+  "subconcepts": [
+   "rk-complexity"
+  ],
+  "type": "complexity",
+  "difficulty": "easy",
+  "stem": "What are the expected and worst-case running times of Rabin–Karp for text length n and pattern length m?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Expected O(n + m); worst case O(n·m) when many windows give spurious (or real) hash matches that must be checked",
+    "correct": true
+   },
+   {
+    "text": "O(n + m) always",
+    "misconception": "rk-complexity-wrong",
+    "whyWrong": "Each hash match costs O(m) to confirm; if almost every window matches, that is O(nm)."
+   },
+   {
+    "text": "O(n·m) always",
+    "misconception": "rk-complexity-wrong",
+    "whyWrong": "With a good modulus, collisions are rare, giving O(n + m) on average."
+   },
+   {
+    "text": "O(n log m)",
+    "misconception": "complexity-miscount",
+    "whyWrong": "There is no logarithmic step."
+   }
+  ],
+  "explanation": "Preprocessing O(m); each window hash O(1) thanks to rolling; confirmations O(m) each."
+ },
+ {
+  "id": "rk-008",
+  "subconcepts": [
+   "spurious-hit"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "What is a spurious hit in Rabin–Karp?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A window whose hash equals the pattern's hash although the characters differ",
+    "correct": true
+   },
+   {
+    "text": "A real occurrence of the pattern",
+    "misconception": "spurious-hit-ignored",
+    "whyWrong": "That is a true match."
+   },
+   {
+    "text": "A window whose hash is negative",
+    "misconception": "rk-mod-forgotten",
+    "whyWrong": "Negative values are an implementation detail, fixed by adding Q."
+   },
+   {
+    "text": "A window that is skipped",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every window is hashed."
+   }
+  ],
+  "explanation": "Hashing maps many strings to the same value; the character check separates true matches from spurious ones."
+ },
+ {
+  "id": "rk-009",
+  "subconcepts": [
+   "rolling-hash"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Why can the next window's hash be computed in O(1)?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The hash is a base-D number mod Q: remove the leaving character's term (c · D^(m−1)), multiply by D, and add the entering character",
+    "correct": true
+   },
+   {
+    "text": "Because the pattern hash is reused",
+    "misconception": "rk-rolling-wrong",
+    "whyWrong": "The pattern hash is fixed; it is the window hash that rolls."
+   },
+   {
+    "text": "Because only the first character is hashed",
+    "misconception": "rk-rolling-wrong",
+    "whyWrong": "All m characters contribute, with different weights."
+   },
+   {
+    "text": "It cannot; every window costs O(m)",
+    "misconception": "rk-complexity-wrong",
+    "whyWrong": "That is the naive approach the rolling hash avoids."
+   }
+  ],
+  "explanation": "D^(m−1) mod Q is precomputed once as h."
+ },
+ {
+  "id": "rk-010",
+  "subconcepts": [
+   "rk-modulus",
+   "rk-complexity"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "When does Rabin–Karp have a clear advantage over KMP?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "When searching for MANY patterns of the same length at once: hash every pattern into a set and check each window's hash against the set",
+    "correct": true
+   },
+   {
+    "text": "For a single pattern, it is always faster",
+    "misconception": "rk-complexity-wrong",
+    "whyWrong": "KMP is O(n + m) in the worst case; Rabin–Karp can degrade to O(nm)."
+   },
+   {
+    "text": "When the text is very short",
+    "misconception": "concept-confusion",
+    "whyWrong": "Short texts favour the simplest method."
+   },
+   {
+    "text": "It never has an advantage",
+    "misconception": "rk-complexity-wrong",
+    "whyWrong": "Multi-pattern search (e.g. plagiarism detection) is its classic strength."
+   }
+  ],
+  "explanation": "One pass over the text, O(1) per window to look up its hash among all pattern hashes."
+ }
+]

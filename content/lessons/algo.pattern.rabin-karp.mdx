@@ -1,0 +1,170 @@
+---
+node: algo.pattern.rabin-karp
+title: "Rabin–Karp"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Compute a window hash as a base-D number mod Q and roll it to the next window in O(1).
+- Recognise and count spurious hits, and explain why every hash match must be confirmed.
+- State the expected and worst-case running times and the effect of the modulus.
+- Say when Rabin–Karp beats KMP (many patterns at once).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="rolling-hash,spurious-hit,rk-modulus,rk-complexity">
+
+Treat each window of m characters as a number in base D, reduced mod a prime Q. With digits, D = 10:
+
+```
+text 3 1 4 1 5, m = 2, Q = 11
+windows: 31   14   41   15
+hash:    9    3    8    4        (value mod 11)
+```
+
+**Rolling update** — from window `text[i..i+m−1]` to `text[i+1..i+m]`:
+
+```
+t = (D · (t − text[i] · h) + text[i+m]) mod Q      where h = D^(m−1) mod Q
+```
+
+1. subtract the leaving digit's weight (text[i] · h)
+2. shift left (× D)
+3. add the entering digit
+4. reduce mod Q (C/C++/Java: `((x % Q) + Q) % Q`, because `%` can be negative)
+
+**Compare hashes, then confirm.** If the window hash equals the pattern hash, compare the characters. Equal hashes with different characters are **spurious hits**.
+
+Example: pattern 26 in 3141592653589793 with Q = 11. The pattern hash is 26 mod 11 = 4. Windows 59, 92, 26… all ≡ 4 (mod 11) at positions 3, 4, 5, 6 — only position 6 is real, so 3 spurious hits. With Q = 101: 0 spurious hits.
+
+| | Time |
+| --- | --- |
+| hash the pattern and the first window | O(m) |
+| roll through all windows | O(n) |
+| confirm each hash match | O(m) per match |
+| expected total (few collisions) | O(n + m) |
+| worst case (every window collides) | O(n·m) |
+
+**Strength:** many patterns of the same length — put all pattern hashes in a set and test each window's hash against it in O(1).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="rolling-hash,spurious-hit">
+
+<WorkedExample id="we1" title="Rolling window hashes (Python)" lang="python" subconcepts="rolling-hash"
+  code={`D, Q = 10, 11
+text, m = "31415", 2
+h = pow(D, m - 1, Q)
+t = int(text[:m]) % Q
+hashes = [t]
+for i in range(len(text) - m):
+    t = (D * (t - int(text[i]) * h) + int(text[i + m])) % Q
+    hashes.append(t)
+print(*hashes)`}
+  output="9 3 8 4"
+  steps={[
+    { line: 3, note: "h = D^(m−1) mod Q is the weight of the leaving digit.", vars: {} },
+    { line: 7, note: "Remove, shift, add, reduce: O(1) per window.", vars: {} },
+    { line: 9, note: "31, 14, 41, 15 mod 11.", vars: {}, out: "9 3 8 4" }
+  ]} />
+
+<WorkedExample id="we2" title="Spurious hits counted (Java)" lang="java" subconcepts="spurious-hit,rk-modulus"
+  code={`public class Main {
+    static int[] search(String text, String pat, int q) {
+        int n = text.length(), m = pat.length(), h = 1, p = 0, t = 0, hits = 0, spurious = 0;
+        for (int i = 0; i < m - 1; i++) h = h * 10 % q;
+        for (int i = 0; i < m; i++) {
+            p = (10 * p + (pat.charAt(i) - '0')) % q;
+            t = (10 * t + (text.charAt(i) - '0')) % q;
+        }
+        for (int i = 0; i <= n - m; i++) {
+            if (p == t) { if (text.regionMatches(i, pat, 0, m)) hits++; else spurious++; }
+            if (i < n - m) t = ((10 * (t - (text.charAt(i) - '0') * h) + (text.charAt(i + m) - '0')) % q + q) % q;
+        }
+        return new int[]{hits, spurious};
+    }
+    public static void main(String[] args) {
+        int[] a = search("3141592653589793", "26", 11), b = search("3141592653589793", "26", 101);
+        System.out.println(a[0] + " " + a[1] + " " + b[0] + " " + b[1]);
+    }
+}`}
+  output="1 3 1 0"
+  steps={[
+    { line: 10, note: "Equal hashes are confirmed with a character comparison.", vars: {} },
+    { line: 11, note: "+ q keeps the remainder non-negative in Java.", vars: {} },
+    { line: 17, note: "Q = 11: 1 match, 3 spurious hits; Q = 101: 1 match, none spurious.", vars: {}, out: "1 3 1 0" }
+  ]} />
+
+<WorkedExample id="we3" title="Many patterns at once (C++)" lang="cpp" subconcepts="rk-complexity,rolling-hash"
+  code={`#include <iostream>
+#include <set>
+#include <string>
+int main() {
+    const int Q = 1000003;
+    std::string text = "abracadabra";
+    std::set<int> patterns;
+    for (std::string p : {"cad", "bra", "xyz"}) {
+        int hp = 0;
+        for (char c : p) hp = (hp * 256 + c) % Q;
+        patterns.insert(hp);
+    }
+    int hits = 0;
+    for (size_t i = 0; i + 3 <= text.size(); i++) {
+        int t = 0;
+        for (size_t k = i; k < i + 3; k++) t = (t * 256 + text[k]) % Q;
+        if (patterns.count(t)) hits++;
+    }
+    std::cout << hits << std::endl;
+    return 0;
+}`}
+  output="3"
+  steps={[
+    { line: 11, note: "All pattern hashes go into one set.", vars: {} },
+    { line: 17, note: "Each window is checked against every pattern with one lookup (here recomputed for clarity; a rolling hash makes it O(1)).", vars: {} },
+    { line: 19, note: "bra (twice) and cad: 3 windows (a real implementation would also confirm the characters).", vars: {}, out: "3" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="rolling-hash,spurious-hit,rk-modulus">
+
+<Trap title="Always confirm" misconception="spurious-hit-ignored">Equal hashes ≠ equal strings.</Trap>
+
+<Trap title="Remove the leaving character" misconception="rk-rolling-wrong">Subtract text[i] · D^(m−1) before shifting.</Trap>
+
+<Trap title="Negative remainders" misconception="rk-mod-forgotten">In C/C++/Java, add Q before the final % Q.</Trap>
+
+<Trap title="Worst case is O(nm)" misconception="rk-complexity-wrong">Many collisions (or many real matches) mean many O(m) confirmations.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="rk-complexity">
+
+| | Expected | Worst |
+| --- | --- | --- |
+| Rabin–Karp | O(n + m) | O(n·m) |
+| KMP | O(n + m) | O(n + m) |
+| naive | O(n·m) | O(n·m) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="rolling-hash,spurious-hit,rk-modulus,rk-complexity">
+
+<CheatSheet>
+
+- hash = window as a base-D number mod Q; h = D^(m−1) mod Q
+- roll: t = (D(t − old·h) + new) mod Q (+Q in C/Java)
+- hash match → compare characters; false ones are spurious hits
+- bigger prime Q → fewer spurious hits
+- O(n + m) expected, O(nm) worst; great for many patterns
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="rolling-hash,spurious-hit">
+
+<CheckYourself ids="rk-001,rk-002,rk-004,rk-008" />
+
+</Section>
