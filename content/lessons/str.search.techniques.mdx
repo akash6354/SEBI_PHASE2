@@ -1,0 +1,94 @@
+---
+node: str.search.techniques
+title: "Substring search in practice"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Use each language's built-in substring search and read its result correctly.
+- Handle the 'not found' result safely: -1, npos, NULL or an exception.
+- Say when KMP or Rabin–Karp beats the naive search.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="builtin-find-indexof,find-returns-minus-one,apply-kmp-strings,apply-rk-strings">
+
+| Language | First match from index k | Absent |
+| --- | --- | --- |
+| Python | `s.find(p, k)` | -1 (`s.index` raises ValueError) |
+| Java | `s.indexOf(p, k)` | -1 |
+| C++ | `s.find(p, k)` | `std::string::npos` (size_t, = 2⁶⁴ − 1 on 64-bit) |
+| C | `strstr(s + k, p)` → pointer | NULL; index = q − s |
+
+With s = "banana band": find("ban") = 0, find("ban", 1) = 7. find("") = 0 — the empty pattern matches at once.
+
+**Found means index ≥ 0** (≠ npos, ≠ NULL). Testing `> 0` misses a match at the very start.
+
+| Method | Worst case | Idea |
+| --- | --- | --- |
+| naive | O(n·m) | try every start, compare up to m chars |
+| KMP | O(n + m) | lps table; never re-reads text |
+| Rabin–Karp | O(n + m) expected, O(n·m) worst | rolling hash; verify on hash equality |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="builtin-find-indexof,find-returns-minus-one">
+
+**Example 1.** "report": find("rap") = -1, find("") = 0.
+
+**Example 2 (C++).** `std::cout << s.find("zz")` prints 18446744073709551615 — npos printed as an unsigned number. Compare with npos instead.
+
+**Example 3 (Python).** `"report".index("zz")` raises ValueError; `"report".find("zz")` returns -1.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="find-returns-minus-one,builtin-find-indexof">
+
+<Trap title="Index 0 is a match" misconception="find-returns-zero-absent">Use >= 0, not > 0.</Trap>
+
+<Trap title="npos is not -1 when printed" misconception="find-npos-is-minus-one">It is the largest size_t value.</Trap>
+
+<Trap title="index raises, find returns -1" misconception="find-index-same">Only Python has both.</Trap>
+
+<Trap title="The start argument matters" misconception="find-start-ignored">find(p, k) never reports a match before k.</Trap>
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="builtin-find-indexof">
+
+| | Python | Java | C++ | C |
+| --- | --- | --- | --- | --- |
+| last match | rfind | lastIndexOf | rfind | loop over strstr |
+| contains | `p in s` | `s.contains(p)` | `s.find(p) != npos` | `strstr(s, p) != NULL` |
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="apply-kmp-strings,apply-rk-strings">
+
+| Search | Time | Extra space |
+| --- | --- | --- |
+| naive / typical built-in | O(n·m) worst | O(1) |
+| KMP | O(n + m) | O(m) |
+| Rabin–Karp | O(n + m) expected | O(1) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="builtin-find-indexof,find-returns-minus-one,apply-kmp-strings,apply-rk-strings">
+
+<CheatSheet>
+
+- Python find/-1, index/ValueError · Java indexOf/-1 · C++ find/npos · C strstr/NULL
+- found ⇔ index ≥ 0; find("") = 0
+- KMP O(n+m) worst; RK verifies on hash match
+- C++: never store find() in int without checking npos
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="builtin-find-indexof,find-returns-minus-one">
+
+<CheckYourself ids="ss-001,ss-002,ss-005,ss-008" />
+
+</Section>
