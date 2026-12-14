@@ -1,0 +1,171 @@
+---
+node: algo.search.rotated
+title: "Search in a rotated sorted array"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Search a rotated sorted array in O(log n) by deciding which half around mid is sorted.
+- Find the minimum (the rotation point) and the rotation count with binary search.
+- Handle the boundary cases (two elements, unrotated arrays) and explain why duplicates can force O(n).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="rotated-sorted-half,rotated-find-pivot,rotated-min,rotated-duplicates">
+
+A **rotated sorted array** is a sorted array cut once and swapped: 2 3 6 12 15 18 rotated left by 4 → **15 18 2 3 6 12**. It has exactly one **drop** (18 → 2), and the value after the drop is the **minimum**.
+
+**Key fact:** around any mid, at least one half is sorted, because the single drop can lie in only one half.
+
+**Search for x:**
+
+```python
+while lo <= hi:
+    mid = (lo + hi) // 2
+    if a[mid] == x: return mid
+    if a[lo] <= a[mid]:                  # left half sorted (<= : lo may equal mid)
+        if a[lo] <= x < a[mid]: hi = mid - 1
+        else:                   lo = mid + 1
+    else:                                # right half sorted
+        if a[mid] < x <= a[hi]: lo = mid + 1
+        else:                   hi = mid - 1
+```
+
+Only a **sorted** range can be tested with its two endpoints; if x is not inside it, it must be in the other half.
+
+**Find the minimum (rotation point):**
+
+```python
+while lo < hi:
+    mid = (lo + hi) // 2
+    if a[mid] > a[hi]: lo = mid + 1   # drop is right of mid
+    else:              hi = mid       # mid may be the minimum — keep it
+return lo                             # index of the minimum = number of left rotations
+```
+
+| Array | min index (rotations) |
+| --- | --- |
+| 4 5 6 7 0 1 2 | 4 |
+| 3 4 5 1 2 | 3 |
+| 1 2 3 (not rotated) | 0 |
+
+**Duplicates:** in 2 2 2 0 2, a[mid] == a[hi] gives no information. Safe move: `hi -= 1` (a copy of a[hi] remains at mid). Worst case becomes O(n).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="rotated-sorted-half,rotated-min">
+
+<WorkedExample id="we1" title="Search with the sorted-half rule (Python)" lang="python" subconcepts="rotated-sorted-half"
+  code={`def search(a, x):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if a[mid] == x:
+            return mid
+        if a[lo] <= a[mid]:
+            if a[lo] <= x < a[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        else:
+            if a[mid] < x <= a[hi]:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return -1
+
+a = [15, 18, 2, 3, 6, 12]
+print(search(a, 18), search(a, 6), search(a, 7))`}
+  output="1 4 -1"
+  steps={[
+    { line: 7, note: "Decide which half is sorted.", vars: {} },
+    { line: 8, note: "Test x against the sorted half's endpoints.", vars: {} },
+    { line: 20, note: "18 at 1, 6 at 4, 7 absent.", vars: {}, out: "1 4 -1" }
+  ]} />
+
+<WorkedExample id="we2" title="Rotation count (Java)" lang="java" subconcepts="rotated-min,rotated-find-pivot"
+  code={`public class Main {
+    static int findMin(int[] a) {
+        int lo = 0, hi = a.length - 1;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] > a[hi]) lo = mid + 1;
+            else hi = mid;
+        }
+        return lo;
+    }
+    public static void main(String[] args) {
+        System.out.println(findMin(new int[]{30, 40, 50, 10, 20}) + " " + findMin(new int[]{10, 20, 30}));
+    }
+}`}
+  output="3 0"
+  steps={[
+    { line: 6, note: "a[mid] > a[hi]: the drop is to the right.", vars: {} },
+    { line: 7, note: "Otherwise keep mid in range — it may be the minimum.", vars: {} },
+    { line: 12, note: "Rotated 3 places; the second array is not rotated.", vars: {}, out: "3 0" }
+  ]} />
+
+<WorkedExample id="we3" title="Duplicates need hi-- (C)" lang="c" subconcepts="rotated-duplicates"
+  code={`#include <stdio.h>
+int main(void) {
+    int a[] = {3, 3, 1, 3, 3, 3};
+    int lo = 0, hi = 5;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        if (a[mid] > a[hi]) lo = mid + 1;
+        else if (a[mid] < a[hi]) hi = mid;
+        else hi--;
+    }
+    printf("%d\\n", a[lo]);
+    return 0;
+}`}
+  output="1"
+  steps={[
+    { line: 9, note: "a[mid] == a[hi]: cannot tell which side the drop is on; dropping a[hi] is safe.", vars: {} },
+    { line: 11, note: "The minimum is found, at O(n) worst-case cost.", vars: {}, out: "1" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="rotated-sorted-half,rotated-min,rotated-duplicates">
+
+<Trap title="Use <= for the left half" misconception="rotated-sorted-half">When lo == mid the left half is one sorted element; a[lo] < a[mid] would say it is not.</Trap>
+
+<Trap title="Both bounds" misconception="rotated-sorted-half">x is in the sorted left half only if a[lo] ≤ x &lt; a[mid] — checking one side is not enough.</Trap>
+
+<Trap title="Keep mid when finding the minimum" misconception="rotated-min-wrong">hi = mid, not mid − 1: mid may be the minimum.</Trap>
+
+<Trap title="Duplicates" misconception="rotated-duplicates-ignored">a[mid] == a[hi] gives no information; shrink by one.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="rotated-sorted-half,rotated-duplicates">
+
+| | Distinct values | With duplicates |
+| --- | --- | --- |
+| search | O(log n) | O(n) worst case |
+| find minimum / rotation count | O(log n) | O(n) worst case |
+| extra space | O(1) | O(1) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="rotated-sorted-half,rotated-find-pivot,rotated-min,rotated-duplicates">
+
+<CheatSheet>
+
+- One half around mid is always sorted: test a[lo] <= a[mid]
+- Left sorted: go left iff a[lo] ≤ x < a[mid]; right sorted: go right iff a[mid] < x ≤ a[hi]
+- Minimum: a[mid] > a[hi] → lo = mid + 1, else hi = mid; answer lo
+- Index of minimum = number of left rotations (0 if not rotated)
+- Duplicates: a[mid] == a[hi] → hi--; worst case O(n)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="rotated-sorted-half,rotated-min">
+
+<CheckYourself ids="rot-001,rot-002,rot-005,rot-010" />
+
+</Section>
