@@ -1,0 +1,98 @@
+---
+node: lang.incdec.loops-indexing
+title: "++ and -- in loops and array indexing"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict where a[i++] and a[++i] store, and the final value of i.
+- Count the passes of while (n--), while (--n) and while (i++ < k) loops and give the final counter value.
+- Spot off-by-one bugs caused by the wrong form of ++ or --.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="incdec-array-index,incdec-loop-update,incdec-while-condition,incdec-off-by-one">
+
+| Code | Uses | Then |
+| --- | --- | --- |
+| `a[i++] = v` | the OLD i as the index | i grows by 1 |
+| `a[++i] = v` | i grows first | the NEW i is the index |
+| `while (n-- > 0)` | tests old n: 4, 3, 2, 1, 0 | runs 4 times, ends with n = -1 |
+| `while (--n > 0)` | tests new n: 3, 2, 1, 0 | runs 3 times, ends with n = 0 |
+| `while (i++ < 3)` from 0 | tests 0, 1, 2, 3 | body sees 1, 2, 3; ends with i = 4 |
+
+In a `for` update, `i++` and `++i` behave the same: the value of the expression is thrown away.
+
+```c
+int i = 0, a[5] = {0};
+a[i++] = 7;      /* a[0] = 7, i = 1 */
+a[i++] = 8;      /* a[1] = 8, i = 2 */
+a[++i] = 9;      /* i = 3, a[3] = 9 */
+```
+
+Use each variable at most once per expression when it is incremented: `a[i] = i++;` is undefined in C/C++ (no sequencing) and confusing in Java.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="incdec-array-index,incdec-while-condition,incdec-loop-update">
+
+**Example 1 (sentinel scan).** `int a[] = {3, 5, 0, 7}; while (a[i++] != 0) {}` reads a[0], a[1], a[2] and stops with i = 3 — one past the sentinel.
+
+**Example 2 (compacting).** Copying positives with `b[j++] = a[i]` fills b[0], b[1], …; after the loop j is the count. With `b[++j]` everything shifts one place right and b[0] is left unused.
+
+**Example 3 (extra increment in the body).** `for (i = 0; i < 10; i++) { if (i % 3 == 0) i++; count++; }` runs for i = 0, 2, 3, 5, 6, 8, 9: count = 7 and the loop ends with i = 11.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="incdec-array-index,incdec-while-condition,incdec-off-by-one">
+
+<Trap title="Old index vs new index" misconception="incdec-index-timing">a[i++] uses the current i; a[++i] skips one slot.</Trap>
+
+<Trap title="The failing test still changes the variable" misconception="incdec-final-value">After while (n-- > 0), n is -1, not 0.</Trap>
+
+<Trap title="Count the tests, not the start value" misconception="incdec-while-count">while (--n > 0) runs one pass fewer than while (n-- > 0).</Trap>
+
+<Trap title="Increments in the body" misconception="incdec-body-skip">They skip values of the loop variable.</Trap>
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="incdec-array-index">
+
+| | C / C++ | Java |
+| --- | --- | --- |
+| `a[i] = i++;` | undefined behaviour | defined (left operand first) but poor style |
+| out-of-range index | undefined behaviour | ArrayIndexOutOfBoundsException |
+| `while (n--)` on an int | allowed (non-zero = true) | not allowed: write `while (n-- > 0)` |
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="incdec-loop-update">
+
+| Loop | Passes |
+| --- | --- |
+| while (n-- > 0), n ≥ 0 | n |
+| while (--n > 0), n ≥ 1 | n − 1 |
+| for (i = 0; i < n; i++) | n |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="incdec-array-index,incdec-loop-update,incdec-while-condition,incdec-off-by-one">
+
+<CheatSheet>
+
+- a[i++]: old index, then i+1 · a[++i]: i+1, then index
+- while (n-- > 0): n passes, ends at -1
+- while (--n > 0): n−1 passes, ends at 0
+- for-update i++ ≡ ++i
+- Never modify and read the same variable unsequenced in C/C++
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="incdec-array-index,incdec-while-condition">
+
+<CheckYourself ids="idl-001,idl-002,idl-004,idl-008" />
+
+</Section>
