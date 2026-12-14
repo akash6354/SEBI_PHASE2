@@ -1,0 +1,95 @@
+---
+node: ds.json.filter-aggregate
+title: "Filtering and aggregating JSON data"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Filter an array of JSON records by a condition.
+- Group records and compute totals, counts and averages per group.
+- Sort records by a field, predict tie order, join with a lookup table and count distinct values.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="json-filter,json-group-aggregate,json-sort-by-key,json-join,json-count-distinct">
+
+Data used throughout (an array of order objects):
+
+| id | city | cat | amt |
+| --- | --- | --- | --- |
+| 1 | Pune | books | 250 |
+| 2 | Delhi | toys | 400 |
+| 3 | Pune | toys | 150 |
+| 4 | Mumbai | books | 300 |
+| 5 | Delhi | books | 250 |
+| 6 | Pune | books | 100 |
+
+```python
+orders = json.loads(text)
+big = [o for o in orders if o["amt"] >= 250]               # filter → ids 1 2 4 5
+totals = {}
+for o in orders:                                             # group + aggregate
+    totals[o["city"]] = totals.get(o["city"], 0) + o["amt"]  # Pune=500 Delhi=650 Mumbai=300
+ranked = sorted(orders, key=lambda o: -o["amt"])             # stable: ids 2 4 1 5 3 6
+cities = {o["city"] for o in orders if o["cat"] == "books"}  # distinct → 3
+```
+
+In Java the same steps use a loop with `Map.merge(key, value, Integer::sum)` into a `LinkedHashMap`, `List.sort` with a comparator, and a `HashSet`.
+
+- **Order of groups:** Python dicts and Java `LinkedHashMap` keep first-insertion order; a plain `HashMap` does not promise any order.
+- **Ties:** `sorted` / `List.sort` on objects are **stable** — equal keys keep input order.
+- **Join:** look up a second table (`region[o["city"]]`) and aggregate by the looked-up value.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="json-group-aggregate,json-join,json-count-distinct">
+
+**Example 1 (average).** books: (250 + 300 + 250 + 100) / 4 = 225; toys: (400 + 150) / 2 = 275. Keep a sum and a count per group, divide at the end.
+
+**Example 2 (join).** With Pune → West, Mumbai → West, Delhi → North: West = 500 + 300 = 800, North = 650.
+
+**Example 3 (distinct).** Books orders come from Pune, Mumbai, Delhi, Pune → the set holds 3 cities, although there are 4 orders.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="json-filter,json-group-aggregate,json-sort-by-key">
+
+<Trap title="Accumulate, don't overwrite" misconception="json-overwrite-not-accumulate">totals[k] = amt keeps only the last record; use get(k, 0) + amt or merge.</Trap>
+
+<Trap title="Insertion order, not alphabetical" misconception="json-dict-order-wrong">Groups print in the order they were first seen.</Trap>
+
+<Trap title="Stable ties" misconception="json-sort-tie-order">Equal amounts stay in input order.</Trap>
+
+<Trap title="Check the boundary" misconception="json-filter-boundary">>= includes the equal records; > does not.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="json-group-aggregate,json-sort-by-key">
+
+| Operation | Cost (n records) |
+| --- | --- |
+| filter, group, join with a hash map, distinct with a set | O(n) expected |
+| sort by a key | O(n log n) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="json-filter,json-group-aggregate,json-sort-by-key,json-join,json-count-distinct">
+
+<CheatSheet>
+
+- filter: [o for o in data if cond]
+- group total: d[k] = d.get(k, 0) + v · Java: map.merge(k, v, Integer::sum)
+- average: keep sum and count, divide at the end
+- sort: stable, ties keep input order
+- distinct: a set of the field's values
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="json-group-aggregate,json-sort-by-key">
+
+<CheckYourself ids="jf-001,jf-002,jf-003,jf-004" />
+
+</Section>
