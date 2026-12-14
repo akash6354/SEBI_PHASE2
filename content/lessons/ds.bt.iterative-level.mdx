@@ -1,0 +1,103 @@
+---
+node: ds.bt.iterative-level
+title: "Iterative and level-order traversals"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Traverse a tree level by level with a queue (breadth-first), including per-level output and zigzag order.
+- Write iterative preorder and inorder with an explicit stack.
+- Predict how the choice of queue or stack and the push order change the output, and state the space used.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="level-order-queue,iterative-preorder-stack,iterative-inorder-stack,level-by-level,zigzag">
+
+```
+        1
+      /   \
+     2     3
+    / \     \
+   4   5     6
+```
+
+| Traversal | Container | Output |
+| --- | --- | --- |
+| level order | queue (FIFO) | 1 2 3 4 5 6 |
+| level by level | queue / list per level | 1 &#124; 2 3 &#124; 4 5 6 |
+| zigzag | flip print direction each level | 1 &#124; 3 2 &#124; 4 5 6 |
+| iterative preorder | stack (LIFO) | 1 2 4 5 3 6 |
+| iterative inorder | stack | 4 2 5 1 3 6 |
+
+**Level order:** take from the front, visit, add left then right child to the back.
+
+**Iterative preorder:** pop, visit, push **right then left** (the last pushed is popped next).
+
+**Iterative inorder:**
+
+```python
+cur = root
+while cur or stack:
+    while cur:                      # walk down the left spine
+        stack.append(cur); cur = cur.left
+    cur = stack.pop()               # leftmost unvisited node
+    visit(cur)
+    cur = cur.right                 # then its right subtree
+```
+
+**Zigzag:** build each level left to right as usual; only **print** alternate levels reversed.
+
+Swap the queue for a stack (take from the back) and level order turns into a depth-first order: 1 3 6 2 5 4.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="level-order-queue,iterative-preorder-stack,iterative-inorder-stack">
+
+**Example 1 — level order with a queue (trace).** Queue [1] → take 1, add 2, 3 → [2, 3] → take 2, add 4, 5 → [3, 4, 5] → take 3, add 6 → [4, 5, 6] → take 4, 5, 6. Output 1 2 3 4 5 6.
+
+**Example 2 — iterative preorder (trace).** Stack [1] → pop 1, push 3, 2 → [3, 2] → pop 2, push 5, 4 → [3, 5, 4] → pop 4 → pop 5 → pop 3, push 6 → pop 6. Output 1 2 4 5 3 6.
+
+**Example 3 — iterative inorder (trace).** Push 1, 2, 4 (left spine). Pop 4 (visit), right is empty → pop 2 (visit), go to 5: push 5, pop 5 (visit) → pop 1 (visit), go to 3: push 3, pop 3 (visit), go to 6: push 6, pop 6. Output 4 2 5 1 3 6.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="level-order-queue,iterative-preorder-stack,zigzag">
+
+<Trap title="Queue vs stack" misconception="level-order-stack-confused">FIFO → levels; LIFO → depth-first.</Trap>
+
+<Trap title="Push right first" misconception="preorder-push-order">In iterative preorder the left child must be pushed LAST.</Trap>
+
+<Trap title="Zigzag reverses printing only" misconception="zigzag-confused">The next level is still collected left to right.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="level-order-queue,iterative-inorder-stack">
+
+| | Time | Extra space |
+| --- | --- | --- |
+| level order | O(n) | O(w), w = widest level (up to ~n/2) |
+| iterative preorder / inorder | O(n) | O(h), h = height |
+| recursive traversals | O(n) | O(h) call stack |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="level-order-queue,iterative-preorder-stack,iterative-inorder-stack,level-by-level,zigzag">
+
+<CheatSheet>
+
+- Level order: queue; take front, add left then right
+- Preorder: stack; pop, visit, push right then left
+- Inorder: push the left spine, pop + visit, go right
+- Per level: process the current level list, build the next from children
+- Zigzag: reverse printing on every other level
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="level-order-queue,iterative-preorder-stack">
+
+<CheckYourself ids="itl-001,itl-004,itl-006,itl-012" />
+
+</Section>
