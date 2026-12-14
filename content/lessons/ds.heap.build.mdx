@@ -1,0 +1,172 @@
+---
+node: ds.heap.build
+title: "Build-heap in O(n)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Turn an arbitrary array into a heap with bottom-up build-heap, by hand and in code.
+- Explain why the loop starts at ⌊n/2⌋ − 1 and runs down to 0.
+- Prove (informally) that build-heap is O(n), and compare it with n repeated inserts (O(n log n)).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="build-heap-bottom-up,build-heap-start-index,build-heap-linear-proof,build-vs-repeated-insert">
+
+**Bottom-up build-heap (max-heap, 0-based):**
+
+```python
+for i in range(n // 2 - 1, -1, -1):   # last internal node … root
+    sift_down(a, i, n)
+```
+
+- Indices ⌊n/2⌋ … n − 1 are **leaves** — already heaps of size 1.
+- Going **backwards** guarantees that when node i is sifted, both of its subtrees are already heaps — exactly what sift-down needs.
+
+Trace on [3, 9, 2, 1, 4, 5] (internal nodes 2, 1, 0):
+
+| step | node | action | array |
+| --- | --- | --- | --- |
+| 1 | i = 2 (2) | swap with child 5 | 3 9 5 1 4 2 |
+| 2 | i = 1 (9) | 9 ≥ 1 and 4: nothing | 3 9 5 1 4 2 |
+| 3 | i = 0 (3) | swap with 9, then with 4 | 9 4 5 1 3 2 |
+
+**Why O(n)?** About n/2 nodes are leaves (0 work), n/4 can move 1 level, n/8 two levels, … Total ≈ n·(1/4·1 + 1/8·2 + 1/16·3 + …) < n.
+
+**Repeated inserts** (sift-up after each append) cost up to log n per element — O(n log n) in the worst case (e.g. ascending input for a max-heap) — and generally produce a **different** valid heap:
+
+| [1 … 7] | result |
+| --- | --- |
+| bottom-up | 7 5 6 4 2 1 3 |
+| repeated insert | 7 4 6 1 3 2 5 |
+
+Both are valid max-heaps; only the root (the maximum) is forced.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="build-heap-bottom-up,build-vs-repeated-insert">
+
+<WorkedExample id="we1" title="Build-heap (Python)" lang="python" subconcepts="build-heap-bottom-up,build-heap-start-index"
+  code={`def sift_down(a, i, n):
+    while True:
+        big, l, r = i, 2 * i + 1, 2 * i + 2
+        if l < n and a[l] > a[big]:
+            big = l
+        if r < n and a[r] > a[big]:
+            big = r
+        if big == i:
+            return
+        a[i], a[big] = a[big], a[i]
+        i = big
+
+a = [4, 10, 3, 5, 1]
+for i in range(len(a) // 2 - 1, -1, -1):
+    sift_down(a, i, len(a))
+print(*a)`}
+  output="10 5 3 4 1"
+  steps={[
+    { line: 14, note: "n = 5: internal nodes are 1 and 0.", vars: {} },
+    { line: 15, note: "Index 1 (10) is fine; index 0 (4) swaps with 10, then with 5.", vars: {}, out: "10 5 3 4 1" }
+  ]} />
+
+<WorkedExample id="we2" title="Swaps: bottom-up vs inserts (C++)" lang="cpp" subconcepts="build-vs-repeated-insert,build-heap-linear-proof"
+  code={`#include <iostream>
+#include <utility>
+#include <vector>
+int down = 0, up = 0;
+void siftDown(std::vector<int> &a, int i, int n) {
+    while (true) {
+        int big = i, l = 2 * i + 1, r = 2 * i + 2;
+        if (l < n && a[l] > a[big]) big = l;
+        if (r < n && a[r] > a[big]) big = r;
+        if (big == i) return;
+        std::swap(a[i], a[big]);
+        down++;
+        i = big;
+    }
+}
+int main() {
+    std::vector<int> a, h;
+    for (int v = 1; v <= 15; v++) a.push_back(v);
+    for (int x : a) {
+        h.push_back(x);
+        for (int i = (int)h.size() - 1; i > 0 && h[(i - 1) / 2] < h[i]; i = (i - 1) / 2) { std::swap(h[i], h[(i - 1) / 2]); up++; }
+    }
+    for (int i = (int)a.size() / 2 - 1; i >= 0; i--) siftDown(a, i, (int)a.size());
+    std::cout << down << ' ' << up << std::endl;
+    return 0;
+}`}
+  output="11 34"
+  steps={[
+    { line: 21, note: "Each new maximum climbs to the root during inserts.", vars: {} },
+    { line: 23, note: "Bottom-up: most nodes sit near the bottom and move little.", vars: {}, out: "11 34" }
+  ]} />
+
+<WorkedExample id="we3" title="Top-down order fails (Java)" lang="java" subconcepts="build-heap-start-index"
+  code={`public class Main {
+    static void siftDown(int[] a, int i) {
+        while (true) {
+            int big = i, l = 2 * i + 1, r = 2 * i + 2;
+            if (l < a.length && a[l] > a[big]) big = l;
+            if (r < a.length && a[r] > a[big]) big = r;
+            if (big == i) return;
+            int t = a[i]; a[i] = a[big]; a[big] = t;
+            i = big;
+        }
+    }
+    public static void main(String[] args) {
+        int[] a = {1, 2, 3, 4, 5, 6, 7};
+        for (int i = 0; i < a.length / 2; i++) siftDown(a, i);
+        System.out.println(a[0]);
+    }
+}`}
+  output="3"
+  steps={[
+    { line: 14, note: "Processing the root first: its subtrees are not heaps yet.", vars: {} },
+    { line: 15, note: "The maximum 7 never reaches the root.", vars: {}, out: "3" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="build-heap-bottom-up,build-heap-start-index,build-vs-repeated-insert">
+
+<Trap title="Bottom-up, not top-down" misconception="build-order-wrong">Loop from n/2 − 1 DOWN to 0.</Trap>
+
+<Trap title="Start index" misconception="build-start-index-wrong">⌊n/2⌋ − 1 is the last internal node (0-based); leaves need nothing.</Trap>
+
+<Trap title="Linear, not n log n" misconception="build-vs-insert-cost">Bottom-up build is O(n); repeated inserts O(n log n).</Trap>
+
+<Trap title="Not sorted" misconception="heap-is-sorted-assumed">The result is a heap, not a sorted array.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="build-heap-linear-proof,build-vs-repeated-insert">
+
+| Method | Time |
+| --- | --- |
+| bottom-up build-heap | O(n) |
+| n repeated inserts | O(n log n) worst case |
+| one sift-down | O(log n) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="build-heap-bottom-up,build-heap-start-index,build-heap-linear-proof,build-vs-repeated-insert">
+
+<CheatSheet>
+
+- for i = n/2 − 1 down to 0: sift_down(i)
+- Leaves (n/2 … n−1) are already heaps
+- O(n): n/2^(h+1) nodes at height h, each ≤ h swaps
+- Inserts: O(n log n), different (but valid) heap
+- Only the root is the same in every valid max-heap
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="build-heap-bottom-up,build-vs-repeated-insert">
+
+<CheckYourself ids="bh-001,bh-002,bh-004,bh-007" />
+
+</Section>
