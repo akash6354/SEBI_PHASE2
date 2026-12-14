@@ -1,0 +1,169 @@
+---
+node: oop.encap.python-conventions
+title: "Python conventions, name mangling, getters and setters"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Read _x and __x correctly: convention vs name mangling, and why neither is real privacy.
+- Predict mangled names (_Class__x), including with subclasses and outside the class.
+- Write @property getters and setters, read-only and computed properties, and avoid setter recursion.
+- Compare Python's approach with Java/C++ private members and getters/setters.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="single-underscore,name-mangling,property-decorator,information-hiding">
+
+**Information hiding** means outside code should use a class's interface, not its internal data, so the class can enforce rules and change its internals freely.
+
+| Name | Meaning in Python | Enforced? |
+| --- | --- | --- |
+| `x` | public | — |
+| `_x` | "internal, please don't touch" (convention) | no |
+| `__x` (inside class C) | renamed to `_C__x` (**name mangling**) | no — still reachable as `obj._C__x` |
+| `__x__` | special ("dunder") names like `__init__` | not mangled |
+
+**Name mangling** prevents clashes with subclasses: if A and B(A) both set `self.__x`, the object holds `_A__x` and `_B__x` separately. It happens **only in code written inside the class**: `a.__x = 99` from outside creates a new attribute literally named `__x`.
+
+**@property** — a method that is read like an attribute:
+
+```python
+class Account:
+    def __init__(self):
+        self._balance = 0            # backing attribute
+
+    @property
+    def balance(self):               # getter: a.balance
+        return self._balance
+
+    @balance.setter
+    def balance(self, value):        # setter: a.balance = 50
+        if value < 0:
+            return                   # (or raise ValueError)
+        self._balance = value
+```
+
+- Without a setter the property is **read-only** (assignment raises AttributeError).
+- A **computed** property (e.g. `area`) is recalculated on every access.
+- Store into `self._balance`, **never** `self.balance` inside the setter — that calls the setter again (RecursionError).
+
+**Java/C++:** `private` is enforced by the compiler; data is exposed through `getX()` / `setX()` methods written up front. Python starts with plain attributes and switches to a property later without changing callers.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="name-mangling,property-decorator,information-hiding">
+
+<WorkedExample id="we1" title="Name mangling with a subclass (Python)" lang="python" subconcepts="name-mangling"
+  code={`class Base:
+    def __init__(self):
+        self.__id = "base"
+
+class Child(Base):
+    def __init__(self):
+        super().__init__()
+        self.__id = "child"
+
+c = Child()
+print(c._Base__id, c._Child__id, hasattr(c, "__id"))`}
+  output="base child False"
+  steps={[
+    { line: 3, note: "Inside Base, __id becomes _Base__id.", vars: {} },
+    { line: 8, note: "Inside Child, __id becomes _Child__id — no clash.", vars: {} },
+    { line: 11, note: "No attribute is literally named __id.", vars: {}, out: "base child False" }
+  ]} />
+
+<WorkedExample id="we2" title="Validating setter (Java)" lang="java" subconcepts="information-hiding"
+  code={`public class Main {
+    static class Temperature {
+        private double celsius;
+        double getCelsius() { return celsius; }
+        void setCelsius(double c) {
+            if (c < -273.15) return;     // below absolute zero: ignore
+            celsius = c;
+        }
+    }
+    public static void main(String[] args) {
+        Temperature t = new Temperature();
+        t.setCelsius(21.5);
+        t.setCelsius(-500);
+        System.out.println(t.getCelsius());
+    }
+}`}
+  output="21.5"
+  steps={[
+    { line: 3, note: "private: other classes cannot touch celsius directly (compile error).", vars: {} },
+    { line: 6, note: "The rule lives in one place.", vars: {} },
+    { line: 14, note: "-500 was rejected.", vars: {}, out: "21.5" }
+  ]} />
+
+<WorkedExample id="we3" title="Computed and read-only properties (Python)" lang="python" subconcepts="property-decorator"
+  code={`class Square:
+    def __init__(self, side):
+        self._side = side
+
+    @property
+    def side(self):
+        return self._side
+
+    @property
+    def area(self):
+        return self._side ** 2
+
+s = Square(3)
+try:
+    s.area = 100
+    result = "set"
+except AttributeError:
+    result = "read-only"
+print(s.side, s.area, result)`}
+  output="3 9 read-only"
+  steps={[
+    { line: 10, note: "area is computed from _side on every access.", vars: {} },
+    { line: 15, note: "No setter was defined, so assignment raises AttributeError.", vars: {} },
+    { line: 19, note: "Reading works; writing is blocked.", vars: {}, out: "3 9 read-only" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="single-underscore,name-mangling,property-decorator">
+
+<Trap title="Underscore ≠ private" misconception="python-private-enforced">_x and even __x can be read from outside (as obj._x and obj._C__x).</Trap>
+
+<Trap title="Mangling is per class, inside the class" misconception="name-mangling-misread">Each class mangles with its own name; code outside the class is not mangled.</Trap>
+
+<Trap title="Setter recursion" misconception="property-cached-assumed">Inside a setter, assign the backing field (self._x), not the property (self.x).</Trap>
+
+<Trap title="Validate on the way in" misconception="information-hiding-missed">Reject bad values in the setter; don't let them in and hide them later.</Trap>
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="information-hiding">
+
+| | Python | Java | C++ |
+| --- | --- | --- | --- |
+| hide data | `_x` convention, `__x` mangling | `private` (compiler) | `private` (compiler) |
+| controlled access | `@property` (same syntax as a field) | `getX()` / `setX()` | `getX()` / `setX()` |
+| outside access to hidden data | possible | compile error | compile error |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="single-underscore,name-mangling,property-decorator,information-hiding">
+
+<CheatSheet>
+
+- _x: convention only · __x in class C → _C__x · __x__: special, not mangled
+- Mangling avoids subclass clashes; it is not security
+- @property getter; @name.setter for writes; no setter = read-only
+- Setter stores into self._name (self.name would recurse)
+- Java/C++ private is enforced by the compiler
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="name-mangling,property-decorator">
+
+<CheckYourself ids="pyc-002,pyc-005,pyc-008,pyc-012" />
+
+</Section>

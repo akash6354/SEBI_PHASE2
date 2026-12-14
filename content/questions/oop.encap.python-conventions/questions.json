@@ -1,0 +1,881 @@
+[
+ {
+  "id": "pyc-001",
+  "subconcepts": [
+   "single-underscore"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Meter:",
+     "    def __init__(self):",
+     "        self._reading = 5",
+     "",
+     "m = Meter()",
+     "before = m._reading",
+     "m._reading += 1",
+     "print(before, m._reading)"
+    ],
+    "lineTags": {
+     "3": "single-underscore",
+     "7": "single-underscore"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 6",
+    "correct": true
+   },
+   {
+    "text": "AttributeError",
+    "misconception": "python-private-enforced",
+    "whyWrong": "A single leading underscore is only a convention meaning 'internal'; Python does not block the access."
+   },
+   {
+    "text": "5 5",
+    "misconception": "python-private-enforced",
+    "whyWrong": "The assignment really changes the attribute."
+   },
+   {
+    "text": "SyntaxError",
+    "misconception": "python-private-enforced",
+    "whyWrong": "Underscored names are ordinary identifiers."
+   }
+  ],
+  "explanation": "_reading signals 'please treat as internal', but nothing stops outside code from reading or writing it.",
+  "watchedVars": [
+   "m._reading"
+  ]
+ },
+ {
+  "id": "pyc-002",
+  "subconcepts": [
+   "name-mangling"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Safe:",
+     "    def __init__(self):",
+     "        self.__secret = 42",
+     "",
+     "s = Safe()",
+     "print(hasattr(s, \"__secret\"), s._Safe__secret)"
+    ],
+    "lineTags": {
+     "3": "name-mangling",
+     "6": "name-mangling"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "False 42",
+    "correct": true
+   },
+   {
+    "text": "True 42",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Inside the class, __secret is renamed to _Safe__secret, so no attribute called __secret exists."
+   },
+   {
+    "text": "It raises AttributeError",
+    "misconception": "python-private-enforced",
+    "whyWrong": "The mangled name _Safe__secret is an ordinary attribute and can be read."
+   },
+   {
+    "text": "False None",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "The value is stored under the mangled name; reading it gives 42."
+   }
+  ],
+  "explanation": "A name with two leading underscores (and at most one trailing) written inside class Safe is rewritten to _Safe__secret. It is renaming, not real privacy.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-003",
+  "subconcepts": [
+   "name-mangling"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Both classes assign self.__x. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def __init__(self):",
+     "        self.__x = 1",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.__x = 2",
+     "",
+     "b = B()",
+     "print(b._A__x, b._B__x)"
+    ],
+    "lineTags": {
+     "3": "name-mangling",
+     "8": "name-mangling"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2",
+    "correct": true
+   },
+   {
+    "text": "2 2",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Each class's __x is mangled with ITS OWN name, so _A__x and _B__x are different attributes."
+   },
+   {
+    "text": "It raises AttributeError",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Both mangled attributes exist on b."
+   },
+   {
+    "text": "1 1",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "B's constructor stores 2 in _B__x."
+   }
+  ],
+  "explanation": "Name mangling exists exactly for this: a subclass can use the same __name without overwriting the parent's attribute.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-004",
+  "subconcepts": [
+   "property-decorator",
+   "information-hiding"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "The setter rejects negative balances. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Account:",
+     "    def __init__(self):",
+     "        self._balance = 0",
+     "",
+     "    @property",
+     "    def balance(self):",
+     "        return self._balance",
+     "",
+     "    @balance.setter",
+     "    def balance(self, value):",
+     "        if value < 0:",
+     "            return",
+     "        self._balance = value",
+     "",
+     "a = Account()",
+     "a.balance = 50",
+     "a.balance = -10",
+     "print(a.balance)"
+    ],
+    "lineTags": {
+     "11": "information-hiding"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Account {",
+     "        private int balance = 0;",
+     "        int getBalance() { return balance; }",
+     "        void setBalance(int value) {",
+     "            if (value < 0) return;",
+     "            balance = value;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Account a = new Account();",
+     "        a.setBalance(50);",
+     "        a.setBalance(-10);",
+     "        System.out.println(a.getBalance());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "information-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "class Account {",
+     "    int balance = 0;",
+     "public:",
+     "    int getBalance() const { return balance; }",
+     "    void setBalance(int value) {",
+     "        if (value < 0) return;",
+     "        balance = value;",
+     "    }",
+     "};",
+     "int main() {",
+     "    Account a;",
+     "    a.setBalance(50);",
+     "    a.setBalance(-10);",
+     "    std::cout << a.getBalance() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "information-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "50",
+    "correct": true
+   },
+   {
+    "text": "-10",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "The setter returns early for negative values, so -10 is never stored."
+   },
+   {
+    "text": "40",
+    "misconception": "concept-confusion",
+    "whyWrong": "The setter replaces the balance; it does not add to it."
+   },
+   {
+    "text": "0",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "50 is valid and is stored."
+   }
+  ],
+  "explanation": "Hiding the field behind a setter lets the class enforce a rule (no negative balance) in one place. Python's @property gives the same control while callers still write a.balance = 50.",
+  "watchedVars": [
+   "balance"
+  ]
+ },
+ {
+  "id": "pyc-005",
+  "subconcepts": [
+   "property-decorator"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "area is a property. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Rect:",
+     "    def __init__(self, w, h):",
+     "        self.w, self.h = w, h",
+     "",
+     "    @property",
+     "    def area(self):",
+     "        return self.w * self.h",
+     "",
+     "r = Rect(3, 4)",
+     "first = r.area",
+     "r.w = 5",
+     "print(first, r.area)"
+    ],
+    "lineTags": {
+     "5": "property-decorator",
+     "10": "property-decorator"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "12 20",
+    "correct": true
+   },
+   {
+    "text": "12 12",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "A property runs its method on every access, so it sees the new width."
+   },
+   {
+    "text": "It raises TypeError because area must be called as r.area()",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "A property is read like an attribute, without parentheses."
+   },
+   {
+    "text": "20 20",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "first was computed before w changed."
+   }
+  ],
+  "explanation": "@property turns area into a computed attribute: r.area calls the method each time. first captured 3 · 4 = 12; after w = 5, r.area is 5 · 4 = 20.",
+  "watchedVars": [
+   "r.w"
+  ]
+ },
+ {
+  "id": "pyc-006",
+  "subconcepts": [
+   "property-decorator",
+   "information-hiding"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "radius has a getter but no setter. What happens when the program runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Circle:",
+     "    def __init__(self, r):",
+     "        self._r = r",
+     "",
+     "    @property",
+     "    def radius(self):",
+     "        return self._r",
+     "",
+     "c = Circle(2)",
+     "c.radius = 5",
+     "print(c.radius)"
+    ],
+    "lineTags": {
+     "5": "property-decorator",
+     "10": "information-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "ok"
+   }
+  },
+  "options": [
+   {
+    "text": "AttributeError at c.radius = 5: the property has no setter",
+    "correct": true
+   },
+   {
+    "text": "It prints 5",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "Without a @radius.setter the property is read-only; assignment fails."
+   },
+   {
+    "text": "It prints 2",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "The assignment does not silently fail — it raises an error."
+   }
+  ],
+  "explanation": "A property with only a getter is read-only. Assigning to it raises AttributeError, which is a simple way to expose data without allowing changes.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-007",
+  "subconcepts": [
+   "information-hiding"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "After setting 50 and then -10, the balance should stay 50, but the program prints -10. Which statement is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Account:",
+     "    def __init__(self):",
+     "        self._balance = 0",
+     "",
+     "    @property",
+     "    def balance(self):",
+     "        return self._balance",
+     "",
+     "    @balance.setter",
+     "    def balance(self, value):",
+     "        if value >= 0:",
+     "            return",
+     "        self._balance = value",
+     "",
+     "a = Account()",
+     "a.balance = 50",
+     "a.balance = -10",
+     "print(a.balance)"
+    ],
+    "lineTags": {
+     "11": "information-hiding"
+    },
+    "bugLine": 11
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Account {",
+     "        private int balance = 0;",
+     "        int getBalance() { return balance; }",
+     "        void setBalance(int value) {",
+     "            if (value >= 0) return;",
+     "            balance = value;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Account a = new Account();",
+     "        a.setBalance(50);",
+     "        a.setBalance(-10);",
+     "        System.out.println(a.getBalance());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "information-hiding"
+    },
+    "bugLine": 6
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "class Account {",
+     "    int balance = 0;",
+     "public:",
+     "    int getBalance() const { return balance; }",
+     "    void setBalance(int value) {",
+     "        if (value >= 0) return;",
+     "        balance = value;",
+     "    }",
+     "};",
+     "int main() {",
+     "    Account a;",
+     "    a.setBalance(50);",
+     "    a.setBalance(-10);",
+     "    std::cout << a.getBalance() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "information-hiding"
+    },
+    "bugLine": 7
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "50",
+   "fixed": {
+    "python": [
+     "class Account:",
+     "    def __init__(self):",
+     "        self._balance = 0",
+     "",
+     "    @property",
+     "    def balance(self):",
+     "        return self._balance",
+     "",
+     "    @balance.setter",
+     "    def balance(self, value):",
+     "        if value < 0:",
+     "            return",
+     "        self._balance = value",
+     "",
+     "a = Account()",
+     "a.balance = 50",
+     "a.balance = -10",
+     "print(a.balance)"
+    ],
+    "java": [
+     "public class Main {",
+     "    static class Account {",
+     "        private int balance = 0;",
+     "        int getBalance() { return balance; }",
+     "        void setBalance(int value) {",
+     "            if (value < 0) return;",
+     "            balance = value;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Account a = new Account();",
+     "        a.setBalance(50);",
+     "        a.setBalance(-10);",
+     "        System.out.println(a.getBalance());",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "class Account {",
+     "    int balance = 0;",
+     "public:",
+     "    int getBalance() const { return balance; }",
+     "    void setBalance(int value) {",
+     "        if (value < 0) return;",
+     "        balance = value;",
+     "    }",
+     "};",
+     "int main() {",
+     "    Account a;",
+     "    a.setBalance(50);",
+     "    a.setBalance(-10);",
+     "    std::cout << a.getBalance() << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The validation test is inverted: it rejects valid values and accepts negative ones",
+    "correct": true
+   },
+   {
+    "text": "The getter must return 0 for negative balances",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "Bad data should be stopped when it is set, not hidden when it is read."
+   },
+   {
+    "text": "The field must be public",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "Making it public would remove the only place the rule is enforced."
+   },
+   {
+    "text": "The setter must add value to the balance",
+    "misconception": "concept-confusion",
+    "whyWrong": "A setter replaces the value; the problem is which values it accepts."
+   }
+  ],
+  "explanation": "The guard should return early for value < 0. With >= 0 it ignores 50 and stores -10.",
+  "watchedVars": [
+   "balance"
+  ]
+ },
+ {
+  "id": "pyc-008",
+  "subconcepts": [
+   "property-decorator"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "The program should print 25, but it raises RecursionError. Which line is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Thermo:",
+     "    def __init__(self, c):",
+     "        self.celsius = c",
+     "",
+     "    @property",
+     "    def celsius(self):",
+     "        return self._celsius",
+     "",
+     "    @celsius.setter",
+     "    def celsius(self, value):",
+     "        self.celsius = value",
+     "",
+     "t = Thermo(25)",
+     "print(t.celsius)"
+    ],
+    "lineTags": {
+     "11": "property-decorator"
+    },
+    "bugLine": 11
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "25",
+   "fixed": {
+    "python": [
+     "class Thermo:",
+     "    def __init__(self, c):",
+     "        self.celsius = c",
+     "",
+     "    @property",
+     "    def celsius(self):",
+     "        return self._celsius",
+     "",
+     "    @celsius.setter",
+     "    def celsius(self, value):",
+     "        self._celsius = value",
+     "",
+     "t = Thermo(25)",
+     "print(t.celsius)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Line 11: the setter assigns to the property itself, which calls the setter again; it must store into self._celsius",
+    "correct": true
+   },
+   {
+    "text": "Line 3: the constructor must assign self._celsius directly",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "Going through the property in __init__ is fine (and runs validation); the setter body is what recurses."
+   },
+   {
+    "text": "Line 7: the getter must return self.celsius",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "That would make the GETTER recurse instead."
+   },
+   {
+    "text": "Line 5: @property must come after the setter",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "The getter is declared first; @celsius.setter extends it."
+   }
+  ],
+  "explanation": "Inside the setter, self.celsius = value invokes the same setter again, forever. A property needs a separate backing attribute, conventionally _celsius.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-009",
+  "subconcepts": [
+   "property-decorator"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which line completes the property so that the program prints 77.0 212.0?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Temp:",
+     "    def __init__(self, c):",
+     "        self._c = c",
+     "",
+     "    @property",
+     "    def fahrenheit(self):",
+     "        /*__BLANK__*/",
+     "",
+     "print(Temp(25).fahrenheit, Temp(100).fahrenheit)"
+    ],
+    "lineTags": {
+     "7": "property-decorator"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "77.0 212.0"
+  },
+  "options": [
+   {
+    "text": "return self._c * 9 / 5 + 32",
+    "correct": true,
+    "code": {
+     "python": "return self._c * 9 / 5 + 32"
+    }
+   },
+   {
+    "text": "return self.fahrenheit * 9 / 5 + 32",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "That reads the property from inside itself: infinite recursion.",
+    "code": {
+     "python": "return self.fahrenheit * 9 / 5 + 32"
+    }
+   },
+   {
+    "text": "self._c = self._c * 9 / 5 + 32",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "A getter must RETURN the value; this returns None (and changes the object).",
+    "code": {
+     "python": "self._c = self._c * 9 / 5 + 32"
+    }
+   },
+   {
+    "text": "return _c * 9 / 5 + 32",
+    "misconception": "python-private-enforced",
+    "whyWrong": "_c alone is an undefined local name; the attribute is self._c.",
+    "code": {
+     "python": "return _c * 9 / 5 + 32"
+    }
+   }
+  ],
+  "explanation": "A computed property returns a value derived from the stored data; / produces a float, so 25 °C is 77.0 °F.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-010",
+  "subconcepts": [
+   "name-mangling"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Name mangling happens only inside a class body. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def __init__(self):",
+     "        self.__x = 1",
+     "",
+     "a = A()",
+     "a.__x = 99",
+     "print(a.__x, a._A__x)"
+    ],
+    "lineTags": {
+     "3": "name-mangling",
+     "6": "name-mangling"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "99 1",
+    "correct": true
+   },
+   {
+    "text": "99 99",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Outside the class, a.__x is NOT rewritten: it creates a new attribute literally named __x, separate from _A__x."
+   },
+   {
+    "text": "It raises AttributeError",
+    "misconception": "python-private-enforced",
+    "whyWrong": "Assigning creates the attribute; both reads succeed."
+   },
+   {
+    "text": "1 1",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "a.__x = 99 creates and sets a separate attribute."
+   }
+  ],
+  "explanation": "The compiler mangles __names only in code written inside the class. Outside, __x is just a normal name, so the object ends up with both __x (99) and _A__x (1).",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-011",
+  "subconcepts": [
+   "single-underscore"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "What does a single leading underscore (self._x) mean in Python?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "It is a convention: 'internal — don't use from outside'; Python does not enforce it",
+    "correct": true
+   },
+   {
+    "text": "The attribute is private and cannot be accessed from outside",
+    "misconception": "python-private-enforced",
+    "whyWrong": "Python has no enforced privacy; _x is fully accessible."
+   },
+   {
+    "text": "The attribute is renamed to _ClassName_x",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Renaming applies to TWO leading underscores."
+   },
+   {
+    "text": "The attribute is constant",
+    "misconception": "concept-confusion",
+    "whyWrong": "Underscores say nothing about mutability."
+   }
+  ],
+  "explanation": "Also, from module import * skips names starting with _. Otherwise it is purely a signal to other programmers."
+ },
+ {
+  "id": "pyc-012",
+  "subconcepts": [
+   "name-mangling"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "What is the main purpose of Python's name mangling (__x → _ClassName__x)?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "To avoid accidental name clashes with attributes of subclasses, not to provide security",
+    "correct": true
+   },
+   {
+    "text": "To make the attribute impossible to read from outside",
+    "misconception": "python-private-enforced",
+    "whyWrong": "obj._ClassName__x reads it easily."
+   },
+   {
+    "text": "To speed up attribute access",
+    "misconception": "concept-confusion",
+    "whyWrong": "Mangling is a compile-time rename with no speed effect."
+   },
+   {
+    "text": "To make the attribute shared by all objects",
+    "misconception": "static-vs-instance",
+    "whyWrong": "It is still an instance attribute."
+   }
+  ],
+  "explanation": "A subclass that also uses __x gets _Sub__x, so the parent's _Base__x is not overwritten."
+ },
+ {
+  "id": "pyc-013",
+  "subconcepts": [
+   "property-decorator",
+   "information-hiding"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "A class exposes a public attribute price. Later, negative prices must be rejected. Why is @property a good fix in Python?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "price can become a property with a validating setter, and existing code that writes obj.price = 10 keeps working unchanged",
+    "correct": true
+   },
+   {
+    "text": "Because properties make the attribute private",
+    "misconception": "python-private-enforced",
+    "whyWrong": "Nothing in Python is truly private; the point is that the interface stays the same."
+   },
+   {
+    "text": "Because properties are faster than attributes",
+    "misconception": "concept-confusion",
+    "whyWrong": "They are slightly slower: each access calls a method."
+   },
+   {
+    "text": "Because every caller must be changed to call set_price()",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "That is exactly what a property avoids."
+   }
+  ],
+  "explanation": "This is why Python code starts with plain attributes and switches to properties only when behaviour is needed — unlike Java, where getters/setters are written up front."
+ },
+ {
+  "id": "pyc-014",
+  "subconcepts": [
+   "information-hiding"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "How does access control differ between Java/C++ private members and Python's underscore names?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Java and C++ enforce private at compile time (outside access is a compile error); Python only signals intent with _ and renames __ names, and any code can still reach them",
+    "correct": true
+   },
+   {
+    "text": "All three enforce privacy at run time",
+    "misconception": "python-private-enforced",
+    "whyWrong": "Python enforces nothing; Java/C++ check at compile time."
+   },
+   {
+    "text": "Python enforces __x as private, Java does not",
+    "misconception": "python-private-enforced",
+    "whyWrong": "It is the other way round."
+   },
+   {
+    "text": "Java private fields can be read with obj.field from any class",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is a compile error outside the declaring class."
+   }
+  ],
+  "explanation": "Encapsulation is a design choice in every language; only the enforcement differs. (Java reflection can bypass private, but not ordinary code.)"
+ }
+]
