@@ -1,0 +1,97 @@
+---
+node: lang.func.pass-semantics
+title: "Pass by value, reference and pointer"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict whether a change made inside a function is visible to the caller, in C, C++, Java and Python.
+- Tell mutating a shared object apart from rebinding a parameter.
+- Write a working swap in C and C++, and explain why Java and Python cannot swap two caller variables through a function.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="pass-by-value,pass-by-pointer,pass-by-reference-cpp,java-pass-reference-value,python-object-model,swap-function">
+
+One rule covers almost everything: **the parameter gets a copy of what the caller passes**. What that copy is decides what the callee can change.
+
+| Language | Passed | Callee can change caller's variable? | Callee can change the shared object/array? |
+| --- | --- | --- | --- |
+| C | values (pointers are values too) | only through a pointer: `*p = …` | yes, through the pointer |
+| C++ | values, or references `int &r` | yes with a reference or pointer | yes |
+| Java | primitives copied; objects: the reference is copied | **no** | yes (`a[0] = 9`, `sb.append`) |
+| Python | a reference to the object | **no** (rebinding is local) | yes if mutable (`lst.append`, `lst += …`) |
+
+```c
+void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; }   /* C: swap(&x, &y) */
+```
+
+```cpp
+void swap(int &a, int &b) { int t = a; a = b; b = t; }      // C++: swap(x, y)
+```
+
+**Mutate vs rebind.** Inside `f(a)`: `a[0] = 9` writes into the caller's array; `a = new int[]{7, 7}` (or `a = [7, 7]`, or `p = &v`) only re-points the local copy — later writes go elsewhere.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="pass-by-value,java-pass-reference-value,python-object-model,pass-by-reference-cpp">
+
+**Example 1.** `grow(int x) { x = x * 3; }` called with n = 4: inside x = 12, afterwards n = 4.
+
+**Example 2 (Java).** `f(sb, s)` with `sb.append("!")` and `s = s + "!"` → main prints `hi! hi`: the StringBuilder was mutated, the String parameter was only rebound.
+
+**Example 3 (Python).** `a += [3]` on a list extends the caller's list; `s += "!"` on a str makes a new string → `[1, 2, 3] hi`.
+
+**Example 4 (C++).** `f(int &a, int b) { a += b; b += a; }` with x = 2, y = 3 → x = 5, y = 3.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="pass-by-value,pass-by-pointer,java-pass-reference-value,python-object-model,swap-function">
+
+<Trap title="A value parameter is a copy" misconception="pass-copy-shared">Swapping or changing int parameters changes nothing in the caller.</Trap>
+
+<Trap title="Writes through a shared reference stick" misconception="pass-mutation-invisible">a[0] = 9 inside the function is visible after it returns.</Trap>
+
+<Trap title="Rebinding is local" misconception="pass-rebind-visible">a = new array, p = &v, s = s + "!" never change the caller's variable.</Trap>
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="pass-by-reference-cpp,java-pass-reference-value,python-object-model">
+
+| Need | C | C++ | Java | Python |
+| --- | --- | --- | --- | --- |
+| change caller's int | `f(&x)`, `*p = …` | `f(int &r)` | return the value | return the value |
+| swap two caller variables | pointers | references / `std::swap` | not possible | `x, y = y, x` in the caller |
+| avoid copying a big object | pointer | `const T &` | (references are always copied, objects never) | (never copied) |
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Cost of passing" subconcepts="pass-by-value,pass-by-reference-cpp">
+
+| Passing | Cost |
+| --- | --- |
+| int, pointer, reference, Java/Python object reference | O(1) |
+| C struct or C++ object by value | O(size of the object) — copied |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="pass-by-value,pass-by-pointer,pass-by-reference-cpp,java-pass-reference-value,python-object-model,swap-function">
+
+<CheatSheet>
+
+- Every parameter is a copy of what was passed
+- Write THROUGH it (a[i] = …, *p = …, obj.mutate()) → caller sees it
+- Re-point it (a = …, p = &v) → caller does not
+- C: pointers · C++: also int &r · Java/Python: cannot rebind caller variables
+- Python list += mutates; str += creates a new object
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="pass-by-value,java-pass-reference-value,python-object-model">
+
+<CheckYourself ids="pf-001,pf-002,pf-003,pf-009" />
+
+</Section>
