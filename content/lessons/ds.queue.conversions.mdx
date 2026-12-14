@@ -1,0 +1,89 @@
+---
+node: ds.queue.conversions
+title: "Queues from stacks, stacks from queues"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Implement a queue with two stacks and count the element moves.
+- Explain amortised O(1) dequeue.
+- Implement a stack with one or two queues and state the cost of each operation.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="queue-two-stacks,amortized-transfer,stack-two-queues,stack-one-queue-rotate">
+
+**Queue from two stacks.**
+
+```python
+def enq(v): ins.append(v)
+def deq():
+    if not outs:                      # only when the out-stack is EMPTY
+        while ins: outs.append(ins.pop())
+    return outs.pop()
+```
+
+| Step | ins | outs | output |
+| --- | --- | --- | --- |
+| enq 1, 2, 3 | 1 2 3 | — | |
+| deq | — | 3 2 | 1 (3 moves) |
+| enq 4 | 4 | 3 2 | |
+| deq, deq | 4 | — | 2, 3 |
+| deq | — | — | 4 (1 move) |
+
+Each element is moved once → **amortised O(1)** per operation, worst case O(n) for one dequeue.
+
+**Stack from one queue.** push: enqueue, then rotate the older size − 1 elements behind it; pop: dequeue. push O(n), pop O(1). push 1, 2, 3, pop, push 4, pop, pop → 3 4 2.
+
+**Stack from two queues.** Costly push (move everything behind the new element, swap queues) or costly pop (move all but the last element across, then take it).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="queue-two-stacks,amortized-transfer,stack-one-queue-rotate">
+
+**Example 1.** enq 1, 2, 3, deq, enq 4, deq, deq, deq → 1 2 3 4 with 4 moves in total.
+
+**Example 2 (the classic bug).** Transferring whenever the in-stack is non-empty: enq 1, 2, deq → 1; enq 3, deq → 3 (wrong: 3 was placed on top of 2).
+
+**Example 3.** One-queue stack holding (front→back) 2 1 after popping 3; push 4 → rotate → 4 2 1; pop → 4.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="queue-two-stacks,amortized-transfer">
+
+<Trap title="Transfer only when out is empty" misconception="queue-lifo-confused">Otherwise newer elements jump ahead of older ones.</Trap>
+
+<Trap title="Amortised ≠ worst case" misconception="amortized-move-count">One dequeue can cost O(n); a sequence costs O(1) each on average.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="amortized-transfer,stack-two-queues,stack-one-queue-rotate">
+
+| Structure | Operation costs |
+| --- | --- |
+| queue from 2 stacks | enq O(1); deq O(1) amortised, O(n) worst |
+| stack from 1 queue | push O(n); pop O(1) |
+| stack from 2 queues (costly push) | push O(n); pop O(1) |
+| stack from 2 queues (costly pop) | push O(1); pop O(n) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="queue-two-stacks,amortized-transfer,stack-two-queues,stack-one-queue-rotate">
+
+<CheatSheet>
+
+- 2-stack queue: push to in; if out empty, pour in → out; pop out
+- every element moves once → amortised O(1)
+- 1-queue stack: enqueue then rotate size−1 → newest at front
+- 2-queue stack: costly push or costly pop
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="queue-two-stacks,amortized-transfer">
+
+<CheckYourself ids="cv-001,cv-002,cv-003,cv-004" />
+
+</Section>

@@ -1,0 +1,84 @@
+---
+node: ds.queue.linear
+title: "Linear queue (FIFO)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Trace enqueue and dequeue on an array queue with front and rear indices.
+- Write correct empty and full tests.
+- Recognise false overflow and say how a circular queue fixes it.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="queue-fifo,enqueue-rear,dequeue-front,linear-queue-false-overflow,queue-empty-full">
+
+A queue is **FIFO**: enqueue at the **rear**, dequeue from the **front**.
+
+```c
+int q[CAP], front = 0, rear = -1;          /* rear = index of the last element */
+int enq(int v) { if (rear == CAP - 1) return 0;   q[++rear] = v; return 1; }
+int deq(void)  { if (front > rear)    return -1;  return q[front++]; }
+/* size = rear - front + 1 */
+```
+
+| Operation | front | rear | contents |
+| --- | --- | --- | --- |
+| start | 0 | −1 | — |
+| enq 10, 20, 30 | 0 | 2 | 10 20 30 |
+| deq → 10 | 1 | 2 | 20 30 |
+| enq 40 | 1 | 3 | 20 30 40 |
+
+**False overflow.** Capacity 4: enq 1, 2, 3, 4, deq, deq → front = 2, rear = 3. enq(5) fails because rear == CAP − 1, although slots 0 and 1 are free. A **circular queue** wraps indices with `% CAP`; shifting elements left also works but costs O(n) per dequeue.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="queue-fifo,linear-queue-false-overflow,queue-empty-full">
+
+**Example 1.** enq 10, 20, 30, deq, enq 40, deq, deq, deq → 10 20 30 40.
+
+**Example 2.** Capacity 3: enq 7, 8, 9 succeed; enq 6 fails (rear = 2 = CAP − 1).
+
+**Example 3 (false overflow).** After the sequence above with capacity 4, the queue holds 2 elements but rejects a third insert.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="queue-fifo,linear-queue-false-overflow,queue-empty-full">
+
+<Trap title="Remove from the other end" misconception="queue-lifo-confused">Taking q[rear] turns the queue into a stack.</Trap>
+
+<Trap title="Full is not 'no free slot'" misconception="queue-false-overflow-missed">A linear queue is 'full' when rear hits the end.</Trap>
+
+<Trap title="Index conventions" misconception="queue-empty-full-misread">With rear = last index: empty ⇔ front > rear, full ⇔ rear == CAP − 1.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="enqueue-rear,dequeue-front">
+
+| Operation | Array (front/rear) | Linked list (head/tail) |
+| --- | --- | --- |
+| enqueue | O(1) | O(1) |
+| dequeue | O(1) | O(1) |
+| dequeue with shifting | O(n) | — |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="queue-fifo,enqueue-rear,dequeue-front,linear-queue-false-overflow,queue-empty-full">
+
+<CheatSheet>
+
+- FIFO: enq at rear, deq at front
+- front = 0, rear = −1; size = rear − front + 1
+- empty: front > rear · full: rear == CAP − 1
+- false overflow → use a circular queue
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="queue-fifo,linear-queue-false-overflow">
+
+<CheckYourself ids="lq-001,lq-002,lq-003,lq-005" />
+
+</Section>
