@@ -1,0 +1,403 @@
+[
+ {
+  "id": "jtr-001",
+  "subconcepts": [
+   "json-path-access"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "The parsed JSON {\"user\": {\"name\": \"Asha\", \"roles\": [\"admin\", \"dev\"]}, \"active\": true} is held as nested maps/lists. What is printed for user → roles → index 1, and the number of keys in user?",
+  "variants": {
+   "python": {
+    "code": [
+     "data = {'user': {'name': 'Asha', 'roles': ['admin', 'dev']}, 'active': True}",
+     "print(data['user']['roles'][1], len(data['user']))"
+    ],
+    "lineTags": {
+     "2": "json-path-access"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Map<String, Object> user = Map.of(\"name\", \"Asha\", \"roles\", List.of(\"admin\", \"dev\"));",
+     "        Map<String, Object> data = Map.of(\"user\", user, \"active\", true);",
+     "        Map<?, ?> u = (Map<?, ?>) data.get(\"user\");",
+     "        List<?> roles = (List<?>) u.get(\"roles\");",
+     "        System.out.println(roles.get(1) + \" \" + u.size());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "json-path-access"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "dev 2",
+    "correct": true
+   },
+   {
+    "text": "admin 2",
+    "misconception": "json-path-index",
+    "whyWrong": "Index 1 is the second role."
+   },
+   {
+    "text": "dev 3",
+    "misconception": "json-path-index",
+    "whyWrong": "user has two keys: name and roles."
+   },
+   {
+    "text": "roles 2",
+    "misconception": "json-path-index",
+    "whyWrong": "The path goes into the roles list and takes element 1."
+   }
+  ],
+  "explanation": "Follow the path one level at a time: data → user (object) → roles (array) → [1]. Output dev 2.",
+  "watchedVars": []
+ },
+ {
+  "id": "jtr-002",
+  "subconcepts": [
+   "json-recursive-walk",
+   "json-depth"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "walk recursively visits every object and array and returns (number of numbers, their sum) for {\"a\": [1, 2, {\"b\": 3}], \"c\": {\"d\": [4, [5]]}}. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def walk(x):",
+     "    if isinstance(x, dict):",
+     "        parts = [walk(v) for v in x.values()]",
+     "    elif isinstance(x, list):",
+     "        parts = [walk(v) for v in x]",
+     "    else:",
+     "        return (1, x)",
+     "    return (sum(p[0] for p in parts), sum(p[1] for p in parts))",
+     "",
+     "data = {'a': [1, 2, {'b': 3}], 'c': {'d': [4, [5]]}}",
+     "print(*walk(data))"
+    ],
+    "lineTags": {
+     "4": "json-recursive-walk"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int[] walk(Object x) {",
+     "        int[] r = {0, 0};",
+     "        Collection<?> kids = null;",
+     "        if (x instanceof Map) kids = ((Map<?, ?>) x).values();",
+     "        else if (x instanceof List) kids = (List<?>) x;",
+     "        else return new int[] {1, (Integer) x};",
+     "        for (Object k : kids) {",
+     "            int[] s = walk(k);",
+     "            r[0] += s[0];",
+     "            r[1] += s[1];",
+     "        }",
+     "        return r;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] r = walk(Map.of(\"a\", List.of(1, 2, Map.of(\"b\", 3)), \"c\", Map.of(\"d\", List.of(4, List.of(5)))));",
+     "        System.out.println(r[0] + \" \" + r[1]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "json-recursive-walk"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 15",
+    "correct": true
+   },
+   {
+    "text": "3 6",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "The walk must descend into nested objects AND arrays, reaching 4 and 5 too."
+   },
+   {
+    "text": "4 10",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "The innermost [5] is an array too and must be walked."
+   },
+   {
+    "text": "5 10",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "1 + 2 + 3 + 4 + 5 = 15."
+   }
+  ],
+  "explanation": "Recursion handles any depth: count 5, sum 15.",
+  "watchedVars": []
+ },
+ {
+  "id": "jtr-003",
+  "subconcepts": [
+   "json-depth",
+   "json-recursive-walk"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "depth counts how many objects/arrays are nested along the deepest path (a scalar has depth 0; an empty container 1). What is printed for {\"a\": {\"b\": {\"c\": [1]}}, \"d\": [1, 2]}, [] and 7?",
+  "variants": {
+   "python": {
+    "code": [
+     "def depth(x):",
+     "    if isinstance(x, dict):",
+     "        return 1 + max((depth(v) for v in x.values()), default=0)",
+     "    if isinstance(x, list):",
+     "        return 1 + max((depth(v) for v in x), default=0)",
+     "    return 0",
+     "",
+     "print(depth({'a': {'b': {'c': [1]}}, 'd': [1, 2]}), depth([]), depth(7))"
+    ],
+    "lineTags": {
+     "3": "json-depth"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int depth(Object x) {",
+     "        Collection<?> kids;",
+     "        if (x instanceof Map) kids = ((Map<?, ?>) x).values();",
+     "        else if (x instanceof List) kids = (List<?>) x;",
+     "        else return 0;",
+     "        int best = 0;",
+     "        for (Object k : kids) best = Math.max(best, depth(k));",
+     "        return 1 + best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(depth(Map.of(\"a\", Map.of(\"b\", Map.of(\"c\", List.of(1))), \"d\", List.of(1, 2))) + \" \" + depth(List.of()) + \" \" + depth(7));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "json-depth"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 1 0",
+    "correct": true
+   },
+   {
+    "text": "3 1 0",
+    "misconception": "json-depth-off-by-one",
+    "whyWrong": "The path a → b → c → [1] passes through four containers."
+   },
+   {
+    "text": "4 0 0",
+    "misconception": "json-depth-off-by-one",
+    "whyWrong": "An empty array is still one container: depth 1."
+   },
+   {
+    "text": "2 1 0",
+    "misconception": "json-depth-off-by-one",
+    "whyWrong": "Take the DEEPEST branch (a), not the shallow d."
+   }
+  ],
+  "explanation": "max over children + 1 per container level. Output 4 1 0.",
+  "watchedVars": []
+ },
+ {
+  "id": "jtr-004",
+  "subconcepts": [
+   "json-arrays-of-objects"
+  ],
+  "type": "data_analysis",
+  "difficulty": "easy",
+  "stem": "An array of employee objects is grouped by dept and salaries are summed; departments are printed in sorted order. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "emps = [{'name': 'Ravi', 'dept': 'IT', 'sal': 50}, {'name': 'Meena', 'dept': 'HR', 'sal': 30},",
+     "        {'name': 'Arun', 'dept': 'IT', 'sal': 60}, {'name': 'Divya', 'dept': 'HR', 'sal': 40}]",
+     "total = {}",
+     "for e in emps:",
+     "    total[e['dept']] = total.get(e['dept'], 0) + e['sal']",
+     "print(*[f'{d} {total[d]}' for d in sorted(total)])"
+    ],
+    "lineTags": {
+     "5": "json-arrays-of-objects"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        List<Map<String, Object>> emps = List.of(",
+     "            Map.of(\"name\", \"Ravi\", \"dept\", \"IT\", \"sal\", 50), Map.of(\"name\", \"Meena\", \"dept\", \"HR\", \"sal\", 30),",
+     "            Map.of(\"name\", \"Arun\", \"dept\", \"IT\", \"sal\", 60), Map.of(\"name\", \"Divya\", \"dept\", \"HR\", \"sal\", 40));",
+     "        Map<String, Integer> total = new TreeMap<>();",
+     "        for (Map<String, Object> e : emps) total.merge((String) e.get(\"dept\"), (Integer) e.get(\"sal\"), Integer::sum);",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (Map.Entry<String, Integer> t : total.entrySet()) s.append(s.length() == 0 ? \"\" : \" \").append(t.getKey()).append(\" \").append(t.getValue());",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "json-arrays-of-objects"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "HR 70 IT 110",
+    "correct": true
+   },
+   {
+    "text": "IT 110 HR 70",
+    "misconception": "json-dict-order-wrong",
+    "whyWrong": "Departments are printed in sorted order: HR before IT."
+   },
+   {
+    "text": "HR 40 IT 60",
+    "misconception": "json-overwrite-not-accumulate",
+    "whyWrong": "Each salary is ADDED to the running total, not assigned."
+   },
+   {
+    "text": "HR 2 IT 2",
+    "misconception": "json-sum-vs-count",
+    "whyWrong": "That counts employees; the task sums salaries."
+   }
+  ],
+  "explanation": "HR: 30 + 40 = 70; IT: 50 + 60 = 110. Output HR 70 IT 110.",
+  "watchedVars": []
+ },
+ {
+  "id": "jtr-005",
+  "subconcepts": [
+   "json-recursive-walk"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "total should add every number in {\"a\": 1, \"b\": [2.5, {\"c\": 3}]} (expected 6.5) but prints 4.0. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def total(x):",
+     "    if isinstance(x, int):",
+     "        return float(x)",
+     "    s = 0.0",
+     "    if isinstance(x, dict):",
+     "        x = list(x.values())",
+     "    if isinstance(x, list):",
+     "        for v in x:",
+     "            s += total(v)",
+     "    return s",
+     "",
+     "print(total({'a': 1, 'b': [2.5, {'c': 3}]}))"
+    ],
+    "lineTags": {
+     "2": "json-recursive-walk"
+    },
+    "bugLine": 2
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static double total(Object x) {",
+     "        if (x instanceof Integer) return ((Number) x).doubleValue();",
+     "        double s = 0.0;",
+     "        Collection<?> kids = List.of();",
+     "        if (x instanceof Map) kids = ((Map<?, ?>) x).values();",
+     "        if (x instanceof List) kids = (List<?>) x;",
+     "        for (Object k : kids) s += total(k);",
+     "        return s;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(total(Map.of(\"a\", 1, \"b\", List.of(2.5, Map.of(\"c\", 3)))));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "json-recursive-walk"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "6.5",
+   "fixed": {
+    "python": [
+     "def total(x):",
+     "    if isinstance(x, (int, float)):",
+     "        return float(x)",
+     "    s = 0.0",
+     "    if isinstance(x, dict):",
+     "        x = list(x.values())",
+     "    if isinstance(x, list):",
+     "        for v in x:",
+     "            s += total(v)",
+     "    return s",
+     "",
+     "print(total({'a': 1, 'b': [2.5, {'c': 3}]}))"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static double total(Object x) {",
+     "        if (x instanceof Number) return ((Number) x).doubleValue();",
+     "        double s = 0.0;",
+     "        Collection<?> kids = List.of();",
+     "        if (x instanceof Map) kids = ((Map<?, ?>) x).values();",
+     "        if (x instanceof List) kids = (List<?>) x;",
+     "        for (Object k : kids) s += total(k);",
+     "        return s;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(total(Map.of(\"a\", 1, \"b\", List.of(2.5, Map.of(\"c\", 3)))));",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Only integers are treated as numbers, so 2.5 (a float/Double) is skipped; test for any numeric type",
+    "correct": true
+   },
+   {
+    "text": "The walk does not recurse into lists",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "It does: 3 inside the nested object is found."
+   },
+   {
+    "text": "The total must start at 1",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "An empty structure sums to 0."
+   },
+   {
+    "text": "Map values must be sorted first",
+    "misconception": "json-dict-order-wrong",
+    "whyWrong": "Addition order does not change the sum."
+   }
+  ],
+  "explanation": "JSON numbers become int or float in Python (Integer or Double in Java). Check isinstance(x, (int, float)) / x instanceof Number. (In Python, bool is a subclass of int — exclude it if booleans may appear.)",
+  "watchedVars": [
+   "s"
+  ]
+ }
+]

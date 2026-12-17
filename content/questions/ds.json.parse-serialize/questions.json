@@ -1,0 +1,306 @@
+[
+ {
+  "id": "jps-001",
+  "subconcepts": [
+   "json-loads-dumps",
+   "json-key-order",
+   "json-type-mapping"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: a dict is serialised with json.dumps, first as is, then with sort_keys=True. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = {'b': 1, 'a': [1, 2], 'c': None}",
+     "print(json.dumps(d))",
+     "print(json.dumps(d, sort_keys=True))"
+    ],
+    "lineTags": {
+     "5": "json-key-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "{\"b\": 1, \"a\": [1, 2], \"c\": null}\n{\"a\": [1, 2], \"b\": 1, \"c\": null}",
+    "correct": true
+   },
+   {
+    "text": "{\"b\": 1, \"a\": [1, 2], \"c\": None}\n{\"a\": [1, 2], \"b\": 1, \"c\": None}",
+    "misconception": "json-python-literal",
+    "whyWrong": "dumps writes JSON: None becomes null."
+   },
+   {
+    "text": "{'b': 1, 'a': [1, 2], 'c': None}\n{'a': [1, 2], 'b': 1, 'c': None}",
+    "misconception": "json-python-literal",
+    "whyWrong": "That is Python's repr, not JSON (single quotes, None)."
+   },
+   {
+    "text": "{\"a\": [1, 2], \"b\": 1, \"c\": null}\n{\"a\": [1, 2], \"b\": 1, \"c\": null}",
+    "misconception": "json-key-order-assumed",
+    "whyWrong": "Without sort_keys, dumps keeps the dict's insertion order (b first)."
+   }
+  ],
+  "explanation": "dumps keeps insertion order by default; sort_keys=True sorts keys. None → null, and double quotes are used.",
+  "watchedVars": []
+ },
+ {
+  "id": "jps-002",
+  "subconcepts": [
+   "json-type-mapping",
+   "json-loads-dumps"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Python: a dict is dumped to JSON and loaded back. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "src = {1: 'x', 't': (1, 2), 'f': 2.0}",
+     "back = json.loads(json.dumps(src))",
+     "print(back)"
+    ],
+    "lineTags": {
+     "4": "json-type-mapping"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "{'1': 'x', 't': [1, 2], 'f': 2.0}",
+    "correct": true
+   },
+   {
+    "text": "{1: 'x', 't': (1, 2), 'f': 2.0}",
+    "misconception": "json-roundtrip-exact",
+    "whyWrong": "JSON keys are always strings and JSON has no tuples: 1 → '1', (1, 2) → [1, 2]."
+   },
+   {
+    "text": "{'1': 'x', 't': (1, 2), 'f': 2.0}",
+    "misconception": "json-roundtrip-exact",
+    "whyWrong": "Tuples are written as arrays and come back as lists."
+   },
+   {
+    "text": "{'1': 'x', 't': [1, 2], 'f': 2}",
+    "misconception": "json-roundtrip-exact",
+    "whyWrong": "2.0 is written as 2.0 and read back as a float."
+   }
+  ],
+  "explanation": "A round trip is lossy: non-string keys become strings, tuples become lists. Output: {'1': 'x', 't': [1, 2], 'f': 2.0}.",
+  "watchedVars": []
+ },
+ {
+  "id": "jps-003",
+  "subconcepts": [
+   "json-loads-dumps",
+   "json-type-mapping"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "Python: what happens when this runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = json.loads(\"{'a': 1}\")",
+     "print(d)"
+    ],
+    "lineTags": {
+     "3": "json-loads-dumps"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "ok"
+   }
+  },
+  "options": [
+   {
+    "text": "json.JSONDecodeError: the text uses single quotes, which JSON does not allow",
+    "correct": true
+   },
+   {
+    "text": "It prints {'a': 1}",
+    "misconception": "json-single-quotes",
+    "whyWrong": "loads parses JSON, not Python literals (ast.literal_eval does that)."
+   },
+   {
+    "text": "It prints {\"a\": 1}",
+    "misconception": "json-single-quotes",
+    "whyWrong": "Parsing fails before anything is printed."
+   }
+  ],
+  "explanation": "JSON requires double quotes. To parse Python-literal text use ast.literal_eval — never eval.",
+  "watchedVars": []
+ },
+ {
+  "id": "jps-004",
+  "subconcepts": [
+   "json-type-mapping"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "Python: what happens when this runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "print(json.dumps({'tags': {'a', 'b'}}))"
+    ],
+    "lineTags": {
+     "3": "json-type-mapping"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "ok"
+   }
+  },
+  "options": [
+   {
+    "text": "TypeError: Object of type set is not JSON serializable",
+    "correct": true
+   },
+   {
+    "text": "It prints {\"tags\": [\"a\", \"b\"]}",
+    "misconception": "json-roundtrip-exact",
+    "whyWrong": "dumps does not convert sets automatically (their order is undefined); pass sorted(s) or a default= function."
+   },
+   {
+    "text": "It prints {\"tags\": {\"a\", \"b\"}}",
+    "misconception": "json-python-literal",
+    "whyWrong": "That is not valid JSON at all."
+   }
+  ],
+  "explanation": "dumps handles dict, list, tuple, str, int, float, bool and None. Other types need conversion first or a default= callback.",
+  "watchedVars": []
+ },
+ {
+  "id": "jps-005",
+  "subconcepts": [
+   "json-type-mapping"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python parses '{\"x\": 1, \"y\": 1.0, \"z\": 1e2}'. The type name of each value and then the value of z are printed. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = json.loads('{\"x\": 1, \"y\": 1.0, \"z\": 1e2}')",
+     "print(*[type(d[k]).__name__ for k in d], d['z'])"
+    ],
+    "lineTags": {
+     "3": "json-type-mapping"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "int float float 100.0",
+    "correct": true
+   },
+   {
+    "text": "int int int 100",
+    "misconception": "json-number-types",
+    "whyWrong": "1.0 and 1e2 contain a fraction or exponent, so they become floats."
+   },
+   {
+    "text": "int float int 100",
+    "misconception": "json-number-types",
+    "whyWrong": "1e2 has an exponent → float 100.0."
+   },
+   {
+    "text": "float float float 100.0",
+    "misconception": "json-number-types",
+    "whyWrong": "A plain 1 stays an int in Python."
+   }
+  ],
+  "explanation": "JSON has one number type; Python's json makes integers int and anything with '.', 'e' or 'E' float. Output int float float 100.0.",
+  "watchedVars": []
+ },
+ {
+  "id": "jps-006",
+  "subconcepts": [
+   "json-java-libraries"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "How does a Java program usually parse JSON?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "With a library such as Jackson, Gson or org.json — Java SE itself has no built-in JSON parser",
+    "correct": true
+   },
+   {
+    "text": "With java.util.JSON, part of the JDK",
+    "misconception": "json-java-builtin",
+    "whyWrong": "There is no such JDK class."
+   },
+   {
+    "text": "By calling String.split on commas",
+    "misconception": "json-java-builtin",
+    "whyWrong": "Nesting, quoting and escapes make hand-splitting wrong."
+   },
+   {
+    "text": "JSON can only be parsed in JavaScript",
+    "misconception": "json-java-builtin",
+    "whyWrong": "Every mainstream language has JSON libraries."
+   }
+  ],
+  "explanation": "Libraries map JSON to Map/List trees or to your own classes (data binding), e.g. Jackson's ObjectMapper.readValue(text, Order.class)."
+ },
+ {
+  "id": "jps-007",
+  "subconcepts": [
+   "json-key-order"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Does JSON guarantee the order of keys in an object?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "No; JSON objects are unordered, though many libraries (e.g. Python's json) keep insertion order in practice",
+    "correct": true
+   },
+   {
+    "text": "Yes, keys are always sorted",
+    "misconception": "json-key-order-assumed",
+    "whyWrong": "Sorting happens only on request (sort_keys=True)."
+   },
+   {
+    "text": "Yes, insertion order is part of the standard",
+    "misconception": "json-key-order-assumed",
+    "whyWrong": "The specification calls objects unordered."
+   },
+   {
+    "text": "Order is random every time it is parsed",
+    "misconception": "json-key-order-assumed",
+    "whyWrong": "Most parsers are deterministic; you just must not depend on order."
+   }
+  ],
+  "explanation": "When order matters, use an array or sort explicitly."
+ }
+]
