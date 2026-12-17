@@ -1,0 +1,276 @@
+[
+ {
+  "id": "sfc-001",
+  "subconcepts": [
+   "final-reference-mutable-object"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "A reference that cannot be re-pointed (Java final reference; C++ pointer declared `T* const`; Python: a list inside an immutable tuple) is used to add two items. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        final List<Integer> xs = new ArrayList<>();",
+     "        xs.add(1);",
+     "        xs.add(2);",
+     "        System.out.println(xs.size());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "final-reference-mutable-object"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <vector>",
+     "",
+     "int main() {",
+     "    std::vector<int> v;",
+     "    std::vector<int>* const p = &v;",
+     "    p->push_back(1);",
+     "    p->push_back(2);",
+     "    std::cout << p->size() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "final-reference-mutable-object"
+    }
+   },
+   "python": {
+    "code": [
+     "t = ([],)",
+     "t[0].append(1)",
+     "t[0].append(2)",
+     "print(len(t[0]))"
+    ],
+    "lineTags": {
+     "2": "final-reference-mutable-object"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2",
+    "correct": true
+   },
+   {
+    "text": "0",
+    "misconception": "final-means-immutable",
+    "whyWrong": "final/const here fixes the reference, not the object it refers to."
+   },
+   {
+    "text": "Compile error",
+    "misconception": "final-means-immutable",
+    "whyWrong": "Changing the object through the reference is allowed."
+   },
+   {
+    "text": "1",
+    "misconception": "final-means-immutable",
+    "whyWrong": "Both additions succeed."
+   }
+  ],
+  "explanation": "Only reassigning the reference itself is forbidden: 2. For an unmodifiable object use List.of / const T* / a tuple of tuples.",
+  "watchedVars": []
+ },
+ {
+  "id": "sfc-002",
+  "subconcepts": [
+   "final-variable"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "What happens when this is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        final int x = 1;",
+     "        x = 2;",
+     "        System.out.println(x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "final-variable"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    const int x = 1;",
+     "    x = 2;",
+     "    std::cout << x << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "final-variable"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error: assignment to a final/const variable",
+    "correct": true
+   },
+   {
+    "text": "It prints 2",
+    "misconception": "final-means-immutable",
+    "whyWrong": "A final/const variable cannot be reassigned."
+   },
+   {
+    "text": "It prints 1 and ignores the assignment",
+    "misconception": "final-means-immutable",
+    "whyWrong": "The compiler rejects the program."
+   }
+  ],
+  "explanation": "final (Java) and const (C/C++) variables are assigned exactly once.",
+  "watchedVars": []
+ },
+ {
+  "id": "sfc-003",
+  "subconcepts": [
+   "cpp-const-member-function"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "C++: what happens when this is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "struct Counter {",
+     "    int n = 0;",
+     "    int peek() const { return ++n; }",
+     "};",
+     "",
+     "int main() {",
+     "    Counter c;",
+     "    c.peek();",
+     "    std::cout << c.n << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "cpp-const-member-function"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "ok"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error: a const member function cannot modify the member n",
+    "correct": true
+   },
+   {
+    "text": "It prints 1",
+    "misconception": "const-method-mutates",
+    "whyWrong": "Inside a const member function, this points to a const object."
+   },
+   {
+    "text": "It prints 0",
+    "misconception": "const-method-mutates",
+    "whyWrong": "The program does not compile."
+   }
+  ],
+  "explanation": "Mark members `mutable` only for caches/counters that are not part of the logical state.",
+  "watchedVars": []
+ },
+ {
+  "id": "sfc-004",
+  "subconcepts": [
+   "const-pointer-vs-pointer-to-const"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "C/C++: what is the difference between `const int *p` and `int *const p`?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "const int *p: pointer to const — *p cannot be changed, p can be re-pointed; int *const p: const pointer — p cannot be re-pointed, *p can be changed",
+    "correct": true
+   },
+   {
+    "text": "They are identical",
+    "misconception": "const-pointer-confused",
+    "whyWrong": "The position of const relative to * matters."
+   },
+   {
+    "text": "const int *p: p cannot be re-pointed",
+    "misconception": "const-pointer-confused",
+    "whyWrong": "Read right to left: p is a pointer to const int."
+   },
+   {
+    "text": "int *const p: *p cannot be changed",
+    "misconception": "const-pointer-confused",
+    "whyWrong": "p is a const pointer to (non-const) int."
+   }
+  ],
+  "explanation": "Read declarations right to left; `const int *const p` makes both fixed."
+ },
+ {
+  "id": "sfc-005",
+  "subconcepts": [
+   "final-method",
+   "final-class"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "Java: what do final methods and final classes prevent?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A final method cannot be overridden; a final class cannot be extended (e.g. String)",
+    "correct": true
+   },
+   {
+    "text": "A final method cannot be called from subclasses",
+    "misconception": "final-means-immutable",
+    "whyWrong": "It can be called and inherited; it cannot be overridden."
+   },
+   {
+    "text": "A final class cannot be instantiated",
+    "misconception": "final-means-immutable",
+    "whyWrong": "That would be an abstract class; final classes are instantiated normally."
+   },
+   {
+    "text": "final methods are automatically static",
+    "misconception": "final-means-immutable",
+    "whyWrong": "final and static are independent."
+   }
+  ],
+  "explanation": "C++11 has the same keyword: `virtual void f() final;` and `class X final {};`."
+ }
+]

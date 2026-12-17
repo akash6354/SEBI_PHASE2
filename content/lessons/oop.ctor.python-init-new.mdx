@@ -1,0 +1,105 @@
+---
+node: oop.ctor.python-init-new
+title: "Python __init__ and __new__"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Distinguish __new__ and __init__.
+- Call parent initialisers.
+- Know when __del__ runs.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="init-vs-new,super-init-not-automatic,init-returns-none,del-method">
+
+`obj = C(args)` → `C.__new__(C, args)` creates the object → `obj.__init__(args)` initialises it (must return None).
+
+- A child's `__init__` replaces the parent's; call `super().__init__()` explicitly.
+- `__new__` is overridden for singletons and immutable subclasses (int, str, tuple).
+- `__del__` runs when the reference count reaches zero — not reliably at `del name`. Use `with` for cleanup.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="init-vs-new,super-init-not-automatic,init-returns-none,del-method">
+
+**Example 1.** B.__init__ without super → hasattr(b, 'x') is False.
+
+**Example 2.** Singleton __new__: a is b is True, but __init__ ran twice.
+
+**Example 3.** return self in __init__ → TypeError.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="B defines its own __init__ and never calls super().__init__(). What is printed? (Python)" lang="python" subconcepts="super-init-not-automatic"
+  code={`class A:
+    def __init__(self):
+        self.x = 1
+
+class B(A):
+    def __init__(self):
+        self.y = 2
+
+b = B()
+print(hasattr(b, 'x'), b.y)`}
+  output="False 2"
+  steps={[
+    { line: 7, note: "Call super().__init__() explicitly to run A's initialisation: False 2.", vars: {} },
+    { line: 10, note: "Program output.", vars: {}, out: "False 2" }
+  ]} />
+
+<WorkedExample id="we2" title="__new__ returns one shared instance (a singleton), while __init__ counts its… (Python)" lang="python" subconcepts="init-vs-new"
+  code={`class S:
+    _inst = None
+    inits = 0
+
+    def __new__(cls):
+        if cls._inst is None:
+            cls._inst = super().__new__(cls)
+        return cls._inst
+
+    def __init__(self):
+        S.inits += 1
+
+a = S()
+b = S()
+print(a is b, S.inits)`}
+  output="True 2"
+  steps={[
+    { line: 8, note: "__new__ creates (or returns) the object; __init__ then initialises it on every call: True 2.", vars: {} },
+    { line: 15, note: "Program output.", vars: {}, out: "True 2" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="init-vs-new,super-init-not-automatic,init-returns-none,del-method">
+
+<Trap title="No automatic super" misconception="super-init-auto">Call it yourself.</Trap>
+
+<Trap title="Order" misconception="new-init-order">__new__ then __init__ every time.</Trap>
+
+<Trap title="Return None" misconception="init-return-allowed">Anything else is a TypeError.</Trap>
+
+<Trap title="__del__" misconception="del-timing">Not deterministic cleanup.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="init-vs-new,super-init-not-automatic,init-returns-none,del-method">
+
+<CheatSheet>
+
+- __new__ creates, __init__ initialises
+- super().__init__() explicit
+- __init__ → None
+- with, not __del__
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="init-vs-new,super-init-not-automatic,init-returns-none,del-method">
+
+<CheckYourself ids="pin-001,pin-002,pin-003" />
+
+</Section>

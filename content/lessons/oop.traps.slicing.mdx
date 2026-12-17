@@ -1,0 +1,110 @@
+---
+node: oop.traps.slicing
+title: "Object slicing (C++)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Recognise slicing.
+- Keep polymorphism with references and pointers.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="object-slicing,slicing-by-value-param,avoid-slicing-reference">
+
+Copying a Derived object into a **Base object** (by-value parameter, assignment, `std::vector<Base>`) copies only the Base part. The copy is a real Base, so virtual calls use Base's version.
+
+Keep polymorphism with `Base&`, `const Base&`, `Base*` or `std::unique_ptr<Base>`.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="object-slicing,slicing-by-value-param,avoid-slicing-reference">
+
+**Example 1.** byValue(d) byRef(d) copy.name() → Base Derived Base.
+
+**Example 2.** vector<Base> vs vector<const Base*> → Base Derived.
+
+**Example 3.** Java/Python never slice: variables are references.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="A Derived object is passed by value, by const reference, and copied into a… (C++)" lang="cpp" subconcepts="slicing-by-value-param,avoid-slicing-reference,object-slicing"
+  code={`#include <iostream>
+
+struct Base {
+    virtual ~Base() = default;
+    virtual const char* name() const { return "Base"; }
+};
+struct Derived : Base {
+    const char* name() const override { return "Derived"; }
+};
+
+void byValue(Base b) { std::cout << b.name() << " "; }
+void byRef(const Base& b) { std::cout << b.name() << " "; }
+
+int main() {
+    Derived d;
+    byValue(d);
+    byRef(d);
+    Base copy = d;
+    std::cout << copy.name() << std::endl;
+    return 0;
+}`}
+  output="Base Derived Base"
+  steps={[
+    { line: 11, note: "Only references and pointers preserve polymorphism; by-value copies slice.", vars: {} },
+    { line: 21, note: "Program output.", vars: {}, out: "Base Derived Base" }
+  ]} />
+
+<WorkedExample id="we2" title="A std::vector‹Base› and a std::vector‹const Base*› each receive the same… (C++)" lang="cpp" subconcepts="object-slicing,avoid-slicing-reference"
+  code={`#include <iostream>
+#include <vector>
+
+struct Base {
+    virtual ~Base() = default;
+    virtual const char* name() const { return "Base"; }
+};
+struct Derived : Base {
+    const char* name() const override { return "Derived"; }
+};
+int main() {
+    Derived d;
+    std::vector<Base> vals;
+    vals.push_back(d);
+    std::vector<const Base*> ptrs;
+    ptrs.push_back(&d);
+    std::cout << vals[0].name() << " " << ptrs[0]->name() << std::endl;
+    return 0;
+}`}
+  output="Base Derived"
+  steps={[
+    { line: 14, note: "Store pointers (preferably std::unique_ptr<Base>) for polymorphic collections.", vars: {} },
+    { line: 19, note: "Program output.", vars: {}, out: "Base Derived" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="object-slicing,slicing-by-value-param,avoid-slicing-reference">
+
+<Trap title="Copies slice" misconception="virtual-survives-copy">Virtual dispatch can't recover the lost part.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="object-slicing,slicing-by-value-param,avoid-slicing-reference">
+
+<CheatSheet>
+
+- by value → sliced
+- by reference/pointer → polymorphic
+- vector<unique_ptr<Base>>
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="object-slicing,slicing-by-value-param,avoid-slicing-reference">
+
+<CheckYourself ids="tsl-001,tsl-002,tsl-003" />
+
+</Section>

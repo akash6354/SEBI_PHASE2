@@ -1,0 +1,115 @@
+---
+node: algo.pattern.z
+title: "The Z-algorithm"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Compute Z-arrays.
+- Use the Z-box for linear time.
+- Search patterns with P$T.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="z-array-definition,z-box,z-pattern-concat">
+
+Z[i] = length of the longest substring starting at i that equals a prefix of the string. aabxaab → 0 1 0 0 3 1 0.
+
+**Z-box [l, r):** if i < r, start Z[i] at min(r − i, Z[i − l]); then extend by comparing; if i + Z[i] > r, move the box. r never moves left → O(n).
+
+**Search:** S = P + "$" + T; every i with Z[i] = |P| is a match at T-position i − |P| − 1. Total O(n + m).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="z-array-definition,z-box,z-pattern-concat">
+
+**Example 1.** aabxaab: Z[4] = 3 (aab).
+
+**Example 2.** ab$abcab: Z = 2 at indices 3 and 6 → matches at T positions 0 and 3.
+
+**Example 3.** The separator $ must not occur in P or T.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Z[i] = length of the longest substring starting at i that matches a PREFIX… (Python)" lang="python" subconcepts="z-array-definition"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+s = 'aabxaab'
+n = 7
+
+show(0)
+for i in range(1, n):
+    k = 0
+    while i + k < n and s[k] == s[i + k]:
+        k += 1
+    show(k)
+print(*out)`}
+  output="0 1 0 0 3 1 0"
+  steps={[
+    { line: 11, note: "Compare from i with the prefix until a mismatch: 0 1 0 0 3 1 0. This direct method is O(n²); the Z-box makes it O(n).", vars: {} },
+    { line: 14, note: "Program output.", vars: {}, out: "0 1 0 0 3 1 0" }
+  ]} />
+
+<WorkedExample id="we2" title="Search for P = ab in T = abcab with the Z-algorithm on S = P + '$' + T =… (Java)" lang="java" subconcepts="z-pattern-concat,z-box"
+  code={`import java.util.*;
+
+public class Main {
+    static char[] s = "ab$abcab".toCharArray();
+    static int[] z = {0, 0, 0, 0, 0, 0, 0, 0};
+    static int n = 8;
+    static int m = 2;
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    public static void main(String[] args) {
+        int l = 0, r = 0;
+        for (int i = 1; i < n; i++) {
+            if (i < r) z[i] = r - i < z[i - l] ? r - i : z[i - l];
+            while (i + z[i] < n && s[z[i]] == s[i + z[i]]) z[i]++;
+            if (i + z[i] > r) {
+                l = i;
+                r = i + z[i];
+            }
+        }
+        for (int i = m + 1; i < n; i++)
+            if (z[i] == m) show(i - m - 1);
+        System.out.println();
+    }
+}`}
+  output="0 3"
+  steps={[
+    { line: 13, note: "Z = m at S-indices 3 and 6 → T positions 0 3. The separator $ keeps matches from running past P. Total O(n + m).", vars: {} },
+    { line: 24, note: "Program output.", vars: {}, out: "0 3" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="z-array-definition,z-box,z-pattern-concat">
+
+<Trap title="Definition" misconception="z-definition-misread">Prefix match from i.</Trap>
+
+<Trap title="Z[0]" misconception="z-zero-convention">0 or n by convention.</Trap>
+
+<Trap title="Offset" misconception="z-offset-wrong">Subtract |P| + 1.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="z-array-definition,z-box,z-pattern-concat">
+
+<CheatSheet>
+
+- Z[i] = prefix match length
+- Z-box reuse → O(n)
+- P$T search O(n + m)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="z-array-definition,z-box,z-pattern-concat">
+
+<CheckYourself ids="pza-001,pza-002,pza-003" />
+
+</Section>

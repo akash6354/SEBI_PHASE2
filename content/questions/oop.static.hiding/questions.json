@@ -1,0 +1,181 @@
+[
+ {
+  "id": "shd-001",
+  "subconcepts": [
+   "static-method-hiding",
+   "hiding-uses-declared-type"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "A and B both define a static who() and an overridden instance method greet(). x has declared type A but refers to a B object. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "class A {",
+     "    static String who() { return \"A\"; }",
+     "    String greet() { return \"a\"; }",
+     "}",
+     "class B extends A {",
+     "    static String who() { return \"B\"; }",
+     "    @Override String greet() { return \"b\"; }",
+     "}",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        A x = new B();",
+     "        System.out.println(x.who() + \" \" + x.greet() + \" \" + B.who());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "static-method-hiding",
+     "15": "hiding-uses-declared-type"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "struct A {",
+     "    static const char* who() { return \"A\"; }",
+     "    virtual const char* greet() const { return \"a\"; }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static const char* who() { return \"B\"; }",
+     "    const char* greet() const override { return \"b\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    B b;",
+     "    A& x = b;",
+     "    std::cout << x.who() << \" \" << x.greet() << \" \" << B::who() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "static-method-hiding",
+     "16": "hiding-uses-declared-type"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "A b B",
+    "correct": true
+   },
+   {
+    "text": "B b B",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Static methods are hidden, not overridden: the declared type A decides x.who()."
+   },
+   {
+    "text": "A a B",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "greet() is an instance method and dispatches on the object (B)."
+   },
+   {
+    "text": "B a A",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Static → declared type; instance → actual object."
+   }
+  ],
+  "explanation": "Static calls bind at compile time to the declared type; overridden instance methods bind at run time.",
+  "watchedVars": []
+ },
+ {
+  "id": "shd-002",
+  "subconcepts": [
+   "cannot-override-static-with-instance"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "Java: what happens when this is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "class A {",
+     "    static void hello() { }",
+     "}",
+     "class B extends A {",
+     "    void hello() { }",
+     "}",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(\"ok\");",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "cannot-override-static-with-instance"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error: an instance method cannot override a static method",
+    "correct": true
+   },
+   {
+    "text": "It prints ok — B.hello hides A.hello",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Only a STATIC method may hide a static method."
+   },
+   {
+    "text": "It throws an error when B is loaded",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "The compiler rejects it."
+   }
+  ],
+  "explanation": "The reverse (a static method trying to hide an inherited instance method) is also a compile error.",
+  "watchedVars": []
+ },
+ {
+  "id": "shd-003",
+  "subconcepts": [
+   "hiding-uses-declared-type",
+   "static-method-hiding"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Why is calling a static method through an object reference (obj.staticMethod()) considered misleading in Java?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The call is resolved from the reference's declared type at compile time; the object it points to (even null) is ignored",
+    "correct": true
+   },
+   {
+    "text": "Because it dispatches on the runtime object",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "It does NOT — that is exactly the confusion."
+   },
+   {
+    "text": "Because it throws NullPointerException when obj is null",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "It does not even dereference obj."
+   },
+   {
+    "text": "Because it copies the object",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "No copy is made."
+   }
+  ],
+  "explanation": "Write ClassName.staticMethod() so readers are not misled."
+ }
+]

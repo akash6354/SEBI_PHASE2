@@ -1,0 +1,153 @@
+[
+ {
+  "id": "tfh-001",
+  "subconcepts": [
+   "field-hiding",
+   "field-access-declared-type"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Java: B declares its own field x (hiding A.x) and overrides getX(). The reference a has declared type A and points to a B. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "class A {",
+     "    int x = 1;",
+     "    int getX() { return x; }",
+     "}",
+     "class B extends A {",
+     "    int x = 2;",
+     "    @Override int getX() { return x; }",
+     "}",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        A a = new B();",
+     "        System.out.println(a.x + \" \" + a.getX() + \" \" + ((B) a).x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "field-hiding",
+     "15": "field-access-declared-type"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 2",
+    "correct": true
+   },
+   {
+    "text": "2 2 2",
+    "misconception": "field-overridden",
+    "whyWrong": "Fields are not overridden: a.x uses the declared type A."
+   },
+   {
+    "text": "1 1 2",
+    "misconception": "field-overridden",
+    "whyWrong": "getX() is a method — overridden, so B's version returns B's x."
+   },
+   {
+    "text": "1 2 1",
+    "misconception": "field-overridden",
+    "whyWrong": "After the cast, the declared type is B, so B's x = 2."
+   }
+  ],
+  "explanation": "Fields resolve by declared type at compile time; methods dispatch on the object.",
+  "watchedVars": []
+ },
+ {
+  "id": "tfh-002",
+  "subconcepts": [
+   "super-field-access"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Java: inside B, both x (its own) and super.x (A's hidden field) are used. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "class A {",
+     "    int x = 1;",
+     "}",
+     "class B extends A {",
+     "    int x = 2;",
+     "    int sum() { return x + super.x; }",
+     "}",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        B b = new B();",
+     "        System.out.println(b.sum() + \" \" + ((A) b).x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "super-field-access"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 1",
+    "correct": true
+   },
+   {
+    "text": "4 2",
+    "misconception": "field-overridden",
+    "whyWrong": "super.x is A's field, still 1."
+   },
+   {
+    "text": "3 2",
+    "misconception": "field-overridden",
+    "whyWrong": "The cast to A selects A's field: 1."
+   },
+   {
+    "text": "2 1",
+    "misconception": "field-overridden",
+    "whyWrong": "x + super.x = 2 + 1."
+   }
+  ],
+  "explanation": "A B object contains BOTH fields; super.x or a cast reaches the hidden one.",
+  "watchedVars": []
+ },
+ {
+  "id": "tfh-003",
+  "subconcepts": [
+   "field-hiding"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "What is the usual advice about field hiding in Java?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Avoid it: keep fields private and expose them through (overridable) methods",
+    "correct": true
+   },
+   {
+    "text": "Use it to override fields polymorphically",
+    "misconception": "field-overridden",
+    "whyWrong": "Fields never dispatch dynamically."
+   },
+   {
+    "text": "It is a compile error",
+    "misconception": "field-overridden",
+    "whyWrong": "It compiles; it is legal but confusing."
+   },
+   {
+    "text": "Mark the field @Override",
+    "misconception": "field-overridden",
+    "whyWrong": "@Override applies to methods only."
+   }
+  ],
+  "explanation": "Hidden fields mean an object carries two variables with one name."
+ }
+]

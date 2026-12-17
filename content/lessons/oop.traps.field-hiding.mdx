@@ -1,0 +1,110 @@
+---
+node: oop.traps.field-hiding
+title: "Field hiding (Java)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict field access through base references.
+- Reach hidden fields with super.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="field-hiding,field-access-declared-type,super-field-access">
+
+A subclass field with the same name **hides** the parent's field; the object contains both. Field access uses the **declared type**, methods dispatch on the object:
+
+```java
+A a = new B();   // A.x = 1, B.x = 2
+a.x        // 1
+a.getX()   // 2 (overridden method)
+((B) a).x  // 2
+```
+
+Inside B, `super.x` reaches A's field.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="field-hiding,field-access-declared-type,super-field-access">
+
+**Example 1.** a.x a.getX() ((B) a).x → 1 2 2.
+
+**Example 2.** x + super.x inside B → 3.
+
+**Example 3.** Avoid: private fields + getters.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="B declares its own field x (hiding A.x) and overrides getX(). The reference… (Java)" lang="java" subconcepts="field-hiding,field-access-declared-type"
+  code={`import java.util.*;
+
+class A {
+    int x = 1;
+    int getX() { return x; }
+}
+class B extends A {
+    int x = 2;
+    @Override int getX() { return x; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        A a = new B();
+        System.out.println(a.x + " " + a.getX() + " " + ((B) a).x);
+    }
+}`}
+  output="1 2 2"
+  steps={[
+    { line: 8, note: "Fields resolve by declared type at compile time; methods dispatch on the object.", vars: {} },
+    { line: 17, note: "Program output.", vars: {}, out: "1 2 2" }
+  ]} />
+
+<WorkedExample id="we2" title="Inside B, both x (its own) and super.x (A's hidden field) are used. What is… (Java)" lang="java" subconcepts="super-field-access"
+  code={`import java.util.*;
+
+class A {
+    int x = 1;
+}
+class B extends A {
+    int x = 2;
+    int sum() { return x + super.x; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        B b = new B();
+        System.out.println(b.sum() + " " + ((A) b).x);
+    }
+}`}
+  output="3 1"
+  steps={[
+    { line: 8, note: "A B object contains BOTH fields; super.x or a cast reaches the hidden one.", vars: {} },
+    { line: 16, note: "Program output.", vars: {}, out: "3 1" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="field-hiding,field-access-declared-type,super-field-access">
+
+<Trap title="Fields don't override" misconception="field-overridden">Declared type decides.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="field-hiding,field-access-declared-type,super-field-access">
+
+<CheatSheet>
+
+- fields: declared type
+- methods: runtime object
+- super.x / cast for hidden field
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="field-hiding,field-access-declared-type,super-field-access">
+
+<CheckYourself ids="tfh-001,tfh-002,tfh-003" />
+
+</Section>

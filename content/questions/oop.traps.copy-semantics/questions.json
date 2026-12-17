@@ -1,0 +1,219 @@
+[
+ {
+  "id": "tcs-001",
+  "subconcepts": [
+   "shallow-copy-object",
+   "deep-copy-object",
+   "python-copy-module"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "A list of lists is copied shallowly into b and deeply into c; then 9 is appended to a's first inner list. The sizes of b's and c's first inner lists are printed. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import copy",
+     "",
+     "a = [[1, 2], [3]]",
+     "b = copy.copy(a)",
+     "c = copy.deepcopy(a)",
+     "a[0].append(9)",
+     "print(len(b[0]), len(c[0]))"
+    ],
+    "lineTags": {
+     "4": "python-copy-module"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        List<List<Integer>> a = new ArrayList<>();",
+     "        a.add(new ArrayList<>(List.of(1, 2)));",
+     "        a.add(new ArrayList<>(List.of(3)));",
+     "        List<List<Integer>> b = new ArrayList<>(a);",
+     "        List<List<Integer>> c = new ArrayList<>();",
+     "        for (List<Integer> in : a) c.add(new ArrayList<>(in));",
+     "        a.get(0).add(9);",
+     "        System.out.println(b.get(0).size() + \" \" + c.get(0).size());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "shallow-copy-object"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 2",
+    "correct": true
+   },
+   {
+    "text": "2 2",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "The shallow copy shares the inner lists with a."
+   },
+   {
+    "text": "3 3",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "The deep copy has its own inner lists."
+   },
+   {
+    "text": "2 3",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "Reversed: shallow shares, deep does not."
+   }
+  ],
+  "explanation": "Shallow copy = new outer container, same inner objects; deep copy = everything duplicated: 3 2.",
+  "watchedVars": []
+ },
+ {
+  "id": "tcs-002",
+  "subconcepts": [
+   "default-copy-ctor-pointer",
+   "deep-copy-object"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "C++: S holds a raw pointer, T holds a std::vector. Both use the compiler-generated copy constructor; then the copies are modified. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <vector>",
+     "",
+     "struct S { int* p; };",
+     "struct T { std::vector<int> v; };",
+     "",
+     "int main() {",
+     "    int storage = 1;",
+     "    S a{&storage};",
+     "    S b = a;",
+     "    *b.p = 5;",
+     "    T c{{1}};",
+     "    T d = c;",
+     "    d.v[0] = 9;",
+     "    std::cout << *a.p << \" \" << c.v[0] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "default-copy-ctor-pointer"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 1",
+    "correct": true
+   },
+   {
+    "text": "1 1",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "Copying S copies the POINTER; both point at storage."
+   },
+   {
+    "text": "5 9",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "std::vector's copy constructor copies the elements."
+   },
+   {
+    "text": "1 9",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "Exactly reversed."
+   }
+  ],
+  "explanation": "Member-wise copy: pointers are shared (write a copy constructor or use smart/RAII members), containers copy their contents.",
+  "watchedVars": []
+ },
+ {
+  "id": "tcs-003",
+  "subconcepts": [
+   "java-clone-shallow"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Java: arrays' clone() copies the outer array only. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int[][] a = {{1, 2}, {3}};",
+     "        int[][] b = a.clone();",
+     "        b[0][0] = 9;",
+     "        b[1] = new int[] {7};",
+     "        System.out.println(a[0][0] + \" \" + a[1][0]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "java-clone-shallow"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "9 3",
+    "correct": true
+   },
+   {
+    "text": "1 3",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "b[0] and a[0] are the same inner array."
+   },
+   {
+    "text": "9 7",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "Replacing b[1] changes only b's outer slot."
+   },
+   {
+    "text": "1 7",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "Shared inner arrays, separate outer arrays."
+   }
+  ],
+  "explanation": "clone() on arrays (and Object.clone by default) is shallow.",
+  "watchedVars": []
+ },
+ {
+  "id": "tcs-004",
+  "subconcepts": [
+   "default-copy-ctor-pointer",
+   "deep-copy-object"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "A C++ class owns a heap buffer through a raw pointer and has a destructor that deletes it, but no user-defined copy constructor. What goes wrong when an object is copied?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Both objects point to the same buffer; when both are destroyed it is deleted twice (undefined behaviour) — follow the rule of three/five or use std::vector/unique_ptr",
+    "correct": true
+   },
+   {
+    "text": "Nothing — the compiler copies the buffer contents",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "The default copy copies the pointer value only."
+   },
+   {
+    "text": "It does not compile",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "The default copy constructor is generated silently."
+   },
+   {
+    "text": "The copy gets a null pointer",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "It gets the same address."
+   }
+  ],
+  "explanation": "Rule of three: if you need a destructor, you probably need a copy constructor and copy assignment too."
+ }
+]

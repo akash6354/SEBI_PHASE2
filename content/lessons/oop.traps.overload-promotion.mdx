@@ -1,0 +1,99 @@
+---
+node: oop.traps.overload-promotion
+title: "Overload resolution traps"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict Java and C++ overload choices.
+- Recognise ambiguous calls and literal types.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="char-to-int-promotion,int-to-long-widening,boxing-vs-widening,null-argument-ambiguity,float-double-literal">
+
+**Java phases:** (1) exact/widening (int → long, char → int), (2) boxing/unboxing, (3) varargs. f(long) beats f(Integer) for 5.
+
+**null:** picks the most specific reference type; unrelated types (String vs Integer) → ambiguous compile error.
+
+**C++ ranking:** exact > promotion (char/short → int, float → double) > conversion; equal-rank conversions → ambiguous.
+
+`1.5` is a **double** literal: Java `float f = 1.5;` is a compile error (write `1.5f`).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="char-to-int-promotion,int-to-long-widening,boxing-vs-widening,null-argument-ambiguity,float-double-literal">
+
+**Example 1.** f(5) g('a') → long int.
+
+**Example 2.** C++ h('a') h(2.5f) → int double.
+
+**Example 3.** p(null) with p(String)/p(Integer) → compile error.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Java overload resolution: f(long) vs f(Integer) called with 5, and g(int) vs… (Java)" lang="java" subconcepts="int-to-long-widening,boxing-vs-widening,char-to-int-promotion"
+  code={`public class Main {
+    static String f(long x) { return "long"; }
+    static String f(Integer x) { return "Integer"; }
+    static String g(int x) { return "int"; }
+    static String g(String x) { return "String"; }
+    public static void main(String[] args) {
+        System.out.println(f(5) + " " + g('a'));
+    }
+}`}
+  output="long int"
+  steps={[
+    { line: 2, note: "Phases: exact/widening → boxing/unboxing → varargs.", vars: {} },
+    { line: 9, note: "Program output.", vars: {}, out: "long int" }
+  ]} />
+
+<WorkedExample id="we2" title="C++ overload resolution: h(int) vs h(double), called with 'a' and with 2.5f.… (C++)" lang="cpp" subconcepts="char-to-int-promotion,float-double-literal"
+  code={`#include <iostream>
+
+const char* h(int) { return "int"; }
+const char* h(double) { return "double"; }
+
+int main() {
+    std::cout << h('a') << " " << h(2.5f) << std::endl;
+    return 0;
+}`}
+  output="int double"
+  steps={[
+    { line: 7, note: "Ranking: exact match > promotion (char/short → int, float → double) > conversion.", vars: {} },
+    { line: 9, note: "Program output.", vars: {}, out: "int double" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="char-to-int-promotion,int-to-long-widening,boxing-vs-widening,null-argument-ambiguity,float-double-literal">
+
+<Trap title="Widening first" misconception="boxing-preferred">Boxing is phase 2.</Trap>
+
+<Trap title="Promotions" misconception="char-is-string">char → int, float → double.</Trap>
+
+<Trap title="null" misconception="null-goes-first">Ambiguous for unrelated types.</Trap>
+
+<Trap title="Literals" misconception="float-literal-default">Decimal literals are double.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="char-to-int-promotion,int-to-long-widening,boxing-vs-widening,null-argument-ambiguity,float-double-literal">
+
+<CheatSheet>
+
+- Java: widen > box > varargs
+- C++: exact > promotion > conversion
+- null + unrelated overloads → error
+- 1.5f for float
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="char-to-int-promotion,int-to-long-widening,boxing-vs-widening,null-argument-ambiguity,float-double-literal">
+
+<CheckYourself ids="top-001,top-002,top-003" />
+
+</Section>

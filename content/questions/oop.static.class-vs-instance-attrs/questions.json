@@ -1,0 +1,188 @@
+[
+ {
+  "id": "cia-001",
+  "subconcepts": [
+   "instance-attribute-shadows-class",
+   "class-attribute-shared"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Python: a class attribute n is read through two instances after assignments. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class C:",
+     "    n = 0",
+     "",
+     "a, b = C(), C()",
+     "a.n = 5",
+     "C.n = 7",
+     "print(a.n, b.n, C.n)"
+    ],
+    "lineTags": {
+     "5": "instance-attribute-shadows-class"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 7 7",
+    "correct": true
+   },
+   {
+    "text": "7 7 7",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "a.n = 5 created an instance attribute that shadows C.n."
+   },
+   {
+    "text": "5 5 7",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "b has no instance attribute, so b.n reads C.n = 7."
+   },
+   {
+    "text": "5 0 7",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "C.n = 7 is seen by every instance without its own n."
+   }
+  ],
+  "explanation": "Lookup: instance dict first, then the class: 5 7 7.",
+  "watchedVars": []
+ },
+ {
+  "id": "cia-002",
+  "subconcepts": [
+   "class-attr-via-instance-assignment"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: __init__ uses self.count += 1 on a class attribute. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class D:",
+     "    count = 0",
+     "    def __init__(self):",
+     "        self.count += 1",
+     "",
+     "x, y = D(), D()",
+     "print(x.count, y.count, D.count)"
+    ],
+    "lineTags": {
+     "4": "class-attr-via-instance-assignment"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 1 0",
+    "correct": true
+   },
+   {
+    "text": "2 2 2",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "self.count += 1 reads D.count (0) and ASSIGNS self.count = 1 on the instance."
+   },
+   {
+    "text": "1 2 2",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "D.count never changes; each instance gets its own 1."
+   },
+   {
+    "text": "1 1 2",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "The class attribute stays 0."
+   }
+  ],
+  "explanation": "Use D.count += 1 (or type(self).count) to update the shared counter: 1 1 0.",
+  "watchedVars": []
+ },
+ {
+  "id": "cia-003",
+  "subconcepts": [
+   "classmethod-staticmethod"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: a classmethod receives the class it is called on; a staticmethod receives nothing implicit. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class K:",
+     "    base = 10",
+     "    @classmethod",
+     "    def make(cls):",
+     "        return cls.base * 2",
+     "    @staticmethod",
+     "    def add(a, b):",
+     "        return a + b",
+     "",
+     "class K2(K):",
+     "    base = 20",
+     "",
+     "print(K.make(), K2.make(), K2.add(1, 2))"
+    ],
+    "lineTags": {
+     "4": "classmethod-staticmethod"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "20 40 3",
+    "correct": true
+   },
+   {
+    "text": "20 20 3",
+    "misconception": "classmethod-binding",
+    "whyWrong": "cls is K2 when called as K2.make(), so cls.base is 20 → 40."
+   },
+   {
+    "text": "10 20 3",
+    "misconception": "classmethod-binding",
+    "whyWrong": "make doubles base."
+   },
+   {
+    "text": "20 40 TypeError",
+    "misconception": "classmethod-binding",
+    "whyWrong": "A staticmethod is called with only its declared arguments."
+   }
+  ],
+  "explanation": "classmethods are inherited and see the subclass: 20 40 3. They are commonly used as alternative constructors.",
+  "watchedVars": []
+ },
+ {
+  "id": "cia-004",
+  "subconcepts": [
+   "class-attribute-shared",
+   "classmethod-staticmethod"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Which statement about Python class attributes is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A class attribute is stored once on the class; reading obj.attr falls back to it, but assigning obj.attr = v creates an instance attribute instead of changing the class attribute",
+    "correct": true
+   },
+   {
+    "text": "Each instance gets its own copy of every class attribute when created",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "There is a single shared value until an instance assigns its own."
+   },
+   {
+    "text": "Assigning obj.attr = v changes the class attribute for all instances",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "It creates a shadowing instance attribute."
+   },
+   {
+    "text": "Class attributes cannot be read through instances",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "Reading through an instance works."
+   }
+  ],
+  "explanation": "Mutating a shared mutable class attribute (e.g. list.append) DOES affect all instances — see mutable class attributes."
+ }
+]

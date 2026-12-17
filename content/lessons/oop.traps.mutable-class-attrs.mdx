@@ -1,0 +1,92 @@
+---
+node: oop.traps.mutable-class-attrs
+title: "Mutable class attributes (Python)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Recognise shared mutable class attributes.
+- Fix them with __init__.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="mutable-class-attr-shared,append-vs-assign-class-attr,fix-init-instance-attr">
+
+```python
+class Cart:
+    items = []            # ONE list, shared by every Cart
+    def add(self, x):
+        self.items.append(x)
+```
+
+`append` mutates the shared list; assignment (`self.items = [...]`) creates an instance attribute. Fix: `def __init__(self): self.items = []`.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="mutable-class-attr-shared,append-vs-assign-class-attr,fix-init-instance-attr">
+
+**Example 1.** a.add(1); b.add(2) → both carts have 2 items.
+
+**Example 2.** a.tags.append; b.tags = ['y']; a.tags.append → 2 1 2.
+
+**Example 3.** Same trap: def f(x=[]).
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="A list is defined in the class body and each cart appends to self.items.… (Python)" lang="python" subconcepts="mutable-class-attr-shared"
+  code={`class Cart:
+    items = []
+    def add(self, x):
+        self.items.append(x)
+
+a, b = Cart(), Cart()
+a.add(1)
+b.add(2)
+print(len(a.items), len(b.items))`}
+  output="2 2"
+  steps={[
+    { line: 2, note: "self.items finds the class attribute; append mutates it for everyone: 2 2.", vars: {} },
+    { line: 9, note: "Program output.", vars: {}, out: "2 2" }
+  ]} />
+
+<WorkedExample id="we2" title="One instance appends to the shared class list, another assigns a new list.… (Python)" lang="python" subconcepts="append-vs-assign-class-attr"
+  code={`class C:
+    tags = []
+
+a, b = C(), C()
+a.tags.append('x')
+b.tags = ['y']
+a.tags.append('z')
+print(len(a.tags), len(b.tags), len(C.tags))`}
+  output="2 1 2"
+  steps={[
+    { line: 6, note: "append mutates the shared object; assignment creates a shadowing instance attribute: 2 1 2.", vars: {} },
+    { line: 8, note: "Program output.", vars: {}, out: "2 1 2" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="mutable-class-attr-shared,append-vs-assign-class-attr,fix-init-instance-attr">
+
+<Trap title="Shared list" misconception="class-list-per-instance">Created once with the class.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="mutable-class-attr-shared,append-vs-assign-class-attr,fix-init-instance-attr">
+
+<CheatSheet>
+
+- class-body list = shared
+- append mutates, assign shadows
+- create in __init__
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="mutable-class-attr-shared,append-vs-assign-class-attr,fix-init-instance-attr">
+
+<CheckYourself ids="tmc-001,tmc-002,tmc-003" />
+
+</Section>

@@ -1,0 +1,96 @@
+---
+node: algo.pattern.boyer-moore
+title: "Boyer–Moore and comparing pattern algorithms"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Apply the bad-character rule.
+- Compare naive, KMP, Z, Rabin–Karp and Boyer–Moore.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="bad-character-rule,right-to-left-compare,pattern-algo-comparison">
+
+Compare the pattern **right to left**. On a mismatch at pattern index j with text character c, shift by **max(1, j − last[c])** (last[c] = rightmost index of c in the pattern, −1 if absent).
+
+| Algorithm | Idea | Time |
+| --- | --- | --- |
+| naive | try every shift | Θ(nm) worst |
+| KMP | LPS failure table | Θ(n + m) |
+| Z | Z-box on P$T | Θ(n + m) |
+| Rabin–Karp | rolling hash | O(n + m) expected, O(nm) worst |
+| Boyer–Moore | bad character + good suffix | ≈ n/m best, sublinear in practice |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="bad-character-rule,right-to-left-compare,pattern-algo-comparison">
+
+**Example 1.** ABC in ABAAABCD: alignments at 0, 2, 4 (match), 5 → 4 alignments.
+
+**Example 2.** Mismatch at j = 4 on a character absent from the pattern → shift 5.
+
+**Example 3.** Large alphabets make Boyer–Moore jump by nearly m.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Boyer–Moore with the bad-character rule only: compare right to left; on a… (Python)" lang="python" subconcepts="bad-character-rule,right-to-left-compare"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+t = 'ABAAABCD'
+p = 'ABC'
+last = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+n = 8
+m = 3
+
+last = [-1] * 128
+for i in range(m):
+    last[ord(p[i])] = i
+s = align = 0
+while s <= n - m:
+    align += 1
+    j = m - 1
+    while j >= 0 and p[j] == t[s + j]:
+        j -= 1
+    if j < 0:
+        show(s)
+        s += 1
+    else:
+        s += max(1, j - last[ord(t[s + j])])
+show(align)
+print(*out)`}
+  output="4 4"
+  steps={[
+    { line: 18, note: "s = 0: C vs A → shift 2; s = 2: shift 2; s = 4: match; s = 5: D is not in the pattern → shift 3, done → 4 4.", vars: {} },
+    { line: 26, note: "Program output.", vars: {}, out: "4 4" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="bad-character-rule,right-to-left-compare,pattern-algo-comparison">
+
+<Trap title="Shift arithmetic" misconception="bm-shift-misread">j − last[c], at least 1.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="bad-character-rule,right-to-left-compare,pattern-algo-comparison">
+
+<CheatSheet>
+
+- right to left
+- shift max(1, j − last[c])
+- best n/m
+- KMP/Z linear; RK hashing
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="bad-character-rule,right-to-left-compare,pattern-algo-comparison">
+
+<CheckYourself ids="pbm-001,pbm-002,pbm-003" />
+
+</Section>

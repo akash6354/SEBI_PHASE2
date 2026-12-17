@@ -1,0 +1,116 @@
+---
+node: oop.traps.copy-semantics
+title: "Shallow and deep copies"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict shallow vs deep copy behaviour.
+- Know each language's default copy.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="shallow-copy-object,deep-copy-object,default-copy-ctor-pointer,java-clone-shallow,python-copy-module">
+
+| Language | Shallow | Deep |
+| --- | --- | --- |
+| Python | `copy.copy`, `list(a)`, `a[:]` | `copy.deepcopy` |
+| Java | `clone()`, `new ArrayList<>(a)` | copy inner objects yourself |
+| C++ | default copy of raw-pointer members | default copy of `std::vector`/`std::string` members, or a user copy constructor |
+
+A raw owning pointer + destructor + default copy → double delete (rule of three/five).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="shallow-copy-object,deep-copy-object,default-copy-ctor-pointer,java-clone-shallow,python-copy-module">
+
+**Example 1.** copy.copy vs deepcopy after a[0].append(9) → 3 2.
+
+**Example 2.** S{int*} copy shares; T{vector} copy duplicates → 5 1.
+
+**Example 3.** int[][] clone: b[0][0] = 9 changes a; b[1] = … does not → 9 3.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="A list of lists is copied shallowly into b and deeply into c; then 9 is… (Python)" lang="python" subconcepts="shallow-copy-object,deep-copy-object,python-copy-module"
+  code={`import copy
+
+a = [[1, 2], [3]]
+b = copy.copy(a)
+c = copy.deepcopy(a)
+a[0].append(9)
+print(len(b[0]), len(c[0]))`}
+  output="3 2"
+  steps={[
+    { line: 4, note: "Shallow copy = new outer container, same inner objects; deep copy = everything duplicated: 3 2.", vars: {} },
+    { line: 7, note: "Program output.", vars: {}, out: "3 2" }
+  ]} />
+
+<WorkedExample id="we2" title="S holds a raw pointer, T holds a std::vector. Both use the… (C++)" lang="cpp" subconcepts="default-copy-ctor-pointer,deep-copy-object"
+  code={`#include <iostream>
+#include <vector>
+
+struct S { int* p; };
+struct T { std::vector<int> v; };
+
+int main() {
+    int storage = 1;
+    S a{&storage};
+    S b = a;
+    *b.p = 5;
+    T c{{1}};
+    T d = c;
+    d.v[0] = 9;
+    std::cout << *a.p << " " << c.v[0] << std::endl;
+    return 0;
+}`}
+  output="5 1"
+  steps={[
+    { line: 10, note: "Member-wise copy: pointers are shared (write a copy constructor or use smart/RAII members), containers copy their contents.", vars: {} },
+    { line: 17, note: "Program output.", vars: {}, out: "5 1" }
+  ]} />
+
+<WorkedExample id="we3" title="Arrays' clone() copies the outer array only. What is printed? (Java)" lang="java" subconcepts="java-clone-shallow"
+  code={`import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        int[][] a = {{1, 2}, {3}};
+        int[][] b = a.clone();
+        b[0][0] = 9;
+        b[1] = new int[] {7};
+        System.out.println(a[0][0] + " " + a[1][0]);
+    }
+}`}
+  output="9 3"
+  steps={[
+    { line: 6, note: "clone() on arrays (and Object.clone by default) is shallow.", vars: {} },
+    { line: 11, note: "Program output.", vars: {}, out: "9 3" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="shallow-copy-object,deep-copy-object,default-copy-ctor-pointer,java-clone-shallow,python-copy-module">
+
+<Trap title="Shallow shares" misconception="shallow-is-deep">Inner objects are shared.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="shallow-copy-object,deep-copy-object,default-copy-ctor-pointer,java-clone-shallow,python-copy-module">
+
+<CheatSheet>
+
+- shallow: shared insides
+- deepcopy / manual deep copy
+- rule of three
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="shallow-copy-object,deep-copy-object,default-copy-ctor-pointer,java-clone-shallow,python-copy-module">
+
+<CheckYourself ids="tcs-001,tcs-002,tcs-003" />
+
+</Section>
