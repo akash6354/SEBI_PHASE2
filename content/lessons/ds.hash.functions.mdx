@@ -1,0 +1,89 @@
+---
+node: ds.hash.functions
+title: "Hash functions and collisions"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Compute division-method hashes, including for negative keys.
+- Explain why the table size matters and why collisions are unavoidable.
+- Compare string hashes and say what makes a hash function good.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="division-method,hash-collision,good-hash-properties,string-hashing">
+
+A hash function maps a key to a slot 0 … m − 1. **Division method:** h(k) = k mod m.
+
+| Keys | m = 10 | m = 7 |
+| --- | --- | --- |
+| 10 20 30 40 | 0 0 0 0 | 3 6 2 5 |
+
+m = 10 only looks at the last digit. Choose m **prime**, away from powers of 2 and 10, and sharing no factor with patterns in the keys (keys 0, 4, 8, … into m = 16 reach only 4 slots).
+
+A **collision** is two keys with the same slot. With more possible keys than slots they are unavoidable (pigeonhole); a good hash only makes them rare and even. Good hash = **deterministic, fast, uniform**.
+
+**Strings.** Summing character codes makes every anagram collide. A polynomial hash h = h·31 + c weights positions: "ab" → 75, "ba" → 4 (mod 101).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="division-method,string-hashing,hash-collision">
+
+**Example 1 (negative keys).** −3 % 7 is −3 in C, C++ and Java but 4 in Python. Use ((k % m) + m) % m: h(−3) = 4, h(10) = 3, h(−14) = 0.
+
+**Example 2 (string sums).** ('a' = 97, 'b' = 98) sum mod 101: "ab" and "ba" both 94.
+
+**Example 3 (Java).** "Aa".hashCode() = 65·31 + 97 = 2112 = "BB".hashCode(): equal hashes don't imply equal strings.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="division-method,hash-collision,good-hash-properties,string-hashing">
+
+<Trap title="Table size" misconception="hash-m-choice">m = 10 or 2^p can collapse patterned keys into few slots.</Trap>
+
+<Trap title="Collisions can't be banned" misconception="hash-collision-avoidable">Handle them; don't expect a hash to prevent them.</Trap>
+
+<Trap title="Negative remainders" misconception="hash-negative-key">C/C++/Java % can be negative; Java hashCode can be negative.</Trap>
+
+<Trap title="Order in strings" misconception="string-hash-order-ignored">Additive hashes ignore order; polynomial ones don't.</Trap>
+
+<Trap title="Reduce correctly" misconception="hash-mod-wrong">k mod m is the remainder, reduced at each step for long keys.</Trap>
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language notes" subconcepts="division-method,string-hashing">
+
+| | C / C++ | Java | Python |
+| --- | --- | --- | --- |
+| −3 % 7 | −3 | −3 (`Math.floorMod` gives 4) | 4 |
+| built-in hash | `std::hash<T>` (C++) | `hashCode()` (int, may be negative) | `hash()` (str hashes are randomised per run) |
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Cost" subconcepts="good-hash-properties">
+
+Integer hashing is O(1); hashing a string of length L is O(L). Tables are fast only while the hash spreads keys evenly.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="division-method,hash-collision,good-hash-properties,string-hashing">
+
+<CheatSheet>
+
+- h(k) = k mod m; m prime, not 2^p or 10^p
+- slots reached by multiples of d: m / gcd(d, m)
+- collisions unavoidable (pigeonhole)
+- good hash: deterministic, fast, uniform
+- negative k: ((k % m) + m) % m
+- string: h = h·31 + c (positional)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="division-method,string-hashing">
+
+<CheckYourself ids="hf-001,hf-002,hf-003,hf-004" />
+
+</Section>

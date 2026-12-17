@@ -1,0 +1,95 @@
+---
+node: ds.hash.chaining
+title: "Separate chaining"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Insert into and search a chained hash table, predicting chain order.
+- Count comparisons for successful and unsuccessful searches.
+- Relate cost to the load factor α = n/m and to the longest chain.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="chaining-insert,chaining-search-cost,chain-length,chaining-load-factor">
+
+Each slot holds a linked list (chain) of the keys that hash to it.
+
+```c
+void insert(int k) {             /* head insertion */
+    int s = k % m;
+    key[cnt] = k;
+    nxt[cnt] = head[s];          /* link to the old chain */
+    head[s] = cnt++;             /* new node becomes the head */
+}
+```
+
+m = 5, insert 12, 7, 17, 3, 22: slot 2 → 22 → 17 → 7 → 12; slot 3 → 3.
+
+| Measure | Value |
+| --- | --- |
+| load factor α | n / m (average chain length; may exceed 1) |
+| expected search | O(1 + α) |
+| worst case | O(n) — all keys in one chain |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="chaining-search-cost,chain-length,chaining-insert">
+
+**Example 1 (comparisons).** In the table above, searching 7 takes 3 comparisons; searching 27 (slot 2, absent) takes 4 — the whole chain.
+
+**Example 2 (bad m).** Keys 7, 14, …, 49 into m = 7: one chain of 7 keys. Into m = 8: seven chains of 1.
+
+**Example 3 (bug).** Writing nxt[new] = −1 instead of head[s] makes every insert replace the chain: only 22 remains in slot 2.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="chaining-insert,chaining-search-cost,chain-length,chaining-load-factor">
+
+<Trap title="Head insertion reverses order" misconception="chain-insert-tail-assumed">Newest key first.</Trap>
+
+<Trap title="Link before you replace" misconception="chain-overwrite">new.next = head[s], then head[s] = new.</Trap>
+
+<Trap title="Scan the chain" misconception="chain-search-cost-wrong">O(1 + α) expected, O(n) worst.</Trap>
+
+<Trap title="Average ≠ maximum" misconception="chain-length-average">α is the average; one chain can hold everything.</Trap>
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language notes" subconcepts="chaining-load-factor">
+
+Java `HashMap` uses chaining (treeified buckets for long chains) with a default load-factor threshold of 0.75; C++ `std::unordered_map` exposes buckets (`bucket_count()`, `load_factor()`, `max_load_factor()`); CPython's dict uses open addressing instead.
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="chaining-search-cost,chaining-load-factor">
+
+| Operation | Expected | Worst |
+| --- | --- | --- |
+| insert at head | O(1) | O(1) (O(n) if checking duplicates) |
+| search / delete | O(1 + α) | O(n) |
+
+Resizing (doubling m and rehashing) keeps α bounded: amortised O(1).
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="chaining-insert,chaining-search-cost,chain-length,chaining-load-factor">
+
+<CheatSheet>
+
+- slot → linked list; head insertion = newest first
+- α = n/m, can be > 1
+- search O(1 + α) expected, O(n) worst
+- miss compares the whole chain
+- delete = unlink (no tombstones)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="chaining-insert,chaining-search-cost">
+
+<CheckYourself ids="hc-001,hc-002,hc-003,hc-004" />
+
+</Section>
