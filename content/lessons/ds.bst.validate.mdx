@@ -1,0 +1,154 @@
+---
+node: ds.bst.validate
+title: "Validating a binary search tree"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Validate a BST with min/max bounds passed down the recursion.
+- Explain why a parent-child check is not enough.
+- Validate with an inorder walk instead.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="validate-min-max-bounds,validate-local-check-bug,validate-inorder-increasing">
+
+Every key must be greater than **all** keys in its left subtree and smaller than **all** keys in its right subtree — not just its children.
+
+```c
+int valid(NODE* n, int lo, int hi) {
+    if (n == NULL) return 1;
+    if (n->val <= lo || n->val >= hi) return 0;
+    return valid(n->left, lo, n->val) && valid(n->right, n->val, hi);
+}
+```
+
+| Tree | Valid? | Why |
+| --- | --- | --- |
+| 5(3(2, 4), 8(7, 9)) | yes | every subtree respects its bounds |
+| 5(3(2, 6), 8) | no | 6 is in 5's LEFT subtree |
+| 5(3, 8(4, 9)) | no | 4 is in 5's RIGHT subtree |
+
+**Inorder method:** a BST with distinct keys has a strictly increasing inorder sequence.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="validate-local-check-bug,validate-inorder-increasing">
+
+**Example 1 (bug).** Passing (lo, hi) unchanged to both children accepts all three trees.
+
+**Example 2.** Inorder of 5(3, 8(4, 9)) is 3 5 4 8 9 — the drop 5 → 4 proves it is not a BST.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Valid(n, lo, hi) requires every key to lie strictly between the bounds… (Python)" lang="python" subconcepts="validate-min-max-bounds"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+class Node:
+    def __init__(self, v, l=None, r=None):
+        self.val, self.left, self.right = v, l, r
+
+def mk(v, l=None, r=None):
+    return Node(v, l, r)
+
+def valid(n, lo, hi):
+    if n is None:
+        return True
+    if n.val <= lo or n.val >= hi:
+        return False
+    return valid(n.left, lo, n.val) and valid(n.right, n.val, hi)
+
+def chk(t):
+    return 1 if valid(t, -1000, 1000) else 0
+
+t1 = mk(5, mk(3, mk(2), mk(4)), mk(8, mk(7), mk(9)))
+t2 = mk(5, mk(3, mk(2), mk(6)), mk(8))
+t3 = mk(5, mk(3), mk(8, mk(4), mk(9)))
+show(chk(t1))
+show(chk(t2))
+show(chk(t3))
+print(*out)`}
+  output="1 0 0"
+  steps={[
+    { line: 15, note: "Each node must respect ALL its ancestors, not just its parent: pass (lo, hi) down and tighten it at every step. Output 1 0 0.", vars: {} },
+    { line: 28, note: "Program output.", vars: {}, out: "1 0 0" }
+  ]} />
+
+<WorkedExample id="we2" title="An inorder walk of t3 = 5(3, 8(4, 9)) prints each key and checks that keys… (Java)" lang="java" subconcepts="validate-inorder-increasing"
+  code={`import java.util.*;
+
+public class Main {
+    static class Node { int val; Node left, right; }
+    static int prev = -1000;
+    static boolean ok = true;
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    static Node mk(int v, Node l, Node r) {
+        Node n = new Node();
+        n.val = v;
+        n.left = l;
+        n.right = r;
+        return n;
+    }
+    static void walk(Node n) {
+        if (n == null) return;
+        walk(n.left);
+        show(n.val);
+        if (n.val <= prev) ok = false;
+        prev = n.val;
+        walk(n.right);
+    }
+    public static void main(String[] args) {
+        Node t3 = mk(5, mk(3, null, null), mk(8, mk(4, null, null), mk(9, null, null)));
+        walk(t3);
+        show(ok ? 1 : 0);
+        System.out.println();
+    }
+}`}
+  output="3 5 4 8 9 0"
+  steps={[
+    { line: 20, note: "A tree is a BST (with distinct keys) exactly when its inorder sequence is strictly increasing. Here 5 → 4 breaks it: 3 5 4 8 9 0.", vars: {} },
+    { line: 30, note: "Program output.", vars: {}, out: "3 5 4 8 9 0" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="validate-min-max-bounds,validate-local-check-bug,validate-inorder-increasing">
+
+<Trap title="Children are not enough" misconception="bst-local-check-enough">Carry ancestor bounds down.</Trap>
+
+<Trap title="Which bound tightens" misconception="bst-bounds-swapped">Left: new upper bound; right: new lower bound.</Trap>
+
+<Trap title="Inorder isn't always sorted" misconception="bst-inorder-sorted-assumed">Only for a valid BST.</Trap>
+
+<Trap title="Watch every step" misconception="bst-inorder-check-missed">One decrease is enough to fail.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="validate-min-max-bounds">
+
+O(n) time, O(h) stack (h = height; O(n) for a skewed tree).
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="validate-min-max-bounds,validate-local-check-bug,validate-inorder-increasing">
+
+<CheatSheet>
+
+- valid(n, lo, hi): lo < n.val < hi
+- left → (lo, n.val); right → (n.val, hi)
+- or: inorder strictly increasing
+- O(n) time, O(h) space
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="validate-min-max-bounds,validate-local-check-bug">
+
+<CheckYourself ids="bsv-001,bsv-002,bsv-003,bsv-004" />
+
+</Section>
