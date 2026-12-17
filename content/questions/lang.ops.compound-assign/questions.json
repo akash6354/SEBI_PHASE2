@@ -1,0 +1,288 @@
+[
+ {
+  "id": "cas-001",
+  "subconcepts": [
+   "compound-implicit-cast-java"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Java: what is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        byte b = 10;",
+     "        b += 300;",
+     "        short s = 3;",
+     "        s *= 2.5;",
+     "        System.out.println(b + \" \" + s);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "compound-implicit-cast-java"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "54 7",
+    "correct": true
+   },
+   {
+    "text": "310 7",
+    "misconception": "compound-assign-expansion",
+    "whyWrong": "b += 300 means b = (byte) (b + 300): 310 does not fit in a byte; 310 − 256 = 54."
+   },
+   {
+    "text": "54 7.5",
+    "misconception": "compound-assign-expansion",
+    "whyWrong": "s *= 2.5 casts back to short: (short) 7.5 = 7."
+   },
+   {
+    "text": "Compile error",
+    "misconception": "compound-assign-expansion",
+    "whyWrong": "Compound assignment includes an implicit cast; only b = b + 300 would fail to compile."
+   }
+  ],
+  "explanation": "In Java, E1 op= E2 is E1 = (T) ((E1) op (E2)) — with a hidden narrowing cast to E1's type.",
+  "watchedVars": []
+ },
+ {
+  "id": "cas-002",
+  "subconcepts": [
+   "compound-implicit-cast-java"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "Java: what happens with this program?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        byte b = 10;",
+     "        b = b + 1;",
+     "        System.out.println(b);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "compound-implicit-cast-java"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "ok"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error: b + 1 is an int, and assigning it to a byte needs a cast",
+    "correct": true
+   },
+   {
+    "text": "It prints 11",
+    "misconception": "compound-assign-expansion",
+    "whyWrong": "b += 1 would print 11, but b = b + 1 does not compile."
+   },
+   {
+    "text": "It prints 10",
+    "misconception": "compound-assign-expansion",
+    "whyWrong": "The program does not compile."
+   }
+  ],
+  "explanation": "byte + int → int. b += 1 compiles because compound assignment casts implicitly; b = b + 1 does not.",
+  "watchedVars": []
+ },
+ {
+  "id": "cas-003",
+  "subconcepts": [
+   "augmented-assign-mutation-python"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: += on a list, a tuple and a string, each with a second name bound to the original object. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "a = [1, 2]",
+     "b = a",
+     "a += [3]",
+     "t = (1, 2)",
+     "u = t",
+     "t += (3,)",
+     "s = 'ab'",
+     "r = s",
+     "s += 'c'",
+     "print(b, u, r)"
+    ],
+    "lineTags": {
+     "3": "augmented-assign-mutation-python"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[1, 2, 3] (1, 2) ab",
+    "correct": true
+   },
+   {
+    "text": "[1, 2] (1, 2) ab",
+    "misconception": "augmented-mutation-missed",
+    "whyWrong": "For lists, += extends the SAME list in place, so b sees [1, 2, 3]."
+   },
+   {
+    "text": "[1, 2, 3] (1, 2, 3) abc",
+    "misconception": "augmented-mutation-missed",
+    "whyWrong": "Tuples and strings are immutable: += builds a new object and rebinds only t / s."
+   },
+   {
+    "text": "[1, 2, 3] (1, 2, 3) ab",
+    "misconception": "augmented-mutation-missed",
+    "whyWrong": "u still refers to the original tuple (1, 2)."
+   }
+  ],
+  "explanation": "a += x calls __iadd__ when available (lists mutate in place); otherwise it is a = a + x (new object). Aliases see in-place changes only.",
+  "watchedVars": []
+ },
+ {
+  "id": "cas-004",
+  "subconcepts": [
+   "compound-assign-semantics"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "x = 10, then x −= 3, x *= 2, x %= 5, x <<= 2. What is printed?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "",
+     "int main(void) {",
+     "    int x = 10;",
+     "    x -= 3;",
+     "    x *= 2;",
+     "    x %= 5;",
+     "    x <<= 2;",
+     "    printf(\"%d\\n\", x);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "compound-assign-semantics"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int x = 10;",
+     "    x -= 3;",
+     "    x *= 2;",
+     "    x %= 5;",
+     "    x <<= 2;",
+     "    std::cout << x << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "compound-assign-semantics"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int x = 10;",
+     "        x -= 3;",
+     "        x *= 2;",
+     "        x %= 5;",
+     "        x <<= 2;",
+     "        System.out.println(x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "compound-assign-semantics"
+    }
+   },
+   "python": {
+    "code": [
+     "x = 10",
+     "x -= 3",
+     "x *= 2",
+     "x %= 5",
+     "x <<= 2",
+     "print(x)"
+    ],
+    "lineTags": {
+     "4": "compound-assign-semantics"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "16",
+    "correct": true
+   },
+   {
+    "text": "4",
+    "misconception": "compound-assign-expansion",
+    "whyWrong": "The last step x <<= 2 multiplies 4 by 4."
+   },
+   {
+    "text": "56",
+    "misconception": "compound-assign-expansion",
+    "whyWrong": "x %= 5 reduces 14 to 4 before the shift."
+   },
+   {
+    "text": "7",
+    "misconception": "compound-assign-expansion",
+    "whyWrong": "Every statement updates x in turn: 7, 14, 4, 16."
+   }
+  ],
+  "explanation": "Each x op= v is x = x op v: 7 → 14 → 4 → 16.",
+  "watchedVars": []
+ },
+ {
+  "id": "cas-005",
+  "subconcepts": [
+   "compound-assign-semantics"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "How does a[i++] += 1 (C/C++/Java) differ from a[i++] = a[i++] + 1?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "In the compound form the target a[i++] is evaluated once (i increases by 1); the expanded form evaluates i++ twice",
+    "correct": true
+   },
+   {
+    "text": "They are identical",
+    "misconception": "compound-assign-expansion",
+    "whyWrong": "Expanding a compound assignment repeats the side effect in the target."
+   },
+   {
+    "text": "The compound form increments i twice",
+    "misconception": "compound-assign-expansion",
+    "whyWrong": "The target expression is evaluated exactly once."
+   },
+   {
+    "text": "Both are compile errors",
+    "misconception": "compound-assign-expansion",
+    "whyWrong": "The compound form is valid; the expanded form is undefined behaviour in C/C++ (unsequenced i++)."
+   }
+  ],
+  "explanation": "E1 op= E2 evaluates E1 once. That is also why the implicit cast in Java's compound assignment is applied to E1's type."
+ }
+]

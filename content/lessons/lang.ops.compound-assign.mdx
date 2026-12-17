@@ -1,0 +1,118 @@
+---
+node: lang.ops.compound-assign
+title: "Compound assignment"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Expand x op= y correctly, including evaluation of the target once.
+- Know Java's hidden narrowing cast.
+- Predict Python's += on mutable and immutable objects.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="compound-assign-semantics,compound-implicit-cast-java,augmented-assign-mutation-python">
+
+`x op= y` ≈ `x = x op y`, but **x is evaluated once**.
+
+| Case | Result |
+| --- | --- |
+| x = 10; x −= 3; x *= 2; x %= 5; x <<= 2 | 16 |
+| Java byte b = 10; b += 300 | 54 (implicit (byte) cast) |
+| Java b = b + 1 (byte b) | compile error |
+| Python list a += [3] | mutates a in place (aliases see it) |
+| Python tuple / str t += … | creates a new object; aliases unchanged |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="compound-assign-semantics,compound-implicit-cast-java,augmented-assign-mutation-python">
+
+**Example 1.** Java short s = 3; s *= 2.5 → 7.
+
+**Example 2.** Python: a = [1, 2]; b = a; a += [3] → b is [1, 2, 3]; with a = a + [3], b would stay [1, 2].
+
+**Example 3.** a[i++] += 1 increments i once; a[i++] = a[i++] + 1 is a different (and in C/C++ undefined) expression.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Compound implicit cast java (Java)" lang="java" subconcepts="compound-implicit-cast-java"
+  code={`public class Main {
+    public static void main(String[] args) {
+        byte b = 10;
+        b += 300;
+        short s = 3;
+        s *= 2.5;
+        System.out.println(b + " " + s);
+    }
+}`}
+  output="54 7"
+  steps={[
+    { line: 4, note: "In Java, E1 op= E2 is E1 = (T) ((E1) op (E2)) — with a hidden narrowing cast to E1's type.", vars: {} },
+    { line: 9, note: "Program output.", vars: {}, out: "54 7" }
+  ]} />
+
+<WorkedExample id="we2" title="+= on a list, a tuple and a string, each with a second name bound to the… (Python)" lang="python" subconcepts="augmented-assign-mutation-python"
+  code={`a = [1, 2]
+b = a
+a += [3]
+t = (1, 2)
+u = t
+t += (3,)
+s = 'ab'
+r = s
+s += 'c'
+print(b, u, r)`}
+  output="[1, 2, 3] (1, 2) ab"
+  steps={[
+    { line: 3, note: "a += x calls __iadd__ when available (lists mutate in place); otherwise it is a = a + x (new object). Aliases see in-place changes only.", vars: {} },
+    { line: 10, note: "Program output.", vars: {}, out: "[1, 2, 3] (1, 2) ab" }
+  ]} />
+
+<WorkedExample id="we3" title="X = 10, then x −= 3, x *= 2, x %= 5, x ‹‹= 2. What is printed? (C)" lang="c" subconcepts="compound-assign-semantics"
+  code={`#include <stdio.h>
+
+int main(void) {
+    int x = 10;
+    x -= 3;
+    x *= 2;
+    x %= 5;
+    x <<= 2;
+    printf("%d\\n", x);
+    return 0;
+}`}
+  output="16"
+  steps={[
+    { line: 7, note: "Each x op= v is x = x op v: 7 → 14 → 4 → 16.", vars: {} },
+    { line: 11, note: "Program output.", vars: {}, out: "16" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="compound-assign-semantics,compound-implicit-cast-java,augmented-assign-mutation-python">
+
+<Trap title="Not a plain expansion" misconception="compound-assign-expansion">The target is evaluated once; Java adds a cast.</Trap>
+
+<Trap title="In-place +=" misconception="augmented-mutation-missed">Lists mutate; tuples and strings rebind.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="compound-assign-semantics,compound-implicit-cast-java,augmented-assign-mutation-python">
+
+<CheatSheet>
+
+- x op= y: x evaluated once
+- Java: E1 op= E2 → E1 = (T)(E1 op E2)
+- byte b = b + 1 ✗, b += 1 ✓
+- list += mutates; tuple/str += rebinds
+- Python has no ++
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="compound-assign-semantics,compound-implicit-cast-java,augmented-assign-mutation-python">
+
+<CheckYourself ids="cas-001,cas-002,cas-003,cas-004" />
+
+</Section>

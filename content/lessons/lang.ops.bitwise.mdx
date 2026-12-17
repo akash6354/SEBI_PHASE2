@@ -1,0 +1,122 @@
+---
+node: lang.ops.bitwise
+title: "Bitwise operators"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Compute &, |, ^, ~, << and >> by hand.
+- Use common bit tricks (lowest set bit, power-of-two test, popcount).
+- Know shift rules for negative numbers in each language.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="bit-and-or-xor,bit-not-twos-complement,left-shift,right-shift-arith-logical,bit-tricks,bitwise-vs-logical">
+
+12 = 1100, 10 = 1010:
+
+| Op | Result | Binary |
+| --- | --- | --- |
+| 12 & 10 | 8 | 1000 |
+| 12 \| 10 | 14 | 1110 |
+| 12 ^ 10 | 6 | 0110 |
+| ~5 | −6 | two's complement: ~x = −x − 1 |
+| 1 << 4 | 16 | 10000 |
+| x >> 1 (x ≥ 0) | ⌊x/2⌋ | |
+
+**Tricks:** x & (x − 1) clears the lowest 1-bit; x & −x isolates it; x is a power of two ⇔ x > 0 and x & (x − 1) == 0.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="bit-and-or-xor,bit-not-twos-complement,left-shift,right-shift-arith-logical,bit-tricks,bitwise-vs-logical">
+
+**Example 1.** x = 12: x & (x − 1) = 8, x & −x = 4; 29 = 11101 has 4 one-bits.
+
+**Example 2.** Java: −16 >> 2 = −4 (arithmetic), −16 >>> 28 = 15 (logical).
+
+**Example 3.** C: 2 & 1 = 0 but 2 && 1 = 1.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="12 is 1100 and 10 is 1010 in binary. What do 12 & 10, 12 | 10, 12 ^ 10 and 1… (Python)" lang="python" subconcepts="bit-and-or-xor,left-shift"
+  code={`print(12 & 10, 12 | 10, 12 ^ 10, 1 << 4)`}
+  output="8 14 6 16"
+  steps={[
+    { line: 1, note: "AND 1000 = 8, OR 1110 = 14, XOR 0110 = 6, 1 << 4 = 16.", vars: {} },
+    { line: 1, note: "Program output.", vars: {}, out: "8 14 6 16" }
+  ]} />
+
+<WorkedExample id="we2" title="Bit not twos complement, right shift arith logical (Java)" lang="java" subconcepts="bit-not-twos-complement,right-shift-arith-logical"
+  code={`public class Main {
+    public static void main(String[] args) {
+        System.out.println(~5 + " " + (-16 >> 2) + " " + (-16 >>> 28) + " " + (5 >> 1));
+    }
+}`}
+  output="-6 -4 15 2"
+  steps={[
+    { line: 3, note: "~x = −x − 1. >> copies the sign bit (arithmetic); >>> fills with zeros (logical). In C/C++ right-shifting a negative value is implementation-defined, so use unsigned types there.", vars: {} },
+    { line: 5, note: "Program output.", vars: {}, out: "-6 -4 15 2" }
+  ]} />
+
+<WorkedExample id="we3" title="Bit tricks on x = 12 (1100): x & (x − 1), the lowest set bit (x & −x;… (C)" lang="c" subconcepts="bit-tricks"
+  code={`#include <stdio.h>
+
+int main(void) {
+    unsigned x = 12, y = 29;
+    unsigned low = x & (~x + 1);
+    int bits = 0;
+    while (y != 0) {
+        bits += (int) (y & 1);
+        y >>= 1;
+    }
+    printf("%u %u %d\\n", x & (x - 1), low, bits);
+    return 0;
+}`}
+  output="8 4 4"
+  steps={[
+    { line: 11, note: "x & (x − 1) removes the lowest 1-bit (also: x is a power of two ⇔ x & (x − 1) == 0); x & −x keeps only it. Output 8 4 4.", vars: {} },
+    { line: 13, note: "Program output.", vars: {}, out: "8 4 4" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="bit-and-or-xor,bit-not-twos-complement,left-shift,right-shift-arith-logical,bit-tricks,bitwise-vs-logical">
+
+<Trap title="Bitwise ≠ logical" misconception="bitwise-vs-logical">& combines bits; && combines truth values.</Trap>
+
+<Trap title="~x is −x − 1" misconception="bitwise-not-value">Not −x.</Trap>
+
+<Trap title="Shift semantics" misconception="shift-arithmetic">Java >> keeps the sign, >>> fills zeros; C negatives: implementation-defined.</Trap>
+
+<Trap title="Precedence" misconception="bitwise-precedence">& ^ | bind looser than ==.</Trap>
+
+<Trap title="Tricks" misconception="bit-trick-misread">x & (x−1) clears, x & −x keeps the lowest 1.</Trap>
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="bit-and-or-xor,bit-not-twos-complement,left-shift,right-shift-arith-logical,bit-tricks,bitwise-vs-logical">
+
+Python ints are unbounded, so ~x and shifts never overflow and >> is always arithmetic (floor). Java has >>> for logical shifts. In C/C++, shifting a negative value right, or shifting by ≥ the width, is implementation-defined or undefined — use unsigned types.
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="bit-and-or-xor,bit-not-twos-complement,left-shift,right-shift-arith-logical,bit-tricks,bitwise-vs-logical">
+
+<CheatSheet>
+
+- & | ^ ~ << >>
+- ~x = −x − 1
+- x << k = x·2ᵏ; x >> k = ⌊x/2ᵏ⌋ (x ≥ 0)
+- x & (x−1): drop lowest 1; x & −x: keep it
+- Java >>> logical; C: use unsigned for shifts
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="bit-and-or-xor,bit-not-twos-complement,left-shift,right-shift-arith-logical,bit-tricks,bitwise-vs-logical">
+
+<CheckYourself ids="bit-001,bit-002,bit-003,bit-004" />
+
+</Section>

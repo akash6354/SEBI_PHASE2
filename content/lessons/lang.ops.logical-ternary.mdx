@@ -1,0 +1,118 @@
+---
+node: lang.ops.logical-ternary
+title: "Logical operators, short-circuiting and the conditional operator"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict which operands short-circuit evaluation skips.
+- Use Python's and/or, which return operands.
+- Read nested conditional expressions.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="short-circuit-and,short-circuit-or,truthiness,ternary-nesting,python-and-or-return-operand">
+
+| Expression | Right side evaluated when… |
+| --- | --- |
+| A && B / A and B | A is true |
+| A \|\| B / A or B | A is false |
+
+Python returns an **operand**: `0 or 'x'` → 'x'; `'' and 5` → ''; `3 and 4` → 4; `None or 0` → 0.
+
+Conditional expression: `c ? a : b` (C/C++/Java), `a if c else b` (Python). Nested: `x > 10 ? (x > 20 ? "big" : "mid") : "small"`.
+
+**Truthiness:** C/C++ — 0 is false, anything else true; Java — only boolean; Python — False, None, 0, '', empty containers are falsy.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="short-circuit-and,short-circuit-or,truthiness,ternary-nesting,python-and-or-return-operand">
+
+**Example 1.** false && f(), true || f(), true && f(): f runs once.
+
+**Example 2.** Range check: x >= 1 && x <= 10 (|| would accept every number).
+
+**Example 3.** Guard first: p != null && p.val > 0 never dereferences null.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="F() counts its calls and returns true. Three expressions are evaluated:… (Python)" lang="python" subconcepts="short-circuit-and,short-circuit-or"
+  code={`calls = 0
+
+def f():
+    global calls
+    calls += 1
+    return True
+
+r = 0
+r += bool(False and f())
+r += bool(True or f())
+r += bool(True and f())
+print(calls, r)`}
+  output="1 2"
+  steps={[
+    { line: 9, note: "Short-circuit: A && B evaluates B only if A is true; A || B only if A is false. Output 1 2.", vars: {} },
+    { line: 12, note: "Program output.", vars: {}, out: "1 2" }
+  ]} />
+
+<WorkedExample id="we2" title="Python and or return operand, truthiness (Python)" lang="python" subconcepts="python-and-or-return-operand,truthiness"
+  code={`print(repr(0 or 'x'), repr('' and 5), repr([] or [1]), repr(3 and 4), repr(None or 0))`}
+  output="'x' '' [1] 4 0"
+  steps={[
+    { line: 1, note: "x or y → x if x is truthy else y; x and y → x if x is falsy else y. Falsy: 0, '', [], {}, None, False.", vars: {} },
+    { line: 1, note: "Program output.", vars: {}, out: "'x' '' [1] 4 0" }
+  ]} />
+
+<WorkedExample id="we3" title="A nested conditional expression classifies 5, 15 and 25 (C/C++/Java: x › 10… (C)" lang="c" subconcepts="ternary-nesting"
+  code={`#include <stdio.h>
+
+int main(void) {
+    int xs[] = {5, 15, 25};
+    for (int i = 0; i < 3; i++) {
+        int x = xs[i];
+        const char *s = x > 10 ? (x > 20 ? "big" : "mid") : "small";
+        printf(i ? " %s" : "%s", s);
+    }
+    printf("\\n");
+    return 0;
+}`}
+  output="small mid big"
+  steps={[
+    { line: 7, note: "Evaluate the outer condition first, then only the chosen branch. Python's chained form reads left to right.", vars: {} },
+    { line: 12, note: "Program output.", vars: {}, out: "small mid big" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="short-circuit-and,short-circuit-or,truthiness,ternary-nesting,python-and-or-return-operand">
+
+<Trap title="Short-circuit" misconception="short-circuit-ignored">The right side may not run at all.</Trap>
+
+<Trap title="and/or return operands" misconception="python-and-or-bool">Not necessarily True/False.</Trap>
+
+<Trap title="Nesting" misconception="ternary-associativity">Evaluate the outer condition first.</Trap>
+
+<Trap title="Truthiness differs" misconception="truthiness-java-int">Java needs booleans; Python treats empties as false.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="short-circuit-and,short-circuit-or,truthiness,ternary-nesting,python-and-or-return-operand">
+
+<CheatSheet>
+
+- &&: stop at first false; ||: stop at first true
+- Python: x or y → x if truthy else y
+- x and y → x if falsy else y
+- range: lo <= x && x <= hi
+- Java conditions must be boolean
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="short-circuit-and,short-circuit-or,truthiness,ternary-nesting,python-and-or-return-operand">
+
+<CheckYourself ids="lgt-001,lgt-002,lgt-003,lgt-004" />
+
+</Section>
