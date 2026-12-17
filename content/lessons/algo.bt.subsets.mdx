@@ -1,0 +1,109 @@
+---
+node: algo.bt.subsets
+title: "Backtracking and subsets"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Write the choose–explore–unchoose skeleton and say why the undo is needed.
+- Predict the order in which include-first, exclude-first and bitmask loops list subsets.
+- Count the leaves (2ⁿ) and calls (2ⁿ⁺¹ − 1) of the subset recursion.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="choose-explore-unchoose,subsets-include-exclude,subsets-output-order,backtrack-undo">
+
+Backtracking builds a solution one decision at a time and walks the tree of decisions depth-first.
+
+```c
+void rec(int i) {
+    if (i == n) { print(cur, k); return; }   /* every element decided */
+    cur[k++] = a[i];   /* choose   */
+    rec(i + 1);        /* explore  */
+    k--;               /* unchoose */
+    rec(i + 1);        /* the other branch: a[i] left out */
+}
+```
+
+For a = {1, 2, 3} the decision tree has 2³ = 8 leaves:
+
+| Order | Output |
+| --- | --- |
+| include first | 123 12 13 1 23 2 3 ∅ |
+| exclude first | ∅ 3 2 23 1 13 12 123 |
+| bitmask 0 … 7 (bit i ↔ a[i]) | ∅ 1 2 12 3 13 23 123 |
+
+**Why undo?** `cur` and `k` are shared by every call. Without `k--`, the element chosen for the include branch would still be in `cur` when the exclude branch runs. If state is passed **by value** (e.g. `rec(i + 1, code * 10 + a[i])`), each call has its own copy and no undo is needed.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="subsets-output-order,backtrack-undo,subsets-include-exclude">
+
+**Example 1 (trace).** Include-first on {1, 2, 3, 4}: leaves 1234, 123, 124, 12, 134, 13, 14, 1, 234, … The 6th is 13.
+
+**Example 2 (subset sum).** Count subsets of {2, 3, 5, 7} summing to 10 with `sum += a[i]; rec(i + 1); sum -= a[i]; rec(i + 1);` → 2 ({3, 7}, {2, 3, 5}). Replacing `sum -= a[i]` by `sum = 0` gives a wrong count, because it also erases the callers' choices.
+
+**Example 3 (bitmask).** mask = 5 = 101₂ → bits 0 and 2 → {a[0], a[2]} = {1, 3}.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="backtrack-undo,subsets-output-order,subsets-include-exclude">
+
+<Trap title="Undo exactly one choice" misconception="backtrack-undo-skipped">Skip the undo and stale elements leak into sibling branches.</Trap>
+
+<Trap title="Undo, don't reset" misconception="backtrack-reset-not-undo">Clearing the whole state also removes choices made higher up the tree.</Trap>
+
+<Trap title="Which branch first?" misconception="subsets-order-reversed">Include-first starts with the full set; exclude-first starts with ∅.</Trap>
+
+<Trap title="Masks are not sorted by size" misconception="bitmask-order-wrong">mask 3 = {1, 2} comes before mask 4 = {3}.</Trap>
+
+<Trap title="Calls ≠ leaves" misconception="backtrack-calls-vs-leaves">2ⁿ leaves but 2ⁿ⁺¹ − 1 calls.</Trap>
+
+<Trap title="Count the empty set" misconception="subsets-count-wrong">n elements → 2ⁿ subsets, including ∅ and the full set.</Trap>
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language notes" subconcepts="backtrack-undo">
+
+| Language | Typical partial-solution state | Undo |
+| --- | --- | --- |
+| C | global array + size `k` | `k--` |
+| C++ | `std::vector<int> cur` | `cur.pop_back()` |
+| Java | `List<Integer> cur` / `ArrayList` | `cur.remove(cur.size() - 1)` |
+| Python | list `cur` | `cur.pop()`; store copies with `res.append(cur[:])` |
+
+Appending `cur` itself (not a copy) to a result list stores the same object many times — it ends up empty.
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="subsets-include-exclude,choose-explore-unchoose">
+
+| Measure | Value |
+| --- | --- |
+| subsets (leaves) | 2ⁿ |
+| recursive calls | 2ⁿ⁺¹ − 1 |
+| time to print all | Θ(n·2ⁿ) |
+| extra space | Θ(n) (depth + partial subset) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="choose-explore-unchoose,subsets-include-exclude,subsets-output-order,backtrack-undo">
+
+<CheatSheet>
+
+- choose → explore → unchoose (undo exactly the last change)
+- state by value → no undo needed
+- include-first: full set first, ∅ last; exclude-first: reverse
+- mask loop: bit i ↔ a[i]; not size order
+- 2ⁿ leaves · 2ⁿ⁺¹ − 1 calls · Θ(n·2ⁿ) to print
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="subsets-output-order,backtrack-undo">
+
+<CheckYourself ids="sub-001,sub-003,sub-005,sub-007" />
+
+</Section>

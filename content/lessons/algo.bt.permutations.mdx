@@ -1,0 +1,113 @@
+---
+node: algo.bt.permutations
+title: "Permutations"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Generate permutations with the used-array method and with the swap method.
+- Predict the order each method prints, and when it is lexicographic.
+- Remove duplicates when values repeat, and count n! and n!/(k₁!·k₂!·…).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="permutation-swap-method,permutation-used-array,permutation-order,permutations-with-duplicates">
+
+**Used-array method.** Fill position k with every element not yet used.
+
+```c
+void rec(int k) {
+    if (k == n) { print(cur); return; }
+    for (int j = 0; j < n; j++) {
+        if (used[j]) continue;
+        used[j] = 1; cur[k] = a[j];   /* choose   */
+        rec(k + 1);                   /* explore  */
+        used[j] = 0;                  /* unchoose */
+    }
+}
+```
+
+**Swap method.** Put each a[j] (j ≥ k) into position k by swapping, recurse, swap back.
+
+```c
+void rec(int k) {
+    if (k == n) { print(a); return; }
+    for (int j = k; j < n; j++) { sw(k, j); rec(k + 1); sw(k, j); }
+}
+```
+
+| a = {1, 2, 3} | Output |
+| --- | --- |
+| used-array | 123 132 213 231 312 321 (lexicographic) |
+| swap | 123 132 213 231 **321 312** |
+
+At k = 0, j = 2 the swap method exchanges 1 and 3, leaving 3 2 1 — so 321 comes before 312.
+
+**Duplicates.** Sort, then in the used-array loop add `if (j > 0 && a[j] == a[j-1] && !used[j-1]) continue;` — equal values are then placed only left to right. {1, 1, 2} → 112 121 211.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="permutation-order,permutations-with-duplicates,permutation-swap-method">
+
+**Example 1.** Swap method on {1, 2, 3, 4}: leaves 1234, 1243, 1324, 1342, 1432, 1423, … (the 5th and 6th are not in dictionary order).
+
+**Example 2.** {1, 1, 2, 2, 3}: 5! / (2!·2!) = 30 distinct permutations.
+
+**Example 3 (bug).** Writing `used[j] = 1` instead of `used[j] = 0` after the call: each element is consumed for the whole search, so only 123 is printed.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="permutation-order,permutation-used-array,permutations-with-duplicates">
+
+<Trap title="Swap order is not dictionary order" misconception="perm-swap-lexicographic">Use the used-array method on sorted input for lexicographic output.</Trap>
+
+<Trap title="Release the element" misconception="perm-used-check-wrong">used[j] must go back to false after the call; skip USED elements, not free ones.</Trap>
+
+<Trap title="Repeats" misconception="perm-duplicates-ignored">Equal values give repeated permutations unless you sort and skip.</Trap>
+
+<Trap title="n!, not nⁿ" misconception="perm-count-wrong">Each level has one fewer choice.</Trap>
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language notes" subconcepts="permutation-order">
+
+| Language | Library | Order |
+| --- | --- | --- |
+| C++ | `std::next_permutation` (on sorted input, in a do-while) | lexicographic, skips duplicates |
+| Python | `itertools.permutations` | by input position; repeats equal values |
+| Java | none built in | write the backtracking |
+| C | none built in | write the backtracking |
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="permutation-swap-method,permutation-used-array">
+
+| Measure | Value |
+| --- | --- |
+| permutations (leaves) | n! |
+| calls (swap method) | Σ n!/(n−k)! ≈ e·n! |
+| time to print all | Θ(n·n!) |
+| extra space | Θ(n) (swap) · Θ(n) used + cur |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="permutation-swap-method,permutation-used-array,permutation-order,permutations-with-duplicates">
+
+<CheatSheet>
+
+- used-array: scan all j, skip used; unset after the call
+- swap: j from k; swap, recurse, swap back
+- sorted + used-array → lexicographic; swap → not
+- duplicates: sort + skip a[j] == a[j−1] && !used[j−1]
+- n! leaves · Θ(n·n!) to print · distinct = n!/(k₁!k₂!…)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="permutation-order,permutations-with-duplicates">
+
+<CheckYourself ids="perm-001,perm-002,perm-004,perm-007" />
+
+</Section>
