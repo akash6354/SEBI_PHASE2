@@ -1,0 +1,440 @@
+[
+ {
+  "id": "tsr-001",
+  "subconcepts": [
+   "java-int-overflow-wraps",
+   "int-ranges"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Java: what is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int x = Integer.MAX_VALUE;",
+     "        System.out.println((x + 1) + \" \" + Math.abs(Integer.MIN_VALUE));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "java-int-overflow-wraps"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "-2147483648 -2147483648",
+    "correct": true
+   },
+   {
+    "text": "2147483648 2147483648",
+    "misconception": "integer-overflow",
+    "whyWrong": "int arithmetic wraps around in Java: MAX_VALUE + 1 is MIN_VALUE."
+   },
+   {
+    "text": "-2147483648 2147483648",
+    "misconception": "abs-min-value",
+    "whyWrong": "−MIN_VALUE does not fit in int, so Math.abs(MIN_VALUE) wraps back to MIN_VALUE."
+   },
+   {
+    "text": "Exception",
+    "misconception": "java-overflow-throws",
+    "whyWrong": "Java int overflow is silent (use Math.addExact to get an exception)."
+   }
+  ],
+  "explanation": "Java defines int as 32-bit two's complement with wrap-around: 2147483647 + 1 = −2147483648, and |−2147483648| is not representable, so Math.abs returns it unchanged.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsr-002",
+  "subconcepts": [
+   "unsigned-wraparound",
+   "int-ranges"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "C/C++: an 8-bit unsigned variable (range 0 … 255) gets 250 + 10, another gets 3 − 5. What is printed?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdint.h>",
+     "#include <stdio.h>",
+     "",
+     "int main(void) {",
+     "    uint8_t a = 250;",
+     "    a += 10;",
+     "    uint8_t b = 3;",
+     "    b -= 5;",
+     "    printf(\"%d %d\\n\", (int) a, (int) b);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "unsigned-wraparound"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <cstdint>",
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    std::uint8_t a = 250;",
+     "    a += 10;",
+     "    std::uint8_t b = 3;",
+     "    b -= 5;",
+     "    std::cout << (int) a << \" \" << (int) b << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "unsigned-wraparound"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 254",
+    "correct": true
+   },
+   {
+    "text": "260 -2",
+    "misconception": "unsigned-no-wrap",
+    "whyWrong": "The results are stored back into uint8_t, which keeps only the value modulo 256."
+   },
+   {
+    "text": "255 0",
+    "misconception": "unsigned-saturates",
+    "whyWrong": "Unsigned arithmetic wraps; it does not clamp at the limits."
+   },
+   {
+    "text": "Undefined behaviour",
+    "misconception": "unsigned-ub-assumed",
+    "whyWrong": "Unsigned wrap-around is well defined; only SIGNED overflow is undefined."
+   }
+  ],
+  "explanation": "Unsigned values wrap modulo 2ⁿ: 260 mod 256 = 4; (3 − 5) mod 256 = 254.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsr-003",
+  "subconcepts": [
+   "python-bigint"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "a = 2 ** 63 + 1",
+     "print(a, len(str(2 ** 100)))"
+    ],
+    "lineTags": {
+     "1": "python-bigint"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "9223372036854775809 31",
+    "correct": true
+   },
+   {
+    "text": "-9223372036854775807 31",
+    "misconception": "python-int-wraps",
+    "whyWrong": "Python ints never overflow; they grow as needed."
+   },
+   {
+    "text": "OverflowError",
+    "misconception": "python-int-wraps",
+    "whyWrong": "Integer arithmetic has no fixed limit in Python."
+   },
+   {
+    "text": "9223372036854775809 30",
+    "misconception": "python-int-wraps",
+    "whyWrong": "2¹⁰⁰ = 1267650600228229401496703205376 has 31 digits."
+   }
+  ],
+  "explanation": "Python int is arbitrary precision (limited only by memory). Floats, however, are 64-bit doubles and do have limits.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsr-004",
+  "subconcepts": [
+   "java-int-overflow-wraps",
+   "int-ranges"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Java: both results are stored in long variables. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        long wrong = 1000000 * 1000000;",
+     "        long right = 1000000L * 1000000;",
+     "        System.out.println(wrong + \" \" + right);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "java-int-overflow-wraps"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "-727379968 1000000000000",
+    "correct": true
+   },
+   {
+    "text": "1000000000000 1000000000000",
+    "misconception": "widening-too-late",
+    "whyWrong": "1000000 * 1000000 is computed in int (and overflows) BEFORE it is widened to long."
+   },
+   {
+    "text": "-727379968 -727379968",
+    "misconception": "widening-too-late",
+    "whyWrong": "With the L suffix the multiplication is done in long."
+   },
+   {
+    "text": "Compile error",
+    "misconception": "java-overflow-throws",
+    "whyWrong": "Both lines compile; the first silently overflows."
+   }
+  ],
+  "explanation": "The type of an expression depends on its operands, not on the variable that receives it. 10¹² mod 2³² read as a signed int is −727379968; write 1000000L to compute in long.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsr-005",
+  "subconcepts": [
+   "unsigned-wraparound",
+   "int-ranges"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "A 32-bit unsigned value 0 has 1 subtracted (Java: int bits printed as unsigned; Python: reduced modulo 2³²). What is printed?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdint.h>",
+     "#include <stdio.h>",
+     "",
+     "int main(void) {",
+     "    uint32_t u = 0;",
+     "    u = u - 1;",
+     "    printf(\"%llu\\n\", (unsigned long long) u);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "unsigned-wraparound"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <cstdint>",
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    std::uint32_t u = 0;",
+     "    u = u - 1;",
+     "    std::cout << u << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "unsigned-wraparound"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int u = 0;",
+     "        u = u - 1;",
+     "        System.out.println(Integer.toUnsignedString(u));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "unsigned-wraparound"
+    }
+   },
+   "python": {
+    "code": [
+     "u = 0",
+     "u = (u - 1) % 2 ** 32",
+     "print(u)"
+    ],
+    "lineTags": {
+     "2": "unsigned-wraparound"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4294967295",
+    "correct": true
+   },
+   {
+    "text": "-1",
+    "misconception": "unsigned-no-wrap",
+    "whyWrong": "Unsigned types have no negative values; 0 − 1 wraps to the maximum."
+   },
+   {
+    "text": "2147483647",
+    "misconception": "int-range-confused",
+    "whyWrong": "That is the SIGNED 32-bit maximum; the unsigned maximum is 2³² − 1."
+   },
+   {
+    "text": "0",
+    "misconception": "unsigned-saturates",
+    "whyWrong": "Unsigned subtraction wraps; it does not stop at 0."
+   }
+  ],
+  "explanation": "Unsigned n-bit arithmetic is modulo 2ⁿ: 0 − 1 = 2³² − 1 = 4294967295.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsr-006",
+  "subconcepts": [
+   "signed-overflow-ub"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "In C or C++, int x = INT_MAX; x = x + 1; — what does the standard say?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Undefined behaviour: signed integer overflow is not defined (compilers may assume it never happens)",
+    "correct": true
+   },
+   {
+    "text": "x becomes INT_MIN, as in Java",
+    "misconception": "java-overflow-throws",
+    "whyWrong": "Wrap-around is guaranteed in Java, but in C/C++ signed overflow is undefined."
+   },
+   {
+    "text": "x stays INT_MAX",
+    "misconception": "unsigned-saturates",
+    "whyWrong": "There is no saturation; the behaviour is undefined."
+   },
+   {
+    "text": "A runtime exception is thrown",
+    "misconception": "java-overflow-throws",
+    "whyWrong": "C/C++ have no such exception; sanitizers can detect it during testing."
+   }
+  ],
+  "explanation": "Unsigned overflow wraps (defined); signed overflow is UB. Use wider types, unsigned arithmetic, or checks (__builtin_add_overflow) before adding."
+ },
+ {
+  "id": "tsr-007",
+  "subconcepts": [
+   "type-sizes"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "Which Java primitive sizes are fixed by the language specification?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "byte 1, short 2, char 2, int 4, long 8, float 4, double 8 bytes",
+    "correct": true
+   },
+   {
+    "text": "int is 2 or 4 bytes depending on the machine",
+    "misconception": "c-sizes-for-java",
+    "whyWrong": "Java sizes are the same on every platform; C sizes vary."
+   },
+   {
+    "text": "char is 1 byte",
+    "misconception": "c-sizes-for-java",
+    "whyWrong": "Java char is a 16-bit UTF-16 code unit."
+   },
+   {
+    "text": "long is 4 bytes",
+    "misconception": "c-sizes-for-java",
+    "whyWrong": "Java long is always 64-bit."
+   }
+  ],
+  "explanation": "boolean's storage size is not specified; its values are true and false."
+ },
+ {
+  "id": "tsr-008",
+  "subconcepts": [
+   "type-sizes"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "On 64-bit Linux with gcc (the LP64 model), what are the usual sizes of int, long and a pointer?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "int 4, long 8, pointer 8 bytes",
+    "correct": true
+   },
+   {
+    "text": "int 8, long 8, pointer 8",
+    "misconception": "c-size-assumed-fixed",
+    "whyWrong": "int stays 32-bit on LP64."
+   },
+   {
+    "text": "int 4, long 4, pointer 8",
+    "misconception": "c-size-assumed-fixed",
+    "whyWrong": "That is 64-bit Windows (LLP64), where long is 32-bit."
+   },
+   {
+    "text": "int 2, long 4, pointer 4",
+    "misconception": "c-size-assumed-fixed",
+    "whyWrong": "Those are old 16/32-bit sizes."
+   }
+  ],
+  "explanation": "C only guarantees minimums (int ≥ 16 bits, long ≥ 32 bits, long long ≥ 64 bits); use int32_t / int64_t when exact widths matter."
+ },
+ {
+  "id": "tsr-009",
+  "subconcepts": [
+   "int-ranges"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "Range of a signed 32-bit two's-complement integer?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "−2,147,483,648 to 2,147,483,647 (−2³¹ to 2³¹ − 1)",
+    "correct": true
+   },
+   {
+    "text": "−2³² to 2³²",
+    "misconception": "int-range-confused",
+    "whyWrong": "One bit encodes the sign, leaving 31 bits of magnitude."
+   },
+   {
+    "text": "0 to 4,294,967,295",
+    "misconception": "int-range-confused",
+    "whyWrong": "That is the UNSIGNED 32-bit range."
+   },
+   {
+    "text": "−2,147,483,647 to 2,147,483,647",
+    "misconception": "int-range-confused",
+    "whyWrong": "Two's complement has one more negative value than positive."
+   }
+  ],
+  "explanation": "n-bit signed: −2ⁿ⁻¹ … 2ⁿ⁻¹ − 1; unsigned: 0 … 2ⁿ − 1. byte (Java): −128 … 127."
+ }
+]

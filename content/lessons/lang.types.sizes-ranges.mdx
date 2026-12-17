@@ -1,0 +1,78 @@
+---
+node: lang.types.sizes-ranges
+title: "Type sizes, ranges and overflow"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- State integer sizes and ranges in C/C++, Java and Python.
+- Predict unsigned wrap-around and Java int overflow.
+- Know where overflow is undefined, and how to avoid it.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="type-sizes,int-ranges,unsigned-wraparound,signed-overflow-ub,python-bigint,java-int-overflow-wraps">
+
+| n bits | signed range | unsigned range |
+| --- | --- | --- |
+| 8 | −128 … 127 | 0 … 255 |
+| 16 | −32,768 … 32,767 | 0 … 65,535 |
+| 32 | −2,147,483,648 … 2,147,483,647 | 0 … 4,294,967,295 |
+| 64 | −2⁶³ … 2⁶³ − 1 | 0 … 2⁶⁴ − 1 |
+
+| Language | Sizes | Overflow |
+| --- | --- | --- |
+| C / C++ | minimums only; LP64 (64-bit Linux): int 4, long 8, pointer 8 | unsigned wraps mod 2ⁿ; **signed overflow is undefined** |
+| Java | fixed: byte 1, short 2, char 2, int 4, long 8 | wraps (two's complement); Math.addExact throws |
+| Python | int is arbitrary precision | never overflows (floats are 64-bit doubles) |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="unsigned-wraparound,java-int-overflow-wraps,python-bigint">
+
+**Example 1.** uint8_t 250 + 10 → 4; 3 − 5 → 254.
+
+**Example 2 (Java).** Integer.MAX_VALUE + 1 → −2147483648; Math.abs(Integer.MIN_VALUE) → −2147483648.
+
+**Example 3 (Java).** `long x = 1000000 * 1000000;` → −727379968 (int multiplication overflows first); `1000000L * 1000000` → 10¹².
+
+**Example 4.** uint32_t 0 − 1 → 4294967295. Python 2⁶³ + 1 → 9223372036854775809.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="int-ranges,unsigned-wraparound,signed-overflow-ub,python-bigint,java-int-overflow-wraps,type-sizes">
+
+<Trap title="Overflow is silent or undefined" misconception="integer-overflow">Java wraps, C/C++ signed is UB, Python grows.</Trap>
+
+<Trap title="Widen before multiplying" misconception="widening-too-late">The target type doesn't change the expression's type.</Trap>
+
+<Trap title="abs(MIN) stays negative" misconception="abs-min-value">−MIN does not fit.</Trap>
+
+<Trap title="Unsigned wraps" misconception="unsigned-no-wrap">Modulo 2ⁿ, never negative.</Trap>
+
+<Trap title="One more negative" misconception="int-range-confused">−2ⁿ⁻¹ … 2ⁿ⁻¹ − 1.</Trap>
+
+<Trap title="C sizes vary" misconception="c-size-assumed-fixed">Use int32_t / int64_t for exact widths.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="type-sizes,int-ranges,unsigned-wraparound,signed-overflow-ub,python-bigint,java-int-overflow-wraps">
+
+<CheatSheet>
+
+- signed n-bit: −2ⁿ⁻¹ … 2ⁿ⁻¹ − 1; unsigned: 0 … 2ⁿ − 1
+- Java sizes fixed; int overflow wraps
+- C/C++: unsigned wraps, signed overflow UB
+- Python int: unbounded
+- write 1000000L (Java) / 1000000LL (C) before multiplying
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="unsigned-wraparound,java-int-overflow-wraps">
+
+<CheckYourself ids="tsr-001,tsr-002,tsr-004,tsr-005" />
+
+</Section>
