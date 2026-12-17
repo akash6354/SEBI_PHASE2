@@ -1,0 +1,115 @@
+---
+node: oop.static.members
+title: "Static members and methods"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict values of static (class-level) fields shared by many objects.
+- Say what a static method can and cannot touch, and why.
+- Know when static initialisation runs, and the Python class-attribute shadowing trap.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="static-shared-counter,static-method-no-this,static-access-via-instance,static-init-once">
+
+A **static** field has **one copy per class**; an instance field has one copy **per object**.
+
+```java
+class Acc {
+    static int total = 0;   // shared
+    int mine = 0;           // per object
+    void add() { mine++; total++; }
+}
+// a.add(); a.add(); b.add();  →  a.mine = 2, b.mine = 1, Acc.total = 3
+```
+
+| | Java | C++ | Python |
+| --- | --- | --- | --- |
+| shared field | `static int n = 0;` | `static int n;` + `int A::n = 0;` | class attribute `n = 0` |
+| read it | `A.n` (or `obj.n`) | `A::n` (or `obj.n`) | `A.n` (or `obj.n` if not hidden) |
+| class-level method | `static int f()` | `static int f()` | `@staticmethod` / `@classmethod` |
+| one-time init | `static { … }` on first use | static local: first time reached; globals: before `main` | class body runs once, at definition |
+
+A **static method has no `this`/`self`**: it can use static members, but instance members only through an object it is given.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="static-shared-counter,static-access-via-instance,static-init-once">
+
+**Example 1 (numbering objects).** `static int last = 0;` and `Obj() { id = ++last; }` → ids 1, 2, 3. With `last++` the ids are 0, 1, 2.
+
+**Example 2 (Python shadowing).**
+
+```python
+class C:
+    count = 0
+    def __init__(self):
+        self.count += 1      # reads C.count, WRITES an instance attribute
+a = C(); b = C(); C.count = 10; c = C()
+print(C.count, a.count, b.count, c.count)   # 10 1 1 11
+```
+
+**Example 3 (Java null).** `Counter z = null; System.out.println(z.count);` prints the shared count — no NullPointerException, because static access uses only the declared type.
+
+**Example 4 (init once).** A Java static block, a C++ function-local `static int calls = init();` or a Python class-body `print` runs once, however many objects are created: `S C1 C2`.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="static-shared-counter,static-method-no-this,static-access-via-instance,static-init-once">
+
+<Trap title="One copy, not one per object" misconception="static-vs-instance">Every object reads and writes the same static field.</Trap>
+
+<Trap title="self.x += 1 hides the class attribute" misconception="static-shadow-by-instance">Write `ClassName.x += 1` (or `type(self).x += 1`) to update the shared value.</Trap>
+
+<Trap title="No this in a static method" misconception="static-method-uses-instance">Java/C++: compile error; Python @staticmethod: NameError on self.</Trap>
+
+<Trap title="Static init runs once" misconception="static-init-repeated">Not once per object.</Trap>
+
+<Trap title="Null reference, static field" misconception="static-null-access-npe">Java resolves it by declared type: no NPE.</Trap>
+
+<Trap title="C++ needs a definition" misconception="static-member-definition-missing">`static int n;` in the class only declares; add `int A::n;` in one .cpp (or use C++17 `inline`).</Trap>
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language differences" subconcepts="static-method-no-this,static-access-via-instance">
+
+- **Java**: statics can be reached through an instance (legal, but compilers warn). Static methods are hidden, not overridden.
+- **C++**: static methods cannot be `virtual` or `const`; a non-const static data member needs one out-of-class definition (pre-C++17).
+- **Python**: `@staticmethod` gets no implicit argument; `@classmethod` gets `cls` (handy for alternative constructors that work in subclasses). Reading `obj.attr` falls back to the class; writing `obj.attr = v` always creates/updates an instance attribute.
+- **C**: no classes; a `static` local variable keeps its value between calls and is initialised once — the same "init once" idea.
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Memory and cost" subconcepts="static-shared-counter">
+
+| Item | Storage |
+| --- | --- |
+| static field | one copy per class, regardless of object count |
+| instance field | one copy per object |
+| static method call | ordinary function call, no object needed, no dynamic dispatch |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="static-shared-counter,static-method-no-this,static-access-via-instance,static-init-once">
+
+<CheatSheet>
+
+- static field = one shared copy; instance field = one per object
+- static method: no this/self → instance members only via a passed object
+- id = ++counter → 1, 2, 3 · id = counter++ → 0, 1, 2
+- Python: self.x += 1 creates an instance attribute; use Class.x += 1
+- Java: null.staticField works (declared type)
+- static init: once (Java on first use, C++ static local at first pass, Python at class definition)
+- C++: define int A::n; once
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="static-shared-counter,static-access-via-instance">
+
+<CheckYourself ids="st-002,st-003,st-007,st-009" />
+
+</Section>
