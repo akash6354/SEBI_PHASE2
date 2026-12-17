@@ -1,0 +1,103 @@
+---
+node: algo.bt.combinations
+title: "Combinations and combination sum"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Generate each k-element combination exactly once with a start index.
+- Write combination sum with and without reuse, and prune with sorted input.
+- Count C(n, k) and combinations with repetition C(n + r − 1, r).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="combinations-start-index,combination-sum-reuse,combination-pruning,combinations-count">
+
+```c
+void rec(int start) {               /* choose r of 1 … n */
+    if (k == r) { print(cur, k); return; }
+    for (int i = start; i <= n; i++) {
+        cur[k++] = i;
+        rec(i + 1);                  /* next choice comes AFTER i */
+        k--;
+    }
+}
+```
+
+r = 2, n = 4 → 12 13 14 23 24 34 (C(4, 2) = 6, lexicographic).
+
+**Combination sum** (sorted candidates, target):
+
+| Recursive call | Meaning | {2, 3, 5}, target 8 |
+| --- | --- | --- |
+| `rec(i, rem − c[i])` | candidate reusable | 2222 233 35 |
+| `rec(i + 1, rem − c[i])` | each candidate at most once | 35 |
+| `rec(0, rem − c[i])` | (wrong) every order | 2222 233 323 332 35 53 |
+
+**Pruning.** With sorted candidates, `if (c[i] > rem) break;` — every later candidate is at least as big.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="combinations-start-index,combination-sum-reuse,combinations-count">
+
+**Example 1.** 3-combinations of 1 … 5 in order: 123, 124, 125, 134, 135, 145, 234, … — the 4th is 134.
+
+**Example 2.** {1, 2, 3, 4, 5}, target 6, no reuse → 123 15 24.
+
+**Example 3 (bug).** Recursing with `start + 1` instead of `i + 1` on 1 … 4, r = 2 lets the second element repeat the first (22, 33, …) or come before it.
+
+**Example 4.** 3 flavours, 4 scoops, repetition allowed, order irrelevant: C(3 + 4 − 1, 4) = C(6, 4) = 15.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="combinations-start-index,combination-sum-reuse,combination-pruning,combinations-count">
+
+<Trap title="Start after i" misconception="comb-start-index-ignored">Going back to 0 lists permutations of the same set.</Trap>
+
+<Trap title="i vs i + 1" misconception="comb-reuse-wrong">rec(i, …) reuses c[i]; rec(i + 1, …) does not.</Trap>
+
+<Trap title="break needs sorted input" misconception="prune-condition-wrong">On unsorted input a later candidate might still fit.</Trap>
+
+<Trap title="Ordered vs unordered" misconception="combinations-count-wrong">n(n−1)(n−2) counts ordered triples; divide by 3! for combinations.</Trap>
+
+</Section>
+
+<Section id="language-differences" kind="language-differences" title="Language notes" subconcepts="combinations-count">
+
+| Language | Library |
+| --- | --- |
+| Python | `itertools.combinations(it, k)`, `combinations_with_replacement`, `math.comb(n, k)` |
+| C++ | none for combinations; `std::next_permutation` on a 0/1 mask is a common trick |
+| Java / C | write the recursion |
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="combinations-count">
+
+| Task | Count / time |
+| --- | --- |
+| k-combinations | C(n, k); printing Θ(k·C(n, k)) |
+| with repetition | C(n + k − 1, k) |
+| combination sum | exponential in the worst case; pruning helps a lot in practice |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="combinations-start-index,combination-sum-reuse,combination-pruning,combinations-count">
+
+<CheatSheet>
+
+- for i from start; recurse with i + 1 → each set once, lexicographic
+- combination sum: reuse → rec(i), no reuse → rec(i + 1)
+- sort + if (c[i] > rem) break
+- C(n, k) = n! / (k!(n − k)!) · with repetition C(n + k − 1, k)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="combinations-start-index,combination-sum-reuse">
+
+<CheckYourself ids="cmb-001,cmb-002,cmb-003,cmb-004" />
+
+</Section>

@@ -1,0 +1,89 @@
+---
+node: algo.bt.nqueens
+title: "N-Queens"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Write the row-by-row N-Queens backtracker with O(1) safety checks.
+- Index both diagonal directions correctly.
+- Recall the solution counts and adapt the search to stop at the first solution.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="nqueens-safety-check,nqueens-diagonals,nqueens-solution-count,nqueens-first-solution">
+
+Place one queen in each row; row conflicts are then impossible. A square (i, j) is safe if its **column**, its **i + j** diagonal and its **i − j** diagonal are all free.
+
+```c
+void rec(int i) {
+    if (i == n) { sols++; return; }
+    for (int j = 0; j < n; j++) {
+        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;
+        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;      /* choose   */
+        rec(i + 1);                                       /* explore  */
+        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;      /* unchoose */
+    }
+}
+```
+
+| n | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| solutions | 1 | 0 | 0 | 2 | 10 | 4 | 40 | 92 |
+
+Each diagonal direction has 2n − 1 lines; i − j ranges over −(n−1) … n−1, so shift it by n − 1.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="nqueens-first-solution,nqueens-diagonals,nqueens-solution-count">
+
+**Example 1 (first solution, n = 4).** Row 1 column 1 fails deeper down; column 2 works: columns 2 4 1 3. The other solution is its mirror, 3 1 4 2.
+
+**Example 2 (scan check).** With pos[q] = column of row q: unsafe if pos[q] == c or |pos[q] − c| == r − q. Testing only pos[q] − c == r − q misses one direction and over-counts (6-Queens no longer gives 4).
+
+**Example 3 (search size).** Counting queen placements while finding all solutions: 16 for n = 4, 53 for n = 5 — far below n!.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="nqueens-safety-check,nqueens-diagonals,nqueens-solution-count">
+
+<Trap title="Both diagonals" misconception="nqueens-diagonal-ignored">i + j for one direction, i − j for the other.</Trap>
+
+<Trap title="No row check needed" misconception="nqueens-row-check-needed">One queen per row by construction; columns still need checking.</Trap>
+
+<Trap title="Counts aren't monotonic" misconception="nqueens-count-wrong">n = 2, 3 have none; n = 6 has fewer than n = 5.</Trap>
+
+<Trap title="First safe ≠ solution" misconception="nqueens-first-wrong">Stopping early needs a success flag returned from the recursion.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="nqueens-solution-count,nqueens-safety-check">
+
+| Item | Cost |
+| --- | --- |
+| safety test | O(1) with marker arrays, O(r) by scanning earlier rows |
+| search | O(n!) upper bound; pruning cuts it far lower |
+| space | O(n) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="nqueens-safety-check,nqueens-diagonals,nqueens-solution-count,nqueens-first-solution">
+
+<CheatSheet>
+
+- one queen per row; check col[j], d1[i + j], d2[i − j + n − 1]
+- same diagonal ⇔ |i − p| = |j − q|
+- counts: 1, 0, 0, 2, 10, 4, 40, 92 (n = 1 … 8); 8-Queens: 12 up to symmetry
+- first solution only: bool rec, return true up the chain
+- n = 4 first solution (left-to-right search): 2 4 1 3
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="nqueens-diagonals,nqueens-solution-count">
+
+<CheckYourself ids="nq-001,nq-002,nq-003,nq-004" />
+
+</Section>
