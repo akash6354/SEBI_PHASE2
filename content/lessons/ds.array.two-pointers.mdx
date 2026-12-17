@@ -1,0 +1,96 @@
+---
+node: ds.array.two-pointers
+title: "Two pointers"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Use opposite-end pointers on sorted arrays for pair sums and pair counts.
+- Use same-direction (slow/fast) pointers to compact, de-duplicate and partition in place.
+- Explain why each pattern is O(n).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="two-pointer-opposite-ends,two-pointer-same-direction,pair-sum-sorted,remove-duplicates-inplace,partition-two-pointer">
+
+**Opposite ends (sorted input).**
+
+```c
+int l = 0, r = n - 1;
+while (l < r) {
+    int s = a[l] + a[r];
+    if (s == t) break;          /* found */
+    if (s < t) l++;             /* need a bigger sum   */
+    else r--;                   /* need a smaller sum  */
+}
+```
+
+2 5 8 12 20, t = 17: 22 → r--; 14 → l++; 17 at (1, 3).
+
+**Same direction (slow w, fast i).**
+
+| Task | Rule | Example |
+| --- | --- | --- |
+| remove duplicates (sorted) | if a[i] ≠ a[w−1]: a[w++] = a[i] | 1 1 2 3 3 3 4 → 1 2 3 4, w = 4 |
+| move zeros to end | if a[i] ≠ 0: a[w++] = a[i]; then fill 0 | 0 1 0 3 12 → 1 3 12 0 0 |
+| evens to front (swap) | if even: swap(a[i], a[j]); j++ | 3 8 5 2 7 6 → 8 2 6 3 7 5 |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="pair-sum-sorted,two-pointer-opposite-ends,partition-two-pointer">
+
+**Example 1 (all pairs).** 1 … 7, t = 8: after a match move both pointers → 17 26 35; stop when l = r.
+
+**Example 2 (count pairs below t).** 1 3 4 6 9, t = 10: when a[l] + a[r] < t, all r − l partners of a[l] work → 3 + 2 = 5 pairs.
+
+**Example 3 (bug).** `if (s < t) r--;` makes the sum smaller when it should grow, so the pair is never found.
+
+**Example 4 (stability).** Swap-partition gives 8 2 6 3 7 5: the odds 3 5 7 end up as 3 7 5.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="two-pointer-opposite-ends,pair-sum-sorted,remove-duplicates-inplace,partition-two-pointer">
+
+<Trap title="Small sum → move l" misconception="two-pointer-unsorted">And the array must be sorted.</Trap>
+
+<Trap title="l < r, not l ≤ r" misconception="two-pointer-cross">One element cannot pair with itself.</Trap>
+
+<Trap title="Write, then advance" misconception="dedup-pointer-wrong">a[w++] = a[i].</Trap>
+
+<Trap title="Swap partitions aren't stable" misconception="partition-stable-assumed">Copy forward if order must be kept.</Trap>
+
+<Trap title="Add r − l at once" misconception="two-pointer-count-wrong">Counting pairs is still one O(n) pass.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="two-pointer-opposite-ends,two-pointer-same-direction">
+
+| Pattern | Time | Space |
+| --- | --- | --- |
+| opposite ends | O(n) (≤ n − 1 steps) | O(1) |
+| slow/fast | O(n) | O(1) |
+| pair sum unsorted | sort O(n log n) or hash O(n) | O(1) / O(n) |
+| Dutch flag (3-way) | O(n), one pass | O(1) |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="two-pointer-opposite-ends,two-pointer-same-direction,pair-sum-sorted,remove-duplicates-inplace,partition-two-pointer">
+
+<CheatSheet>
+
+- sorted pair: s < t → l++; s > t → r--; while l < r
+- count pairs < t: add r − l, l++
+- dedup: if a[i] ≠ a[w−1]: a[w++] = a[i]
+- zeros to end: copy non-zeros, fill 0s (stable)
+- Dutch flag: low / mid / high
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="pair-sum-sorted,remove-duplicates-inplace">
+
+<CheckYourself ids="tp-001,tp-003,tp-004,tp-005" />
+
+</Section>
