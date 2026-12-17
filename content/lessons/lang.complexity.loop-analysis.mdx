@@ -1,0 +1,86 @@
+---
+node: lang.complexity.loop-analysis
+title: "Analysing loops"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Count the exact iterations of common loop shapes.
+- Turn those counts into Θ bounds: n², log n, √n, n log n.
+- Tell sequential loops (add) from nested loops (multiply), and spot geometric sums.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="nested-loop-product,log-loop-halving,dependent-inner-loop,harmonic-loop,sqrt-loop">
+
+| Loop shape | Exact count | Growth |
+| --- | --- | --- |
+| `for i<n: for j<n` | n² | Θ(n²) |
+| `for i<n: for j<i` | n(n − 1)/2 | Θ(n²) |
+| `for (i = n; i > 0; i /= 2)` | ⌊log₂ n⌋ + 1 | Θ(log n) |
+| `for (i = 1; i * i <= n; i++)` | ⌊√n⌋ | Θ(√n) |
+| `for i ≤ n: for (j = i; j <= n; j += i)` | Σ ⌊n/i⌋ | Θ(n log n) |
+| `for (i = 1; i < n; i *= 2) for j < i` | 2^⌈log₂ n⌉ − 1 | Θ(n) |
+| `while (i > 2) i = sqrt(i)` | ≈ log₂ log₂ n | Θ(log log n) |
+
+Rules:
+
+- **Sequential loops add**: O(n) then O(m) → O(n + m). **Nested loops multiply** only when the inner bound does not depend on the outer variable; otherwise **sum** the inner counts.
+- A variable that is multiplied or divided by a constant → **log** passes.
+- A geometric sum 1 + 2 + 4 + … + 2^k is less than 2·2^k → dominated by its last term.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="log-loop-halving,harmonic-loop,dependent-inner-loop">
+
+**Example 1.** Halving from n = 8: i = 8, 4, 2, 1 → 4 passes = ⌊log₂ 8⌋ + 1.
+
+**Example 2.** Harmonic loop, n = 5: 5 + 2 + 1 + 1 + 1 = 10 inner iterations.
+
+**Example 3.** Doubling outer loop with inner j < i, n = 5: i = 1, 2, 4 → 1 + 2 + 4 = 7 — linear, not n log n.
+
+**Example 4.** `for i in 1..n: j = 1; while j < i: j *= 2` → Σ ⌈log₂ i⌉ = Θ(n log n).
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="dependent-inner-loop,log-loop-halving,harmonic-loop">
+
+<Trap title="Don't multiply dependent bounds" misconception="dependent-loop-as-product">Sum the inner counts; sequential loops add.</Trap>
+
+<Trap title="First and last pass" misconception="loop-bound-off-by-one">Halving from n runs ⌊log₂ n⌋ + 1 times, counting i = 1.</Trap>
+
+<Trap title="Shrinking geometrically is logarithmic" misconception="log-loop-as-linear">i /= 2 is log n; i++ until i·i > n is √n.</Trap>
+
+<Trap title="Harmonic = n log n" misconception="harmonic-exact-confused">n/1 + n/2 + … + n/n ≈ n ln n.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Growth order" subconcepts="nested-loop-product,sqrt-loop">
+
+| Slowest → fastest growth |
+| --- |
+| 1 < log log n < log n < √n < n < n log n < n² < 2ⁿ < n! |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="nested-loop-product,log-loop-halving,dependent-inner-loop,harmonic-loop,sqrt-loop">
+
+<CheatSheet>
+
+- j < i inside i < n → n(n−1)/2
+- ×2 or ÷2 → log n (count ⌊log₂ n⌋ + 1 from n down to 1)
+- i·i ≤ n → √n · i = √i repeatedly → log log n
+- j += i → harmonic → n log n
+- 1 + 2 + 4 + … + n → < 2n → Θ(n)
+- sequential add, independent nested multiply
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="dependent-inner-loop,harmonic-loop">
+
+<CheckYourself ids="lca-001,lca-002,lca-004,lca-005" />
+
+</Section>
