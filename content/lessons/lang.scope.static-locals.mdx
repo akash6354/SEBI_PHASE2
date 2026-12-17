@@ -1,0 +1,142 @@
+---
+node: lang.scope.static-locals
+title: "Static local variables (C/C++)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict values of static locals across calls.
+- Know static zero-initialisation.
+- Distinguish scope from lifetime.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="static-local-persistence,static-init-once,static-zero-init">
+
+| | Ordinary local | static local |
+| --- | --- | --- |
+| scope | its block | its block |
+| lifetime | one call | whole program |
+| initialised | every call | once |
+| default value | indeterminate | 0 |
+
+```c
+int counter(void) { static int c = 0; return ++c; }   /* 1, 2, 3, … */
+```
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="static-local-persistence,static-init-once,static-zero-init">
+
+**Example 1.** counter() ×3 → 1 2 3; a plain local version → 1 1 1.
+
+**Example 2.** static int total; add(5); add(7) → 12; an uninitialised static reads 0.
+
+**Example 3.** Recursive f with a static counter: f(3) → 4, then f(2) → 7.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Counter() has a static local c; plain() has an ordinary local c. Each is… (C)" lang="c" subconcepts="static-local-persistence,static-init-once"
+  code={`#include <stdio.h>
+
+int counter(void) {
+    static int c = 0;
+    return ++c;
+}
+int plain(void) {
+    int c = 0;
+    return ++c;
+}
+
+int main(void) {
+    int a = counter();
+    int b = counter();
+    int c = counter();
+    int d = plain();
+    int e = plain();
+    int f = plain();
+    printf("%d %d %d %d %d %d\\n", a, b, c, d, e, f);
+    return 0;
+}`}
+  output="1 2 3 1 1 1"
+  steps={[
+    { line: 4, note: "Static locals live for the whole program but are visible only inside the function. Output 1 2 3 1 1 1.", vars: {} },
+    { line: 21, note: "Program output.", vars: {}, out: "1 2 3 1 1 1" }
+  ]} />
+
+<WorkedExample id="we2" title="Static locals without an initialiser. What is printed? (C++)" lang="cpp" subconcepts="static-zero-init,static-local-persistence"
+  code={`#include <iostream>
+
+int add(int x) {
+    static int total;
+    total += x;
+    return total;
+}
+int peek() {
+    static int z;
+    return z;
+}
+
+int main() {
+    add(5);
+    int t = add(7);
+    std::cout << t << " " << peek() << std::endl;
+    return 0;
+}`}
+  output="12 0"
+  steps={[
+    { line: 4, note: "Objects with static storage duration (globals, static locals) are zero-initialised before use.", vars: {} },
+    { line: 18, note: "Program output.", vars: {}, out: "12 0" }
+  ]} />
+
+<WorkedExample id="we3" title="F(n) increments a static counter, recurses on n − 1 while n › 0, then… (C)" lang="c" subconcepts="static-local-persistence"
+  code={`#include <stdio.h>
+
+int f(int n) {
+    static int calls = 0;
+    calls++;
+    if (n > 0) f(n - 1);
+    return calls;
+}
+
+int main(void) {
+    int a = f(3);
+    int b = f(2);
+    printf("%d %d\\n", a, b);
+    return 0;
+}`}
+  output="4 7"
+  steps={[
+    { line: 5, note: "f(3) runs 4 times → calls = 4; the outer call returns after the recursion, so it sees 4. f(2) adds 3 more → 7.", vars: {} },
+    { line: 15, note: "Program output.", vars: {}, out: "4 7" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="static-local-persistence,static-init-once,static-zero-init">
+
+<Trap title="Not reset per call" misconception="static-local-reset">One variable for all calls, including recursive ones.</Trap>
+
+<Trap title="Zero-initialised" misconception="static-zero-init-missed">Statics start at 0; ordinary locals do not.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="static-local-persistence,static-init-once,static-zero-init">
+
+<CheatSheet>
+
+- static local: block scope, program lifetime
+- initialised once
+- default 0
+- shared by recursive calls
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="static-local-persistence,static-init-once,static-zero-init">
+
+<CheckYourself ids="stl-001,stl-002,stl-003" />
+
+</Section>

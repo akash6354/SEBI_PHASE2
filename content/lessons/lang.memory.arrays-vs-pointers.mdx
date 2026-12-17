@@ -1,0 +1,105 @@
+---
+node: lang.memory.arrays-vs-pointers
+title: "Arrays versus pointers (C/C++)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Explain array-to-pointer decay.
+- Use sizeof correctly for arrays and parameters.
+- Know that array parameters are pointers.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="array-decay,sizeof-array-vs-pointer,a-i-equals-star-a-plus-i,array-param-is-pointer">
+
+In most expressions an array name **decays** to a pointer to its first element; `a[i]` is defined as `*(a + i)`.
+
+Exceptions (no decay): `sizeof a`, `&a`, and a string literal initialising a char array.
+
+| Where | sizeof a / sizeof a[0] |
+| --- | --- |
+| where a is declared as int a[5] | 5 |
+| inside f(int a[]) | pointer size / int size — NOT the length |
+
+Array parameters are pointers: changes made in the function are visible to the caller.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="array-decay,sizeof-array-vs-pointer,a-i-equals-star-a-plus-i,array-param-is-pointer">
+
+**Example 1.** a = {4, 7, 9}: a[1] = 7, *(a + 2) = 9, 2[a] = 9.
+
+**Example 2.** Count in main = 5; zero_first(a) sets the caller's a[0] to 0.
+
+**Example 3.** void f(int arr[10]) — the 10 is ignored; pass n separately.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Int a[] = {4, 7, 9}. What do a[1], *(a + 2) and 2[a] print? (C)" lang="c" subconcepts="a-i-equals-star-a-plus-i,array-decay"
+  code={`#include <stdio.h>
+
+int main(void) {
+    int a[] = {4, 7, 9};
+    printf("%d %d %d\\n", a[1], *(a + 2), 2[a]);
+    return 0;
+}`}
+  output="7 9 9"
+  steps={[
+    { line: 5, note: "a[i] ≡ *(a + i) ≡ *(i + a) ≡ i[a]. Never write 2[a] in real code — but know why it works.", vars: {} },
+    { line: 7, note: "Program output.", vars: {}, out: "7 9 9" }
+  ]} />
+
+<WorkedExample id="we2" title="The element count is computed with sizeof in main, then the array is passed… (C++)" lang="cpp" subconcepts="sizeof-array-vs-pointer,array-param-is-pointer"
+  code={`#include <iostream>
+
+void zero_first(int arr[]) {
+    arr[0] = 0;
+}
+
+int main() {
+    int a[] = {3, 1, 4, 1, 5};
+    int n = (int) (sizeof a / sizeof a[0]);
+    zero_first(a);
+    std::cout << n << " " << a[0] << " " << a[1] << std::endl;
+    return 0;
+}`}
+  output="5 0 1"
+  steps={[
+    { line: 9, note: "sizeof on a real array gives its total size; inside the function arr is an int*, so sizeof(arr) would give the pointer size — pass n explicitly.", vars: {} },
+    { line: 13, note: "Program output.", vars: {}, out: "5 0 1" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="array-decay,sizeof-array-vs-pointer,a-i-equals-star-a-plus-i,array-param-is-pointer">
+
+<Trap title="a[i] ≡ *(a + i)" misconception="subscript-commutes-missed">Hence i[a] works too.</Trap>
+
+<Trap title="No copy" misconception="array-param-copied">The function receives a pointer.</Trap>
+
+<Trap title="sizeof pitfalls" misconception="sizeof-confused">Only use sizeof a / sizeof a[0] where a is a real array.</Trap>
+
+<Trap title="Arrays are not pointers" misconception="array-pointer-same">They decay, but sizeof and & see the array.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="array-decay,sizeof-array-vs-pointer,a-i-equals-star-a-plus-i,array-param-is-pointer">
+
+<CheatSheet>
+
+- a[i] = *(a + i)
+- decay except sizeof, &, literal init
+- array param = pointer: pass n
+- arrays cannot be assigned
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="array-decay,sizeof-array-vs-pointer,a-i-equals-star-a-plus-i,array-param-is-pointer">
+
+<CheckYourself ids="avp-001,avp-002" />
+
+</Section>

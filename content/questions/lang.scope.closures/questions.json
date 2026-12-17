@@ -1,0 +1,243 @@
+[
+ {
+  "id": "clo-001",
+  "subconcepts": [
+   "closure-capture"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Python: make_adder returns an inner function that uses k. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def make_adder(k):",
+     "    def add(x):",
+     "        return x + k",
+     "    return add",
+     "",
+     "add5 = make_adder(5)",
+     "print(add5(3), make_adder(10)(1), add5(0))"
+    ],
+    "lineTags": {
+     "3": "closure-capture"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "8 11 5",
+    "correct": true
+   },
+   {
+    "text": "8 11 10",
+    "misconception": "closure-shared-state",
+    "whyWrong": "Each call to make_adder creates its own k; add5 keeps k = 5."
+   },
+   {
+    "text": "TypeError",
+    "misconception": "closure-shared-state",
+    "whyWrong": "add5 is a function and can be called."
+   },
+   {
+    "text": "3 1 0",
+    "misconception": "closure-shared-state",
+    "whyWrong": "The inner function still sees k after make_adder has returned."
+   }
+  ],
+  "explanation": "A closure remembers the variables of the enclosing call (here k), even after that call has finished.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-002",
+  "subconcepts": [
+   "late-binding-closures"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: two lists of lambdas are built in loops. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "fs = [lambda: i for i in range(3)]",
+     "gs = [lambda i=i: i for i in range(3)]",
+     "print([f() for f in fs], [g() for g in gs])"
+    ],
+    "lineTags": {
+     "1": "late-binding-closures"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[2, 2, 2] [0, 1, 2]",
+    "correct": true
+   },
+   {
+    "text": "[0, 1, 2] [0, 1, 2]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "Closures look up i when CALLED, after the loop ended with i = 2."
+   },
+   {
+    "text": "[2, 2, 2] [2, 2, 2]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "A default argument captures the value at definition time."
+   },
+   {
+    "text": "[0, 1, 2] [2, 2, 2]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "Reversed."
+   }
+  ],
+  "explanation": "Late binding: free variables are read at call time. Bind the current value with a default argument (i=i) or a factory function.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-003",
+  "subconcepts": [
+   "late-binding-closures"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "Python: the handlers should print 0 10 20 but print 20 20 20. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "handlers = []",
+     "for n in range(3):",
+     "    handlers.append(lambda: n * 10)",
+     "print(*[h() for h in handlers])"
+    ],
+    "lineTags": {
+     "3": "late-binding-closures"
+    },
+    "bugLine": 3
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "0 10 20",
+   "fixed": {
+    "python": [
+     "handlers = []",
+     "for n in range(3):",
+     "    handlers.append(lambda n=n: n * 10)",
+     "print(*[h() for h in handlers])"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Each lambda reads n when it is called, after the loop has finished with n = 2; bind it as a default argument (lambda n=n: …)",
+    "correct": true
+   },
+   {
+    "text": "The list must be built with append in reverse",
+    "misconception": "late-binding-missed",
+    "whyWrong": "Order is not the issue."
+   },
+   {
+    "text": "range(3) must be range(1, 4)",
+    "misconception": "late-binding-missed",
+    "whyWrong": "The values are right; all handlers share the last one."
+   },
+   {
+    "text": "Lambdas cannot be stored in lists",
+    "misconception": "late-binding-missed",
+    "whyWrong": "They can; they just capture variables, not values."
+   }
+  ],
+  "explanation": "Closures capture variables, not snapshots. Default arguments are evaluated at definition time.",
+  "watchedVars": [
+   "n"
+  ]
+ },
+ {
+  "id": "clo-004",
+  "subconcepts": [
+   "nonlocal-keyword",
+   "closure-capture"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def counter():",
+     "    count = 0",
+     "    def inc():",
+     "        nonlocal count",
+     "        count += 1",
+     "        return count",
+     "    return inc",
+     "",
+     "c1 = counter()",
+     "c1()",
+     "c1()",
+     "c2 = counter()",
+     "print(c1(), c2())"
+    ],
+    "lineTags": {
+     "4": "nonlocal-keyword"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 1",
+    "correct": true
+   },
+   {
+    "text": "3 4",
+    "misconception": "closure-shared-state",
+    "whyWrong": "Each counter() call creates a NEW count, so c2 starts from 0."
+   },
+   {
+    "text": "1 1",
+    "misconception": "closure-shared-state",
+    "whyWrong": "nonlocal makes inc update counter's count, which persists between calls."
+   },
+   {
+    "text": "UnboundLocalError",
+    "misconception": "unboundlocal-ignored",
+    "whyWrong": "That would happen WITHOUT nonlocal."
+   }
+  ],
+  "explanation": "nonlocal lets an inner function rebind a variable of the enclosing function; each closure has its own copy of that environment.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-005",
+  "subconcepts": [
+   "closure-capture"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "What is a closure?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A function together with the variables from its enclosing scope that it refers to, kept alive after that scope has returned",
+    "correct": true
+   },
+   {
+    "text": "Any function defined inside a class",
+    "misconception": "closure-shared-state",
+    "whyWrong": "That is a method."
+   },
+   {
+    "text": "A function that has finished running",
+    "misconception": "closure-shared-state",
+    "whyWrong": "A closure is about captured variables."
+   },
+   {
+    "text": "A copy of the outer variables' values at definition time",
+    "misconception": "late-binding-missed",
+    "whyWrong": "Python captures the variables themselves (cells), so later changes are visible."
+   }
+  ],
+  "explanation": "Java lambdas can capture only effectively final locals; C++ lambdas choose capture by value [=] or by reference [&]."
+ }
+]

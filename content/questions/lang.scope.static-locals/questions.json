@@ -1,0 +1,291 @@
+[
+ {
+  "id": "stl-001",
+  "subconcepts": [
+   "static-local-persistence",
+   "static-init-once"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "counter() has a static local c; plain() has an ordinary local c. Each is called three times. What is printed?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "",
+     "int counter(void) {",
+     "    static int c = 0;",
+     "    return ++c;",
+     "}",
+     "int plain(void) {",
+     "    int c = 0;",
+     "    return ++c;",
+     "}",
+     "",
+     "int main(void) {",
+     "    int a = counter();",
+     "    int b = counter();",
+     "    int c = counter();",
+     "    int d = plain();",
+     "    int e = plain();",
+     "    int f = plain();",
+     "    printf(\"%d %d %d %d %d %d\\n\", a, b, c, d, e, f);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-local-persistence"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int counter() {",
+     "    static int c = 0;",
+     "    return ++c;",
+     "}",
+     "int plain() {",
+     "    int c = 0;",
+     "    return ++c;",
+     "}",
+     "",
+     "int main() {",
+     "    int a = counter();",
+     "    int b = counter();",
+     "    int c = counter();",
+     "    int d = plain();",
+     "    int e = plain();",
+     "    int f = plain();",
+     "    std::cout << a << \" \" << b << \" \" << c << \" \" << d << \" \" << e << \" \" << f << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-local-persistence"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 3 1 1 1",
+    "correct": true
+   },
+   {
+    "text": "1 1 1 1 1 1",
+    "misconception": "static-local-reset",
+    "whyWrong": "A static local keeps its value between calls; its initialiser runs only once."
+   },
+   {
+    "text": "1 2 3 1 2 3",
+    "misconception": "static-local-reset",
+    "whyWrong": "An ordinary local is created afresh on every call."
+   },
+   {
+    "text": "0 1 2 0 0 0",
+    "misconception": "static-local-reset",
+    "whyWrong": "++c increments before returning: the first call returns 1."
+   }
+  ],
+  "explanation": "Static locals live for the whole program but are visible only inside the function. Output 1 2 3 1 1 1.",
+  "watchedVars": []
+ },
+ {
+  "id": "stl-002",
+  "subconcepts": [
+   "static-zero-init",
+   "static-local-persistence"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "C/C++: static locals without an initialiser. What is printed?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "",
+     "int add(int x) {",
+     "    static int total;",
+     "    total += x;",
+     "    return total;",
+     "}",
+     "int peek(void) {",
+     "    static int z;",
+     "    return z;",
+     "}",
+     "",
+     "int main(void) {",
+     "    add(5);",
+     "    int t = add(7);",
+     "    printf(\"%d %d\\n\", t, peek());",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-zero-init"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int add(int x) {",
+     "    static int total;",
+     "    total += x;",
+     "    return total;",
+     "}",
+     "int peek() {",
+     "    static int z;",
+     "    return z;",
+     "}",
+     "",
+     "int main() {",
+     "    add(5);",
+     "    int t = add(7);",
+     "    std::cout << t << \" \" << peek() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-zero-init"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "12 0",
+    "correct": true
+   },
+   {
+    "text": "7 0",
+    "misconception": "static-local-reset",
+    "whyWrong": "total keeps 5 from the first call."
+   },
+   {
+    "text": "12 garbage",
+    "misconception": "static-zero-init-missed",
+    "whyWrong": "Static storage is zero-initialised; only ordinary (automatic) locals start indeterminate."
+   },
+   {
+    "text": "5 0",
+    "misconception": "static-local-reset",
+    "whyWrong": "add(7) adds to the stored 5."
+   }
+  ],
+  "explanation": "Objects with static storage duration (globals, static locals) are zero-initialised before use.",
+  "watchedVars": []
+ },
+ {
+  "id": "stl-003",
+  "subconcepts": [
+   "static-local-persistence"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "C/C++: f(n) increments a static counter, recurses on n − 1 while n > 0, then returns the counter. What do f(3) and then f(2) return?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "",
+     "int f(int n) {",
+     "    static int calls = 0;",
+     "    calls++;",
+     "    if (n > 0) f(n - 1);",
+     "    return calls;",
+     "}",
+     "",
+     "int main(void) {",
+     "    int a = f(3);",
+     "    int b = f(2);",
+     "    printf(\"%d %d\\n\", a, b);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-local-persistence"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int f(int n) {",
+     "    static int calls = 0;",
+     "    calls++;",
+     "    if (n > 0) f(n - 1);",
+     "    return calls;",
+     "}",
+     "",
+     "int main() {",
+     "    int a = f(3);",
+     "    int b = f(2);",
+     "    std::cout << a << \" \" << b << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-local-persistence"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 7",
+    "correct": true
+   },
+   {
+    "text": "1 1",
+    "misconception": "static-local-reset",
+    "whyWrong": "All recursive calls share ONE static variable."
+   },
+   {
+    "text": "4 3",
+    "misconception": "static-local-reset",
+    "whyWrong": "The counter is not reset between the two top-level calls: 4 + 3 = 7."
+   },
+   {
+    "text": "3 2",
+    "misconception": "static-local-reset",
+    "whyWrong": "f(3) makes 4 calls (n = 3, 2, 1, 0)."
+   }
+  ],
+  "explanation": "f(3) runs 4 times → calls = 4; the outer call returns after the recursion, so it sees 4. f(2) adds 3 more → 7.",
+  "watchedVars": []
+ },
+ {
+  "id": "stl-004",
+  "subconcepts": [
+   "static-local-persistence",
+   "static-init-once"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "What are the scope and lifetime of a static local variable in C/C++?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Scope: only its function (block); lifetime: the whole program run, initialised once",
+    "correct": true
+   },
+   {
+    "text": "Scope: the whole file; lifetime: one call",
+    "misconception": "static-local-reset",
+    "whyWrong": "It is visible only inside its block, but it outlives each call."
+   },
+   {
+    "text": "Scope and lifetime: one call",
+    "misconception": "static-local-reset",
+    "whyWrong": "That describes an ordinary local."
+   },
+   {
+    "text": "It is re-initialised on every call",
+    "misconception": "static-local-reset",
+    "whyWrong": "The initialiser runs once (C++: the first time control passes it)."
+   }
+  ],
+  "explanation": "Useful for counters and caches; avoid them where functions must be re-entrant or thread-safe."
+ }
+]

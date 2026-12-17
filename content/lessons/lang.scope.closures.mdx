@@ -1,0 +1,119 @@
+---
+node: lang.scope.closures
+title: "Closures (Python)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Explain what a closure captures.
+- Avoid the late-binding trap in loops.
+- Use nonlocal to keep state.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="closure-capture,late-binding-closures,nonlocal-keyword">
+
+```python
+def make_adder(k):
+    def add(x):
+        return x + k        # k comes from the enclosing call
+    return add
+add5 = make_adder(5)        # add5(3) → 8
+```
+
+A closure keeps **variables** (not values) of the enclosing scope. They are looked up **when the function runs**:
+
+| Code | Calls give |
+| --- | --- |
+| `[lambda: i for i in range(3)]` | 2 2 2 |
+| `[lambda i=i: i for i in range(3)]` | 0 1 2 |
+
+To **rebind** an enclosing variable, declare it `nonlocal`.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="closure-capture,late-binding-closures,nonlocal-keyword">
+
+**Example 1.** counter(): nonlocal count; c1 called 3 times → 3; a new counter() starts again at 1.
+
+**Example 2.** Handlers built in a loop all print 20 until n is bound with n=n.
+
+**Example 3.** make_adder(10)(1) → 11.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Make_adder returns an inner function that uses k. What is printed? (Python)" lang="python" subconcepts="closure-capture"
+  code={`def make_adder(k):
+    def add(x):
+        return x + k
+    return add
+
+add5 = make_adder(5)
+print(add5(3), make_adder(10)(1), add5(0))`}
+  output="8 11 5"
+  steps={[
+    { line: 3, note: "A closure remembers the variables of the enclosing call (here k), even after that call has finished.", vars: {} },
+    { line: 7, note: "Program output.", vars: {}, out: "8 11 5" }
+  ]} />
+
+<WorkedExample id="we2" title="Two lists of lambdas are built in loops. What is printed? (Python)" lang="python" subconcepts="late-binding-closures"
+  code={`fs = [lambda: i for i in range(3)]
+gs = [lambda i=i: i for i in range(3)]
+print([f() for f in fs], [g() for g in gs])`}
+  output="[2, 2, 2] [0, 1, 2]"
+  steps={[
+    { line: 1, note: "Late binding: free variables are read at call time. Bind the current value with a default argument (i=i) or a factory function.", vars: {} },
+    { line: 3, note: "Program output.", vars: {}, out: "[2, 2, 2] [0, 1, 2]" }
+  ]} />
+
+<WorkedExample id="we3" title="Nonlocal keyword, closure capture (Python)" lang="python" subconcepts="nonlocal-keyword,closure-capture"
+  code={`def counter():
+    count = 0
+    def inc():
+        nonlocal count
+        count += 1
+        return count
+    return inc
+
+c1 = counter()
+c1()
+c1()
+c2 = counter()
+print(c1(), c2())`}
+  output="3 1"
+  steps={[
+    { line: 4, note: "nonlocal lets an inner function rebind a variable of the enclosing function; each closure has its own copy of that environment.", vars: {} },
+    { line: 13, note: "Program output.", vars: {}, out: "3 1" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="closure-capture,late-binding-closures,nonlocal-keyword">
+
+<Trap title="Captures variables" misconception="late-binding-missed">Values are read at call time.</Trap>
+
+<Trap title="Separate environments" misconception="closure-shared-state">Each factory call creates new variables.</Trap>
+
+<Trap title="nonlocal needed" misconception="unboundlocal-ignored">Assigning without nonlocal makes the name local.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="closure-capture,late-binding-closures,nonlocal-keyword">
+
+<CheatSheet>
+
+- closure = function + enclosing variables
+- late binding: bind with defaults
+- nonlocal to rebind
+- each factory call → fresh state
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="closure-capture,late-binding-closures,nonlocal-keyword">
+
+<CheckYourself ids="clo-001,clo-002,clo-003,clo-004" />
+
+</Section>

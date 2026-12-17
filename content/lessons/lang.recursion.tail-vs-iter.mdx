@@ -1,0 +1,115 @@
+---
+node: lang.recursion.tail-vs-iter
+title: "Tail recursion and converting recursion to loops"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Write tail-recursive functions with an accumulator.
+- Translate a tail call into a loop.
+- Know recursion-depth limits and TCO support.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="tail-recursion,accumulator-parameter,recursion-to-loop,recursion-depth-limit">
+
+A **tail call** is the last thing a function does: `return f(n − 1, acc * n)`. The **accumulator** carries the partial result.
+
+```c
+long fact(int n, long acc) { return n <= 1 ? acc : fact(n - 1, acc * n); }
+/* loop form */
+long fact_loop(int n) { long acc = 1; while (n > 1) { acc *= n; n--; } return acc; }
+```
+
+| Language | Tail calls eliminated? |
+| --- | --- |
+| C / C++ | possibly, when optimising — not guaranteed |
+| Java | no |
+| Python | no (RecursionError at ~1000 frames) |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="tail-recursion,accumulator-parameter,recursion-to-loop,recursion-depth-limit">
+
+**Example 1.** fact(5, 1) = 120, sum_to(100, 0) = 5050.
+
+**Example 2.** gcd(b, a % b) becomes while (b) { t = a % b; a = b; b = t; } → gcd(48, 18) = 6.
+
+**Example 3.** sum_to(n, 0) uses n + 1 frames.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Tail-recursive versions carry the partial result in an accumulator. What do… (Python)" lang="python" subconcepts="tail-recursion,accumulator-parameter"
+  code={`def fact(n, acc):
+    if n <= 1:
+        return acc
+    return fact(n - 1, acc * n)
+
+def sum_to(n, acc):
+    if n == 0:
+        return acc
+    return sum_to(n - 1, acc + n)
+
+print(fact(5, 1), sum_to(100, 0))`}
+  output="120 5050"
+  steps={[
+    { line: 4, note: "Tail call: the recursive call is the last action, and the accumulator carries the result down. Output 120 5050.", vars: {} },
+    { line: 11, note: "Program output.", vars: {}, out: "120 5050" }
+  ]} />
+
+<WorkedExample id="we2" title="Euclid's gcd written tail-recursively and as a loop. What is printed for… (Java)" lang="java" subconcepts="recursion-to-loop,tail-recursion"
+  code={`public class Main {
+    static int gcd_rec(int a, int b) {
+        if (b == 0) return a;
+        return gcd_rec(b, a % b);
+    }
+    static int gcd_loop(int a, int b) {
+        while (b != 0) {
+            int t = a % b;
+            a = b;
+            b = t;
+        }
+        return a;
+    }
+    
+    public static void main(String[] args) {
+        System.out.println(gcd_rec(48, 18) + " " + gcd_loop(48, 18));
+    }
+}`}
+  output="6 6"
+  steps={[
+    { line: 7, note: "A tail call f(b, a % b) becomes: update the parameters and jump back to the top — a while loop.", vars: {} },
+    { line: 18, note: "Program output.", vars: {}, out: "6 6" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="tail-recursion,accumulator-parameter,recursion-to-loop,recursion-depth-limit">
+
+<Trap title="Accumulator holds the answer" misconception="accumulator-ignored">The base case returns acc.</Trap>
+
+<Trap title="Same result as the loop" misconception="tail-loop-differs">The loop is a direct translation.</Trap>
+
+<Trap title="No guaranteed TCO" misconception="tco-assumed">Deep recursion can overflow the stack.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="tail-recursion,accumulator-parameter,recursion-to-loop,recursion-depth-limit">
+
+<CheatSheet>
+
+- tail call = last action
+- accumulator carries the result
+- tail call → loop: update params, repeat
+- Python ~1000 frames; no TCO in Python/Java
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="tail-recursion,accumulator-parameter,recursion-to-loop,recursion-depth-limit">
+
+<CheckYourself ids="tvi-001,tvi-002,tvi-004" />
+
+</Section>

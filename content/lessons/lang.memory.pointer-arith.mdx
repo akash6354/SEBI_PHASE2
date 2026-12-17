@@ -1,0 +1,118 @@
+---
+node: lang.memory.pointer-arith
+title: "Pointer arithmetic (C/C++)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Compute where p + k points and what p − q means.
+- Distinguish *p++ from (*p)++.
+- Use pointers to walk arrays and strings safely.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="pointer-deref,pointer-plus-int-scaled,pointer-difference,pointer-precedence-star-inc">
+
+For `T *p`: `p + k` moves **k elements** (k·sizeof(T) bytes); `p − q` counts elements between two pointers into the same array.
+
+| Code (a = {10, 20, 30, 40}, p = a) | Result |
+| --- | --- |
+| p += 2; *p | 30 |
+| *(p − 1) | 20 |
+| p − a | 2 |
+| x = *p++ | reads, then moves p |
+| y = (*p)++ | reads, then increments the pointee |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="pointer-deref,pointer-plus-int-scaled,pointer-difference,pointer-precedence-star-inc">
+
+**Example 1.** {1, 5, 9}: x = *p++ → 1; y = (*p)++ → 5, a[1] becomes 6.
+
+**Example 2.** while (*p) p++; then p − s is the string length (5 for "hello").
+
+**Example 3.** Comparing p > best compares addresses; compare *p > *best for values.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="P points into int a[] = {10, 20, 30, 40}. What is printed? (C)" lang="c" subconcepts="pointer-plus-int-scaled,pointer-difference,pointer-deref"
+  code={`#include <stdio.h>
+
+int main(void) {
+    int a[] = {10, 20, 30, 40};
+    int *p = a;
+    p += 2;
+    printf("%d %d %d\\n", *p, *(p - 1), (int) (p - a));
+    return 0;
+}`}
+  output="30 20 2"
+  steps={[
+    { line: 6, note: "p + k points k elements further (k·sizeof(int) bytes); subtracting pointers gives an element count.", vars: {} },
+    { line: 9, note: "Program output.", vars: {}, out: "30 20 2" }
+  ]} />
+
+<WorkedExample id="we2" title="*p++ versus (*p)++. What is printed? (C++)" lang="cpp" subconcepts="pointer-precedence-star-inc"
+  code={`#include <iostream>
+
+int main() {
+    int a[] = {1, 5, 9};
+    int *p = a;
+    int x = *p++;
+    int y = (*p)++;
+    std::cout << x << " " << y << " " << a[1] << " " << *p << std::endl;
+    return 0;
+}`}
+  output="1 5 6 6"
+  steps={[
+    { line: 6, note: "Postfix ++ binds tighter than unary *: *p++ moves the pointer; (*p)++ changes the pointee.", vars: {} },
+    { line: 10, note: "Program output.", vars: {}, out: "1 5 6 6" }
+  ]} />
+
+<WorkedExample id="we3" title="A pointer walks a string until the terminating '\0'. What is printed? (C)" lang="c" subconcepts="pointer-difference,pointer-deref"
+  code={`#include <stdio.h>
+
+int main(void) {
+    char s[] = "hello";
+    char *p = s;
+    while (*p) p++;
+    printf("%d %c\\n", (int) (p - s), *(p - 1));
+    return 0;
+}`}
+  output="5 o"
+  steps={[
+    { line: 6, note: "This is how strlen works: advance until '\\0', then subtract the start pointer.", vars: {} },
+    { line: 9, note: "Program output.", vars: {}, out: "5 o" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="pointer-deref,pointer-plus-int-scaled,pointer-difference,pointer-precedence-star-inc">
+
+<Trap title="Elements, not bytes" misconception="pointer-byte-arith">Scaling is automatic.</Trap>
+
+<Trap title="Postfix binds tighter" misconception="star-inc-precedence">*p++ moves the pointer.</Trap>
+
+<Trap title="Stay in bounds" misconception="pointer-deref-off">One past the end may not be dereferenced.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="pointer-deref,pointer-plus-int-scaled,pointer-difference,pointer-precedence-star-inc">
+
+<CheatSheet>
+
+- p + k: k elements
+- p − q: element count
+- *p++ vs (*p)++
+- compare values with *p
+- one-past-end: compare only
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="pointer-deref,pointer-plus-int-scaled,pointer-difference,pointer-precedence-star-inc">
+
+<CheckYourself ids="ptr-001,ptr-002,ptr-003,ptr-004" />
+
+</Section>

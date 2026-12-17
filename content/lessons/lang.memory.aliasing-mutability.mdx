@@ -1,0 +1,111 @@
+---
+node: lang.memory.aliasing-mutability
+title: "Aliasing, copying and mutability (Java/Python)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Recognise when two names refer to one object.
+- Choose between shallow and deep copies.
+- Avoid the list-multiplication trap.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="alias-same-object,list-copy-vs-alias,shallow-vs-deep-copy,list-multiplication-trap,immutable-rebinding">
+
+Variables hold **references**. Assignment copies the reference, never the object.
+
+| Python | Effect |
+| --- | --- |
+| b = a | alias (same list) |
+| c = a[:] / list(a) / a.copy() | shallow copy |
+| copy.deepcopy(a) | deep copy |
+| [[0] * 3] * 2 | two references to ONE row |
+| [[0] * 3 for _ in range(2)] | two separate rows |
+
+Immutable objects (int, str, tuple; Java String) never change; operations produce new objects and rebind only the name used.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="alias-same-object,list-copy-vs-alias,shallow-vs-deep-copy,list-multiplication-trap,immutable-rebinding">
+
+**Example 1.** a = [1, 2]; b = a; c = a[:]; a.append(3) → b [1, 2, 3], c [1, 2].
+
+**Example 2.** Shallow copy shares inner lists: a[0][0] = 9 shows in the shallow copy, not the deep one.
+
+**Example 3.** Java: int[] b = a; b[0] = 9 changes a; a.clone() does not share.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="B = a and c = a[:], then a.append(3). What is printed? (Python)" lang="python" subconcepts="alias-same-object,list-copy-vs-alias"
+  code={`a = [1, 2]
+b = a
+c = a[:]
+a.append(3)
+print(b, c, b is a, c is a)`}
+  output="[1, 2, 3] [1, 2] True False"
+  steps={[
+    { line: 2, note: "Assignment never copies a list; slicing, list(a) and a.copy() do (shallowly).", vars: {} },
+    { line: 5, note: "Program output.", vars: {}, out: "[1, 2, 3] [1, 2] True False" }
+  ]} />
+
+<WorkedExample id="we2" title="Two 2 × 3 grids are built differently, then cell [0][0] is set to 1. What is… (Python)" lang="python" subconcepts="list-multiplication-trap"
+  code={`grid = [[0] * 3] * 2
+grid[0][0] = 1
+good = [[0] * 3 for _ in range(2)]
+good[0][0] = 1
+print(grid, good)`}
+  output="[[1, 0, 0], [1, 0, 0]] [[1, 0, 0], [0, 0, 0]]"
+  steps={[
+    { line: 1, note: "* copies references. [0] * 3 is fine (ints are immutable), but rows must be created separately: [[0] * c for _ in range(r)].", vars: {} },
+    { line: 5, note: "Program output.", vars: {}, out: "[[1, 0, 0], [1, 0, 0]] [[1, 0, 0], [0, 0, 0]]" }
+  ]} />
+
+<WorkedExample id="we3" title="A shallow and a deep copy of a nested list are made; then an inner element… (Python)" lang="python" subconcepts="shallow-vs-deep-copy"
+  code={`import copy
+a = [[1, 2], [3]]
+s = copy.copy(a)
+d = copy.deepcopy(a)
+a[0][0] = 9
+a.append([4])
+print(s, d)`}
+  output="[[9, 2], [3]] [[1, 2], [3]]"
+  steps={[
+    { line: 3, note: "Shallow copy: new outer container, same elements. Deep copy: recursively new containers.", vars: {} },
+    { line: 7, note: "Program output.", vars: {}, out: "[[9, 2], [3]] [[1, 2], [3]]" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="alias-same-object,list-copy-vs-alias,shallow-vs-deep-copy,list-multiplication-trap,immutable-rebinding">
+
+<Trap title="Alias vs copy" misconception="aliasing-vs-copy">= never copies a mutable object.</Trap>
+
+<Trap title="Shallow vs deep" misconception="shallow-vs-deep-copy">Inner objects are shared by a shallow copy.</Trap>
+
+<Trap title="List multiplication" misconception="list-mult-trap">Use a comprehension for rows.</Trap>
+
+<Trap title="Immutable rebinding" misconception="immutable-rebinding-missed">x += 1 on an int rebinds x only.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="alias-same-object,list-copy-vs-alias,shallow-vs-deep-copy,list-multiplication-trap,immutable-rebinding">
+
+<CheatSheet>
+
+- = copies references
+- a[:] shallow, deepcopy deep
+- rows: comprehension, not *
+- immutables: operations rebind
+- Java: clone() / new ArrayList<>(a)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="alias-same-object,list-copy-vs-alias,shallow-vs-deep-copy,list-multiplication-trap,immutable-rebinding">
+
+<CheckYourself ids="alm-001,alm-002,alm-003,alm-005" />
+
+</Section>

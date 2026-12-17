@@ -1,0 +1,210 @@
+[
+ {
+  "id": "avp-001",
+  "subconcepts": [
+   "a-i-equals-star-a-plus-i",
+   "array-decay"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "C/C++: int a[] = {4, 7, 9}. What do a[1], *(a + 2) and 2[a] print?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "",
+     "int main(void) {",
+     "    int a[] = {4, 7, 9};",
+     "    printf(\"%d %d %d\\n\", a[1], *(a + 2), 2[a]);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "a-i-equals-star-a-plus-i"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int a[] = {4, 7, 9};",
+     "    std::cout << a[1] << \" \" << *(a + 2) << \" \" << 2[a] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "a-i-equals-star-a-plus-i"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "7 9 9",
+    "correct": true
+   },
+   {
+    "text": "7 9 compile-error",
+    "misconception": "subscript-commutes-missed",
+    "whyWrong": "a[i] is defined as *(a + i), and addition commutes, so 2[a] is *(2 + a) — legal (if unusual)."
+   },
+   {
+    "text": "4 7 9",
+    "misconception": "zero-vs-one-indexing",
+    "whyWrong": "Indices start at 0: a[1] = 7."
+   },
+   {
+    "text": "7 6 9",
+    "misconception": "pointer-byte-arith",
+    "whyWrong": "*(a + 2) is the element at index 2, not a[0] + 2."
+   }
+  ],
+  "explanation": "a[i] ≡ *(a + i) ≡ *(i + a) ≡ i[a]. Never write 2[a] in real code — but know why it works.",
+  "watchedVars": []
+ },
+ {
+  "id": "avp-002",
+  "subconcepts": [
+   "sizeof-array-vs-pointer",
+   "array-param-is-pointer"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "C/C++: the element count is computed with sizeof in main, then the array is passed to a function that sets arr[0] = 0. What is printed?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "",
+     "void zero_first(int arr[]) {",
+     "    arr[0] = 0;",
+     "}",
+     "",
+     "int main(void) {",
+     "    int a[] = {3, 1, 4, 1, 5};",
+     "    int n = (int) (sizeof a / sizeof a[0]);",
+     "    zero_first(a);",
+     "    printf(\"%d %d %d\\n\", n, a[0], a[1]);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "sizeof-array-vs-pointer"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "void zero_first(int arr[]) {",
+     "    arr[0] = 0;",
+     "}",
+     "",
+     "int main() {",
+     "    int a[] = {3, 1, 4, 1, 5};",
+     "    int n = (int) (sizeof a / sizeof a[0]);",
+     "    zero_first(a);",
+     "    std::cout << n << \" \" << a[0] << \" \" << a[1] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "sizeof-array-vs-pointer"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 0 1",
+    "correct": true
+   },
+   {
+    "text": "5 3 1",
+    "misconception": "array-param-copied",
+    "whyWrong": "An array parameter is really a pointer to the caller's first element, so the change is visible."
+   },
+   {
+    "text": "20 0 1",
+    "misconception": "sizeof-confused",
+    "whyWrong": "sizeof a / sizeof a[0] divides bytes by bytes: 5 elements."
+   },
+   {
+    "text": "1 0 1",
+    "misconception": "sizeof-confused",
+    "whyWrong": "In main, a is still an array, so sizeof gives the whole array."
+   }
+  ],
+  "explanation": "sizeof on a real array gives its total size; inside the function arr is an int*, so sizeof(arr) would give the pointer size — pass n explicitly.",
+  "watchedVars": []
+ },
+ {
+  "id": "avp-003",
+  "subconcepts": [
+   "array-decay",
+   "sizeof-array-vs-pointer"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "In C, when does an array NOT decay to a pointer to its first element?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "As the operand of sizeof or unary &, and when a string literal initialises a char array",
+    "correct": true
+   },
+   {
+    "text": "Never — arrays are always pointers",
+    "misconception": "array-pointer-same",
+    "whyWrong": "Arrays are objects with a size; they only convert to pointers in most expressions."
+   },
+   {
+    "text": "When passed to a function",
+    "misconception": "array-param-copied",
+    "whyWrong": "That is exactly where decay happens (the parameter becomes a pointer)."
+   },
+   {
+    "text": "When indexed with a[i]",
+    "misconception": "array-pointer-same",
+    "whyWrong": "a[i] decays a and then adds i."
+   }
+  ],
+  "explanation": "Consequences: sizeof(arr) differs in main and in a function; arrays cannot be assigned (a = b is an error); &a has type 'pointer to array'."
+ },
+ {
+  "id": "avp-004",
+  "subconcepts": [
+   "array-param-is-pointer",
+   "sizeof-array-vs-pointer"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "void f(int arr[10]) { … sizeof(arr) … } — what does sizeof(arr) measure?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The size of a pointer (int *), not of 10 ints — the [10] is ignored in a parameter",
+    "correct": true
+   },
+   {
+    "text": "10 × sizeof(int)",
+    "misconception": "sizeof-confused",
+    "whyWrong": "A parameter declared as an array is adjusted to a pointer."
+   },
+   {
+    "text": "The number of elements passed",
+    "misconception": "sizeof-confused",
+    "whyWrong": "sizeof is a compile-time size; the function cannot know the caller's length."
+   },
+   {
+    "text": "A compile error",
+    "misconception": "sizeof-confused",
+    "whyWrong": "It compiles; gcc even warns (-Wsizeof-array-argument)."
+   }
+  ],
+  "explanation": "Always pass the length as a separate parameter, or use std::array / std::vector / std::span in C++."
+ }
+]

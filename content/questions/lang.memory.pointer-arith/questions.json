@@ -1,0 +1,343 @@
+[
+ {
+  "id": "ptr-001",
+  "subconcepts": [
+   "pointer-plus-int-scaled",
+   "pointer-difference",
+   "pointer-deref"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "C/C++: p points into int a[] = {10, 20, 30, 40}. What is printed?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "",
+     "int main(void) {",
+     "    int a[] = {10, 20, 30, 40};",
+     "    int *p = a;",
+     "    p += 2;",
+     "    printf(\"%d %d %d\\n\", *p, *(p - 1), (int) (p - a));",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "pointer-plus-int-scaled"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int a[] = {10, 20, 30, 40};",
+     "    int *p = a;",
+     "    p += 2;",
+     "    std::cout << *p << \" \" << *(p - 1) << \" \" << (int) (p - a) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "pointer-plus-int-scaled"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "30 20 2",
+    "correct": true
+   },
+   {
+    "text": "12 10 8",
+    "misconception": "pointer-byte-arith",
+    "whyWrong": "p += 2 moves two ELEMENTS (not bytes), and p − a counts elements."
+   },
+   {
+    "text": "30 20 8",
+    "misconception": "pointer-byte-arith",
+    "whyWrong": "Pointer difference is measured in elements: 2."
+   },
+   {
+    "text": "20 10 2",
+    "misconception": "pointer-deref-off",
+    "whyWrong": "After p += 2, p points at a[2] = 30."
+   }
+  ],
+  "explanation": "p + k points k elements further (k·sizeof(int) bytes); subtracting pointers gives an element count.",
+  "watchedVars": []
+ },
+ {
+  "id": "ptr-002",
+  "subconcepts": [
+   "pointer-precedence-star-inc"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "C/C++: *p++ versus (*p)++. What is printed?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "",
+     "int main(void) {",
+     "    int a[] = {1, 5, 9};",
+     "    int *p = a;",
+     "    int x = *p++;",
+     "    int y = (*p)++;",
+     "    printf(\"%d %d %d %d\\n\", x, y, a[1], *p);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "pointer-precedence-star-inc"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int a[] = {1, 5, 9};",
+     "    int *p = a;",
+     "    int x = *p++;",
+     "    int y = (*p)++;",
+     "    std::cout << x << \" \" << y << \" \" << a[1] << \" \" << *p << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "pointer-precedence-star-inc"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 5 6 6",
+    "correct": true
+   },
+   {
+    "text": "2 5 6 6",
+    "misconception": "star-inc-precedence",
+    "whyWrong": "*p++ is *(p++): it reads a[0] = 1, then moves p."
+   },
+   {
+    "text": "1 6 6 6",
+    "misconception": "star-inc-precedence",
+    "whyWrong": "(*p)++ is a POST-increment: y gets the old value 5."
+   },
+   {
+    "text": "1 5 5 9",
+    "misconception": "star-inc-precedence",
+    "whyWrong": "(*p)++ increments a[1] to 6; p stays on a[1]."
+   }
+  ],
+  "explanation": "Postfix ++ binds tighter than unary *: *p++ moves the pointer; (*p)++ changes the pointee.",
+  "watchedVars": []
+ },
+ {
+  "id": "ptr-003",
+  "subconcepts": [
+   "pointer-deref"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "C/C++: the loop should print the maximum of 3 9 4 1 (expected 9) but prints 1. What is the bug?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "",
+     "int main(void) {",
+     "    int a[] = {3, 9, 4, 1};",
+     "    int *best = a;",
+     "    for (int *p = a; p < a + 4; p++) {",
+     "            if (p > best) best = p;",
+     "    }",
+     "    printf(\"%d\\n\", *best);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "pointer-deref"
+    },
+    "bugLine": 7
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int a[] = {3, 9, 4, 1};",
+     "    int *best = a;",
+     "    for (int *p = a; p < a + 4; p++) {",
+     "            if (p > best) best = p;",
+     "    }",
+     "    std::cout << *best << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "pointer-deref"
+    },
+    "bugLine": 7
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "9",
+   "fixed": {
+    "c": [
+     "#include <stdio.h>",
+     "",
+     "int main(void) {",
+     "    int a[] = {3, 9, 4, 1};",
+     "    int *best = a;",
+     "    for (int *p = a; p < a + 4; p++) {",
+     "            if (*p > *best) best = p;",
+     "    }",
+     "    printf(\"%d\\n\", *best);",
+     "    return 0;",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int a[] = {3, 9, 4, 1};",
+     "    int *best = a;",
+     "    for (int *p = a; p < a + 4; p++) {",
+     "            if (*p > *best) best = p;",
+     "    }",
+     "    std::cout << *best << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "It compares the pointers (addresses) instead of the values they point to; use *p > *best",
+    "correct": true
+   },
+   {
+    "text": "The loop must stop at p <= a + 4",
+    "misconception": "pointer-deref-off",
+    "whyWrong": "That would read one past the end — undefined behaviour."
+   },
+   {
+    "text": "best must start at a + 4",
+    "misconception": "pointer-deref-off",
+    "whyWrong": "a + 4 is one past the end and must not be dereferenced."
+   },
+   {
+    "text": "p++ must be p += sizeof(int)",
+    "misconception": "pointer-byte-arith",
+    "whyWrong": "p++ already moves one element."
+   }
+  ],
+  "explanation": "Later elements have larger addresses, so p > best is always true: best ends at the last element.",
+  "watchedVars": []
+ },
+ {
+  "id": "ptr-004",
+  "subconcepts": [
+   "pointer-difference",
+   "pointer-deref"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "C/C++: a pointer walks a string until the terminating '\\0'. What is printed?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "",
+     "int main(void) {",
+     "    char s[] = \"hello\";",
+     "    char *p = s;",
+     "    while (*p) p++;",
+     "    printf(\"%d %c\\n\", (int) (p - s), *(p - 1));",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "pointer-difference"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    char s[] = \"hello\";",
+     "    char *p = s;",
+     "    while (*p) p++;",
+     "    std::cout << (int) (p - s) << \" \" << *(p - 1) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "pointer-difference"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 o",
+    "correct": true
+   },
+   {
+    "text": "6 o",
+    "misconception": "pointer-byte-arith",
+    "whyWrong": "The loop stops ON the '\\0' (index 5); the length is 5."
+   },
+   {
+    "text": "5 h",
+    "misconception": "pointer-deref-off",
+    "whyWrong": "p − 1 is the last character, 'o'."
+   },
+   {
+    "text": "4 l",
+    "misconception": "pointer-deref-off",
+    "whyWrong": "p ends at index 5."
+   }
+  ],
+  "explanation": "This is how strlen works: advance until '\\0', then subtract the start pointer.",
+  "watchedVars": []
+ },
+ {
+  "id": "ptr-005",
+  "subconcepts": [
+   "pointer-plus-int-scaled"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "int *p points to address 1000 (4-byte int). Where do p + 1 and (char *) p + 1 point?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "1004 and 1001",
+    "correct": true
+   },
+   {
+    "text": "1001 and 1001",
+    "misconception": "pointer-byte-arith",
+    "whyWrong": "Arithmetic scales by the pointee size: int* steps 4 bytes."
+   },
+   {
+    "text": "1004 and 1004",
+    "misconception": "pointer-byte-arith",
+    "whyWrong": "char* steps one byte."
+   },
+   {
+    "text": "1000 and 1000",
+    "misconception": "pointer-byte-arith",
+    "whyWrong": "Adding 1 moves to the next element."
+   }
+  ],
+  "explanation": "p + k = address + k·sizeof(*p). Only pointers into the same array (or one past its end) may be compared or subtracted."
+ }
+]
