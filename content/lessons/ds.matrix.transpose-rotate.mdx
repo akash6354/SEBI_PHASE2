@@ -1,0 +1,146 @@
+---
+node: ds.matrix.transpose-rotate
+title: "Transpose and rotation"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Transpose a square matrix in place.
+- Rotate by 90° clockwise and anticlockwise.
+- Map positions under rotation.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="transpose-in-place,rotate-90-clockwise,rotate-90-anticlockwise,swap-upper-triangle-only">
+
+**Transpose in place:** `for i: for j = i + 1 …: swap(m[i][j], m[j][i])` — upper triangle only.
+
+| Operation | 1 2 3 / 4 5 6 / 7 8 9 becomes |
+| --- | --- |
+| transpose | 1 4 7 / 2 5 8 / 3 6 9 |
+| 90° clockwise = transpose + reverse each row | 7 4 1 / 8 5 2 / 9 6 3 |
+| 90° anticlockwise = transpose + reverse row order | 3 6 9 / 2 5 8 / 1 4 7 |
+
+Clockwise: (i, j) → (j, n − 1 − i).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="transpose-in-place,rotate-90-clockwise,rotate-90-anticlockwise,swap-upper-triangle-only">
+
+**Example 1.** Starting j at 0 swaps each pair twice: the matrix is unchanged.
+
+**Example 2.** Clockwise check: the top-left corner moves to the top-right.
+
+**Example 3.** 180° = reverse the row order and each row.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="In-place transpose of 1 2 3 / 4 5 6 / 7 8 9 swaps m[i][j] with m[j][i] for j… (Python)" lang="python" subconcepts="transpose-in-place,swap-upper-triangle-only"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+
+for i in range(3):
+    for j in range(i + 1, 3):
+        m[i][j], m[j][i] = m[j][i], m[i][j]
+for row in m:
+    for x in row:
+        show(x)
+print(*out)`}
+  output="1 4 7 2 5 8 3 6 9"
+  steps={[
+    { line: 8, note: "Row i becomes column i: 1 4 7 2 5 8 3 6 9.", vars: {} },
+    { line: 13, note: "Program output.", vars: {}, out: "1 4 7 2 5 8 3 6 9" }
+  ]} />
+
+<WorkedExample id="we2" title="Rotate 1 2 3 / 4 5 6 / 7 8 9 by 90° CLOCKWISE: transpose, then reverse each… (Java)" lang="java" subconcepts="rotate-90-clockwise,transpose-in-place"
+  code={`import java.util.*;
+
+public class Main {
+    static int[][] m = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    public static void main(String[] args) {
+        for (int i = 0; i < 3; i++)
+            for (int j = i + 1; j < 3; j++) {
+                int t = m[i][j];
+                m[i][j] = m[j][i];
+                m[j][i] = t;
+            }
+        for (int i = 0; i < 3; i++) {
+            int t = m[i][0];
+            m[i][0] = m[i][2];
+            m[i][2] = t;
+        }
+        for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++) show(m[i][j]);
+        System.out.println();
+    }
+}`}
+  output="7 4 1 8 5 2 9 6 3"
+  steps={[
+    { line: 9, note: "Clockwise = transpose + reverse every row: 7 4 1 8 5 2 9 6 3. The old first column (1 4 7) becomes the first row read bottom-up.", vars: {} },
+    { line: 23, note: "Program output.", vars: {}, out: "7 4 1 8 5 2 9 6 3" }
+  ]} />
+
+<WorkedExample id="we3" title="Rotate 1 2 3 / 4 5 6 / 7 8 9 by 90° ANTI-clockwise: transpose, then reverse… (C)" lang="c" subconcepts="rotate-90-anticlockwise,transpose-in-place"
+  code={`#include <stdio.h>
+static int m[3][3] = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+static int first = 1;
+static void show(int v) { printf(first ? "%d" : " %d", v); first = 0; }
+int main(void) {
+    for (int i = 0; i < 3; i++)
+        for (int j = i + 1; j < 3; j++) {
+            int t = m[i][j];
+            m[i][j] = m[j][i];
+            m[j][i] = t;
+        }
+    for (int j = 0; j < 3; j++) {
+        int t = m[0][j];
+        m[0][j] = m[2][j];
+        m[2][j] = t;
+    }
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 3; j++) show(m[i][j]);
+    printf("\\n");
+    return 0;
+}`}
+  output="3 6 9 2 5 8 1 4 7"
+  steps={[
+    { line: 7, note: "Anti-clockwise = transpose + reverse the column order (equivalently, reverse rows top-to-bottom after transposing): 3 6 9 2 5 8 1 4 7.", vars: {} },
+    { line: 21, note: "Program output.", vars: {}, out: "3 6 9 2 5 8 1 4 7" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="transpose-in-place,rotate-90-clockwise,rotate-90-anticlockwise,swap-upper-triangle-only">
+
+<Trap title="Swap once" misconception="transpose-double-swap">Only j > i.</Trap>
+
+<Trap title="Rotation recipes" misconception="rotate-transpose-confused">Transpose alone is a reflection.</Trap>
+
+<Trap title="Direction" misconception="rotate-direction-confused">Reverse rows (cw) vs reverse row order (acw).</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="transpose-in-place,rotate-90-clockwise,rotate-90-anticlockwise,swap-upper-triangle-only">
+
+<CheatSheet>
+
+- transpose: j from i + 1
+- cw: transpose + reverse rows
+- acw: transpose + reverse row order
+- (i, j) → (j, n−1−i) clockwise
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="transpose-in-place,rotate-90-clockwise,rotate-90-anticlockwise,swap-upper-triangle-only">
+
+<CheckYourself ids="mxt-001,mxt-002,mxt-003,mxt-004" />
+
+</Section>

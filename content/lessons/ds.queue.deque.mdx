@@ -1,0 +1,105 @@
+---
+node: ds.queue.deque
+title: "Deque (double-ended queue)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Use deques in Python, Java and C++.
+- Know restricted deques.
+- Apply a deque to sliding-window maxima.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="deque-both-ends,deque-input-output-restricted,deque-lang-apis,deque-sliding-max">
+
+| | add front | add back | remove front | remove back |
+| --- | --- | --- | --- | --- |
+| Python `collections.deque` | appendleft | append | popleft | pop |
+| Java `ArrayDeque` | addFirst | addLast | pollFirst | pollLast |
+| C++ `std::deque` | push_front | push_back | pop_front | pop_back |
+
+All O(1). Input-restricted: insert at one end only; output-restricted: delete at one end only.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="deque-both-ends,deque-input-output-restricted,deque-lang-apis,deque-sliding-max">
+
+**Example 1.** [3] → add 5 back, 1 front, 7 back → 1 3 5 7; popleft 1, pop 7 → 3 5.
+
+**Example 2.** Sliding max (k = 3) of 1 3 −1 −3 5 3 6 7 → 3 3 5 5 6 7.
+
+**Example 3.** Python list.insert(0, x) is O(n): use deque.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="A deque starts as [3]; then add 5 at the back, 1 at the front, 7 at the… (Python)" lang="python" subconcepts="deque-both-ends,deque-lang-apis"
+  code={`from collections import deque
+
+d = deque([3])
+d.append(5)
+d.appendleft(1)
+d.append(7)
+a = d.popleft()
+b = d.pop()
+print(a, b, *d)`}
+  output="1 7 3 5"
+  steps={[
+    { line: 5, note: "After the adds: 1 3 5 7. popleft → 1, pop → 7, left: 3 5 → 1 7 3 5.", vars: {} },
+    { line: 9, note: "Program output.", vars: {}, out: "1 7 3 5" }
+  ]} />
+
+<WorkedExample id="we2" title="Sliding-window maximum with a deque of indices (values decreasing from front… (Java)" lang="java" subconcepts="deque-sliding-max"
+  code={`import java.util.*;
+
+public class Main {
+    static int[] a = {1, 3, -1, -3, 5, 3, 6, 7};
+    static int n = 8, k = 3;
+    static int[] dq = new int[8];
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    public static void main(String[] args) {
+        int head = 0, tail = 0;
+        for (int i = 0; i < n; i++) {
+            while (tail > head && a[dq[tail - 1]] <= a[i]) tail--;
+            dq[tail++] = i;
+            if (dq[head] <= i - k) head++;
+            if (i >= k - 1) show(a[dq[head]]);
+        }
+        System.out.println();
+    }
+}`}
+  output="3 3 5 5 6 7"
+  steps={[
+    { line: 12, note: "Pop smaller values from the back, drop the front when it leaves the window; the front is always the window max: 3 3 5 5 6 7. Each index enters and leaves once: O(n).", vars: {} },
+    { line: 19, note: "Program output.", vars: {}, out: "3 3 5 5 6 7" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="deque-both-ends,deque-input-output-restricted,deque-lang-apis,deque-sliding-max">
+
+<Trap title="Which end" misconception="deque-end-confused">Front vs back operations.</Trap>
+
+<Trap title="Sliding window" misconception="deque-sliding-misread">Pop smaller from the back; drop indices that left the window.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="deque-both-ends,deque-input-output-restricted,deque-lang-apis,deque-sliding-max">
+
+<CheatSheet>
+
+- deque: O(1) at both ends
+- Python deque / Java ArrayDeque / C++ std::deque
+- sliding max: decreasing index deque, O(n)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="deque-both-ends,deque-input-output-restricted,deque-lang-apis,deque-sliding-max">
+
+<CheckYourself ids="dqu-001,dqu-002" />
+
+</Section>

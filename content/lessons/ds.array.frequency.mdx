@@ -1,0 +1,147 @@
+---
+node: ds.array.frequency
+title: "Frequency counting"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Count values with an array or a map.
+- Find a majority element in O(1) space.
+- Find the first repeating element.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="count-array,frequency-map,majority-element,first-repeating">
+
+**Count array** (small range): `cnt[a[i]]++`. **Map** (large range): `freq[x] = freq.get(x, 0) + 1`.
+
+**Boyer–Moore majority vote:**
+
+```c
+for each x: if (votes == 0) cand = x;  votes += (x == cand) ? 1 : -1;
+then verify that cand occurs > n/2 times
+```
+
+**First repeating element:** earliest element whose value occurs again later — 5 in 5 3 4 3 5 (count everything, then scan for the first count > 1).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="count-array,frequency-map,majority-element,first-repeating">
+
+**Example 1.** 3 1 3 2 1 3 0: most frequent 3 (3 times); cnt[2] = 1.
+
+**Example 2.** 2 2 1 1 2 2 3: candidate 2, verified (4 > 3).
+
+**Example 3.** Values up to 10⁹: use a hash map, not an array.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Digits 3 1 3 2 1 3 0 are counted in cnt[0 … 9]. The most frequent digit, its… (Python)" lang="python" subconcepts="count-array"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+a = [3, 1, 3, 2, 1, 3, 0]
+n = 7
+
+cnt = [0] * 10
+for x in a:
+    cnt[x] += 1
+best = 0
+for v in range(1, 10):
+    if cnt[v] > cnt[best]:
+        best = v
+show(best)
+show(cnt[best])
+show(cnt[2])
+print(*out)`}
+  output="3 3 1"
+  steps={[
+    { line: 10, note: "A count array indexed by value tallies in one pass (values 0 … 9 here): 3 3 1.", vars: {} },
+    { line: 18, note: "Program output.", vars: {}, out: "3 3 1" }
+  ]} />
+
+<WorkedExample id="we2" title="Boyer–Moore majority vote on 2 2 1 1 2 2 3, then a second pass checks that… (Java)" lang="java" subconcepts="majority-element"
+  code={`import java.util.*;
+
+public class Main {
+    static int[] a = {2, 2, 1, 1, 2, 2, 3};
+    static int n = 7;
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    public static void main(String[] args) {
+        int cand = 0, votes = 0;
+        for (int i = 0; i < n; i++) {
+            if (votes == 0) cand = a[i];
+            votes += (a[i] == cand) ? 1 : -1;
+        }
+        int c = 0;
+        for (int i = 0; i < n; i++) if (a[i] == cand) c++;
+        show(cand);
+        show(c > n / 2 ? 1 : 0);
+        System.out.println();
+    }
+}`}
+  output="2 1"
+  steps={[
+    { line: 11, note: "Pairs of different values cancel; a true majority survives. The second pass verifies (needed when no majority exists). O(n) time, O(1) space.", vars: {} },
+    { line: 20, note: "Program output.", vars: {}, out: "2 1" }
+  ]} />
+
+<WorkedExample id="we3" title="'First repeating element' = the earliest element whose value occurs again… (C)" lang="c" subconcepts="first-repeating"
+  code={`#include <stdio.h>
+static int a[] = {5, 3, 4, 3, 5};
+static int n = 5;
+static int first = 1;
+static void show(int v) { printf(first ? "%d" : " %d", v); first = 0; }
+int main(void) {
+    int ans = -1;
+    for (int i = 0; i < n && ans == -1; i++)
+        for (int j = i + 1; j < n; j++)
+            if (a[j] == a[i]) {
+                ans = a[i];
+                break;
+            }
+    show(ans);
+    printf("\\n");
+    return 0;
+}`}
+  output="5"
+  steps={[
+    { line: 10, note: "Element at index 0 (5) occurs again at index 4 → 5. A hash-count version: count all, then scan for the first count > 1 — O(n).", vars: {} },
+    { line: 17, note: "Program output.", vars: {}, out: "5" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="count-array,frequency-map,majority-element,first-repeating">
+
+<Trap title="Majority candidate" misconception="majority-last-element">It changes only when votes reach 0.</Trap>
+
+<Trap title="Verify" misconception="majority-verify-skipped">Without a majority the candidate is meaningless.</Trap>
+
+<Trap title="First repeating vs first duplicate seen" misconception="first-dup-vs-first-repeated">Earliest element that repeats ≠ first second copy found.</Trap>
+
+<Trap title="Counting" misconception="frequency-miscount">Recount carefully.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="count-array,frequency-map,majority-element,first-repeating">
+
+<CheatSheet>
+
+- count array O(n + k)
+- map for big ranges
+- Boyer–Moore: O(n), O(1), verify
+- first repeating: count then scan
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="count-array,frequency-map,majority-element,first-repeating">
+
+<CheckYourself ids="afr-001,afr-002,afr-003" />
+
+</Section>

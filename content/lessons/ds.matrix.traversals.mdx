@@ -1,0 +1,139 @@
+---
+node: ds.matrix.traversals
+title: "Matrix traversals"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Walk a matrix in spiral and boundary order.
+- Sum and list diagonals and anti-diagonals.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="spiral-traversal,diagonal-traversal,boundary-traversal,anti-diagonal">
+
+**Spiral:** keep four boundaries (top, bottom, left, right); go right, down, left, up, shrinking each after use, with guards for the last row/column.
+
+1 2 3 4 / 5 6 7 8 / 9 10 11 12 → 1 2 3 4 8 12 11 10 9 5 6 7.
+
+**Diagonals:** main m[i][i]; anti m[i][n − 1 − i]; cells with the same i + j form one anti-diagonal (r + c − 1 of them).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="spiral-traversal,diagonal-traversal,boundary-traversal,anti-diagonal">
+
+**Example 1.** Boundary of 3 × 3: 1 2 3 6 9 8 7 4 (8 cells = 2(r + c) − 4).
+
+**Example 2.** Diagonal sums of 1..9: 15 and 15; all diagonal cells 25 (centre once).
+
+**Example 3.** Anti-diagonals in order: 1 | 2 4 | 3 5 7 | 6 8 | 9.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Spiral traversal of the 3 × 4 matrix 1 2 3 4 / 5 6 7 8 / 9 10 11 12… (Python)" lang="python" subconcepts="spiral-traversal"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+m = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]
+
+top, bot, left, right = 0, 2, 0, 3
+while top <= bot and left <= right:
+    for j in range(left, right + 1):
+        show(m[top][j])
+    top += 1
+    for i in range(top, bot + 1):
+        show(m[i][right])
+    right -= 1
+    if top <= bot:
+        for j in range(right, left - 1, -1):
+            show(m[bot][j])
+        bot -= 1
+    if left <= right:
+        for i in range(bot, top - 1, -1):
+            show(m[i][left])
+        left += 1
+print(*out)`}
+  output="1 2 3 4 8 12 11 10 9 5 6 7"
+  steps={[
+    { line: 15, note: "Right along the top, down the right side, left along the bottom, up the left side, then repeat inside: 1 2 3 4 8 12 11 10 9 5 6 7.", vars: {} },
+    { line: 23, note: "Program output.", vars: {}, out: "1 2 3 4 8 12 11 10 9 5 6 7" }
+  ]} />
+
+<WorkedExample id="we2" title="For 1 2 3 / 4 5 6 / 7 8 9: the main-diagonal sum, the anti-diagonal sum, and… (Java)" lang="java" subconcepts="diagonal-traversal,anti-diagonal"
+  code={`import java.util.*;
+
+public class Main {
+    static int[][] m = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    public static void main(String[] args) {
+        int p = 0, s = 0;
+        for (int i = 0; i < 3; i++) {
+            p += m[i][i];
+            s += m[i][2 - i];
+        }
+        show(p);
+        show(s);
+        show(p + s - m[1][1]);
+        System.out.println();
+    }
+}`}
+  output="15 15 25"
+  steps={[
+    { line: 11, note: "Main diagonal m[i][i]; anti-diagonal m[i][n−1−i]. Output 15 15 25.", vars: {} },
+    { line: 18, note: "Program output.", vars: {}, out: "15 15 25" }
+  ]} />
+
+<WorkedExample id="we3" title="Boundary traversal of 1 2 3 / 4 5 6 / 7 8 9, clockwise from the top-left,… (C)" lang="c" subconcepts="boundary-traversal"
+  code={`#include <stdio.h>
+static int m[3][3] = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+static int first = 1;
+static void show(int v) { printf(first ? "%d" : " %d", v); first = 0; }
+int main(void) {
+    for (int j = 0; j < 3; j++) show(m[0][j]);
+    for (int i = 1; i < 3; i++) show(m[i][2]);
+    for (int j = 1; j >= 0; j--) show(m[2][j]);
+    show(m[1][0]);
+    printf("\\n");
+    return 0;
+}`}
+  output="1 2 3 6 9 8 7 4"
+  steps={[
+    { line: 8, note: "Top row, right column (without the corner), bottom row reversed, left column upward: 1 2 3 6 9 8 7 4 — 2(r + c) − 4 = 8 cells.", vars: {} },
+    { line: 12, note: "Program output.", vars: {}, out: "1 2 3 6 9 8 7 4" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="spiral-traversal,diagonal-traversal,boundary-traversal,anti-diagonal">
+
+<Trap title="Don't repeat" misconception="spiral-repeat">Guards stop double-printing.</Trap>
+
+<Trap title="Direction" misconception="spiral-direction">Start rightwards along the top.</Trap>
+
+<Trap title="Centre once" misconception="diagonal-centre-twice">Odd n: subtract the centre.</Trap>
+
+<Trap title="i + j" misconception="anti-diagonal-index">Anti-diagonals share i + j.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="spiral-traversal,diagonal-traversal,boundary-traversal,anti-diagonal">
+
+<CheatSheet>
+
+- spiral: 4 boundaries + guards
+- boundary: 2(r + c) − 4 cells
+- main m[i][i], anti m[i][n−1−i]
+- anti-diagonal key: i + j
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="spiral-traversal,diagonal-traversal,boundary-traversal,anti-diagonal">
+
+<CheckYourself ids="mxv-001,mxv-002,mxv-003,mxv-004" />
+
+</Section>
