@@ -1,0 +1,417 @@
+[
+ {
+  "id": "lrh-001",
+  "subconcepts": [
+   "rehash-threshold",
+   "table-resize"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "A table starts with capacity 16 and doubles as soon as size / capacity exceeds 0.75 (Java HashMap's default threshold). 30 keys are inserted. The number of resizes and the final capacity are printed. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "out = []",
+     "def show(v):",
+     "    out.append(str(v))",
+     "",
+     "cap = 16",
+     "size = 0",
+     "resizes = 0",
+     "",
+     "for i in range(30):",
+     "    size += 1",
+     "    if size * 4 > cap * 3:",
+     "        cap *= 2",
+     "        resizes += 1",
+     "show(resizes)",
+     "show(cap)",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "11": "rehash-threshold"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int cap = 16;",
+     "    static int size = 0;",
+     "    static int resizes = 0;",
+     "    static boolean first = true;",
+     "    static void show(int v) { System.out.print((first ? \"\" : \" \") + v); first = false; }",
+     "    public static void main(String[] args) {",
+     "        for (int i = 0; i < 30; i++) {",
+     "            size++;",
+     "            if (size * 4 > cap * 3) {",
+     "                cap *= 2;",
+     "                resizes++;",
+     "            }",
+     "        }",
+     "        show(resizes);",
+     "        show(cap);",
+     "        System.out.println();",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "rehash-threshold"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "static int cap = 16;",
+     "static int size = 0;",
+     "static int resizes = 0;",
+     "static bool first = true;",
+     "static void show(int v) { std::cout << (first ? \"\" : \" \") << v; first = false; }",
+     "int main() {",
+     "    for (int i = 0; i < 30; i++) {",
+     "        size++;",
+     "        if (size * 4 > cap * 3) {",
+     "            cap *= 2;",
+     "            resizes++;",
+     "        }",
+     "    }",
+     "    show(resizes);",
+     "    show(cap);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "rehash-threshold"
+    }
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "static int cap = 16;",
+     "static int size = 0;",
+     "static int resizes = 0;",
+     "static int first = 1;",
+     "static void show(int v) { printf(first ? \"%d\" : \" %d\", v); first = 0; }",
+     "int main(void) {",
+     "    for (int i = 0; i < 30; i++) {",
+     "        size++;",
+     "        if (size * 4 > cap * 3) {",
+     "            cap *= 2;",
+     "            resizes++;",
+     "        }",
+     "    }",
+     "    show(resizes);",
+     "    show(cap);",
+     "    printf(\"\\n\");",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "rehash-threshold"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 64",
+    "correct": true
+   },
+   {
+    "text": "1 32",
+    "misconception": "threshold-miscount",
+    "whyWrong": "After the first resize the threshold is 24; the 25th key triggers a second resize."
+   },
+   {
+    "text": "3 128",
+    "misconception": "threshold-miscount",
+    "whyWrong": "The third resize would need more than 48 keys."
+   },
+   {
+    "text": "2 32",
+    "misconception": "threshold-miscount",
+    "whyWrong": "Two doublings of 16 give 64."
+   }
+  ],
+  "explanation": "Resize at size 13 (> 12) → 32, then at size 25 (> 24) → 64: 2 64.",
+  "watchedVars": [
+   "size",
+   "cap"
+  ]
+ },
+ {
+  "id": "lrh-002",
+  "subconcepts": [
+   "rehash-cost-amortized",
+   "table-resize"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "A table starts with capacity 1 and doubles when it is full, re-inserting (moving) every existing key. count(n) returns the total number of moves while inserting n keys. What does count(n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def count(n):",
+     "    cap, size, moves = 1, 0, 0",
+     "    for i in range(n):",
+     "        if size == cap:",
+     "            moves += size",
+     "            cap *= 2",
+     "        size += 1",
+     "    return moves"
+    ],
+    "verifyCode": [
+     "def count(n):",
+     "    cap, size, moves = 1, 0, 0",
+     "    for i in range(n):",
+     "        if size == cap:",
+     "            moves += size",
+     "            cap *= 2",
+     "        size += 1",
+     "    return moves",
+     "for t in [1, 2, 3, 4, 5, 8, 9, 17, 100, 1000]:",
+     "    print(count(t))"
+    ],
+    "lineTags": {
+     "5": "rehash-cost-amortized"
+    }
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "long count(long n) {",
+     "    long cap = 1, size = 0, moves = 0;",
+     "    for (long i = 0; i < n; i++) {",
+     "        if (size == cap) {",
+     "            moves += size;",
+     "            cap *= 2;",
+     "        }",
+     "        size++;",
+     "    }",
+     "    return moves;",
+     "}"
+    ],
+    "verifyCode": [
+     "#include <stdio.h>",
+     "long count(long n) {",
+     "    long cap = 1, size = 0, moves = 0;",
+     "    for (long i = 0; i < n; i++) {",
+     "        if (size == cap) {",
+     "            moves += size;",
+     "            cap *= 2;",
+     "        }",
+     "        size++;",
+     "    }",
+     "    return moves;",
+     "}",
+     "int main(void) {",
+     "    long t[] = {1, 2, 3, 4, 5, 8, 9, 17, 100, 1000};",
+     "    for (int k = 0; k < 10; k++) printf(\"%ld\\n\", count(t[k]));",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "rehash-cost-amortized"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "long count(long n) {",
+     "    long cap = 1, size = 0, moves = 0;",
+     "    for (long i = 0; i < n; i++) {",
+     "        if (size == cap) {",
+     "            moves += size;",
+     "            cap *= 2;",
+     "        }",
+     "        size++;",
+     "    }",
+     "    return moves;",
+     "}"
+    ],
+    "verifyCode": [
+     "#include <iostream>",
+     "long count(long n) {",
+     "    long cap = 1, size = 0, moves = 0;",
+     "    for (long i = 0; i < n; i++) {",
+     "        if (size == cap) {",
+     "            moves += size;",
+     "            cap *= 2;",
+     "        }",
+     "        size++;",
+     "    }",
+     "    return moves;",
+     "}",
+     "int main() {",
+     "    for (long t : {1, 2, 3, 4, 5, 8, 9, 17, 100, 1000}) std::cout << count(t) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "rehash-cost-amortized"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static long count(long n) {",
+     "        long cap = 1, size = 0, moves = 0;",
+     "        for (long i = 0; i < n; i++) {",
+     "            if (size == cap) {",
+     "                moves += size;",
+     "                cap *= 2;",
+     "            }",
+     "            size++;",
+     "        }",
+     "        return moves;",
+     "    }",
+     "}"
+    ],
+    "verifyCode": [
+     "public class Main {",
+     "    static long count(long n) {",
+     "        long cap = 1, size = 0, moves = 0;",
+     "        for (long i = 0; i < n; i++) {",
+     "            if (size == cap) {",
+     "                moves += size;",
+     "                cap *= 2;",
+     "            }",
+     "            size++;",
+     "        }",
+     "        return moves;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        for (long t : new long[] {1, 2, 3, 4, 5, 8, 9, 17, 100, 1000}) System.out.println(count(t));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "rehash-cost-amortized"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "The smallest power of two ≥ n, minus 1 (always < 2n)",
+    "correct": true,
+    "code": {
+     "python": [
+      "import math",
+      "for n in [1, 2, 3, 4, 5, 8, 9, 17, 100, 1000]:",
+      "    print((1 << (n - 1).bit_length()) - 1)"
+     ]
+    }
+   },
+   {
+    "text": "n(n − 1)/2",
+    "misconception": "rehash-cost-quadratic",
+    "whyWrong": "Resizes happen only at powers of two, not on every insert.",
+    "code": {
+     "python": [
+      "import math",
+      "for n in [1, 2, 3, 4, 5, 8, 9, 17, 100, 1000]:",
+      "    print(n * (n - 1) // 2)"
+     ]
+    }
+   },
+   {
+    "text": "n log₂ n",
+    "misconception": "rehash-cost-quadratic",
+    "whyWrong": "Each key is moved O(1) times on average, not log n times.",
+    "code": {
+     "python": [
+      "import math",
+      "for n in [1, 2, 3, 4, 5, 8, 9, 17, 100, 1000]:",
+      "    print(n * (n.bit_length() - 1))"
+     ]
+    }
+   },
+   {
+    "text": "n − 1",
+    "misconception": "rehash-cost-quadratic",
+    "whyWrong": "Moves are 1 + 2 + 4 + … up to the last power of two below n.",
+    "code": {
+     "python": [
+      "import math",
+      "for n in [1, 2, 3, 4, 5, 8, 9, 17, 100, 1000]:",
+      "    print(n - 1)"
+     ]
+    }
+   }
+  ],
+  "explanation": "1 + 2 + 4 + … + 2ᵏ < 2n moves for n inserts → O(1) amortised per insert.",
+  "watchedVars": [
+   "c"
+  ]
+ },
+ {
+  "id": "lrh-003",
+  "subconcepts": [
+   "load-factor"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "A chained hash table has 40 keys in 16 buckets. What is the load factor, and the expected chain length for a successful search under uniform hashing?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "α = 2.5; a successful search inspects about 1 + α/2 ≈ 2.25 keys",
+    "correct": true
+   },
+   {
+    "text": "α = 0.4",
+    "misconception": "load-factor-inverted",
+    "whyWrong": "α = n / m = keys / buckets."
+   },
+   {
+    "text": "α = 2.5; every search inspects 40 keys",
+    "misconception": "load-factor-inverted",
+    "whyWrong": "Keys are spread over 16 chains."
+   },
+   {
+    "text": "α = 56",
+    "misconception": "load-factor-inverted",
+    "whyWrong": "α is a ratio, not a sum."
+   }
+  ],
+  "explanation": "Chaining works with α > 1; open addressing needs α < 1 and degrades sharply as α → 1."
+ },
+ {
+  "id": "lrh-004",
+  "subconcepts": [
+   "table-resize",
+   "rehash-threshold"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Why must every key be re-inserted (rehashed) when the table grows, instead of copying buckets as they are?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The bucket index is hash mod capacity, so most keys belong in a different bucket after the capacity changes",
+    "correct": true
+   },
+   {
+    "text": "Because the hash function itself changes",
+    "misconception": "rehash-why-wrong",
+    "whyWrong": "The hash code stays the same; the modulus changes."
+   },
+   {
+    "text": "To sort the keys",
+    "misconception": "rehash-why-wrong",
+    "whyWrong": "Hash tables are unordered."
+   },
+   {
+    "text": "It is not needed; buckets are copied as is",
+    "misconception": "rehash-why-wrong",
+    "whyWrong": "Lookups would then search the wrong bucket."
+   }
+  ],
+  "explanation": "Example: key 21 is in bucket 21 mod 8 = 5, but after growing to 16 it belongs in bucket 5 … key 13 moves from 5 to 13."
+ }
+]

@@ -1,0 +1,704 @@
+[
+ {
+  "id": "inv-001",
+  "subconcepts": [
+   "inversion-definition",
+   "inversions-brute-force"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "An inversion is a pair i < j with x[i] > x[j]. The brute-force count is printed for 2 4 1 3 5 and for 5 4 3 2 1. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "out = []",
+     "def show(v):",
+     "    out.append(str(v))",
+     "",
+     "def inv(x):",
+     "    return sum(1 for i in range(len(x)) for j in range(i + 1, len(x)) if x[i] > x[j])",
+     "",
+     "show(inv([2, 4, 1, 3, 5]))",
+     "show(inv([5, 4, 3, 2, 1]))",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "6": "inversion-definition"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int[] a = {2, 4, 1, 3, 5};",
+     "    static int[] b = {5, 4, 3, 2, 1};",
+     "    static boolean first = true;",
+     "    static void show(int v) { System.out.print((first ? \"\" : \" \") + v); first = false; }",
+     "    static int inv(int[] x, int n) {",
+     "        int c = 0;",
+     "        for (int i = 0; i < n; i++)",
+     "            for (int j = i + 1; j < n; j++)",
+     "                if (x[i] > x[j]) c++;",
+     "        return c;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        show(inv(a, 5));",
+     "        show(inv(b, 5));",
+     "        System.out.println();",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "inversion-definition"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "static int a[] = {2, 4, 1, 3, 5};",
+     "static int b[] = {5, 4, 3, 2, 1};",
+     "static bool first = true;",
+     "static void show(int v) { std::cout << (first ? \"\" : \" \") << v; first = false; }",
+     "int inv(const int x[], int n) {",
+     "    int c = 0;",
+     "    for (int i = 0; i < n; i++)",
+     "        for (int j = i + 1; j < n; j++)",
+     "            if (x[i] > x[j]) c++;",
+     "    return c;",
+     "}",
+     "int main() {",
+     "    show(inv(a, 5));",
+     "    show(inv(b, 5));",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "inversion-definition"
+    }
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "static int a[] = {2, 4, 1, 3, 5};",
+     "static int b[] = {5, 4, 3, 2, 1};",
+     "static int first = 1;",
+     "static void show(int v) { printf(first ? \"%d\" : \" %d\", v); first = 0; }",
+     "int inv(const int x[], int n) {",
+     "    int c = 0;",
+     "    for (int i = 0; i < n; i++)",
+     "        for (int j = i + 1; j < n; j++)",
+     "            if (x[i] > x[j]) c++;",
+     "    return c;",
+     "}",
+     "int main(void) {",
+     "    show(inv(a, 5));",
+     "    show(inv(b, 5));",
+     "    printf(\"\\n\");",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "inversion-definition"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 10",
+    "correct": true
+   },
+   {
+    "text": "2 10",
+    "misconception": "inversion-miscount",
+    "whyWrong": "Pairs (2,1), (4,1), (4,3): 3."
+   },
+   {
+    "text": "3 5",
+    "misconception": "inversion-miscount",
+    "whyWrong": "Reversed order: every one of the 5·4/2 = 10 pairs is inverted."
+   },
+   {
+    "text": "3 20",
+    "misconception": "inversion-miscount",
+    "whyWrong": "Unordered pairs are counted once: n(n − 1)/2 = 10."
+   }
+  ],
+  "explanation": "Brute force checks all n(n − 1)/2 pairs: 3 10. Sorted → 0, reversed → maximum n(n − 1)/2.",
+  "watchedVars": [
+   "i",
+   "j"
+  ]
+ },
+ {
+  "id": "inv-002",
+  "subconcepts": [
+   "inversions-during-merge"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Merge sort counts inversions: whenever an element from the RIGHT half is copied before remaining left-half elements, it adds mid − i + 1. The count and the sorted array of 1 20 6 4 5 are printed. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "out = []",
+     "def show(v):",
+     "    out.append(str(v))",
+     "",
+     "a = [1, 20, 6, 4, 5]",
+     "tmp = [0, 0, 0, 0, 0]",
+     "n = 5",
+     "cnt = 0",
+     "",
+     "def msort(lo, hi):",
+     "    global cnt",
+     "    if lo >= hi:",
+     "        return",
+     "    mid = (lo + hi) // 2",
+     "    msort(lo, mid)",
+     "    msort(mid + 1, hi)",
+     "    i, j, out2 = lo, mid + 1, []",
+     "    while i <= mid and j <= hi:",
+     "        if a[i] <= a[j]:",
+     "            out2.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            cnt += mid - i + 1",
+     "            out2.append(a[j])",
+     "            j += 1",
+     "    out2 += a[i:mid + 1] + a[j:hi + 1]",
+     "    a[lo:hi + 1] = out2",
+     "",
+     "msort(0, n - 1)",
+     "show(cnt)",
+     "for x in a:",
+     "    show(x)",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "23": "inversions-during-merge"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int[] a = {1, 20, 6, 4, 5};",
+     "    static int[] tmp = {0, 0, 0, 0, 0};",
+     "    static int n = 5;",
+     "    static int cnt = 0;",
+     "    static boolean first = true;",
+     "    static void show(int v) { System.out.print((first ? \"\" : \" \") + v); first = false; }",
+     "    static void msort(int lo, int hi) {",
+     "        if (lo >= hi) return;",
+     "        int mid = (lo + hi) / 2;",
+     "        msort(lo, mid);",
+     "        msort(mid + 1, hi);",
+     "        int i = lo, j = mid + 1, k = lo;",
+     "        while (i <= mid && j <= hi) {",
+     "            if (a[i] <= a[j]) tmp[k++] = a[i++];",
+     "            else {",
+     "                cnt += mid - i + 1;",
+     "                tmp[k++] = a[j++];",
+     "            }",
+     "        }",
+     "        while (i <= mid) tmp[k++] = a[i++];",
+     "        while (j <= hi) tmp[k++] = a[j++];",
+     "        for (k = lo; k <= hi; k++) a[k] = tmp[k];",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        msort(0, n - 1);",
+     "        show(cnt);",
+     "        for (int i = 0; i < n; i++) show(a[i]);",
+     "        System.out.println();",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "19": "inversions-during-merge"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "static int a[] = {1, 20, 6, 4, 5};",
+     "static int tmp[] = {0, 0, 0, 0, 0};",
+     "static int n = 5;",
+     "static int cnt = 0;",
+     "static bool first = true;",
+     "static void show(int v) { std::cout << (first ? \"\" : \" \") << v; first = false; }",
+     "void msort(int lo, int hi) {",
+     "    if (lo >= hi) return;",
+     "    int mid = (lo + hi) / 2;",
+     "    msort(lo, mid);",
+     "    msort(mid + 1, hi);",
+     "    int i = lo, j = mid + 1, k = lo;",
+     "    while (i <= mid && j <= hi) {",
+     "        if (a[i] <= a[j]) tmp[k++] = a[i++];",
+     "        else {",
+     "            cnt += mid - i + 1;",
+     "            tmp[k++] = a[j++];",
+     "        }",
+     "    }",
+     "    while (i <= mid) tmp[k++] = a[i++];",
+     "    while (j <= hi) tmp[k++] = a[j++];",
+     "    for (k = lo; k <= hi; k++) a[k] = tmp[k];",
+     "}",
+     "int main() {",
+     "    msort(0, n - 1);",
+     "    show(cnt);",
+     "    for (int i = 0; i < n; i++) show(a[i]);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "inversions-during-merge"
+    }
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "static int a[] = {1, 20, 6, 4, 5};",
+     "static int tmp[] = {0, 0, 0, 0, 0};",
+     "static int n = 5;",
+     "static int cnt = 0;",
+     "static int first = 1;",
+     "static void show(int v) { printf(first ? \"%d\" : \" %d\", v); first = 0; }",
+     "void msort(int lo, int hi) {",
+     "    if (lo >= hi) return;",
+     "    int mid = (lo + hi) / 2;",
+     "    msort(lo, mid);",
+     "    msort(mid + 1, hi);",
+     "    int i = lo, j = mid + 1, k = lo;",
+     "    while (i <= mid && j <= hi) {",
+     "        if (a[i] <= a[j]) tmp[k++] = a[i++];",
+     "        else {",
+     "            cnt += mid - i + 1;",
+     "            tmp[k++] = a[j++];",
+     "        }",
+     "    }",
+     "    while (i <= mid) tmp[k++] = a[i++];",
+     "    while (j <= hi) tmp[k++] = a[j++];",
+     "    for (k = lo; k <= hi; k++) a[k] = tmp[k];",
+     "}",
+     "int main(void) {",
+     "    msort(0, n - 1);",
+     "    show(cnt);",
+     "    for (int i = 0; i < n; i++) show(a[i]);",
+     "    printf(\"\\n\");",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "inversions-during-merge"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 1 4 5 6 20",
+    "correct": true
+   },
+   {
+    "text": "4 1 4 5 6 20",
+    "misconception": "inversion-miscount",
+    "whyWrong": "(20,6), (20,4), (20,5), (6,4), (6,5): 5 inversions."
+   },
+   {
+    "text": "3 1 4 5 6 20",
+    "misconception": "merge-count-one",
+    "whyWrong": "Counting 1 per right-half copy misses that it jumps over every remaining left element."
+   },
+   {
+    "text": "5 1 20 6 4 5",
+    "misconception": "inversion-miscount",
+    "whyWrong": "The array is sorted as a side effect."
+   }
+  ],
+  "explanation": "A right element placed before the remaining left elements a[i … mid] forms mid − i + 1 inversions at once: 5 1 4 5 6 20. Total O(n log n).",
+  "watchedVars": [
+   "i",
+   "j",
+   "cnt"
+  ]
+ },
+ {
+  "id": "inv-003",
+  "subconcepts": [
+   "inversions-during-merge"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "The merge-sort inversion counter should print 5 for 1 20 6 4 5 (followed by the sorted array) but prints 3 1 4 5 6 20. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "out = []",
+     "def show(v):",
+     "    out.append(str(v))",
+     "",
+     "a = [1, 20, 6, 4, 5]",
+     "tmp = [0, 0, 0, 0, 0]",
+     "n = 5",
+     "cnt = 0",
+     "",
+     "def msort(lo, hi):",
+     "    global cnt",
+     "    if lo >= hi:",
+     "        return",
+     "    mid = (lo + hi) // 2",
+     "    msort(lo, mid)",
+     "    msort(mid + 1, hi)",
+     "    i, j, out2 = lo, mid + 1, []",
+     "    while i <= mid and j <= hi:",
+     "        if a[i] <= a[j]:",
+     "            out2.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            cnt += 1",
+     "            out2.append(a[j])",
+     "            j += 1",
+     "    out2 += a[i:mid + 1] + a[j:hi + 1]",
+     "    a[lo:hi + 1] = out2",
+     "",
+     "msort(0, n - 1)",
+     "show(cnt)",
+     "for x in a:",
+     "    show(x)",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "23": "inversions-during-merge"
+    },
+    "bugLine": 23
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int[] a = {1, 20, 6, 4, 5};",
+     "    static int[] tmp = {0, 0, 0, 0, 0};",
+     "    static int n = 5;",
+     "    static int cnt = 0;",
+     "    static boolean first = true;",
+     "    static void show(int v) { System.out.print((first ? \"\" : \" \") + v); first = false; }",
+     "    static void msort(int lo, int hi) {",
+     "        if (lo >= hi) return;",
+     "        int mid = (lo + hi) / 2;",
+     "        msort(lo, mid);",
+     "        msort(mid + 1, hi);",
+     "        int i = lo, j = mid + 1, k = lo;",
+     "        while (i <= mid && j <= hi) {",
+     "            if (a[i] <= a[j]) tmp[k++] = a[i++];",
+     "            else {",
+     "                cnt += 1;",
+     "                tmp[k++] = a[j++];",
+     "            }",
+     "        }",
+     "        while (i <= mid) tmp[k++] = a[i++];",
+     "        while (j <= hi) tmp[k++] = a[j++];",
+     "        for (k = lo; k <= hi; k++) a[k] = tmp[k];",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        msort(0, n - 1);",
+     "        show(cnt);",
+     "        for (int i = 0; i < n; i++) show(a[i]);",
+     "        System.out.println();",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "19": "inversions-during-merge"
+    },
+    "bugLine": 19
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "static int a[] = {1, 20, 6, 4, 5};",
+     "static int tmp[] = {0, 0, 0, 0, 0};",
+     "static int n = 5;",
+     "static int cnt = 0;",
+     "static bool first = true;",
+     "static void show(int v) { std::cout << (first ? \"\" : \" \") << v; first = false; }",
+     "void msort(int lo, int hi) {",
+     "    if (lo >= hi) return;",
+     "    int mid = (lo + hi) / 2;",
+     "    msort(lo, mid);",
+     "    msort(mid + 1, hi);",
+     "    int i = lo, j = mid + 1, k = lo;",
+     "    while (i <= mid && j <= hi) {",
+     "        if (a[i] <= a[j]) tmp[k++] = a[i++];",
+     "        else {",
+     "            cnt += 1;",
+     "            tmp[k++] = a[j++];",
+     "        }",
+     "    }",
+     "    while (i <= mid) tmp[k++] = a[i++];",
+     "    while (j <= hi) tmp[k++] = a[j++];",
+     "    for (k = lo; k <= hi; k++) a[k] = tmp[k];",
+     "}",
+     "int main() {",
+     "    msort(0, n - 1);",
+     "    show(cnt);",
+     "    for (int i = 0; i < n; i++) show(a[i]);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "inversions-during-merge"
+    },
+    "bugLine": 17
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "static int a[] = {1, 20, 6, 4, 5};",
+     "static int tmp[] = {0, 0, 0, 0, 0};",
+     "static int n = 5;",
+     "static int cnt = 0;",
+     "static int first = 1;",
+     "static void show(int v) { printf(first ? \"%d\" : \" %d\", v); first = 0; }",
+     "void msort(int lo, int hi) {",
+     "    if (lo >= hi) return;",
+     "    int mid = (lo + hi) / 2;",
+     "    msort(lo, mid);",
+     "    msort(mid + 1, hi);",
+     "    int i = lo, j = mid + 1, k = lo;",
+     "    while (i <= mid && j <= hi) {",
+     "        if (a[i] <= a[j]) tmp[k++] = a[i++];",
+     "        else {",
+     "            cnt += 1;",
+     "            tmp[k++] = a[j++];",
+     "        }",
+     "    }",
+     "    while (i <= mid) tmp[k++] = a[i++];",
+     "    while (j <= hi) tmp[k++] = a[j++];",
+     "    for (k = lo; k <= hi; k++) a[k] = tmp[k];",
+     "}",
+     "int main(void) {",
+     "    msort(0, n - 1);",
+     "    show(cnt);",
+     "    for (int i = 0; i < n; i++) show(a[i]);",
+     "    printf(\"\\n\");",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "inversions-during-merge"
+    },
+    "bugLine": 17
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "5 1 4 5 6 20",
+   "fixed": {
+    "python": [
+     "out = []",
+     "def show(v):",
+     "    out.append(str(v))",
+     "",
+     "a = [1, 20, 6, 4, 5]",
+     "tmp = [0, 0, 0, 0, 0]",
+     "n = 5",
+     "cnt = 0",
+     "",
+     "def msort(lo, hi):",
+     "    global cnt",
+     "    if lo >= hi:",
+     "        return",
+     "    mid = (lo + hi) // 2",
+     "    msort(lo, mid)",
+     "    msort(mid + 1, hi)",
+     "    i, j, out2 = lo, mid + 1, []",
+     "    while i <= mid and j <= hi:",
+     "        if a[i] <= a[j]:",
+     "            out2.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            cnt += mid - i + 1",
+     "            out2.append(a[j])",
+     "            j += 1",
+     "    out2 += a[i:mid + 1] + a[j:hi + 1]",
+     "    a[lo:hi + 1] = out2",
+     "",
+     "msort(0, n - 1)",
+     "show(cnt)",
+     "for x in a:",
+     "    show(x)",
+     "print(*out)"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int[] a = {1, 20, 6, 4, 5};",
+     "    static int[] tmp = {0, 0, 0, 0, 0};",
+     "    static int n = 5;",
+     "    static int cnt = 0;",
+     "    static boolean first = true;",
+     "    static void show(int v) { System.out.print((first ? \"\" : \" \") + v); first = false; }",
+     "    static void msort(int lo, int hi) {",
+     "        if (lo >= hi) return;",
+     "        int mid = (lo + hi) / 2;",
+     "        msort(lo, mid);",
+     "        msort(mid + 1, hi);",
+     "        int i = lo, j = mid + 1, k = lo;",
+     "        while (i <= mid && j <= hi) {",
+     "            if (a[i] <= a[j]) tmp[k++] = a[i++];",
+     "            else {",
+     "                cnt += mid - i + 1;",
+     "                tmp[k++] = a[j++];",
+     "            }",
+     "        }",
+     "        while (i <= mid) tmp[k++] = a[i++];",
+     "        while (j <= hi) tmp[k++] = a[j++];",
+     "        for (k = lo; k <= hi; k++) a[k] = tmp[k];",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        msort(0, n - 1);",
+     "        show(cnt);",
+     "        for (int i = 0; i < n; i++) show(a[i]);",
+     "        System.out.println();",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "static int a[] = {1, 20, 6, 4, 5};",
+     "static int tmp[] = {0, 0, 0, 0, 0};",
+     "static int n = 5;",
+     "static int cnt = 0;",
+     "static bool first = true;",
+     "static void show(int v) { std::cout << (first ? \"\" : \" \") << v; first = false; }",
+     "void msort(int lo, int hi) {",
+     "    if (lo >= hi) return;",
+     "    int mid = (lo + hi) / 2;",
+     "    msort(lo, mid);",
+     "    msort(mid + 1, hi);",
+     "    int i = lo, j = mid + 1, k = lo;",
+     "    while (i <= mid && j <= hi) {",
+     "        if (a[i] <= a[j]) tmp[k++] = a[i++];",
+     "        else {",
+     "            cnt += mid - i + 1;",
+     "            tmp[k++] = a[j++];",
+     "        }",
+     "    }",
+     "    while (i <= mid) tmp[k++] = a[i++];",
+     "    while (j <= hi) tmp[k++] = a[j++];",
+     "    for (k = lo; k <= hi; k++) a[k] = tmp[k];",
+     "}",
+     "int main() {",
+     "    msort(0, n - 1);",
+     "    show(cnt);",
+     "    for (int i = 0; i < n; i++) show(a[i]);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "c": [
+     "#include <stdio.h>",
+     "static int a[] = {1, 20, 6, 4, 5};",
+     "static int tmp[] = {0, 0, 0, 0, 0};",
+     "static int n = 5;",
+     "static int cnt = 0;",
+     "static int first = 1;",
+     "static void show(int v) { printf(first ? \"%d\" : \" %d\", v); first = 0; }",
+     "void msort(int lo, int hi) {",
+     "    if (lo >= hi) return;",
+     "    int mid = (lo + hi) / 2;",
+     "    msort(lo, mid);",
+     "    msort(mid + 1, hi);",
+     "    int i = lo, j = mid + 1, k = lo;",
+     "    while (i <= mid && j <= hi) {",
+     "        if (a[i] <= a[j]) tmp[k++] = a[i++];",
+     "        else {",
+     "            cnt += mid - i + 1;",
+     "            tmp[k++] = a[j++];",
+     "        }",
+     "    }",
+     "    while (i <= mid) tmp[k++] = a[i++];",
+     "    while (j <= hi) tmp[k++] = a[j++];",
+     "    for (k = lo; k <= hi; k++) a[k] = tmp[k];",
+     "}",
+     "int main(void) {",
+     "    msort(0, n - 1);",
+     "    show(cnt);",
+     "    for (int i = 0; i < n; i++) show(a[i]);",
+     "    printf(\"\\n\");",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "It adds 1 per right-half copy instead of mid − i + 1, the number of left elements still waiting",
+    "correct": true
+   },
+   {
+    "text": "The comparison must be a[i] < a[j]",
+    "misconception": "merge-count-one",
+    "whyWrong": "Equal elements are not inversions; <= is right."
+   },
+   {
+    "text": "The count must be added after the loops",
+    "misconception": "merge-count-one",
+    "whyWrong": "The count belongs where the right element overtakes."
+   },
+   {
+    "text": "mid must be (lo + hi + 1) / 2",
+    "misconception": "merge-count-one",
+    "whyWrong": "Either split works; the count formula is wrong."
+   }
+  ],
+  "explanation": "Every remaining left element is greater than a[j], so each forms an inversion with it.",
+  "watchedVars": [
+   "i",
+   "j",
+   "cnt"
+  ]
+ },
+ {
+  "id": "inv-004",
+  "subconcepts": [
+   "inversion-definition",
+   "inversions-brute-force",
+   "inversions-during-merge"
+  ],
+  "type": "complexity",
+  "difficulty": "medium",
+  "stem": "For an array of n elements: maximum number of inversions, and the cost of brute force vs. merge-sort counting?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "n(n − 1)/2; Θ(n²) vs Θ(n log n)",
+    "correct": true
+   },
+   {
+    "text": "n − 1; Θ(n) vs Θ(log n)",
+    "misconception": "inversion-miscount",
+    "whyWrong": "A reversed array has every pair inverted."
+   },
+   {
+    "text": "n²; Θ(n²) vs Θ(n²)",
+    "misconception": "inversion-miscount",
+    "whyWrong": "Pairs are unordered with i < j; merge counting is n log n."
+   },
+   {
+    "text": "n(n − 1)/2; Θ(n log n) vs Θ(n)",
+    "misconception": "inversion-miscount",
+    "whyWrong": "Brute force examines all pairs."
+   }
+  ],
+  "explanation": "Inversion count = number of swaps bubble/insertion sort performs."
+ }
+]

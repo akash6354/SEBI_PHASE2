@@ -1,0 +1,122 @@
+---
+node: ds.queue.applications
+title: "Applications of queues"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Simulate round-robin scheduling and the Josephus problem with a queue.
+- Explain why BFS and bounded buffers use queues.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="bfs-queue,round-robin,josephus,buffer-producer-consumer">
+
+| Application | How the queue is used |
+| --- | --- |
+| BFS | enqueue neighbours; FIFO gives level-by-level (distance) order |
+| Round robin | run the front process for one quantum; requeue it if unfinished |
+| Josephus | rotate k − 1 people to the back, remove the front |
+| Producer–consumer | bounded circular buffer; producer waits when full, consumer when empty |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="bfs-queue,round-robin,josephus,buffer-producer-consumer">
+
+**Example 1.** Round robin, q = 3, bursts 5 3 8 → finish times 11 6 16.
+
+**Example 2.** Josephus n = 7, k = 3 → removed 3 6 2 7 5 1, survivor 4.
+
+**Example 3.** Replacing BFS's queue with a stack changes the visiting order.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Josephus with a queue: people 1 … 7 stand in a circle; repeatedly move k − 1… (Python)" lang="python" subconcepts="josephus"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+q = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+n = 7
+k = 3
+
+from collections import deque
+dq = deque(range(1, n + 1))
+while len(dq) > 1:
+    dq.rotate(-(k - 1))
+    show(dq.popleft())
+show(dq[0])
+print(*out)`}
+  output="3 6 2 7 5 1 4"
+  steps={[
+    { line: 12, note: "Each round rotates k − 1 people to the back and removes the front: 3 6 2 7 5 1 4. Survivor of J(7, 3) is 4.", vars: {} },
+    { line: 15, note: "Program output.", vars: {}, out: "3 6 2 7 5 1 4" }
+  ]} />
+
+<WorkedExample id="we2" title="Round-robin scheduling with quantum 3: bursts P0 = 5, P1 = 3, P2 = 8, all… (Java)" lang="java" subconcepts="round-robin"
+  code={`import java.util.*;
+
+public class Main {
+    static int[] burst = {5, 3, 8};
+    static int[] fin = {0, 0, 0};
+    static int[] q = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    static int n = 3;
+    static int quantum = 3;
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    public static void main(String[] args) {
+        int head = 0, tail = 0, t = 0;
+        for (int i = 0; i < n; i++) q[tail++] = i;
+        while (head < tail) {
+            int p = q[head++];
+            int run = burst[p] < quantum ? burst[p] : quantum;
+            t += run;
+            burst[p] -= run;
+            if (burst[p] > 0) q[tail++] = p;
+            else fin[p] = t;
+        }
+        for (int i = 0; i < n; i++) show(fin[i]);
+        System.out.println();
+    }
+}`}
+  output="11 6 16"
+  steps={[
+    { line: 19, note: "Timeline: P0 0–3, P1 3–6 (done), P2 6–9, P0 9–11 (done), P2 11–14, P2 14–16 (done) → 11 6 16.", vars: {} },
+    { line: 25, note: "Program output.", vars: {}, out: "11 6 16" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="bfs-queue,round-robin,josephus,buffer-producer-consumer">
+
+<Trap title="Counting in Josephus" misconception="josephus-offby-one">Rotate k − 1, then remove.</Trap>
+
+<Trap title="Preemption" misconception="rr-as-fcfs">Round robin stops after the quantum.</Trap>
+
+<Trap title="Timeline" misconception="rr-timeline-miscount">Track the queue after every slice.</Trap>
+
+<Trap title="BFS needs FIFO" misconception="bfs-stack-confused">Order matters.</Trap>
+
+<Trap title="Full/empty buffer" misconception="buffer-overflow-ignored">Wait, don't overwrite.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="bfs-queue,round-robin,josephus,buffer-producer-consumer">
+
+<CheatSheet>
+
+- BFS → queue
+- RR: slice then requeue
+- Josephus: rotate k − 1, pop
+- bounded buffer = circular queue
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="bfs-queue,round-robin,josephus,buffer-producer-consumer">
+
+<CheckYourself ids="qap-001,qap-002,qap-003" />
+
+</Section>

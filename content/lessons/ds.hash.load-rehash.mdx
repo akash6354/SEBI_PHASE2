@@ -1,0 +1,87 @@
+---
+node: ds.hash.load-rehash
+title: "Load factor and rehashing"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Compute the load factor.
+- Predict when a table resizes.
+- Explain the amortised cost of rehashing.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="load-factor,rehash-threshold,rehash-cost-amortized,table-resize">
+
+**Load factor** α = n / m (keys / buckets). When α passes a threshold (Java HashMap: 0.75, capacity 16 → resize after 12 keys) the capacity doubles and **every key is reinserted**, because its bucket is hash mod capacity.
+
+Doubling costs 1 + 2 + 4 + … < 2n moves for n inserts → **O(1) amortised** per insert, even though one insert occasionally costs O(n).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="load-factor,rehash-threshold,rehash-cost-amortized,table-resize">
+
+**Example 1.** Capacity 16, 30 keys: resize at 13 → 32, at 25 → 64.
+
+**Example 2.** 40 keys in 16 buckets: α = 2.5 (fine for chaining).
+
+**Example 3.** Key 13: bucket 5 with 8 buckets, bucket 13 with 16.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="A table starts with capacity 16 and doubles as soon as size / capacity… (Python)" lang="python" subconcepts="rehash-threshold,table-resize"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+cap = 16
+size = 0
+resizes = 0
+
+for i in range(30):
+    size += 1
+    if size * 4 > cap * 3:
+        cap *= 2
+        resizes += 1
+show(resizes)
+show(cap)
+print(*out)`}
+  output="2 64"
+  steps={[
+    { line: 11, note: "Resize at size 13 (> 12) → 32, then at size 25 (> 24) → 64: 2 64.", vars: {} },
+    { line: 16, note: "Program output.", vars: {}, out: "2 64" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="load-factor,rehash-threshold,rehash-cost-amortized,table-resize">
+
+<Trap title="Threshold arithmetic" misconception="threshold-miscount">Resize when size > 0.75 × capacity.</Trap>
+
+<Trap title="Amortised cost" misconception="rehash-cost-quadratic">Total moves < 2n.</Trap>
+
+<Trap title="α = n / m" misconception="load-factor-inverted">Keys over buckets.</Trap>
+
+<Trap title="Why rehash" misconception="rehash-why-wrong">The modulus changes.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="load-factor,rehash-threshold,rehash-cost-amortized,table-resize">
+
+<CheatSheet>
+
+- α = n / m
+- Java: 0.75, ×2
+- rehash every key
+- O(1) amortised insert
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="load-factor,rehash-threshold,rehash-cost-amortized,table-resize">
+
+<CheckYourself ids="lrh-001,lrh-002,lrh-003" />
+
+</Section>

@@ -1,0 +1,89 @@
+---
+node: ds.json.errors
+title: "Handling JSON errors"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Handle missing keys and nulls safely.
+- Recognise decode errors.
+- Normalise JSON types.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="json-missing-key,json-type-mismatch,json-decode-error,json-get-default">
+
+| Problem | Python symptom | Fix |
+| --- | --- | --- |
+| missing key | `KeyError` from `d['k']` | `d.get('k', default)` or `'k' in d` |
+| null value | `None` (get's default NOT used) | explicit `is None` check |
+| malformed text | `json.JSONDecodeError` | `try: json.loads(s) except json.JSONDecodeError:` |
+| wrong type ("2" vs 2) | `'22'`, or `TypeError` in sum | `int(...)`, validate |
+
+Java (Jackson/org.json and plain Maps) behaves the same way: `getOrDefault` returns null for a key mapped to null.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="json-missing-key,json-type-mismatch,json-decode-error,json-get-default">
+
+**Example 1.** {"age": null}: d.get('age', 0) → None.
+
+**Example 2.** Trailing comma → JSONDecodeError.
+
+**Example 3.** sum over qty values "2" and 3 → TypeError.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="The JSON {'name': 'Ravi', 'age': null} is parsed and get-with-default is… (Python)" lang="python" subconcepts="json-get-default,json-missing-key"
+  code={`import json
+
+d = json.loads('{"name": "Ravi", "age": null}')
+print(d.get('age', 0), d.get('city', 'NA'))`}
+  output="None NA"
+  steps={[
+    { line: 4, note: "get(k, default) returns the default only for a missing key; a key mapped to null returns null/None: None NA. Use `d.get('age') or 0` (careful: also replaces 0) or an explicit None check.", vars: {} },
+    { line: 4, note: "Program output.", vars: {}, out: "None NA" }
+  ]} />
+
+<WorkedExample id="we2" title="The first item's qty arrived as a JSON string, the second as a number. What… (Python)" lang="python" subconcepts="json-type-mismatch"
+  code={`import json
+
+items = json.loads('[{"qty": "2"}, {"qty": 3}]')
+print(items[0]['qty'] * 2, items[1]['qty'] * 2)`}
+  output="22 6"
+  steps={[
+    { line: 4, note: "JSON types survive parsing: \"2\" stays a string. Convert explicitly with int(...) and validate input types: 22 6.", vars: {} },
+    { line: 4, note: "Program output.", vars: {}, out: "22 6" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="json-missing-key,json-type-mismatch,json-decode-error,json-get-default">
+
+<Trap title="null ≠ missing" misconception="json-null-is-missing">Defaults apply to missing keys only.</Trap>
+
+<Trap title="Strict syntax" misconception="json-lenient-assumed">Double quotes, no trailing commas.</Trap>
+
+<Trap title="Types stay" misconception="json-type-coerced">Convert explicitly.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="json-missing-key,json-type-mismatch,json-decode-error,json-get-default">
+
+<CheatSheet>
+
+- d.get(k, default)
+- null → None, not default
+- catch JSONDecodeError
+- int()/float() on numeric strings
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="json-missing-key,json-type-mismatch,json-decode-error,json-get-default">
+
+<CheckYourself ids="jer-001,jer-002,jer-004" />
+
+</Section>
