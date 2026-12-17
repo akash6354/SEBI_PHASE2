@@ -1,0 +1,124 @@
+---
+node: algo.greedy.platforms
+title: "Minimum number of platforms"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Compute maximum overlap with a sorted sweep.
+- Apply the stated tie rule.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="sort-arrivals-departures,platforms-sweep,platforms-tie-rule">
+
+Sort arrivals and departures **separately**, then merge-sweep:
+
+```c
+while (i < n)
+    if (arr[i] <= dep[j]) { cur++; i++; best = max(best, cur); }
+    else                  { cur--; j++; }
+```
+
+`<=` means an arrival at the same minute as a departure needs its own platform; `<` means the departing train frees it first. Cost O(n log n).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="sort-arrivals-departures,platforms-sweep,platforms-tie-rule">
+
+**Example 1.** 900 940 950 1100 1500 1800 / 910 1120 1130 1200 1900 2000 → 3.
+
+**Example 2.** Arrivals 900 1000 1030, departures 1000 1030 1100: 2 with ≤, 1 with <.
+
+**Example 3.** Brute force compares all pairs: O(n²).
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Trains arrive at 900 940 950 1100 1500 1800 and depart at 910 1120 1130 1200… (Python)" lang="python" subconcepts="platforms-sweep,sort-arrivals-departures"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+arr = [900, 940, 950, 1100, 1500, 1800]
+dep = [910, 1120, 1130, 1200, 1900, 2000]
+n = 6
+
+arr.sort()
+dep.sort()
+i = j = cur = best = 0
+while i < n:
+    if arr[i] <= dep[j]:
+        cur += 1
+        i += 1
+        best = max(best, cur)
+    else:
+        cur -= 1
+        j += 1
+show(best)
+print(*out)`}
+  output="3"
+  steps={[
+    { line: 13, note: "Sorting arrivals and departures separately and sweeping gives the maximum overlap: 3.", vars: {} },
+    { line: 21, note: "Program output.", vars: {}, out: "3" }
+  ]} />
+
+<WorkedExample id="we2" title="Rule: a train arriving at the SAME minute another departs still needs its… (Java)" lang="java" subconcepts="platforms-tie-rule"
+  code={`import java.util.*;
+
+public class Main {
+    static int[] arr = {900, 1000, 1030};
+    static int[] dep = {1000, 1030, 1100};
+    static int n = 3;
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    public static void main(String[] args) {
+        int i = 0, j = 0, cur = 0, best = 0;
+        while (i < n) {
+            if (arr[i] <= dep[j]) {
+                cur++;
+                i++;
+                if (cur > best) best = cur;
+            } else {
+                cur--;
+                j++;
+            }
+        }
+        show(best);
+        System.out.println();
+    }
+}`}
+  output="2"
+  steps={[
+    { line: 12, note: "With the ≤ rule, the 1000 arrival overlaps the 1000 departure → 2. With the < rule the answer would be 1 — always read the tie rule.", vars: {} },
+    { line: 24, note: "Program output.", vars: {}, out: "2" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="sort-arrivals-departures,platforms-sweep,platforms-tie-rule">
+
+<Trap title="Overlap" misconception="platform-overlap-miscount">Track the count at each event.</Trap>
+
+<Trap title="Tie rule" misconception="platform-tie-rule">Read it from the question.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="sort-arrivals-departures,platforms-sweep,platforms-tie-rule">
+
+<CheatSheet>
+
+- sort both lists
+- sweep, track max
+- ≤ vs < tie rule
+- O(n log n)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="sort-arrivals-departures,platforms-sweep,platforms-tie-rule">
+
+<CheckYourself ids="mpl-001,mpl-002" />
+
+</Section>

@@ -1,0 +1,120 @@
+---
+node: algo.dc.inversions
+title: "Counting inversions"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Define and count inversions.
+- Count them during merge sort in O(n log n).
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="inversion-definition,inversions-during-merge,inversions-brute-force">
+
+An **inversion** is a pair i < j with a[i] > a[j]. Sorted → 0; reversed → n(n − 1)/2.
+
+**Merge-sort counting:** while merging sorted halves, if a[j] (right) < a[i] (left), then a[j] is smaller than every remaining left element a[i … mid]:
+
+```c
+else { cnt += mid - i + 1; tmp[k++] = a[j++]; }
+```
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="inversion-definition,inversions-during-merge,inversions-brute-force">
+
+**Example 1.** 2 4 1 3 5 → (2,1), (4,1), (4,3) = 3.
+
+**Example 2.** 1 20 6 4 5 → 5 inversions.
+
+**Example 3.** Adding 1 instead of mid − i + 1 gives 3, an undercount.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="An inversion is a pair i ‹ j with x[i] › x[j]. The brute-force count is… (Python)" lang="python" subconcepts="inversion-definition,inversions-brute-force"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+def inv(x):
+    return sum(1 for i in range(len(x)) for j in range(i + 1, len(x)) if x[i] > x[j])
+
+show(inv([2, 4, 1, 3, 5]))
+show(inv([5, 4, 3, 2, 1]))
+print(*out)`}
+  output="3 10"
+  steps={[
+    { line: 6, note: "Brute force checks all n(n − 1)/2 pairs: 3 10. Sorted → 0, reversed → maximum n(n − 1)/2.", vars: {} },
+    { line: 10, note: "Program output.", vars: {}, out: "3 10" }
+  ]} />
+
+<WorkedExample id="we2" title="Merge sort counts inversions: whenever an element from the RIGHT half is… (Java)" lang="java" subconcepts="inversions-during-merge"
+  code={`import java.util.*;
+
+public class Main {
+    static int[] a = {1, 20, 6, 4, 5};
+    static int[] tmp = {0, 0, 0, 0, 0};
+    static int n = 5;
+    static int cnt = 0;
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    static void msort(int lo, int hi) {
+        if (lo >= hi) return;
+        int mid = (lo + hi) / 2;
+        msort(lo, mid);
+        msort(mid + 1, hi);
+        int i = lo, j = mid + 1, k = lo;
+        while (i <= mid && j <= hi) {
+            if (a[i] <= a[j]) tmp[k++] = a[i++];
+            else {
+                cnt += mid - i + 1;
+                tmp[k++] = a[j++];
+            }
+        }
+        while (i <= mid) tmp[k++] = a[i++];
+        while (j <= hi) tmp[k++] = a[j++];
+        for (k = lo; k <= hi; k++) a[k] = tmp[k];
+    }
+    public static void main(String[] args) {
+        msort(0, n - 1);
+        show(cnt);
+        for (int i = 0; i < n; i++) show(a[i]);
+        System.out.println();
+    }
+}`}
+  output="5 1 4 5 6 20"
+  steps={[
+    { line: 19, note: "A right element placed before the remaining left elements a[i … mid] forms mid − i + 1 inversions at once: 5 1 4 5 6 20. Total O(n log n).", vars: {} },
+    { line: 33, note: "Program output.", vars: {}, out: "5 1 4 5 6 20" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="inversion-definition,inversions-during-merge,inversions-brute-force">
+
+<Trap title="Count every pair" misconception="inversion-miscount">i < j, a[i] > a[j].</Trap>
+
+<Trap title="Bulk count" misconception="merge-count-one">mid − i + 1 at once.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="inversion-definition,inversions-during-merge,inversions-brute-force">
+
+<CheatSheet>
+
+- inversion: i<j, a[i]>a[j]
+- max n(n−1)/2
+- brute Θ(n²); merge Θ(n log n)
+- cnt += mid − i + 1
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="inversion-definition,inversions-during-merge,inversions-brute-force">
+
+<CheckYourself ids="inv-001,inv-002,inv-003" />
+
+</Section>

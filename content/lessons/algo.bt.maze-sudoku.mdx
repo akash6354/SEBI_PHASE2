@@ -1,0 +1,122 @@
+---
+node: algo.bt.maze-sudoku
+title: "Backtracking: maze and Sudoku"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Trace rat-in-a-maze backtracking.
+- Check Sudoku validity.
+- Undo choices correctly.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="maze-direction-order,maze-visited,sudoku-validity,sudoku-backtrack">
+
+**Maze:** from a cell, try moves in a fixed order (e.g. down, then right); stop at the target; return false at walls or the edge. With four directions, mark cells visited on the current path.
+
+**Sudoku:** a digit is legal if it is absent from the row, the column and the box (box start: r / k · k, c / k · k). Fill an empty cell with each legal digit, recurse, and reset the cell if the recursion fails.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="maze-direction-order,maze-visited,sudoku-validity,sudoku-backtrack">
+
+**Example 1.** 3×3 grid, centre blocked, down-first: path 0 3 6 7 8 (right-first would give 0 1 2 5 8).
+
+**Example 2.** 4×4 Sudoku cell (3, 3): legal 1 3.
+
+**Example 3.** No legal digit → return false; caller undoes its placement.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Rat in a maze: 3 × 3 grid, cells numbered r·3 + c, all open except the… (Python)" lang="python" subconcepts="maze-direction-order"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+g = [1, 1, 1, 1, 0, 1, 1, 1, 1]
+path = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+plen = 0
+
+def solve(r, c, d):
+    global plen
+    if r > 2 or c > 2 or g[r * 3 + c] == 0:
+        return 0
+    path[d] = r * 3 + c
+    if r == 2 and c == 2:
+        plen = d + 1
+        return 1
+    if solve(r + 1, c, d + 1) == 1:
+        return 1
+    return solve(r, c + 1, d + 1)
+
+solve(0, 0, 0)
+for i in range(plen):
+    show(path[i])
+print(*out)`}
+  output="0 3 6 7 8"
+  steps={[
+    { line: 17, note: "Down from 0 → 3 → 6, then right → 7 → 8: 0 3 6 7 8. A different direction order can return a different (still valid) path.", vars: {} },
+    { line: 24, note: "Program output.", vars: {}, out: "0 3 6 7 8" }
+  ]} />
+
+<WorkedExample id="we2" title="4 × 4 Sudoku (2 × 2 boxes, 0 = empty): rows 1 2 0 0 / 0 0 1 0 / 0 1 4 2 / 0… (Java)" lang="java" subconcepts="sudoku-validity"
+  code={`import java.util.*;
+
+public class Main {
+    static int[][] g = {{1, 2, 0, 0}, {0, 0, 1, 0}, {0, 1, 4, 2}, {0, 0, 0, 0}};
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    static int ok(int r, int c, int v) {
+        for (int k = 0; k < 4; k++)
+            if (g[r][k] == v || g[k][c] == v) return 0;
+        int br = r / 2 * 2, bc = c / 2 * 2;
+        for (int i = br; i < br + 2; i++)
+            for (int j = bc; j < bc + 2; j++)
+                if (g[i][j] == v) return 0;
+        return 1;
+    }
+    public static void main(String[] args) {
+        for (int v = 1; v <= 4; v++)
+            if (ok(3, 3, v) == 1) show(v);
+        System.out.println();
+    }
+}`}
+  output="1 3"
+  steps={[
+    { line: 10, note: "Row 3 is empty, column 3 holds 2, the box holds 4 and 2 → 1 3.", vars: {} },
+    { line: 21, note: "Program output.", vars: {}, out: "1 3" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="maze-direction-order,maze-visited,sudoku-validity,sudoku-backtrack">
+
+<Trap title="Order matters" misconception="maze-order-ignored">First path found depends on move order.</Trap>
+
+<Trap title="Box check" misconception="sudoku-box-skipped">Three checks.</Trap>
+
+<Trap title="Undo" misconception="sudoku-backtrack-misread">Revise the last choice only.</Trap>
+
+<Trap title="Visited" misconception="maze-visited-skipped">Needed with 4 directions.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="maze-direction-order,maze-visited,sudoku-validity,sudoku-backtrack">
+
+<CheatSheet>
+
+- choose → recurse → undo
+- maze: fixed move order
+- Sudoku: row + column + box
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="maze-direction-order,maze-visited,sudoku-validity,sudoku-backtrack">
+
+<CheckYourself ids="bms-001,bms-002,bms-003" />
+
+</Section>
