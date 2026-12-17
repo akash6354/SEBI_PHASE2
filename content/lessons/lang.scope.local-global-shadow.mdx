@@ -1,0 +1,75 @@
+---
+node: lang.scope.local-global-shadow
+title: "Local, global and shadowing"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict which variable a name refers to in nested blocks and functions.
+- Know each language's shadowing rules (C/C++ vs Java vs Python).
+- Explain UnboundLocalError and use global / nonlocal correctly.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="block-scope,shadowing,global-keyword-python,unboundlocalerror,java-no-shadow-local">
+
+A declaration in an inner scope **shadows** (hides) an outer name with the same spelling; the outer variable is untouched.
+
+| | C / C++ | Java | Python |
+| --- | --- | --- | --- |
+| block scope (`{ }`, `if`, `for`) | yes | yes | **no** — only functions, classes, modules |
+| local shadows outer local | allowed | **compile error** | (no blocks) |
+| local shadows global / field | allowed | allowed (`this.x` reaches the field) | allowed (assignment makes it local) |
+| `for (int i …)` after loop | out of scope | out of scope | `for i in …`: i survives |
+
+**Python rule:** if a function assigns a name anywhere, that name is local throughout the function. Reading it before the assignment raises **UnboundLocalError**. Use `global x` (module) or `nonlocal x` (enclosing function) to assign the outer variable. Lookup order: **L**ocal → **E**nclosing → **G**lobal → **B**uilt-in.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="shadowing,unboundlocalerror,global-keyword-python">
+
+**Example 1 (C).** `int x = 1; { int x = 2; print x; } print x;` → 2 1.
+
+**Example 2 (all languages).** Global x = 10; f has local x = 5, increments and returns it → f() = 6, global x still 10.
+
+**Example 3 (Python).** `x = 5; def f(): print(x); x = 3` → UnboundLocalError at print.
+
+**Example 4 (setter bug).** `void set(int value) { value = value; }` changes nothing; write `this.value = value`.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="shadowing,java-no-shadow-local,block-scope,unboundlocalerror,global-keyword-python">
+
+<Trap title="Shadowing doesn't overwrite" misconception="shadow-overwrites-outer">The outer variable keeps its value.</Trap>
+
+<Trap title="Java is stricter" misconception="java-rule-applied-to-c">No local-over-local shadowing in Java; C/C++ allow it.</Trap>
+
+<Trap title="No block scope in Python" misconception="python-block-scope-assumed">Loop variables and names set in if/for survive.</Trap>
+
+<Trap title="Assignment makes it local" misconception="unboundlocal-ignored">Even if the assignment comes later in the function.</Trap>
+
+<Trap title="global / nonlocal" misconception="global-keyword-ignored">Needed to assign outer variables from inside a function.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="block-scope,shadowing,global-keyword-python,unboundlocalerror,java-no-shadow-local">
+
+<CheatSheet>
+
+- inner declaration hides outer; outer unchanged
+- C/C++: block shadowing OK · Java: local-over-local ✗, local-over-field ✓
+- Python: no block scope; LEGB lookup
+- assigned in a function ⇒ local everywhere in it
+- global (module), nonlocal (enclosing function)
+- for (int i …): i gone after the loop
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="shadowing,unboundlocalerror">
+
+<CheckYourself ids="scp-001,scp-004,scp-006,scp-009" />
+
+</Section>

@@ -1,0 +1,674 @@
+[
+ {
+  "id": "scp-001",
+  "subconcepts": [
+   "block-scope",
+   "shadowing"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "C/C++: an inner block declares its own x. What is printed?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "",
+     "int main(void) {",
+     "    int x = 1;",
+     "    {",
+     "        int x = 2;",
+     "        printf(\"%d \", x);",
+     "    }",
+     "    printf(\"%d\\n\", x);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "shadowing"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int x = 1;",
+     "    {",
+     "        int x = 2;",
+     "        std::cout << x << \" \";",
+     "    }",
+     "    std::cout << x << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "shadowing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 1",
+    "correct": true
+   },
+   {
+    "text": "2 2",
+    "misconception": "shadow-overwrites-outer",
+    "whyWrong": "The inner x is a NEW variable; the outer x is untouched and visible again after the block."
+   },
+   {
+    "text": "1 1",
+    "misconception": "shadow-overwrites-outer",
+    "whyWrong": "Inside the block the inner x (2) hides the outer one."
+   },
+   {
+    "text": "Compile error",
+    "misconception": "java-rule-applied-to-c",
+    "whyWrong": "C and C++ allow an inner block to shadow an outer local; Java does not."
+   }
+  ],
+  "explanation": "The inner declaration hides the outer x only until the closing brace. Output 2 1.",
+  "watchedVars": [
+   "x"
+  ]
+ },
+ {
+  "id": "scp-002",
+  "subconcepts": [
+   "java-no-shadow-local",
+   "shadowing"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "Java: what happens with this program?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int x = 1;",
+     "        {",
+     "            int x = 2;",
+     "            System.out.println(x);",
+     "        }",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "java-no-shadow-local"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "ok"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error: variable x is already defined in method main",
+    "correct": true
+   },
+   {
+    "text": "It prints 2",
+    "misconception": "java-rule-applied-to-c",
+    "whyWrong": "Java forbids a local variable from shadowing another local in an enclosing block."
+   },
+   {
+    "text": "It prints 1",
+    "misconception": "shadow-overwrites-outer",
+    "whyWrong": "It does not compile at all."
+   }
+  ],
+  "explanation": "Java allows a local to shadow a FIELD (use this.x to reach the field) but not another local variable or parameter still in scope.",
+  "watchedVars": []
+ },
+ {
+  "id": "scp-003",
+  "subconcepts": [
+   "block-scope"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: y is first assigned inside the loop body. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "for i in range(3):",
+     "    y = i * 2",
+     "print(y, i)"
+    ],
+    "lineTags": {
+     "2": "block-scope"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 2",
+    "correct": true
+   },
+   {
+    "text": "NameError",
+    "misconception": "python-block-scope-assumed",
+    "whyWrong": "Python has no block scope: names assigned in a loop belong to the enclosing function (or module)."
+   },
+   {
+    "text": "6 3",
+    "misconception": "python-range-end",
+    "whyWrong": "The last value of i is 2, so y = 4."
+   },
+   {
+    "text": "0 0",
+    "misconception": "python-block-scope-assumed",
+    "whyWrong": "The loop ran three times; y and i keep their last values."
+   }
+  ],
+  "explanation": "Only functions, classes, modules (and comprehensions) create scopes in Python; if/for/while blocks do not. Output 4 2.",
+  "watchedVars": [
+   "i",
+   "y"
+  ]
+ },
+ {
+  "id": "scp-004",
+  "subconcepts": [
+   "unboundlocalerror"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "Python: what happens when this program runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "x = 5",
+     "",
+     "def f():",
+     "    print(x)",
+     "    x = 3",
+     "",
+     "f()"
+    ],
+    "lineTags": {
+     "5": "unboundlocalerror"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "ok"
+   }
+  },
+  "options": [
+   {
+    "text": "UnboundLocalError when print(x) runs, because x is local to f (it is assigned in f) and has no value yet",
+    "correct": true
+   },
+   {
+    "text": "It prints 5",
+    "misconception": "unboundlocal-ignored",
+    "whyWrong": "Assignment anywhere in f makes x local throughout f; the global x is not consulted."
+   },
+   {
+    "text": "It prints 3",
+    "misconception": "unboundlocal-ignored",
+    "whyWrong": "print runs before the assignment."
+   }
+  ],
+  "explanation": "Python decides scope per function at compile time: x is assigned in f, so every x in f is local. Fix: declare global x (to modify the global) or rename.",
+  "watchedVars": []
+ },
+ {
+  "id": "scp-005",
+  "subconcepts": [
+   "global-keyword-python"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "count = 0",
+     "",
+     "def inc():",
+     "    global count",
+     "    count += 1",
+     "",
+     "inc()",
+     "inc()",
+     "print(count)"
+    ],
+    "lineTags": {
+     "4": "global-keyword-python"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2",
+    "correct": true
+   },
+   {
+    "text": "0",
+    "misconception": "global-keyword-ignored",
+    "whyWrong": "global makes count refer to the module variable, so both calls change it."
+   },
+   {
+    "text": "1",
+    "misconception": "global-keyword-ignored",
+    "whyWrong": "Each call adds 1 to the SAME variable."
+   },
+   {
+    "text": "UnboundLocalError",
+    "misconception": "unboundlocal-ignored",
+    "whyWrong": "That would happen WITHOUT the global statement."
+   }
+  ],
+  "explanation": "global count binds the name to the module-level variable. Without it, count += 1 would raise UnboundLocalError.",
+  "watchedVars": [
+   "count"
+  ]
+ },
+ {
+  "id": "scp-006",
+  "subconcepts": [
+   "shadowing"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "A global (Java: static field) x = 10 and a function with its own local x = 5 that it increments and returns. What is printed?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "",
+     "int x = 10;",
+     "",
+     "int f(void) {",
+     "    int x = 5;",
+     "    x++;",
+     "    return x;",
+     "}",
+     "",
+     "int main(void) {",
+     "    printf(\"%d \", f());",
+     "    printf(\"%d\\n\", x);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "shadowing"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int x = 10;",
+     "",
+     "int f() {",
+     "    int x = 5;",
+     "    x++;",
+     "    return x;",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << f() << \" \" << x << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "shadowing"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int x = 10;",
+     "    ",
+     "    static int f() {",
+     "        int x = 5;",
+     "        x++;",
+     "        return x;",
+     "    }",
+     "    ",
+     "    public static void main(String[] args) {",
+     "        System.out.println(f() + \" \" + x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "shadowing"
+    }
+   },
+   "python": {
+    "code": [
+     "x = 10",
+     "",
+     "def f():",
+     "    x = 5",
+     "    x += 1",
+     "    return x",
+     "",
+     "print(f(), x)"
+    ],
+    "lineTags": {
+     "4": "shadowing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6 10",
+    "correct": true
+   },
+   {
+    "text": "6 6",
+    "misconception": "shadow-overwrites-outer",
+    "whyWrong": "The function changes its LOCAL x; the global stays 10."
+   },
+   {
+    "text": "11 10",
+    "misconception": "shadow-overwrites-outer",
+    "whyWrong": "Inside f the local x (5) hides the global."
+   },
+   {
+    "text": "6 11",
+    "misconception": "shadow-overwrites-outer",
+    "whyWrong": "The global is never incremented."
+   }
+  ],
+  "explanation": "A local declaration (or, in Python, an assignment) inside the function creates a separate variable that hides the global. Output 6 10.",
+  "watchedVars": [
+   "x"
+  ]
+ },
+ {
+  "id": "scp-007",
+  "subconcepts": [
+   "global-keyword-python",
+   "unboundlocalerror"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def outer():",
+     "    n = 0",
+     "",
+     "    def inc():",
+     "        nonlocal n",
+     "        n += 1",
+     "",
+     "    inc()",
+     "    inc()",
+     "    return n",
+     "",
+     "print(outer())"
+    ],
+    "lineTags": {
+     "5": "global-keyword-python"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2",
+    "correct": true
+   },
+   {
+    "text": "0",
+    "misconception": "global-keyword-ignored",
+    "whyWrong": "nonlocal binds n to outer's variable, so inc changes it."
+   },
+   {
+    "text": "UnboundLocalError",
+    "misconception": "unboundlocal-ignored",
+    "whyWrong": "That happens WITHOUT nonlocal."
+   },
+   {
+    "text": "1",
+    "misconception": "global-keyword-ignored",
+    "whyWrong": "inc runs twice."
+   }
+  ],
+  "explanation": "nonlocal refers to the nearest enclosing FUNCTION scope (not the module); global refers to the module. LEGB: Local, Enclosing, Global, Built-in.",
+  "watchedVars": [
+   "n"
+  ]
+ },
+ {
+  "id": "scp-008",
+  "subconcepts": [
+   "block-scope"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "C/C++/Java: i is declared in the for header and used after the loop. What happens?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "",
+     "int main(void) {",
+     "    int s = 0;",
+     "    for (int i = 0; i < 3; i++) s += i;",
+     "    printf(\"%d %d\\n\", s, i);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "block-scope"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int s = 0;",
+     "    for (int i = 0; i < 3; i++) s += i;",
+     "    std::cout << s << \" \" << i << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "block-scope"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int s = 0;",
+     "        for (int i = 0; i < 3; i++) s += i;",
+     "        System.out.println(s + \" \" + i);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "block-scope"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "ok"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error: i is out of scope after the loop",
+    "correct": true
+   },
+   {
+    "text": "It prints 3 3",
+    "misconception": "python-block-scope-assumed",
+    "whyWrong": "A variable declared in the for header lives only inside the loop."
+   },
+   {
+    "text": "It prints 3 2",
+    "misconception": "python-block-scope-assumed",
+    "whyWrong": "It does not compile; in Python (no block scope) the last i would be 2."
+   }
+  ],
+  "explanation": "for (int i …) scopes i to the loop. Declare i before the loop if you need it afterwards.",
+  "watchedVars": []
+ },
+ {
+  "id": "scp-009",
+  "subconcepts": [
+   "shadowing"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Java/Python: set(value) is meant to store its argument in the object's value field. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Box {",
+     "    int value = 1;",
+     "    void set(int value) {",
+     "        value = value;",
+     "    }",
+     "}",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Box b = new Box();",
+     "        b.set(7);",
+     "        System.out.println(b.value);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "shadowing"
+    }
+   },
+   "python": {
+    "code": [
+     "class Box:",
+     "    def __init__(self):",
+     "        self.value = 1",
+     "",
+     "    def set(self, value):",
+     "        value = value",
+     "",
+     "b = Box()",
+     "b.set(7)",
+     "print(b.value)"
+    ],
+    "lineTags": {
+     "6": "shadowing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1",
+    "correct": true
+   },
+   {
+    "text": "7",
+    "misconception": "shadow-overwrites-outer",
+    "whyWrong": "The parameter hides the field: value = value assigns the parameter to itself. Use this.value / self.value."
+   },
+   {
+    "text": "0",
+    "misconception": "shadow-overwrites-outer",
+    "whyWrong": "The field keeps its initial value 1."
+   },
+   {
+    "text": "Compile error",
+    "misconception": "java-rule-applied-to-c",
+    "whyWrong": "A parameter may shadow a field; it compiles (and is a classic bug)."
+   }
+  ],
+  "explanation": "Inside set, the name value means the parameter. Write this.value = value (Java) or self.value = value (Python).",
+  "watchedVars": [
+   "value"
+  ]
+ },
+ {
+  "id": "scp-010",
+  "subconcepts": [
+   "global-keyword-python",
+   "unboundlocalerror"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "In what order does Python look up a name used inside a nested function?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Local → Enclosing function(s) → Global (module) → Built-in",
+    "correct": true
+   },
+   {
+    "text": "Global → Local → Built-in",
+    "misconception": "unboundlocal-ignored",
+    "whyWrong": "The innermost scope is searched first."
+   },
+   {
+    "text": "Local → Global only",
+    "misconception": "global-keyword-ignored",
+    "whyWrong": "Enclosing function scopes and built-ins are searched too."
+   },
+   {
+    "text": "Built-in → Global → Local",
+    "misconception": "unboundlocal-ignored",
+    "whyWrong": "That is the reverse order."
+   }
+  ],
+  "explanation": "LEGB. Assignment creates a local unless declared global or nonlocal."
+ },
+ {
+  "id": "scp-011",
+  "subconcepts": [
+   "java-no-shadow-local",
+   "shadowing"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Which shadowing is ALLOWED in Java?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A local variable or parameter shadowing a field (reach the field with this.x)",
+    "correct": true
+   },
+   {
+    "text": "A local in an inner block shadowing a local of the enclosing block",
+    "misconception": "java-rule-applied-to-c",
+    "whyWrong": "Java rejects that at compile time (C and C++ allow it)."
+   },
+   {
+    "text": "A lambda parameter shadowing a local of the enclosing method",
+    "misconception": "java-rule-applied-to-c",
+    "whyWrong": "Lambda parameters cannot reuse names of locals in scope."
+   },
+   {
+    "text": "No shadowing of any kind",
+    "misconception": "java-rule-applied-to-c",
+    "whyWrong": "Fields can be shadowed by locals and parameters."
+   }
+  ],
+  "explanation": "Java's rule prevents confusing local-over-local shadowing; field shadowing is common in constructors and setters (this.x = x)."
+ }
+]
