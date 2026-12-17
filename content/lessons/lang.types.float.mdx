@@ -1,0 +1,103 @@
+---
+node: lang.types.float
+title: "Floating-point numbers"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Explain why many decimals are inexact in binary.
+- Compare floating-point values safely.
+- Predict int/float mixing and formatted output.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="float-representation,float-equality,int-float-mixing,float-formatting">
+
+float (32-bit, ~7 digits) and double (64-bit, ~15–16 digits) store **binary** fractions. 0.1, 0.2, 2.675 have no exact binary form; 0.5, 0.25, 1.0 do.
+
+| Expression | Result |
+| --- | --- |
+| 0.1 + 0.2 == 0.3 | false (0.30000000000000004) |
+| abs(s − 0.3) < 1e-9 | true |
+| 7 / 2 * 2.0 (C/Java) | 6.0 — 7 / 2 is integer division |
+| 7 / 2.0 * 2 | 7.0 |
+| %.2f of 2.675 | 2.67 |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="float-representation,float-equality,int-float-mixing,float-formatting">
+
+**Example 1.** Ten additions of 0.1 give 0.9999999999999999, so == 1.0 fails.
+
+**Example 2.** Python float(7 // 2) = 3.0, but 7 / 2 = 3.5.
+
+**Example 3.** Money: store paise as integers, or use BigDecimal / decimal.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="S = 0.1 + 0.2. The program prints whether s == 0.3, then whether |s − 0.3| ‹… (Python)" lang="python" subconcepts="float-equality,float-representation"
+  code={`s = 0.1 + 0.2
+print(int(s == 0.3), int(abs(s - 0.3) < 1e-9))`}
+  output="0 1"
+  steps={[
+    { line: 2, note: "Never compare floating-point results with ==; compare with a tolerance (or use decimal/integer arithmetic for money).", vars: {} },
+    { line: 2, note: "Program output.", vars: {}, out: "0 1" }
+  ]} />
+
+<WorkedExample id="we2" title="Mixing ints and doubles (Python uses // where C/Java use int division). What… (Java)" lang="java" subconcepts="int-float-mixing"
+  code={`public class Main {
+    public static void main(String[] args) {
+        System.out.println((7 / 2 * 2.0) + " " + (7 / 2.0 * 2) + " " + ((double) (7 / 2)));
+    }
+}`}
+  output="6.0 7.0 3.0"
+  steps={[
+    { line: 3, note: "Conversion happens operator by operator, left to right: an int/int step is integer division even if a double appears later. Output 6.0 7.0 3.0.", vars: {} },
+    { line: 5, note: "Program output.", vars: {}, out: "6.0 7.0 3.0" }
+  ]} />
+
+<WorkedExample id="we3" title="Fixed-decimal formatting with printf (C)" lang="c" subconcepts="float-formatting,float-representation"
+  code={`#include <stdio.h>
+
+int main(void) {
+    printf("%.2f %.2f %.3f\\n", 2.0 / 3, 2.675, 1.0 / 8);
+    return 0;
+}`}
+  output="0.67 2.67 0.125"
+  steps={[
+    { line: 4, note: "Formatting rounds the STORED binary value. Exact-decimal amounts need decimal types (Java BigDecimal, Python decimal) or integer paise/cents.", vars: {} },
+    { line: 6, note: "Program output.", vars: {}, out: "0.67 2.67 0.125" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="float-representation,float-equality,int-float-mixing,float-formatting">
+
+<Trap title="No exact equality" misconception="float-exact-equality">Compare with a tolerance.</Trap>
+
+<Trap title="Rounding the stored value" misconception="float-format-assumed">Formatting rounds the binary value, not your decimal literal.</Trap>
+
+<Trap title="Conversion order" misconception="cast-after-division">An int/int step stays integer division.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="float-representation,float-equality,int-float-mixing,float-formatting">
+
+<CheatSheet>
+
+- 0.1 + 0.2 ≠ 0.3
+- compare |a − b| < ε
+- float ≈ 7 digits, double ≈ 15–16
+- int/int first, then promotion
+- money: integers or decimal types
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="float-representation,float-equality,int-float-mixing,float-formatting">
+
+<CheckYourself ids="flt-001,flt-002,flt-003,flt-004" />
+
+</Section>

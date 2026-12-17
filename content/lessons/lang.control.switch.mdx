@@ -1,0 +1,150 @@
+---
+node: lang.control.switch
+title: "switch and match"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Trace switch statements with fall-through and default.
+- Know which label types each language allows.
+- Use Python's match statement.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="switch-fallthrough,switch-default-position,switch-case-types,python-match">
+
+`switch (x)` jumps to the matching `case` and runs **until break** — falling through later cases otherwise. If nothing matches, it jumps to `default` (wherever it is).
+
+| x | case 1: A (no break) · case 2: B (no break) · case 3: C; break · default: D |
+| --- | --- |
+| 1 | A B C |
+| 2 | B C |
+| 9 | D |
+
+Labels: C/C++ integral constants; Java also String and enums; Java 14+ `case 2 -> …` never falls through. Python 3.10+ `match`: first matching pattern only, with captures, `|` alternatives and `_` wildcard.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="switch-fallthrough,switch-default-position,switch-case-types,python-match">
+
+**Example 1.** x = 5 with default in the middle → default runs, then falls into the case below it.
+
+**Example 2.** Missing break after February adds 30 more days: 120 instead of 90.
+
+**Example 3.** match 'go north' with case ['go', where] → where = 'north'.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="X = 2. Cases 1 and 2 have no break (the comment marks deliberate… (Java)" lang="java" subconcepts="switch-fallthrough"
+  code={`public class Main {
+    static boolean first = true;
+    static void show(String s) {
+        System.out.print((first ? "" : " ") + s);
+        first = false;
+    }
+    public static void main(String[] args) {
+        int x = 2;
+        switch (x) {
+            case 1:
+                show("A");
+                /* fall through */
+            case 2:
+                show("B");
+                /* fall through */
+            case 3:
+                show("C");
+                break;
+            default:
+                show("D");
+        }
+        System.out.println();
+    }
+}`}
+  output="B C"
+  steps={[
+    { line: 13, note: "switch jumps to the matching label and runs on until a break (or the end).", vars: {} },
+    { line: 24, note: "Program output.", vars: {}, out: "B C" }
+  ]} />
+
+<WorkedExample id="we2" title="X = 5 matches no case. default is written in the MIDDLE and falls through… (C)" lang="c" subconcepts="switch-default-position,switch-fallthrough"
+  code={`#include <stdio.h>
+
+static int first = 1;
+static void show(const char *s) {
+    printf(first ? "%s" : " %s", s);
+    first = 0;
+}
+
+int main(void) {
+    int x = 5;
+    switch (x) {
+        case 1:
+            show("one");
+            break;
+        default:
+            show("other");
+            /* fall through */
+        case 2:
+            show("two");
+            break;
+    }
+    printf("\\n");
+    return 0;
+}`}
+  output="other two"
+  steps={[
+    { line: 15, note: "default is chosen only when no case matches, wherever it is written; fall-through then continues downwards.", vars: {} },
+    { line: 24, note: "Program output.", vars: {}, out: "other two" }
+  ]} />
+
+<WorkedExample id="we3" title="Python 3.10+ match statement. What is printed? (Python)" lang="python" subconcepts="python-match"
+  code={`def act(cmd):
+    match cmd.split():
+        case ['go', where]:
+            return 'move ' + where
+        case ['stop'] | ['halt']:
+            return 'stop'
+        case _:
+            return '?'
+
+print(act('go north'), act('halt'), act('jump high'))`}
+  output="move north stop ?"
+  steps={[
+    { line: 5, note: "match compares structure top to bottom; captures bind names; | gives alternatives; _ matches anything. There is no fall-through.", vars: {} },
+    { line: 10, note: "Program output.", vars: {}, out: "move north stop ?" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="switch-fallthrough,switch-default-position,switch-case-types,python-match">
+
+<Trap title="Missing break" misconception="missing-break-switch">Execution continues into the next case.</Trap>
+
+<Trap title="default anywhere" misconception="switch-default-last">Chosen only when nothing matches; falls through like any case.</Trap>
+
+<Trap title="No fall-through in match" misconception="python-match-fallthrough">First matching case only.</Trap>
+
+<Trap title="Label types" misconception="switch-string-c">C/C++ cannot switch on strings.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="switch-fallthrough,switch-default-position,switch-case-types,python-match">
+
+<CheatSheet>
+
+- break ends a case
+- no break → fall through (comment it)
+- default: no match, any position
+- Java: String switch, arrow cases
+- Python: match / case, _ wildcard
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="switch-fallthrough,switch-default-position,switch-case-types,python-match">
+
+<CheckYourself ids="swc-001,swc-002,swc-003,swc-004" />
+
+</Section>
