@@ -40,6 +40,60 @@ def walk(x):
 
 **Example 2.** Grouping: `total[e['dept']] = total.get(e['dept'], 0) + e['sal']`, then print sorted keys.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="The parsed JSON {'user': {'name': 'Asha', 'roles': ['admin', 'dev']},… (Python)" lang="python" subconcepts="json-path-access"
+  code={`data = {'user': {'name': 'Asha', 'roles': ['admin', 'dev']}, 'active': True}
+print(data['user']['roles'][1], len(data['user']))`}
+  output="dev 2"
+  steps={[
+    { line: 2, note: "Follow the path one level at a time: data → user (object) → roles (array) → [1]. Output dev 2.", vars: {} },
+    { line: 2, note: "Program output.", vars: {}, out: "dev 2" }
+  ]} />
+
+<WorkedExample id="we2" title="Walk recursively visits every object and array and returns (number of… (Java)" lang="java" subconcepts="json-recursive-walk,json-depth"
+  code={`import java.util.*;
+
+public class Main {
+    static int[] walk(Object x) {
+        int[] r = {0, 0};
+        Collection<?> kids = null;
+        if (x instanceof Map) kids = ((Map<?, ?>) x).values();
+        else if (x instanceof List) kids = (List<?>) x;
+        else return new int[] {1, (Integer) x};
+        for (Object k : kids) {
+            int[] s = walk(k);
+            r[0] += s[0];
+            r[1] += s[1];
+        }
+        return r;
+    }
+    public static void main(String[] args) {
+        int[] r = walk(Map.of("a", List.of(1, 2, Map.of("b", 3)), "c", Map.of("d", List.of(4, List.of(5)))));
+        System.out.println(r[0] + " " + r[1]);
+    }
+}`}
+  output="5 15"
+  steps={[
+    { line: 8, note: "Recursion handles any depth: count 5, sum 15.", vars: {} },
+    { line: 21, note: "Program output.", vars: {}, out: "5 15" }
+  ]} />
+
+<WorkedExample id="we3" title="Depth counts how many objects/arrays are nested along the deepest path (a… (Python)" lang="python" subconcepts="json-depth,json-recursive-walk"
+  code={`def depth(x):
+    if isinstance(x, dict):
+        return 1 + max((depth(v) for v in x.values()), default=0)
+    if isinstance(x, list):
+        return 1 + max((depth(v) for v in x), default=0)
+    return 0
+
+print(depth({'a': {'b': {'c': [1]}}, 'd': [1, 2]}), depth([]), depth(7))`}
+  output="4 1 0"
+  steps={[
+    { line: 3, note: "max over children + 1 per container level. Output 4 1 0.", vars: {} },
+    { line: 8, note: "Program output.", vars: {}, out: "4 1 0" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="json-path-access,json-recursive-walk,json-depth,json-arrays-of-objects">

@@ -35,6 +35,68 @@ kitten → sitting = 3 (k→s, e→i, insert g); sunday → saturday = 3; intent
 
 **Example 3.** "" → abc = 3 insertions.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Ed(s, t) is the standard edit-distance DP (insert, delete, replace cost 1).… (Python)" lang="python" subconcepts="edit-distance-recurrence,edit-base-cases"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+def ed(s, t):
+    m, n = len(s), len(t)
+    d = [[0] * (n + 1) for _ in range(m + 1)]
+    for i in range(m + 1): d[i][0] = i
+    for j in range(n + 1): d[0][j] = j
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if s[i - 1] == t[j - 1]:
+                d[i][j] = d[i - 1][j - 1]
+            else:
+                d[i][j] = 1 + min(d[i - 1][j], d[i][j - 1], d[i - 1][j - 1])
+    return d[m][n]
+
+show(ed("kitten", "sitting"))
+show(ed("", "abc"))
+show(ed("abc", "abc"))
+print(*out)`}
+  output="3 3 0"
+  steps={[
+    { line: 15, note: "kitten → sitten → sittin → sitting: 3. Base cases D[0][j] = j, D[i][0] = i. Output 3 3 0.", vars: {} },
+    { line: 21, note: "Program output.", vars: {}, out: "3 3 0" }
+  ]} />
+
+<WorkedExample id="we2" title="What does ed print for (sunday, saturday) and (intention, execution)? (Java)" lang="java" subconcepts="edit-table-fill,edit-operations"
+  code={`import java.util.*;
+
+public class Main {
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    static int ed(String s, String t) {
+        int m = s.length(), n = t.length();
+        int[][] d = new int[m + 1][n + 1];
+        for (int i = 0; i <= m; i++) d[i][0] = i;
+        for (int j = 0; j <= n; j++) d[0][j] = j;
+        for (int i = 1; i <= m; i++)
+            for (int j = 1; j <= n; j++) {
+                if (s.charAt(i - 1) == t.charAt(j - 1))
+                    d[i][j] = d[i - 1][j - 1];
+                else
+                    d[i][j] = 1 + Math.min(d[i - 1][j], Math.min(d[i][j - 1], d[i - 1][j - 1]));
+            }
+        return d[m][n];
+    }
+    public static void main(String[] args) {
+        show(ed("sunday", "saturday"));
+        show(ed("intention", "execution"));
+        System.out.println();
+    }
+}`}
+  output="3 5"
+  steps={[
+    { line: 16, note: "sunday → saturday: insert a, insert t, replace n→r = 3. intention → execution = 5. Output 3 5.", vars: {} },
+    { line: 25, note: "Program output.", vars: {}, out: "3 5" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="edit-base-cases,edit-operations,edit-distance-recurrence">

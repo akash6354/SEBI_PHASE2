@@ -45,6 +45,132 @@ do { visit(p); p = p->next; } while (p != start);
 
 **Example 3 (Josephus).** 1 … 5 in a circle, removing every second: 2 4 1 5, survivor 3.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="A doubly linked list 1 … 4 is built by linking each new node to the tail… (Python)" lang="python" subconcepts="dll-prev-next-update"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+class Node:
+    def __init__(self, v):
+        self.val, self.next, self.prev = v, None, None
+
+def dbuild(n):
+    head = Node(1)
+    t = head
+    for v in range(2, n + 1):
+        x = Node(v)
+        t.next = x
+        x.prev = t
+        t = x
+    return head
+
+def tail_of(h):
+    while h.next is not None:
+        h = h.next
+    return h
+
+head = dbuild(4)
+p = head
+while p is not None:
+    show(p.val)
+    p = p.next
+p = tail_of(head)
+while p is not None:
+    show(p.val)
+    p = p.prev
+print(*out)`}
+  output="1 2 3 4 4 3 2 1"
+  steps={[
+    { line: 15, note: "Forward via next: 1 2 3 4; backward via prev from the tail: 4 3 2 1.", vars: {} },
+    { line: 33, note: "Program output.", vars: {}, out: "1 2 3 4 4 3 2 1" }
+  ]} />
+
+<WorkedExample id="we2" title="A circular singly linked list holds 1 … 5 (the last node points back to the… (Java)" lang="java" subconcepts="circular-last-to-head,circular-traversal-stop"
+  code={`import java.util.*;
+
+public class Main {
+    static class Node { int val; Node next; }
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    static Node mk(int v) {
+        Node n = new Node();
+        n.val = v;
+        return n;
+    }
+    static Node cbuild(int n) {
+        Node head = mk(1);
+        Node t = head;
+        for (int v = 2; v <= n; v++) {
+            t.next = mk(v);
+            t = t.next;
+        }
+        t.next = head;
+        return head;
+    }
+    public static void main(String[] args) {
+        Node head = cbuild(5);
+        Node start = head.next.next;
+        Node p = start;
+        do {
+            show(p.val);
+            p = p.next;
+        } while (p != start);
+        System.out.println();
+    }
+}`}
+  output="3 4 5 1 2"
+  steps={[
+    { line: 19, note: "Stop when the pointer returns to the starting node; a do-while prints the start first. Output 3 4 5 1 2.", vars: {} },
+    { line: 32, note: "Program output.", vars: {}, out: "3 4 5 1 2" }
+  ]} />
+
+<WorkedExample id="we3" title="Five people 1 … 5 stand in a circle (circular list). Starting at 1, every… (C)" lang="c" subconcepts="circular-last-to-head,circular-traversal-stop"
+  code={`#include <stdio.h>
+struct node { int val; struct node * next; };
+static struct node pool[64];
+static int used = 0;
+static int first = 1;
+static void show(int v) { printf(first ? "%d" : " %d", v); first = 0; }
+struct node *mk(int v) {
+    struct node *n = &pool[used++];
+    n->val = v;
+    n->next = NULL;
+    return n;
+}
+struct node * cbuild(int n) {
+    struct node * head = mk(1);
+    struct node * t = head;
+    for (int v = 2; v <= n; v++) {
+        t->next = mk(v);
+        t = t->next;
+    }
+    t->next = head;
+    return head;
+}
+int main(void) {
+    struct node * head = cbuild(5);
+    struct node * prev = head;
+    while (prev->next != head) prev = prev->next;
+    struct node * cur = head;
+    while (cur->next != cur) {
+        prev = cur;
+        cur = cur->next;
+        show(cur->val);
+        prev->next = cur->next;
+        cur = cur->next;
+    }
+    show(cur->val);
+    printf("\\n");
+    return 0;
+}`}
+  output="2 4 1 5 3"
+  steps={[
+    { line: 32, note: "Remove 2 (left: 1 3 4 5), skip 3, remove 4, skip 5, remove 1, skip 3, remove 5; 3 remains → 2 4 1 5 3 (the Josephus problem).", vars: {} },
+    { line: 38, note: "Program output.", vars: {}, out: "2 4 1 5 3" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="dll-prev-next-update,dll-delete,circular-traversal-stop,circular-last-to-head">

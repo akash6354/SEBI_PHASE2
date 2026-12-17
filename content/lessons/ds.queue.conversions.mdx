@@ -48,6 +48,72 @@ Each element is moved once → **amortised O(1)** per operation, worst case O(n)
 
 **Example 3.** One-queue stack holding (front→back) 2 1 after popping 3; push 4 → rotate → 4 2 1; pop → 4.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="A queue built from two stacks runs enq 1, 2, 3, deq, enq 4, deq, deq, deq.… (Python)" lang="python" subconcepts="queue-two-stacks,amortized-transfer"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+ins, outs = [], []
+moves = 0
+
+def enq(v):
+    ins.append(v)
+
+def deq():
+    global moves
+    if not outs:
+        while ins:
+            outs.append(ins.pop())
+            moves += 1
+    return outs.pop()
+
+enq(1)
+enq(2)
+enq(3)
+show(deq())
+enq(4)
+show(deq())
+show(deq())
+show(deq())
+show(moves)
+print(*out)`}
+  output="1 2 3 4 4"
+  steps={[
+    { line: 15, note: "First deq moves 3, 2, 1 onto the out-stack (3 moves) and pops 1; then 2 and 3 come straight off it; the last deq moves 4 (1 move). Each element moves exactly once → amortised O(1). Output 1 2 3 4 4.", vars: {} },
+    { line: 28, note: "Program output.", vars: {}, out: "1 2 3 4 4" }
+  ]} />
+
+<WorkedExample id="we2" title="A stack is built from ONE queue: push appends, then rotates the older… (Java)" lang="java" subconcepts="stack-one-queue-rotate"
+  code={`import java.util.*;
+
+public class Main {
+    static ArrayDeque<Integer> q = new ArrayDeque<>();
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    static void push(int v) {
+        q.addLast(v);
+        for (int k = 0; k < q.size() - 1; k++) q.addLast(q.pollFirst());
+    }
+    static int pop() { return q.pollFirst(); }
+    public static void main(String[] args) {
+        push(1);
+        push(2);
+        push(3);
+        show(pop());
+        push(4);
+        show(pop());
+        show(pop());
+        System.out.println();
+    }
+}`}
+  output="3 4 2"
+  steps={[
+    { line: 9, note: "Rotation keeps the queue in newest-first order: pop = front = top of stack. push costs O(n), pop O(1). Output 3 4 2.", vars: {} },
+    { line: 22, note: "Program output.", vars: {}, out: "3 4 2" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="queue-two-stacks,amortized-transfer">

@@ -32,6 +32,132 @@ Draw each node as a box with an arrow. Execute statements **one at a time**, red
 
 **Example 2 (aliasing).** p = q = head of 1 2 3; set 9 through q, move q, set 8 → p.val = 9, list 9 8 3.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="A points to the list 1 2 3. b = a-›next; a-›next = b-›next; b-›next = a;… (Python)" lang="python" subconcepts="ll-trace-mutations,ll-print-after-ops"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+class Node:
+    def __init__(self, v):
+        self.val, self.next, self.prev = v, None, None
+
+def build(a):
+    head = None
+    for v in reversed(a):
+        x = Node(v)
+        x.next = head
+        head = x
+    return head
+
+def dump(h):
+    while h is not None:
+        show(h.val)
+        h = h.next
+
+a = build([1, 2, 3])
+b = a.next
+a.next = b.next
+b.next = a
+dump(b)
+print(*out)`}
+  output="2 1 3"
+  steps={[
+    { line: 25, note: "a.next = 3, then b.next = a: 2 → 1 → 3. Output 2 1 3.", vars: {} },
+    { line: 27, note: "Program output.", vars: {}, out: "2 1 3" }
+  ]} />
+
+<WorkedExample id="we2" title="P and q both start at the head of 1 2 3. Through q, the first value is set… (Java)" lang="java" subconcepts="ll-alias-pointers,ll-print-after-ops"
+  code={`import java.util.*;
+
+public class Main {
+    static class Node { int val; Node next; }
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    static Node mk(int v) {
+        Node n = new Node();
+        n.val = v;
+        return n;
+    }
+    static Node build(int[] a, int n) {
+        Node head = null;
+        for (int i = n - 1; i >= 0; i--) {
+            Node x = mk(a[i]);
+            x.next = head;
+            head = x;
+        }
+        return head;
+    }
+    static void dump(Node h) {
+        for (Node p = h; p != null; p = p.next) show(p.val);
+    }
+    public static void main(String[] args) {
+        int[] v = {1, 2, 3};
+        Node head = build(v, 3);
+        Node p = head;
+        Node q = head;
+        q.val = 9;
+        q = q.next;
+        q.val = 8;
+        show(p.val);
+        dump(head);
+        System.out.println();
+    }
+}`}
+  output="9 9 8 3"
+  steps={[
+    { line: 28, note: "Pointers/references alias the same nodes: p.val is 9, and the list is 9 8 3. Output 9 9 8 3.", vars: {} },
+    { line: 36, note: "Program output.", vars: {}, out: "9 9 8 3" }
+  ]} />
+
+<WorkedExample id="we3" title="The loop walks to the last node (keeping its predecessor), detaches it and… (C)" lang="c" subconcepts="ll-trace-mutations,ll-print-after-ops"
+  code={`#include <stdio.h>
+struct node { int val; struct node * next; };
+static struct node pool[64];
+static int used = 0;
+static int first = 1;
+static void show(int v) { printf(first ? "%d" : " %d", v); first = 0; }
+struct node *mk(int v) {
+    struct node *n = &pool[used++];
+    n->val = v;
+    n->next = NULL;
+    return n;
+}
+struct node * build(const int *a, int n) {
+    struct node * head = NULL;
+    for (int i = n - 1; i >= 0; i--) {
+        struct node * x = mk(a[i]);
+        x->next = head;
+        head = x;
+    }
+    return head;
+}
+void dump(struct node * h) {
+    for (struct node * p = h; p != NULL; p = p->next) show(p->val);
+}
+int main(void) {
+    int v[] = {1, 2, 3, 4};
+    struct node * head = build(v, 4);
+    struct node * prev = NULL;
+    struct node * cur = head;
+    while (cur->next != NULL) {
+        prev = cur;
+        cur = cur->next;
+    }
+    prev->next = NULL;
+    cur->next = head;
+    head = cur;
+    dump(head);
+    printf("\\n");
+    return 0;
+}`}
+  output="4 1 2 3"
+  steps={[
+    { line: 35, note: "Detach 4 (prev.next = null), link it in front (4.next = old head), update head: 4 1 2 3. O(n) to find the tail.", vars: {} },
+    { line: 40, note: "Program output.", vars: {}, out: "4 1 2 3" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="ll-trace-mutations,ll-lost-node,ll-alias-pointers">

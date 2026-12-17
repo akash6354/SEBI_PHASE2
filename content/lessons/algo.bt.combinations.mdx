@@ -49,6 +49,105 @@ r = 2, n = 4 → 12 13 14 23 24 34 (C(4, 2) = 6, lexicographic).
 
 **Example 4.** 3 flavours, 4 scoops, repetition allowed, order irrelevant: C(3 + 4 − 1, 4) = C(6, 4) = 15.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Rec(start) chooses the next element from start … n and recurses with i + 1.… (Python)" lang="python" subconcepts="combinations-start-index,combinations-count"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+n, r = 4, 2
+cur = []
+leaf = 0
+
+def rec(start):
+    if len(cur) == r:
+        code = 0
+        for d in cur:
+            code = code * 10 + d
+        show(code)
+        return
+    for i in range(start, n + 1):
+        cur.append(i)
+        rec(i + 1)
+        cur.pop()
+
+rec(1)
+print(*out)`}
+  output="12 13 14 23 24 34"
+  steps={[
+    { line: 18, note: "Elements stay in increasing order, so each set appears once: C(4, 2) = 6 → 12 13 14 23 24 34.", vars: {} },
+    { line: 22, note: "Program output.", vars: {}, out: "12 13 14 23 24 34" }
+  ]} />
+
+<WorkedExample id="we2" title="Combination sum: candidates {2, 3, 5} (sorted), target 8. The recursive call… (Java)" lang="java" subconcepts="combination-sum-reuse,combination-pruning"
+  code={`import java.util.*;
+
+public class Main {
+    static int[] c = {2, 3, 5};
+    static int n = 3;
+    static int[] cur = new int[16];
+    static int k = 0;
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    static void rec(int start, int rem) {
+        if (rem == 0) {
+            int code = 0;
+            for (int t = 0; t < k; t++) code = code * 10 + cur[t];
+            show(code);
+            return;
+        }
+        for (int i = start; i < n; i++) {
+            if (c[i] > rem) break;
+            cur[k++] = c[i];
+            rec(i, rem - c[i]);
+            k--;
+        }
+    }
+    public static void main(String[] args) {
+        rec(0, 8);
+        System.out.println();
+    }
+}`}
+  output="2222 233 35"
+  steps={[
+    { line: 20, note: "Non-decreasing choices, each candidate reusable: 2222 233 35.", vars: {} },
+    { line: 28, note: "Program output.", vars: {}, out: "2222 233 35" }
+  ]} />
+
+<WorkedExample id="we3" title="Candidates {1, 2, 3, 4, 5}, target 6, each candidate used AT MOST once (the… (C)" lang="c" subconcepts="combination-sum-reuse,combination-pruning"
+  code={`#include <stdio.h>
+static int c[] = {1, 2, 3, 4, 5};
+static int n = 5;
+static int cur[16];
+static int k = 0;
+static int first = 1;
+static void show(int v) { printf(first ? "%d" : " %d", v); first = 0; }
+void rec(int start, int rem) {
+    if (rem == 0) {
+        int code = 0;
+        for (int t = 0; t < k; t++) code = code * 10 + cur[t];
+        show(code);
+        return;
+    }
+    for (int i = start; i < n; i++) {
+        if (c[i] > rem) break;
+        cur[k++] = c[i];
+        rec(i + 1, rem - c[i]);
+        k--;
+    }
+}
+int main(void) {
+    rec(0, 6);
+    printf("\\n");
+    return 0;
+}`}
+  output="123 15 24"
+  steps={[
+    { line: 18, note: "Each candidate once, increasing: 123 15 24.", vars: {} },
+    { line: 26, note: "Program output.", vars: {}, out: "123 15 24" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="combinations-start-index,combination-sum-reuse,combination-pruning,combinations-count">

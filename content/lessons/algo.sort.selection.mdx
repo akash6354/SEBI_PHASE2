@@ -47,6 +47,80 @@ for i in range(n - 1):
 
 **Example 3 (not adaptive).** A sorted array of 5 still needs 10 comparisons, but 0 swaps.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Selection sort on [29, 10, 14, 37, 13] is stopped after 2 passes. What array… (Python)" lang="python" subconcepts="selection-min-swap,selection-pass-state"
+  code={`def sort(a, passes):
+    n, comps, swaps = len(a), 0, 0
+    for i in range(min(n - 1, passes)):
+        m = i
+        for j in range(i + 1, n):
+            comps += 1
+            if a[j] < a[m]:
+                m = j
+        if m != i:
+            a[i], a[m] = a[m], a[i]
+            swaps += 1
+    return comps, swaps
+
+a = [29, 10, 14, 37, 13]
+sort(a, 2)
+print(*a)`}
+  output="10 13 14 37 29"
+  steps={[
+    { line: 7, note: "Pass 1 swaps the minimum 10 into position 0; pass 2 swaps 13 into position 1 (29 moves to where 13 was). Result 10 13 14 37 29.", vars: {} },
+    { line: 16, note: "Program output.", vars: {}, out: "10 13 14 37 29" }
+  ]} />
+
+<WorkedExample id="we2" title="Full selection sort of [29, 10, 14, 37, 13] prints the sorted array, then… (Java)" lang="java" subconcepts="selection-swap-count"
+  code={`public class Main {
+    static int comps = 0, swaps = 0;
+    static int sort(int[] a, int passes) {
+        for (int i = 0; i < a.length - 1 && i < passes; i++) {
+            int m = i;
+            for (int j = i + 1; j < a.length; j++) {
+                comps++;
+                if (a[j] < a[m]) m = j;
+            }
+            if (m != i) { { int t = a[i]; a[i] = a[m]; a[m] = t; } swaps++; }
+        }
+        return 0;
+    }
+    public static void main(String[] args) {
+        int[] a = {29, 10, 14, 37, 13};
+        sort(a, 99);
+        StringBuilder s = new StringBuilder();
+        for (int v : a) s.append(s.length() > 0 ? " " : "").append(v);
+        s.append(" | ").append(comps).append(' ').append(swaps);
+        System.out.println(s);
+    }
+}`}
+  output="10 13 14 29 37 | 10 3"
+  steps={[
+    { line: 8, note: "Comparisons are always n(n − 1)/2 = 10, whatever the input. Swaps are at most n − 1. Output 10 13 14 29 37 | 10 3.", vars: {} },
+    { line: 22, note: "Program output.", vars: {}, out: "10 13 14 29 37 | 10 3" }
+  ]} />
+
+<WorkedExample id="we3" title="Records 3a 3b 1c are selection-sorted by key. What is printed? (C)" lang="c" subconcepts="selection-unstable"
+  code={`#include <stdio.h>
+struct rec { int key; char tag; };
+int main(void) {
+    struct rec r[] = {{3, 'a'}, {3, 'b'}, {1, 'c'}};
+    for (int i = 0; i < 2; i++) {
+        int m = i;
+        for (int j = i + 1; j < 3; j++) if (r[j].key < r[m].key) m = j;
+        struct rec t = r[i]; r[i] = r[m]; r[m] = t;
+    }
+    for (int i = 0; i < 3; i++) printf(i ? " %d%c" : "%d%c", r[i].key, r[i].tag);
+    printf("\\n");
+    return 0;
+}`}
+  output="1c 3b 3a"
+  steps={[
+    { line: 7, note: "Pass 1 swaps 1c with 3a: 1c 3b 3a. Pass 2 finds no smaller key. The equal keys 3a, 3b have changed order — 1c 3b 3a: selection sort is not stable.", vars: {} },
+    { line: 13, note: "Program output.", vars: {}, out: "1c 3b 3a" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="selection-min-swap,selection-unstable,selection-swap-count">

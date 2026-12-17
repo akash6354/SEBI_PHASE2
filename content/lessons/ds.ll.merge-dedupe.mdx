@@ -41,6 +41,148 @@ return dummy->next;
 
 **Example 2 (bug).** Unlink-then-advance on 1 1 1 2 3 3 leaves 1 1 2 3.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Two sorted lists 1 4 7 and 2 3 8 9 are merged by relinking nodes behind a… (Python)" lang="python" subconcepts="merge-sorted-lists,dummy-head"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+class Node:
+    def __init__(self, v):
+        self.val, self.next, self.prev = v, None, None
+
+def build(a):
+    head = None
+    for v in reversed(a):
+        x = Node(v)
+        x.next = head
+        head = x
+    return head
+
+def dump(h):
+    while h is not None:
+        show(h.val)
+        h = h.next
+
+def merge(a, b):
+    dummy = Node(0)
+    tail = dummy
+    while a is not None and b is not None:
+        if a.val <= b.val:
+            tail.next = a
+            a = a.next
+        else:
+            tail.next = b
+            b = b.next
+        tail = tail.next
+    tail.next = a if a is not None else b
+    return dummy.next
+
+dump(merge(build([1, 4, 7]), build([2, 3, 8, 9])))
+print(*out)`}
+  output="1 2 3 4 7 8 9"
+  steps={[
+    { line: 23, note: "Compare fronts, take the smaller, advance; finally attach the non-empty remainder. Output 1 2 3 4 7 8 9.", vars: {} },
+    { line: 37, note: "Program output.", vars: {}, out: "1 2 3 4 7 8 9" }
+  ]} />
+
+<WorkedExample id="we2" title="On a sorted list, if a node equals its successor the successor is unlinked;… (Java)" lang="java" subconcepts="remove-duplicates-sorted"
+  code={`import java.util.*;
+
+public class Main {
+    static class Node { int val; Node next; }
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    static Node mk(int v) {
+        Node n = new Node();
+        n.val = v;
+        return n;
+    }
+    static Node build(int[] a, int n) {
+        Node head = null;
+        for (int i = n - 1; i >= 0; i--) {
+            Node x = mk(a[i]);
+            x.next = head;
+            head = x;
+        }
+        return head;
+    }
+    static void dump(Node h) {
+        for (Node p = h; p != null; p = p.next) show(p.val);
+    }
+    static void dedup(Node head) {
+        Node p = head;
+        while (p != null && p.next != null) {
+            if (p.val == p.next.val)
+            p.next = p.next.next;
+            else
+                p = p.next;
+        }
+    }
+    public static void main(String[] args) {
+        int[] a = {1, 1, 2, 3, 3, 3, 4};
+        Node h = build(a, 7);
+        dedup(h);
+        dump(h);
+        System.out.println();
+    }
+}`}
+  output="1 2 3 4"
+  steps={[
+    { line: 28, note: "Do not advance p after removing a node — the new successor may also be equal. Output 1 2 3 4.", vars: {} },
+    { line: 40, note: "Program output.", vars: {}, out: "1 2 3 4" }
+  ]} />
+
+<WorkedExample id="we3" title="An UNSORTED list 3 1 3 2 1: a set of seen values (a boolean array in… (C)" lang="c" subconcepts="remove-duplicates-unsorted"
+  code={`#include <stdio.h>
+struct node { int val; struct node * next; };
+static struct node pool[64];
+static int used = 0;
+static int first = 1;
+static void show(int v) { printf(first ? "%d" : " %d", v); first = 0; }
+struct node *mk(int v) {
+    struct node *n = &pool[used++];
+    n->val = v;
+    n->next = NULL;
+    return n;
+}
+struct node * build(const int *a, int n) {
+    struct node * head = NULL;
+    for (int i = n - 1; i >= 0; i--) {
+        struct node * x = mk(a[i]);
+        x->next = head;
+        head = x;
+    }
+    return head;
+}
+void dump(struct node * h) {
+    for (struct node * p = h; p != NULL; p = p->next) show(p->val);
+}
+int main(void) {
+    int a[] = {3, 1, 3, 2, 1};
+    struct node * h = build(a, 5);
+    int seen[10] = {0};
+    seen[h->val] = 1;
+    struct node * p = h;
+    while (p->next != NULL) {
+        if (seen[p->next->val])
+            p->next = p->next->next;
+        else {
+            seen[p->next->val] = 1;
+            p = p->next;
+        }
+    }
+    dump(h);
+    printf("\\n");
+    return 0;
+}`}
+  output="3 1 2"
+  steps={[
+    { line: 32, note: "Keep the first occurrence of each value: 3 1 2. O(n) expected time with a hash set; without extra space it is O(n²).", vars: {} },
+    { line: 42, note: "Program output.", vars: {}, out: "3 1 2" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="merge-sorted-lists,dummy-head,remove-duplicates-sorted,remove-duplicates-unsorted">

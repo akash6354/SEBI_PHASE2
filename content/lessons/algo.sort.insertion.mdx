@@ -46,6 +46,82 @@ for i in range(1, n):
 
 **Example 3 (stable).** 2a 1b 2c 1d → 1b 1d 2a 2c: 1d stops behind 1b because 1b is not greater than 1d.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Insertion sort on [7, 4, 9, 2, 5] is stopped after 3 passes (elements 1, 2… (Python)" lang="python" subconcepts="insertion-pass-state"
+  code={`def sort(a, passes):
+    comps = swaps = 0
+    for i in range(1, min(len(a), passes + 1)):
+        key, j = a[i], i - 1
+        while j >= 0 and a[j] > key:
+            comps += 1
+            a[j + 1] = a[j]
+            swaps += 1
+            j -= 1
+        a[j + 1] = key
+    return comps, swaps
+
+a = [7, 4, 9, 2, 5]
+sort(a, 3)
+print(*a)`}
+  output="2 4 7 9 5"
+  steps={[
+    { line: 5, note: "After pass i, a[0..i] is sorted (but not final): 4 7 | 4 7 9 | 2 4 7 9, with 5 still waiting: 2 4 7 9 5.", vars: {} },
+    { line: 15, note: "Program output.", vars: {}, out: "2 4 7 9 5" }
+  ]} />
+
+<WorkedExample id="we2" title="Insertion sort counts its shifts. What is printed for [4, 3, 2, 1] (array |… (Java)" lang="java" subconcepts="insertion-shift-count,insertion-best-case"
+  code={`public class Main {
+    static int comps = 0, swaps = 0;
+    static int sort(int[] a, int passes) {
+        for (int i = 1; i < a.length && i <= passes; i++) {
+            int key = a[i], j = i - 1;
+            while (j >= 0 && a[j] > key) {
+                comps++;
+                a[j + 1] = a[j];
+                swaps++;
+                j--;
+            }
+            a[j + 1] = key;
+        }
+        return 0;
+    }
+    public static void main(String[] args) {
+        int[] a = {4, 3, 2, 1};
+        sort(a, 99);
+        StringBuilder s = new StringBuilder();
+        for (int v : a) s.append(s.length() > 0 ? " " : "").append(v);
+        s.append(" | ").append(comps).append(' ').append(swaps);
+        System.out.println(s);
+    }
+}`}
+  output="1 2 3 4 | 6 6"
+  steps={[
+    { line: 6, note: "Shifts = inversions = 6 for a reversed array of 4: the worst case, n(n − 1)/2. Output 1 2 3 4 | 6 6.", vars: {} },
+    { line: 24, note: "Program output.", vars: {}, out: "1 2 3 4 | 6 6" }
+  ]} />
+
+<WorkedExample id="we3" title="Records 2a 1b 2c 1d are insertion-sorted by key (shifting only while the… (C)" lang="c" subconcepts="insertion-stable"
+  code={`#include <stdio.h>
+struct rec { int key; char tag; };
+int main(void) {
+    struct rec r[] = {{2, 'a'}, {1, 'b'}, {2, 'c'}, {1, 'd'}};
+    for (int i = 1; i < 4; i++) {
+        struct rec k = r[i];
+        int j = i - 1;
+        while (j >= 0 && r[j].key > k.key) { r[j + 1] = r[j]; j--; }
+        r[j + 1] = k;
+    }
+    for (int i = 0; i < 4; i++) printf(i ? " %d%c" : "%d%c", r[i].key, r[i].tag);
+    printf("\\n");
+    return 0;
+}`}
+  output="1b 1d 2a 2c"
+  steps={[
+    { line: 8, note: "Using > (not ≥) means an element never jumps over an equal key, so insertion sort is stable: 1b 1d 2a 2c.", vars: {} },
+    { line: 14, note: "Program output.", vars: {}, out: "1b 1d 2a 2c" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="insertion-shift,insertion-pass-state,insertion-best-case">

@@ -55,6 +55,63 @@ print(C.count, a.count, b.count, c.count)   # 10 1 1 11
 
 **Example 4 (init once).** A Java static block, a C++ function-local `static int calls = init();` or a Python class-body `print` runs once, however many objects are created: `S C1 C2`.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Each constructor call increments a class-level (static) counter. Three… (Python)" lang="python" subconcepts="static-shared-counter"
+  code={`class Counter:
+    count = 0
+
+    def __init__(self):
+        Counter.count += 1
+
+a, b, c = Counter(), Counter(), Counter()
+print(Counter.count, a.count)`}
+  output="3 3"
+  steps={[
+    { line: 5, note: "One shared variable, incremented three times. Reading it through the class or through any object gives the same value: 3 3.", vars: {} },
+    { line: 8, note: "Program output.", vars: {}, out: "3 3" }
+  ]} />
+
+<WorkedExample id="we2" title="Acc keeps a per-object count (mine) and a class-wide count (total). a.add()… (Java)" lang="java" subconcepts="static-shared-counter"
+  code={`class Acc {
+    static int total = 0;
+    int mine = 0;
+    void add() { mine++; total++; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Acc a = new Acc(), b = new Acc();
+        a.add();
+        a.add();
+        b.add();
+        System.out.println(a.mine + " " + b.mine + " " + Acc.total);
+    }
+}`}
+  output="2 1 3"
+  steps={[
+    { line: 2, note: "Instance fields: one copy per object (a.mine = 2, b.mine = 1). Static field: one copy for the class (total = 3).", vars: {} },
+    { line: 15, note: "Program output.", vars: {}, out: "2 1 3" }
+  ]} />
+
+<WorkedExample id="we3" title="In Python, the constructor writes self.count += 1 where count is a class… (Python)" lang="python" subconcepts="static-access-via-instance,static-shared-counter"
+  code={`class C:
+    count = 0
+
+    def __init__(self):
+        self.count += 1
+
+a = C()
+b = C()
+C.count = 10
+c = C()
+print(C.count, a.count, b.count, c.count)`}
+  output="10 1 1 11"
+  steps={[
+    { line: 5, note: "self.count += 1 means self.count = self.count + 1: the read finds C.count (0, later 10), the write creates an instance attribute. So a.count = b.count = 1, C.count stays 0 until set to 10, and c.count = 11.", vars: {} },
+    { line: 11, note: "Program output.", vars: {}, out: "10 1 1 11" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="static-shared-counter,static-method-no-this,static-access-via-instance,static-init-once">

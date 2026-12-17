@@ -43,6 +43,101 @@ m = 5, insert 12, 7, 17, 3, 22: slot 2 → 22 → 17 → 7 → 12; slot 3 → 3.
 
 **Example 3 (bug).** Writing nxt[new] = −1 instead of head[s] makes every insert replace the chain: only 22 remains in slot 2.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Separate chaining, m = 5, h(k) = k mod 5; each new key is inserted at the… (Python)" lang="python" subconcepts="chaining-insert"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+m = 5
+table = [[] for _ in range(m)]
+
+def insert(k):
+    s = k % m
+    table[s] = [k] + table[s]
+
+for k in [12, 7, 17, 3, 22]:
+    insert(k)
+for k in table[2]:
+    show(k)
+print(*out)`}
+  output="22 17 7 12"
+  steps={[
+    { line: 10, note: "12, 7, 17 and 22 all hash to 2; head insertion reverses arrival order: 22 17 7 12.", vars: {} },
+    { line: 16, note: "Program output.", vars: {}, out: "22 17 7 12" }
+  ]} />
+
+<WorkedExample id="we2" title="Same table (m = 5, head insertion of 12, 7, 17, 3, 22). The program counts… (Java)" lang="java" subconcepts="chaining-search-cost"
+  code={`import java.util.*;
+
+public class Main {
+    static int m = 5;
+    static int[] head = new int[16];
+    static int[] nxt = new int[32];
+    static int[] key = new int[32];
+    static int cnt = 0;
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    static void insert(int k) {
+        int s = k % m;
+        key[cnt] = k;
+        nxt[cnt] = head[s];
+        head[s] = cnt;
+        cnt++;
+    }
+    public static void main(String[] args) {
+        for (int i = 0; i < m; i++) head[i] = -1;
+        int[] ks = {12, 7, 17, 3, 22};
+        for (int i = 0; i < 5; i++) insert(ks[i]);
+        int k = 7, c = 0;
+        for (int p = head[k % m]; p != -1; p = nxt[p]) {
+            c++;
+            if (key[p] == k) break;
+        }
+        show(c);
+        k = 27;
+        c = 0;
+        for (int p = head[k % m]; p != -1; p = nxt[p]) {
+            c++;
+            if (key[p] == k) break;
+        }
+        show(c);
+        System.out.println();
+    }
+}`}
+  output="3 4"
+  steps={[
+    { line: 24, note: "Chain of slot 2: 22 → 17 → 7 → 12. 7 is found at the 3rd comparison; 27 (also slot 2) is compared with all 4. Output 3 4.", vars: {} },
+    { line: 37, note: "Program output.", vars: {}, out: "3 4" }
+  ]} />
+
+<WorkedExample id="we3" title="Keys 7, 14, 21, …, 49 (seven keys) are chained into m = 7 slots, then into m… (C)" lang="c" subconcepts="chain-length,chaining-load-factor"
+  code={`#include <stdio.h>
+static int keys[] = {7, 14, 21, 28, 35, 42, 49};
+static int first = 1;
+static void show(int v) { printf(first ? "%d" : " %d", v); first = 0; }
+int main(void) {
+    int ms[] = {7, 8};
+    for (int t = 0; t < 2; t++) {
+        int lens[8] = {0};
+        int best = 0;
+        for (int i = 0; i < 7; i++) {
+            int s = keys[i] % ms[t];
+            lens[s]++;
+            if (lens[s] > best) best = lens[s];
+        }
+        show(best);
+    }
+    printf("\\n");
+    return 0;
+}`}
+  output="7 1"
+  steps={[
+    { line: 12, note: "With m = 7 every key hashes to slot 0 (one chain of 7, search O(n)); with m = 8 the residues are all different. Output 7 1.", vars: {} },
+    { line: 19, note: "Program output.", vars: {}, out: "7 1" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="chaining-insert,chaining-search-cost,chain-length,chaining-load-factor">

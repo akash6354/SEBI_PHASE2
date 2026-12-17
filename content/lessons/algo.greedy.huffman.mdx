@@ -38,6 +38,73 @@ Symbols sit only at leaves, so no code is a prefix of another (**prefix-free**):
 
 **Example 2 (bug).** Merging the two LARGEST for 1 2 3 4 gives a costlier tree than 3 + 6 + 10 = 19.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Huffman construction on frequencies 5 9 12 13 16 45: repeatedly remove the… (Python)" lang="python" subconcepts="huffman-merge-two-smallest,huffman-total-bits"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+f = [5, 9, 12, 13, 16, 45]
+cost = 0
+while len(f) > 1:
+    pair = []
+    for _ in range(2):
+        best = 0
+        for i in range(1, len(f)):
+            if f[i] < f[best]: best = i
+        pair.append(f.pop(best))
+    s = pair[0] + pair[1]
+    show(s)
+    cost += s
+    f.append(s)
+show(cost)
+print(*out)`}
+  output="14 25 30 55 100 224"
+  steps={[
+    { line: 12, note: "Merges 14, 25, 30 (14 + 16), 55, 100; total = 224 bits = Σ frequency × code length.", vars: {} },
+    { line: 19, note: "Program output.", vars: {}, out: "14 25 30 55 100 224" }
+  ]} />
+
+<WorkedExample id="we2" title="Symbols a, b, c, d occur 4, 2, 1, 1 times. The program prints the Huffman… (Java)" lang="java" subconcepts="huffman-total-bits,huffman-code-lengths"
+  code={`import java.util.*;
+
+public class Main {
+    static int[] f = {4, 2, 1, 1};
+    static int n = 4;
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    public static void main(String[] args) {
+        int total = 0;
+        for (int i = 0; i < n; i++) total += f[i];
+        int bits = 0;
+        while ((1 << bits) < n) bits++;
+        int h = 0, m = n;
+        while (m > 1) {
+            int s = 0;
+            for (int t = 0; t < 2; t++) {
+                int best = 0;
+                for (int i = 1; i < m; i++)
+                    if (f[i] < f[best]) best = i;
+                s += f[best];
+                f[best] = f[m - 1];
+                m--;
+            }
+            h += s;
+            f[m] = s;
+            m++;
+        }
+        show(h);
+        show(total * bits);
+        System.out.println();
+    }
+}`}
+  output="14 16"
+  steps={[
+    { line: 24, note: "Merges 2, 4, 8 → 14 bits (code lengths 1, 2, 3, 3). Fixed-length: 8 symbols × 2 bits = 16. Output 14 16.", vars: {} },
+    { line: 32, note: "Program output.", vars: {}, out: "14 16" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="huffman-merge-two-smallest,huffman-total-bits,prefix-free-code">

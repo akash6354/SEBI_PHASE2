@@ -44,6 +44,116 @@ Each diagonal direction has 2n − 1 lines; i − j ranges over −(n−1) … n
 
 **Example 3 (search size).** Counting queen placements while finding all solutions: 16 for n = 4, 53 for n = 5 — far below n!.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Solve counts the ways to place n non-attacking queens on an n × n board, for… (Python)" lang="python" subconcepts="nqueens-solution-count,nqueens-safety-check"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+def solve(n):
+    col, d1, d2 = [0] * n, [0] * (2 * n), [0] * (2 * n)
+    cnt = [0, 0]
+
+    def rec(i):
+        if i == n:
+            cnt[0] += 1
+            return
+        for j in range(n):
+            if col[j] or d1[i + j] or d2[i - j + n - 1]: continue
+            cnt[1] += 1
+            col[j] = d1[i + j] = d2[i - j + n - 1] = 1
+            rec(i + 1)
+            col[j] = d1[i + j] = d2[i - j + n - 1] = 0
+
+    rec(0)
+    return cnt[0]
+
+for n in [1, 2, 3, 4, 5, 6]:
+    show(solve(n))
+print(*out)`}
+  output="1 0 0 2 10 4"
+  steps={[
+    { line: 14, note: "Counts for n = 1 … 6: 1 0 0 2 10 4. (n = 7: 40, n = 8: 92.)", vars: {} },
+    { line: 25, note: "Program output.", vars: {}, out: "1 0 0 2 10 4" }
+  ]} />
+
+<WorkedExample id="we2" title="Rec places one queen per row, trying columns left to right, and stops at the… (Java)" lang="java" subconcepts="nqueens-first-solution,nqueens-safety-check"
+  code={`import java.util.*;
+
+public class Main {
+    static int n = 4;
+    static int[] pos = new int[16];
+    static int done = 0;
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    static int safe(int r, int c) {
+        for (int q = 0; q < r; q++)
+            if (pos[q] == c || pos[q] - c == r - q || c - pos[q] == r - q) return 0;
+        return 1;
+    }
+    static void rec(int r) {
+        if (r == n) {
+            done = 1;
+            return;
+        }
+        for (int c = 0; c < n; c++) {
+            if (done == 0 && safe(r, c) == 1) {
+                pos[r] = c;
+                rec(r + 1);
+            }
+        }
+    }
+    public static void main(String[] args) {
+        rec(0);
+        for (int q = 0; q < n; q++) show(pos[q] + 1);
+        System.out.println();
+    }
+}`}
+  output="2 4 1 3"
+  steps={[
+    { line: 11, note: "Column 1 in row 1 leads to dead ends; the first success starts in column 2: 2 4 1 3.", vars: {} },
+    { line: 31, note: "Program output.", vars: {}, out: "2 4 1 3" }
+  ]} />
+
+<WorkedExample id="we3" title="The same solver counts how many times a queen is PLACED (a safe square… (C)" lang="c" subconcepts="nqueens-safety-check,nqueens-solution-count"
+  code={`#include <stdio.h>
+static int n, sols, placed;
+static int col[16];
+static int d1[32];
+static int d2[32];
+static int first = 1;
+static void show(int v) { printf(first ? "%d" : " %d", v); first = 0; }
+void rec(int i) {
+    if (i == n) {
+        sols++;
+        return;
+    }
+    for (int j = 0; j < n; j++) {
+        if (col[j] == 1 || d1[i + j] == 1 || d2[i - j + n - 1] == 1) continue;
+        placed++;
+        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;
+        rec(i + 1);
+        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;
+    }
+}
+int main(void) {
+    for (int s = 4; s <= 5; s++) {
+        n = s;
+        sols = 0;
+        placed = 0;
+        rec(0);
+        show(placed);
+    }
+    printf("\\n");
+    return 0;
+}`}
+  output="16 53"
+  steps={[
+    { line: 14, note: "Placements are internal nodes of the pruned search tree: 16 53. Pruning keeps this far below the n! leaves of the unpruned permutation tree.", vars: {} },
+    { line: 31, note: "Program output.", vars: {}, out: "16 53" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="nqueens-safety-check,nqueens-diagonals,nqueens-solution-count">

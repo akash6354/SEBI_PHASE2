@@ -51,6 +51,61 @@ In Java the same steps use a loop with `Map.merge(key, value, Integer::sum)` int
 
 **Example 3 (distinct).** Books orders come from Pune, Mumbai, Delhi, Pune → the set holds 3 cities, although there are 4 orders.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="The orders JSON is an array of objects with id, city, cat and amt: (1, Pune,… (Python)" lang="python" subconcepts="json-filter"
+  code={`import json
+
+orders = json.loads('[{"id": 1, "city": "Pune", "cat": "books", "amt": 250}, {"id": 2, "city": "Delhi", "cat": "toys", "amt": 400}, {"id": 3, "city": "Pune", "cat": "toys", "amt": 150}, {"id": 4, "city": "Mumbai", "cat": "books", "amt": 300}, {"id": 5, "city": "Delhi", "cat": "books", "amt": 250}, {"id": 6, "city": "Pune", "cat": "books", "amt": 100}]')
+print(*[o["id"] for o in orders if o["amt"] >= 250])`}
+  output="1 2 4 5"
+  steps={[
+    { line: 4, note: "Keep each record whose amt is at least 250, in input order: 1 2 4 5.", vars: {} },
+    { line: 4, note: "Program output.", vars: {}, out: "1 2 4 5" }
+  ]} />
+
+<WorkedExample id="we2" title="The orders JSON is an array of objects with id, city, cat and amt: (1, Pune,… (Java)" lang="java" subconcepts="json-group-aggregate"
+  code={`import java.util.*;
+
+public class Main {
+    static class Order {
+        int id; String city, cat; int amt;
+        Order(int id, String city, String cat, int amt) { this.id = id; this.city = city; this.cat = cat; this.amt = amt; }
+    }
+    public static void main(String[] args) {
+        // the parsed JSON array of orders
+        List<Order> orders = List.of(
+            new Order(1, "Pune", "books", 250),
+            new Order(2, "Delhi", "toys", 400),
+            new Order(3, "Pune", "toys", 150),
+            new Order(4, "Mumbai", "books", 300),
+            new Order(5, "Delhi", "books", 250),
+            new Order(6, "Pune", "books", 100));
+        Map<String, Integer> totals = new LinkedHashMap<>();
+        for (Order o : orders) totals.merge(o.city, o.amt, Integer::sum);
+        StringBuilder s = new StringBuilder();
+        for (Map.Entry<String, Integer> e : totals.entrySet()) s.append(s.length() > 0 ? " " : "").append(e.getKey()).append('=').append(e.getValue());
+        System.out.println(s);
+    }
+}`}
+  output="Pune=500 Delhi=650 Mumbai=300"
+  steps={[
+    { line: 18, note: "Pune 250 + 150 + 100 = 500, Delhi 400 + 250 = 650, Mumbai 300, in first-appearance order: Pune=500 Delhi=650 Mumbai=300.", vars: {} },
+    { line: 23, note: "Program output.", vars: {}, out: "Pune=500 Delhi=650 Mumbai=300" }
+  ]} />
+
+<WorkedExample id="we3" title="The orders JSON is an array of objects with id, city, cat and amt: (1, Pune,… (Python)" lang="python" subconcepts="json-sort-by-key"
+  code={`import json
+
+orders = json.loads('[{"id": 1, "city": "Pune", "cat": "books", "amt": 250}, {"id": 2, "city": "Delhi", "cat": "toys", "amt": 400}, {"id": 3, "city": "Pune", "cat": "toys", "amt": 150}, {"id": 4, "city": "Mumbai", "cat": "books", "amt": 300}, {"id": 5, "city": "Delhi", "cat": "books", "amt": 250}, {"id": 6, "city": "Pune", "cat": "books", "amt": 100}]')
+ranked = sorted(orders, key=lambda o: -o["amt"])
+print(*[o["id"] for o in ranked])`}
+  output="2 4 1 5 3 6"
+  steps={[
+    { line: 4, note: "Python's sorted and Java's List.sort on objects are stable, so ties keep input order: 2 4 1 5 3 6.", vars: {} },
+    { line: 5, note: "Program output.", vars: {}, out: "2 4 1 5 3 6" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="json-filter,json-group-aggregate,json-sort-by-key">

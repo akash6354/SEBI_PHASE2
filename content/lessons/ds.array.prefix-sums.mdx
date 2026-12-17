@@ -39,6 +39,82 @@ sum(1, 3) = p[4] − p[1] = 9 − 3 = 6 · sum(2, 2) = p[3] − p[2] = 4.
 
 **Example 3 (inclusive form).** s[i] = a[0] + … + a[i] → sum(l, r) = s[r] − s[l − 1], with a special case for l = 0.
 
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="P[0] = 0 and p[i + 1] = p[i] + a[i]. All n + 1 entries of p are printed for… (Python)" lang="python" subconcepts="prefix-sum-build"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+a = [3, 1, 4, 1, 5]
+n = len(a)
+p = [0] * (n + 1)
+for i in range(n):
+    p[i + 1] = p[i] + a[i]
+
+for i in range(n + 1):
+    show(p[i])
+print(*out)`}
+  output="0 3 4 8 9 14"
+  steps={[
+    { line: 9, note: "p[i] = sum of the first i elements: 0 3 4 8 9 14.", vars: {} },
+    { line: 13, note: "Program output.", vars: {}, out: "0 3 4 8 9 14" }
+  ]} />
+
+<WorkedExample id="we2" title="Rs(l, r) returns the sum of a[l … r] (both inclusive) as p[r + 1] − p[l].… (Java)" lang="java" subconcepts="range-sum-query,prefix-off-by-one"
+  code={`import java.util.*;
+
+public class Main {
+    static int[] a = {3, 1, 4, 1, 5};
+    static int n = 5;
+    static int[] p = new int[16];
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    static int rs(int l, int r) {
+        return p[r + 1] - p[l];
+    }
+    public static void main(String[] args) {
+        p[0] = 0;
+        for (int i = 0; i < n; i++) p[i + 1] = p[i] + a[i];
+        show(rs(1, 3));
+        show(rs(0, 4));
+        show(rs(2, 2));
+        System.out.println();
+    }
+}`}
+  output="6 14 4"
+  steps={[
+    { line: 10, note: "a[1..3] = 1 + 4 + 1 = 6; a[0..4] = 14; a[2..2] = 4 → 6 14 4.", vars: {} },
+    { line: 20, note: "Program output.", vars: {}, out: "6 14 4" }
+  ]} />
+
+<WorkedExample id="we3" title="A difference array records range additions: add(l, r, v) does d[l] += v and… (C)" lang="c" subconcepts="difference-array"
+  code={`#include <stdio.h>
+static int n = 6;
+static int d[7];
+static int first = 1;
+static void show(int v) { printf(first ? "%d" : " %d", v); first = 0; }
+void add(int l, int r, int v) {
+    d[l] += v;
+    d[r + 1] -= v;
+}
+int main(void) {
+    add(1, 3, 5);
+    add(2, 5, 2);
+    int run = 0;
+    for (int i = 0; i < n; i++) {
+        run += d[i];
+        show(run);
+    }
+    printf("\\n");
+    return 0;
+}`}
+  output="0 5 7 7 2 2"
+  steps={[
+    { line: 8, note: "Each update costs O(1); one prefix pass rebuilds the array: 0 5 7 7 2 2.", vars: {} },
+    { line: 20, note: "Program output.", vars: {}, out: "0 5 7 7 2 2" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="prefix-off-by-one,prefix-sum-build,difference-array,range-sum-query">
