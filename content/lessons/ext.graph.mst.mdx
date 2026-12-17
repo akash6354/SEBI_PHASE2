@@ -1,0 +1,129 @@
+---
+node: ext.graph.mst
+title: "Minimum spanning trees"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Run Kruskal with union-find.
+- Run Prim.
+- Compute MST weight.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="kruskal,prim,union-find,mst-weight">
+
+**Kruskal:** sort edges by weight; add an edge if its endpoints are in different components (union-find); stop at V − 1 edges. O(E log E).
+
+**Prim:** start from one vertex; repeatedly add the cheapest edge leaving the tree (key[] array O(V²), or heap O(E log V)).
+
+Union-find: `find` (with path compression), `union` (by rank) — nearly O(1) each.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="kruskal,prim,union-find,mst-weight">
+
+**Example 1.** Edges (0,1,1) (1,2,2) (0,2,3) (2,3,4) (1,3,5) (3,4,6) (2,4,7): Kruskal takes 1 2 4 6 = 13.
+
+**Example 2.** Prim from 0 adds 1, 2, 3, 4 — same total 13.
+
+**Example 3.** (0,2,3) is rejected: 0 and 2 are already connected.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Kruskal on edges already sorted by weight: (0,1,1) (1,2,2) (0,2,3) (2,3,4)… (Python)" lang="python" subconcepts="kruskal,union-find,mst-weight"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+eu = [0, 1, 0, 2, 1, 3, 2]
+ev = [1, 2, 2, 3, 3, 4, 4]
+ew = [1, 2, 3, 4, 5, 6, 7]
+par = [0, 1, 2, 3, 4]
+m = 7
+total = 0
+
+def find(x):
+    while par[x] != x:
+        x = par[x]
+    return x
+
+for i in range(m):
+    a, b = find(eu[i]), find(ev[i])
+    if a == b:
+        continue
+    par[a] = b
+    show(ew[i])
+    total += ew[i]
+show(total)
+print(*out)`}
+  output="1 2 4 6 13"
+  steps={[
+    { line: 19, note: "Take the cheapest edge joining two different components until V − 1 edges: 1 2 4 6 13.", vars: {} },
+    { line: 25, note: "Program output.", vars: {}, out: "1 2 4 6 13" }
+  ]} />
+
+<WorkedExample id="we2" title="Prim from vertex 0 on the same weighted graph (O(V²) version with key[]).… (Java)" lang="java" subconcepts="prim,mst-weight"
+  code={`import java.util.*;
+
+public class Main {
+    static int[] g = {0, 1, 3, 0, 0, 1, 0, 2, 5, 0, 3, 2, 0, 4, 7, 0, 5, 4, 0, 6, 0, 0, 7, 6, 0};
+    static int[] key = {1000000, 1000000, 1000000, 1000000, 1000000};
+    static int[] inmst = {0, 0, 0, 0, 0};
+    static int n = 5;
+    static int total = 0;
+    static boolean first = true;
+    static void show(int v) { System.out.print((first ? "" : " ") + v); first = false; }
+    public static void main(String[] args) {
+        key[0] = 0;
+        for (int it = 0; it < n; it++) {
+            int u = -1;
+            for (int v = 0; v < n; v++)
+                if (inmst[v] == 0 && (u == -1 || key[v] < key[u])) u = v;
+            inmst[u] = 1;
+            total += key[u];
+            if (it > 0) show(u);
+            for (int v = 0; v < n; v++)
+                if (g[u * n + v] > 0 && inmst[v] == 0 && g[u * n + v] < key[v]) key[v] = g[u * n + v];
+        }
+        show(total);
+        System.out.println();
+    }
+}`}
+  output="1 2 3 4 13"
+  steps={[
+    { line: 21, note: "Grow one tree, always adding the cheapest edge leaving it: 1 2 3 4 13. Same total as Kruskal (MST weight is unique here).", vars: {} },
+    { line: 26, note: "Program output.", vars: {}, out: "1 2 3 4 13" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="kruskal,prim,union-find,mst-weight">
+
+<Trap title="Cycle check" misconception="mst-cycle-ignored">Skip edges inside one component.</Trap>
+
+<Trap title="Weight" misconception="mst-weight-wrong">Sum the V − 1 chosen edges.</Trap>
+
+<Trap title="Prim vs Kruskal" misconception="prim-order-wrong">One tree vs global order.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="kruskal,prim,union-find,mst-weight">
+
+<CheatSheet>
+
+- V − 1 edges
+- Kruskal: sort + union-find
+- Prim: grow one tree
+- greedy, cut property
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="kruskal,prim,union-find,mst-weight">
+
+<CheckYourself ids="gms-001,gms-002,gms-003" />
+
+</Section>

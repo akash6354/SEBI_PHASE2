@@ -1,0 +1,91 @@
+---
+node: ext.graph.dijkstra
+title: "Dijkstra's shortest paths"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Relax edges and trace Dijkstra.
+- Know its limits and costs.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="relaxation,dijkstra-pq,negative-edges-fail">
+
+Repeat V times: take the unfinished vertex u with the smallest dist, finalise it, and **relax** each edge: `dist[v] = min(dist[v], dist[u] + w(u, v))`.
+
+| Version | Cost |
+| --- | --- |
+| array scan (matrix) | O(V²) |
+| binary heap (lists) | O((V + E) log V) |
+
+Requires non-negative weights (use Bellman–Ford otherwise).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="relaxation,dijkstra-pq,negative-edges-fail">
+
+**Example 1.** 0→1 (4), 0→2 (1), 2→1 (2), 1→3 (1), 2→3 (5), 3→4 (3) → 0 3 1 4 7.
+
+**Example 2.** Direct edge 0→1 (4) loses to 0→2→1 (3).
+
+**Example 3.** A negative edge found later can undercut a finalised vertex.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Dijkstra (O(V²) version) from 0 on directed edges 0→1 (4), 0→2 (1), 2→1 (2),… (Python)" lang="python" subconcepts="relaxation,dijkstra-pq"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+g = [0, 4, 1, 0, 0, 0, 0, 0, 1, 0, 0, 2, 0, 5, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0]
+dist = [1000000, 1000000, 1000000, 1000000, 1000000]
+done = [0, 0, 0, 0, 0]
+n = 5
+
+dist[0] = 0
+for it in range(n):
+    u = min((v for v in range(n) if not done[v]), key=lambda v: dist[v])
+    done[u] = 1
+    for v in range(n):
+        if g[u * n + v] > 0 and dist[u] + g[u * n + v] < dist[v]:
+            dist[v] = dist[u] + g[u * n + v]
+for x in dist:
+    show(x)
+print(*out)`}
+  output="0 3 1 4 7"
+  steps={[
+    { line: 15, note: "Pick the closest unfinished vertex, relax its edges: 0 3 1 4 7.", vars: {} },
+    { line: 19, note: "Program output.", vars: {}, out: "0 3 1 4 7" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="relaxation,dijkstra-pq,negative-edges-fail">
+
+<Trap title="Relax" misconception="relax-direct-only">Paths, not single edges.</Trap>
+
+<Trap title="No negatives" misconception="negative-dijkstra-ok">Greedy finalisation breaks.</Trap>
+
+<Trap title="Cost" misconception="dijkstra-cost">V² vs (V+E) log V.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="relaxation,dijkstra-pq,negative-edges-fail">
+
+<CheatSheet>
+
+- relax: min(dist[v], dist[u] + w)
+- non-negative weights
+- O(V²) / O((V+E) log V)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="relaxation,dijkstra-pq,negative-edges-fail">
+
+<CheckYourself ids="gdj-001,gdj-002,gdj-003" />
+
+</Section>

@@ -1,0 +1,257 @@
+[
+ {
+  "id": "rag-001",
+  "subconcepts": [
+   "capture-groups"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Groups are captured from an e-mail address. Group 1, group 2 and group 0 are printed. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "m = re.search(r'(\\w+)@(\\w+)\\.com', 'mail asha@sebi.com now')",
+     "print(m.group(1), m.group(2), m.group(0))"
+    ],
+    "lineTags": {
+     "3": "capture-groups"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Matcher m = Pattern.compile(\"(\\\\w+)@(\\\\w+)\\\\.com\").matcher(\"mail asha@sebi.com now\");",
+     "        if (m.find()) System.out.println(m.group(1) + \" \" + m.group(2) + \" \" + m.group(0));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "capture-groups"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "asha sebi asha@sebi.com",
+    "correct": true
+   },
+   {
+    "text": "asha@sebi.com asha sebi",
+    "misconception": "group-numbering",
+    "whyWrong": "Group 0 is the whole match; groups 1 and 2 are the parentheses in order."
+   },
+   {
+    "text": "asha sebi sebi.com",
+    "misconception": "group-numbering",
+    "whyWrong": "Group 0 includes everything matched: asha@sebi.com."
+   },
+   {
+    "text": "mail asha sebi",
+    "misconception": "group-numbering",
+    "whyWrong": "\\w+ next to @ captures asha, not mail."
+   }
+  ],
+  "explanation": "Groups are numbered by their opening parenthesis; group 0 is the whole match: asha sebi asha@sebi.com.",
+  "watchedVars": []
+ },
+ {
+  "id": "rag-002",
+  "subconcepts": [
+   "alternation-precedence",
+   "anchors-caret-dollar"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Whole-string matching (Python re.fullmatch, Java String.matches) of cat|dog house against three strings, printed as 1/0. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "p = r'cat|dog house'",
+     "print(*[int(bool(re.fullmatch(p, s))) for s in ['cat', 'dog house', 'cat house']])"
+    ],
+    "lineTags": {
+     "3": "alternation-precedence"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String p = \"cat|dog house\";",
+     "        StringBuilder sb = new StringBuilder();",
+     "        for (String s : new String[] {\"cat\", \"dog house\", \"cat house\"}) sb.append(s.matches(p) ? \"1 \" : \"0 \");",
+     "        System.out.println(sb.toString().trim());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "alternation-precedence"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 1 0",
+    "correct": true
+   },
+   {
+    "text": "0 1 1",
+    "misconception": "alternation-scope",
+    "whyWrong": "| has the lowest precedence: it splits 'cat' from 'dog house', not (cat|dog) house."
+   },
+   {
+    "text": "1 1 1",
+    "misconception": "alternation-scope",
+    "whyWrong": "'cat house' matches neither alternative fully."
+   },
+   {
+    "text": "1 0 1",
+    "misconception": "alternation-scope",
+    "whyWrong": "'dog house' is exactly the second alternative."
+   }
+  ],
+  "explanation": "Write (cat|dog) house to group the alternation: 1 1 0.",
+  "watchedVars": []
+ },
+ {
+  "id": "rag-003",
+  "subconcepts": [
+   "backreference",
+   "word-boundary",
+   "capture-groups"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "\\b(\\w)\\w*\\1\\b finds words that start and end with the same letter; with one group, findall returns the GROUP. What is printed for 'abca noon level xyz'?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "print(*re.findall(r'\\b(\\w)\\w*\\1\\b', 'abca noon level xyz'))"
+    ],
+    "lineTags": {
+     "3": "backreference"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Matcher m = Pattern.compile(\"\\\\b(\\\\w)\\\\w*\\\\1\\\\b\").matcher(\"abca noon level xyz\");",
+     "        List<String> out = new ArrayList<>();",
+     "        while (m.find()) out.add(m.group(1));",
+     "        System.out.println(String.join(\" \", out));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "backreference"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "a n l",
+    "correct": true
+   },
+   {
+    "text": "abca noon level",
+    "misconception": "findall-group-return",
+    "whyWrong": "With a capture group, findall returns the group's text, not the whole word."
+   },
+   {
+    "text": "n l",
+    "misconception": "backref-misread",
+    "whyWrong": "abca also starts and ends with a."
+   },
+   {
+    "text": "a n l x",
+    "misconception": "backref-misread",
+    "whyWrong": "xyz ends in z, not x."
+   }
+  ],
+  "explanation": "\\1 must repeat the exact text group 1 captured: a n l.",
+  "watchedVars": []
+ },
+ {
+  "id": "rag-004",
+  "subconcepts": [
+   "anchors-caret-dollar"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "^\\d+ is applied to the two-line text \"12 ab\\n34 cd\" without and with MULTILINE. The two match counts are printed. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "t = '12 ab\\n34 cd'",
+     "print(len(re.findall(r'^\\d+', t)), len(re.findall(r'^\\d+', t, re.M)))"
+    ],
+    "lineTags": {
+     "4": "anchors-caret-dollar"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String t = \"12 ab\\n34 cd\";",
+     "        int a = 0, b = 0;",
+     "        Matcher m1 = Pattern.compile(\"^\\\\d+\").matcher(t);",
+     "        while (m1.find()) a++;",
+     "        Matcher m2 = Pattern.compile(\"^\\\\d+\", Pattern.MULTILINE).matcher(t);",
+     "        while (m2.find()) b++;",
+     "        System.out.println(a + \" \" + b);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "anchors-caret-dollar"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2",
+    "correct": true
+   },
+   {
+    "text": "2 2",
+    "misconception": "anchor-per-line",
+    "whyWrong": "Without MULTILINE, ^ matches only at the start of the whole string."
+   },
+   {
+    "text": "1 1",
+    "misconception": "anchor-per-line",
+    "whyWrong": "MULTILINE makes ^ match after every newline too."
+   },
+   {
+    "text": "2 1",
+    "misconception": "anchor-per-line",
+    "whyWrong": "Reversed."
+   }
+  ],
+  "explanation": "^ / $ = string start/end; with MULTILINE, line start/end: 1 2.",
+  "watchedVars": []
+ }
+]

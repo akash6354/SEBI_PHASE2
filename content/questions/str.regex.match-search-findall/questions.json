@@ -1,0 +1,166 @@
+[
+ {
+  "id": "rms-001",
+  "subconcepts": [
+   "re-match-start-only",
+   "re-search-anywhere",
+   "re-fullmatch",
+   "java-matches-whole"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Three ways to apply \\d+: anchored at the start (Python re.match / Java lookingAt), anywhere (re.search / find) and the whole string (re.fullmatch / matches). Python prints whether re.match FAILED as 1/0, the search result, and whether fullmatch on '12a' succeeded as 1/0. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "print(int(re.match(r'\\d+', 'ab12') is None), re.search(r'\\d+', 'ab12').group(), int(bool(re.fullmatch(r'\\d+', '12a'))))"
+    ],
+    "lineTags": {
+     "3": "re-match-start-only"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Pattern p = Pattern.compile(\"\\\\d+\");",
+     "        Matcher a = p.matcher(\"ab12\");",
+     "        Matcher b = p.matcher(\"ab12\");",
+     "        b.find();",
+     "        System.out.println((a.lookingAt() ? 0 : 1) + \" \" + b.group() + \" \" + (\"12a\".matches(\"\\\\d+\") ? 1 : 0));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "java-matches-whole"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 12 0",
+    "correct": true
+   },
+   {
+    "text": "0 12 1",
+    "misconception": "match-searches-anywhere",
+    "whyWrong": "re.match only tries position 0 ('a' is not a digit), and fullmatch needs the WHOLE string."
+   },
+   {
+    "text": "1 12 1",
+    "misconception": "match-searches-anywhere",
+    "whyWrong": "'12a' has a trailing a, so fullmatch fails."
+   },
+   {
+    "text": "0 12 0",
+    "misconception": "match-searches-anywhere",
+    "whyWrong": "re.match fails at position 0."
+   }
+  ],
+  "explanation": "match = start only, search = anywhere, fullmatch = everything (Java: lookingAt / find / matches): 1 12 0.",
+  "watchedVars": []
+ },
+ {
+  "id": "rms-002",
+  "subconcepts": [
+   "re-findall-groups"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "With TWO groups, findall returns a tuple per match (Java: group(1), group(2) collected per find). The number of matches and the first element of the second match are printed for 'a1 b2'. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "r = re.findall(r'(\\w)(\\d)', 'a1 b2')",
+     "print(len(r), r[1][0])"
+    ],
+    "lineTags": {
+     "3": "re-findall-groups"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Matcher m = Pattern.compile(\"(\\\\w)(\\\\d)\").matcher(\"a1 b2\");",
+     "        List<String[]> r = new ArrayList<>();",
+     "        while (m.find()) r.add(new String[] {m.group(1), m.group(2)});",
+     "        System.out.println(r.size() + \" \" + r.get(1)[0]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "re-findall-groups"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 b",
+    "correct": true
+   },
+   {
+    "text": "4 1",
+    "misconception": "findall-group-return",
+    "whyWrong": "Each match produces ONE tuple of its groups: 2 matches."
+   },
+   {
+    "text": "2 b2",
+    "misconception": "findall-group-return",
+    "whyWrong": "r[1] is ('b', '2'); its first element is 'b'."
+   },
+   {
+    "text": "2 a",
+    "misconception": "findall-group-return",
+    "whyWrong": "r[1] is the second match."
+   }
+  ],
+  "explanation": "No groups → list of strings; one group → list of that group; several groups → list of tuples: 2 b.",
+  "watchedVars": []
+ },
+ {
+  "id": "rms-003",
+  "subconcepts": [
+   "java-matches-whole",
+   "re-match-start-only"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Java's \"abc123\".matches(\"\\\\d+\") versus Python's re.match(r'\\d+', '123abc'): which is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Java returns false (matches needs the whole string); Python returns a match for '123' (match needs only the start)",
+    "correct": true
+   },
+   {
+    "text": "Both search anywhere in the string",
+    "misconception": "match-searches-anywhere",
+    "whyWrong": "Neither does: search/find do that."
+   },
+   {
+    "text": "Java returns true because it contains digits",
+    "misconception": "match-searches-anywhere",
+    "whyWrong": "String.matches is a whole-string test."
+   },
+   {
+    "text": "Python re.match requires the whole string",
+    "misconception": "match-searches-anywhere",
+    "whyWrong": "That is re.fullmatch."
+   }
+  ],
+  "explanation": "Java's equivalent of re.search is Matcher.find(); of re.match, lookingAt()."
+ }
+]

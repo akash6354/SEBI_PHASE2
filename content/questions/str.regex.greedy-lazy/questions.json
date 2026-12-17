@@ -1,0 +1,171 @@
+[
+ {
+  "id": "rgl-001",
+  "subconcepts": [
+   "greedy-quantifier",
+   "lazy-quantifier"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Tags are extracted from '<b>x</b>' with the greedy <.+> and the lazy <.+?>. The two match counts and the lazy version's second match are printed. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "s = '<b>x</b>'",
+     "g = re.findall(r'<.+>', s)",
+     "z = re.findall(r'<.+?>', s)",
+     "print(len(g), len(z), z[1])"
+    ],
+    "lineTags": {
+     "5": "lazy-quantifier"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"<b>x</b>\";",
+     "        Matcher a = Pattern.compile(\"<.+>\").matcher(s);",
+     "        int g = 0;",
+     "        while (a.find()) g++;",
+     "        Matcher b = Pattern.compile(\"<.+?>\").matcher(s);",
+     "        List<String> z = new ArrayList<>();",
+     "        while (b.find()) z.add(b.group());",
+     "        System.out.println(g + \" \" + z.size() + \" \" + z.get(1));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "lazy-quantifier"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 </b>",
+    "correct": true
+   },
+   {
+    "text": "2 2 </b>",
+    "misconception": "greedy-shortest",
+    "whyWrong": "Greedy .+ runs to the LAST >, so the whole string is one match."
+   },
+   {
+    "text": "1 1 <b>",
+    "misconception": "greedy-shortest",
+    "whyWrong": "Lazy .+? stops at the first >, giving two tags."
+   },
+   {
+    "text": "2 1 <b>x</b>",
+    "misconception": "greedy-shortest",
+    "whyWrong": "Greedy and lazy are swapped."
+   }
+  ],
+  "explanation": "Greedy takes as much as possible then backs off; lazy takes as little as possible: 1 2 </b>.",
+  "watchedVars": []
+ },
+ {
+  "id": "rgl-002",
+  "subconcepts": [
+   "greedy-quantifier",
+   "greedy-backtracking",
+   "lazy-quantifier"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Greedy a.*b and lazy a.*?b are searched in aXbYb. Both matches are printed. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "s = 'aXbYb'",
+     "print(re.search(r'a.*b', s).group(), re.search(r'a.*?b', s).group())"
+    ],
+    "lineTags": {
+     "4": "greedy-backtracking"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"aXbYb\";",
+     "        Matcher g = Pattern.compile(\"a.*b\").matcher(s);",
+     "        Matcher z = Pattern.compile(\"a.*?b\").matcher(s);",
+     "        if (g.find() && z.find()) System.out.println(g.group() + \" \" + z.group());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "greedy-backtracking"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "aXbYb aXb",
+    "correct": true
+   },
+   {
+    "text": "aXb aXbYb",
+    "misconception": "greedy-shortest",
+    "whyWrong": "Reversed: greedy gives the longer match."
+   },
+   {
+    "text": "aXb aXb",
+    "misconception": "greedy-shortest",
+    "whyWrong": ".* first eats everything, then backtracks only to the last b."
+   },
+   {
+    "text": "aXbYb aXbYb",
+    "misconception": "greedy-shortest",
+    "whyWrong": "The lazy version stops at the first b."
+   }
+  ],
+  "explanation": "Greedy .* grabs to the end and backtracks to the last b; lazy .*? expands one character at a time: aXbYb aXb.",
+  "watchedVars": []
+ },
+ {
+  "id": "rgl-003",
+  "subconcepts": [
+   "greedy-backtracking"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Why can a pattern like (a+)+$ be extremely slow on input 'aaaaaaaaaaaaaaaaaaaaaaaa!'?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Nested quantifiers give exponentially many ways to split the a's, and the backtracking engine tries them all before failing (catastrophic backtracking)",
+    "correct": true
+   },
+   {
+    "text": "Because + is lazy",
+    "misconception": "greedy-shortest",
+    "whyWrong": "+ is greedy; the problem is nested repetition plus failure."
+   },
+   {
+    "text": "Because $ requires scanning the string twice",
+    "misconception": "greedy-shortest",
+    "whyWrong": "$ is a cheap check; the backtracking is the cost."
+   },
+   {
+    "text": "It is fast — regex matching is always linear",
+    "misconception": "greedy-shortest",
+    "whyWrong": "Backtracking engines (Python re, Java) can be exponential."
+   }
+  ],
+  "explanation": "Avoid nested quantifiers on the same characters; prefer a+$ or possessive/atomic constructs where available."
+ }
+]

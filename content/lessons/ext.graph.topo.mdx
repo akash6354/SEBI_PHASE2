@@ -1,0 +1,92 @@
+---
+node: ext.graph.topo
+title: "Topological sorting"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Run Kahn's algorithm.
+- Use DFS finish order.
+- Detect cycles via topological sort.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="kahn-indegree,dfs-finish-order,topo-not-unique">
+
+**Kahn:** compute in-degrees; queue all in-degree-0 vertices; repeatedly dequeue u, output it, decrement its neighbours, enqueue those reaching 0. Fewer than V outputs ⇒ cycle.
+
+**DFS:** output vertices in decreasing finish time (reverse post-order).
+
+Topological orders exist only for DAGs and are usually not unique. O(V + E).
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="kahn-indegree,dfs-finish-order,topo-not-unique">
+
+**Example 1.** 5→2, 5→0, 4→0, 4→1, 2→3, 3→1 → Kahn (FIFO): 4 5 0 2 3 1.
+
+**Example 2.** Another valid order: 5 4 2 3 1 0.
+
+**Example 3.** A 3-cycle never reaches in-degree 0.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Kahn's algorithm on the DAG 5→2, 5→0, 4→0, 4→1, 2→3, 3→1: start with all… (Python)" lang="python" subconcepts="kahn-indegree,topo-not-unique"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+g = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0]
+indeg = [0, 0, 0, 0, 0, 0]
+q = [0, 0, 0, 0, 0, 0]
+n = 6
+
+from collections import deque
+for u in range(n):
+    for v in range(n):
+        indeg[v] += g[u * n + v]
+dq = deque(v for v in range(n) if indeg[v] == 0)
+while dq:
+    u = dq.popleft()
+    show(u)
+    for v in range(n):
+        if g[u * n + v] == 1:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                dq.append(v)
+print(*out)`}
+  output="4 5 0 2 3 1"
+  steps={[
+    { line: 21, note: "4 and 5 start; removing 5 frees 0 then 2; 2 frees 3; 3 frees 1: 4 5 0 2 3 1. Topological orders are usually not unique.", vars: {} },
+    { line: 23, note: "Program output.", vars: {}, out: "4 5 0 2 3 1" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="kahn-indegree,dfs-finish-order,topo-not-unique">
+
+<Trap title="Methods" misconception="topo-dfs-confused">Kahn ≠ pre-order DFS.</Trap>
+
+<Trap title="Queue order" misconception="kahn-queue-order">Freed vertices enter in scan order.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="kahn-indegree,dfs-finish-order,topo-not-unique">
+
+<CheatSheet>
+
+- DAG only
+- Kahn: in-degree 0 queue
+- DFS: reverse finish order
+- not unique
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="kahn-indegree,dfs-finish-order,topo-not-unique">
+
+<CheckYourself ids="gtp-001,gtp-002" />
+
+</Section>

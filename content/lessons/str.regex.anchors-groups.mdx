@@ -1,0 +1,110 @@
+---
+node: str.regex.anchors-groups
+title: "Anchors, groups and alternation"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Use anchors and word boundaries.
+- Capture and reuse groups.
+- Respect alternation precedence.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="anchors-caret-dollar,word-boundary,capture-groups,alternation-precedence,backreference">
+
+| Token | Meaning |
+| --- | --- |
+| `^` `$` | start / end of string (each line with MULTILINE) |
+| `\b` | word boundary |
+| `( … )` | capture group 1, 2, … (group 0 = whole match) |
+| `(?: … )` | group without capturing |
+| `a|b` | alternation — lowest precedence |
+| `\1` | repeat group 1's exact text |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="anchors-caret-dollar,word-boundary,capture-groups,alternation-precedence,backreference">
+
+**Example 1.** (\w+)@(\w+)\.com → asha, sebi, asha@sebi.com.
+
+**Example 2.** cat|dog house fully matches 'cat' and 'dog house', not 'cat house'.
+
+**Example 3.** ^\d+ on two lines: 1 match, 2 with MULTILINE.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Groups are captured from an e-mail address. Group 1, group 2 and group 0 are… (Python)" lang="python" subconcepts="capture-groups"
+  code={`import re
+
+m = re.search(r'(\\w+)@(\\w+)\\.com', 'mail asha@sebi.com now')
+print(m.group(1), m.group(2), m.group(0))`}
+  output="asha sebi asha@sebi.com"
+  steps={[
+    { line: 3, note: "Groups are numbered by their opening parenthesis; group 0 is the whole match: asha sebi asha@sebi.com.", vars: {} },
+    { line: 4, note: "Program output.", vars: {}, out: "asha sebi asha@sebi.com" }
+  ]} />
+
+<WorkedExample id="we2" title="Whole-string matching (Python re.fullmatch, Java String.matches) of cat|dog… (Java)" lang="java" subconcepts="alternation-precedence,anchors-caret-dollar"
+  code={`import java.util.*;
+import java.util.regex.*;
+
+public class Main {
+    public static void main(String[] args) {
+        String p = "cat|dog house";
+        StringBuilder sb = new StringBuilder();
+        for (String s : new String[] {"cat", "dog house", "cat house"}) sb.append(s.matches(p) ? "1 " : "0 ");
+        System.out.println(sb.toString().trim());
+    }
+}`}
+  output="1 1 0"
+  steps={[
+    { line: 6, note: "Write (cat|dog) house to group the alternation: 1 1 0.", vars: {} },
+    { line: 11, note: "Program output.", vars: {}, out: "1 1 0" }
+  ]} />
+
+<WorkedExample id="we3" title="\b(\w)\w*\1\b finds words that start and end with the same letter; with one… (Python)" lang="python" subconcepts="backreference,word-boundary,capture-groups"
+  code={`import re
+
+print(*re.findall(r'\\b(\\w)\\w*\\1\\b', 'abca noon level xyz'))`}
+  output="a n l"
+  steps={[
+    { line: 3, note: "\\1 must repeat the exact text group 1 captured: a n l.", vars: {} },
+    { line: 3, note: "Program output.", vars: {}, out: "a n l" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="anchors-caret-dollar,word-boundary,capture-groups,alternation-precedence,backreference">
+
+<Trap title="Group numbers" misconception="group-numbering">0 is the whole match.</Trap>
+
+<Trap title="| scope" misconception="alternation-scope">Group it: (cat|dog) house.</Trap>
+
+<Trap title="findall + groups" misconception="findall-group-return">Returns group text.</Trap>
+
+<Trap title="Backreferences" misconception="backref-misread">Same text, not same pattern.</Trap>
+
+<Trap title="MULTILINE" misconception="anchor-per-line">Changes ^ and $.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="anchors-caret-dollar,word-boundary,capture-groups,alternation-precedence,backreference">
+
+<CheatSheet>
+
+- ^ $ \b
+- (…) capture, (?:…) not
+- | lowest precedence
+- \1 backreference
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="anchors-caret-dollar,word-boundary,capture-groups,alternation-precedence,backreference">
+
+<CheckYourself ids="rag-001,rag-002,rag-003,rag-004" />
+
+</Section>

@@ -1,0 +1,100 @@
+---
+node: ext.trie
+title: "Tries"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Insert and search words in a trie.
+- Count words with a given prefix.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="trie-insert,trie-search,trie-prefix-count">
+
+Each node has one child slot per letter, a **pass** count (words through it) and an **end** count (words ending there).
+
+- Insert: walk/create one node per character, incrementing pass; increment end at the last node.
+- Search word: walk; succeed if the final node's end > 0. Prefix count: the final node's pass.
+- Cost O(L) for a word of length L.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="trie-insert,trie-search,trie-prefix-count">
+
+**Example 1.** car, cat, cart, dog → 8 nodes; prefix "ca" count 3; "ca" is not a word.
+
+**Example 2.** Words share nodes for common prefixes.
+
+**Example 3.** Autocomplete: walk the prefix, then list the subtree.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Words car, cat, cart, dog are inserted into a trie (arrays: child[node·26 +… (Python)" lang="python" subconcepts="trie-insert,trie-prefix-count,trie-search"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+w = 'car cat cart dog '
+child = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+pass_ = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+endw = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+L = 17
+nodes = 0
+cur = 0
+
+for i in range(L):
+    if w[i] == ' ':
+        endw[cur] += 1
+        cur = 0
+        continue
+    c = ord(w[i]) - ord('a')
+    if child[cur * 26 + c] == 0:
+        nodes += 1
+        child[cur * 26 + c] = nodes
+    cur = child[cur * 26 + c]
+    pass_[cur] += 1
+a = child[0 * 26 + 2]
+b = child[a * 26 + 0]
+show(nodes)
+show(pass_[b])
+show(endw[b])
+print(*out)`}
+  output="8 3 0"
+  steps={[
+    { line: 19, note: "Nodes: c, a, r, t (cat), t (cart), d, o, g = 8; prefix count 3; ca is not a word: 8 3 0.", vars: {} },
+    { line: 29, note: "Program output.", vars: {}, out: "8 3 0" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="trie-insert,trie-search,trie-prefix-count">
+
+<Trap title="Sharing" misconception="trie-no-sharing">Common prefixes share nodes.</Trap>
+
+<Trap title="Prefix ≠ word" misconception="trie-prefix-is-word">Check the end marker.</Trap>
+
+<Trap title="Counting" misconception="trie-prefix-count-wrong">pass counts every word through the node.</Trap>
+
+<Trap title="Cost" misconception="trie-cost">O(L), not O(log n).</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="trie-insert,trie-search,trie-prefix-count">
+
+<CheatSheet>
+
+- node: children + pass + end
+- insert/search O(L)
+- prefix count = pass
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="trie-insert,trie-search,trie-prefix-count">
+
+<CheckYourself ids="tri-001,tri-002" />
+
+</Section>

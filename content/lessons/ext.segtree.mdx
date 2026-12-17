@@ -1,0 +1,114 @@
+---
+node: ext.segtree
+title: "Segment trees"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Build a sum segment tree.
+- Answer range queries and point updates.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="segtree-build,segtree-query,segtree-update">
+
+Node 1 covers [0, n − 1]; node i's children 2i and 2i + 1 cover the two halves. Each node stores the sum of its range.
+
+- **Build** bottom-up: O(n).
+- **Query [l, r]:** return 0 if disjoint, the node if fully inside, else combine both children — O(log n).
+- **Update a[i] = v:** go down to the leaf, set it, recompute ancestors — O(log n).
+
+Allocate about 4n slots.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="segtree-build,segtree-query,segtree-update">
+
+**Example 1.** 2 1 5 3 4: root 15; sum a[1 … 3] = 9.
+
+**Example 2.** Set a[2] = 10 → total 20.
+
+**Example 3.** Prefix sums: O(1) query but O(n) update.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="A sum segment tree over 2 1 5 3 4 (root at index 1, children 2i and 2i + 1).… (Python)" lang="python" subconcepts="segtree-build,segtree-query,segtree-update"
+  code={`out = []
+def show(v):
+    out.append(str(v))
+
+a = [2, 1, 5, 3, 4]
+t = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+n = 5
+
+def build(node, lo, hi):
+    if lo == hi:
+        t[node] = a[lo]
+        return
+    mid = (lo + hi) // 2
+    build(2 * node, lo, mid)
+    build(2 * node + 1, mid + 1, hi)
+    t[node] = t[2 * node] + t[2 * node + 1]
+
+def query(node, lo, hi, l, r):
+    if r < lo or hi < l:
+        return 0
+    if l <= lo and hi <= r:
+        return t[node]
+    mid = (lo + hi) // 2
+    return query(2 * node, lo, mid, l, r) + query(2 * node + 1, mid + 1, hi, l, r)
+
+def update(node, lo, hi, i, v):
+    if lo == hi:
+        t[node] = v
+        return
+    mid = (lo + hi) // 2
+    if i <= mid:
+        update(2 * node, lo, mid, i, v)
+    else:
+        update(2 * node + 1, mid + 1, hi, i, v)
+    t[node] = t[2 * node] + t[2 * node + 1]
+
+build(1, 0, n - 1)
+show(t[1])
+show(query(1, 0, n - 1, 1, 3))
+update(1, 0, n - 1, 2, 10)
+show(query(1, 0, n - 1, 0, 4))
+print(*out)`}
+  output="15 9 20"
+  steps={[
+    { line: 16, note: "Build O(n); query and point update O(log n): 15 9 20.", vars: {} },
+    { line: 42, note: "Program output.", vars: {}, out: "15 9 20" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="segtree-build,segtree-query,segtree-update">
+
+<Trap title="Update ancestors" misconception="segtree-update-missed">Replace the leaf, recompute up.</Trap>
+
+<Trap title="Inclusive bounds" misconception="segtree-range-wrong">[l, r] includes both ends.</Trap>
+
+<Trap title="Costs" misconception="segtree-cost">4n space, log n operations.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="segtree-build,segtree-query,segtree-update">
+
+<CheatSheet>
+
+- children 2i, 2i + 1
+- build O(n)
+- query/update O(log n)
+- ~4n array
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="segtree-build,segtree-query,segtree-update">
+
+<CheckYourself ids="sgt-001,sgt-002" />
+
+</Section>

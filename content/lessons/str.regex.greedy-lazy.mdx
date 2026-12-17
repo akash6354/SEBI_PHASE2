@@ -1,0 +1,91 @@
+---
+node: str.regex.greedy-lazy
+title: "Greedy and lazy quantifiers"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Predict greedy vs lazy matches.
+- Recognise catastrophic backtracking.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="greedy-quantifier,lazy-quantifier,greedy-backtracking">
+
+Greedy (`* + ? {m,n}`) takes as much as possible, then **backtracks** until the rest of the pattern matches. Lazy (`*? +? ?? {m,n}?`) takes as little as possible and grows only when needed.
+
+| Pattern on `<b>x</b>` | Matches |
+| --- | --- |
+| `<.+>` | `<b>x</b>` |
+| `<.+?>` | `<b>`, `</b>` |
+| `<[^>]+>` | `<b>`, `</b>` (no backtracking needed) |
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="greedy-quantifier,lazy-quantifier,greedy-backtracking">
+
+**Example 1.** a.*b vs a.*?b on aXbYb → aXbYb, aXb.
+
+**Example 2.** Nested quantifiers (a+)+$ can take exponential time on failure.
+
+**Example 3.** Negated classes are often clearer than lazy quantifiers.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="Tags are extracted from '‹b›x‹/b›' with the greedy ‹.+› and the lazy ‹.+?›.… (Python)" lang="python" subconcepts="greedy-quantifier,lazy-quantifier"
+  code={`import re
+
+s = '<b>x</b>'
+g = re.findall(r'<.+>', s)
+z = re.findall(r'<.+?>', s)
+print(len(g), len(z), z[1])`}
+  output="1 2 </b>"
+  steps={[
+    { line: 5, note: "Greedy takes as much as possible then backs off; lazy takes as little as possible: 1 2 </b>.", vars: {} },
+    { line: 6, note: "Program output.", vars: {}, out: "1 2 </b>" }
+  ]} />
+
+<WorkedExample id="we2" title="Greedy a.*b and lazy a.*?b are searched in aXbYb. Both matches are printed.… (Java)" lang="java" subconcepts="greedy-quantifier,greedy-backtracking,lazy-quantifier"
+  code={`import java.util.*;
+import java.util.regex.*;
+
+public class Main {
+    public static void main(String[] args) {
+        String s = "aXbYb";
+        Matcher g = Pattern.compile("a.*b").matcher(s);
+        Matcher z = Pattern.compile("a.*?b").matcher(s);
+        if (g.find() && z.find()) System.out.println(g.group() + " " + z.group());
+    }
+}`}
+  output="aXbYb aXb"
+  steps={[
+    { line: 7, note: "Greedy .* grabs to the end and backtracks to the last b; lazy .*? expands one character at a time: aXbYb aXb.", vars: {} },
+    { line: 11, note: "Program output.", vars: {}, out: "aXbYb aXb" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="greedy-quantifier,lazy-quantifier,greedy-backtracking">
+
+<Trap title="Greedy = longest" misconception="greedy-shortest">Lazy = shortest.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="greedy-quantifier,lazy-quantifier,greedy-backtracking">
+
+<CheatSheet>
+
+- greedy grabs then backtracks
+- lazy adds ?
+- prefer [^x]+ when possible
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="greedy-quantifier,lazy-quantifier,greedy-backtracking">
+
+<CheckYourself ids="rgl-001,rgl-002" />
+
+</Section>
