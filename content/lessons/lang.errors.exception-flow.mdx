@@ -1,0 +1,122 @@
+---
+node: lang.errors.exception-flow
+title: "Exception control flow"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Trace try/catch/finally (and Python's else).
+- Predict propagation through several functions.
+- Order handlers correctly.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="try-catch-order,finally-always-runs,finally-overrides-return,exception-propagation,python-else-clause">
+
+1. An exception in `try` skips the rest of the try block.
+2. The **first** handler whose type matches (superclasses match) runs.
+3. `finally` runs in every case — after the try, after a handler, or while the exception propagates.
+4. Execution continues after the whole statement (if the exception was handled).
+
+Python's `else` runs only if the try raised nothing. A `return` in `finally` overrides any earlier return (and swallows exceptions). C++ has no finally — destructors (RAII) do the cleanup.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="try-catch-order,finally-always-runs,finally-overrides-return,exception-propagation,python-else-clause">
+
+**Example 1.** A, throw, C (handler), D (finally), E → A C D E.
+
+**Example 2.** try: return 1 / finally: return 2 → 2.
+
+**Example 3.** b throws, a has only finally → 'a finally', then main's handler.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="An exception is raised inside try (Java/Python: division by zero; C++: a… (Python)" lang="python" subconcepts="finally-always-runs,exception-propagation"
+  code={`out = []
+try:
+    out.append('A')
+    z = 0
+    out.append(str(10 // z))
+    out.append('B')
+except ZeroDivisionError:
+    out.append('C')
+finally:
+    out.append('D')
+out.append('E')
+print(*out)`}
+  output="A C D E"
+  steps={[
+    { line: 9, note: "throw → jump to the matching handler (skipping the rest of try) → finally → continue after the statement.", vars: {} },
+    { line: 12, note: "Program output.", vars: {}, out: "A C D E" }
+  ]} />
+
+<WorkedExample id="we2" title="Try returns 1, finally returns 2. What does f() print? (Java)" lang="java" subconcepts="finally-overrides-return,finally-always-runs"
+  code={`public class Main {
+    static int f() {
+        try {
+            return 1;
+        } finally {
+            return 2;
+        }
+    }
+    public static void main(String[] args) {
+        System.out.println(f());
+    }
+}`}
+  output="2"
+  steps={[
+    { line: 6, note: "Never return from finally: it overrides the try's result and even swallows exceptions.", vars: {} },
+    { line: 12, note: "Program output.", vars: {}, out: "2" }
+  ]} />
+
+<WorkedExample id="we3" title="An index error is raised; the first handler catches a broad parent type… (Python)" lang="python" subconcepts="try-catch-order"
+  code={`try:
+    [0, 0][5] = 1
+except LookupError:
+    print('runtime')
+except Exception:
+    print('general')`}
+  output="runtime"
+  steps={[
+    { line: 3, note: "Order handlers from specific to general. In Java, putting a superclass catch before a subclass catch is a compile error (unreachable).", vars: {} },
+    { line: 6, note: "Program output.", vars: {}, out: "runtime" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="try-catch-order,finally-always-runs,finally-overrides-return,exception-propagation,python-else-clause">
+
+<Trap title="try stops at the throw" misconception="exception-continues-try">Later statements in try are skipped.</Trap>
+
+<Trap title="finally always runs" misconception="finally-skipped">Even with return or an uncaught exception.</Trap>
+
+<Trap title="Handled means continue" misconception="exception-stops-all">After handling, execution continues normally.</Trap>
+
+<Trap title="No return in finally" misconception="finally-return-ignored">It replaces the result.</Trap>
+
+<Trap title="try-else" misconception="else-misread">Only on success.</Trap>
+
+<Trap title="Order handlers" misconception="catch-order-misread">Specific before general; only one runs.</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="try-catch-order,finally-always-runs,finally-overrides-return,exception-propagation,python-else-clause">
+
+<CheatSheet>
+
+- throw → skip rest of try → first matching handler → finally → continue
+- finally return overrides
+- Python else: no exception
+- specific catches first
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="try-catch-order,finally-always-runs,finally-overrides-return,exception-propagation,python-else-clause">
+
+<CheckYourself ids="exf-001,exf-002,exf-003,exf-005" />
+
+</Section>

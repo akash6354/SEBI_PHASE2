@@ -1,0 +1,114 @@
+---
+node: lang.memory.references-dynamic
+title: "References and dynamic memory (C/C++)"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Use C++ references as aliases.
+- Allocate and release memory correctly.
+- Recognise dangling pointers and leaks.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="cpp-reference-alias,new-delete,malloc-free,dangling-pointer,memory-leak">
+
+| Tool | Allocate | Release |
+| --- | --- | --- |
+| C | `malloc(n * sizeof *p)` | `free(p)` |
+| C++ object | `new T` | `delete p` |
+| C++ array | `new T[n]` | `delete[] p` |
+| Modern C++ | `std::vector`, `std::unique_ptr` | automatic (RAII) |
+
+A **C++ reference** (`int &r = x;`) is another name for x. **Dangling pointer:** used after free/delete or after its object went out of scope — undefined behaviour. **Leak:** the last pointer to a block is lost before freeing it.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="cpp-reference-alias,new-delete,malloc-free,dangling-pointer,memory-leak">
+
+**Example 1.** bump(int &v) adds 10 to the caller's x.
+
+**Example 2.** malloc 4 ints, store i·i, sum = 14, free, set to NULL.
+
+**Example 3.** p = malloc(100); p = malloc(200); — the first block leaks.
+
+**Run it yourself.** Each program below is checked by execution; the stated output is what it prints.
+
+<WorkedExample id="we1" title="R is a reference to x; y is an ordinary copy; bump takes int&. What is printed? (C++)" lang="cpp" subconcepts="cpp-reference-alias"
+  code={`#include <iostream>
+
+void bump(int &v) {
+    v += 10;
+}
+
+int main() {
+    int x = 1;
+    int &r = x;
+    r = 5;
+    int y = r;
+    y = 9;
+    bump(x);
+    std::cout << x << " " << r << " " << y << std::endl;
+    return 0;
+}`}
+  output="15 15 9"
+  steps={[
+    { line: 9, note: "A reference is bound once and then acts as an alias for the same object.", vars: {} },
+    { line: 16, note: "Program output.", vars: {}, out: "15 15 9" }
+  ]} />
+
+<WorkedExample id="we2" title="A dynamic array of 4 ints is filled with i·i, summed, then released (C:… (C)" lang="c" subconcepts="malloc-free,new-delete"
+  code={`#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+    int n = 4;
+    int *a = malloc(n * sizeof *a);
+    if (a == NULL) return 1;
+    for (int i = 0; i < n; i++) a[i] = i * i;
+    int s = 0;
+    for (int i = 0; i < n; i++) s += a[i];
+    free(a);
+    a = NULL;
+    printf("%d\\n", s);
+    return 0;
+}`}
+  output="14"
+  steps={[
+    { line: 11, note: "Pair every malloc with free and every new[] with delete[]; null the pointer afterwards to avoid accidental reuse.", vars: {} },
+    { line: 15, note: "Program output.", vars: {}, out: "14" }
+  ]} />
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="cpp-reference-alias,new-delete,malloc-free,dangling-pointer,memory-leak">
+
+<Trap title="Alias, not copy" misconception="reference-copy-assumed">Assigning through a reference changes the original.</Trap>
+
+<Trap title="Use after free" misconception="dangling-assumed-safe">Undefined behaviour even if it 'works'.</Trap>
+
+<Trap title="Leaks" misconception="leak-misjudged">Free before overwriting the pointer.</Trap>
+
+<Trap title="Matching pairs" misconception="new-free-mixed">malloc/free, new/delete, new[]/delete[].</Trap>
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="cpp-reference-alias,new-delete,malloc-free,dangling-pointer,memory-leak">
+
+<CheatSheet>
+
+- int &r = x → alias
+- malloc/free · new/delete · new[]/delete[]
+- null pointers after freeing
+- prefer vector / unique_ptr
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="cpp-reference-alias,new-delete,malloc-free,dangling-pointer,memory-leak">
+
+<CheckYourself ids="rfd-001,rfd-002,rfd-003,rfd-005" />
+
+</Section>

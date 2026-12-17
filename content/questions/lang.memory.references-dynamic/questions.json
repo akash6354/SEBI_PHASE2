@@ -1,0 +1,239 @@
+[
+ {
+  "id": "rfd-001",
+  "subconcepts": [
+   "cpp-reference-alias"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "C++: r is a reference to x; y is an ordinary copy; bump takes int&. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "void bump(int &v) {",
+     "    v += 10;",
+     "}",
+     "",
+     "int main() {",
+     "    int x = 1;",
+     "    int &r = x;",
+     "    r = 5;",
+     "    int y = r;",
+     "    y = 9;",
+     "    bump(x);",
+     "    std::cout << x << \" \" << r << \" \" << y << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "cpp-reference-alias"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "15 15 9",
+    "correct": true
+   },
+   {
+    "text": "5 5 9",
+    "misconception": "reference-copy-assumed",
+    "whyWrong": "bump(int &v) changes the caller's x: 5 + 10 = 15."
+   },
+   {
+    "text": "1 5 9",
+    "misconception": "reference-copy-assumed",
+    "whyWrong": "A reference is another NAME for x: r = 5 sets x."
+   },
+   {
+    "text": "15 15 15",
+    "misconception": "reference-copy-assumed",
+    "whyWrong": "y = r copies the value; y is a separate int."
+   }
+  ],
+  "explanation": "A reference is bound once and then acts as an alias for the same object.",
+  "watchedVars": []
+ },
+ {
+  "id": "rfd-002",
+  "subconcepts": [
+   "malloc-free",
+   "new-delete"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "A dynamic array of 4 ints is filled with i·i, summed, then released (C: malloc/free, C++: new[]/delete[]). What is printed?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "#include <stdlib.h>",
+     "",
+     "int main(void) {",
+     "    int n = 4;",
+     "    int *a = malloc(n * sizeof *a);",
+     "    if (a == NULL) return 1;",
+     "    for (int i = 0; i < n; i++) a[i] = i * i;",
+     "    int s = 0;",
+     "    for (int i = 0; i < n; i++) s += a[i];",
+     "    free(a);",
+     "    a = NULL;",
+     "    printf(\"%d\\n\", s);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "malloc-free"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int n = 4;",
+     "    int *a = new int[n];",
+     "    for (int i = 0; i < n; i++) a[i] = i * i;",
+     "    int s = 0;",
+     "    for (int i = 0; i < n; i++) s += a[i];",
+     "    delete[] a;",
+     "    a = nullptr;",
+     "    std::cout << s << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "new-delete"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "14",
+    "correct": true
+   },
+   {
+    "text": "30",
+    "misconception": "dynamic-array-miscount",
+    "whyWrong": "i runs 0 … 3: 0 + 1 + 4 + 9 = 14."
+   },
+   {
+    "text": "Undefined",
+    "misconception": "dangling-assumed-safe",
+    "whyWrong": "The sum is computed before the memory is freed; setting the pointer to NULL afterwards is good practice."
+   },
+   {
+    "text": "6",
+    "misconception": "dynamic-array-miscount",
+    "whyWrong": "The values are squares, not indices."
+   }
+  ],
+  "explanation": "Pair every malloc with free and every new[] with delete[]; null the pointer afterwards to avoid accidental reuse.",
+  "watchedVars": []
+ },
+ {
+  "id": "rfd-003",
+  "subconcepts": [
+   "dangling-pointer"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "int *p = malloc(sizeof *p); *p = 7; free(p); printf(\"%d\", *p); — what does the C standard say?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Undefined behaviour: p is a dangling pointer after free",
+    "correct": true
+   },
+   {
+    "text": "It prints 7, because free does not erase memory",
+    "misconception": "dangling-assumed-safe",
+    "whyWrong": "It may happen to print 7, but reading freed memory is undefined; sanitizers report use-after-free."
+   },
+   {
+    "text": "It prints 0",
+    "misconception": "dangling-assumed-safe",
+    "whyWrong": "free does not zero the memory, and the read is undefined anyway."
+   },
+   {
+    "text": "Compile error",
+    "misconception": "dangling-assumed-safe",
+    "whyWrong": "It compiles; the error is at run time (if detected at all)."
+   }
+  ],
+  "explanation": "After free/delete, set the pointer to NULL/nullptr. Returning the address of a local variable creates a dangling pointer too."
+ },
+ {
+  "id": "rfd-004",
+  "subconcepts": [
+   "memory-leak"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Which code leaks memory?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "int *p = malloc(100); p = malloc(200); free(p);",
+    "correct": true
+   },
+   {
+    "text": "int *p = malloc(100); free(p); p = malloc(200); free(p);",
+    "misconception": "leak-misjudged",
+    "whyWrong": "Each block is freed before p is reused."
+   },
+   {
+    "text": "int a[100]; (an automatic array)",
+    "misconception": "leak-misjudged",
+    "whyWrong": "Automatic arrays are released when the block ends."
+   },
+   {
+    "text": "std::vector<int> v(100);",
+    "misconception": "leak-misjudged",
+    "whyWrong": "vector frees its storage in its destructor (RAII)."
+   }
+  ],
+  "explanation": "Overwriting the only pointer to a block makes it unreachable: a leak. C++ smart pointers (unique_ptr) and containers avoid manual delete."
+ },
+ {
+  "id": "rfd-005",
+  "subconcepts": [
+   "new-delete",
+   "malloc-free"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Which pairing is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "malloc ↔ free; new ↔ delete; new[] ↔ delete[]",
+    "correct": true
+   },
+   {
+    "text": "new ↔ free",
+    "misconception": "new-free-mixed",
+    "whyWrong": "Memory from new must be released with delete (it also runs destructors)."
+   },
+   {
+    "text": "new[] ↔ delete",
+    "misconception": "new-free-mixed",
+    "whyWrong": "Arrays from new[] need delete[]; plain delete is undefined behaviour."
+   },
+   {
+    "text": "malloc ↔ delete",
+    "misconception": "new-free-mixed",
+    "whyWrong": "malloc'd memory must be released with free."
+   }
+  ],
+  "explanation": "Mixing the allocation families is undefined behaviour. Prefer containers and smart pointers in C++."
+ }
+]

@@ -1,0 +1,380 @@
+[
+ {
+  "id": "exf-001",
+  "subconcepts": [
+   "finally-always-runs",
+   "exception-propagation"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "An exception is raised inside try (Java/Python: division by zero; C++: a thrown runtime_error; C++ has no finally, so D is printed after the try). What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static boolean first = true;",
+     "    static void log(String s) {",
+     "        System.out.print((first ? \"\" : \" \") + s);",
+     "        first = false;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        try {",
+     "            log(\"A\");",
+     "            int z = 0;",
+     "            log(String.valueOf(10 / z));",
+     "            log(\"B\");",
+     "        } catch (ArithmeticException e) {",
+     "            log(\"C\");",
+     "        } finally {",
+     "            log(\"D\");",
+     "        }",
+     "        log(\"E\");",
+     "        System.out.println();",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "15": "finally-always-runs"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "try:",
+     "    out.append('A')",
+     "    z = 0",
+     "    out.append(str(10 // z))",
+     "    out.append('B')",
+     "except ZeroDivisionError:",
+     "    out.append('C')",
+     "finally:",
+     "    out.append('D')",
+     "out.append('E')",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "9": "finally-always-runs"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <stdexcept>",
+     "",
+     "int divide(int a, int b) {",
+     "    if (b == 0) throw std::runtime_error(\"zero\");",
+     "    return a / b;",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << \"A\";",
+     "    try {",
+     "        int r = divide(10, 0);",
+     "        std::cout << \" \" << r;",
+     "        std::cout << \" B\";",
+     "    } catch (const std::runtime_error &e) {",
+     "        std::cout << \" C\";",
+     "    }",
+     "    std::cout << \" D E\" << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "try-catch-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "A C D E",
+    "correct": true
+   },
+   {
+    "text": "A B C D E",
+    "misconception": "exception-continues-try",
+    "whyWrong": "The rest of the try block is skipped once the exception is thrown."
+   },
+   {
+    "text": "A C E",
+    "misconception": "finally-skipped",
+    "whyWrong": "finally runs whether or not an exception occurred."
+   },
+   {
+    "text": "A D",
+    "misconception": "exception-stops-all",
+    "whyWrong": "The exception is caught, so execution continues after the try statement."
+   }
+  ],
+  "explanation": "throw → jump to the matching handler (skipping the rest of try) → finally → continue after the statement.",
+  "watchedVars": []
+ },
+ {
+  "id": "exf-002",
+  "subconcepts": [
+   "finally-overrides-return",
+   "finally-always-runs"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Java/Python: try returns 1, finally returns 2. What does f() print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int f() {",
+     "        try {",
+     "            return 1;",
+     "        } finally {",
+     "            return 2;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(f());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "finally-overrides-return"
+    }
+   },
+   "python": {
+    "code": [
+     "def f():",
+     "    try:",
+     "        return 1",
+     "    finally:",
+     "        return 2",
+     "",
+     "print(f())"
+    ],
+    "lineTags": {
+     "5": "finally-overrides-return"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2",
+    "correct": true
+   },
+   {
+    "text": "1",
+    "misconception": "finally-return-ignored",
+    "whyWrong": "finally runs after the try's return is prepared, and its own return replaces it."
+   },
+   {
+    "text": "1 2",
+    "misconception": "finally-return-ignored",
+    "whyWrong": "A function returns once; the finally return wins."
+   },
+   {
+    "text": "Compile error",
+    "misconception": "finally-return-ignored",
+    "whyWrong": "It compiles (Java warns that finally does not complete normally)."
+   }
+  ],
+  "explanation": "Never return from finally: it overrides the try's result and even swallows exceptions.",
+  "watchedVars": []
+ },
+ {
+  "id": "exf-003",
+  "subconcepts": [
+   "python-else-clause",
+   "finally-always-runs"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python try / except / else / finally. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def g(x):",
+     "    try:",
+     "        r = 10 // x",
+     "    except ZeroDivisionError:",
+     "        return 'div0'",
+     "    else:",
+     "        return 'ok ' + str(r)",
+     "    finally:",
+     "        print('cleanup', end=' ')",
+     "",
+     "print(g(5))",
+     "print(g(0))"
+    ],
+    "lineTags": {
+     "6": "python-else-clause"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "cleanup ok 2\ncleanup div0",
+    "correct": true
+   },
+   {
+    "text": "ok 2\ndiv0",
+    "misconception": "finally-skipped",
+    "whyWrong": "finally runs before each return completes, printing cleanup first."
+   },
+   {
+    "text": "cleanup ok 2\ncleanup ok 0",
+    "misconception": "else-misread",
+    "whyWrong": "else runs only when NO exception occurred."
+   },
+   {
+    "text": "ok 2 cleanup\ndiv0 cleanup",
+    "misconception": "finally-skipped",
+    "whyWrong": "The return value is printed by the caller AFTER finally has run."
+   }
+  ],
+  "explanation": "else: runs only if the try succeeded; finally: always, before the function actually returns.",
+  "watchedVars": []
+ },
+ {
+  "id": "exf-004",
+  "subconcepts": [
+   "try-catch-order"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "An index error is raised; the first handler catches a broad parent type (Java RuntimeException / Python LookupError), the second Exception. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        try {",
+     "            int[] a = new int[2];",
+     "            a[5] = 1;",
+     "        } catch (RuntimeException e) {",
+     "            System.out.println(\"runtime\");",
+     "        } catch (Exception e) {",
+     "            System.out.println(\"general\");",
+     "        }",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "try-catch-order"
+    }
+   },
+   "python": {
+    "code": [
+     "try:",
+     "    [0, 0][5] = 1",
+     "except LookupError:",
+     "    print('runtime')",
+     "except Exception:",
+     "    print('general')"
+    ],
+    "lineTags": {
+     "3": "try-catch-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "runtime",
+    "correct": true
+   },
+   {
+    "text": "general",
+    "misconception": "catch-order-misread",
+    "whyWrong": "Handlers are tried top to bottom; the first matching one (a superclass counts) wins."
+   },
+   {
+    "text": "runtime\ngeneral",
+    "misconception": "catch-order-misread",
+    "whyWrong": "Only one handler runs."
+   },
+   {
+    "text": "Uncaught exception",
+    "misconception": "catch-order-misread",
+    "whyWrong": "ArrayIndexOutOfBoundsException is a RuntimeException; IndexError is a LookupError."
+   }
+  ],
+  "explanation": "Order handlers from specific to general. In Java, putting a superclass catch before a subclass catch is a compile error (unreachable).",
+  "watchedVars": []
+ },
+ {
+  "id": "exf-005",
+  "subconcepts": [
+   "exception-propagation",
+   "finally-always-runs"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "b throws; a calls b inside try/finally without a catch; main catches. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static void a() {",
+     "        try {",
+     "            b();",
+     "        } finally {",
+     "            System.out.println(\"a finally\");",
+     "        }",
+     "    }",
+     "    static void b() {",
+     "        throw new IllegalStateException(\"bad\");",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        try {",
+     "            a();",
+     "        } catch (IllegalStateException e) {",
+     "            System.out.println(\"main caught \" + e.getMessage());",
+     "        }",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "exception-propagation"
+    }
+   },
+   "python": {
+    "code": [
+     "def b():",
+     "    raise ValueError('bad')",
+     "",
+     "def a():",
+     "    try:",
+     "        b()",
+     "    finally:",
+     "        print('a finally')",
+     "",
+     "try:",
+     "    a()",
+     "except ValueError as e:",
+     "    print('main caught', e)"
+    ],
+    "lineTags": {
+     "2": "exception-propagation"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "a finally\nmain caught bad",
+    "correct": true
+   },
+   {
+    "text": "main caught bad",
+    "misconception": "finally-skipped",
+    "whyWrong": "a's finally runs as the exception passes through a."
+   },
+   {
+    "text": "main caught bad\na finally",
+    "misconception": "exception-stops-all",
+    "whyWrong": "finally runs during unwinding, BEFORE main's handler."
+   },
+   {
+    "text": "a finally",
+    "misconception": "exception-stops-all",
+    "whyWrong": "The exception continues upward to main's handler."
+   }
+  ],
+  "explanation": "An exception propagates up the call stack until a handler matches; finally blocks run on the way.",
+  "watchedVars": []
+ }
+]
