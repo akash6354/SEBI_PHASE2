@@ -1,0 +1,83 @@
+---
+node: ds.index.btree
+title: "B-tree and B+ tree"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- State the capacity rules of a B-tree of order m and compute key counts.
+- Trace insertions with splits.
+- Contrast B-trees with B+ trees and explain why databases use them.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="btree-order-keys,btree-search,btree-split,bplus-leaf-links,bplus-vs-btree,btree-height">
+
+A **B-tree of order m** is a balanced multiway search tree:
+
+| Rule | Value |
+| --- | --- |
+| children per node | at most m |
+| keys per node | at most m − 1 |
+| non-root internal node | at least ⌈m/2⌉ children |
+| root | at least 2 children (unless it is a leaf) |
+| leaves | all at the same depth |
+
+**Insert** into a leaf; if it overflows, **split** it and push the middle key up (possibly splitting the parent, up to a new root).
+
+**B+ tree:** records only in the leaves, leaves linked in key order, internal nodes hold routing keys. Leaf split **copies** the middle key up.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="btree-split,btree-order-keys,btree-height">
+
+**Example 1 (order 3).** Insert 10, 20, 30 → split → root 20, leaves 10 | 30. Insert 40, 50 → leaf 30 40 50 splits → root 20 40, leaves 10 | 30 | 50.
+
+**Example 2 (capacity, order 5, 3 levels).** Max: 31 nodes × 4 keys = 124. Min: 1 + 2·2 + 6·2 = 17.
+
+**Example 3 (height).** Fan-out 100, 10⁶ records → about 3 levels.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="btree-order-keys,btree-split,bplus-vs-btree,btree-height">
+
+<Trap title="m − 1 keys" misconception="btree-capacity-wrong">Order counts children; keys are one fewer.</Trap>
+
+<Trap title="Middle key goes up" misconception="btree-split-wrong">Moved in B-trees and internal nodes; copied from B+ leaves.</Trap>
+
+<Trap title="Where the data lives" misconception="bplus-btree-confused">B+: only leaves, linked; B-tree: any node.</Trap>
+
+<Trap title="Log base = fan-out" misconception="btree-height-wrong">log₁₀₀, not log₂.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Complexity" subconcepts="btree-search,btree-height">
+
+| Operation | Cost |
+| --- | --- |
+| search / insert / delete | O(log n) (height O(log_m n)) |
+| range query (B+) | O(log n + k) for k results |
+| block reads | ≈ number of levels |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="btree-order-keys,btree-search,btree-split,bplus-leaf-links,bplus-vs-btree,btree-height">
+
+<CheatSheet>
+
+- order m: ≤ m children, ≤ m − 1 keys, ≥ ⌈m/2⌉ children (non-root)
+- max keys, h levels: m^h − 1
+- overflow → split, middle up
+- B+: data in linked leaves; leaf split copies key up
+- levels ≈ log_fanout(n)
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="btree-split,btree-order-keys">
+
+<CheckYourself ids="btr-002,btr-003,btr-004,btr-009" />
+
+</Section>

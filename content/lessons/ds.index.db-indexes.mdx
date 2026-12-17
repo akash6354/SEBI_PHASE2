@@ -1,0 +1,84 @@
+---
+node: ds.index.db-indexes
+title: "Primary, secondary, clustered and non-clustered indexes"
+version: "1"
+---
+
+<Section id="objectives" kind="objectives" title="What you'll be able to do">
+
+- Define primary, secondary, clustered and non-clustered indexes, and dense vs sparse.
+- Count index entries and block accesses for a file.
+- Choose indexes for a query workload and state their costs.
+
+</Section>
+
+<Section id="concept" kind="concept" title="The idea, examples first" subconcepts="primary-index,secondary-index,clustered-index,non-clustered-index,one-clustered-per-table">
+
+| Index | Built on | Entries | Per table |
+| --- | --- | --- | --- |
+| primary (file organisation) | the ordering key of a sorted file | sparse: one per block (block anchor) | one |
+| secondary | a non-ordering field | dense: one per record (or value) | many |
+| clustered | the column that fixes the physical row order | — | at most one |
+| non-clustered | any column; stores key + row pointer | dense | many |
+
+**Dense** = an entry for every record/value; **sparse** = entries for some values only, which works only when the file is sorted on that key.
+
+</Section>
+
+<Section id="worked-examples" kind="worked-examples" title="Worked examples" subconcepts="primary-index,secondary-index">
+
+**Example 1.** 30,000 records, 10 per block → 3,000 blocks. Sparse primary index: 3,000 entries. Dense secondary index on a key field: 30,000 entries.
+
+**Example 2 (block reads).** Binary search on 3,000 data blocks: ⌈log₂ 3000⌉ = 12 reads. With a primary index of 3,000 entries at 100 per block (30 blocks): ⌈log₂ 30⌉ + 1 = 6 reads.
+
+**Example 3 (design).** Orders queried by date ranges and by customer: cluster on date, secondary index on customer id.
+
+</Section>
+
+<Section id="traps" kind="traps" title="Traps" subconcepts="clustered-index,one-clustered-per-table,primary-index,secondary-index,non-clustered-index">
+
+<Trap title="One clustered index" misconception="clustered-count-wrong">Rows have one physical order.</Trap>
+
+<Trap title="Sparse needs sorted data" misconception="dense-sparse-confused">Secondary indexes are dense.</Trap>
+
+<Trap title="Primary ≠ 'any PK index'" misconception="primary-secondary-confused">In file-organisation terms it requires the file to be ordered on that key.</Trap>
+
+<Trap title="Count the data block too" misconception="index-block-access-wrong">Index search + 1 data read.</Trap>
+
+<Trap title="Indexes aren't free" misconception="index-cost-ignored">Every write updates every index.</Trap>
+
+<Trap title="Cluster for ranges" misconception="index-choice-wrong">Range scans gain most from physical order.</Trap>
+
+</Section>
+
+<Section id="complexity" kind="complexity" title="Costs" subconcepts="primary-index,non-clustered-index">
+
+| Access | Block reads |
+| --- | --- |
+| linear scan of b blocks | b (b/2 on average for a key) |
+| binary search on a sorted file | ⌈log₂ b⌉ |
+| single-level index of bᵢ blocks | ⌈log₂ bᵢ⌉ + 1 |
+| multi-level / B+ tree index | levels + 1 |
+
+</Section>
+
+<Section id="cheat-sheet" kind="cheat-sheet" title="Cheat sheet" subconcepts="primary-index,secondary-index,clustered-index,non-clustered-index,one-clustered-per-table">
+
+<CheatSheet>
+
+- clustered: physical order, ≤ 1 per table
+- non-clustered / secondary: many, key + pointer, dense
+- primary (sorted file): sparse, one entry per block
+- entries: sparse = #blocks; dense = #records
+- reads with index: ⌈log₂ index blocks⌉ + 1
+- indexes slow writes and use space
+
+</CheatSheet>
+
+</Section>
+
+<Section id="check" kind="check" title="Check yourself" subconcepts="clustered-index,primary-index">
+
+<CheckYourself ids="dbx-001,dbx-004,dbx-006,dbx-008" />
+
+</Section>

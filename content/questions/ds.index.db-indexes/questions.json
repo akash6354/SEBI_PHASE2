@@ -1,0 +1,345 @@
+[
+ {
+  "id": "dbx-001",
+  "subconcepts": [
+   "clustered-index",
+   "one-clustered-per-table"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "How many clustered indexes can a table have?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "At most one, because the clustered index fixes the physical order of the rows",
+    "correct": true
+   },
+   {
+    "text": "One per column",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "Rows can be physically sorted in only one way."
+   },
+   {
+    "text": "Any number, like non-clustered indexes",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "Non-clustered indexes are separate structures; clustering reorders the table itself."
+   },
+   {
+    "text": "Exactly one, always",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "A table may have none (a heap)."
+   }
+  ],
+  "explanation": "A table is stored in one physical order, so it can be clustered on one key at most. It can have many non-clustered (secondary) indexes."
+ },
+ {
+  "id": "dbx-002",
+  "subconcepts": [
+   "primary-index"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "In textbook file organisation, what is a primary index?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "An index on the ordering key field of a file sorted by that key, usually with one entry per block (sparse)",
+    "correct": true
+   },
+   {
+    "text": "Any index on the primary key, whether or not the file is sorted",
+    "misconception": "primary-secondary-confused",
+    "whyWrong": "The textbook primary index requires the data file to be ordered on that key."
+   },
+   {
+    "text": "A dense index with one entry per record on a non-ordering field",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "That describes a typical secondary index."
+   },
+   {
+    "text": "The first index created on a table",
+    "misconception": "primary-secondary-confused",
+    "whyWrong": "Creation order is irrelevant."
+   }
+  ],
+  "explanation": "Each index entry holds the first (anchor) key of a block and the block pointer. Because the file is sorted, one entry per block is enough."
+ },
+ {
+  "id": "dbx-003",
+  "subconcepts": [
+   "secondary-index"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Why is a secondary index on a non-ordering field normally dense?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The records are not sorted on that field, so every record (or every value) needs its own index entry",
+    "correct": true
+   },
+   {
+    "text": "Dense indexes are always faster to build",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "Density is forced by the lack of order, not chosen for build speed."
+   },
+   {
+    "text": "Secondary indexes are always sparse",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "A sparse index works only when the file is ordered on the indexed field."
+   },
+   {
+    "text": "Because a table can have only one secondary index",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "A table may have many secondary indexes."
+   }
+  ],
+  "explanation": "With no physical order on the field, a block anchor says nothing about the other records in the block, so each record must be pointed to."
+ },
+ {
+  "id": "dbx-004",
+  "subconcepts": [
+   "primary-index"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "A sorted data file has 30,000 records with 10 records per block. How many entries does a sparse primary index on the ordering key have?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "3,000",
+    "correct": true
+   },
+   {
+    "text": "30,000",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "That is a dense index: one entry per record."
+   },
+   {
+    "text": "300",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "30,000 / 10 = 3,000 blocks, not 300."
+   },
+   {
+    "text": "10",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "10 is the blocking factor."
+   }
+  ],
+  "explanation": "A sparse primary index has one entry per data block: 30,000 / 10 = 3,000 entries."
+ },
+ {
+  "id": "dbx-005",
+  "subconcepts": [
+   "secondary-index"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "For the same file (30,000 records, 10 per block), a dense secondary index is built on a non-ordering key field. How many entries does it have?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "30,000",
+    "correct": true
+   },
+   {
+    "text": "3,000",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "Block anchors cannot be used: the file is not sorted on this field."
+   },
+   {
+    "text": "300",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "Count records, not blocks."
+   },
+   {
+    "text": "15,000",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "Every record needs an entry."
+   }
+  ],
+  "explanation": "A dense index has one entry per record (for a key field): 30,000."
+ },
+ {
+  "id": "dbx-006",
+  "subconcepts": [
+   "primary-index"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "The file has 3,000 data blocks. Binary search on the data file costs ⌈log₂ 3000⌉ block reads. A primary index of 3,000 entries fits 100 entries per block. How many block reads does a lookup need with the index (binary search on the index, then one data block)?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "6",
+    "correct": true
+   },
+   {
+    "text": "12",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "12 = ⌈log₂ 3000⌉ is the cost WITHOUT the index."
+   },
+   {
+    "text": "5",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "After searching the 30 index blocks (5 reads) one more read fetches the data block."
+   },
+   {
+    "text": "2",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "Binary search over 30 index blocks takes ⌈log₂ 30⌉ = 5 reads, not 1."
+   }
+  ],
+  "explanation": "Index blocks = 3,000 / 100 = 30; binary search: ⌈log₂ 30⌉ = 5; plus 1 data block = 6 (vs 12 without the index)."
+ },
+ {
+  "id": "dbx-007",
+  "subconcepts": [
+   "non-clustered-index"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "What does a non-clustered index store?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Key values in sorted order with pointers (row locators) to rows stored elsewhere",
+    "correct": true
+   },
+   {
+    "text": "The full rows, physically sorted by the key",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "That is a clustered index."
+   },
+   {
+    "text": "Nothing; it only marks a column as unique",
+    "misconception": "primary-secondary-confused",
+    "whyWrong": "A uniqueness constraint may be enforced by an index, but the index is a real data structure."
+   },
+   {
+    "text": "Only the first row of each block",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "That is a sparse (primary) index on a sorted file."
+   }
+  ],
+  "explanation": "Non-clustered (secondary) indexes are separate structures; a lookup finds the key, then follows the pointer to the row. A table can have many."
+ },
+ {
+  "id": "dbx-008",
+  "subconcepts": [
+   "clustered-index",
+   "non-clustered-index"
+  ],
+  "type": "data_analysis",
+  "difficulty": "hard",
+  "stem": "Orders are most often queried by date ranges ('all orders in March'); lookups by customer id are also frequent. Which design fits best?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Cluster on order date; add a non-clustered index on customer id",
+    "correct": true
+   },
+   {
+    "text": "Cluster on customer id and on order date",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "Only one clustered index is possible."
+   },
+   {
+    "text": "Cluster on customer id; no index on date",
+    "misconception": "index-choice-wrong",
+    "whyWrong": "Range scans benefit most from physical order on the range column."
+   },
+   {
+    "text": "Non-clustered indexes on every column",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "Every index slows inserts and updates and uses storage; index what queries need."
+   }
+  ],
+  "explanation": "Clustering puts a date range in consecutive blocks, so a range query reads few blocks. Point lookups by customer work well through a secondary index."
+ },
+ {
+  "id": "dbx-009",
+  "subconcepts": [
+   "primary-index",
+   "secondary-index"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "Dense vs sparse index?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Dense: an entry for every search-key value (record); sparse: entries for only some values, e.g. one per block — possible only if the file is sorted on the key",
+    "correct": true
+   },
+   {
+    "text": "Dense: stored on disk; sparse: stored in memory",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "Both can live on disk."
+   },
+   {
+    "text": "Sparse indexes have more entries than dense ones",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "It is the opposite."
+   },
+   {
+    "text": "Dense indexes work only on sorted files",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "Dense indexes work on any file; SPARSE ones need sorted data."
+   }
+  ],
+  "explanation": "Sparse indexes are smaller; dense indexes can answer 'does this value exist?' from the index alone."
+ },
+ {
+  "id": "dbx-010",
+  "subconcepts": [
+   "non-clustered-index"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "What is the main cost of adding many indexes to a table?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Every insert, update and delete must also update each index, and each index uses storage",
+    "correct": true
+   },
+   {
+    "text": "Reads become slower",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "Indexes speed up the reads they match."
+   },
+   {
+    "text": "The table can then have only one clustered index",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "That limit exists regardless of other indexes."
+   },
+   {
+    "text": "No cost: indexes are maintained for free",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "Maintenance happens on every write."
+   }
+  ],
+  "explanation": "Index the columns used in frequent searches, joins and sorts; avoid indexing columns that are rarely queried or very frequently updated."
+ }
+]
