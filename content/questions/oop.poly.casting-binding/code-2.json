@@ -1,0 +1,3057 @@
+[
+ {
+  "id": "cb-014",
+  "subconcepts": [
+   "upcasting",
+   "static-vs-dynamic-binding"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "The loop calls sound() on each element of zoo, whose declared element type is Animal. What does it print, in order?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal {",
+     "        String sound() { return \"...\"; }",
+     "    }",
+     "    static class Dog extends Animal {",
+     "        String sound() { return \"Woof\"; }",
+     "    }",
+     "    static class Cat extends Animal {",
+     "        String sound() { return \"Meow\"; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Animal[] zoo = {new Animal(), new Dog(), new Cat()};",
+     "        StringBuilder out = new StringBuilder();",
+     "        for (Animal a : zoo) out.append(a.sound()).append(' ');",
+     "        System.out.println(out.toString().trim());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "14": "static-vs-dynamic-binding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Animal {",
+     "    virtual ~Animal() = default;",
+     "    virtual std::string sound() const { return \"...\"; }",
+     "};",
+     "struct Dog : Animal {",
+     "    std::string sound() const override { return \"Woof\"; }",
+     "};",
+     "struct Cat : Animal {",
+     "    std::string sound() const override { return \"Meow\"; }",
+     "};",
+     "int main() {",
+     "    Animal a;",
+     "    Dog d;",
+     "    Cat c;",
+     "    const Animal *zoo[] = {&a, &d, &c};",
+     "    bool first = true;",
+     "    for (const Animal *p : zoo) {",
+     "        std::cout << (first ? \"\" : \" \") << p->sound();",
+     "        first = false;",
+     "    }",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "20": "static-vs-dynamic-binding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "... Woof Meow",
+    "correct": true
+   },
+   {
+    "text": "... ... ...",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "The element type Animal does not decide which sound() runs; each object's own class does."
+   },
+   {
+    "text": "... ... Woof ... Meow",
+    "misconception": "super-call-forgotten",
+    "whyWrong": "An overriding method replaces the base version; the base sound() runs only if it is called explicitly."
+   },
+   {
+    "text": "... Woof Woof",
+    "misconception": "sibling-shares-overrides",
+    "whyWrong": "Cat has its own override; Dog's override does not affect its sibling."
+   }
+  ],
+  "explanation": "Each call is bound at run time to the object's class: Animal, then Dog, then Cat.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-015",
+  "subconcepts": [
+   "fields-bound-statically",
+   "static-vs-dynamic-binding"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Each class declares its own field kind and its own method name(). The loop prints kind/name() for every element of an array whose declared element type is Shape. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Shape {",
+     "        String kind = \"shape\";",
+     "        String name() { return \"shape\"; }",
+     "    }",
+     "    static class Circle extends Shape {",
+     "        String kind = \"circle\";",
+     "        String name() { return \"circle\"; }",
+     "    }",
+     "    static class Square extends Shape {",
+     "        String kind = \"square\";",
+     "        String name() { return \"square\"; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Shape[] all = {new Circle(), new Square()};",
+     "        StringBuilder out = new StringBuilder();",
+     "        for (Shape s : all) out.append(s.kind).append('/').append(s.name()).append(' ');",
+     "        System.out.println(out.toString().trim());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "fields-bound-statically"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Shape {",
+     "    std::string kind = \"shape\";",
+     "    virtual ~Shape() = default;",
+     "    virtual std::string name() const { return \"shape\"; }",
+     "};",
+     "struct Circle : Shape {",
+     "    std::string kind = \"circle\";",
+     "    std::string name() const override { return \"circle\"; }",
+     "};",
+     "struct Square : Shape {",
+     "    std::string kind = \"square\";",
+     "    std::string name() const override { return \"square\"; }",
+     "};",
+     "int main() {",
+     "    Circle c;",
+     "    Square q;",
+     "    const Shape *all[] = {&c, &q};",
+     "    for (int i = 0; i < 2; i++)",
+     "        std::cout << (i ? \" \" : \"\") << all[i]->kind << '/' << all[i]->name();",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "21": "fields-bound-statically"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "shape/circle shape/square",
+    "correct": true
+   },
+   {
+    "text": "circle/circle square/square",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "Fields are not overridden: through a Shape reference, kind is Shape's field, \"shape\"."
+   },
+   {
+    "text": "shape/shape shape/shape",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "name() is an ordinary instance method, so the object's class decides: circle, square."
+   },
+   {
+    "text": "circle/shape square/shape",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "That swaps the two rules. Fields follow the declared type; instance methods follow the object."
+   }
+  ],
+  "explanation": "Field access is resolved from the declared type (Shape), so kind is always \"shape\". name() is dynamically bound to the object's class.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-016",
+  "subconcepts": [
+   "instanceof",
+   "downcasting-classcastexception"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Ring extends Circle, and Circle and Square extend Shape. For each object the program prints c/r, where c is 1 if the object passes the type test for Circle and r is 1 if it passes the test for Ring. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Shape { }",
+     "    static class Circle extends Shape { }",
+     "    static class Ring extends Circle { }",
+     "    static class Square extends Shape { }",
+     "    public static void main(String[] args) {",
+     "        Shape[] all = {new Shape(), new Circle(), new Ring(), new Square()};",
+     "        StringBuilder out = new StringBuilder();",
+     "        for (Shape s : all) {",
+     "            int c = (s instanceof Circle) ? 1 : 0;",
+     "            int r = (s instanceof Ring) ? 1 : 0;",
+     "            out.append(c).append('/').append(r).append(' ');",
+     "        }",
+     "        System.out.println(out.toString().trim());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "instanceof"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Shape { virtual ~Shape() = default; };",
+     "struct Circle : Shape { };",
+     "struct Ring : Circle { };",
+     "struct Square : Shape { };",
+     "int main() {",
+     "    Shape s;",
+     "    Circle c;",
+     "    Ring r;",
+     "    Square q;",
+     "    Shape *all[] = {&s, &c, &r, &q};",
+     "    for (int i = 0; i < 4; i++) {",
+     "        int isC = dynamic_cast<Circle *>(all[i]) != nullptr;",
+     "        int isR = dynamic_cast<Ring *>(all[i]) != nullptr;",
+     "        std::cout << (i ? \" \" : \"\") << isC << '/' << isR;",
+     "    }",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "instanceof"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0/0 1/0 1/1 0/0",
+    "correct": true
+   },
+   {
+    "text": "0/0 1/0 0/1 0/0",
+    "misconception": "instanceof-exact-type",
+    "whyWrong": "A type test also succeeds for subclasses: a Ring IS a Circle."
+   },
+   {
+    "text": "1/1 1/1 0/1 0/0",
+    "misconception": "is-a-direction",
+    "whyWrong": "That tests whether Circle is a kind of the object's class (the reverse direction). The test asks whether the OBJECT is a Circle."
+   },
+   {
+    "text": "0/0 0/0 0/0 0/0",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "The test looks at the object at run time, not at the declared type Shape."
+   }
+  ],
+  "explanation": "A Circle passes only the Circle test; a Ring passes both, because a Ring is a Circle; Shape and Square pass neither.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-017",
+  "subconcepts": [
+   "static-vs-dynamic-binding",
+   "upcasting"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "show is OVERLOADED for Animal and Dog, and sound() is OVERRIDDEN in Dog. x refers to a Dog but is declared Animal, y is a Dog declared Dog, z is a plain Animal. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal {",
+     "        String sound() { return \"...\"; }",
+     "    }",
+     "    static class Dog extends Animal {",
+     "        String sound() { return \"Woof\"; }",
+     "    }",
+     "    static String show(Animal a) { return \"A:\" + a.sound(); }",
+     "    static String show(Dog d) { return \"D:\" + d.sound(); }",
+     "    public static void main(String[] args) {",
+     "        Animal x = new Dog();",
+     "        Dog y = new Dog();",
+     "        Animal z = new Animal();",
+     "        System.out.println(show(x) + \" \" + show(y) + \" \" + show(z));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "static-vs-dynamic-binding",
+     "11": "upcasting"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Animal {",
+     "    virtual ~Animal() = default;",
+     "    virtual std::string sound() const { return \"...\"; }",
+     "};",
+     "struct Dog : Animal {",
+     "    std::string sound() const override { return \"Woof\"; }",
+     "};",
+     "std::string show(const Animal &a) { return \"A:\" + a.sound(); }",
+     "std::string show(const Dog &d) { return \"D:\" + d.sound(); }",
+     "int main() {",
+     "    Dog dog1, dog2;",
+     "    Animal plain;",
+     "    const Animal &x = dog1;",
+     "    const Dog &y = dog2;",
+     "    const Animal &z = plain;",
+     "    std::cout << show(x) << \" \" << show(y) << \" \" << show(z) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "static-vs-dynamic-binding",
+     "15": "upcasting"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "A:Woof D:Woof A:...",
+    "correct": true
+   },
+   {
+    "text": "D:Woof D:Woof A:...",
+    "misconception": "overload-by-runtime-type",
+    "whyWrong": "The overload is chosen at COMPILE time from x's declared type, Animal, so show(Animal) runs for x."
+   },
+   {
+    "text": "A:... D:Woof A:...",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "Inside show(Animal), a.sound() is still dispatched on the object, which is a Dog."
+   },
+   {
+    "text": "A:Woof A:Woof A:...",
+    "misconception": "overload-vs-override",
+    "whyWrong": "show(Dog) exists and is the best match for y, whose declared type is Dog."
+   }
+  ],
+  "explanation": "Overloads are picked by declared type (x → show(Animal), y → show(Dog), z → show(Animal)); inside them, sound() is picked by the object (Woof, Woof, ...).",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-018",
+  "subconcepts": [
+   "static-vs-dynamic-binding",
+   "upcasting"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The program should print 4 2 but prints 0 2. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Vehicle {",
+     "        int wheels() { return 0; }",
+     "    }",
+     "    static class Car extends Vehicle {",
+     "        int wheel() { return 4; }",
+     "    }",
+     "    static class Bike extends Vehicle {",
+     "        int wheels() { return 2; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Vehicle[] garage = {new Car(), new Bike()};",
+     "        System.out.println(garage[0].wheels() + \" \" + garage[1].wheels());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "static-vs-dynamic-binding"
+    },
+    "bugLine": 6
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Vehicle {",
+     "    virtual ~Vehicle() = default;",
+     "    virtual int wheels() const { return 0; }",
+     "};",
+     "struct Car : Vehicle {",
+     "    int wheel() const { return 4; }",
+     "};",
+     "struct Bike : Vehicle {",
+     "    int wheels() const override { return 2; }",
+     "};",
+     "int main() {",
+     "    Car car;",
+     "    Bike bike;",
+     "    const Vehicle *garage[] = {&car, &bike};",
+     "    std::cout << garage[0]->wheels() << \" \" << garage[1]->wheels() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "static-vs-dynamic-binding"
+    },
+    "bugLine": 8
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "4 2",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static class Vehicle {",
+     "        int wheels() { return 0; }",
+     "    }",
+     "    static class Car extends Vehicle {",
+     "        int wheels() { return 4; }",
+     "    }",
+     "    static class Bike extends Vehicle {",
+     "        int wheels() { return 2; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Vehicle[] garage = {new Car(), new Bike()};",
+     "        System.out.println(garage[0].wheels() + \" \" + garage[1].wheels());",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Vehicle {",
+     "    virtual ~Vehicle() = default;",
+     "    virtual int wheels() const { return 0; }",
+     "};",
+     "struct Car : Vehicle {",
+     "    int wheels() const override { return 4; }",
+     "};",
+     "struct Bike : Vehicle {",
+     "    int wheels() const override { return 2; }",
+     "};",
+     "int main() {",
+     "    Car car;",
+     "    Bike bike;",
+     "    const Vehicle *garage[] = {&car, &bike};",
+     "    std::cout << garage[0]->wheels() << \" \" << garage[1]->wheels() << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Car's method is named wheel, not wheels, so it does not override the base method and Car inherits wheels() returning 0",
+    "correct": true
+   },
+   {
+    "text": "The array's element type is Vehicle, so no override can run through it",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "Bike's override does run through the same array; only Car's method fails to override."
+   },
+   {
+    "text": "Bike's wheels() must call the base version first",
+    "misconception": "super-call-forgotten",
+    "whyWrong": "Bike already prints 2 correctly; nothing needs to be called first."
+   },
+   {
+    "text": "wheels() must be static to be called through a Vehicle reference",
+    "misconception": "concept-confusion",
+    "whyWrong": "Static methods are bound by the declared type, which would make every call return 0."
+   }
+  ],
+  "explanation": "An override must have exactly the same name and parameters. In C++ the override keyword (and in Java @Override) makes the compiler reject such a near miss.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-019",
+  "subconcepts": [
+   "fields-bound-statically"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "BigBox(5) should make doubled() return 10, but the program prints 0. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Box {",
+     "        int size;",
+     "        int doubled() { return size * 2; }",
+     "    }",
+     "    static class BigBox extends Box {",
+     "        int size;",
+     "        BigBox(int s) { size = s; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Box b = new BigBox(5);",
+     "        System.out.println(b.doubled());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "fields-bound-statically"
+    },
+    "bugLine": 8
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Box {",
+     "    int size = 0;",
+     "    int doubled() const { return size * 2; }",
+     "};",
+     "struct BigBox : Box {",
+     "    int size = 0;",
+     "    BigBox(int s) { size = s; }",
+     "};",
+     "int main() {",
+     "    BigBox big(5);",
+     "    const Box &b = big;",
+     "    std::cout << b.doubled() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "fields-bound-statically"
+    },
+    "bugLine": 9
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "10",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static class Box {",
+     "        int size;",
+     "        int doubled() { return size * 2; }",
+     "    }",
+     "    static class BigBox extends Box {",
+     "        int size;",
+     "        BigBox(int s) { super.size = s; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Box b = new BigBox(5);",
+     "        System.out.println(b.doubled());",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Box {",
+     "    int size = 0;",
+     "    int doubled() const { return size * 2; }",
+     "};",
+     "struct BigBox : Box {",
+     "    int size = 0;",
+     "    BigBox(int s) { Box::size = s; }",
+     "};",
+     "int main() {",
+     "    BigBox big(5);",
+     "    const Box &b = big;",
+     "    std::cout << b.doubled() << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "BigBox declares its own size, hiding Box's; the constructor sets BigBox's copy while doubled(), written in Box, reads Box's size, which stays 0",
+    "correct": true
+   },
+   {
+    "text": "b must be declared as BigBox so that doubled() finds BigBox's size",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "doubled() is written in Box, so its size always means Box's field, whatever b's declared type."
+   },
+   {
+    "text": "doubled() must be overridden in BigBox",
+    "misconception": "concept-confusion",
+    "whyWrong": "Overriding would hide the problem; the real issue is the second size field."
+   },
+   {
+    "text": "size must be static",
+    "misconception": "concept-confusion",
+    "whyWrong": "A static size would be shared by every box; each box needs its own size."
+   }
+  ],
+  "explanation": "Fields are not overridden. A subclass field with the same name creates a second, separate field. Box's methods keep using Box's field.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-040",
+  "subconcepts": [
+   "upcasting",
+   "static-vs-dynamic-binding"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "The C++ program should print circle but prints shape. Which line is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Shape {",
+     "    virtual ~Shape() = default;",
+     "    virtual std::string name() const { return \"shape\"; }",
+     "};",
+     "struct Circle : Shape {",
+     "    std::string name() const override { return \"circle\"; }",
+     "};",
+     "void show(Shape s) {",
+     "    std::cout << s.name() << std::endl;",
+     "}",
+     "int main() {",
+     "    Circle c;",
+     "    show(c);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "upcasting"
+    },
+    "bugLine": 10
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "circle",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Shape {",
+     "    virtual ~Shape() = default;",
+     "    virtual std::string name() const { return \"shape\"; }",
+     "};",
+     "struct Circle : Shape {",
+     "    std::string name() const override { return \"circle\"; }",
+     "};",
+     "void show(const Shape &s) {",
+     "    std::cout << s.name() << std::endl;",
+     "}",
+     "int main() {",
+     "    Circle c;",
+     "    show(c);",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "show takes its parameter by value, so the Circle is sliced into a plain Shape copy before name() is called",
+    "correct": true
+   },
+   {
+    "text": "Circle's name() is not virtual",
+    "misconception": "static-binding-assumed-dynamic",
+    "whyWrong": "It overrides a virtual function, so it is virtual too."
+   },
+   {
+    "text": "Circle's name() must call Shape::name() first",
+    "misconception": "super-call-forgotten",
+    "whyWrong": "Calling the base version would not change which object is used."
+   },
+   {
+    "text": "show must be declared virtual",
+    "misconception": "concept-confusion",
+    "whyWrong": "show is a free function; what matters is how its parameter is passed."
+   }
+  ],
+  "explanation": "Passing a Circle by value to a Shape parameter copies only the Shape part (object slicing). Pass by reference or pointer to keep dynamic binding.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-021",
+  "subconcepts": [
+   "upcasting",
+   "downcasting-classcastexception"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "What happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal {",
+     "        String sound() { return \"...\"; }",
+     "    }",
+     "    static class Dog extends Animal {",
+     "        String sound() { return \"Woof\"; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Dog d = new Animal();",
+     "        System.out.println(d.sound());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "upcasting"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Animal {",
+     "    virtual ~Animal() = default;",
+     "    virtual std::string sound() const { return \"...\"; }",
+     "};",
+     "struct Dog : Animal {",
+     "    std::string sound() const override { return \"Woof\"; }",
+     "};",
+     "int main() {",
+     "    Animal a;",
+     "    Dog *d = &a;",
+     "    std::cout << d->sound() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "upcasting"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "runtime_error",
+    "2": "ok"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error: a base-class object cannot be stored in a Dog variable without a cast",
+    "correct": true
+   },
+   {
+    "text": "Runtime error: the bad conversion is detected when that line runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "No cast is written, and the implicit conversion only goes the other way (Dog → Animal), so the compiler rejects it."
+   },
+   {
+    "text": "It runs and prints ...",
+    "misconception": "is-a-direction",
+    "whyWrong": "Every Dog is an Animal, but not every Animal is a Dog, so the conversion is not allowed implicitly."
+   }
+  ],
+  "explanation": "Upcasting (Dog → Animal) is implicit. The reverse needs an explicit cast, and here even a cast would be wrong at run time.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-022",
+  "subconcepts": [
+   "downcasting-classcastexception"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "Dog and Cat both extend Animal. What happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal { }",
+     "    static class Dog extends Animal { }",
+     "    static class Cat extends Animal { }",
+     "    public static void main(String[] args) {",
+     "        Cat c = new Cat();",
+     "        Dog d = (Dog) c;",
+     "        System.out.println(\"cast done\");",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "downcasting-classcastexception"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Animal { virtual ~Animal() = default; };",
+     "struct Dog : Animal { };",
+     "struct Cat : Animal { };",
+     "int main() {",
+     "    Cat c;",
+     "    Dog *d = static_cast<Dog *>(&c);",
+     "    std::cout << (d ? \"cast done\" : \"null\") << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "downcasting-classcastexception"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "runtime_error",
+    "2": "ok"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error: a Cat can never be a Dog, so the compiler rejects the cast",
+    "correct": true
+   },
+   {
+    "text": "Runtime error: the cast is checked and fails when the line runs",
+    "misconception": "downcast-unchecked",
+    "whyWrong": "The cast is between SIBLING types. The compiler knows no object can be both, so it never reaches run time."
+   },
+   {
+    "text": "It runs and prints cast done",
+    "misconception": "is-a-direction",
+    "whyWrong": "Siblings cannot be cast to each other; a cast only works along the parent-child line."
+   }
+  ],
+  "explanation": "A cast compiles only if the source type could refer to an object of the target type. Cat and Dog are siblings, so no object is both, and the cast is a compile error in both languages.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-023",
+  "subconcepts": [
+   "downcasting-classcastexception"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "What happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal { }",
+     "    static class Dog extends Animal { }",
+     "    public static void main(String[] args) {",
+     "        Animal a = new Dog();",
+     "        Runnable r = (Runnable) a;",
+     "        r.run();",
+     "        System.out.println(\"ran\");",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "downcasting-classcastexception"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <typeinfo>",
+     "struct Animal { virtual ~Animal() = default; };",
+     "struct Dog : Animal { };",
+     "struct Cat : Animal { };",
+     "int main() {",
+     "    Dog d;",
+     "    Animal &a = d;",
+     "    Cat &c = dynamic_cast<Cat &>(a);",
+     "    (void)c;",
+     "    std::cout << \"ran\" << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "downcasting-classcastexception"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "compile_error",
+    "2": "ok"
+   }
+  },
+  "options": [
+   {
+    "text": "It compiles, then the cast fails at run time with an exception",
+    "correct": true
+   },
+   {
+    "text": "Compile error: the object can never have the target type",
+    "misconception": "downcast-unchecked",
+    "whyWrong": "The compiler sees only the declared type Animal, and some Animal subclass COULD have the target type, so the cast compiles; the check happens at run time."
+   },
+   {
+    "text": "It runs and prints ran",
+    "misconception": "failed-ref-cast-null",
+    "whyWrong": "The object is a Dog, which is not the target type: the run-time check fails and throws."
+   }
+  ],
+  "explanation": "Java: Animal is not final, so some subclass might implement Runnable; the cast compiles and throws ClassCastException. C++: a failed dynamic_cast to a REFERENCE throws std::bad_cast (only the pointer form returns nullptr).",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-024",
+  "subconcepts": [
+   "instanceof",
+   "downcasting-classcastexception"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "What happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal { }",
+     "    static class Dog extends Animal {",
+     "        String fetch() { return \"stick\"; }",
+     "    }",
+     "    static class Cat extends Animal { }",
+     "    public static void main(String[] args) {",
+     "        Animal a = new Cat();",
+     "        if (a instanceof Dog)",
+     "            System.out.println(((Dog) a).fetch());",
+     "        else",
+     "            System.out.println(\"not a dog\");",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "instanceof"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Animal { virtual ~Animal() = default; };",
+     "struct Dog : Animal {",
+     "    std::string fetch() const { return \"stick\"; }",
+     "};",
+     "struct Cat : Animal { };",
+     "int main() {",
+     "    Cat c;",
+     "    Animal &a = c;",
+     "    if (Dog *d = dynamic_cast<Dog *>(&a))",
+     "        std::cout << d->fetch() << std::endl;",
+     "    else",
+     "        std::cout << \"not a dog\" << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "instanceof"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "runtime_error",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It runs and prints not a dog",
+    "correct": true
+   },
+   {
+    "text": "Runtime error: the cast to Dog fails",
+    "misconception": "downcast-unchecked",
+    "whyWrong": "The cast is guarded by the type test, which is false, so the cast never runs."
+   },
+   {
+    "text": "Compile error: a Cat cannot be tested against Dog",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "a's declared type is Animal, and an Animal may be a Dog, so the test is legal."
+   }
+  ],
+  "explanation": "Test first, then cast: the guarded downcast is the safe pattern in both languages.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-041",
+  "subconcepts": [
+   "downcasting-classcastexception",
+   "instanceof"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "Neither class declares a virtual function. What happens when this C++ program is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Animal { int legs = 4; };",
+     "struct Bird : Animal { int wings = 2; };",
+     "int main() {",
+     "    Bird b;",
+     "    Animal *a = &b;",
+     "    Bird *p = dynamic_cast<Bird *>(a);",
+     "    std::cout << (p ? p->wings : -1) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "downcasting-classcastexception"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "runtime_error",
+    "2": "ok"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error: dynamic_cast needs a polymorphic base class (one with a virtual function)",
+    "correct": true
+   },
+   {
+    "text": "Runtime error: std::bad_cast is thrown",
+    "misconception": "dynamic-cast-needs-polymorphic",
+    "whyWrong": "Without a virtual function there is no run-time type information to check, so the compiler rejects the cast."
+   },
+   {
+    "text": "It runs and prints 2",
+    "misconception": "dynamic-cast-needs-polymorphic",
+    "whyWrong": "That would be right if Animal had a virtual function (for example a virtual destructor)."
+   }
+  ],
+  "explanation": "dynamic_cast reads the object's run-time type through its vtable. A class with no virtual function has none, so a downcast with dynamic_cast does not compile; static_cast would compile but is unchecked.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-025",
+  "subconcepts": [
+   "downcasting-classcastexception"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Which line, placed at the marked spot, compiles and lets the program print Woof?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal { }",
+     "    static class Dog extends Animal {",
+     "        String bark() { return \"Woof\"; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Animal a = new Dog();",
+     "        // ? (choose the line)",
+     "        System.out.println(d.bark());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "downcasting-classcastexception"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "Dog d = (Dog) a;",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal { }",
+      "    static class Dog extends Animal {",
+      "        String bark() { return \"Woof\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Animal a = new Dog();",
+      "        Dog d = (Dog) a;",
+      "        System.out.println(d.bark());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Dog d = a;",
+    "misconception": "downcast-unchecked",
+    "whyWrong": "Going down the hierarchy needs an explicit cast; only upcasts are implicit.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal { }",
+      "    static class Dog extends Animal {",
+      "        String bark() { return \"Woof\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Animal a = new Dog();",
+      "        Dog d = a;",
+      "        System.out.println(d.bark());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Dog d = Dog(a);",
+    "misconception": "concept-confusion",
+    "whyWrong": "Java has no function-style cast; that looks like a call to a method named Dog.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal { }",
+      "    static class Dog extends Animal {",
+      "        String bark() { return \"Woof\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Animal a = new Dog();",
+      "        Dog d = Dog(a);",
+      "        System.out.println(d.bark());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Dog d = a as Dog;",
+    "misconception": "concept-confusion",
+    "whyWrong": "as is C#/Kotlin syntax, not Java.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal { }",
+      "    static class Dog extends Animal {",
+      "        String bark() { return \"Woof\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Animal a = new Dog();",
+      "        Dog d = a as Dog;",
+      "        System.out.println(d.bark());",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "A Java downcast is written (Type) expression. It compiles because an Animal might be a Dog, and it is checked at run time.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-026",
+  "subconcepts": [
+   "downcasting-classcastexception",
+   "instanceof"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "Which line, placed at the marked spot, compiles and lets the C++ program print Woof?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Animal { virtual ~Animal() = default; };",
+     "struct Dog : Animal {",
+     "    std::string bark() const { return \"Woof\"; }",
+     "};",
+     "int main() {",
+     "    Dog dog;",
+     "    Animal *a = &dog;",
+     "    // ? (choose the line)",
+     "    if (d) std::cout << d->bark() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "downcasting-classcastexception"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "Dog *d = dynamic_cast<Dog *>(a);",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Animal { virtual ~Animal() = default; };",
+      "struct Dog : Animal {",
+      "    std::string bark() const { return \"Woof\"; }",
+      "};",
+      "int main() {",
+      "    Dog dog;",
+      "    Animal *a = &dog;",
+      "    Dog *d = dynamic_cast<Dog *>(a);",
+      "    if (d) std::cout << d->bark() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Dog *d = dynamic_cast(Dog *, a);",
+    "misconception": "concept-confusion",
+    "whyWrong": "The target type goes in angle brackets: dynamic_cast<Dog *>(a).",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Animal { virtual ~Animal() = default; };",
+      "struct Dog : Animal {",
+      "    std::string bark() const { return \"Woof\"; }",
+      "};",
+      "int main() {",
+      "    Dog dog;",
+      "    Animal *a = &dog;",
+      "    Dog *d = dynamic_cast(Dog *, a);",
+      "    if (d) std::cout << d->bark() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Dog *d = (dynamic_cast<Dog>)a;",
+    "misconception": "concept-confusion",
+    "whyWrong": "dynamic_cast is an operator with the form dynamic_cast<T>(expr), and T must be a pointer or reference type.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Animal { virtual ~Animal() = default; };",
+      "struct Dog : Animal {",
+      "    std::string bark() const { return \"Woof\"; }",
+      "};",
+      "int main() {",
+      "    Dog dog;",
+      "    Animal *a = &dog;",
+      "    Dog *d = (dynamic_cast<Dog>)a;",
+      "    if (d) std::cout << d->bark() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Dog *d = a->dynamic_cast<Dog *>();",
+    "misconception": "concept-confusion",
+    "whyWrong": "dynamic_cast is not a member function of the object.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Animal { virtual ~Animal() = default; };",
+      "struct Dog : Animal {",
+      "    std::string bark() const { return \"Woof\"; }",
+      "};",
+      "int main() {",
+      "    Dog dog;",
+      "    Animal *a = &dog;",
+      "    Dog *d = a->dynamic_cast<Dog *>();",
+      "    if (d) std::cout << d->bark() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "dynamic_cast<Dog *>(a) checks the object's run-time type and returns nullptr if it is not a Dog.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-027",
+  "subconcepts": [
+   "instanceof"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "Which condition, placed at the marked spot, compiles and makes the program print 1 (the number of animals that are NOT dogs)?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal { }",
+     "    static class Dog extends Animal { }",
+     "    public static void main(String[] args) {",
+     "        Animal[] all = {new Dog(), new Animal(), new Dog()};",
+     "        int others = 0;",
+     "        for (Animal a : all)",
+     "            // ? (choose the line)",
+     "                others++;",
+     "        System.out.println(others);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "instanceof"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "if (!(a instanceof Dog))",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal { }",
+      "    static class Dog extends Animal { }",
+      "    public static void main(String[] args) {",
+      "        Animal[] all = {new Dog(), new Animal(), new Dog()};",
+      "        int others = 0;",
+      "        for (Animal a : all)",
+      "            if (!(a instanceof Dog))",
+      "                others++;",
+      "        System.out.println(others);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "if (!a instanceof Dog)",
+    "misconception": "concept-confusion",
+    "whyWrong": "! binds tighter than instanceof, so this applies ! to an Animal, which does not compile.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal { }",
+      "    static class Dog extends Animal { }",
+      "    public static void main(String[] args) {",
+      "        Animal[] all = {new Dog(), new Animal(), new Dog()};",
+      "        int others = 0;",
+      "        for (Animal a : all)",
+      "            if (!a instanceof Dog)",
+      "                others++;",
+      "        System.out.println(others);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "if (a !instanceof Dog)",
+    "misconception": "concept-confusion",
+    "whyWrong": "There is no !instanceof operator; negate the whole test.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal { }",
+      "    static class Dog extends Animal { }",
+      "    public static void main(String[] args) {",
+      "        Animal[] all = {new Dog(), new Animal(), new Dog()};",
+      "        int others = 0;",
+      "        for (Animal a : all)",
+      "            if (a !instanceof Dog)",
+      "                others++;",
+      "        System.out.println(others);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "if (a instanceof !Dog)",
+    "misconception": "concept-confusion",
+    "whyWrong": "The right side of instanceof must be a type, not an expression.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal { }",
+      "    static class Dog extends Animal { }",
+      "    public static void main(String[] args) {",
+      "        Animal[] all = {new Dog(), new Animal(), new Dog()};",
+      "        int others = 0;",
+      "        for (Animal a : all)",
+      "            if (a instanceof !Dog)",
+      "                others++;",
+      "        System.out.println(others);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "instanceof has lower precedence than !, so the negated test needs parentheses: !(a instanceof Dog).",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-028",
+  "subconcepts": [
+   "static-vs-dynamic-binding"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Base declares virtual std::string name() const. Which declaration of Derived::name, placed at the marked spot, compiles and makes the program print derived?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Base {",
+     "    virtual ~Base() = default;",
+     "    virtual std::string name() const { return \"base\"; }",
+     "};",
+     "struct Derived : Base {",
+     "    // ? (choose the line)",
+     "};",
+     "int main() {",
+     "    Derived d;",
+     "    const Base &b = d;",
+     "    std::cout << b.name() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "static-vs-dynamic-binding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "std::string name() const override { return \"derived\"; }",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base {",
+      "    virtual ~Base() = default;",
+      "    virtual std::string name() const { return \"base\"; }",
+      "};",
+      "struct Derived : Base {",
+      "    std::string name() const override { return \"derived\"; }",
+      "};",
+      "int main() {",
+      "    Derived d;",
+      "    const Base &b = d;",
+      "    std::cout << b.name() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "std::string name() override const { return \"derived\"; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "override goes after the const qualifier, at the very end of the declarator.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base {",
+      "    virtual ~Base() = default;",
+      "    virtual std::string name() const { return \"base\"; }",
+      "};",
+      "struct Derived : Base {",
+      "    std::string name() override const { return \"derived\"; }",
+      "};",
+      "int main() {",
+      "    Derived d;",
+      "    const Base &b = d;",
+      "    std::cout << b.name() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "override std::string name() const { return \"derived\"; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "override is not a leading specifier like virtual; it comes after the parameter list.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base {",
+      "    virtual ~Base() = default;",
+      "    virtual std::string name() const { return \"base\"; }",
+      "};",
+      "struct Derived : Base {",
+      "    override std::string name() const { return \"derived\"; }",
+      "};",
+      "int main() {",
+      "    Derived d;",
+      "    const Base &b = d;",
+      "    std::cout << b.name() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "std::string name() const virtual { return \"derived\"; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "virtual must come at the start of the declaration.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base {",
+      "    virtual ~Base() = default;",
+      "    virtual std::string name() const { return \"base\"; }",
+      "};",
+      "struct Derived : Base {",
+      "    std::string name() const virtual { return \"derived\"; }",
+      "};",
+      "int main() {",
+      "    Derived d;",
+      "    const Base &b = d;",
+      "    std::cout << b.name() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "The order is: return type, name, parameters, const, then override. override makes the compiler check that the base function really is virtual.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-029",
+  "subconcepts": [
+   "upcasting",
+   "fields-bound-statically"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which line completes the program so that it prints Woof animal?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal {",
+     "        String kind = \"animal\";",
+     "        String sound() { return \"...\"; }",
+     "    }",
+     "    static class Dog extends Animal {",
+     "        String kind = \"dog\";",
+     "        String sound() { return \"Woof\"; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Dog d = new Dog();",
+     "        /*__BLANK__*/",
+     "        System.out.println(a.sound() + \" \" + a.kind);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "upcasting"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Animal {",
+     "    std::string kind = \"animal\";",
+     "    virtual ~Animal() = default;",
+     "    virtual std::string sound() const { return \"...\"; }",
+     "};",
+     "struct Dog : Animal {",
+     "    std::string kind = \"dog\";",
+     "    std::string sound() const override { return \"Woof\"; }",
+     "};",
+     "int main() {",
+     "    Dog d;",
+     "    /*__BLANK__*/",
+     "    std::cout << a.sound() << \" \" << a.kind << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "upcasting"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "Woof animal"
+  },
+  "options": [
+   {
+    "text": "A base-type (Animal) reference to the Dog",
+    "correct": true,
+    "code": {
+     "java": "Animal a = d;",
+     "cpp": "Animal &a = d;"
+    }
+   },
+   {
+    "text": "A Dog-type reference to the Dog",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "Through a Dog-typed variable the field is Dog's, giving Woof dog.",
+    "code": {
+     "java": "Dog a = d;",
+     "cpp": "Dog &a = d;"
+    }
+   },
+   {
+    "text": "A new, separate base-class object",
+    "misconception": "concept-confusion",
+    "whyWrong": "A plain Animal prints its own sound: ... animal.",
+    "code": {
+     "java": "Animal a = new Animal();",
+     "cpp": "Animal a;"
+    }
+   },
+   {
+    "text": "A variable whose type is inferred from d",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "The inferred type is Dog, so the field read is Dog's: Woof dog.",
+    "code": {
+     "java": "var a = d;",
+     "cpp": "auto &a = d;"
+    }
+   }
+  ],
+  "explanation": "Upcasting keeps the Dog object (so sound() says Woof) but the declared type Animal decides which field kind is read.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-030",
+  "subconcepts": [
+   "downcasting-classcastexception",
+   "instanceof"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Only songs have plays. Which line completes the loop so that it prints 10 (7 + 3)?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Media { }",
+     "    static class Song extends Media {",
+     "        int plays;",
+     "        Song(int p) { plays = p; }",
+     "    }",
+     "    static class Video extends Media { }",
+     "    public static void main(String[] args) {",
+     "        Media[] shelf = {new Song(7), new Video(), new Song(3)};",
+     "        int total = 0;",
+     "        for (Media m : shelf) {",
+     "            if (m instanceof Song) {",
+     "                /*__BLANK__*/",
+     "                total += s.plays;",
+     "            }",
+     "        }",
+     "        System.out.println(total);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "instanceof"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Media { virtual ~Media() = default; };",
+     "struct Song : Media {",
+     "    int plays;",
+     "    Song(int p) : plays(p) { }",
+     "};",
+     "struct Video : Media { };",
+     "int main() {",
+     "    Song a(7), c(3);",
+     "    Video b;",
+     "    Media *shelf[] = {&a, &b, &c};",
+     "    int total = 0;",
+     "    for (Media *m : shelf) {",
+     "        if (dynamic_cast<Song *>(m) != nullptr) {",
+     "            /*__BLANK__*/",
+     "            total += s->plays;",
+     "        }",
+     "    }",
+     "    std::cout << total << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "instanceof"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "10"
+  },
+  "options": [
+   {
+    "text": "Downcast m to Song",
+    "correct": true,
+    "code": {
+     "java": "Song s = (Song) m;",
+     "cpp": "Song *s = static_cast<Song *>(m);"
+    }
+   },
+   {
+    "text": "Make a new Song",
+    "misconception": "concept-confusion",
+    "whyWrong": "A new Song is a different object with 0 plays; the loop must use the song it is looking at.",
+    "code": {
+     "java": "Song s = new Song(0);",
+     "cpp": "Song fresh(0); Song *s = &fresh;"
+    }
+   },
+   {
+    "text": "Keep the base type",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "plays is not a member of Media, so s.plays does not compile through a Media-typed variable.",
+    "code": {
+     "java": "Media s = m;",
+     "cpp": "Media *s = m;"
+    }
+   },
+   {
+    "text": "Downcast the first element",
+    "misconception": "concept-confusion",
+    "whyWrong": "That counts the first song twice: 7 + 7 = 14.",
+    "code": {
+     "java": "Song s = (Song) shelf[0];",
+     "cpp": "Song *s = static_cast<Song *>(shelf[0]);"
+    }
+   }
+  ],
+  "explanation": "After the type test succeeds, the downcast is safe and gives access to Song's own member plays.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-031",
+  "subconcepts": [
+   "static-vs-dynamic-binding"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "describe() in Base calls name(). Which declaration of name() in Base makes the program print I am derived?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Base {",
+     "        /*__BLANK__*/",
+     "        String describe() { return \"I am \" + name(); }",
+     "    }",
+     "    static class Derived extends Base {",
+     "        String name() { return \"derived\"; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Base b = new Derived();",
+     "        System.out.println(b.describe());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-vs-dynamic-binding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Base {",
+     "    virtual ~Base() = default;",
+     "    /*__BLANK__*/",
+     "    std::string describe() const { return \"I am \" + name(); }",
+     "};",
+     "struct Derived : Base {",
+     "    std::string name() const { return \"derived\"; }",
+     "};",
+     "int main() {",
+     "    Derived d;",
+     "    const Base &b = d;",
+     "    std::cout << b.describe() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "static-vs-dynamic-binding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "I am derived"
+  },
+  "options": [
+   {
+    "text": "An overridable instance method (virtual in C++)",
+    "correct": true,
+    "code": {
+     "java": "String name() { return \"base\"; }",
+     "cpp": "virtual std::string name() const { return \"base\"; }"
+    }
+   },
+   {
+    "text": "A method bound at compile time (private in Java, non-virtual in C++)",
+    "misconception": "static-binding-assumed-dynamic",
+    "whyWrong": "A private (Java) or non-virtual (C++) method is bound statically, so describe() calls Base's own name(): I am base.",
+    "code": {
+     "java": "private String name() { return \"base\"; }",
+     "cpp": "std::string name() const { return \"base\"; }"
+    }
+   },
+   {
+    "text": "A static method",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "Static methods are never dynamically bound (and in Java an instance method cannot override a static one).",
+    "code": {
+     "java": "static String name() { return \"base\"; }",
+     "cpp": "static std::string name() { return \"base\"; }"
+    }
+   },
+   {
+    "text": "A method marked final",
+    "misconception": "concept-confusion",
+    "whyWrong": "final forbids overriding, so Derived's name() does not compile.",
+    "code": {
+     "java": "final String name() { return \"base\"; }",
+     "cpp": "virtual std::string name() const final { return \"base\"; }"
+    }
+   }
+  ],
+  "explanation": "The call inside describe() is dynamically dispatched only if name() is overridable: a plain instance method in Java, a virtual one in C++.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-032",
+  "subconcepts": [
+   "upcasting",
+   "static-vs-dynamic-binding"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Which program prints exactly the same as the one shown?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal {",
+     "        String sound() { return \"...\"; }",
+     "    }",
+     "    static class Dog extends Animal {",
+     "        String sound() { return \"Woof\"; }",
+     "    }",
+     "    static class Cat extends Animal {",
+     "        String sound() { return \"Meow\"; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Animal a = new Dog();",
+     "        System.out.println(a.sound());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "upcasting"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Animal {",
+     "    virtual ~Animal() = default;",
+     "    virtual std::string sound() const { return \"...\"; }",
+     "};",
+     "struct Dog : Animal {",
+     "    std::string sound() const override { return \"Woof\"; }",
+     "};",
+     "struct Cat : Animal {",
+     "    std::string sound() const override { return \"Meow\"; }",
+     "};",
+     "int main() {",
+     "    Dog d;",
+     "    const Animal &a = d;",
+     "    std::cout << a.sound() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "upcasting"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Call sound() directly on a Dog, with no base-type variable",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal {",
+      "        String sound() { return \"...\"; }",
+      "    }",
+      "    static class Dog extends Animal {",
+      "        String sound() { return \"Woof\"; }",
+      "    }",
+      "    static class Cat extends Animal {",
+      "        String sound() { return \"Meow\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Dog().sound());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Animal {",
+      "    virtual ~Animal() = default;",
+      "    virtual std::string sound() const { return \"...\"; }",
+      "};",
+      "struct Dog : Animal {",
+      "    std::string sound() const override { return \"Woof\"; }",
+      "};",
+      "struct Cat : Animal {",
+      "    std::string sound() const override { return \"Meow\"; }",
+      "};",
+      "int main() {",
+      "    Dog d;",
+      "    std::cout << d.sound() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Use a plain Animal object instead of the Dog",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "The upcast keeps the Dog object; a plain Animal is a different object that prints ....",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal {",
+      "        String sound() { return \"...\"; }",
+      "    }",
+      "    static class Dog extends Animal {",
+      "        String sound() { return \"Woof\"; }",
+      "    }",
+      "    static class Cat extends Animal {",
+      "        String sound() { return \"Meow\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Animal a = new Animal();",
+      "        System.out.println(a.sound());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Animal {",
+      "    virtual ~Animal() = default;",
+      "    virtual std::string sound() const { return \"...\"; }",
+      "};",
+      "struct Dog : Animal {",
+      "    std::string sound() const override { return \"Woof\"; }",
+      "};",
+      "struct Cat : Animal {",
+      "    std::string sound() const override { return \"Meow\"; }",
+      "};",
+      "int main() {",
+      "    Animal a;",
+      "    std::cout << a.sound() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Store a Cat in the Animal variable",
+    "misconception": "sibling-shares-overrides",
+    "whyWrong": "A Cat has its own override and prints Meow.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal {",
+      "        String sound() { return \"...\"; }",
+      "    }",
+      "    static class Dog extends Animal {",
+      "        String sound() { return \"Woof\"; }",
+      "    }",
+      "    static class Cat extends Animal {",
+      "        String sound() { return \"Meow\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Animal a = new Cat();",
+      "        System.out.println(a.sound());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Animal {",
+      "    virtual ~Animal() = default;",
+      "    virtual std::string sound() const { return \"...\"; }",
+      "};",
+      "struct Dog : Animal {",
+      "    std::string sound() const override { return \"Woof\"; }",
+      "};",
+      "struct Cat : Animal {",
+      "    std::string sound() const override { return \"Meow\"; }",
+      "};",
+      "int main() {",
+      "    Cat c;",
+      "    const Animal &a = c;",
+      "    std::cout << a.sound() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Copy the Dog into an Animal variable by value (C++) / call the base version explicitly (Java)",
+    "misconception": "object-slicing",
+    "whyWrong": "That runs Animal's version: copying by value slices the object, and super.sound() explicitly calls the base method.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal {",
+      "        String sound() { return \"...\"; }",
+      "    }",
+      "    static class Dog extends Animal {",
+      "        String sound() { return \"Woof\"; }",
+      "        String baseSound() { return super.sound(); }",
+      "    }",
+      "    static class Cat extends Animal {",
+      "        String sound() { return \"Meow\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Dog().baseSound());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Animal {",
+      "    virtual ~Animal() = default;",
+      "    virtual std::string sound() const { return \"...\"; }",
+      "};",
+      "struct Dog : Animal {",
+      "    std::string sound() const override { return \"Woof\"; }",
+      "};",
+      "struct Cat : Animal {",
+      "    std::string sound() const override { return \"Meow\"; }",
+      "};",
+      "int main() {",
+      "    Dog d;",
+      "    Animal a = d;",
+      "    std::cout << a.sound() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "An upcast changes only the variable's type, not the object, so the overriding method runs exactly as if it were called on the Dog directly.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-033",
+  "subconcepts": [
+   "instanceof",
+   "static-vs-dynamic-binding"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "The program picks a label with type tests. Which program prints exactly the same?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Shape { }",
+     "    static class Circle extends Shape { }",
+     "    static class Square extends Shape { }",
+     "    static String label(Shape s) {",
+     "        if (s instanceof Circle) return \"round\";",
+     "        if (s instanceof Square) return \"boxy\";",
+     "        return \"plain\";",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Shape[] all = {new Circle(), new Shape(), new Square()};",
+     "        StringBuilder out = new StringBuilder();",
+     "        for (Shape s : all) out.append(label(s)).append(' ');",
+     "        System.out.println(out.toString().trim());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "instanceof"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Shape { virtual ~Shape() = default; };",
+     "struct Circle : Shape { };",
+     "struct Square : Shape { };",
+     "std::string label(const Shape *s) {",
+     "    if (dynamic_cast<const Circle *>(s)) return \"round\";",
+     "    if (dynamic_cast<const Square *>(s)) return \"boxy\";",
+     "    return \"plain\";",
+     "}",
+     "int main() {",
+     "    Circle c;",
+     "    Shape p;",
+     "    Square q;",
+     "    const Shape *all[] = {&c, &p, &q};",
+     "    for (int i = 0; i < 3; i++) std::cout << (i ? \" \" : \"\") << label(all[i]);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "instanceof"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Each class overrides a label() method, and the loop calls s.label()",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Shape {",
+      "        String label() { return \"plain\"; }",
+      "    }",
+      "    static class Circle extends Shape {",
+      "        String label() { return \"round\"; }",
+      "    }",
+      "    static class Square extends Shape {",
+      "        String label() { return \"boxy\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Shape[] all = {new Circle(), new Shape(), new Square()};",
+      "        StringBuilder out = new StringBuilder();",
+      "        for (Shape s : all) out.append(s.label()).append(' ');",
+      "        System.out.println(out.toString().trim());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Shape {",
+      "    virtual ~Shape() = default;",
+      "    virtual std::string label() const { return \"plain\"; }",
+      "};",
+      "struct Circle : Shape {",
+      "    std::string label() const override { return \"round\"; }",
+      "};",
+      "struct Square : Shape {",
+      "    std::string label() const override { return \"boxy\"; }",
+      "};",
+      "int main() {",
+      "    Circle c;",
+      "    Shape p;",
+      "    Square q;",
+      "    const Shape *all[] = {&c, &p, &q};",
+      "    for (int i = 0; i < 3; i++) std::cout << (i ? \" \" : \"\") << all[i]->label();",
+      "    std::cout << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "The same, but Square does not override label()",
+    "misconception": "inherit-always-base",
+    "whyWrong": "Square then inherits Shape's label() and prints plain.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Shape {",
+      "        String label() { return \"plain\"; }",
+      "    }",
+      "    static class Circle extends Shape {",
+      "        String label() { return \"round\"; }",
+      "    }",
+      "    static class Square extends Shape { }",
+      "    public static void main(String[] args) {",
+      "        Shape[] all = {new Circle(), new Shape(), new Square()};",
+      "        StringBuilder out = new StringBuilder();",
+      "        for (Shape s : all) out.append(s.label()).append(' ');",
+      "        System.out.println(out.toString().trim());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Shape {",
+      "    virtual ~Shape() = default;",
+      "    virtual std::string label() const { return \"plain\"; }",
+      "};",
+      "struct Circle : Shape {",
+      "    std::string label() const override { return \"round\"; }",
+      "};",
+      "struct Square : Shape { };",
+      "int main() {",
+      "    Circle c;",
+      "    Shape p;",
+      "    Square q;",
+      "    const Shape *all[] = {&c, &p, &q};",
+      "    for (int i = 0; i < 3; i++) std::cout << (i ? \" \" : \"\") << all[i]->label();",
+      "    std::cout << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "label() is static (Java) / non-virtual (C++) in each class, called through the Shape variable",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "A statically bound call uses the declared type Shape, so every label is plain.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Shape {",
+      "        static String label() { return \"plain\"; }",
+      "    }",
+      "    static class Circle extends Shape {",
+      "        static String label() { return \"round\"; }",
+      "    }",
+      "    static class Square extends Shape {",
+      "        static String label() { return \"boxy\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Shape[] all = {new Circle(), new Shape(), new Square()};",
+      "        StringBuilder out = new StringBuilder();",
+      "        for (Shape s : all) out.append(s.label()).append(' ');",
+      "        System.out.println(out.toString().trim());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Shape {",
+      "    virtual ~Shape() = default;",
+      "    std::string label() const { return \"plain\"; }",
+      "};",
+      "struct Circle : Shape {",
+      "    std::string label() const { return \"round\"; }",
+      "};",
+      "struct Square : Shape {",
+      "    std::string label() const { return \"boxy\"; }",
+      "};",
+      "int main() {",
+      "    Circle c;",
+      "    Shape p;",
+      "    Square q;",
+      "    const Shape *all[] = {&c, &p, &q};",
+      "    for (int i = 0; i < 3; i++) std::cout << (i ? \" \" : \"\") << all[i]->label();",
+      "    std::cout << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "The type tests, but checking for Shape first",
+    "misconception": "instanceof-exact-type",
+    "whyWrong": "Every Circle and Square is also a Shape, so the first test catches them all.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Shape { }",
+      "    static class Circle extends Shape { }",
+      "    static class Square extends Shape { }",
+      "    static String label(Shape s) {",
+      "        if (s instanceof Shape) return \"plain\";",
+      "        if (s instanceof Circle) return \"round\";",
+      "        if (s instanceof Square) return \"boxy\";",
+      "        return \"plain\";",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Shape[] all = {new Circle(), new Shape(), new Square()};",
+      "        StringBuilder out = new StringBuilder();",
+      "        for (Shape s : all) out.append(label(s)).append(' ');",
+      "        System.out.println(out.toString().trim());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Shape { virtual ~Shape() = default; };",
+      "struct Circle : Shape { };",
+      "struct Square : Shape { };",
+      "std::string label(const Shape *s) {",
+      "    if (dynamic_cast<const Shape *>(s)) return \"plain\";",
+      "    if (dynamic_cast<const Circle *>(s)) return \"round\";",
+      "    if (dynamic_cast<const Square *>(s)) return \"boxy\";",
+      "    return \"plain\";",
+      "}",
+      "int main() {",
+      "    Circle c;",
+      "    Shape p;",
+      "    Square q;",
+      "    const Shape *all[] = {&c, &p, &q};",
+      "    for (int i = 0; i < 3; i++) std::cout << (i ? \" \" : \"\") << label(all[i]);",
+      "    std::cout << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Replacing a chain of type tests with an overridden method is the classic use of dynamic binding: each class answers for itself.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-034",
+  "subconcepts": [
+   "fields-bound-statically",
+   "downcasting-classcastexception"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Both classes declare a field x. Which program prints exactly the same as the one shown?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Base {",
+     "        int x = 1;",
+     "    }",
+     "    static class Derived extends Base {",
+     "        int x = 2;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Base b = new Derived();",
+     "        System.out.println(b.x + \" \" + ((Derived) b).x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "fields-bound-statically"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Base {",
+     "    int x = 1;",
+     "};",
+     "struct Derived : Base {",
+     "    int x = 2;",
+     "};",
+     "int main() {",
+     "    Derived d;",
+     "    Base &b = d;",
+     "    std::cout << b.x << \" \" << static_cast<Derived &>(b).x << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "fields-bound-statically"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Read x through a Base-typed expression, then through a Derived-typed one, on a fresh Derived",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Base {",
+      "        int x = 1;",
+      "    }",
+      "    static class Derived extends Base {",
+      "        int x = 2;",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Derived d = new Derived();",
+      "        System.out.println(((Base) d).x + \" \" + d.x);",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base {",
+      "    int x = 1;",
+      "};",
+      "struct Derived : Base {",
+      "    int x = 2;",
+      "};",
+      "int main() {",
+      "    Derived d;",
+      "    std::cout << static_cast<Base &>(d).x << \" \" << d.x << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Read x twice through the Derived-typed variable",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "Through a Derived-typed expression x is always Derived's field: 2 2.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Base {",
+      "        int x = 1;",
+      "    }",
+      "    static class Derived extends Base {",
+      "        int x = 2;",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Derived d = new Derived();",
+      "        System.out.println(d.x + \" \" + d.x);",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base {",
+      "    int x = 1;",
+      "};",
+      "struct Derived : Base {",
+      "    int x = 2;",
+      "};",
+      "int main() {",
+      "    Derived d;",
+      "    std::cout << d.x << \" \" << d.x << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Read x twice through the Base-typed variable",
+    "misconception": "concept-confusion",
+    "whyWrong": "Without the cast both reads use Base's field: 1 1.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Base {",
+      "        int x = 1;",
+      "    }",
+      "    static class Derived extends Base {",
+      "        int x = 2;",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Base b = new Derived();",
+      "        System.out.println(b.x + \" \" + b.x);",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base {",
+      "    int x = 1;",
+      "};",
+      "struct Derived : Base {",
+      "    int x = 2;",
+      "};",
+      "int main() {",
+      "    Derived d;",
+      "    Base &b = d;",
+      "    std::cout << b.x << \" \" << b.x << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Replace the field reads with an overridden getter getX()",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "A getter is dynamically bound, so both calls run Derived's getX(): 2 2.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Base {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class Derived extends Base {",
+      "        int x = 2;",
+      "        int getX() { return x; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Base b = new Derived();",
+      "        System.out.println(b.getX() + \" \" + ((Derived) b).getX());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base {",
+      "    int x = 1;",
+      "    virtual ~Base() = default;",
+      "    virtual int getX() const { return x; }",
+      "};",
+      "struct Derived : Base {",
+      "    int x = 2;",
+      "    int getX() const override { return x; }",
+      "};",
+      "int main() {",
+      "    Derived d;",
+      "    Base &b = d;",
+      "    std::cout << b.getX() << \" \" << static_cast<Derived &>(b).getX() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "A field is chosen by the static type of the expression: through Base it is Base's x (1); after the cast to Derived it is Derived's x (2).",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-035",
+  "subconcepts": [
+   "static-vs-dynamic-binding"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "tag() is static in both classes, and self() is written in Base. Which program prints exactly the same as the one shown?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Base {",
+     "        static String tag() { return \"base\"; }",
+     "        String self() { return tag(); }",
+     "    }",
+     "    static class Sub extends Base {",
+     "        static String tag() { return \"sub\"; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Sub().self() + \" \" + Sub.tag());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-vs-dynamic-binding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Base {",
+     "    static std::string tag() { return \"base\"; }",
+     "    std::string self() const { return tag(); }",
+     "};",
+     "struct Sub : Base {",
+     "    static std::string tag() { return \"sub\"; }",
+     "};",
+     "int main() {",
+     "    Sub s;",
+     "    std::cout << s.self() << \" \" << Sub::tag() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-vs-dynamic-binding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Print Base's tag() and then Sub's tag(), each called on its class",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Base {",
+      "        static String tag() { return \"base\"; }",
+      "        String self() { return tag(); }",
+      "    }",
+      "    static class Sub extends Base {",
+      "        static String tag() { return \"sub\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(Base.tag() + \" \" + Sub.tag());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base {",
+      "    static std::string tag() { return \"base\"; }",
+      "    std::string self() const { return tag(); }",
+      "};",
+      "struct Sub : Base {",
+      "    static std::string tag() { return \"sub\"; }",
+      "};",
+      "int main() {",
+      "    std::cout << Base::tag() << \" \" << Sub::tag() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Make tag() an overridable instance method in both classes",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "With dynamic binding, self() on a Sub calls Sub's tag(): sub sub.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Base {",
+      "        String tag() { return \"base\"; }",
+      "        String self() { return tag(); }",
+      "    }",
+      "    static class Sub extends Base {",
+      "        String tag() { return \"sub\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Sub().self() + \" \" + new Sub().tag());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base {",
+      "    virtual std::string tag() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "    std::string self() const { return tag(); }",
+      "};",
+      "struct Sub : Base {",
+      "    virtual std::string tag() const { return \"sub\"; }",
+      "};",
+      "int main() {",
+      "    Sub s;",
+      "    std::cout << s.self() << \" \" << s.tag() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Print Sub's tag() twice",
+    "misconception": "inherited-method-reports-child",
+    "whyWrong": "self() is written in Base, so its call to the static tag() means Base's tag(), even when self() runs on a Sub.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Base {",
+      "        static String tag() { return \"base\"; }",
+      "        String self() { return tag(); }",
+      "    }",
+      "    static class Sub extends Base {",
+      "        static String tag() { return \"sub\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(Sub.tag() + \" \" + Sub.tag());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base {",
+      "    static std::string tag() { return \"base\"; }",
+      "    std::string self() const { return tag(); }",
+      "};",
+      "struct Sub : Base {",
+      "    static std::string tag() { return \"sub\"; }",
+      "};",
+      "int main() {",
+      "    std::cout << Sub::tag() << \" \" << Sub::tag() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Print Base's tag() twice",
+    "misconception": "concept-confusion",
+    "whyWrong": "Sub.tag() named explicitly is Sub's own static method, which prints sub.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Base {",
+      "        static String tag() { return \"base\"; }",
+      "        String self() { return tag(); }",
+      "    }",
+      "    static class Sub extends Base {",
+      "        static String tag() { return \"sub\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(Base.tag() + \" \" + Base.tag());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base {",
+      "    static std::string tag() { return \"base\"; }",
+      "    std::string self() const { return tag(); }",
+      "};",
+      "struct Sub : Base {",
+      "    static std::string tag() { return \"sub\"; }",
+      "};",
+      "int main() {",
+      "    std::cout << Base::tag() << \" \" << Base::tag() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Static methods are bound at compile time where the call is written. self() lives in Base, so it always calls Base's tag(); Sub.tag() named directly is Sub's version.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-036",
+  "subconcepts": [
+   "static-vs-dynamic-binding",
+   "upcasting"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "kind is OVERLOADED for Media and Song. a and b both refer to Song objects. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Media { }",
+     "    static class Song extends Media { }",
+     "    static String kind(Media m) { return \"media\"; }",
+     "    static String kind(Song s) { return \"song\"; }",
+     "    public static void main(String[] args) {",
+     "        Media a = new Song();",
+     "        Song b = new Song();",
+     "        System.out.println(kind(a) + \" \" + kind(b) + \" \" + kind((Media) b));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-vs-dynamic-binding",
+     "9": "upcasting"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Media { virtual ~Media() = default; };",
+     "struct Song : Media { };",
+     "std::string kind(const Media &) { return \"media\"; }",
+     "std::string kind(const Song &) { return \"song\"; }",
+     "int main() {",
+     "    Song s1, s2;",
+     "    const Media &a = s1;",
+     "    const Song &b = s2;",
+     "    std::cout << kind(a) << \" \" << kind(b) << \" \" << kind(static_cast<const Media &>(b)) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-vs-dynamic-binding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "media song media",
+    "correct": true
+   },
+   {
+    "text": "song song song",
+    "misconception": "overload-by-runtime-type",
+    "whyWrong": "Overloads are chosen at compile time from the argument's DECLARED type; only overriding looks at the object."
+   },
+   {
+    "text": "media media media",
+    "misconception": "overload-vs-override",
+    "whyWrong": "kind(Song) exists and is the best match for b, whose declared type is Song."
+   },
+   {
+    "text": "media song song",
+    "misconception": "overload-by-runtime-type",
+    "whyWrong": "The cast (Media) b changes the declared type of the argument, so kind(Media) is chosen for it."
+   }
+  ],
+  "explanation": "Overload resolution uses declared (static) types: a is Media → media; b is Song → song; (Media) b is Media → media.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-037",
+  "subconcepts": [
+   "fields-bound-statically",
+   "downcasting-classcastexception"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Vehicle and Car each declare a field name and a method label() that returns it. v is declared Vehicle but refers to a Car. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Vehicle {",
+     "        String name = \"vehicle\";",
+     "        String label() { return name; }",
+     "    }",
+     "    static class Car extends Vehicle {",
+     "        String name = \"car\";",
+     "        String label() { return name; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Vehicle v = new Car();",
+     "        System.out.println(v.name + \" \" + ((Car) v).name + \" \" + v.label());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "fields-bound-statically"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Vehicle {",
+     "    std::string name = \"vehicle\";",
+     "    virtual ~Vehicle() = default;",
+     "    virtual std::string label() const { return name; }",
+     "};",
+     "struct Car : Vehicle {",
+     "    std::string name = \"car\";",
+     "    std::string label() const override { return name; }",
+     "};",
+     "int main() {",
+     "    Car car;",
+     "    Vehicle &v = car;",
+     "    std::cout << v.name << \" \" << static_cast<Car &>(v).name << \" \" << v.label() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "fields-bound-statically"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "vehicle car car",
+    "correct": true
+   },
+   {
+    "text": "car car car",
+    "misconception": "fields-are-polymorphic",
+    "whyWrong": "Fields are not overridden: v.name, with v declared Vehicle, reads Vehicle's field."
+   },
+   {
+    "text": "vehicle car vehicle",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "label() is an ordinary overridden method: the Car's version runs and returns Car's name."
+   },
+   {
+    "text": "vehicle vehicle car",
+    "misconception": "concept-confusion",
+    "whyWrong": "The cast changes the static type to Car, so the field read is Car's own name."
+   }
+  ],
+  "explanation": "v.name uses the declared type: vehicle. After the cast, the field is Car's: car. label() is dynamically bound to Car, and inside Car, name means Car's field: car.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-038",
+  "subconcepts": [
+   "static-vs-dynamic-binding"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Base's constructor calls describe(), which Derived overrides using its own field n = 5. What does this Java program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Base {",
+     "        Base() { System.out.print(describe() + \" \"); }",
+     "        String describe() { return \"base\"; }",
+     "    }",
+     "    static class Derived extends Base {",
+     "        int n = 5;",
+     "        String describe() { return \"derived\" + n; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Base b = new Derived();",
+     "        System.out.println(b.describe());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-vs-dynamic-binding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "derived0 derived5",
+    "correct": true
+   },
+   {
+    "text": "base derived5",
+    "misconception": "ctor-virtual-call",
+    "whyWrong": "That is C++'s rule (during Base's constructor the object is still a Base). In Java the call is dispatched to Derived even inside Base's constructor."
+   },
+   {
+    "text": "derived5 derived5",
+    "misconception": "ctor-virtual-call",
+    "whyWrong": "Derived's field initialiser n = 5 runs only AFTER Base's constructor returns, so the first call sees n = 0."
+   },
+   {
+    "text": "base base",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "describe() is an ordinary instance method, so both calls go to Derived's version."
+   }
+  ],
+  "explanation": "Java dispatches the constructor's call to Derived.describe() before Derived's fields are initialised, so it sees n = 0. Afterwards n = 5.",
+  "watchedVars": []
+ },
+ {
+  "id": "cb-039",
+  "subconcepts": [
+   "upcasting",
+   "static-vs-dynamic-binding"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "speak takes an Animal, and it is passed a Cow. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal {",
+     "        String sound() { return \"...\"; }",
+     "    }",
+     "    static class Cow extends Animal {",
+     "        String sound() { return \"Moo\"; }",
+     "    }",
+     "    static void speak(Animal a) {",
+     "        System.out.println(a.sound());",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        speak(new Cow());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "upcasting"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Animal {",
+     "    virtual ~Animal() = default;",
+     "    virtual std::string sound() const { return \"...\"; }",
+     "};",
+     "struct Cow : Animal {",
+     "    std::string sound() const override { return \"Moo\"; }",
+     "};",
+     "void speak(const Animal &a) {",
+     "    std::cout << a.sound() << std::endl;",
+     "}",
+     "int main() {",
+     "    Cow cow;",
+     "    speak(cow);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "upcasting"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Moo",
+    "correct": true
+   },
+   {
+    "text": "...",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "The parameter's type Animal does not decide; the object passed in is a Cow."
+   },
+   {
+    "text": "...Moo",
+    "misconception": "super-call-forgotten",
+    "whyWrong": "Cow's sound() replaces Animal's; the base version is not run as well."
+   },
+   {
+    "text": "Cow",
+    "misconception": "concept-confusion",
+    "whyWrong": "The program prints what sound() returns, not the name of the class."
+   }
+  ],
+  "explanation": "Passing a Cow where an Animal is expected is an implicit upcast. The object is still a Cow, so its overriding sound() runs.",
+  "watchedVars": []
+ }
+]
