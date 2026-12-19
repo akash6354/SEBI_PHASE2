@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { wordCount, liftedPhrases } from "@/lib/writing/checks";
+import { displayOptions } from "@/lib/writing/options";
 import type { Drill } from "@/lib/writing/content";
 
 export function DrillRunner({ drills, nodes, node }: { drills: Drill[]; nodes: { id: string; title: string }[]; node: string }) {
@@ -44,7 +45,7 @@ export function DrillCard({ d, onResult }: { d: Drill; onResult?: (ok: boolean) 
       {d.text && <p className="rounded-lg bg-muted p-3 text-sm leading-7">{d.text}</p>}
       {!open ? (
         <div className="grid gap-2">
-          {d.options!.map((o) => (
+          {displayOptions(d.id, d.options!).map((o) => (
             <button key={o} disabled={!!chosen} onClick={() => { setChosen(o); onResult?.(o === d.answer); }}
               className={cn("rounded-lg border px-3 py-2 text-left text-sm", !chosen && "hover:border-primary", chosen && o === d.answer && "border-ok bg-ok/10", chosen === o && o !== d.answer && "border-bad bg-bad/10")}>{o}</button>
           ))}
