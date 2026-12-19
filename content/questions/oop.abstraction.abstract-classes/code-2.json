@@ -1,0 +1,521 @@
+[
+ {
+  "id": "abs-018",
+  "subconcepts": ["abstract-with-constructor", "abstract-cannot-instantiate"],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "What does this program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "abstract class Account {",
+     "    protected int balance;",
+     "    Account(int b) { balance = b; }",
+     "    abstract int fee();",
+     "    int net() { return balance - fee(); }",
+     "}",
+     "class Basic extends Account {",
+     "    Basic(int b) { super(b); }",
+     "    int fee() { return 20; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Account a = new Basic(500);",
+     "        System.out.println(a.net());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"3": "abstract-with-constructor", "8": "abstract-with-constructor", "13": "abstract-cannot-instantiate"}
+   }
+  },
+  "options": [
+   {"text": "480", "correct": true},
+   {"text": "500", "misconception": "concept-confusion", "whyWrong": "net() subtracts fee(), and Basic's fee() returns 20."},
+   {"text": "Compile error: an abstract class cannot have a constructor", "misconception": "abstract-no-constructor", "whyWrong": "Abstract classes may have constructors; subclasses call them with super(...)."},
+   {"text": "Compile error: new Basic(500) is stored in an abstract type", "misconception": "abstract-instantiable", "whyWrong": "The object is a Basic. An abstract type is fine for a variable; only new Account(...) would be illegal."}
+  ],
+  "explanation": "Account cannot be instantiated, but its constructor runs through super(b) when a Basic is created. net() calls the subclass's fee(): 500 − 20 = 480.",
+  "watchedVars": []
+ },
+ {
+  "id": "abs-019",
+  "subconcepts": ["pure-virtual"],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Tax::rate is pure virtual but also has a definition. What does the program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Tax {",
+     "    virtual int rate() const = 0;",
+     "    virtual ~Tax() = default;",
+     "};",
+     "int Tax::rate() const { return 5; }",
+     "struct Gst : Tax {",
+     "    int rate() const override { return Tax::rate() + 13; }",
+     "};",
+     "int main() {",
+     "    Gst g;",
+     "    const Tax &t = g;",
+     "    std::cout << t.rate() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {"3": "pure-virtual", "6": "pure-virtual", "8": "pure-virtual"}
+   }
+  },
+  "options": [
+   {"text": "18", "correct": true},
+   {"text": "Compile error: a pure virtual function cannot have a body", "misconception": "concept-confusion", "whyWrong": "A pure virtual function may be defined outside the class; Tax stays abstract, and derived classes can call Tax::rate() explicitly."},
+   {"text": "5", "misconception": "dynamic-dispatch-ignored", "whyWrong": "t refers to a Gst, so the virtual call runs Gst::rate, which adds 13."},
+   {"text": "13", "misconception": "concept-confusion", "whyWrong": "Gst::rate adds 13 to Tax::rate(), which returns 5."}
+  ],
+  "explanation": "= 0 makes Tax abstract, but a pure virtual function can still have a definition. Gst::rate calls it with a qualified name: 5 + 13 = 18.",
+  "watchedVars": []
+ },
+ {
+  "id": "abs-020",
+  "subconcepts": ["python-abc"],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "render() is concrete in the abstract base and calls the abstract body(). What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "from abc import ABC, abstractmethod",
+     "class Report(ABC):",
+     "    def render(self):",
+     "        return \"[\" + self.body() + \"]\"",
+     "    @abstractmethod",
+     "    def body(self): ...",
+     "class Sales(Report):",
+     "    def body(self): return \"sales\"",
+     "print(Sales().render())"
+    ],
+    "lineTags": {"2": "python-abc", "4": "python-abc", "8": "python-abc"}
+   }
+  },
+  "options": [
+   {"text": "[sales]", "correct": true},
+   {"text": "TypeError: Can't instantiate abstract class Sales", "misconception": "concept-confusion", "whyWrong": "Sales implements body, the only abstract method, so it is concrete."},
+   {"text": "sales", "misconception": "concept-confusion", "whyWrong": "render, inherited from Report, wraps the body in brackets."},
+   {"text": "[]", "misconception": "dynamic-dispatch-ignored", "whyWrong": "self.body() runs Sales.body, which returns sales; the abstract version is never called."}
+  ],
+  "explanation": "An abstract class can hold concrete methods. Sales inherits render, and self.body() inside it runs Sales's own body.",
+  "watchedVars": []
+ },
+ {
+  "id": "abs-021",
+  "subconcepts": ["abstract-with-constructor"],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "In what order are the messages printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "abstract class Vehicle {",
+     "    Vehicle() { System.out.print(\"V \"); }",
+     "    abstract String kind();",
+     "}",
+     "class Car extends Vehicle {",
+     "    Car() { super(); System.out.print(\"C \"); }",
+     "    String kind() { return \"car\"; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Vehicle v = new Car();",
+     "        System.out.println(v.kind());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"2": "abstract-with-constructor", "6": "abstract-with-constructor"}
+   }
+  },
+  "options": [
+   {"text": "V C car", "correct": true},
+   {"text": "C V car", "misconception": "concept-confusion", "whyWrong": "super() runs the Vehicle constructor first, before Car's own print."},
+   {"text": "C car", "misconception": "abstract-no-constructor", "whyWrong": "The abstract class's constructor does run, as part of creating every Car."},
+   {"text": "Compile error: Vehicle cannot declare a constructor", "misconception": "abstract-no-constructor", "whyWrong": "Abstract classes may declare constructors; they run when a subclass object is built."}
+  ],
+  "explanation": "Creating a Car runs Vehicle() first (V), then the rest of Car() (C). v.kind() then prints car.",
+  "watchedVars": []
+ },
+ {
+  "id": "abs-022",
+  "subconcepts": ["abstract-with-constructor"],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "The abstract class's constructor calls an abstract method. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "abstract class Base {",
+     "    Base() { System.out.print(describe() + \" \"); }",
+     "    abstract String describe();",
+     "}",
+     "class Item extends Base {",
+     "    private String name = \"pen\";",
+     "    Item() { System.out.print(describe()); }",
+     "    String describe() { return \"item:\" + name; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        new Item();",
+     "        System.out.println();",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"2": "abstract-with-constructor", "6": "abstract-with-constructor", "7": "abstract-with-constructor"}
+   }
+  },
+  "options": [
+   {"text": "item:null item:pen", "correct": true},
+   {"text": "item:pen item:pen", "misconception": "concept-confusion", "whyWrong": "Item's field initialiser runs only after Base() returns, so name is still null during the first call."},
+   {"text": "item:pen", "misconception": "abstract-no-constructor", "whyWrong": "Base() runs first and also calls describe()."},
+   {"text": "Compile error: a constructor cannot call an abstract method", "misconception": "concept-confusion", "whyWrong": "Java allows it; the call dispatches to Item.describe() even though Item is not fully initialised (which is why it is a trap)."}
+  ],
+  "explanation": "new Item() runs Base() first. Its call to describe() dispatches to Item's version, but Item's field name has not been initialised yet, so it prints item:null. Then name = \"pen\" is set and Item() prints item:pen.",
+  "watchedVars": []
+ },
+ {
+  "id": "abs-023",
+  "subconcepts": ["abstract-cannot-instantiate"],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The program should print 16, but it does not compile. Which line is wrong?",
+  "variants": {
+   "java": {
+    "code": [
+     "abstract class Shape { abstract int area(); }",
+     "class Sq extends Shape {",
+     "    int side = 4;",
+     "    int Area() { return side * side; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Shape s = new Sq();",
+     "        System.out.println(s.area());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"1": "abstract-cannot-instantiate", "4": "abstract-cannot-instantiate"},
+    "bugLine": 4
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "16",
+   "fixed": {
+    "java": [
+     "abstract class Shape { abstract int area(); }",
+     "class Sq extends Shape {",
+     "    int side = 4;",
+     "    int area() { return side * side; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Shape s = new Sq();",
+     "        System.out.println(s.area());",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {"text": "Area is a different method from area (names are case-sensitive), so Sq never implements area and is not allowed to be concrete", "correct": true},
+   {"text": "Shape needs a constructor", "misconception": "abstract-no-constructor", "whyWrong": "Java supplies a default constructor; the error is the missing implementation of area."},
+   {"text": "s must be declared as Sq, not Shape", "misconception": "abstract-instantiable", "whyWrong": "An abstract type is fine for a variable; the object itself is a Sq."},
+   {"text": "Shape must be an interface", "misconception": "interface-vs-abstract-confused", "whyWrong": "An abstract class works here; Sq just has to implement area exactly."}
+  ],
+  "explanation": "Java is case-sensitive: Area() is a new method, and area() is still abstract in Sq, so the compiler reports that Sq must be abstract or implement area(). Renaming fixes it.",
+  "watchedVars": []
+ },
+ {
+  "id": "abs-024",
+  "subconcepts": ["python-abc", "abstract-with-constructor"],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The program should print 25C, but it raises a TypeError. Which line is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "from abc import ABC, abstractmethod",
+     "class Sensor(ABC):",
+     "    def __init__(self, unit):",
+     "        self.unit = unit",
+     "    @abstractmethod",
+     "    def value(self): ...",
+     "    def show(self): return f\"{self.value()}{self.unit}\"",
+     "class Thermo(Sensor):",
+     "    reading = 25",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "    def value(self): return self.reading",
+     "print(Thermo().show())"
+    ],
+    "lineTags": {"3": "abstract-with-constructor", "11": "abstract-with-constructor", "12": "python-abc"},
+    "bugLine": 11
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "25C",
+   "fixed": {
+    "python": [
+     "from abc import ABC, abstractmethod",
+     "class Sensor(ABC):",
+     "    def __init__(self, unit):",
+     "        self.unit = unit",
+     "    @abstractmethod",
+     "    def value(self): ...",
+     "    def show(self): return f\"{self.value()}{self.unit}\"",
+     "class Thermo(Sensor):",
+     "    reading = 25",
+     "    def __init__(self):",
+     "        super().__init__(\"C\")",
+     "    def value(self): return self.reading",
+     "print(Thermo().show())"
+    ]
+   }
+  },
+  "options": [
+   {"text": "super().__init__() must pass the unit that the abstract base's constructor requires", "correct": true},
+   {"text": "An abstract class cannot define __init__", "misconception": "abstract-no-constructor", "whyWrong": "Abstract classes can have constructors; subclasses call them through super()."},
+   {"text": "value in Thermo also needs @abstractmethod", "misconception": "concept-confusion", "whyWrong": "That would make Thermo abstract too, so it could not be created."},
+   {"text": "show must be abstract as well", "misconception": "abstract-needs-abstract-method", "whyWrong": "Concrete methods in an abstract class are normal and inherited; show is fine."}
+  ],
+  "explanation": "Sensor.__init__ needs a unit argument. Thermo's super().__init__() passes none, so Python raises TypeError (missing argument). Passing \"C\" sets self.unit, and show prints 25C.",
+  "watchedVars": []
+ },
+ {
+  "id": "abs-025",
+  "subconcepts": ["pure-virtual", "abstract-cannot-instantiate"],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "The program should print 12, but it does not compile. Which line is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Shape {",
+     "    virtual int area() const = 0;",
+     "    virtual ~Shape() = default;",
+     "};",
+     "struct Rect : Shape {",
+     "    int w, h;",
+     "    Rect(int a, int b) : w(a), h(b) {}",
+     "    int area() const override { return w * h; }",
+     "};",
+     "void show(Shape s) { std::cout << s.area() << std::endl; }",
+     "int main() {",
+     "    show(Rect(3, 4));",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {"3": "pure-virtual", "11": "abstract-cannot-instantiate"},
+    "bugLine": 11
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "12",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "struct Shape {",
+     "    virtual int area() const = 0;",
+     "    virtual ~Shape() = default;",
+     "};",
+     "struct Rect : Shape {",
+     "    int w, h;",
+     "    Rect(int a, int b) : w(a), h(b) {}",
+     "    int area() const override { return w * h; }",
+     "};",
+     "void show(const Shape &s) { std::cout << s.area() << std::endl; }",
+     "int main() {",
+     "    show(Rect(3, 4));",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {"text": "show takes Shape by value, which needs an object of the abstract type; take const Shape & instead", "correct": true},
+   {"text": "Rect needs a default constructor", "misconception": "concept-confusion", "whyWrong": "Rect(3, 4) uses the two-argument constructor; no default constructor is needed."},
+   {"text": "area must not be const", "misconception": "concept-confusion", "whyWrong": "Both declarations are const, so Rect::area correctly overrides Shape::area."},
+   {"text": "Shape needs a constructor because it has a pure virtual function", "misconception": "abstract-no-constructor", "whyWrong": "An implicit constructor exists; the problem is the by-value parameter."}
+  ],
+  "explanation": "A parameter of type Shape would be a Shape object, and abstract classes cannot have objects (passing a Rect would also slice it). A reference parameter refers to the Rect itself, and the virtual call returns 12.",
+  "watchedVars": []
+ },
+ {
+  "id": "abs-026",
+  "subconcepts": ["abstract-cannot-instantiate"],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which class header makes the program compile and print says meow?",
+  "variants": {
+   "java": {
+    "code": [
+     "/*__BLANK__*/",
+     "    abstract String sound();",
+     "    String speak() { return \"says \" + sound(); }",
+     "}",
+     "class Cat extends Animal {",
+     "    String sound() { return \"meow\"; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Animal a = new Cat();",
+     "        System.out.println(a.speak());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"1": "abstract-cannot-instantiate", "2": "abstract-cannot-instantiate"}
+   }
+  },
+  "verify": {"kind": "fill_line", "expectedOutput": "says meow"},
+  "options": [
+   {"text": "abstract class Animal {", "correct": true, "code": {"java": "abstract class Animal {"}},
+   {"text": "class Animal {", "misconception": "concept-confusion", "whyWrong": "A class that declares an abstract method must itself be declared abstract.", "code": {"java": "class Animal {"}},
+   {"text": "interface Animal {", "misconception": "interface-vs-abstract-confused", "whyWrong": "In an interface, speak() would need the default keyword to have a body, and Cat would have to implement Animal, not extend it.", "code": {"java": "interface Animal {"}},
+   {"text": "final abstract class Animal {", "misconception": "concept-confusion", "whyWrong": "abstract needs subclasses and final forbids them, so the combination is illegal.", "code": {"java": "final abstract class Animal {"}}
+  ],
+  "explanation": "Declaring an abstract method requires an abstract class. Animal cannot be created itself, but Cat implements sound() and inherits speak().",
+  "watchedVars": []
+ },
+ {
+  "id": "abs-027",
+  "subconcepts": ["pure-virtual"],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Which declaration completes Fee so that the program compiles and prints 210 220?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Fee {",
+     "    /*__BLANK__*/",
+     "    virtual ~Fee() = default;",
+     "    int total(int amt) const { return amt + charge(amt); }",
+     "};",
+     "struct Flat : Fee { int charge(int) const override { return 10; } };",
+     "struct Pct : Fee { int charge(int a) const override { return a / 10; } };",
+     "int main() {",
+     "    Flat f;",
+     "    Pct p;",
+     "    std::cout << f.total(200) << \" \" << p.total(200) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {"3": "pure-virtual", "7": "pure-virtual", "8": "pure-virtual"}
+   }
+  },
+  "verify": {"kind": "fill_line", "expectedOutput": "210 220"},
+  "options": [
+   {"text": "virtual int charge(int amt) const = 0;", "correct": true, "code": {"cpp": "virtual int charge(int amt) const = 0;"}},
+   {"text": "int charge(int amt) const;", "misconception": "concept-confusion", "whyWrong": "Without virtual, the derived functions marked override have nothing to override, so they do not compile.", "code": {"cpp": "int charge(int amt) const;"}},
+   {"text": "virtual int charge(int amt) = 0;", "misconception": "concept-confusion", "whyWrong": "The derived versions are const, so they do not override a non-const function, and total (a const function) cannot call it.", "code": {"cpp": "virtual int charge(int amt) = 0;"}},
+   {"text": "virtual int charge(int amt) const = 1;", "misconception": "concept-confusion", "whyWrong": "Only = 0 is allowed as a pure specifier.", "code": {"cpp": "virtual int charge(int amt) const = 1;"}}
+  ],
+  "explanation": "virtual ... = 0 declares a pure virtual function, making Fee abstract. total() calls charge() through the virtual mechanism, so Flat adds 10 and Pct adds 10% of 200.",
+  "watchedVars": []
+ },
+ {
+  "id": "abs-028",
+  "subconcepts": ["python-abc"],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Which definition of Shape is valid Python and lets the program print 4?",
+  "variants": {
+   "python": {
+    "code": [
+     "from abc import ABC, abstractmethod",
+     "# definition of Shape ?",
+     "    @abstractmethod",
+     "    def area(self): ...",
+     "class Sq(Shape):",
+     "    def area(self): return 4",
+     "print(Sq().area())"
+    ],
+    "lineTags": {"2": "python-abc", "3": "python-abc"}
+   }
+  },
+  "verify": {"kind": "syntax"},
+  "options": [
+   {"text": "class Shape(ABC):", "correct": true, "code": {"python": ["from abc import ABC, abstractmethod", "class Shape(ABC):", "    @abstractmethod", "    def area(self): ...", "class Sq(Shape):", "    def area(self): return 4", "print(Sq().area())"]}},
+   {"text": "class Shape extends ABC:", "misconception": "concept-confusion", "whyWrong": "extends is Java syntax; Python lists base classes in parentheses.", "code": {"python": ["from abc import ABC, abstractmethod", "class Shape extends ABC:", "    @abstractmethod", "    def area(self): ...", "class Sq(Shape):", "    def area(self): return 4", "print(Sq().area())"]}},
+   {"text": "abstract class Shape(ABC):", "misconception": "concept-confusion", "whyWrong": "Python has no abstract keyword; abstractness comes from ABC and @abstractmethod.", "code": {"python": ["from abc import ABC, abstractmethod", "abstract class Shape(ABC):", "    @abstractmethod", "    def area(self): ...", "class Sq(Shape):", "    def area(self): return 4", "print(Sq().area())"]}},
+   {"text": "class Shape(ABC)", "misconception": "concept-confusion", "whyWrong": "A class header must end with a colon.", "code": {"python": ["from abc import ABC, abstractmethod", "class Shape(ABC)", "    @abstractmethod", "    def area(self): ...", "class Sq(Shape):", "    def area(self): return 4", "print(Sq().area())"]}}
+  ],
+  "explanation": "In Python an abstract class is an ordinary class deriving from ABC with at least one @abstractmethod. There is no abstract keyword.",
+  "watchedVars": []
+ },
+ {
+  "id": "abs-029",
+  "subconcepts": ["abstract-cannot-instantiate"],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Which program prints exactly the same as the one shown?",
+  "variants": {
+   "java": {
+    "code": [
+     "abstract class Greeting {",
+     "    abstract String who();",
+     "    String text() { return \"Hello, \" + who(); }",
+     "}",
+     "class World extends Greeting {",
+     "    String who() { return \"world\"; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new World().text());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"1": "abstract-cannot-instantiate", "10": "abstract-cannot-instantiate"}
+   }
+  },
+  "verify": {"kind": "equivalence"},
+  "options": [
+   {"text": "Greeting as an interface with abstract who() and a default text(); World implements it", "correct": true, "code": {"java": ["interface Greeting {", "    String who();", "    default String text() { return \"Hello, \" + who(); }", "}", "class World implements Greeting {", "    public String who() { return \"world\"; }", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new World().text());", "    }", "}"]}},
+   {"text": "Greeting concrete, with who() returning \"nobody\", and World not overriding who()", "misconception": "abstract-needs-abstract-method", "whyWrong": "World then inherits who() and prints Hello, nobody.", "code": {"java": ["class Greeting {", "    String who() { return \"nobody\"; }", "    String text() { return \"Hello, \" + who(); }", "}", "class World extends Greeting {", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new World().text());", "    }", "}"]}},
+   {"text": "The same classes, but main calls new Greeting().text()", "misconception": "abstract-instantiable", "whyWrong": "Greeting is abstract, so new Greeting() does not compile.", "code": {"java": ["abstract class Greeting {", "    abstract String who();", "    String text() { return \"Hello, \" + who(); }", "}", "class World extends Greeting {", "    String who() { return \"world\"; }", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Greeting().text());", "    }", "}"]}},
+   {"text": "World also overrides text() to return \"Hi, \" + who()", "misconception": "concept-confusion", "whyWrong": "World's own text() replaces the inherited one, printing Hi, world.", "code": {"java": ["abstract class Greeting {", "    abstract String who();", "    String text() { return \"Hello, \" + who(); }", "}", "class World extends Greeting {", "    String who() { return \"world\"; }", "    String text() { return \"Hi, \" + who(); }", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new World().text());", "    }", "}"]}}
+  ],
+  "explanation": "An abstract class with one abstract method and one concrete method can be replaced by an interface with an abstract method and a default method; World then implements it, and who() must be public. Both print Hello, world.",
+  "watchedVars": []
+ },
+ {
+  "id": "abs-030",
+  "subconcepts": ["python-abc"],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "The abstract method has a body, and the subclass calls it with super(). What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "from abc import ABC, abstractmethod",
+     "class Base(ABC):",
+     "    @abstractmethod",
+     "    def tag(self):",
+     "        return \"base\"",
+     "class Child(Base):",
+     "    def tag(self):",
+     "        return super().tag() + \"+child\"",
+     "print(Child().tag())"
+    ],
+    "lineTags": {"3": "python-abc", "8": "python-abc"}
+   }
+  },
+  "options": [
+   {"text": "base+child", "correct": true},
+   {"text": "TypeError: abstract methods cannot be called", "misconception": "concept-confusion", "whyWrong": "@abstractmethod only forces subclasses to override; the base body can still be called through super()."},
+   {"text": "+child", "misconception": "concept-confusion", "whyWrong": "The abstract method's body runs and returns base."},
+   {"text": "TypeError: Can't instantiate abstract class Child", "misconception": "abstract-check-at-call", "whyWrong": "Child overrides tag, so it is concrete."}
+  ],
+  "explanation": "An abstract method may contain shared code. Child must override tag, and its override can reuse the base body with super().tag().",
+  "watchedVars": []
+ }
+]

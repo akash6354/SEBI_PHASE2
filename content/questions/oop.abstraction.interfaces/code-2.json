@@ -1,0 +1,569 @@
+[
+ {
+  "id": "ifc-017",
+  "subconcepts": ["interface-vs-abstract"],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Payable plays the role of an interface in Python. What does this program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "from abc import ABC, abstractmethod",
+     "class Payable(ABC):",
+     "    @abstractmethod",
+     "    def amount(self): ...",
+     "class Invoice(Payable):",
+     "    def __init__(self, n): self.n = n",
+     "    def amount(self): return self.n * 2",
+     "items = [Invoice(3), Invoice(5)]",
+     "print(sum(p.amount() for p in items), isinstance(items[0], Payable))"
+    ],
+    "lineTags": {"2": "interface-vs-abstract", "5": "interface-vs-abstract", "9": "interface-vs-abstract"}
+   }
+  },
+  "options": [
+   {"text": "16 True", "correct": true},
+   {"text": "16 False", "misconception": "interface-vs-abstract-confused", "whyWrong": "Invoice derives from Payable, so an Invoice is a Payable and isinstance returns True."},
+   {"text": "TypeError: Can't instantiate abstract class Invoice", "misconception": "concept-confusion", "whyWrong": "Invoice implements amount, so it is concrete and can be created; only Payable itself is abstract."},
+   {"text": "10 True", "misconception": "concept-confusion", "whyWrong": "amount doubles n: 3 × 2 + 5 × 2 = 16."}
+  ],
+  "explanation": "An ABC with only abstract methods acts as an interface. Invoice implements amount, so it can be instantiated, and it is a Payable: the sum is 6 + 10 = 16 and isinstance is True.",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-018",
+  "subconcepts": ["default-methods"],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Clerk uses the interface's default greet(); Boss writes its own. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "interface Greeter {",
+     "    String name();",
+     "    default String greet() { return \"Hi \" + name(); }",
+     "}",
+     "class Clerk implements Greeter {",
+     "    public String name() { return \"Asha\"; }",
+     "}",
+     "class Boss implements Greeter {",
+     "    public String name() { return \"Ravi\"; }",
+     "    public String greet() { return \"Hello \" + name(); }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Greeter[] gs = { new Clerk(), new Boss() };",
+     "        System.out.println(gs[0].greet() + \" / \" + gs[1].greet());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"3": "default-methods", "10": "default-methods", "15": "default-methods"}
+   }
+  },
+  "options": [
+   {"text": "Hi Asha / Hello Ravi", "correct": true},
+   {"text": "Hi Asha / Hi Ravi", "misconception": "default-beats-override", "whyWrong": "Boss overrides greet, and a class's own method always replaces the interface default."},
+   {"text": "Hello Asha / Hello Ravi", "misconception": "concept-confusion", "whyWrong": "Boss's greet belongs to Boss only; Clerk still uses the default, which says Hi."},
+   {"text": "Compile error: a default method cannot call the abstract name()", "misconception": "concept-confusion", "whyWrong": "Default methods may call the interface's abstract methods; each implementing class supplies them."}
+  ],
+  "explanation": "The default greet() calls name(), which each class implements. Clerk keeps the default (Hi Asha); Boss overrides greet() (Hello Ravi).",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-019",
+  "subconcepts": ["default-methods", "interface-vs-abstract"],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Item inherits id() from its superclass Base and a default id() from interface Named. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "interface Named { default String id() { return \"I\"; } }",
+     "class Base { public String id() { return \"B\"; } }",
+     "class Item extends Base implements Named { }",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Item it = new Item();",
+     "        Named n = it;",
+     "        System.out.println(it.id() + \" \" + n.id());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"1": "default-methods", "3": "interface-vs-abstract", "8": "default-methods"}
+   }
+  },
+  "options": [
+   {"text": "B B", "correct": true},
+   {"text": "I I", "misconception": "default-beats-override", "whyWrong": "A method inherited from a class beats an interface default (the 'class wins' rule)."},
+   {"text": "B I", "misconception": "dynamic-dispatch-ignored", "whyWrong": "The variable's type does not choose the method; the object is an Item, whose id() comes from Base."},
+   {"text": "Compile error: Item inherits two id() methods", "misconception": "concept-confusion", "whyWrong": "There is no conflict: when a superclass supplies the method, it takes priority over interface defaults."}
+  ],
+  "explanation": "Java resolves this with the 'class wins' rule: a method from the superclass chain takes priority over a default method from an interface. Both calls run Base.id() on the same Item object.",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-020",
+  "subconcepts": ["default-methods", "multiple-interfaces"],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Both interfaces supply a default side(). What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "interface Left { default String side() { return \"L\"; } }",
+     "interface Right { default String side() { return \"R\"; } }",
+     "class Both implements Left, Right {",
+     "    public String side() { return Right.super.side() + Left.super.side(); }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Both().side());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"3": "multiple-interfaces", "4": "default-methods"}
+   }
+  },
+  "options": [
+   {"text": "RL", "correct": true},
+   {"text": "LR", "misconception": "concept-confusion", "whyWrong": "The override concatenates Right's result first, then Left's."},
+   {"text": "L", "misconception": "default-method-conflict-ignored", "whyWrong": "The first interface listed does not win automatically; Both's own side() runs and calls both defaults."},
+   {"text": "Compile error: the two default methods conflict", "misconception": "concept-confusion", "whyWrong": "The conflict would be an error only if Both did not override side(); here it does and picks each version with X.super.side()."}
+  ],
+  "explanation": "When two interfaces give the same default method, the class must override it. Inside the override, Right.super.side() and Left.super.side() call each interface's version, giving R then L.",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-021",
+  "subconcepts": ["java-interface"],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The program should print 9.0, but it does not compile. What is wrong?",
+  "variants": {
+   "java": {
+    "code": [
+     "interface Shape { double area(); }",
+     "class Sq implements Shape {",
+     "    double s = 3;",
+     "    double area() { return s * s; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Shape sh = new Sq();",
+     "        System.out.println(sh.area());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"1": "java-interface", "4": "java-interface"},
+    "bugLine": 4
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "9.0",
+   "fixed": {
+    "java": [
+     "interface Shape { double area(); }",
+     "class Sq implements Shape {",
+     "    double s = 3;",
+     "    public double area() { return s * s; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Shape sh = new Sq();",
+     "        System.out.println(sh.area());",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {"text": "Sq's area must be declared public: interface methods are implicitly public, and an implementation cannot reduce visibility", "correct": true},
+   {"text": "area in Shape must be declared public explicitly", "misconception": "interface-method-package-access", "whyWrong": "Interface methods are already implicitly public; the implementing method is the one missing public."},
+   {"text": "Sq must be declared abstract", "misconception": "abstract-subclass-auto-concrete", "whyWrong": "Sq does implement area; making it abstract would stop new Sq() from compiling."},
+   {"text": "s must be static", "misconception": "static-vs-instance", "whyWrong": "An instance method can read an instance field; static is not needed."}
+  ],
+  "explanation": "Every method declared in an interface is public. Writing area() without public gives it package access, which is weaker, so the compiler rejects it. Adding public fixes it.",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-022",
+  "subconcepts": ["interface-vs-abstract"],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The program should print a,b, but it stops with a TypeError. Which line is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "from abc import ABC, abstractmethod",
+     "class Exporter(ABC):",
+     "    @abstractmethod",
+     "    def export(self, rows): ...",
+     "class CsvExporter(Exporter):",
+     "    def exprot(self, rows):",
+     "        return \",\".join(rows)",
+     "print(CsvExporter().export([\"a\", \"b\"]))"
+    ],
+    "lineTags": {"4": "interface-vs-abstract", "6": "interface-vs-abstract"},
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "a,b",
+   "fixed": {
+    "python": [
+     "from abc import ABC, abstractmethod",
+     "class Exporter(ABC):",
+     "    @abstractmethod",
+     "    def export(self, rows): ...",
+     "class CsvExporter(Exporter):",
+     "    def export(self, rows):",
+     "        return \",\".join(rows)",
+     "print(CsvExporter().export([\"a\", \"b\"]))"
+    ]
+   }
+  },
+  "options": [
+   {"text": "The method name is misspelt, so export stays abstract and CsvExporter cannot be instantiated", "correct": true},
+   {"text": "CsvExporter's method also needs @abstractmethod", "misconception": "concept-confusion", "whyWrong": "Marking it abstract would keep CsvExporter abstract; the real problem is the misspelt name."},
+   {"text": "join cannot be called on a one-character string", "misconception": "concept-confusion", "whyWrong": "\",\".join(rows) is valid; the error comes from creating CsvExporter."},
+   {"text": "Exporter must also inherit from object", "misconception": "concept-confusion", "whyWrong": "Every Python 3 class already derives from object; that changes nothing here."}
+  ],
+  "explanation": "Because the method is named exprot, export is still abstract in CsvExporter, and Python refuses to create an instance (TypeError). Renaming it to export implements the interface.",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-023",
+  "subconcepts": ["java-interface", "interface-vs-abstract"],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Printer is used as an interface. The program should print ok, but it does not compile. Which line is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Printer {",
+     "    virtual void print() const = 0;",
+     "    virtual ~Printer() = default;",
+     "};",
+     "struct Console : Printer {",
+     "    void print() { std::cout << \"ok\" << std::endl; }",
+     "};",
+     "int main() {",
+     "    Console c;",
+     "    const Printer &p = c;",
+     "    p.print();",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {"3": "interface-vs-abstract", "7": "interface-vs-abstract"},
+    "bugLine": 7
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "ok",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "struct Printer {",
+     "    virtual void print() const = 0;",
+     "    virtual ~Printer() = default;",
+     "};",
+     "struct Console : Printer {",
+     "    void print() const override { std::cout << \"ok\" << std::endl; }",
+     "};",
+     "int main() {",
+     "    Console c;",
+     "    const Printer &p = c;",
+     "    p.print();",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {"text": "print lacks const, so it does not override print() const; Console stays abstract and cannot be created", "correct": true},
+   {"text": "Printer needs a constructor before it can be a base class", "misconception": "abstract-no-constructor", "whyWrong": "The compiler supplies a default constructor; the problem is the missing override."},
+   {"text": "p must be a pointer, because references do not call virtual functions", "misconception": "concept-confusion", "whyWrong": "Virtual calls work through references exactly as through pointers."},
+   {"text": "The destructor must not be virtual in an interface", "misconception": "concept-confusion", "whyWrong": "A virtual destructor is recommended for interface classes; it causes no error."}
+  ],
+  "explanation": "A const member function and a non-const one have different signatures. Console::print() hides Printer::print() const instead of overriding it, so the pure virtual stays unimplemented and Console is abstract. Adding const (and override, which would have caught the mistake) fixes it.",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-024",
+  "subconcepts": ["java-interface"],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which class header makes the program compile and print 0.18?",
+  "variants": {
+   "java": {
+    "code": [
+     "interface Taxable { double rate(); }",
+     "/*__BLANK__*/",
+     "    public double rate() { return 0.18; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Taxable t = new Gst();",
+     "        System.out.println(t.rate());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"2": "java-interface", "7": "java-interface"}
+   }
+  },
+  "verify": {"kind": "fill_line", "expectedOutput": "0.18"},
+  "options": [
+   {"text": "class Gst implements Taxable {", "correct": true, "code": {"java": "class Gst implements Taxable {"}},
+   {"text": "class Gst extends Taxable {", "misconception": "interface-vs-abstract-confused", "whyWrong": "A class implements an interface; extends is for a superclass.", "code": {"java": "class Gst extends Taxable {"}},
+   {"text": "interface Gst implements Taxable {", "misconception": "concept-confusion", "whyWrong": "An interface cannot implement anything (it may extend other interfaces), and it cannot be instantiated with new.", "code": {"java": "interface Gst implements Taxable {"}},
+   {"text": "class Gst {", "misconception": "concept-confusion", "whyWrong": "Without implements Taxable, a Gst is not a Taxable, so Taxable t = new Gst() does not compile.", "code": {"java": "class Gst {"}}
+  ],
+  "explanation": "class Gst implements Taxable makes Gst a Taxable, so it can be stored in a Taxable variable; it supplies the public rate() method.",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-025",
+  "subconcepts": ["interface-vs-abstract"],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which line makes Store behave like an interface, so that the program prints blocked?",
+  "variants": {
+   "python": {
+    "code": [
+     "from abc import ABC, abstractmethod",
+     "class Store(ABC):",
+     "    /*__BLANK__*/",
+     "    def get(self, k): ...",
+     "class Mem(Store):",
+     "    pass",
+     "try:",
+     "    Mem()",
+     "    print(\"created\")",
+     "except TypeError:",
+     "    print(\"blocked\")"
+    ],
+    "lineTags": {"3": "interface-vs-abstract", "5": "interface-vs-abstract"}
+   }
+  },
+  "verify": {"kind": "fill_line", "expectedOutput": "blocked"},
+  "options": [
+   {"text": "@abstractmethod", "correct": true, "code": {"python": "@abstractmethod"}},
+   {"text": "@staticmethod", "misconception": "concept-confusion", "whyWrong": "A static method is an ordinary inherited method; Mem can be created and the program prints created.", "code": {"python": "@staticmethod"}},
+   {"text": "@property", "misconception": "concept-confusion", "whyWrong": "A property is concrete, so nothing forces Mem to implement get; the program prints created.", "code": {"python": "@property"}},
+   {"text": "# abstract", "misconception": "abstract-instantiable", "whyWrong": "A comment changes nothing; inheriting from ABC alone does not block instantiation without an abstract method.", "code": {"python": "# abstract"}}
+  ],
+  "explanation": "@abstractmethod marks get as abstract. Mem inherits it without implementing it, so Mem stays abstract and creating it raises TypeError, which the program reports as blocked.",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-026",
+  "subconcepts": ["java-interface"],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Which declaration of Counter compiles and lets the program print 1?",
+  "variants": {
+   "java": {
+    "code": [
+     "/* declaration of Counter ? */",
+     "class Clicks implements Counter {",
+     "    public int next() { return 1; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Clicks().next());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"1": "java-interface", "2": "java-interface"}
+   }
+  },
+  "verify": {"kind": "syntax"},
+  "options": [
+   {"text": "interface Counter { int next(); }", "correct": true, "code": {"java": ["interface Counter { int next(); }", "class Clicks implements Counter {", "    public int next() { return 1; }", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Clicks().next());", "    }", "}"]}},
+   {"text": "interface Counter { int next() }", "misconception": "concept-confusion", "whyWrong": "An abstract method declaration must end with a semicolon.", "code": {"java": ["interface Counter { int next() }", "class Clicks implements Counter {", "    public int next() { return 1; }", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Clicks().next());", "    }", "}"]}},
+   {"text": "interface Counter { private int next(); }", "misconception": "interface-method-package-access", "whyWrong": "A private interface method must have a body; an abstract interface method is public.", "code": {"java": ["interface Counter { private int next(); }", "class Clicks implements Counter {", "    public int next() { return 1; }", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Clicks().next());", "    }", "}"]}},
+   {"text": "class interface Counter { int next(); }", "misconception": "interface-vs-abstract-confused", "whyWrong": "interface is itself the declaration keyword; class interface is not valid Java.", "code": {"java": ["class interface Counter { int next(); }", "class Clicks implements Counter {", "    public int next() { return 1; }", "}", "public class Main {", "    public static void main(String[] args) {", "        System.out.println(new Clicks().next());", "    }", "}"]}}
+  ],
+  "explanation": "An interface is declared with interface Name { ... }, and its abstract methods end with a semicolon. They are implicitly public and abstract.",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-027",
+  "subconcepts": ["default-methods"],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "Which line, added to Fee, compiles and makes the program print 15?",
+  "variants": {
+   "java": {
+    "code": [
+     "interface Fee {",
+     "    int base();",
+     "    /* method total ? */",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Fee f = () -> 10;",
+     "        System.out.println(f.total());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"3": "default-methods", "7": "default-methods"}
+   }
+  },
+  "verify": {"kind": "syntax"},
+  "options": [
+   {"text": "default int total() { return base() + 5; }", "correct": true, "code": {"java": ["interface Fee {", "    int base();", "    default int total() { return base() + 5; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Fee f = () -> 10;", "        System.out.println(f.total());", "    }", "}"]}},
+   {"text": "int total() { return base() + 5; }", "misconception": "concept-confusion", "whyWrong": "Without default (or static/private), an interface method is abstract and cannot have a body.", "code": {"java": ["interface Fee {", "    int base();", "    int total() { return base() + 5; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Fee f = () -> 10;", "        System.out.println(f.total());", "    }", "}"]}},
+   {"text": "default int total();", "misconception": "concept-confusion", "whyWrong": "A default method must have a body.", "code": {"java": ["interface Fee {", "    int base();", "    default int total();", "}", "public class Main {", "    public static void main(String[] args) {", "        Fee f = () -> 10;", "        System.out.println(f.total());", "    }", "}"]}},
+   {"text": "static int total() { return base() + 5; }", "misconception": "static-vs-instance", "whyWrong": "A static method has no object, so it cannot call the instance method base(); f.total() would not compile either.", "code": {"java": ["interface Fee {", "    int base();", "    static int total() { return base() + 5; }", "}", "public class Main {", "    public static void main(String[] args) {", "        Fee f = () -> 10;", "        System.out.println(f.total());", "    }", "}"]}}
+  ],
+  "explanation": "A default method is an instance method with a body inside an interface. Fee still has a single abstract method (base), so the lambda () -> 10 implements it, and total() returns 10 + 5.",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-028",
+  "subconcepts": ["interface-vs-abstract"],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Which program prints exactly the same as the one shown?",
+  "variants": {
+   "python": {
+    "code": [
+     "from abc import ABC, abstractmethod",
+     "class Notifier(ABC):",
+     "    @abstractmethod",
+     "    def send(self, msg): ...",
+     "class Sms(Notifier):",
+     "    def send(self, msg): return \"SMS:\" + msg",
+     "class Mail(Notifier):",
+     "    def send(self, msg): return \"MAIL:\" + msg",
+     "print(\" \".join(n.send(\"hi\") for n in [Sms(), Mail()]))"
+    ],
+    "lineTags": {"2": "interface-vs-abstract", "9": "interface-vs-abstract"}
+   }
+  },
+  "verify": {"kind": "equivalence"},
+  "options": [
+   {"text": "Plain classes Sms and Mail, each with its own send and no common base (duck typing)", "correct": true, "code": {"python": ["class Sms:", "    def send(self, msg): return \"SMS:\" + msg", "class Mail:", "    def send(self, msg): return \"MAIL:\" + msg", "print(\" \".join(n.send(\"hi\") for n in [Sms(), Mail()]))"]}},
+   {"text": "A concrete base whose send returns BASE:msg, with Mail inheriting it unchanged", "misconception": "interface-vs-abstract-confused", "whyWrong": "Mail then uses the base version and prints BASE:hi instead of MAIL:hi.", "code": {"python": ["class Notifier:", "    def send(self, msg): return \"BASE:\" + msg", "class Sms(Notifier):", "    def send(self, msg): return \"SMS:\" + msg", "class Mail(Notifier):", "    pass", "print(\" \".join(n.send(\"hi\") for n in [Sms(), Mail()]))"]}},
+   {"text": "Mail derives from Sms and does not define send", "misconception": "concept-confusion", "whyWrong": "Mail inherits Sms's send and prints SMS:hi twice.", "code": {"python": ["class Sms:", "    def send(self, msg): return \"SMS:\" + msg", "class Mail(Sms):", "    pass", "print(\" \".join(n.send(\"hi\") for n in [Sms(), Mail()]))"]}},
+   {"text": "The same classes, but the list also holds a Notifier() object", "misconception": "abstract-instantiable", "whyWrong": "Notifier is abstract, so Notifier() raises TypeError before anything is printed.", "code": {"python": ["from abc import ABC, abstractmethod", "class Notifier(ABC):", "    @abstractmethod", "    def send(self, msg): ...", "class Sms(Notifier):", "    def send(self, msg): return \"SMS:\" + msg", "class Mail(Notifier):", "    def send(self, msg): return \"MAIL:\" + msg", "print(\" \".join(n.send(\"hi\") for n in [Sms(), Mail(), Notifier()]))"]}}
+  ],
+  "explanation": "Python calls send on whatever object it has (duck typing), so a common abstract base is not needed for the call to work. The ABC adds a check that subclasses implement send, but the output is the same: SMS:hi MAIL:hi.",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-029",
+  "subconcepts": ["multiple-interfaces"],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Cell implements two interface classes, and it is used through a reference to each. What does the program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Readable { virtual int read() const = 0; virtual ~Readable() = default; };",
+     "struct Writable { virtual void write(int v) = 0; virtual ~Writable() = default; };",
+     "struct Cell : Readable, Writable {",
+     "    int v = 1;",
+     "    int read() const override { return v; }",
+     "    void write(int x) override { v = v * 10 + x; }",
+     "};",
+     "int main() {",
+     "    Cell c;",
+     "    Writable &w = c;",
+     "    const Readable &r = c;",
+     "    w.write(4);",
+     "    w.write(2);",
+     "    std::cout << r.read() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {"4": "multiple-interfaces", "11": "multiple-interfaces", "12": "multiple-interfaces"}
+   }
+  },
+  "options": [
+   {"text": "142", "correct": true},
+   {"text": "1", "misconception": "concept-confusion", "whyWrong": "w and r are references to the same Cell, so writes through w are seen through r."},
+   {"text": "42", "misconception": "concept-confusion", "whyWrong": "v starts at 1: 1 → 14 → 142."},
+   {"text": "Compile error: a class cannot inherit two interfaces", "misconception": "interface-single-only", "whyWrong": "C++ allows multiple inheritance, which is how a class implements several interface classes."}
+  ],
+  "explanation": "In C++ an interface is a class of pure virtual functions, and a class may inherit several. Both references point to the same Cell: v goes 1 → 14 → 142.",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-030",
+  "subconcepts": ["multiple-interfaces"],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "What does this program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "from abc import ABC, abstractmethod",
+     "class Readable(ABC):",
+     "    @abstractmethod",
+     "    def read(self): ...",
+     "class Closable(ABC):",
+     "    @abstractmethod",
+     "    def close(self): ...",
+     "class File(Readable, Closable):",
+     "    def read(self): return \"data\"",
+     "class Socket(File):",
+     "    def close(self): return \"closed\"",
+     "made = []",
+     "for cls in (File, Socket):",
+     "    try:",
+     "        cls()",
+     "        made.append(cls.__name__)",
+     "    except TypeError:",
+     "        made.append(\"-\")",
+     "print(made, issubclass(Socket, Closable))"
+    ],
+    "lineTags": {"8": "multiple-interfaces", "10": "multiple-interfaces", "19": "multiple-interfaces"}
+   }
+  },
+  "options": [
+   {"text": "['-', 'Socket'] True", "correct": true},
+   {"text": "['File', 'Socket'] True", "misconception": "abstract-subclass-auto-concrete", "whyWrong": "File implements read but not close, so it is still abstract and File() raises TypeError."},
+   {"text": "['-', '-'] True", "misconception": "concept-confusion", "whyWrong": "Socket inherits read from File and adds close, so both abstract methods are implemented."},
+   {"text": "['-', 'Socket'] False", "misconception": "concept-confusion", "whyWrong": "Socket derives from File, which derives from Closable, so Socket is a subclass of Closable."}
+  ],
+  "explanation": "A class stays abstract until every abstract method it inherits is implemented. File implements only read, so it cannot be created. Socket adds close, so it can, and it is a Closable through File.",
+  "watchedVars": []
+ },
+ {
+  "id": "ifc-031",
+  "subconcepts": ["java-interface"],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "Which keyword does a Java class use to adopt an interface?",
+  "verify": {"kind": "theory"},
+  "options": [
+   {"text": "implements", "correct": true},
+   {"text": "extends", "misconception": "interface-vs-abstract-confused", "whyWrong": "A class uses extends for its superclass; an interface uses extends for other interfaces."},
+   {"text": "inherits", "misconception": "concept-confusion", "whyWrong": "inherits is not a Java keyword."},
+   {"text": "uses", "misconception": "concept-confusion", "whyWrong": "uses is not a keyword for classes; it appears only in module declarations."}
+  ],
+  "explanation": "class C implements I1, I2 { ... }. A class extends one class and implements any number of interfaces."
+ },
+ {
+  "id": "ifc-032",
+  "subconcepts": ["default-methods"],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Java 9 allows private methods inside an interface. What are they for?",
+  "verify": {"kind": "theory"},
+  "options": [
+   {"text": "Sharing helper code between the interface's default (or static) methods without exposing it to implementing classes", "correct": true},
+   {"text": "Declaring abstract methods that only classes in the same package must implement", "misconception": "interface-method-package-access", "whyWrong": "A private interface method must have a body and is not implemented or seen by classes."},
+   {"text": "Storing per-object state for each implementing class", "misconception": "interface-fields-instance", "whyWrong": "Interfaces still have no instance fields; private methods add code, not state."},
+   {"text": "Letting an implementing class override them privately", "misconception": "concept-confusion", "whyWrong": "Private methods are not inherited, so they cannot be overridden."}
+  ],
+  "explanation": "Private interface methods (Java 9) let several default or static methods reuse common code while keeping that helper hidden from implementers and callers."
+ }
+]
