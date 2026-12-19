@@ -1,0 +1,1991 @@
+[
+ {
+  "id": "pyc-015",
+  "subconcepts": [
+   "property-decorator"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "level is a property whose getter prints \"get\" each time it runs. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Gauge:",
+     "    def __init__(self, level):",
+     "        self._level = level",
+     "    @property",
+     "    def level(self):",
+     "        print(\"get\", end=\" \")",
+     "        return self._level",
+     "g = Gauge(4)",
+     "a = g.level",
+     "b = g.level + g.level",
+     "print(a, b)"
+    ],
+    "lineTags": {
+     "4": "property-decorator"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "get get get 4 8",
+    "correct": true
+   },
+   {
+    "text": "get 4 8",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "A property is not cached: the getter runs on EVERY access, three times here."
+   },
+   {
+    "text": "4 8",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "The getter's print runs every time level is read."
+   },
+   {
+    "text": "get get 4 8",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "g.level + g.level reads the property twice, so together with the first read the getter runs three times."
+   }
+  ],
+  "explanation": "Each read of g.level calls the getter: once for a, twice for b. Then 4 and 8 are printed.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-016",
+  "subconcepts": [
+   "information-hiding",
+   "property-decorator"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "The setter ignores negative values. The program assigns 10, −5, 20 and −1 in turn and records the value after each assignment. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Tank:",
+     "    def __init__(self):",
+     "        self._litres = 0",
+     "    @property",
+     "    def litres(self):",
+     "        return self._litres",
+     "    @litres.setter",
+     "    def litres(self, value):",
+     "        if value >= 0:",
+     "            self._litres = value",
+     "t = Tank()",
+     "seen = []",
+     "for v in [10, -5, 20, -1]:",
+     "    t.litres = v",
+     "    seen.append(t.litres)",
+     "print(*seen)"
+    ],
+    "lineTags": {
+     "9": "information-hiding"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Tank {",
+     "        private int litres = 0;",
+     "        int getLitres() { return litres; }",
+     "        void setLitres(int value) {",
+     "            if (value >= 0) litres = value;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Tank t = new Tank();",
+     "        StringBuilder sb = new StringBuilder();",
+     "        for (int v : new int[]{10, -5, 20, -1}) {",
+     "            t.setLitres(v);",
+     "            sb.append(t.getLitres()).append(' ');",
+     "        }",
+     "        System.out.println(sb.toString().trim());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "information-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "class Tank {",
+     "    int litres = 0;",
+     "public:",
+     "    int getLitres() const { return litres; }",
+     "    void setLitres(int value) {",
+     "        if (value >= 0) litres = value;",
+     "    }",
+     "};",
+     "int main() {",
+     "    Tank t;",
+     "    bool first = true;",
+     "    for (int v : {10, -5, 20, -1}) {",
+     "        t.setLitres(v);",
+     "        std::cout << (first ? \"\" : \" \") << t.getLitres();",
+     "        first = false;",
+     "    }",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "information-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "10 10 20 20",
+    "correct": true
+   },
+   {
+    "text": "10 -5 20 -1",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "The setter's check runs on every assignment; rejected values never reach _litres."
+   },
+   {
+    "text": "10 0 20 0",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "A rejected value leaves the old value in place; it does not reset it to 0."
+   },
+   {
+    "text": "0 -5 -5 -1",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "The setter KEEPS values that are >= 0 and rejects the negative ones."
+   }
+  ],
+  "explanation": "10 is stored; −5 is ignored (still 10); 20 is stored; −1 is ignored (still 20).",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-017",
+  "subconcepts": [
+   "name-mangling",
+   "single-underscore"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "vars(obj) returns the object's attribute dictionary. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Card:",
+     "    def __init__(self):",
+     "        self.owner = \"ana\"",
+     "        self._pin = 1234",
+     "        self.__secret = \"x\"",
+     "print(sorted(vars(Card())))"
+    ],
+    "lineTags": {
+     "5": "name-mangling"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "['_Card__secret', '_pin', 'owner']",
+    "correct": true
+   },
+   {
+    "text": "['__secret', '_pin', 'owner']",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Inside class Card, self.__secret is stored as _Card__secret."
+   },
+   {
+    "text": "['_pin', 'owner']",
+    "misconception": "python-private-enforced",
+    "whyWrong": "Double-underscore attributes are not hidden; they are only renamed."
+   },
+   {
+    "text": "['owner']",
+    "misconception": "python-private-enforced",
+    "whyWrong": "Underscore names are ordinary attributes; nothing stops them from being stored or listed."
+   }
+  ],
+  "explanation": "self._pin is stored as written; self.__secret is renamed to _Card__secret. Sorted: '_Card__secret' < '_pin' < 'owner' (uppercase sorts before lowercase).",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-018",
+  "subconcepts": [
+   "name-mangling"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Base and Child both assign self.__v. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Base:",
+     "    def __init__(self):",
+     "        self.__v = 1",
+     "    def base_v(self):",
+     "        return self.__v",
+     "class Child(Base):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.__v = 2",
+     "    def child_v(self):",
+     "        return self.__v",
+     "c = Child()",
+     "print(c.base_v(), c.child_v(), sorted(k for k in vars(c)))"
+    ],
+    "lineTags": {
+     "9": "name-mangling"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 ['_Base__v', '_Child__v']",
+    "correct": true
+   },
+   {
+    "text": "2 2 ['v']",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Without mangling the child would overwrite the parent's v; with __v each class gets its own attribute."
+   },
+   {
+    "text": "2 2 ['_Child__v']",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Base.__init__ runs first and stores _Base__v; Child then stores a separate _Child__v."
+   },
+   {
+    "text": "1 2 ['__v']",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "The two names are mangled differently: _Base__v and _Child__v."
+   }
+  ],
+  "explanation": "Inside Base, __v means _Base__v (1); inside Child it means _Child__v (2). Both live in the same object, so neither class clobbers the other.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-040",
+  "subconcepts": [
+   "name-mangling",
+   "single-underscore"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "hasattr(obj, name) tells whether obj has an attribute with that exact name. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Box:",
+     "    def __init__(self):",
+     "        self.size = 3",
+     "        self._colour = \"red\"",
+     "        self.__weight = 9",
+     "b = Box()",
+     "names = [\"size\", \"_colour\", \"__weight\", \"_Box__weight\"]",
+     "print(*[hasattr(b, n) for n in names])"
+    ],
+    "lineTags": {
+     "5": "name-mangling"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "True True False True",
+    "correct": true
+   },
+   {
+    "text": "True False False False",
+    "misconception": "python-private-enforced",
+    "whyWrong": "_colour is an ordinary attribute; the underscore is only a convention."
+   },
+   {
+    "text": "True True True False",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "self.__weight was renamed to _Box__weight, so there is no attribute called __weight."
+   },
+   {
+    "text": "True True True True",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Only the mangled name _Box__weight exists; __weight does not."
+   }
+  ],
+  "explanation": "size and _colour exist as written. __weight was stored as _Box__weight, so hasattr finds only the mangled name.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-019",
+  "subconcepts": [
+   "property-decorator",
+   "information-hiding"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The program should print 25, but prints 20. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Thermostat:",
+     "    def __init__(self):",
+     "        self._target = 20",
+     "    @property",
+     "    def target(self):",
+     "        return self._target",
+     "    @target.setter",
+     "    def target(self, value):",
+     "        if 10 <= value <= 30:",
+     "            self._targt = value",
+     "t = Thermostat()",
+     "t.target = 25",
+     "print(t.target)"
+    ],
+    "lineTags": {
+     "10": "property-decorator"
+    },
+    "bugLine": 10
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "25",
+   "fixed": {
+    "python": [
+     "class Thermostat:",
+     "    def __init__(self):",
+     "        self._target = 20",
+     "    @property",
+     "    def target(self):",
+     "        return self._target",
+     "    @target.setter",
+     "    def target(self, value):",
+     "        if 10 <= value <= 30:",
+     "            self._target = value",
+     "t = Thermostat()",
+     "t.target = 25",
+     "print(t.target)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The setter stores the value in a misspelled attribute (_targt), so the getter keeps returning the old _target",
+    "correct": true
+   },
+   {
+    "text": "The getter must be called as t.target()",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "A property is read without parentheses; calling it would try to call the integer."
+   },
+   {
+    "text": "25 is outside the allowed range",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "10 <= 25 <= 30 holds, so the value passes the check."
+   },
+   {
+    "text": "The setter must return the new value",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "A setter's return value is ignored; it must store the value."
+   }
+  ],
+  "explanation": "Python happily creates a new attribute _targt. The getter reads _target, which is still 20.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-020",
+  "subconcepts": [
+   "name-mangling"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Loud.report should print the total added so far (5), but prints missing. Which change fixes it?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Counter:",
+     "    def __init__(self):",
+     "        self.__total = 0",
+     "    def add(self, n):",
+     "        self.__total += n",
+     "class Loud(Counter):",
+     "    def report(self):",
+     "        return self.__total",
+     "c = Loud()",
+     "c.add(5)",
+     "try:",
+     "    print(c.report())",
+     "except AttributeError:",
+     "    print(\"missing\")"
+    ],
+    "lineTags": {
+     "8": "name-mangling"
+    },
+    "bugLine": 8
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "5",
+   "fixed": {
+    "python": [
+     "class Counter:",
+     "    def __init__(self):",
+     "        self.__total = 0",
+     "    def add(self, n):",
+     "        self.__total += n",
+     "class Loud(Counter):",
+     "    def report(self):",
+     "        return self._Counter__total",
+     "c = Loud()",
+     "c.add(5)",
+     "try:",
+     "    print(c.report())",
+     "except AttributeError:",
+     "    print(\"missing\")"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Inside Loud, self.__total is mangled to _Loud__total, which does not exist; the attribute set by Counter is _Counter__total",
+    "correct": true
+   },
+   {
+    "text": "add must be overridden in Loud",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "add works; the total really is 5, stored under Counter's mangled name."
+   },
+   {
+    "text": "Loud must call super().__init__()",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Loud has no __init__, so Counter's runs automatically."
+   },
+   {
+    "text": "__total is private, so subclasses can never read it",
+    "misconception": "python-private-enforced",
+    "whyWrong": "Python enforces nothing: the mangled name _Counter__total is readable from anywhere (though a single underscore would be the cleaner design)."
+   }
+  ],
+  "explanation": "Name mangling uses the class in which the code is WRITTEN. Counter's code stores _Counter__total; Loud's code looks for _Loud__total. Using a single underscore (_total) would avoid the problem.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-037",
+  "subconcepts": [
+   "information-hiding"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The roster should stay at two names when a caller modifies what names() returns, so the program should print 2, but prints 3. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Roster:",
+     "    def __init__(self):",
+     "        self._names = [\"ana\", \"bo\"]",
+     "    def names(self):",
+     "        return self._names",
+     "r = Roster()",
+     "r.names().append(\"cy\")",
+     "print(len(r.names()))"
+    ],
+    "lineTags": {
+     "5": "information-hiding"
+    },
+    "bugLine": 5
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "public class Main {",
+     "    static class Roster {",
+     "        private final List<String> names = new ArrayList<>(List.of(\"ana\", \"bo\"));",
+     "        List<String> names() { return names; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Roster r = new Roster();",
+     "        try {",
+     "            r.names().add(\"cy\");",
+     "        } catch (UnsupportedOperationException e) { }",
+     "        System.out.println(r.names().size());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "information-hiding"
+    },
+    "bugLine": 5
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "class Roster {",
+     "    std::vector<std::string> names_{\"ana\", \"bo\"};",
+     "public:",
+     "    std::vector<std::string> &names() { return names_; }",
+     "};",
+     "int main() {",
+     "    Roster r;",
+     "    r.names().push_back(\"cy\");",
+     "    std::cout << r.names().size() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "information-hiding"
+    },
+    "bugLine": 7
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "2",
+   "fixed": {
+    "python": [
+     "class Roster:",
+     "    def __init__(self):",
+     "        self._names = [\"ana\", \"bo\"]",
+     "    def names(self):",
+     "        return list(self._names)",
+     "r = Roster()",
+     "r.names().append(\"cy\")",
+     "print(len(r.names()))"
+    ],
+    "java": [
+     "import java.util.*;",
+     "public class Main {",
+     "    static class Roster {",
+     "        private final List<String> names = new ArrayList<>(List.of(\"ana\", \"bo\"));",
+     "        List<String> names() { return List.copyOf(names); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Roster r = new Roster();",
+     "        try {",
+     "            r.names().add(\"cy\");",
+     "        } catch (UnsupportedOperationException e) { }",
+     "        System.out.println(r.names().size());",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "class Roster {",
+     "    std::vector<std::string> names_{\"ana\", \"bo\"};",
+     "public:",
+     "    std::vector<std::string> names() const { return names_; }",
+     "};",
+     "int main() {",
+     "    Roster r;",
+     "    r.names().push_back(\"cy\");",
+     "    std::cout << r.names().size() << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "names() returns the internal list itself, so the caller's append changes the object's data; it should return a copy",
+    "correct": true
+   },
+   {
+    "text": "_names should be __names",
+    "misconception": "python-private-enforced",
+    "whyWrong": "Mangling the name would not help; the caller still gets a reference to the same list."
+   },
+   {
+    "text": "names() should be a property",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "A property returning the same list has the same problem."
+   },
+   {
+    "text": "append should be replaced by +",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "The issue is sharing the list, not which method modifies it."
+   }
+  ],
+  "explanation": "Returning a mutable internal object hands out a back door. Return a copy (or an immutable view) to keep the class in control.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-021",
+  "subconcepts": [
+   "single-underscore"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "What happens when this program runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Wallet:",
+     "    def __init__(self):",
+     "        self._cash = 7",
+     "w = Wallet()",
+     "w._cash += 1",
+     "print(w._cash)"
+    ],
+    "lineTags": {
+     "5": "single-underscore"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "runtime_error",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It runs and prints 8",
+    "correct": true
+   },
+   {
+    "text": "AttributeError: _cash is private",
+    "misconception": "python-private-enforced",
+    "whyWrong": "A single underscore is only a convention; Python allows reading and writing it."
+   },
+   {
+    "text": "SyntaxError: a name may not start with an underscore",
+    "misconception": "python-private-enforced",
+    "whyWrong": "Leading underscores are perfectly valid in names."
+   }
+  ],
+  "explanation": "_cash says \"internal, please do not touch\", but nothing stops outside code from using it.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-022",
+  "subconcepts": [
+   "name-mangling"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "What happens when this program runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Vault:",
+     "    def __init__(self):",
+     "        self.__code = 42",
+     "v = Vault()",
+     "print(v.__code)"
+    ],
+    "lineTags": {
+     "5": "name-mangling"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "AttributeError: the object has no attribute __code",
+    "correct": true
+   },
+   {
+    "text": "It runs and prints 42",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Inside the class, self.__code was stored as _Vault__code; outside the class, v.__code is not renamed, so it is not found."
+   },
+   {
+    "text": "SyntaxError: private attributes cannot be accessed",
+    "misconception": "access-checked-at-runtime",
+    "whyWrong": "Python has no compile-time access check; the failure is a missing attribute at run time."
+   }
+  ],
+  "explanation": "Mangling renames __code to _Vault__code only inside the class body. v._Vault__code would print 42.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-038",
+  "subconcepts": [
+   "name-mangling"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "What happens when this program runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Account:",
+     "    def __init__(self):",
+     "        self.__balance = 10",
+     "    def balance(self):",
+     "        return self.__balance",
+     "a = Account()",
+     "a._Account__balance = 99",
+     "print(a.balance())"
+    ],
+    "lineTags": {
+     "7": "name-mangling"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "runtime_error",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It runs and prints 99",
+    "correct": true
+   },
+   {
+    "text": "AttributeError: _Account__balance is private",
+    "misconception": "python-private-enforced",
+    "whyWrong": "The mangled name is an ordinary attribute and can be assigned from anywhere."
+   },
+   {
+    "text": "SyntaxError: names may not contain two underscores",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "_Account__balance is a valid identifier."
+   }
+  ],
+  "explanation": "self.__balance inside the class IS a._Account__balance, so assigning the mangled name changes what balance() returns. Mangling prevents accidents, not access.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-023",
+  "subconcepts": [
+   "information-hiding"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "Account is a static nested class of Main with a private field. What happens when this Java program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Account {",
+     "        private int balance = 5;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Account a = new Account();",
+     "        a.balance += 10;",
+     "        System.out.println(a.balance);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "information-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It compiles and prints 15",
+    "correct": true
+   },
+   {
+    "text": "Compile error: balance has private access in Account",
+    "misconception": "python-private-enforced",
+    "whyWrong": "private restricts access to the TOP-LEVEL class that contains the declaration; main is inside Main, which encloses Account."
+   },
+   {
+    "text": "Runtime error: illegal access to a private field",
+    "misconception": "access-checked-at-runtime",
+    "whyWrong": "Java checks access at compile time, and here it is allowed."
+   }
+  ],
+  "explanation": "In Java, code anywhere inside the outermost enclosing class may use the private members of its nested classes.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-024",
+  "subconcepts": [
+   "property-decorator"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Which line, placed at the marked spot, is valid Python and makes the program print 9?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Square:",
+     "    def __init__(self, side):",
+     "        self.side = side",
+     "    # ? (choose the line)",
+     "    def area(self):",
+     "        return self.side * self.side",
+     "print(Square(3).area)"
+    ],
+    "lineTags": {
+     "4": "property-decorator"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "@property",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Square:",
+      "    def __init__(self, side):",
+      "        self.side = side",
+      "    @property",
+      "    def area(self):",
+      "        return self.side * self.side",
+      "print(Square(3).area)"
+     ]
+    }
+   },
+   {
+    "text": "@property:",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "A decorator line has no colon; the colon belongs to the def below it.",
+    "code": {
+     "python": [
+      "class Square:",
+      "    def __init__(self, side):",
+      "        self.side = side",
+      "    @property:",
+      "    def area(self):",
+      "        return self.side * self.side",
+      "print(Square(3).area)"
+     ]
+    }
+   },
+   {
+    "text": "@@property",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "A decorator starts with a single @.",
+    "code": {
+     "python": [
+      "class Square:",
+      "    def __init__(self, side):",
+      "        self.side = side",
+      "    @@property",
+      "    def area(self):",
+      "        return self.side * self.side",
+      "print(Square(3).area)"
+     ]
+    }
+   },
+   {
+    "text": "@property def",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "The decorator goes on its own line; the def is already on the next line.",
+    "code": {
+     "python": [
+      "class Square:",
+      "    def __init__(self, side):",
+      "        self.side = side",
+      "    @property def",
+      "    def area(self):",
+      "        return self.side * self.side",
+      "print(Square(3).area)"
+     ]
+    }
+   }
+  ],
+  "explanation": "@property, on its own line just above the method, turns area into a read-only computed attribute, so Square(3).area gives 9.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-025",
+  "subconcepts": [
+   "property-decorator"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "Which line, placed at the marked spot, is valid Python and makes the program print 21?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Temp:",
+     "    def __init__(self):",
+     "        self._c = 0",
+     "    @property",
+     "    def c(self):",
+     "        return self._c",
+     "    # ? (choose the line)",
+     "    def c(self, value):",
+     "        self._c = value",
+     "t = Temp()",
+     "t.c = 21",
+     "print(t.c)"
+    ],
+    "lineTags": {
+     "7": "property-decorator"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "@c.setter",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Temp:",
+      "    def __init__(self):",
+      "        self._c = 0",
+      "    @property",
+      "    def c(self):",
+      "        return self._c",
+      "    @c.setter",
+      "    def c(self, value):",
+      "        self._c = value",
+      "t = Temp()",
+      "t.c = 21",
+      "print(t.c)"
+     ]
+    }
+   },
+   {
+    "text": "@.setter",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "The setter decorator names the property it belongs to: @c.setter.",
+    "code": {
+     "python": [
+      "class Temp:",
+      "    def __init__(self):",
+      "        self._c = 0",
+      "    @property",
+      "    def c(self):",
+      "        return self._c",
+      "    @.setter",
+      "    def c(self, value):",
+      "        self._c = value",
+      "t = Temp()",
+      "t.c = 21",
+      "print(t.c)"
+     ]
+    }
+   },
+   {
+    "text": "@c setter",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "setter is an attribute of c, reached with a dot.",
+    "code": {
+     "python": [
+      "class Temp:",
+      "    def __init__(self):",
+      "        self._c = 0",
+      "    @property",
+      "    def c(self):",
+      "        return self._c",
+      "    @c setter",
+      "    def c(self, value):",
+      "        self._c = value",
+      "t = Temp()",
+      "t.c = 21",
+      "print(t.c)"
+     ]
+    }
+   },
+   {
+    "text": "@c.setter:",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "Decorator lines end without a colon.",
+    "code": {
+     "python": [
+      "class Temp:",
+      "    def __init__(self):",
+      "        self._c = 0",
+      "    @property",
+      "    def c(self):",
+      "        return self._c",
+      "    @c.setter:",
+      "    def c(self, value):",
+      "        self._c = value",
+      "t = Temp()",
+      "t.c = 21",
+      "print(t.c)"
+     ]
+    }
+   }
+  ],
+  "explanation": "@c.setter takes the existing property c and returns a copy that also has a setter; the decorated function keeps the name c.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-026",
+  "subconcepts": [
+   "name-mangling"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "Which line, placed at the marked spot, is valid Python and prints 4?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Box:",
+     "    def __init__(self):",
+     "        self.__w = 4",
+     "b = Box()",
+     "# ? (choose the line)"
+    ],
+    "lineTags": {
+     "5": "name-mangling"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "print(b._Box__w)",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Box:",
+      "    def __init__(self):",
+      "        self.__w = 4",
+      "b = Box()",
+      "print(b._Box__w)"
+     ]
+    }
+   },
+   {
+    "text": "print(b->_Box__w)",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "-> is C/C++ syntax; Python uses a dot for attributes.",
+    "code": {
+     "python": [
+      "class Box:",
+      "    def __init__(self):",
+      "        self.__w = 4",
+      "b = Box()",
+      "print(b->_Box__w)"
+     ]
+    }
+   },
+   {
+    "text": "print(b.[_Box__w])",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "An attribute name follows the dot directly; brackets are for indexing.",
+    "code": {
+     "python": [
+      "class Box:",
+      "    def __init__(self):",
+      "        self.__w = 4",
+      "b = Box()",
+      "print(b.[_Box__w])"
+     ]
+    }
+   },
+   {
+    "text": "print(b.Box::__w)",
+    "misconception": "name-mangling-misread",
+    "whyWrong": ":: is C++ scope syntax; in Python the mangled name is simply _Box__w.",
+    "code": {
+     "python": [
+      "class Box:",
+      "    def __init__(self):",
+      "        self.__w = 4",
+      "b = Box()",
+      "print(b.Box::__w)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Inside class Box, __w is stored as _Box__w, an ordinary attribute name that works from anywhere: b._Box__w.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-027",
+  "subconcepts": [
+   "property-decorator",
+   "information-hiding"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Which line, placed at the marked spot, is valid Python and makes the program print 8?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Meter:",
+     "    def __init__(self):",
+     "        self._v = 0",
+     "    @property",
+     "    def v(self):",
+     "        return self._v",
+     "    @v.setter",
+     "# ? (choose the line)",
+     "        self._v = max(0, value)",
+     "m = Meter()",
+     "m.v = -3",
+     "m.v = 8",
+     "print(m.v)"
+    ],
+    "lineTags": {
+     "8": "property-decorator"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "def v(self, value):",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Meter:",
+      "    def __init__(self):",
+      "        self._v = 0",
+      "    @property",
+      "    def v(self):",
+      "        return self._v",
+      "    @v.setter",
+      "    def v(self, value):",
+      "        self._v = max(0, value)",
+      "m = Meter()",
+      "m.v = -3",
+      "m.v = 8",
+      "print(m.v)"
+     ]
+    }
+   },
+   {
+    "text": "def v(self, value)",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "A def line must end with a colon.",
+    "code": {
+     "python": [
+      "class Meter:",
+      "    def __init__(self):",
+      "        self._v = 0",
+      "    @property",
+      "    def v(self):",
+      "        return self._v",
+      "    @v.setter",
+      "    def v(self, value)",
+      "        self._v = max(0, value)",
+      "m = Meter()",
+      "m.v = -3",
+      "m.v = 8",
+      "print(m.v)"
+     ]
+    }
+   },
+   {
+    "text": "def v(self value):",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "Parameters are separated by commas.",
+    "code": {
+     "python": [
+      "class Meter:",
+      "    def __init__(self):",
+      "        self._v = 0",
+      "    @property",
+      "    def v(self):",
+      "        return self._v",
+      "    @v.setter",
+      "    def v(self value):",
+      "        self._v = max(0, value)",
+      "m = Meter()",
+      "m.v = -3",
+      "m.v = 8",
+      "print(m.v)"
+     ]
+    }
+   },
+   {
+    "text": "def v(self, value) -> setter",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "That is missing the colon, and a return annotation cannot make a function a setter anyway; the @v.setter line does that.",
+    "code": {
+     "python": [
+      "class Meter:",
+      "    def __init__(self):",
+      "        self._v = 0",
+      "    @property",
+      "    def v(self):",
+      "        return self._v",
+      "    @v.setter",
+      "    def v(self, value) -> setter",
+      "        self._v = max(0, value)",
+      "m = Meter()",
+      "m.v = -3",
+      "m.v = 8",
+      "print(m.v)"
+     ]
+    }
+   }
+  ],
+  "explanation": "The setter must be named like the property (v) and take (self, value). Here it clamps −3 to 0, then stores 8.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-028",
+  "subconcepts": [
+   "property-decorator",
+   "single-underscore"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which line completes the getter so that the program prints Ravi 4?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Person:",
+     "    def __init__(self, name):",
+     "        self._name = name",
+     "    @property",
+     "    def name(self):",
+     "        /*__BLANK__*/",
+     "p = Person(\"Ravi\")",
+     "print(p.name, len(p.name))"
+    ],
+    "lineTags": {
+     "4": "property-decorator"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "Ravi 4"
+  },
+  "options": [
+   {
+    "text": "return self._name",
+    "correct": true,
+    "code": {
+     "python": "return self._name"
+    }
+   },
+   {
+    "text": "return self.name",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "self.name calls the getter again, which calls itself forever: RecursionError.",
+    "code": {
+     "python": "return self.name"
+    }
+   },
+   {
+    "text": "return name",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "There is no local variable name inside the getter.",
+    "code": {
+     "python": "return name"
+    }
+   },
+   {
+    "text": "return self.__name",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "self.__name is mangled to _Person__name, which was never set.",
+    "code": {
+     "python": "return self.__name"
+    }
+   }
+  ],
+  "explanation": "The property is the public face; the value lives in the separately named attribute _name.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-029",
+  "subconcepts": [
+   "information-hiding",
+   "property-decorator"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "The setter must reject negative prices with ValueError. The program assigns 5, 0, −2 and 7, printing the price or err. Which line completes the setter so that it prints 5 0 err 7?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Item:",
+     "    def __init__(self):",
+     "        self._price = 0",
+     "    @property",
+     "    def price(self):",
+     "        return self._price",
+     "    @price.setter",
+     "    def price(self, value):",
+     "        /*__BLANK__*/",
+     "        self._price = value",
+     "it = Item()",
+     "seen = []",
+     "for v in [5, 0, -2, 7]:",
+     "    try:",
+     "        it.price = v",
+     "        seen.append(it.price)",
+     "    except ValueError:",
+     "        seen.append(\"err\")",
+     "print(*seen)"
+    ],
+    "lineTags": {
+     "7": "information-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "5 0 err 7"
+  },
+  "options": [
+   {
+    "text": "if value < 0: raise ValueError(\"negative\")",
+    "correct": true,
+    "code": {
+     "python": "if value < 0: raise ValueError(\"negative\")"
+    }
+   },
+   {
+    "text": "if value < 0: return",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "Silently ignoring the value keeps the old price but hides the error from the caller, so no err is printed.",
+    "code": {
+     "python": "if value < 0: return"
+    }
+   },
+   {
+    "text": "if value <= 0: raise ValueError(\"negative\")",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "0 is not negative and must be accepted.",
+    "code": {
+     "python": "if value <= 0: raise ValueError(\"negative\")"
+    }
+   },
+   {
+    "text": "if self._price < 0: raise ValueError(\"negative\")",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "The check must look at the NEW value; testing the old one lets −2 in.",
+    "code": {
+     "python": "if self._price < 0: raise ValueError(\"negative\")"
+    }
+   }
+  ],
+  "explanation": "Validation belongs in the setter and must test the incoming value before it is stored.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-030",
+  "subconcepts": [
+   "name-mangling"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Tag (a subclass of Base) must read the id that Base stored in self.__id. Which line completes describe so that the program prints 7?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Base:",
+     "    def __init__(self, n):",
+     "        self.__id = n",
+     "class Tag(Base):",
+     "    def describe(self):",
+     "        /*__BLANK__*/",
+     "print(Tag(7).describe())"
+    ],
+    "lineTags": {
+     "3": "name-mangling"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "7"
+  },
+  "options": [
+   {
+    "text": "return self._Base__id",
+    "correct": true,
+    "code": {
+     "python": "return self._Base__id"
+    }
+   },
+   {
+    "text": "return self.__id",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Inside Tag, self.__id is mangled to _Tag__id, which does not exist.",
+    "code": {
+     "python": "return self.__id"
+    }
+   },
+   {
+    "text": "return self._id",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Mangling turns __id into _Base__id, not into _id.",
+    "code": {
+     "python": "return self._id"
+    }
+   },
+   {
+    "text": "return Base.__id",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Base.__id is also mangled inside Tag (to Base._Tag__id), and the id lives on the object, not the class.",
+    "code": {
+     "python": "return Base.__id"
+    }
+   }
+  ],
+  "explanation": "Mangling is based on the class where the code is written. Base's code stored _Base__id, so a subclass must use that exact name (or Base should use a single underscore).",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-031",
+  "subconcepts": [
+   "property-decorator"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Which program prints exactly the same as the one shown?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Sq:",
+     "    def __init__(self, s):",
+     "        self.s = s",
+     "    @property",
+     "    def area(self):",
+     "        return self.s * self.s",
+     "q = Sq(2)",
+     "q.s = 5",
+     "print(q.area)"
+    ],
+    "lineTags": {
+     "4": "property-decorator"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "area as an ordinary method, called as q.area()",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Sq:",
+      "    def __init__(self, s):",
+      "        self.s = s",
+      "    def area(self):",
+      "        return self.s * self.s",
+      "q = Sq(2)",
+      "q.s = 5",
+      "print(q.area())"
+     ]
+    }
+   },
+   {
+    "text": "area computed once in __init__ and stored",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "A stored value is computed once (4) and does not follow later changes to s; a property recomputes on every read.",
+    "code": {
+     "python": [
+      "class Sq:",
+      "    def __init__(self, s):",
+      "        self.s = s",
+      "        self.area = s * s",
+      "q = Sq(2)",
+      "q.s = 5",
+      "print(q.area)"
+     ]
+    }
+   },
+   {
+    "text": "The same property, but printing q.area()",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "A property is read WITHOUT parentheses; q.area is an int, so q.area() fails.",
+    "code": {
+     "python": [
+      "class Sq:",
+      "    def __init__(self, s):",
+      "        self.s = s",
+      "    @property",
+      "    def area(self):",
+      "        return self.s * self.s",
+      "q = Sq(2)",
+      "q.s = 5",
+      "print(q.area())"
+     ]
+    }
+   },
+   {
+    "text": "area returning self.s * 2",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "That computes a different quantity (10).",
+    "code": {
+     "python": [
+      "class Sq:",
+      "    def __init__(self, s):",
+      "        self.s = s",
+      "    @property",
+      "    def area(self):",
+      "        return self.s * 2",
+      "q = Sq(2)",
+      "q.s = 5",
+      "print(q.area)"
+     ]
+    }
+   }
+  ],
+  "explanation": "A read-only property and a method return the same value; the only difference is the call syntax.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-032",
+  "subconcepts": [
+   "information-hiding",
+   "property-decorator"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Which program prints exactly the same as the one shown?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Volume:",
+     "    def __init__(self):",
+     "        self._v = 5",
+     "    @property",
+     "    def v(self):",
+     "        return self._v",
+     "    @v.setter",
+     "    def v(self, value):",
+     "        self._v = min(10, max(0, value))",
+     "x = Volume()",
+     "for n in [3, 15, -4]:",
+     "    x.v = n",
+     "    print(x.v, end=\" \")",
+     "print()"
+    ],
+    "lineTags": {
+     "7": "information-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Explicit set_v and get_v methods with the same clamping",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Volume:",
+      "    def __init__(self):",
+      "        self._v = 5",
+      "    def get_v(self):",
+      "        return self._v",
+      "    def set_v(self, value):",
+      "        self._v = min(10, max(0, value))",
+      "x = Volume()",
+      "for n in [3, 15, -4]:",
+      "    x.set_v(n)",
+      "    print(x.get_v(), end=\" \")",
+      "print()"
+     ]
+    }
+   },
+   {
+    "text": "A plain attribute v with no setter",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "Without a setter nothing clamps the values, so 15 and −4 are stored as given.",
+    "code": {
+     "python": [
+      "class Volume:",
+      "    def __init__(self):",
+      "        self.v = 5",
+      "x = Volume()",
+      "for n in [3, 15, -4]:",
+      "    x.v = n",
+      "    print(x.v, end=\" \")",
+      "print()"
+     ]
+    }
+   },
+   {
+    "text": "The setter clamps only the upper end",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "−4 must be raised to 0 as well.",
+    "code": {
+     "python": [
+      "class Volume:",
+      "    def __init__(self):",
+      "        self._v = 5",
+      "    @property",
+      "    def v(self):",
+      "        return self._v",
+      "    @v.setter",
+      "    def v(self, value):",
+      "        self._v = min(10, value)",
+      "x = Volume()",
+      "for n in [3, 15, -4]:",
+      "    x.v = n",
+      "    print(x.v, end=\" \")",
+      "print()"
+     ]
+    }
+   },
+   {
+    "text": "The setter resets out-of-range values to 5",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "Clamping moves a value to the nearest limit, not back to a default.",
+    "code": {
+     "python": [
+      "class Volume:",
+      "    def __init__(self):",
+      "        self._v = 5",
+      "    @property",
+      "    def v(self):",
+      "        return self._v",
+      "    @v.setter",
+      "    def v(self, value):",
+      "        self._v = value if 0 <= value <= 10 else 5",
+      "x = Volume()",
+      "for n in [3, 15, -4]:",
+      "    x.v = n",
+      "    print(x.v, end=\" \")",
+      "print()"
+     ]
+    }
+   }
+  ],
+  "explanation": "A property setter and an explicit setter method can enforce exactly the same rule; the property just keeps attribute syntax.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-033",
+  "subconcepts": [
+   "name-mangling"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Which program prints exactly the same as the one shown?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Key:",
+     "    def __init__(self):",
+     "        self.__v = 3",
+     "    def bump(self):",
+     "        self.__v += 1",
+     "k = Key()",
+     "k.bump()",
+     "print(k._Key__v)"
+    ],
+    "lineTags": {
+     "3": "name-mangling"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Read the value through a method that returns self.__v",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Key:",
+      "    def __init__(self):",
+      "        self.__v = 3",
+      "    def get(self):",
+      "        return self.__v",
+      "    def bump(self):",
+      "        self.__v += 1",
+      "k = Key()",
+      "k.bump()",
+      "print(k.get())"
+     ]
+    }
+   },
+   {
+    "text": "Print k.__v instead",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "Outside the class no mangling happens, so k.__v does not exist (AttributeError).",
+    "code": {
+     "python": [
+      "class Key:",
+      "    def __init__(self):",
+      "        self.__v = 3",
+      "    def bump(self):",
+      "        self.__v += 1",
+      "k = Key()",
+      "k.bump()",
+      "print(k.__v)"
+     ]
+    }
+   },
+   {
+    "text": "Use self._v inside the class and print k._Key__v",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "A single underscore is not mangled, so _Key__v is never created.",
+    "code": {
+     "python": [
+      "class Key:",
+      "    def __init__(self):",
+      "        self._v = 3",
+      "    def bump(self):",
+      "        self._v += 1",
+      "k = Key()",
+      "k.bump()",
+      "print(k._Key__v)"
+     ]
+    }
+   },
+   {
+    "text": "Print vars(k)",
+    "misconception": "name-mangling-misread",
+    "whyWrong": "That prints the whole dictionary, {'_Key__v': 4}, not just 4.",
+    "code": {
+     "python": [
+      "class Key:",
+      "    def __init__(self):",
+      "        self.__v = 3",
+      "    def bump(self):",
+      "        self.__v += 1",
+      "k = Key()",
+      "k.bump()",
+      "print(vars(k))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Inside the class self.__v IS self._Key__v, so a method returning self.__v and an outside read of _Key__v see the same attribute.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-034",
+  "subconcepts": [
+   "property-decorator"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Which program prints exactly the same as the one shown?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Rect:",
+     "    def __init__(self, w, h):",
+     "        self.w, self.h = w, h",
+     "    @property",
+     "    def area(self):",
+     "        return self.w * self.h",
+     "r = Rect(2, 3)",
+     "first = r.area",
+     "r.w = 10",
+     "print(first, r.area)"
+    ],
+    "lineTags": {
+     "4": "property-decorator"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "area as a method area(), called each time it is needed",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Rect:",
+      "    def __init__(self, w, h):",
+      "        self.w, self.h = w, h",
+      "    def area(self):",
+      "        return self.w * self.h",
+      "r = Rect(2, 3)",
+      "first = r.area()",
+      "r.w = 10",
+      "print(first, r.area())"
+     ]
+    }
+   },
+   {
+    "text": "area as functools.cached_property",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "cached_property computes once and remembers it, so the second read still gives 6; a plain property recomputes (30).",
+    "code": {
+     "python": [
+      "import functools",
+      "class Rect:",
+      "    def __init__(self, w, h):",
+      "        self.w, self.h = w, h",
+      "    @functools.cached_property",
+      "    def area(self):",
+      "        return self.w * self.h",
+      "r = Rect(2, 3)",
+      "first = r.area",
+      "r.w = 10",
+      "print(first, r.area)"
+     ]
+    }
+   },
+   {
+    "text": "area stored in __init__",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "A stored value does not follow the change to w.",
+    "code": {
+     "python": [
+      "class Rect:",
+      "    def __init__(self, w, h):",
+      "        self.w, self.h = w, h",
+      "        self.area = w * h",
+      "r = Rect(2, 3)",
+      "first = r.area",
+      "r.w = 10",
+      "print(first, r.area)"
+     ]
+    }
+   },
+   {
+    "text": "The property, but the second read happens before r.w = 10",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "Reading before the change gives 6 again; the original reads after it.",
+    "code": {
+     "python": [
+      "class Rect:",
+      "    def __init__(self, w, h):",
+      "        self.w, self.h = w, h",
+      "    @property",
+      "    def area(self):",
+      "        return self.w * self.h",
+      "r = Rect(2, 3)",
+      "first = r.area",
+      "second = r.area",
+      "r.w = 10",
+      "print(first, second)"
+     ]
+    }
+   }
+  ],
+  "explanation": "A plain @property runs its code on every read, exactly like calling a method, so it always reflects the current fields. functools.cached_property is the one that caches.",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-035",
+  "subconcepts": [
+   "property-decorator",
+   "information-hiding"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "The setter converts whatever it receives with int(). What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Age:",
+     "    def __init__(self):",
+     "        self._years = 0",
+     "    @property",
+     "    def years(self):",
+     "        return self._years",
+     "    @years.setter",
+     "    def years(self, value):",
+     "        self._years = int(value)",
+     "a = Age()",
+     "a.years = \"41\"",
+     "a.years += 1",
+     "print(a.years, type(a.years).__name__)"
+    ],
+    "lineTags": {
+     "9": "information-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "42 int",
+    "correct": true
+   },
+   {
+    "text": "411 str",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "The setter stores int(\"41\") = 41, so += 1 is integer addition."
+   },
+   {
+    "text": "41 int",
+    "misconception": "property-cached-assumed",
+    "whyWrong": "a.years += 1 reads through the getter, adds 1, and writes back through the setter: 42."
+   },
+   {
+    "text": "41 str",
+    "misconception": "information-hiding-missed",
+    "whyWrong": "The setter's conversion runs on every assignment."
+   }
+  ],
+  "explanation": "\"41\" → 41 via the setter; a.years += 1 is a.years = a.years + 1: getter (41), + 1, setter stores int(42).",
+  "watchedVars": []
+ },
+ {
+  "id": "pyc-036",
+  "subconcepts": [
+   "single-underscore",
+   "information-hiding"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Lamp:",
+     "    def __init__(self):",
+     "        self._on = False",
+     "lamp = Lamp()",
+     "lamp._on = True",
+     "lamp._extra = 5",
+     "print(lamp._on, lamp._extra, len(vars(lamp)))"
+    ],
+    "lineTags": {
+     "5": "single-underscore"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "True 5 2",
+    "correct": true
+   },
+   {
+    "text": "False 5 2",
+    "misconception": "python-private-enforced",
+    "whyWrong": "Outside code CAN assign _on; the underscore only signals intent."
+   },
+   {
+    "text": "True 5 1",
+    "misconception": "python-private-enforced",
+    "whyWrong": "Assigning lamp._extra creates a new attribute, so there are 2."
+   },
+   {
+    "text": "True 1",
+    "misconception": "python-private-enforced",
+    "whyWrong": "The program also creates _extra and prints it."
+   }
+  ],
+  "explanation": "Python allows outside code to read, change and even create underscore attributes; there are now two attributes, _on and _extra.",
+  "watchedVars": []
+ }
+]
