@@ -1,0 +1,249 @@
+[
+ {
+  "id": "oop-in-023",
+  "subconcepts": ["multilevel-inheritance"],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "What does this program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def who(self): return \"A\"",
+     "    def hello(self): return \"hello from \" + self.who()",
+     "class B(A):",
+     "    def who(self): return \"B\"",
+     "class C(B):",
+     "    pass",
+     "print(C().hello())"
+    ],
+    "lineTags": {"4": "multilevel-inheritance", "6": "multilevel-inheritance", "3": "multilevel-inheritance"}
+   }
+  },
+  "verify": {"kind": "output"},
+  "options": [
+   {"text": "hello from B", "correct": true},
+   {"text": "hello from A", "misconception": "concept-confusion", "whyWrong": "self.who() is looked up on the object (a C), so B's override is used even though hello is defined in A."},
+   {"text": "hello from C", "misconception": "concept-confusion", "whyWrong": "C defines no who of its own; it inherits B's version, which returns B."},
+   {"text": "hello from None", "misconception": "concept-confusion", "whyWrong": "C inherits both hello (from A) and who (from B); nothing returns None."}
+  ],
+  "explanation": "C → B → A is multilevel inheritance. hello comes from A, but self.who() is resolved on the actual object: C has no who, so B's who runs and returns B.",
+  "watchedVars": []
+ },
+ {
+  "id": "oop-in-024",
+  "subconcepts": ["hierarchical-inheritance"],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Car and Bike both derive from Vehicle, whose constructor increments a shared counter. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Vehicle { static int count = 0; Vehicle() { count++; } }",
+     "class Car extends Vehicle { }",
+     "class Bike extends Vehicle { }",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        new Car(); new Bike(); new Car();",
+     "        System.out.println(Vehicle.count + \" \" + Car.count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"1": "hierarchical-inheritance", "2": "hierarchical-inheritance", "3": "hierarchical-inheritance", "7": "hierarchical-inheritance"}
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Vehicle { static int count; Vehicle() { count++; } };",
+     "int Vehicle::count = 0;",
+     "struct Car : Vehicle { };",
+     "struct Bike : Vehicle { };",
+     "int main() {",
+     "    Car c1; Bike b; Car c2;",
+     "    (void)c1; (void)b; (void)c2;",
+     "    std::cout << Vehicle::count << \" \" << Car::count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {"2": "hierarchical-inheritance", "4": "hierarchical-inheritance", "5": "hierarchical-inheritance", "9": "hierarchical-inheritance"}
+   },
+   "python": {
+    "code": [
+     "class Vehicle:",
+     "    count = 0",
+     "    def __init__(self):",
+     "        Vehicle.count += 1",
+     "class Car(Vehicle): pass",
+     "class Bike(Vehicle): pass",
+     "Car(); Bike(); Car()",
+     "print(Vehicle.count, Car.count)"
+    ],
+    "lineTags": {"4": "hierarchical-inheritance", "5": "hierarchical-inheritance", "6": "hierarchical-inheritance", "8": "hierarchical-inheritance"}
+   }
+  },
+  "verify": {"kind": "output"},
+  "options": [
+   {"text": "3 3", "correct": true},
+   {"text": "3 2", "misconception": "concept-confusion", "whyWrong": "Subclasses do not get their own copy of the counter; Car.count names the same shared counter as Vehicle.count."},
+   {"text": "2 1", "misconception": "concept-confusion", "whyWrong": "Every object runs the Vehicle constructor, including the Bike, so the count is 3."},
+   {"text": "0 0", "misconception": "concept-confusion", "whyWrong": "The inherited constructor runs for each new Car and Bike and increments the counter."}
+  ],
+  "explanation": "In hierarchical inheritance, each subclass object still runs the base constructor. The counter belongs to Vehicle and is shared, so three objects give 3, and Car.count refers to that same counter.",
+  "watchedVars": []
+ },
+ {
+  "id": "oop-in-025",
+  "subconcepts": ["multiple-inheritance"],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Report inherits from both Saver and Logger. What does this program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Logger:",
+     "    def log(self): return \"L\"",
+     "class Saver:",
+     "    def log(self): return \"S\"",
+     "    def save(self): return \"saved\"",
+     "class Report(Saver, Logger):",
+     "    pass",
+     "r = Report()",
+     "print(r.log(), r.save(), Report.__mro__[1].__name__)"
+    ],
+    "lineTags": {"6": "multiple-inheritance", "9": "multiple-inheritance"}
+   }
+  },
+  "verify": {"kind": "output"},
+  "options": [
+   {"text": "S saved Saver", "correct": true},
+   {"text": "L saved Saver", "misconception": "mro-right-to-left", "whyWrong": "Bases are searched left to right in the class header, so Saver.log is found before Logger.log."},
+   {"text": "S saved Logger", "misconception": "mro-right-to-left", "whyWrong": "The method resolution order is Report, Saver, Logger, object; index 1 is Saver."},
+   {"text": "L saved Logger", "misconception": "mro-right-to-left", "whyWrong": "This reverses the order of the bases; Saver is listed first and is searched first."}
+  ],
+  "explanation": "With multiple inheritance, Python searches bases left to right as listed: Report's MRO is Report, Saver, Logger, object. log is found in Saver first, save comes from Saver, and __mro__[1] is Saver.",
+  "watchedVars": []
+ },
+ {
+  "id": "oop-in-026",
+  "subconcepts": ["java-no-multiple-class", "multiple-inheritance"],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "Salary implements two interfaces. What happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "interface Payable { int pay(); }",
+     "interface Taxable { int tax(); }",
+     "class Salary implements Payable, Taxable {",
+     "    public int pay() { return 100; }",
+     "    public int tax() { return 10; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Salary s = new Salary();",
+     "        System.out.println(s.pay() - s.tax());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"3": "java-no-multiple-class", "1": "multiple-inheritance", "2": "multiple-inheritance"}
+   }
+  },
+  "verify": {"kind": "error_class", "outcomes": {"0": "ok", "1": "compile_error", "2": "runtime_error"}},
+  "options": [
+   {"text": "It compiles and runs, printing 90", "correct": true},
+   {"text": "Compile error: a class can implement only one interface", "misconception": "java-multiple-class-inheritance", "whyWrong": "The single-inheritance limit applies to extending classes; a class may implement any number of interfaces."},
+   {"text": "Runtime error caused by inheriting from two types", "misconception": "concept-confusion", "whyWrong": "Interface types are checked at compile time and nothing here fails at run time."}
+  ],
+  "explanation": "Java forbids extending more than one class, but a class may implement several interfaces. Salary provides both methods, so the program compiles and prints 100 − 10 = 90.",
+  "watchedVars": []
+ },
+ {
+  "id": "oop-in-027",
+  "subconcepts": ["multiple-inheritance"],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "B already derives from A. What happens when this program runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A: pass",
+     "class B(A): pass",
+     "class C(A, B): pass",
+     "print(\"built\")"
+    ],
+    "lineTags": {"3": "multiple-inheritance", "2": "multiple-inheritance"}
+   }
+  },
+  "verify": {"kind": "error_class", "outcomes": {"0": "runtime_error", "1": "ok", "2": "compile_error"}},
+  "options": [
+   {"text": "Runtime error (TypeError): no consistent method resolution order can be built", "correct": true},
+   {"text": "It prints built", "misconception": "concept-confusion", "whyWrong": "Listing A before its own subclass B makes a consistent MRO impossible, so class C cannot be created."},
+   {"text": "SyntaxError before anything runs", "misconception": "concept-confusion", "whyWrong": "The code is syntactically valid; the failure happens when the class statement executes."}
+  ],
+  "explanation": "The MRO must keep every class before its bases and respect the order of bases. Listing A before B, when B is a subclass of A, contradicts that, so Python raises TypeError while creating C.",
+  "watchedVars": []
+ },
+ {
+  "id": "oop-in-028",
+  "subconcepts": ["multilevel-inheritance", "hierarchical-inheritance"],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Class Savings extends Account, and class FixedDeposit extends Savings. Which kind of inheritance is this?",
+  "verify": {"kind": "theory"},
+  "options": [
+   {"text": "Multilevel inheritance", "correct": true},
+   {"text": "Multiple inheritance", "misconception": "concept-confusion", "whyWrong": "Multiple inheritance means one class with two or more direct parents; here each class has a single parent."},
+   {"text": "Hierarchical inheritance", "misconception": "concept-confusion", "whyWrong": "Hierarchical inheritance is several classes sharing one parent; this is a chain of parent, child and grandchild."},
+   {"text": "Hybrid inheritance", "misconception": "concept-confusion", "whyWrong": "Hybrid inheritance combines two or more kinds; a single chain is just multilevel."}
+  ],
+  "explanation": "A chain Account → Savings → FixedDeposit, where each class has exactly one parent and the parent itself has a parent, is multilevel inheritance."
+ },
+ {
+  "id": "oop-in-029",
+  "subconcepts": ["java-no-multiple-class", "multiple-inheritance"],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Why does Java forbid a class from extending two classes, while allowing it to implement several interfaces?",
+  "verify": {"kind": "theory"},
+  "options": [
+   {"text": "Two parent classes could supply conflicting state and implementations (the diamond problem); interfaces carry no instance fields, and any clash between default methods must be resolved explicitly in the class", "correct": true},
+   {"text": "The JVM can store only one parent pointer per object, so multiple inheritance is technically impossible", "misconception": "concept-confusion", "whyWrong": "This is a language design choice to avoid ambiguity, not a hardware or JVM storage limit."},
+   {"text": "Interfaces cannot declare any methods, so implementing many of them adds nothing", "misconception": "concept-confusion", "whyWrong": "Interfaces declare abstract methods and, since Java 8, may also have default and static methods."},
+   {"text": "Implementing interfaces is slower at run time, so Java limits class inheritance to keep programs fast", "misconception": "concept-confusion", "whyWrong": "The rule exists to prevent ambiguity in inherited state and behaviour, not for performance."}
+  ],
+  "explanation": "Extending two classes could bring two copies or versions of the same field or method into one class. Java avoids this by allowing one superclass. Interfaces have no instance state; if two default methods clash, the class must override and choose explicitly."
+ },
+ {
+  "id": "oop-in-030",
+  "subconcepts": ["single-inheritance", "java-no-multiple-class"],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which class header makes the program compile and print M1 says hi?",
+  "variants": {
+   "java": {
+    "code": [
+     "interface Speaker { String speak(); }",
+     "class Machine { String id() { return \"M1\"; } }",
+     "/*__BLANK__*/",
+     "    public String speak() { return id() + \" says hi\"; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Robot().speak());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {"3": "java-no-multiple-class", "4": "single-inheritance"}
+   }
+  },
+  "verify": {"kind": "fill_line", "placeholder": "/*__BLANK__*/", "expectedOutput": "M1 says hi"},
+  "options": [
+   {"text": "class Robot extends Machine implements Speaker {", "correct": true, "code": {"java": "class Robot extends Machine implements Speaker {"}},
+   {"text": "class Robot implements Speaker extends Machine {", "misconception": "concept-confusion", "whyWrong": "The extends clause must come before implements.", "code": {"java": "class Robot implements Speaker extends Machine {"}},
+   {"text": "class Robot extends Machine, Speaker {", "misconception": "java-multiple-class-inheritance", "whyWrong": "extends takes a single class; interfaces are listed after implements.", "code": {"java": "class Robot extends Machine, Speaker {"}},
+   {"text": "class Robot implements Machine, Speaker {", "misconception": "concept-confusion", "whyWrong": "Machine is a class, not an interface, so it cannot appear after implements.", "code": {"java": "class Robot implements Machine, Speaker {"}}
+  ],
+  "explanation": "A Java class extends at most one class and then lists interfaces after implements: class Robot extends Machine implements Speaker. Robot inherits id() and provides speak().",
+  "watchedVars": []
+ }
+]
