@@ -1,0 +1,1420 @@
+[
+ {
+  "id": "mem-013",
+  "subconcepts": [
+   "instance-fields",
+   "class-vs-object"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "a and b are two objects of the same class. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Counter:",
+     "    def __init__(self):",
+     "        self.count = 0",
+     "    def inc(self):",
+     "        self.count += 1",
+     "a, b = Counter(), Counter()",
+     "a.inc()",
+     "a.inc()",
+     "b.inc()",
+     "print(a.count, b.count)"
+    ],
+    "lineTags": {
+     "3": "instance-fields",
+     "6": "class-vs-object"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Counter {",
+     "        int count = 0;",
+     "        void inc() { count++; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Counter a = new Counter(), b = new Counter();",
+     "        a.inc();",
+     "        a.inc();",
+     "        b.inc();",
+     "        System.out.println(a.count + \" \" + b.count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "instance-fields",
+     "7": "class-vs-object"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Counter {",
+     "    int count = 0;",
+     "    void inc() { count++; }",
+     "};",
+     "int main() {",
+     "    Counter a, b;",
+     "    a.inc();",
+     "    a.inc();",
+     "    b.inc();",
+     "    std::cout << a.count << \" \" << b.count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "instance-fields",
+     "7": "class-vs-object"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 1",
+    "correct": true
+   },
+   {
+    "text": "3 3",
+    "misconception": "instance-fields-shared",
+    "whyWrong": "Each object has its own count; only static/class-level fields are shared."
+   },
+   {
+    "text": "2 2",
+    "misconception": "instance-fields-shared",
+    "whyWrong": "b.inc() runs once, on b's own field."
+   },
+   {
+    "text": "0 0",
+    "misconception": "concept-confusion",
+    "whyWrong": "inc changes the field of the object it is called on."
+   }
+  ],
+  "explanation": "count is an instance field: a and b each have one. a's goes to 2, b's to 1.",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-014",
+  "subconcepts": [
+   "instance-fields",
+   "this-self"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "grow computes a new size in a LOCAL variable. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Box:",
+     "    def __init__(self):",
+     "        self.size = 10",
+     "    def grow(self, by):",
+     "        size = self.size + by",
+     "        self.size += 1",
+     "        return size",
+     "b = Box()",
+     "r = b.grow(5)",
+     "print(r, b.size)"
+    ],
+    "lineTags": {
+     "5": "instance-fields",
+     "6": "this-self"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Box {",
+     "        int size = 10;",
+     "        int grow(int by) {",
+     "            int size = this.size + by;",
+     "            this.size += 1;",
+     "            return size;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Box b = new Box();",
+     "        int r = b.grow(5);",
+     "        System.out.println(r + \" \" + b.size);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "instance-fields",
+     "6": "this-self"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Box {",
+     "    int size = 10;",
+     "    int grow(int by) {",
+     "        int size = this->size + by;",
+     "        this->size += 1;",
+     "        return size;",
+     "    }",
+     "};",
+     "int main() {",
+     "    Box b;",
+     "    int r = b.grow(5);",
+     "    std::cout << r << \" \" << b.size << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "instance-fields",
+     "6": "this-self"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "15 11",
+    "correct": true
+   },
+   {
+    "text": "15 15",
+    "misconception": "local-shadows-field",
+    "whyWrong": "The local size is a separate variable; only this.size / self.size changes the field, and it gains just 1."
+   },
+   {
+    "text": "16 16",
+    "misconception": "local-shadows-field",
+    "whyWrong": "The local was computed before the field was incremented and never written back."
+   },
+   {
+    "text": "15 10",
+    "misconception": "concept-confusion",
+    "whyWrong": "this.size += 1 (self.size += 1) does change the field."
+   }
+  ],
+  "explanation": "The local size holds 10 + 5 = 15 and is returned. The field is changed only through this/self, from 10 to 11.",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-015",
+  "subconcepts": [
+   "method-call-binding",
+   "object-creation-new"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "f changes the object it receives, then points its parameter at a new object and changes that. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Account:",
+     "    def __init__(self, bal):",
+     "        self.bal = bal",
+     "def f(acc):",
+     "    acc.bal += 10",
+     "    acc = Account(0)",
+     "    acc.bal += 5",
+     "a = Account(100)",
+     "f(a)",
+     "print(a.bal)"
+    ],
+    "lineTags": {
+     "5": "method-call-binding",
+     "6": "object-creation-new"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Account {",
+     "        int bal;",
+     "        Account(int bal) { this.bal = bal; }",
+     "    }",
+     "    static void f(Account acc) {",
+     "        acc.bal += 10;",
+     "        acc = new Account(0);",
+     "        acc.bal += 5;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Account a = new Account(100);",
+     "        f(a);",
+     "        System.out.println(a.bal);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "method-call-binding",
+     "8": "object-creation-new"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Account { int bal; };",
+     "void f(Account *acc) {",
+     "    acc->bal += 10;",
+     "    Account other{0};",
+     "    acc = &other;",
+     "    acc->bal += 5;",
+     "}",
+     "int main() {",
+     "    Account a{100};",
+     "    f(&a);",
+     "    std::cout << a.bal << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "method-call-binding",
+     "6": "object-creation-new"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "110",
+    "correct": true
+   },
+   {
+    "text": "115",
+    "misconception": "pass-rebind-visible",
+    "whyWrong": "After the parameter is pointed at the new object, changes go to that object, not to a."
+   },
+   {
+    "text": "5",
+    "misconception": "pass-rebind-visible",
+    "whyWrong": "Rebinding the parameter does not replace the caller's object."
+   },
+   {
+    "text": "100",
+    "misconception": "pass-mutation-invisible",
+    "whyWrong": "The first change goes through the reference/pointer to a itself."
+   }
+  ],
+  "explanation": "acc first refers to a, so +10 changes a (110). Then acc is pointed at a different object, and +5 changes only that one.",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-016",
+  "subconcepts": [
+   "this-self",
+   "method-call-binding"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "add returns *this BY VALUE. What does the program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Counter {",
+     "    int n = 0;",
+     "    Counter add(int x) { n += x; return *this; }",
+     "};",
+     "int main() {",
+     "    Counter c;",
+     "    c.add(1).add(2);",
+     "    std::cout << c.n << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "this-self",
+     "8": "method-call-binding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1",
+    "correct": true
+   },
+   {
+    "text": "3",
+    "misconception": "cpp-return-copy",
+    "whyWrong": "That would need Counter& add(...). Returning by value gives a copy, so .add(2) changes the temporary copy."
+   },
+   {
+    "text": "0",
+    "misconception": "concept-confusion",
+    "whyWrong": "The first add is called on c itself, so c.n becomes 1."
+   },
+   {
+    "text": "2",
+    "misconception": "cpp-return-copy",
+    "whyWrong": "add(2) runs on the returned copy, not on c."
+   }
+  ],
+  "explanation": "c.add(1) changes c and returns a COPY of it. add(2) is applied to that temporary, which is then discarded. Return Counter& to chain on the same object.",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-017",
+  "subconcepts": [
+   "this-self"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The program should print 12, but it raises a TypeError. Which line is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Rect:",
+     "    def __init__(self, w, h):",
+     "        self.w, self.h = w, h",
+     "    def area():",
+     "        return self.w * self.h",
+     "print(Rect(3, 4).area())"
+    ],
+    "lineTags": {
+     "4": "this-self"
+    },
+    "bugLine": 4
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "12",
+   "fixed": {
+    "python": [
+     "class Rect:",
+     "    def __init__(self, w, h):",
+     "        self.w, self.h = w, h",
+     "    def area(self):",
+     "        return self.w * self.h",
+     "print(Rect(3, 4).area())"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "area is missing its self parameter, so the call passes one argument to a method that takes none",
+    "correct": true
+   },
+   {
+    "text": "__init__ must not assign two fields on one line",
+    "misconception": "concept-confusion",
+    "whyWrong": "Tuple assignment of two attributes is fine."
+   },
+   {
+    "text": "area must be called as Rect.area()",
+    "misconception": "self-forgotten",
+    "whyWrong": "Called that way, area would still need an object to work on."
+   },
+   {
+    "text": "The object must be stored in a variable before calling area",
+    "misconception": "object-creation-confused",
+    "whyWrong": "Calling a method on a freshly created object is allowed."
+   }
+  ],
+  "explanation": "r.area() is Rect.area(r): Python passes the object as the first argument, so every instance method needs a parameter for it (self).",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-018",
+  "subconcepts": [
+   "instance-fields",
+   "class-vs-object"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Each basket should hold its own items, so the program should print 1 1, but it prints 2 2. Which line is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Basket:",
+     "    items = []",
+     "    def add(self, x):",
+     "        self.items.append(x)",
+     "a, b = Basket(), Basket()",
+     "a.add(\"apple\")",
+     "b.add(\"pear\")",
+     "print(len(a.items), len(b.items))"
+    ],
+    "lineTags": {
+     "2": "instance-fields"
+    },
+    "bugLine": 2
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 1",
+   "fixed": {
+    "python": [
+     "class Basket:",
+     "    def __init__(self): self.items = []",
+     "    def add(self, x):",
+     "        self.items.append(x)",
+     "a, b = Basket(), Basket()",
+     "a.add(\"apple\")",
+     "b.add(\"pear\")",
+     "print(len(a.items), len(b.items))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "items is a class attribute, so every Basket shares one list; it should be created per object in __init__",
+    "correct": true
+   },
+   {
+    "text": "append should be replaced by +=",
+    "misconception": "instance-fields-shared",
+    "whyWrong": "self.items += [x] mutates the same shared list as well."
+   },
+   {
+    "text": "b must be created after a.add runs",
+    "misconception": "concept-confusion",
+    "whyWrong": "The order of creation does not matter; both see the one class-level list."
+   },
+   {
+    "text": "add must return self",
+    "misconception": "concept-confusion",
+    "whyWrong": "The return value is unused; the problem is where the list lives."
+   }
+  ],
+  "explanation": "A list assigned in the class body belongs to the class. self.items finds it there for every object, so both baskets append to the same list. self.items = [] in __init__ gives each object its own.",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-019",
+  "subconcepts": [
+   "instance-fields",
+   "this-self"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "The program should print 500, but it prints 0. What is wrong?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Account {",
+     "        int balance;",
+     "        Account(int b) {",
+     "            int balance = b;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Account(500).balance);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "instance-fields"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "500",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static class Account {",
+     "        int balance;",
+     "        Account(int b) {",
+     "            this.balance = b;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Account(500).balance);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The constructor declares a new local variable balance instead of assigning the field",
+    "correct": true
+   },
+   {
+    "text": "The constructor must return the object",
+    "misconception": "object-creation-confused",
+    "whyWrong": "Constructors have no return value; creating the object is automatic."
+   },
+   {
+    "text": "balance must be static",
+    "misconception": "static-vs-instance",
+    "whyWrong": "Static would make one balance for all accounts; the field just needs to be assigned."
+   },
+   {
+    "text": "The parameter must be named balance",
+    "misconception": "local-shadows-field",
+    "whyWrong": "Then it would shadow the field too; this.balance = balance would still be needed."
+   }
+  ],
+  "explanation": "Writing a type before the name declares a local variable that hides the field and disappears when the constructor ends. Assigning this.balance (this->balance) sets the object's field.",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-020",
+  "subconcepts": [
+   "method-call-binding",
+   "class-vs-object"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "What happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    int side = 4;",
+     "    int area() { return side * side; }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(area());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "method-call-binding",
+     "3": "class-vs-object"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error: the instance method area cannot be called from the static main without an object",
+    "correct": true
+   },
+   {
+    "text": "It prints 16",
+    "misconception": "static-vs-instance",
+    "whyWrong": "main is static, so there is no this; area needs an object, e.g. new Main().area()."
+   },
+   {
+    "text": "It compiles, then fails at run time with a NullPointerException",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The compiler already rejects the call."
+   }
+  ],
+  "explanation": "Instance members belong to objects. A static method has no current object, so it must create one (new Main().area()).",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-021",
+  "subconcepts": [
+   "instance-fields",
+   "this-self"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "What happens when this program runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Ledger:",
+     "    def __init__(self):",
+     "        self.show()",
+     "        self.total = 0",
+     "    def show(self):",
+     "        print(self.total)",
+     "Ledger()"
+    ],
+    "lineTags": {
+     "3": "this-self",
+     "4": "instance-fields"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "Runtime error (AttributeError): total does not exist yet when show reads it",
+    "correct": true
+   },
+   {
+    "text": "It prints 0",
+    "misconception": "instance-fields-shared",
+    "whyWrong": "Python attributes exist only after they are assigned; total is assigned after show runs."
+   },
+   {
+    "text": "SyntaxError before anything runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The code is valid; the error appears only when show executes."
+   }
+  ],
+  "explanation": "Python creates an instance attribute when it is first assigned. __init__ calls show before setting total, so self.total is missing.",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-022",
+  "subconcepts": [
+   "method-call-binding"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "What happens when this program is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Cell {",
+     "    int v = 1;",
+     "    int get() { return v; }",
+     "};",
+     "int main() {",
+     "    const Cell c{};",
+     "    std::cout << c.get() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "method-call-binding",
+     "8": "method-call-binding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error: get is not a const member function, so it cannot be called on a const object",
+    "correct": true
+   },
+   {
+    "text": "It prints 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "get only reads v, but without the const qualifier the compiler must assume it may modify the object."
+   },
+   {
+    "text": "It compiles but crashes when get runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The rule is checked at compile time."
+   }
+  ],
+  "explanation": "On a const object only const member functions can be called. Declaring int get() const fixes it.",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-023",
+  "subconcepts": [
+   "object-creation-new"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which line creates the object so that the program prints 5?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Point {",
+     "        int x, y;",
+     "        Point(int x, int y) { this.x = x; this.y = y; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        /*__BLANK__*/",
+     "        System.out.println(p.x + p.y);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "object-creation-new"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "5"
+  },
+  "options": [
+   {
+    "text": "Point p = new Point(2, 3);",
+    "correct": true,
+    "code": {
+     "java": "Point p = new Point(2, 3);"
+    }
+   },
+   {
+    "text": "Point p = Point(2, 3);",
+    "misconception": "object-creation-confused",
+    "whyWrong": "Java needs new to create an object; Point(2, 3) alone is a call to an undefined method.",
+    "code": {
+     "java": "Point p = Point(2, 3);"
+    }
+   },
+   {
+    "text": "Point p(2, 3);",
+    "misconception": "object-creation-confused",
+    "whyWrong": "That is C++ syntax; Java objects are always created with new.",
+    "code": {
+     "java": "Point p(2, 3);"
+    }
+   },
+   {
+    "text": "Point p = new Point;",
+    "misconception": "object-creation-confused",
+    "whyWrong": "A constructor call needs parentheses and, here, the two arguments.",
+    "code": {
+     "java": "Point p = new Point;"
+    }
+   }
+  ],
+  "explanation": "new Point(2, 3) allocates the object, runs the constructor and returns a reference stored in p.",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-024",
+  "subconcepts": [
+   "this-self",
+   "method-call-binding"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "bigger should return whichever rectangle has the larger area (the receiver on a tie). Which line completes it so that the program prints 5 2?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Rect:",
+     "    def __init__(self, w, h):",
+     "        self.w, self.h = w, h",
+     "    def area(self):",
+     "        return self.w * self.h",
+     "    def bigger(self, other):",
+     "        /*__BLANK__*/",
+     "a, b = Rect(5, 2), Rect(3, 3)",
+     "r = b.bigger(a)",
+     "print(r.w, r.h)"
+    ],
+    "lineTags": {
+     "7": "this-self"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Rect {",
+     "        int w, h;",
+     "        Rect(int w, int h) { this.w = w; this.h = h; }",
+     "        int area() { return w * h; }",
+     "        Rect bigger(Rect other) {",
+     "            /*__BLANK__*/",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Rect a = new Rect(5, 2), b = new Rect(3, 3);",
+     "        Rect r = b.bigger(a);",
+     "        System.out.println(r.w + \" \" + r.h);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "this-self"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "5 2"
+  },
+  "options": [
+   {
+    "text": "Return the receiver if its area is at least the other's, else the other",
+    "correct": true,
+    "code": {
+     "python": "return self if self.area() >= other.area() else other",
+     "java": "return this.area() >= other.area() ? this : other;"
+    }
+   },
+   {
+    "text": "Return the other if the receiver's area is at least the other's, else the receiver",
+    "misconception": "concept-confusion",
+    "whyWrong": "That returns the SMALLER rectangle.",
+    "code": {
+     "python": "return other if self.area() >= other.area() else self",
+     "java": "return this.area() >= other.area() ? other : this;"
+    }
+   },
+   {
+    "text": "Always return the receiver",
+    "misconception": "this-refers-to-class",
+    "whyWrong": "b (area 9) is the receiver, but a has area 10.",
+    "code": {
+     "python": "return self",
+     "java": "return this;"
+    }
+   },
+   {
+    "text": "Return the receiver if its height is at least the other's, else the other",
+    "misconception": "concept-confusion",
+    "whyWrong": "Heights 3 vs 2 pick b, the smaller rectangle; the comparison must use area.",
+    "code": {
+     "python": "return self if self.h >= other.h else other",
+     "java": "return this.h >= other.h ? this : other;"
+    }
+   }
+  ],
+  "explanation": "self/this is the object the method was called on (b, area 9). Comparing it with other (a, area 10) returns a, so 5 2 is printed.",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-025",
+  "subconcepts": [
+   "instance-fields",
+   "object-creation-new"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which constructor gives every Doc its own tag list, so that the program prints 1 0?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Doc:",
+     "    /*__BLANK__*/",
+     "a, b = Doc(), Doc()",
+     "a.tags.append(\"draft\")",
+     "print(len(a.tags), len(b.tags))"
+    ],
+    "lineTags": {
+     "2": "instance-fields"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 0"
+  },
+  "options": [
+   {
+    "text": "def __init__(self, tags=None): self.tags = [] if tags is None else tags",
+    "correct": true,
+    "code": {
+     "python": "def __init__(self, tags=None): self.tags = [] if tags is None else tags"
+    }
+   },
+   {
+    "text": "def __init__(self, tags=[]): self.tags = tags",
+    "misconception": "instance-fields-shared",
+    "whyWrong": "The default list is created once, when def runs, so every Doc built without an argument shares it.",
+    "code": {
+     "python": "def __init__(self, tags=[]): self.tags = tags"
+    }
+   },
+   {
+    "text": "def __init__(self): Doc.tags = []",
+    "misconception": "instance-fields-shared",
+    "whyWrong": "That sets a CLASS attribute, replaced by each new Doc and shared by all of them.",
+    "code": {
+     "python": "def __init__(self): Doc.tags = []"
+    }
+   },
+   {
+    "text": "def __init__(self): tags = []",
+    "misconception": "local-shadows-field",
+    "whyWrong": "tags is a local variable, so a.tags does not exist (AttributeError).",
+    "code": {
+     "python": "def __init__(self): tags = []"
+    }
+   }
+  ],
+  "explanation": "Each call of __init__ must create a fresh list and assign it to self. A mutable default argument or a class attribute is shared between objects.",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-026",
+  "subconcepts": [
+   "object-creation-new"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Which constructor declaration lets the program compile and print 6?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Point {",
+     "        int x, y;",
+     "        /* constructor ? */",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Point p = new Point(2, 3);",
+     "        System.out.println(p.x * p.y);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "object-creation-new"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "Point(int x, int y) { this.x = x; this.y = y; }",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Point {",
+      "        int x, y;",
+      "        Point(int x, int y) { this.x = x; this.y = y; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Point p = new Point(2, 3);",
+      "        System.out.println(p.x * p.y);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "void Point(int x, int y) { this.x = x; this.y = y; }",
+    "misconception": "object-creation-confused",
+    "whyWrong": "With a return type it is an ordinary method named Point, so new Point(2, 3) finds no matching constructor.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Point {",
+      "        int x, y;",
+      "        void Point(int x, int y) { this.x = x; this.y = y; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Point p = new Point(2, 3);",
+      "        System.out.println(p.x * p.y);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Point(int x, y) { this.x = x; this.y = y; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every parameter needs its own type.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Point {",
+      "        int x, y;",
+      "        Point(int x, y) { this.x = x; this.y = y; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Point p = new Point(2, 3);",
+      "        System.out.println(p.x * p.y);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Point(int x, int y) { this.x = x; this.y = y; return this; }",
+    "misconception": "object-creation-confused",
+    "whyWrong": "A constructor cannot return a value.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Point {",
+      "        int x, y;",
+      "        Point(int x, int y) { this.x = x; this.y = y; return this; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Point p = new Point(2, 3);",
+      "        System.out.println(p.x * p.y);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "A constructor has the class's name and no return type, not even void.",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-027",
+  "subconcepts": [
+   "this-self"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "Which method header is valid Python and lets the program print 10?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Rect:",
+     "    def __init__(self, w, h):",
+     "        self.w, self.h = w, h",
+     "    # method header ?",
+     "        return self.w * self.h",
+     "print(Rect(2, 5).area())"
+    ],
+    "lineTags": {
+     "4": "this-self"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "def area(self):",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Rect:",
+      "    def __init__(self, w, h):",
+      "        self.w, self.h = w, h",
+      "    def area(self):",
+      "        return self.w * self.h",
+      "print(Rect(2, 5).area())"
+     ]
+    }
+   },
+   {
+    "text": "def area(self)",
+    "misconception": "concept-confusion",
+    "whyWrong": "A def header must end with a colon.",
+    "code": {
+     "python": [
+      "class Rect:",
+      "    def __init__(self, w, h):",
+      "        self.w, self.h = w, h",
+      "    def area(self)",
+      "        return self.w * self.h",
+      "print(Rect(2, 5).area())"
+     ]
+    }
+   },
+   {
+    "text": "def self.area():",
+    "misconception": "self-forgotten",
+    "whyWrong": "self is a parameter, not part of the method's name.",
+    "code": {
+     "python": [
+      "class Rect:",
+      "    def __init__(self, w, h):",
+      "        self.w, self.h = w, h",
+      "    def self.area():",
+      "        return self.w * self.h",
+      "print(Rect(2, 5).area())"
+     ]
+    }
+   },
+   {
+    "text": "public def area(self):",
+    "misconception": "concept-confusion",
+    "whyWrong": "Python has no access modifiers like public.",
+    "code": {
+     "python": [
+      "class Rect:",
+      "    def __init__(self, w, h):",
+      "        self.w, self.h = w, h",
+      "    public def area(self):",
+      "        return self.w * self.h",
+      "print(Rect(2, 5).area())"
+     ]
+    }
+   }
+  ],
+  "explanation": "An instance method is an ordinary def inside the class whose first parameter receives the object (conventionally named self).",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-028",
+  "subconcepts": [
+   "method-call-binding"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "area is declared inside Rect. Which definition outside the class compiles and makes the program print 12?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Rect {",
+     "    int w, h;",
+     "    int area() const;",
+     "};",
+     "/* definition of area ? */",
+     "int main() {",
+     "    Rect r{3, 4};",
+     "    std::cout << r.area() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "method-call-binding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "int Rect::area() const { return w * h; }",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct Rect {",
+      "    int w, h;",
+      "    int area() const;",
+      "};",
+      "int Rect::area() const { return w * h; }",
+      "int main() {",
+      "    Rect r{3, 4};",
+      "    std::cout << r.area() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int area() const { return w * h; }",
+    "misconception": "this-refers-to-class",
+    "whyWrong": "Without Rect:: this is a free function: const is not allowed on it and w, h are unknown.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct Rect {",
+      "    int w, h;",
+      "    int area() const;",
+      "};",
+      "int area() const { return w * h; }",
+      "int main() {",
+      "    Rect r{3, 4};",
+      "    std::cout << r.area() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int Rect.area() const { return w * h; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "The scope operator is ::, not a dot.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct Rect {",
+      "    int w, h;",
+      "    int area() const;",
+      "};",
+      "int Rect.area() const { return w * h; }",
+      "int main() {",
+      "    Rect r{3, 4};",
+      "    std::cout << r.area() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int Rect::area() { return w * h; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "The declaration is const, so the definition must be const too; otherwise it does not match.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct Rect {",
+      "    int w, h;",
+      "    int area() const;",
+      "};",
+      "int Rect::area() { return w * h; }",
+      "int main() {",
+      "    Rect r{3, 4};",
+      "    std::cout << r.area() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Rect:: names the class the member belongs to, and the qualifiers (const) must match the declaration.",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-029",
+  "subconcepts": [
+   "method-call-binding",
+   "this-self"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Which program prints exactly the same as the one shown?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Rect:",
+     "    def __init__(self, w, h):",
+     "        self.w, self.h = w, h",
+     "    def area(self):",
+     "        return self.w * self.h",
+     "r = Rect(4, 5)",
+     "print(r.area())"
+    ],
+    "lineTags": {
+     "7": "method-call-binding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "print(Rect.area(r))",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Rect:",
+      "    def __init__(self, w, h):",
+      "        self.w, self.h = w, h",
+      "    def area(self):",
+      "        return self.w * self.h",
+      "r = Rect(4, 5)",
+      "print(Rect.area(r))"
+     ]
+    }
+   },
+   {
+    "text": "print(Rect.area())",
+    "misconception": "self-forgotten",
+    "whyWrong": "Called on the class, area receives no object, so self is missing (TypeError).",
+    "code": {
+     "python": [
+      "class Rect:",
+      "    def __init__(self, w, h):",
+      "        self.w, self.h = w, h",
+      "    def area(self):",
+      "        return self.w * self.h",
+      "r = Rect(4, 5)",
+      "print(Rect.area())"
+     ]
+    }
+   },
+   {
+    "text": "print(r.area(r))",
+    "misconception": "self-forgotten",
+    "whyWrong": "r is already passed automatically; passing it again gives one argument too many (TypeError).",
+    "code": {
+     "python": [
+      "class Rect:",
+      "    def __init__(self, w, h):",
+      "        self.w, self.h = w, h",
+      "    def area(self):",
+      "        return self.w * self.h",
+      "r = Rect(4, 5)",
+      "print(r.area(r))"
+     ]
+    }
+   },
+   {
+    "text": "print(area(r))",
+    "misconception": "this-refers-to-class",
+    "whyWrong": "area is defined inside the class, not as a global function (NameError).",
+    "code": {
+     "python": [
+      "class Rect:",
+      "    def __init__(self, w, h):",
+      "        self.w, self.h = w, h",
+      "    def area(self):",
+      "        return self.w * self.h",
+      "r = Rect(4, 5)",
+      "print(area(r))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Calling a method on an object is shorthand for calling the class's function with the object as the first argument: r.area() is Rect.area(r).",
+  "watchedVars": []
+ },
+ {
+  "id": "mem-030",
+  "subconcepts": [
+   "object-creation-new",
+   "class-vs-object"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "The constructor increments made. How many objects does it report?",
+  "variants": {
+   "python": {
+    "code": [
+     "made = 0",
+     "class Item:",
+     "    def __init__(self):",
+     "        global made",
+     "        made += 1",
+     "items = [Item() for _ in range(3)]",
+     "x = items[0]",
+     "y = Item()",
+     "print(made)"
+    ],
+    "lineTags": {
+     "5": "object-creation-new",
+     "7": "class-vs-object"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int made = 0;",
+     "    static class Item {",
+     "        Item() { made++; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Item[] items = new Item[3];",
+     "        for (int i = 0; i < 3; i++) items[i] = new Item();",
+     "        Item x = items[0];",
+     "        Item y = new Item();",
+     "        System.out.println(made + (x == y ? 100 : 0));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "object-creation-new",
+     "9": "class-vs-object"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4",
+    "correct": true
+   },
+   {
+    "text": "5",
+    "misconception": "object-creation-confused",
+    "whyWrong": "x = items[0] copies a reference; no new object is created."
+   },
+   {
+    "text": "3",
+    "misconception": "concept-confusion",
+    "whyWrong": "y is a fourth object created with the constructor."
+   },
+   {
+    "text": "1",
+    "misconception": "instance-fields-shared",
+    "whyWrong": "Each construction runs the constructor again."
+   }
+  ],
+  "explanation": "Three objects in the loop and one for y. Assigning x = items[0] makes another name for an existing object.",
+  "watchedVars": []
+ }
+]
