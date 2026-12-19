@@ -1,0 +1,1394 @@
+[
+ {
+  "id": "bst-del-020",
+  "subconcepts": [
+   "bst-delete-two-children",
+   "inorder-successor-replace",
+   "bst-delete-one-child"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "50 and then 60 are deleted (two-children nodes take their inorder successor). What does the program print (preorder)?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def delete(t, k):",
+     "    if t is None:",
+     "        return None",
+     "    if k < t.k:",
+     "        t.l = delete(t.l, k)",
+     "    elif k > t.k:",
+     "        t.r = delete(t.r, k)",
+     "    else:",
+     "        if t.l is None:",
+     "            return t.r",
+     "        if t.r is None:",
+     "            return t.l",
+     "        s = t.r",
+     "        while s.l is not None:",
+     "            s = s.l",
+     "        t.k = s.k",
+     "        t.r = delete(t.r, s.k)",
+     "    return t",
+     "def pre(t):",
+     "    return [] if t is None else [t.k] + pre(t.l) + pre(t.r)",
+     "root = None",
+     "for k in [50, 30, 70, 20, 40, 60, 80, 65]:",
+     "    root = insert(root, k)",
+     "root = delete(root, 50)",
+     "root = delete(root, 60)",
+     "print(*pre(root))"
+    ],
+    "lineTags": {
+     "20": "bst-delete-one-child",
+     "25": "inorder-successor-replace",
+     "28": "bst-delete-two-children"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "Node *del(Node *t, int k) {",
+     "    if (!t) return nullptr;",
+     "    if (k < t->k) t->l = del(t->l, k);",
+     "    else if (k > t->k) t->r = del(t->r, k);",
+     "    else {",
+     "        if (!t->l) return t->r;",
+     "        if (!t->r) return t->l;",
+     "        Node *s = t->r;",
+     "        while (s->l) s = s->l;",
+     "        t->k = s->k;",
+     "        t->r = del(t->r, s->k);",
+     "    }",
+     "    return t;",
+     "}",
+     "void pre(Node *t) {",
+     "    if (!t) return;",
+     "    std::cout << t->k << \" \";",
+     "    pre(t->l);",
+     "    pre(t->r);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 20, 40, 60, 80, 65}) root = insert(root, k);",
+     "    root = del(root, 50);",
+     "    root = del(root, 60);",
+     "    pre(root);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "bst-delete-one-child",
+     "19": "inorder-successor-replace",
+     "21": "bst-delete-two-children"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "65 30 20 40 70 80",
+    "correct": true
+   },
+   {
+    "text": "40 30 20 70 65 80",
+    "misconception": "successor-vs-predecessor",
+    "whyWrong": "This is what replacing by the inorder PREDECESSOR (largest key on the left) would give; the code walks right once, then left."
+   },
+   {
+    "text": "60 30 20 40 70 60 65 80",
+    "misconception": "bst-delete-two-children-wrong",
+    "whyWrong": "This keeps the successor's old node after copying its key; the code deletes it from the right subtree."
+   },
+   {
+    "text": "70 65 80",
+    "misconception": "bst-delete-relink-forgotten",
+    "whyWrong": "This replaces a two-children node by its right subtree and loses the left subtree."
+   }
+  ],
+  "explanation": "Deleting 50: its successor 60 is copied up and the old 60 (which had only a right child, 65) is removed. Deleting 60 (now the root): its successor 65 is copied up and the leaf 65 is removed. Preorder: 65 30 20 40 70 80.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-del-021",
+  "subconcepts": [
+   "bst-delete-leaf"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "20 is a leaf. What does the program print (preorder) after deleting it?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def delete(t, k):",
+     "    if t is None:",
+     "        return None",
+     "    if k < t.k:",
+     "        t.l = delete(t.l, k)",
+     "    elif k > t.k:",
+     "        t.r = delete(t.r, k)",
+     "    else:",
+     "        if t.l is None:",
+     "            return t.r",
+     "        if t.r is None:",
+     "            return t.l",
+     "        s = t.r",
+     "        while s.l is not None:",
+     "            s = s.l",
+     "        t.k = s.k",
+     "        t.r = delete(t.r, s.k)",
+     "    return t",
+     "def pre(t):",
+     "    return [] if t is None else [t.k] + pre(t.l) + pre(t.r)",
+     "root = None",
+     "for k in [50, 30, 70, 20, 40]:",
+     "    root = insert(root, k)",
+     "root = delete(root, 20)",
+     "print(*pre(root))"
+    ],
+    "lineTags": {
+     "20": "bst-delete-one-child",
+     "25": "inorder-successor-replace",
+     "28": "bst-delete-two-children"
+    }
+   },
+   "java": {
+    "code": [
+     "class Node { int k; Node l, r; Node(int k) { this.k = k; } }",
+     "public class Main {",
+     "    static Node insert(Node t, int k) {",
+     "        if (t == null) return new Node(k);",
+     "        if (k < t.k) t.l = insert(t.l, k);",
+     "        else t.r = insert(t.r, k);",
+     "        return t;",
+     "    }",
+     "    static Node delete(Node t, int k) {",
+     "        if (t == null) return null;",
+     "        if (k < t.k) t.l = delete(t.l, k);",
+     "        else if (k > t.k) t.r = delete(t.r, k);",
+     "        else {",
+     "            if (t.l == null) return t.r;",
+     "            if (t.r == null) return t.l;",
+     "            Node s = t.r;",
+     "            while (s.l != null) s = s.l;",
+     "            t.k = s.k;",
+     "            t.r = delete(t.r, s.k);",
+     "        }",
+     "        return t;",
+     "    }",
+     "    static void pre(Node t, StringBuilder sb) {",
+     "        if (t == null) return;",
+     "        sb.append(t.k).append(' ');",
+     "        pre(t.l, sb);",
+     "        pre(t.r, sb);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = null;",
+     "        for (int k : new int[]{50, 30, 70, 20, 40}) root = insert(root, k);",
+     "        root = delete(root, 20);",
+     "        StringBuilder sb = new StringBuilder();",
+     "        pre(root, sb);",
+     "        System.out.println(sb.toString().trim());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "14": "bst-delete-one-child",
+     "17": "inorder-successor-replace",
+     "19": "bst-delete-two-children"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "50 30 40 70",
+    "correct": true
+   },
+   {
+    "text": "50 30 20 40 70",
+    "misconception": "bst-delete-relink-forgotten",
+    "whyWrong": "Returning t.r (None) for the leaf's call makes its parent's link None, so 20 is removed."
+   },
+   {
+    "text": "30 40 50 70",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is the inorder (sorted) listing; preorder prints each node before its subtrees."
+   },
+   {
+    "text": "50 40 70",
+    "misconception": "concept-confusion",
+    "whyWrong": "Deleting a leaf only removes that leaf; 30 stays."
+   }
+  ],
+  "explanation": "A leaf has no children, so its parent's link simply becomes empty (the 'no left child' branch returns t.r, which is None). Preorder: 50 30 40 70.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-del-022",
+  "subconcepts": [
+   "bst-delete-one-child"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "30 has only a right child (40, which has children 35 and 45). What does the program print (preorder) after deleting 30?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def delete(t, k):",
+     "    if t is None:",
+     "        return None",
+     "    if k < t.k:",
+     "        t.l = delete(t.l, k)",
+     "    elif k > t.k:",
+     "        t.r = delete(t.r, k)",
+     "    else:",
+     "        if t.l is None:",
+     "            return t.r",
+     "        if t.r is None:",
+     "            return t.l",
+     "        s = t.r",
+     "        while s.l is not None:",
+     "            s = s.l",
+     "        t.k = s.k",
+     "        t.r = delete(t.r, s.k)",
+     "    return t",
+     "def pre(t):",
+     "    return [] if t is None else [t.k] + pre(t.l) + pre(t.r)",
+     "root = None",
+     "for k in [50, 30, 70, 40, 35, 45]:",
+     "    root = insert(root, k)",
+     "root = delete(root, 30)",
+     "print(*pre(root))"
+    ],
+    "lineTags": {
+     "20": "bst-delete-one-child",
+     "25": "inorder-successor-replace",
+     "28": "bst-delete-two-children"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "Node *del(Node *t, int k) {",
+     "    if (!t) return nullptr;",
+     "    if (k < t->k) t->l = del(t->l, k);",
+     "    else if (k > t->k) t->r = del(t->r, k);",
+     "    else {",
+     "        if (!t->l) return t->r;",
+     "        if (!t->r) return t->l;",
+     "        Node *s = t->r;",
+     "        while (s->l) s = s->l;",
+     "        t->k = s->k;",
+     "        t->r = del(t->r, s->k);",
+     "    }",
+     "    return t;",
+     "}",
+     "void pre(Node *t) {",
+     "    if (!t) return;",
+     "    std::cout << t->k << \" \";",
+     "    pre(t->l);",
+     "    pre(t->r);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 40, 35, 45}) root = insert(root, k);",
+     "    root = del(root, 30);",
+     "    pre(root);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "bst-delete-one-child",
+     "19": "inorder-successor-replace",
+     "21": "bst-delete-two-children"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "50 40 35 45 70",
+    "correct": true
+   },
+   {
+    "text": "50 35 40 45 70",
+    "misconception": "bst-delete-two-children-wrong",
+    "whyWrong": "That replaces 30 by its successor 35, which the code does only for two-children nodes. Here the 'no left child' branch returns 30's right child."
+   },
+   {
+    "text": "50 70",
+    "misconception": "bst-delete-relink-forgotten",
+    "whyWrong": "The whole subtree under 30 is kept: returning t.r links 40 (with 35 and 45) to 50."
+   },
+   {
+    "text": "50 40 45 70",
+    "misconception": "concept-confusion",
+    "whyWrong": "Only 30 is deleted; 35 stays as 40's left child."
+   }
+  ],
+  "explanation": "With one child, the deleted node is bypassed: delete returns 30's right child, and 50.left now points to 40 with its subtree intact. Preorder: 50 40 35 45 70.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-del-023",
+  "subconcepts": [
+   "bst-delete-two-children",
+   "inorder-successor-replace"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "The original keys 50, 30 and 70 are deleted in that order. What does the program print (preorder)?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def delete(t, k):",
+     "    if t is None:",
+     "        return None",
+     "    if k < t.k:",
+     "        t.l = delete(t.l, k)",
+     "    elif k > t.k:",
+     "        t.r = delete(t.r, k)",
+     "    else:",
+     "        if t.l is None:",
+     "            return t.r",
+     "        if t.r is None:",
+     "            return t.l",
+     "        s = t.r",
+     "        while s.l is not None:",
+     "            s = s.l",
+     "        t.k = s.k",
+     "        t.r = delete(t.r, s.k)",
+     "    return t",
+     "def pre(t):",
+     "    return [] if t is None else [t.k] + pre(t.l) + pre(t.r)",
+     "root = None",
+     "for k in [50, 30, 70, 20, 40, 60, 80]:",
+     "    root = insert(root, k)",
+     "for k in [50, 30, 70]:",
+     "    root = delete(root, k)",
+     "print(*pre(root))"
+    ],
+    "lineTags": {
+     "20": "bst-delete-one-child",
+     "25": "inorder-successor-replace",
+     "28": "bst-delete-two-children"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "Node *del(Node *t, int k) {",
+     "    if (!t) return nullptr;",
+     "    if (k < t->k) t->l = del(t->l, k);",
+     "    else if (k > t->k) t->r = del(t->r, k);",
+     "    else {",
+     "        if (!t->l) return t->r;",
+     "        if (!t->r) return t->l;",
+     "        Node *s = t->r;",
+     "        while (s->l) s = s->l;",
+     "        t->k = s->k;",
+     "        t->r = del(t->r, s->k);",
+     "    }",
+     "    return t;",
+     "}",
+     "void pre(Node *t) {",
+     "    if (!t) return;",
+     "    std::cout << t->k << \" \";",
+     "    pre(t->l);",
+     "    pre(t->r);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);",
+     "    for (int k : {50, 30, 70}) root = del(root, k);",
+     "    pre(root);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "bst-delete-one-child",
+     "19": "inorder-successor-replace",
+     "21": "bst-delete-two-children"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "60 40 20 80",
+    "correct": true
+   },
+   {
+    "text": "40 20 60 80",
+    "misconception": "successor-vs-predecessor",
+    "whyWrong": "This uses the inorder predecessor; the code takes the smallest key of the right subtree."
+   },
+   {
+    "text": "60 40 20 40 80 60 80",
+    "misconception": "bst-delete-two-children-wrong",
+    "whyWrong": "This copies the successor's key but leaves its old node in place, creating duplicates."
+   },
+   {
+    "text": "80",
+    "misconception": "bst-delete-relink-forgotten",
+    "whyWrong": "This replaces a two-children node by its right subtree and loses its left subtree."
+   }
+  ],
+  "explanation": "Delete 50: successor 60 moves up. Delete 30: it has two children, so successor 40 moves up. Delete 70: it now has only a right child, so 80 takes its place. Preorder: 60 40 20 80.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-del-024",
+  "subconcepts": [
+   "bst-delete-one-child"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Deleting 30 (which has only a right child, 40) should print 50 40 70, but the program prints 50 70. What is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def delete(t, k):",
+     "    if t is None:",
+     "        return None",
+     "    if k < t.k:",
+     "        t.l = delete(t.l, k)",
+     "    elif k > t.k:",
+     "        t.r = delete(t.r, k)",
+     "    else:",
+     "        if t.l is None:",
+     "            return t.l",
+     "        if t.r is None:",
+     "            return t.l",
+     "        s = t.r",
+     "        while s.l is not None:",
+     "            s = s.l",
+     "        t.k = s.k",
+     "        t.r = delete(t.r, s.k)",
+     "    return t",
+     "def pre(t):",
+     "    return [] if t is None else [t.k] + pre(t.l) + pre(t.r)",
+     "root = None",
+     "for k in [50, 30, 70, 40]:",
+     "    root = insert(root, k)",
+     "root = delete(root, 30)",
+     "print(*pre(root))"
+    ],
+    "lineTags": {
+     "20": "bst-delete-one-child",
+     "25": "inorder-successor-replace",
+     "28": "bst-delete-two-children"
+    },
+    "bugLine": 21
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "50 40 70",
+   "fixed": {
+    "python": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def delete(t, k):",
+     "    if t is None:",
+     "        return None",
+     "    if k < t.k:",
+     "        t.l = delete(t.l, k)",
+     "    elif k > t.k:",
+     "        t.r = delete(t.r, k)",
+     "    else:",
+     "        if t.l is None:",
+     "            return t.r",
+     "        if t.r is None:",
+     "            return t.l",
+     "        s = t.r",
+     "        while s.l is not None:",
+     "            s = s.l",
+     "        t.k = s.k",
+     "        t.r = delete(t.r, s.k)",
+     "    return t",
+     "def pre(t):",
+     "    return [] if t is None else [t.k] + pre(t.l) + pre(t.r)",
+     "root = None",
+     "for k in [50, 30, 70, 40]:",
+     "    root = insert(root, k)",
+     "root = delete(root, 30)",
+     "print(*pre(root))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "In the 'no left child' case the function returns the empty left link instead of the right child",
+    "correct": true
+   },
+   {
+    "text": "The successor loop should walk right instead of left",
+    "misconception": "bst-successor-wrong",
+    "whyWrong": "The successor loop is not reached: 30 has only one child."
+   },
+   {
+    "text": "The test k < t.k should be k > t.k",
+    "misconception": "bst-direction-swapped",
+    "whyWrong": "Smaller keys are in the left subtree, so k < t.k correctly goes left."
+   },
+   {
+    "text": "The function should not return t at the end",
+    "misconception": "concept-confusion",
+    "whyWrong": "Returning t keeps the parent's link pointing at the (possibly updated) subtree root; without it links would be lost."
+   }
+  ],
+  "explanation": "When the node has no left child, its replacement is its right child. Returning t.l (None) drops 40 along with 30.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-del-025",
+  "subconcepts": [
+   "bst-delete-two-children",
+   "inorder-successor-replace"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Deleting 50 should print 60 30 70 80, but the program prints 60 30 70 60 80. Which line is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def delete(t, k):",
+     "    if t is None:",
+     "        return None",
+     "    if k < t.k:",
+     "        t.l = delete(t.l, k)",
+     "    elif k > t.k:",
+     "        t.r = delete(t.r, k)",
+     "    else:",
+     "        if t.l is None:",
+     "            return t.r",
+     "        if t.r is None:",
+     "            return t.l",
+     "        s = t.r",
+     "        while s.l is not None:",
+     "            s = s.l",
+     "        t.k = s.k",
+     "        t.r = delete(t.r, k)",
+     "    return t",
+     "def pre(t):",
+     "    return [] if t is None else [t.k] + pre(t.l) + pre(t.r)",
+     "root = None",
+     "for k in [50, 30, 70, 60, 80]:",
+     "    root = insert(root, k)",
+     "root = delete(root, 50)",
+     "print(*pre(root))"
+    ],
+    "lineTags": {
+     "20": "bst-delete-one-child",
+     "25": "inorder-successor-replace"
+    },
+    "bugLine": 28
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "Node *del(Node *t, int k) {",
+     "    if (!t) return nullptr;",
+     "    if (k < t->k) t->l = del(t->l, k);",
+     "    else if (k > t->k) t->r = del(t->r, k);",
+     "    else {",
+     "        if (!t->l) return t->r;",
+     "        if (!t->r) return t->l;",
+     "        Node *s = t->r;",
+     "        while (s->l) s = s->l;",
+     "        t->k = s->k;",
+     "        t->r = del(t->r, k);",
+     "    }",
+     "    return t;",
+     "}",
+     "void pre(Node *t) {",
+     "    if (!t) return;",
+     "    std::cout << t->k << \" \";",
+     "    pre(t->l);",
+     "    pre(t->r);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 60, 80}) root = insert(root, k);",
+     "    root = del(root, 50);",
+     "    pre(root);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "bst-delete-one-child",
+     "19": "inorder-successor-replace"
+    },
+    "bugLine": 21
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "60 30 70 80",
+   "fixed": {
+    "python": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def delete(t, k):",
+     "    if t is None:",
+     "        return None",
+     "    if k < t.k:",
+     "        t.l = delete(t.l, k)",
+     "    elif k > t.k:",
+     "        t.r = delete(t.r, k)",
+     "    else:",
+     "        if t.l is None:",
+     "            return t.r",
+     "        if t.r is None:",
+     "            return t.l",
+     "        s = t.r",
+     "        while s.l is not None:",
+     "            s = s.l",
+     "        t.k = s.k",
+     "        t.r = delete(t.r, s.k)",
+     "    return t",
+     "def pre(t):",
+     "    return [] if t is None else [t.k] + pre(t.l) + pre(t.r)",
+     "root = None",
+     "for k in [50, 30, 70, 60, 80]:",
+     "    root = insert(root, k)",
+     "root = delete(root, 50)",
+     "print(*pre(root))"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "Node *del(Node *t, int k) {",
+     "    if (!t) return nullptr;",
+     "    if (k < t->k) t->l = del(t->l, k);",
+     "    else if (k > t->k) t->r = del(t->r, k);",
+     "    else {",
+     "        if (!t->l) return t->r;",
+     "        if (!t->r) return t->l;",
+     "        Node *s = t->r;",
+     "        while (s->l) s = s->l;",
+     "        t->k = s->k;",
+     "        t->r = del(t->r, s->k);",
+     "    }",
+     "    return t;",
+     "}",
+     "void pre(Node *t) {",
+     "    if (!t) return;",
+     "    std::cout << t->k << \" \";",
+     "    pre(t->l);",
+     "    pre(t->r);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 60, 80}) root = insert(root, k);",
+     "    root = del(root, 50);",
+     "    pre(root);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The recursive call removes the original key k instead of the successor's key, so the successor's old node stays (a duplicate)",
+    "correct": true
+   },
+   {
+    "text": "The successor should be the right child itself, without the loop",
+    "misconception": "bst-successor-wrong",
+    "whyWrong": "The successor is the smallest key in the right subtree (60, reached by walking left from 70), so the loop is needed and correct."
+   },
+   {
+    "text": "The key should be copied after the recursive call, not before",
+    "misconception": "concept-confusion",
+    "whyWrong": "The order of the copy is not the problem; the recursive call is searching for the wrong key."
+   },
+   {
+    "text": "A two-children node should be replaced by its right subtree",
+    "misconception": "bst-delete-relink-forgotten",
+    "whyWrong": "That would lose the left subtree (30)."
+   }
+  ],
+  "explanation": "After t.k = s.k, the successor's key appears twice. The fix deletes s.k from the right subtree. Searching for the original k finds nothing there (it was in the root), so the old successor node is never removed.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-del-026",
+  "subconcepts": [
+   "bst-delete-two-children",
+   "inorder-successor-replace"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which line completes the two-children case so that deleting 50 prints 55 30 70 60 65 80?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def delete(t, k):",
+     "    if t is None:",
+     "        return None",
+     "    if k < t.k:",
+     "        t.l = delete(t.l, k)",
+     "    elif k > t.k:",
+     "        t.r = delete(t.r, k)",
+     "    else:",
+     "        if t.l is None:",
+     "            return t.r",
+     "        if t.r is None:",
+     "            return t.l",
+     "        s = t.r",
+     "        while s.l is not None:",
+     "            s = s.l",
+     "        t.k = s.k",
+     "        /*__BLANK__*/",
+     "    return t",
+     "def pre(t):",
+     "    return [] if t is None else [t.k] + pre(t.l) + pre(t.r)",
+     "root = None",
+     "for k in [50, 30, 70, 60, 80, 55, 65]:",
+     "    root = insert(root, k)",
+     "root = delete(root, 50)",
+     "print(*pre(root))"
+    ],
+    "lineTags": {
+     "20": "bst-delete-one-child",
+     "25": "inorder-successor-replace",
+     "28": "bst-delete-two-children"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "Node *del(Node *t, int k) {",
+     "    if (!t) return nullptr;",
+     "    if (k < t->k) t->l = del(t->l, k);",
+     "    else if (k > t->k) t->r = del(t->r, k);",
+     "    else {",
+     "        if (!t->l) return t->r;",
+     "        if (!t->r) return t->l;",
+     "        Node *s = t->r;",
+     "        while (s->l) s = s->l;",
+     "        t->k = s->k;",
+     "        /*__BLANK__*/",
+     "    }",
+     "    return t;",
+     "}",
+     "void pre(Node *t) {",
+     "    if (!t) return;",
+     "    std::cout << t->k << \" \";",
+     "    pre(t->l);",
+     "    pre(t->r);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 60, 80, 55, 65}) root = insert(root, k);",
+     "    root = del(root, 50);",
+     "    pre(root);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "bst-delete-one-child",
+     "19": "inorder-successor-replace",
+     "21": "bst-delete-two-children"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "55 30 70 60 65 80"
+  },
+  "options": [
+   {
+    "text": "Delete the successor's key from the right subtree",
+    "correct": true,
+    "code": {
+     "python": "t.r = delete(t.r, s.k)",
+     "cpp": "t->r = del(t->r, s->k);"
+    }
+   },
+   {
+    "text": "Delete the successor's key from the left subtree",
+    "misconception": "successor-vs-predecessor",
+    "whyWrong": "The successor lives in the right subtree; searching the left finds nothing, so its old node stays as a duplicate.",
+    "code": {
+     "python": "t.l = delete(t.l, s.k)",
+     "cpp": "t->l = del(t->l, s->k);"
+    }
+   },
+   {
+    "text": "Replace the right subtree by the successor's right child",
+    "misconception": "bst-delete-relink-forgotten",
+    "whyWrong": "That throws away everything in the right subtree except the successor's right child (70, 60, 65, 80 are lost).",
+    "code": {
+     "python": "t.r = s.r",
+     "cpp": "t->r = s->r;"
+    }
+   },
+   {
+    "text": "Return the right subtree",
+    "misconception": "bst-delete-two-children-wrong",
+    "whyWrong": "Returning t.r replaces the node by its right subtree and loses the left subtree (30).",
+    "code": {
+     "python": "return t.r",
+     "cpp": "return t->r;"
+    }
+   }
+  ],
+  "explanation": "After copying the successor's key (55) into the node, the old 55 must be removed from the right subtree. It has no left child, so that recursive delete takes the easy case.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-del-027",
+  "subconcepts": [
+   "inorder-predecessor-replace",
+   "bst-delete-two-children"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "This version replaces a two-children node by its inorder PREDECESSOR. Which line starts the search so that deleting 50 prints 45 30 20 40 35 70 60?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def delete(t, k):",
+     "    if t is None:",
+     "        return None",
+     "    if k < t.k:",
+     "        t.l = delete(t.l, k)",
+     "    elif k > t.k:",
+     "        t.r = delete(t.r, k)",
+     "    else:",
+     "        if t.l is None:",
+     "            return t.r",
+     "        if t.r is None:",
+     "            return t.l",
+     "        /*__BLANK__*/",
+     "        while s.r is not None:",
+     "            s = s.r",
+     "        t.k = s.k",
+     "        t.l = delete(t.l, s.k)",
+     "    return t",
+     "def pre(t):",
+     "    return [] if t is None else [t.k] + pre(t.l) + pre(t.r)",
+     "root = None",
+     "for k in [50, 30, 70, 20, 40, 35, 45, 60]:",
+     "    root = insert(root, k)",
+     "root = delete(root, 50)",
+     "print(*pre(root))"
+    ],
+    "lineTags": {
+     "24": "inorder-predecessor-replace",
+     "25": "inorder-predecessor-replace"
+    }
+   },
+   "java": {
+    "code": [
+     "class Node { int k; Node l, r; Node(int k) { this.k = k; } }",
+     "public class Main {",
+     "    static Node insert(Node t, int k) {",
+     "        if (t == null) return new Node(k);",
+     "        if (k < t.k) t.l = insert(t.l, k);",
+     "        else t.r = insert(t.r, k);",
+     "        return t;",
+     "    }",
+     "    static Node delete(Node t, int k) {",
+     "        if (t == null) return null;",
+     "        if (k < t.k) t.l = delete(t.l, k);",
+     "        else if (k > t.k) t.r = delete(t.r, k);",
+     "        else {",
+     "            if (t.l == null) return t.r;",
+     "            if (t.r == null) return t.l;",
+     "            /*__BLANK__*/",
+     "            while (s.r != null) s = s.r;",
+     "            t.k = s.k;",
+     "            t.l = delete(t.l, s.k);",
+     "        }",
+     "        return t;",
+     "    }",
+     "    static void pre(Node t, StringBuilder sb) {",
+     "        if (t == null) return;",
+     "        sb.append(t.k).append(' ');",
+     "        pre(t.l, sb);",
+     "        pre(t.r, sb);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = null;",
+     "        for (int k : new int[]{50, 30, 70, 20, 40, 35, 45, 60}) root = insert(root, k);",
+     "        root = delete(root, 50);",
+     "        StringBuilder sb = new StringBuilder();",
+     "        pre(root, sb);",
+     "        System.out.println(sb.toString().trim());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "16": "inorder-predecessor-replace",
+     "17": "inorder-predecessor-replace"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "45 30 20 40 35 70 60"
+  },
+  "options": [
+   {
+    "text": "Start at the left child",
+    "correct": true,
+    "code": {
+     "python": "s = t.l",
+     "java": "Node s = t.l;"
+    }
+   },
+   {
+    "text": "Start at the right child",
+    "misconception": "successor-vs-predecessor",
+    "whyWrong": "Walking right from the right child finds the LARGEST key of the right subtree, which breaks the BST order when copied up.",
+    "code": {
+     "python": "s = t.r",
+     "java": "Node s = t.r;"
+    }
+   },
+   {
+    "text": "Start at the node itself",
+    "misconception": "bst-successor-wrong",
+    "whyWrong": "Walking right from the node finds the maximum of the right subtree, not the predecessor.",
+    "code": {
+     "python": "s = t",
+     "java": "Node s = t;"
+    }
+   },
+   {
+    "text": "Start at the left child's left child",
+    "misconception": "bst-successor-wrong",
+    "whyWrong": "The predecessor is reached by going left ONCE and then right as far as possible; starting further left misses it.",
+    "code": {
+     "python": "s = t.l.l",
+     "java": "Node s = t.l.l;"
+    }
+   }
+  ],
+  "explanation": "The inorder predecessor is the largest key in the left subtree: go left once, then right as far as possible (here 45). It is copied up and removed from the left subtree.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-del-028",
+  "subconcepts": [
+   "bst-delete-leaf"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "How many times is delete called in total (including recursive calls) when the leaf 20 is deleted? The program counts them.",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "calls = 0",
+     "def delete(t, k):",
+     "    global calls",
+     "    calls += 1",
+     "    if t is None:",
+     "        return None",
+     "    if k < t.k:",
+     "        t.l = delete(t.l, k)",
+     "    elif k > t.k:",
+     "        t.r = delete(t.r, k)",
+     "    else:",
+     "        if t.l is None:",
+     "            return t.r",
+     "        if t.r is None:",
+     "            return t.l",
+     "        s = t.r",
+     "        while s.l is not None:",
+     "            s = s.l",
+     "        t.k = s.k",
+     "        t.r = delete(t.r, s.k)",
+     "    return t",
+     "def pre(t):",
+     "    return [] if t is None else [t.k] + pre(t.l) + pre(t.r)",
+     "root = None",
+     "for k in [50, 30, 70, 20, 40]:",
+     "    root = insert(root, k)",
+     "root = delete(root, 20)",
+     "print(calls)"
+    ],
+    "lineTags": {
+     "15": "bst-delete-leaf",
+     "23": "bst-delete-leaf"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "int calls = 0;",
+     "Node *del(Node *t, int k) {",
+     "    calls++;",
+     "    if (!t) return nullptr;",
+     "    if (k < t->k) t->l = del(t->l, k);",
+     "    else if (k > t->k) t->r = del(t->r, k);",
+     "    else {",
+     "        if (!t->l) return t->r;",
+     "        if (!t->r) return t->l;",
+     "        Node *s = t->r;",
+     "        while (s->l) s = s->l;",
+     "        t->k = s->k;",
+     "        t->r = del(t->r, s->k);",
+     "    }",
+     "    return t;",
+     "}",
+     "void pre(Node *t) {",
+     "    if (!t) return;",
+     "    std::cout << t->k << \" \";",
+     "    pre(t->l);",
+     "    pre(t->r);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 20, 40}) root = insert(root, k);",
+     "    root = del(root, 20);",
+     "    std::cout << calls << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "bst-delete-leaf",
+     "18": "bst-delete-leaf"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3",
+    "correct": true
+   },
+   {
+    "text": "2",
+    "misconception": "concept-confusion",
+    "whyWrong": "The call on the leaf itself (where the key matches) is counted too: 50 → 30 → 20."
+   },
+   {
+    "text": "5",
+    "misconception": "bst-always-logn",
+    "whyWrong": "Deletion follows one root-to-node path; it does not visit every node."
+   },
+   {
+    "text": "4",
+    "misconception": "concept-confusion",
+    "whyWrong": "The leaf's call returns at once (t.r is None); no further call is made on an empty child."
+   }
+  ],
+  "explanation": "delete follows the search path 50 → 30 → 20: one call per node on the path. At 20 the key matches, and the 'no left child' branch returns at once.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-del-029",
+  "subconcepts": [
+   "bst-delete-two-children",
+   "inorder-successor-replace"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "How many times is delete called in total (including recursive calls) when the root 50 is deleted? The program counts them.",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "calls = 0",
+     "def delete(t, k):",
+     "    global calls",
+     "    calls += 1",
+     "    if t is None:",
+     "        return None",
+     "    if k < t.k:",
+     "        t.l = delete(t.l, k)",
+     "    elif k > t.k:",
+     "        t.r = delete(t.r, k)",
+     "    else:",
+     "        if t.l is None:",
+     "            return t.r",
+     "        if t.r is None:",
+     "            return t.l",
+     "        s = t.r",
+     "        while s.l is not None:",
+     "            s = s.l",
+     "        t.k = s.k",
+     "        t.r = delete(t.r, s.k)",
+     "    return t",
+     "def pre(t):",
+     "    return [] if t is None else [t.k] + pre(t.l) + pre(t.r)",
+     "root = None",
+     "for k in [50, 30, 80, 60, 90, 55, 70, 52, 57]:",
+     "    root = insert(root, k)",
+     "root = delete(root, 50)",
+     "print(calls)"
+    ],
+    "lineTags": {
+     "15": "bst-delete-two-children",
+     "28": "inorder-successor-replace"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "int calls = 0;",
+     "Node *del(Node *t, int k) {",
+     "    calls++;",
+     "    if (!t) return nullptr;",
+     "    if (k < t->k) t->l = del(t->l, k);",
+     "    else if (k > t->k) t->r = del(t->r, k);",
+     "    else {",
+     "        if (!t->l) return t->r;",
+     "        if (!t->r) return t->l;",
+     "        Node *s = t->r;",
+     "        while (s->l) s = s->l;",
+     "        t->k = s->k;",
+     "        t->r = del(t->r, s->k);",
+     "    }",
+     "    return t;",
+     "}",
+     "void pre(Node *t) {",
+     "    if (!t) return;",
+     "    std::cout << t->k << \" \";",
+     "    pre(t->l);",
+     "    pre(t->r);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 80, 60, 90, 55, 70, 52, 57}) root = insert(root, k);",
+     "    root = del(root, 50);",
+     "    std::cout << calls << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "bst-delete-two-children",
+     "21": "inorder-successor-replace"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5",
+    "correct": true
+   },
+   {
+    "text": "1",
+    "misconception": "bst-delete-two-children-wrong",
+    "whyWrong": "The successor loop is a while loop, not a call, but removing the successor is a recursive delete down the right subtree."
+   },
+   {
+    "text": "4",
+    "misconception": "concept-confusion",
+    "whyWrong": "Count the first call on 50 as well as the calls 80 → 60 → 55 → 52 that remove the successor."
+   },
+   {
+    "text": "9",
+    "misconception": "bst-always-logn",
+    "whyWrong": "Only the path to the successor is visited, not every node."
+   }
+  ],
+  "explanation": "The first call finds 50 with two children; the successor loop walks 80 → 60 → 55 → 52 (no calls). Then delete(t.r, 52) recurses 80 → 60 → 55 → 52, where 52 (a leaf) is removed: 1 + 4 = 5 calls.",
+  "watchedVars": []
+ }
+]

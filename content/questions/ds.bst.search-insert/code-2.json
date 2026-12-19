@@ -1,0 +1,1538 @@
+[
+ {
+  "id": "bst-si-019",
+  "subconcepts": [
+   "bst-insert",
+   "bst-shape-from-order"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "What does this program print (postorder: left subtree, right subtree, then the node)?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def post(t):",
+     "    return [] if t is None else post(t.l) + post(t.r) + [t.k]",
+     "root = None",
+     "for k in [8, 3, 10, 1, 6, 14, 4, 7, 13]:",
+     "    root = insert(root, k)",
+     "print(*post(root))"
+    ],
+    "lineTags": {
+     "7": "bst-insert",
+     "6": "bst-insert",
+     "13": "bst-shape-from-order"
+    }
+   },
+   "java": {
+    "code": [
+     "class Node { int k; Node l, r; Node(int k) { this.k = k; } }",
+     "public class Main {",
+     "    static Node insert(Node t, int k) {",
+     "        if (t == null) return new Node(k);",
+     "        if (k < t.k) t.l = insert(t.l, k);",
+     "        else t.r = insert(t.r, k);",
+     "        return t;",
+     "    }",
+     "    static void post(Node t, StringBuilder sb) {",
+     "        if (t == null) return;",
+     "        post(t.l, sb);",
+     "        post(t.r, sb);",
+     "        sb.append(t.k).append(' ');",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = null;",
+     "        for (int k : new int[]{8, 3, 10, 1, 6, 14, 4, 7, 13}) root = insert(root, k);",
+     "        StringBuilder sb = new StringBuilder();",
+     "        post(root, sb);",
+     "        System.out.println(sb.toString().trim());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "bst-insert",
+     "4": "bst-insert",
+     "11": "bst-shape-from-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 4 7 6 3 13 14 10 8",
+    "correct": true
+   },
+   {
+    "text": "8 3 1 6 4 7 10 14 13",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is preorder (node first); postorder prints the node after both subtrees."
+   },
+   {
+    "text": "1 3 4 6 7 8 10 13 14",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is inorder, which is the sorted order of the keys."
+   },
+   {
+    "text": "13 14 10 7 4 6 1 3 8",
+    "misconception": "bst-direction-swapped",
+    "whyWrong": "This tree puts larger keys on the left; insert sends smaller keys left."
+   }
+  ],
+  "explanation": "The tree is 8(3(1, 6(4, 7)), 10(—, 14(13, —))). Postorder lists both subtrees before each node: 1 4 7 6 3 13 14 10 8.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-si-020",
+  "subconcepts": [
+   "bst-duplicates-policy",
+   "bst-insert"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "This insert sends keys EQUAL to a node's key to the left (<=). 5, 3, 5, 7, 5 are inserted in that order. What does the program print (preorder)?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k <= t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "void pre(Node *t) {",
+     "    if (!t) return;",
+     "    std::cout << t->k << \" \";",
+     "    pre(t->l);",
+     "    pre(t->r);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {5, 3, 5, 7, 5}) root = insert(root, k);",
+     "    pre(root);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "bst-duplicates-policy"
+    }
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "struct Node { int k; struct Node *l, *r; };",
+     "static struct Node pool[64];",
+     "static int used = 0;",
+     "struct Node *insert(struct Node *t, int k) {",
+     "    if (!t) { pool[used].k = k; pool[used].l = pool[used].r = NULL; return &pool[used++]; }",
+     "    if (k <= t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "void pre(struct Node *t) {",
+     "    if (!t) return;",
+     "    printf(\"%d \", t->k);",
+     "    pre(t->l);",
+     "    pre(t->r);",
+     "}",
+     "int main(void) {",
+     "    struct Node *root = NULL;",
+     "    int keys[] = {5, 3, 5, 7, 5};",
+     "    for (size_t i = 0; i < sizeof keys / sizeof keys[0]; i++) root = insert(root, keys[i]);",
+     "    pre(root);",
+     "    printf(\"\\n\");",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "bst-duplicates-policy"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 3 5 5 7",
+    "correct": true
+   },
+   {
+    "text": "5 3 5 7 5",
+    "misconception": "bst-duplicates-policy",
+    "whyWrong": "That sends equal keys right (the usual k < t.k test); this code uses <=, so they go left."
+   },
+   {
+    "text": "5 3 7",
+    "misconception": "bst-duplicates-policy",
+    "whyWrong": "This insert does not skip duplicates; every 5 becomes a new node."
+   },
+   {
+    "text": "3 5 5 5 7",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is the sorted (inorder) listing, not preorder."
+   }
+  ],
+  "explanation": "Each later 5 compares equal to an existing 5 and goes left, then right past 3: the tree is 5(3(—, 5(5, —)), 7). Preorder: 5 3 5 5 7.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-si-021",
+  "subconcepts": [
+   "bst-shape-from-order"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "The same seven keys are inserted in two different orders. height counts the nodes on the longest root-to-leaf path. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def height(t):",
+     "    return 0 if t is None else 1 + max(height(t.l), height(t.r))",
+     "def build(keys):",
+     "    t = None",
+     "    for k in keys:",
+     "        t = insert(t, k)",
+     "    return t",
+     "print(height(build([4, 2, 6, 1, 3, 5, 7])), height(build([1, 2, 3, 4, 5, 6, 7])))"
+    ],
+    "lineTags": {
+     "19": "bst-shape-from-order",
+     "13": "bst-shape-from-order"
+    }
+   },
+   "java": {
+    "code": [
+     "class Node { int k; Node l, r; Node(int k) { this.k = k; } }",
+     "public class Main {",
+     "    static Node insert(Node t, int k) {",
+     "        if (t == null) return new Node(k);",
+     "        if (k < t.k) t.l = insert(t.l, k);",
+     "        else t.r = insert(t.r, k);",
+     "        return t;",
+     "    }",
+     "    static int height(Node t) {",
+     "        return t == null ? 0 : 1 + Math.max(height(t.l), height(t.r));",
+     "    }",
+     "    static Node build(int... keys) {",
+     "        Node t = null;",
+     "        for (int k : keys) t = insert(t, k);",
+     "        return t;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(height(build(4, 2, 6, 1, 3, 5, 7)) + \" \" + height(build(1, 2, 3, 4, 5, 6, 7)));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "18": "bst-shape-from-order",
+     "10": "bst-shape-from-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 7",
+    "correct": true
+   },
+   {
+    "text": "3 3",
+    "misconception": "bst-insert-restructures",
+    "whyWrong": "A plain BST does not rebalance: inserting keys in increasing order builds a chain of 7 nodes."
+   },
+   {
+    "text": "2 6",
+    "misconception": "concept-confusion",
+    "whyWrong": "height counts nodes (an empty tree has height 0), not edges."
+   },
+   {
+    "text": "7 7",
+    "misconception": "concept-confusion",
+    "whyWrong": "The first order inserts the middle key first at every level, giving a perfectly balanced tree of height 3."
+   }
+  ],
+  "explanation": "4, 2, 6, 1, 3, 5, 7 builds a complete tree (height 3). 1, 2, …, 7 makes every new key the right child of the previous one: a chain of height 7.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-si-022",
+  "subconcepts": [
+   "bst-search-path"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Which keys does the search for 6 visit, in order?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def path(t, k):",
+     "    seen = []",
+     "    while t is not None:",
+     "        seen.append(t.k)",
+     "        if k == t.k:",
+     "            break",
+     "        t = t.l if k < t.k else t.r",
+     "    return seen",
+     "root = None",
+     "for k in [8, 3, 10, 1, 6, 14]:",
+     "    root = insert(root, k)",
+     "print(*path(root, 6))"
+    ],
+    "lineTags": {
+     "18": "bst-search-path"
+    }
+   },
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "struct Node { int k; struct Node *l, *r; };",
+     "static struct Node pool[64];",
+     "static int used = 0;",
+     "struct Node *insert(struct Node *t, int k) {",
+     "    if (!t) { pool[used].k = k; pool[used].l = pool[used].r = NULL; return &pool[used++]; }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "void path(struct Node *t, int k) {",
+     "    while (t) {",
+     "        printf(\"%d \", t->k);",
+     "        if (k == t->k) break;",
+     "        t = k < t->k ? t->l : t->r;",
+     "    }",
+     "    printf(\"\\n\");",
+     "}",
+     "int main(void) {",
+     "    struct Node *root = NULL;",
+     "    int keys[] = {8, 3, 10, 1, 6, 14};",
+     "    for (size_t i = 0; i < sizeof keys / sizeof keys[0]; i++) root = insert(root, keys[i]);",
+     "    path(root, 6);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "bst-search-path"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "8 3 6",
+    "correct": true
+   },
+   {
+    "text": "8 10 6",
+    "misconception": "bst-direction-swapped",
+    "whyWrong": "6 < 8, so the search goes LEFT to 3, not right to 10."
+   },
+   {
+    "text": "8 3 1 6",
+    "misconception": "concept-confusion",
+    "whyWrong": "At 3 the search compares once and goes right (6 > 3); it never visits 1."
+   },
+   {
+    "text": "1 3 6",
+    "misconception": "concept-confusion",
+    "whyWrong": "A search always starts at the root, 8."
+   }
+  ],
+  "explanation": "6 < 8 → left to 3; 6 > 3 → right to 6; found. One comparison per level.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-si-023",
+  "subconcepts": [
+   "bst-insert",
+   "bst-search-path"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "parent_of finds the node under which a NEW key would be attached, and on which side. What does it print for 45?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def parent_of(t, k):",
+     "    par, side = None, \"\"",
+     "    while t is not None:",
+     "        par = t",
+     "        if k < t.k:",
+     "            t, side = t.l, \"L\"",
+     "        else:",
+     "            t, side = t.r, \"R\"",
+     "    return par.k, side",
+     "root = None",
+     "for k in [50, 30, 70, 20, 40, 60, 80]:",
+     "    root = insert(root, k)",
+     "print(*parent_of(root, 45))"
+    ],
+    "lineTags": {
+     "7": "bst-search-path",
+     "15": "bst-insert"
+    }
+   },
+   "java": {
+    "code": [
+     "class Node { int k; Node l, r; Node(int k) { this.k = k; } }",
+     "public class Main {",
+     "    static Node insert(Node t, int k) {",
+     "        if (t == null) return new Node(k);",
+     "        if (k < t.k) t.l = insert(t.l, k);",
+     "        else t.r = insert(t.r, k);",
+     "        return t;",
+     "    }",
+     "    static String parentOf(Node t, int k) {",
+     "        Node par = null;",
+     "        String side = \"\";",
+     "        while (t != null) {",
+     "            par = t;",
+     "            if (k < t.k) { t = t.l; side = \"L\"; }",
+     "            else { t = t.r; side = \"R\"; }",
+     "        }",
+     "        return par.k + \" \" + side;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = null;",
+     "        for (int k : new int[]{50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);",
+     "        System.out.println(parentOf(root, 45));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "14": "bst-search-path",
+     "13": "bst-insert"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <deque>",
+     "#include <string>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "std::string parentOf(Node *t, int k) {",
+     "    Node *par = nullptr;",
+     "    std::string side;",
+     "    while (t) {",
+     "        par = t;",
+     "        if (k < t->k) { t = t->l; side = \"L\"; }",
+     "        else { t = t->r; side = \"R\"; }",
+     "    }",
+     "    return std::to_string(par->k) + \" \" + side;",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);",
+     "    std::cout << parentOf(root, 45) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "bst-search-path",
+     "16": "bst-insert"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "40 R",
+    "correct": true
+   },
+   {
+    "text": "40 L",
+    "misconception": "bst-direction-swapped",
+    "whyWrong": "45 > 40, so it goes to 40's RIGHT."
+   },
+   {
+    "text": "30 R",
+    "misconception": "concept-confusion",
+    "whyWrong": "30's right child is 40, which exists, so the walk continues down to 40."
+   },
+   {
+    "text": "50 L",
+    "misconception": "bst-insert-restructures",
+    "whyWrong": "A new key is always attached at an empty link at the bottom of the search path, not near the root."
+   }
+  ],
+  "explanation": "45 < 50 → left (30); 45 > 30 → right (40); 45 > 40 → right, which is empty. So 45 becomes 40's right child.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-si-024",
+  "subconcepts": [
+   "bst-search-path",
+   "bst-property"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "search should report that 40 and 80 are in the tree and 25 is not, but it finds only 80. Which line is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def search(t, k):",
+     "    if t is None:",
+     "        return False",
+     "    if k == t.k:",
+     "        return True",
+     "    if k < t.k:",
+     "        return search(t.r, k)",
+     "    return search(t.r, k)",
+     "root = None",
+     "for k in [50, 30, 70, 20, 40, 60, 80]:",
+     "    root = insert(root, k)",
+     "print(search(root, 40), search(root, 80), search(root, 25))"
+    ],
+    "lineTags": {
+     "7": "bst-property"
+    },
+    "bugLine": 18
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "bool search(Node *t, int k) {",
+     "    if (!t) return false;",
+     "    if (k == t->k) return true;",
+     "    if (k < t->k) return search(t->r, k);",
+     "    return search(t->r, k);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);",
+     "    std::cout << std::boolalpha << search(root, 40) << \" \" << search(root, 80) << \" \" << search(root, 25) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "bst-property"
+    },
+    "bugLine": 14
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": {
+    "python": "True True False",
+    "cpp": "true true false"
+   },
+   "fixed": {
+    "python": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def search(t, k):",
+     "    if t is None:",
+     "        return False",
+     "    if k == t.k:",
+     "        return True",
+     "    if k < t.k:",
+     "        return search(t.l, k)",
+     "    return search(t.r, k)",
+     "root = None",
+     "for k in [50, 30, 70, 20, 40, 60, 80]:",
+     "    root = insert(root, k)",
+     "print(search(root, 40), search(root, 80), search(root, 25))"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "bool search(Node *t, int k) {",
+     "    if (!t) return false;",
+     "    if (k == t->k) return true;",
+     "    if (k < t->k) return search(t->l, k);",
+     "    return search(t->r, k);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);",
+     "    std::cout << std::boolalpha << search(root, 40) << \" \" << search(root, 80) << \" \" << search(root, 25) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "For a key smaller than the node's, the search goes to the right subtree instead of the left",
+    "correct": true
+   },
+   {
+    "text": "The base case should return True for an empty subtree",
+    "misconception": "concept-confusion",
+    "whyWrong": "Reaching an empty link means the key is absent, so False is right."
+   },
+   {
+    "text": "The equality test must come after the < test",
+    "misconception": "concept-confusion",
+    "whyWrong": "Testing equality first is correct; the problem is the direction taken for smaller keys."
+   },
+   {
+    "text": "The final line should search the left subtree",
+    "misconception": "bst-direction-swapped",
+    "whyWrong": "Keys larger than the node's are in the right subtree, so the last line is correct."
+   }
+  ],
+  "explanation": "Smaller keys live in the left subtree. Going right for k < t.k sends the search for 40 into 70's side, where it can never be found.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-si-025",
+  "subconcepts": [
+   "bst-insert"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "This iterative insert should make inorder print 30 50 60 70 after inserting 50, 30, 70, 60, but it prints 60 50. Which line is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *root, int k) {",
+     "    pool.push_back({k});",
+     "    Node *n = &pool.back();",
+     "    if (!root) return n;",
+     "    Node *cur = root;",
+     "    while (true) {",
+     "        if (k < cur->k) {",
+     "            if (!cur->l) { cur->l = n; return root; }",
+     "            cur = cur->l;",
+     "        } else {",
+     "            if (!cur->r) { cur->l = n; return root; }",
+     "            cur = cur->r;",
+     "        }",
+     "    }",
+     "}",
+     "void ino(Node *t) {",
+     "    if (!t) return;",
+     "    ino(t->l);",
+     "    std::cout << t->k << \" \";",
+     "    ino(t->r);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 60}) root = insert(root, k);",
+     "    ino(root);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "bst-insert",
+     "11": "bst-insert"
+    },
+    "bugLine": 15
+   },
+   "java": {
+    "code": [
+     "class Node { int k; Node l, r; Node(int k) { this.k = k; } }",
+     "public class Main {",
+     "    static Node insert(Node root, int k) {",
+     "        Node n = new Node(k);",
+     "        if (root == null) return n;",
+     "        Node cur = root;",
+     "        while (true) {",
+     "            if (k < cur.k) {",
+     "                if (cur.l == null) { cur.l = n; return root; }",
+     "                cur = cur.l;",
+     "            } else {",
+     "                if (cur.r == null) { cur.l = n; return root; }",
+     "                cur = cur.r;",
+     "            }",
+     "        }",
+     "    }",
+     "    static void ino(Node t, StringBuilder sb) {",
+     "        if (t == null) return;",
+     "        ino(t.l, sb);",
+     "        sb.append(t.k).append(' ');",
+     "        ino(t.r, sb);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = null;",
+     "        for (int k : new int[]{50, 30, 70, 60}) root = insert(root, k);",
+     "        StringBuilder sb = new StringBuilder();",
+     "        ino(root, sb);",
+     "        System.out.println(sb.toString().trim());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "bst-insert",
+     "8": "bst-insert"
+    },
+    "bugLine": 12
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "30 50 60 70",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *root, int k) {",
+     "    pool.push_back({k});",
+     "    Node *n = &pool.back();",
+     "    if (!root) return n;",
+     "    Node *cur = root;",
+     "    while (true) {",
+     "        if (k < cur->k) {",
+     "            if (!cur->l) { cur->l = n; return root; }",
+     "            cur = cur->l;",
+     "        } else {",
+     "            if (!cur->r) { cur->r = n; return root; }",
+     "            cur = cur->r;",
+     "        }",
+     "    }",
+     "}",
+     "void ino(Node *t) {",
+     "    if (!t) return;",
+     "    ino(t->l);",
+     "    std::cout << t->k << \" \";",
+     "    ino(t->r);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 60}) root = insert(root, k);",
+     "    ino(root);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "class Node { int k; Node l, r; Node(int k) { this.k = k; } }",
+     "public class Main {",
+     "    static Node insert(Node root, int k) {",
+     "        Node n = new Node(k);",
+     "        if (root == null) return n;",
+     "        Node cur = root;",
+     "        while (true) {",
+     "            if (k < cur.k) {",
+     "                if (cur.l == null) { cur.l = n; return root; }",
+     "                cur = cur.l;",
+     "            } else {",
+     "                if (cur.r == null) { cur.r = n; return root; }",
+     "                cur = cur.r;",
+     "            }",
+     "        }",
+     "    }",
+     "    static void ino(Node t, StringBuilder sb) {",
+     "        if (t == null) return;",
+     "        ino(t.l, sb);",
+     "        sb.append(t.k).append(' ');",
+     "        ino(t.r, sb);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = null;",
+     "        for (int k : new int[]{50, 30, 70, 60}) root = insert(root, k);",
+     "        StringBuilder sb = new StringBuilder();",
+     "        ino(root, sb);",
+     "        System.out.println(sb.toString().trim());",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "When the right link is empty, the new node is attached as the LEFT child, overwriting what was there",
+    "correct": true
+   },
+   {
+    "text": "The loop should stop when cur's key equals k",
+    "misconception": "bst-duplicates-policy",
+    "whyWrong": "There are no duplicate keys here, so equality never occurs."
+   },
+   {
+    "text": "cur should start at the new node, not the root",
+    "misconception": "concept-confusion",
+    "whyWrong": "The walk must start at the root to find where the key belongs."
+   },
+   {
+    "text": "The comparison should be k > cur's key for going left",
+    "misconception": "bst-direction-swapped",
+    "whyWrong": "Smaller keys go left, so k < cur's key is correct."
+   }
+  ],
+  "explanation": "70 > 50 reaches an empty right link, but the code assigns cur.l, replacing 30. 60 then does the same at 50, replacing 70. Attaching to cur.r fixes it.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-si-026",
+  "subconcepts": [
+   "bst-insert"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which line completes the 'smaller key' case so that inorder prints 20 30 40 50 70?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        /*__BLANK__*/",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def ino(t):",
+     "    return [] if t is None else ino(t.l) + [t.k] + ino(t.r)",
+     "root = None",
+     "for k in [50, 30, 70, 20, 40]:",
+     "    root = insert(root, k)",
+     "print(*ino(root))"
+    ],
+    "lineTags": {
+     "8": "bst-insert",
+     "6": "bst-insert"
+    }
+   },
+   "java": {
+    "code": [
+     "class Node { int k; Node l, r; Node(int k) { this.k = k; } }",
+     "public class Main {",
+     "    static Node insert(Node t, int k) {",
+     "        if (t == null) return new Node(k);",
+     "        if (k < t.k) {",
+     "            /*__BLANK__*/",
+     "        } else t.r = insert(t.r, k);",
+     "        return t;",
+     "    }",
+     "    static void ino(Node t, StringBuilder sb) {",
+     "        if (t == null) return;",
+     "        ino(t.l, sb);",
+     "        sb.append(t.k).append(' ');",
+     "        ino(t.r, sb);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = null;",
+     "        for (int k : new int[]{50, 30, 70, 20, 40}) root = insert(root, k);",
+     "        StringBuilder sb = new StringBuilder();",
+     "        ino(root, sb);",
+     "        System.out.println(sb.toString().trim());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "bst-insert",
+     "4": "bst-insert"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "20 30 40 50 70"
+  },
+  "options": [
+   {
+    "text": "Insert into the left subtree and store the result in the left link",
+    "correct": true,
+    "code": {
+     "python": "t.l = insert(t.l, k)",
+     "java": "t.l = insert(t.l, k);"
+    }
+   },
+   {
+    "text": "Insert into the left subtree without storing the result",
+    "misconception": "bst-insert-link-dropped",
+    "whyWrong": "When the left link is empty, the new node is returned but never attached, so 20, 30 and 40 are lost.",
+    "code": {
+     "python": "insert(t.l, k)",
+     "java": "insert(t.l, k);"
+    }
+   },
+   {
+    "text": "Insert into the left subtree but store the result in the right link",
+    "misconception": "bst-direction-swapped",
+    "whyWrong": "That overwrites the right subtree with the left one.",
+    "code": {
+     "python": "t.r = insert(t.l, k)",
+     "java": "t.r = insert(t.l, k);"
+    }
+   },
+   {
+    "text": "Replace t by the result of inserting into the left subtree",
+    "misconception": "concept-confusion",
+    "whyWrong": "Reassigning the local t loses the current node; the function then returns the wrong subtree root.",
+    "code": {
+     "python": "t = insert(t.l, k)",
+     "java": "t = insert(t.l, k);"
+    }
+   }
+  ],
+  "explanation": "The recursive call returns the (possibly new) root of the left subtree. Storing it in t.l attaches a newly created node to its parent.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-si-027",
+  "subconcepts": [
+   "bst-search-path"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which loop header completes the iterative search so that the program prints 1 0 1 (60 found, 65 absent, 50 found)?",
+  "variants": {
+   "c": {
+    "code": [
+     "#include <stdio.h>",
+     "struct Node { int k; struct Node *l, *r; };",
+     "static struct Node pool[64];",
+     "static int used = 0;",
+     "struct Node *insert(struct Node *t, int k) {",
+     "    if (!t) { pool[used].k = k; pool[used].l = pool[used].r = NULL; return &pool[used++]; }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "int find(struct Node *t, int k) {",
+     "    /*__BLANK__*/",
+     "        t = k < t->k ? t->l : t->r;",
+     "    return t != NULL;",
+     "}",
+     "int main(void) {",
+     "    struct Node *root = NULL;",
+     "    int keys[] = {50, 30, 70, 20, 40, 60, 80};",
+     "    for (size_t i = 0; i < sizeof keys / sizeof keys[0]; i++) root = insert(root, keys[i]);",
+     "    printf(\"%d %d %d\\n\", find(root, 60), find(root, 65), find(root, 50));",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "bst-search-path",
+     "13": "bst-search-path"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "bool find(Node *t, int k) {",
+     "    /*__BLANK__*/",
+     "        t = k < t->k ? t->l : t->r;",
+     "    return t != nullptr;",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);",
+     "    std::cout << find(root, 60) << \" \" << find(root, 65) << \" \" << find(root, 50) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "bst-search-path",
+     "13": "bst-search-path"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 0 1"
+  },
+  "options": [
+   {
+    "text": "while (t && t->k != k)",
+    "correct": true,
+    "code": {
+     "c": "while (t && t->k != k)",
+     "cpp": "while (t && t->k != k)"
+    }
+   },
+   {
+    "text": "while (t && t->k == k)",
+    "misconception": "concept-confusion",
+    "whyWrong": "This loops only while the key MATCHES, so for any other key it never moves, and the non-empty root makes every key look found (1 1 1).",
+    "code": {
+     "c": "while (t && t->k == k)",
+     "cpp": "while (t && t->k == k)"
+    }
+   },
+   {
+    "text": "if (t && t->k != k)",
+    "misconception": "concept-confusion",
+    "whyWrong": "An if moves down only one level and then reports whatever node it reached, so 65 is wrongly reported as found (1 1 1).",
+    "code": {
+     "c": "if (t && t->k != k)",
+     "cpp": "if (t && t->k != k)"
+    }
+   },
+   {
+    "text": "while (t && t->k < k)",
+    "misconception": "bst-direction-swapped",
+    "whyWrong": "This stops at the first node whose key is not smaller than k and reports it as found, so 65 stops at 70 and looks present (1 1 1).",
+    "code": {
+     "c": "while (t && t->k < k)",
+     "cpp": "while (t && t->k < k)"
+    }
+   }
+  ],
+  "explanation": "The walk continues while there is a node and it does not hold k. It ends either at the key (found) or at an empty link (absent).",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-si-028",
+  "subconcepts": [
+   "bst-search-path"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "65 is not in the tree. How many times is search called in total, counting the call on the empty link?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "calls = 0",
+     "def search(t, k):",
+     "    global calls",
+     "    calls += 1",
+     "    if t is None:",
+     "        return False",
+     "    if k == t.k:",
+     "        return True",
+     "    if k < t.k:",
+     "        return search(t.l, k)",
+     "    return search(t.r, k)",
+     "root = None",
+     "for k in [50, 30, 70, 20, 40, 60, 80]:",
+     "    root = insert(root, k)",
+     "search(root, 65)",
+     "print(calls)"
+    ],
+    "lineTags": {
+     "15": "bst-search-path",
+     "5": "bst-search-path"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <deque>",
+     "struct Node { int k; Node *l = nullptr, *r = nullptr; };",
+     "std::deque<Node> pool;",
+     "Node *insert(Node *t, int k) {",
+     "    if (!t) { pool.push_back({k}); return &pool.back(); }",
+     "    if (k < t->k) t->l = insert(t->l, k);",
+     "    else t->r = insert(t->r, k);",
+     "    return t;",
+     "}",
+     "int calls = 0;",
+     "bool search(Node *t, int k) {",
+     "    calls++;",
+     "    if (!t) return false;",
+     "    if (k == t->k) return true;",
+     "    if (k < t->k) return search(t->l, k);",
+     "    return search(t->r, k);",
+     "}",
+     "int main() {",
+     "    Node *root = nullptr;",
+     "    for (int k : {50, 30, 70, 20, 40, 60, 80}) root = insert(root, k);",
+     "    search(root, 65);",
+     "    std::cout << calls << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "bst-search-path",
+     "14": "bst-search-path"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4",
+    "correct": true
+   },
+   {
+    "text": "3",
+    "misconception": "concept-confusion",
+    "whyWrong": "After 50, 70 and 60 the search calls itself once more on 60's empty right link, which returns false."
+   },
+   {
+    "text": "7",
+    "misconception": "bst-always-logn",
+    "whyWrong": "A search follows one path; it does not visit all seven nodes."
+   },
+   {
+    "text": "2",
+    "misconception": "bst-direction-swapped",
+    "whyWrong": "65 > 50 goes right to 70, then left to 60, then right to an empty link: four calls."
+   }
+  ],
+  "explanation": "Calls: 50 (65 > 50, go right), 70 (65 < 70, go left), 60 (65 > 60, go right), then the empty link. 4 calls.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-si-029",
+  "subconcepts": [
+   "bst-shape-from-order",
+   "bst-insert"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "The keys 1–6 are inserted into an empty BST in two different orders. How many insert calls (including recursive ones) does each order make?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "calls = 0",
+     "def insert(t, k):",
+     "    global calls",
+     "    calls += 1",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def build(keys):",
+     "    t = None",
+     "    for k in keys:",
+     "        t = insert(t, k)",
+     "    return t",
+     "out = []",
+     "for keys in ([3, 1, 5, 2, 4, 6], [1, 2, 3, 4, 5, 6]):",
+     "    calls = 0",
+     "    build(keys)",
+     "    out.append(calls)",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "7": "bst-insert",
+     "21": "bst-shape-from-order"
+    }
+   },
+   "java": {
+    "code": [
+     "class Node { int k; Node l, r; Node(int k) { this.k = k; } }",
+     "public class Main {",
+     "    static int calls = 0;",
+     "    static Node insert(Node t, int k) {",
+     "        calls++;",
+     "        if (t == null) return new Node(k);",
+     "        if (k < t.k) t.l = insert(t.l, k);",
+     "        else t.r = insert(t.r, k);",
+     "        return t;",
+     "    }",
+     "    static int count(int... keys) {",
+     "        calls = 0;",
+     "        Node t = null;",
+     "        for (int k : keys) t = insert(t, k);",
+     "        return calls;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int a = count(3, 1, 5, 2, 4, 6);",
+     "        int b = count(1, 2, 3, 4, 5, 6);",
+     "        System.out.println(a + \" \" + b);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "bst-insert",
+     "19": "bst-shape-from-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "14 21",
+    "correct": true
+   },
+   {
+    "text": "14 14",
+    "misconception": "bst-insert-restructures",
+    "whyWrong": "Sorted input builds a chain, so each new key walks past every earlier key."
+   },
+   {
+    "text": "8 15",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each insertion also makes the final call on the empty link where the new node is created."
+   },
+   {
+    "text": "6 6",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each insertion makes one call per node on its path plus one on the empty link, not just one call."
+   }
+  ],
+  "explanation": "Inserting into a chain costs 1 + 2 + … + 6 = 21 calls. With 3, 1, 5, 2, 4, 6 the tree stays shallow: 14 calls.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-si-030",
+  "subconcepts": [
+   "bst-shape-from-order"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "t is the root of a BST. What does f(t) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(t):",
+     "    if t is None:",
+     "        return 0",
+     "    return 1 + max(f(t.l), f(t.r))"
+    ],
+    "lineTags": {
+     "4": "bst-shape-from-order"
+    },
+    "verifyCode": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def f(t):",
+     "    if t is None:",
+     "        return 0",
+     "    return 1 + max(f(t.l), f(t.r))",
+     "for keys in [[50, 30, 70, 20], [1, 2, 3, 4, 5], [8, 3, 10, 1, 6, 14, 4, 7, 13], [5]]:",
+     "    root = None",
+     "    for k in keys:",
+     "        root = insert(root, k)",
+     "    print(f(root))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The height: the number of nodes on the longest root-to-leaf path",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Node:",
+      "    def __init__(self, k):",
+      "        self.k, self.l, self.r = k, None, None",
+      "def insert(t, k):",
+      "    if t is None:",
+      "        return Node(k)",
+      "    if k < t.k:",
+      "        t.l = insert(t.l, k)",
+      "    else:",
+      "        t.r = insert(t.r, k)",
+      "    return t",
+      "def height(t):",
+      "    return 0 if t is None else 1 + max(height(t.l), height(t.r))",
+      "for keys in [[50, 30, 70, 20], [1, 2, 3, 4, 5], [8, 3, 10, 1, 6, 14, 4, 7, 13], [5]]:",
+      "    root = None",
+      "    for k in keys:",
+      "        root = insert(root, k)",
+      "    print(height(root))"
+     ]
+    }
+   },
+   {
+    "text": "The number of nodes in the tree",
+    "misconception": "concept-confusion",
+    "whyWrong": "max picks ONE subtree at each level; counting all nodes would add both subtrees.",
+    "code": {
+     "python": [
+      "class Node:",
+      "    def __init__(self, k):",
+      "        self.k, self.l, self.r = k, None, None",
+      "def insert(t, k):",
+      "    if t is None:",
+      "        return Node(k)",
+      "    if k < t.k:",
+      "        t.l = insert(t.l, k)",
+      "    else:",
+      "        t.r = insert(t.r, k)",
+      "    return t",
+      "def size(t):",
+      "    return 0 if t is None else 1 + size(t.l) + size(t.r)",
+      "for keys in [[50, 30, 70, 20], [1, 2, 3, 4, 5], [8, 3, 10, 1, 6, 14, 4, 7, 13], [5]]:",
+      "    root = None",
+      "    for k in keys:",
+      "        root = insert(root, k)",
+      "    print(size(root))"
+     ]
+    }
+   },
+   {
+    "text": "The number of leaves",
+    "misconception": "concept-confusion",
+    "whyWrong": "f adds 1 for every level on the deepest path, not for each leaf.",
+    "code": {
+     "python": [
+      "class Node:",
+      "    def __init__(self, k):",
+      "        self.k, self.l, self.r = k, None, None",
+      "def insert(t, k):",
+      "    if t is None:",
+      "        return Node(k)",
+      "    if k < t.k:",
+      "        t.l = insert(t.l, k)",
+      "    else:",
+      "        t.r = insert(t.r, k)",
+      "    return t",
+      "def leaves(t):",
+      "    if t is None:",
+      "        return 0",
+      "    if t.l is None and t.r is None:",
+      "        return 1",
+      "    return leaves(t.l) + leaves(t.r)",
+      "for keys in [[50, 30, 70, 20], [1, 2, 3, 4, 5], [8, 3, 10, 1, 6, 14, 4, 7, 13], [5]]:",
+      "    root = None",
+      "    for k in keys:",
+      "        root = insert(root, k)",
+      "    print(leaves(root))"
+     ]
+    }
+   },
+   {
+    "text": "The depth of the smallest key (nodes from the root to it)",
+    "misconception": "bst-min-is-left-child",
+    "whyWrong": "f looks at both subtrees and keeps the deeper one, not only the leftmost path.",
+    "code": {
+     "python": [
+      "class Node:",
+      "    def __init__(self, k):",
+      "        self.k, self.l, self.r = k, None, None",
+      "def insert(t, k):",
+      "    if t is None:",
+      "        return Node(k)",
+      "    if k < t.k:",
+      "        t.l = insert(t.l, k)",
+      "    else:",
+      "        t.r = insert(t.r, k)",
+      "    return t",
+      "def dmin(t):",
+      "    return 0 if t is None else 1 + dmin(t.l)",
+      "for keys in [[50, 30, 70, 20], [1, 2, 3, 4, 5], [8, 3, 10, 1, 6, 14, 4, 7, 13], [5]]:",
+      "    root = None",
+      "    for k in keys:",
+      "        root = insert(root, k)",
+      "    print(dmin(root))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Each call returns 1 plus the larger of its subtrees' results, so f gives the number of nodes on the deepest path, the tree's height.",
+  "watchedVars": []
+ },
+ {
+  "id": "bst-si-031",
+  "subconcepts": [
+   "bst-property",
+   "bst-search-path"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "t is the root of a BST of distinct keys and lo ≤ hi. What does f(t, lo, hi) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(t, lo, hi):",
+     "    if t is None:",
+     "        return 0",
+     "    if t.k < lo:",
+     "        return f(t.r, lo, hi)",
+     "    if t.k > hi:",
+     "        return f(t.l, lo, hi)",
+     "    return 1 + f(t.l, lo, hi) + f(t.r, lo, hi)"
+    ],
+    "lineTags": {
+     "4": "bst-property",
+     "6": "bst-property"
+    },
+    "verifyCode": [
+     "class Node:",
+     "    def __init__(self, k):",
+     "        self.k, self.l, self.r = k, None, None",
+     "def insert(t, k):",
+     "    if t is None:",
+     "        return Node(k)",
+     "    if k < t.k:",
+     "        t.l = insert(t.l, k)",
+     "    else:",
+     "        t.r = insert(t.r, k)",
+     "    return t",
+     "def f(t, lo, hi):",
+     "    if t is None:",
+     "        return 0",
+     "    if t.k < lo:",
+     "        return f(t.r, lo, hi)",
+     "    if t.k > hi:",
+     "        return f(t.l, lo, hi)",
+     "    return 1 + f(t.l, lo, hi) + f(t.r, lo, hi)",
+     "for keys in [[50, 30, 70, 20, 40, 60, 80], [8, 3, 10, 1, 6, 14, 4, 7, 13], [1, 2, 3, 4, 5, 6]]:",
+     "    root = None",
+     "    for k in keys:",
+     "        root = insert(root, k)",
+     "    print(f(root, 4, 60))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of keys k with lo ≤ k ≤ hi",
+    "correct": true,
+    "code": {
+     "python": [
+      "for keys in [[50, 30, 70, 20, 40, 60, 80], [8, 3, 10, 1, 6, 14, 4, 7, 13], [1, 2, 3, 4, 5, 6]]:",
+      "    print(sum(4 <= k <= 60 for k in keys))"
+     ]
+    }
+   },
+   {
+    "text": "The number of keys strictly between lo and hi",
+    "misconception": "concept-confusion",
+    "whyWrong": "A key equal to lo or hi is neither < lo nor > hi, so it is counted.",
+    "code": {
+     "python": [
+      "for keys in [[50, 30, 70, 20, 40, 60, 80], [8, 3, 10, 1, 6, 14, 4, 7, 13], [1, 2, 3, 4, 5, 6]]:",
+      "    print(sum(4 < k < 60 for k in keys))"
+     ]
+    }
+   },
+   {
+    "text": "The number of keys ≤ hi",
+    "misconception": "concept-confusion",
+    "whyWrong": "Keys below lo are skipped: f only follows t.r from such a node, without counting it.",
+    "code": {
+     "python": [
+      "for keys in [[50, 30, 70, 20, 40, 60, 80], [8, 3, 10, 1, 6, 14, 4, 7, 13], [1, 2, 3, 4, 5, 6]]:",
+      "    print(sum(k <= 60 for k in keys))"
+     ]
+    }
+   },
+   {
+    "text": "The sum of the keys in [lo, hi]",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each node in range adds 1, not its key.",
+    "code": {
+     "python": [
+      "for keys in [[50, 30, 70, 20, 40, 60, 80], [8, 3, 10, 1, 6, 14, 4, 7, 13], [1, 2, 3, 4, 5, 6]]:",
+      "    print(sum(k for k in keys if 4 <= k <= 60))"
+     ]
+    }
+   }
+  ],
+  "explanation": "If a node is below lo, its whole left subtree is too, so only the right side is searched (and vice versa). Nodes inside the range add 1. f counts the keys in [lo, hi] while skipping subtrees that cannot contain any.",
+  "watchedVars": []
+ }
+]
