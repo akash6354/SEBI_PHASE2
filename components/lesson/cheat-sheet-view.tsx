@@ -17,7 +17,7 @@ export async function CheatSheetView({ lesson, kinds = ["cheat-sheet"] }: { less
         components={{
           Section: ({ kind, children }: { kind: string; children: ReactNode }) => (kinds.includes(kind) ? <>{children}</> : null),
           CheatSheet: pass, Trap: ({ title, children }: { title: string; children: ReactNode }) => <div><b>{title}.</b> {children}</div>,
-          Callout: pass, WorkedExample: none, StackViz: none, CheckYourself: none,
+          Callout: pass, WorkedExample: none, StackViz: none, TreeViz: none, CheckYourself: none,
         }}
       />
     </div>

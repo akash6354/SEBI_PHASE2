@@ -1,28 +1,48 @@
 /**
- * Compiles every lesson MDX with the same options the app uses, and fails loudly on any parse error.
- * (A lesson that does not compile returns HTTP 500 on its topic page.)
+ * Compiles and renders every lesson MDX the way the topic page does; exits 1 on any failure.
+ * (A lesson that fails returns HTTP 500 on its topic page and breaks the revision page.)
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { compile } from "@mdx-js/mdx";
+import { evaluate } from "@mdx-js/mdx";
 import remarkGfm from "remark-gfm";
+import * as runtime from "react/jsx-runtime";
+import { createElement, Fragment, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const Pass = ({ children }: { children?: ReactNode }) => createElement(Fragment, null, children ?? null);
+const STUBS = {
+  Section: Pass, WorkedExample: Pass, StackViz: Pass, TreeViz: Pass,
+  Callout: Pass, Trap: Pass, CheatSheet: Pass, CheckYourself: Pass,
+};
+
+function lessonBody(raw: string): string {
+  return raw.replace(/^---[\s\S]*?---\s*/, "");
+}
+
+/** Returns null when the lesson renders, else "line:col message". */
+async function checkLesson(body: string): Promise<string | null> {
+  try {
+    const mod = await evaluate(body, { ...runtime, development: false, remarkPlugins: [remarkGfm] } as Parameters<typeof evaluate>[1]);
+    const Content = mod.default as (p: { components: Record<string, unknown> }) => ReactNode;
+    renderToStaticMarkup(createElement(Content, { components: STUBS }));
+    return null;
+  } catch (e) {
+    const err = e as { line?: number; column?: number; reason?: string; message?: string };
+    return `${err.line ?? "?"}:${err.column ?? "?"} ${err.reason ?? err.message}`;
+  }
+}
+
 
 async function main() {
   const dir = join(process.cwd(), "content", "lessons");
-  const failures: string[] = [];
   const files = readdirSync(dir).filter((x) => x.endsWith(".mdx")).sort();
+  const failures: string[] = [];
   for (const f of files) {
-    const raw = readFileSync(join(dir, f), "utf8");
-    const body = raw.replace(/^---[\s\S]*?---\s*/, "");
-    try {
-      await compile(body, { remarkPlugins: [remarkGfm] });
-    } catch (e) {
-      const err = e as { line?: number; column?: number; reason?: string; message?: string };
-      const line = err.line ? body.split("\n")[err.line - 1] ?? "" : "";
-      failures.push(`${f}:${err.line ?? "?"}:${err.column ?? "?"} ${err.reason ?? err.message}\n    ${line.trim().slice(0, 160)}`);
-    }
+    const err = await checkLesson(lessonBody(readFileSync(join(dir, f), "utf8")));
+    if (err) failures.push(`${f}:${err}`);
   }
-  console.log(`lessons compiled: ${files.length - failures.length}/${files.length}`);
+  console.log(`lessons rendered: ${files.length - failures.length}/${files.length}`);
   if (failures.length) {
     console.log(failures.join("\n"));
     process.exit(1);

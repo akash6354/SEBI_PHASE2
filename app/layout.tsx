@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import Script from "next/script";
+import { cookies } from "next/headers";
+import { THEME_COOKIE, isDarkTheme } from "@/lib/theme";
 import { Providers } from "@/components/providers";
 import "./globals.css";
 
@@ -26,14 +27,11 @@ export const viewport: Viewport = {
 };
 
 // Dark by default; a stored "light" preference is applied before first paint.
-const themeScript = `try{if(localStorage.getItem('dryrun_theme')==='light'){document.documentElement.classList.remove('dark')}}catch(e){}`;
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const dark = isDarkTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="en" className={`dark ${geistSans.variable} ${geistMono.variable} ${literata.variable} h-full antialiased`} suppressHydrationWarning>
-      <head>
-        <Script id="theme-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+    <html lang="en" className={`${dark ? "dark " : ""}${geistSans.variable} ${geistMono.variable} ${literata.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
       </body>

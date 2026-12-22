@@ -50,7 +50,7 @@ export default async function Dashboard() {
         <header>
           <h1 className="text-3xl">{greeting(settings.timeZone)}, {user.username}.</h1>
           <p className="mt-1 text-muted-foreground">
-            {daysLeft !== null ? <>{daysLeft} days until the exam.</> : <Link href="/settings" className="underline underline-offset-2 hover:text-foreground">Set your exam date</Link>}
+            {daysLeft !== null ? <>{daysLeft} days until the exam.</> : <><Link href="/settings" className="underline underline-offset-2 hover:text-foreground">Set your exam date</Link>.</>}
             {activity.streak > 0 && <> You have studied {activity.streak} day{activity.streak === 1 ? "" : "s"} in a row.</>}
           </p>
         </header>

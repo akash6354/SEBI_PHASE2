@@ -11,7 +11,7 @@ import { readExamConfig, paper } from "@/lib/exam-config";
 import { AccuracyBars, TrendLine } from "@/components/charts";
 import { cn } from "@/lib/utils";
 
-export const metadata = { title: "Analytics" };
+export const metadata = { title: "Progress" };
 
 const LANG: Record<string, string> = { c: "C", cpp: "C++", java: "Java", python: "Python", any: "Neutral" };
 const DIFF: Record<string, string> = { easy: "Easy", medium: "Medium", hard: "Hard", exam_plus: "Exam+" };
@@ -64,7 +64,10 @@ export default async function AnalyticsPage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-semibold">Analytics</h1>
+      <div>
+        <h1 className="text-3xl">Progress</h1>
+        <p className="mt-1 text-muted-foreground">How your accuracy, speed and coverage are moving, and where marks are being lost.</p>
+      </div>
       <div className="grid gap-3 sm:grid-cols-4">
         <Tile label="Readiness" value={`${ready.score}`} sub={`mastery ${Math.round(ready.parts.mastery * 100)}% · retention ${Math.round(ready.parts.retention * 100)}% · ${doubts.length} open doubts`} />
         <Tile label="Projected Phase 2" value={proj ? `${proj.total.toFixed(1)}%` : "—"} sub={proj ? `P1 ${proj.p1?.toFixed(0) ?? "—"}% · P2 ${proj.p2?.toFixed(0) ?? "—"}% · ${proj.passAll ? "clears cutoffs" : "below a cutoff"}` : "take a mock"} bad={!!proj && !proj.passAll} />

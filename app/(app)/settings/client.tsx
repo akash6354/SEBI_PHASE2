@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { switchUserAction, saveSettingsAction, saveExamConfigAction } from "./actions";
 import type { UserSettings } from "@/lib/settings";
+import { saveTheme } from "@/lib/theme";
 
 export function SwitchUserButton() {
   const [pending, start] = useTransition();
@@ -104,8 +105,7 @@ export function ThemeSetting() {
   const [dark, setDark] = useState(true);
   useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
   const set = (d: boolean) => {
-    document.documentElement.classList.toggle("dark", d);
-    try { localStorage.setItem("dryrun_theme", d ? "dark" : "light"); } catch {}
+    saveTheme(d);
     setDark(d);
   };
   return (

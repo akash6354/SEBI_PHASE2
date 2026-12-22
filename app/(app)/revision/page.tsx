@@ -18,21 +18,33 @@ export default async function RevisionPage({ searchParams }: PageProps<"/revisio
   const shown = only ? lessons.filter((l) => l.nodeId === only) : lessons;
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center gap-2 no-print">
-        <h1 className="text-2xl font-semibold">Revision</h1>
-        <div className="ml-auto flex flex-wrap gap-2 text-sm">
-          <Link href="/revision/cards" className="rounded-lg border px-3 py-1.5 hover:bg-muted">Flashcards {due.length ? `(${due.length} due)` : ""}</Link>
-          <Link href="/revision/complexity" className="rounded-lg border px-3 py-1.5 hover:bg-muted">Complexity table</Link>
-          <Link href="/revision/traps" className="rounded-lg border px-3 py-1.5 hover:bg-muted">Language traps</Link>
-          <Link href="/revision/mistakes" className="rounded-lg border px-3 py-1.5 hover:bg-muted">My mistakes this week</Link>
-          <PrintButton />
+      <div className="space-y-4 no-print">
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <h1 className="text-3xl">Revision</h1>
+            <p className="mt-1 text-muted-foreground">Short, repeatable material for the days between lessons and the last weeks before the exam.</p>
+          </div>
+          <span className="ml-auto"><PrintButton /></span>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { href: "/revision/cards", title: "Flashcards", note: due.length ? `${due.length} due today` : "Nothing due today", hot: due.length > 0 },
+            { href: "/revision/complexity", title: "Complexity table", note: "Time and space of every structure and algorithm" },
+            { href: "/revision/traps", title: "Language traps", note: "C, C++, Java and Python behaviours that catch people" },
+            { href: "/revision/mistakes", title: "My mistakes this week", note: "What you got wrong, grouped by cause" },
+          ].map((t) => (
+            <Link key={t.href} href={t.href} className={"rounded-lg border bg-card px-4 py-3 hover:border-primary/60" + (t.hot ? " border-primary/50" : "")}>
+              <span className="block font-medium">{t.title}</span>
+              <span className={"block text-sm " + (t.hot ? "text-primary" : "text-muted-foreground")}>{t.note}</span>
+            </Link>
+          ))}
         </div>
       </div>
-      <h2 className="text-lg font-semibold">Cheat sheets ({lessons.length})</h2>
+      <h2 className="font-serif text-2xl font-semibold">Cheat sheets <span className="font-sans text-base font-normal text-muted-foreground">{lessons.length}</span></h2>
       {shown.length === 0 && <p className="text-muted-foreground">Cheat sheets appear as lessons are written.</p>}
       {shown.map((l) => (
-        <section key={l.nodeId} className="rounded-xl border p-4 print:break-inside-avoid">
-          <h3 className="mb-1 font-semibold"><Link href={`/topic/${l.nodeId}`} className="hover:underline">{syl.byId.get(l.nodeId)?.title ?? l.title}</Link></h3>
+        <section key={l.nodeId} className="rounded-xl border bg-card p-5 print:break-inside-avoid">
+          <h3 className="mb-2 font-serif text-lg font-semibold"><Link href={`/topic/${l.nodeId}`} className="hover:underline">{syl.byId.get(l.nodeId)?.title ?? l.title}</Link></h3>
           <CheatSheetView lesson={l} />
         </section>
       ))}
