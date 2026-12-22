@@ -1,0 +1,479 @@
+[
+ {
+  "id": "ilc-012",
+  "subconcepts": [
+   "index-tradeoffs"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Why does an index on a column with very few distinct values (for example gender) rarely speed up queries on it?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Each value matches a large share of the rows, so fetching them through the index costs about as much as, or more than, a full scan",
+    "correct": true
+   },
+   {
+    "text": "Indexes cannot be built on such columns",
+    "misconception": "index-always-faster",
+    "whyWrong": "They can; they just help little."
+   },
+   {
+    "text": "Such indexes are always faster",
+    "misconception": "index-always-faster",
+    "whyWrong": "Low selectivity makes them slow."
+   },
+   {
+    "text": "The column cannot be compared",
+    "misconception": "index-always-faster",
+    "whyWrong": "Equality works fine."
+   }
+  ],
+  "explanation": "Indexes pay off for selective predicates."
+ },
+ {
+  "id": "ilc-013",
+  "subconcepts": [
+   "range-query-index"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Which statement about a HASH index is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "It finds equality matches in about one bucket read, but cannot help range queries",
+    "correct": true
+   },
+   {
+    "text": "It is ideal for BETWEEN queries",
+    "misconception": "index-always-faster",
+    "whyWrong": "Hashing scatters neighbouring keys."
+   },
+   {
+    "text": "It keeps the keys sorted",
+    "misconception": "index-always-faster",
+    "whyWrong": "Hash buckets have no key order."
+   },
+   {
+    "text": "It is slower than a full scan for equality",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Equality is its strength."
+   }
+  ],
+  "explanation": "B+ trees serve both equality and ranges."
+ },
+ {
+  "id": "ilc-014",
+  "subconcepts": [
+   "range-query-index"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "How does a B+ tree answer WHERE key BETWEEN 40 AND 90?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Descend to the leaf for 40, then follow the leaf links until a key exceeds 90",
+    "correct": true
+   },
+   {
+    "text": "Search separately for every value from 40 to 90",
+    "misconception": "index-scan-cost",
+    "whyWrong": "One descent is enough; the leaves are linked."
+   },
+   {
+    "text": "Scan the whole table",
+    "misconception": "index-always-faster",
+    "whyWrong": "The index narrows the range."
+   },
+   {
+    "text": "Hash 40 and 90",
+    "misconception": "index-always-faster",
+    "whyWrong": "B+ trees are ordered, not hashed."
+   }
+  ],
+  "explanation": "Cost ≈ height + number of leaf (and data) blocks in the range."
+ },
+ {
+  "id": "ilc-015",
+  "subconcepts": [
+   "range-query-index"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "A range matches 1,000 rows. Why is a CLUSTERED index usually much cheaper here than an UNCLUSTERED one?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The matching rows are stored together in a few consecutive blocks, while unclustered matches may need one block read each",
+    "correct": true
+   },
+   {
+    "text": "Clustered indexes are shorter",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Height is similar; row placement is the difference."
+   },
+   {
+    "text": "Unclustered indexes cannot do ranges",
+    "misconception": "index-scan-cost",
+    "whyWrong": "They can, but with scattered reads."
+   },
+   {
+    "text": "They cost the same",
+    "misconception": "index-scan-cost",
+    "whyWrong": "The data-block reads differ hugely."
+   }
+  ],
+  "explanation": "With 50 rows per block: about 20 reads versus up to 1,000."
+ },
+ {
+  "id": "ilc-016",
+  "subconcepts": [
+   "index-tradeoffs"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "What is a covering index for a query?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "An index that contains every column the query needs, so the table itself is never read",
+    "correct": true
+   },
+   {
+    "text": "An index on every column of the table",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "Only the query's columns must be present."
+   },
+   {
+    "text": "An index that covers the whole disk",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "The term is about the query's columns."
+   },
+   {
+    "text": "The primary key index",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "It covers only queries that need just the key."
+   }
+  ],
+  "explanation": "Index-only scans avoid data-block reads."
+ },
+ {
+  "id": "ilc-017",
+  "subconcepts": [
+   "index-tradeoffs"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "There is a B-tree index on name. Why can WHERE UPPER(name) = 'RAVI' usually not use it?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The index is ordered by name, not by UPPER(name); a function-based (expression) index would be needed",
+    "correct": true
+   },
+   {
+    "text": "UPPER is not allowed in WHERE",
+    "misconception": "index-always-faster",
+    "whyWrong": "It is allowed; it just hides the column."
+   },
+   {
+    "text": "Indexes ignore WHERE clauses",
+    "misconception": "index-always-faster",
+    "whyWrong": "Indexes serve predicates on the indexed expression."
+   },
+   {
+    "text": "Because 'RAVI' is a constant",
+    "misconception": "index-always-faster",
+    "whyWrong": "Constants are fine."
+   }
+  ],
+  "explanation": "Applying a function to the column hides it from the index."
+ },
+ {
+  "id": "ilc-018",
+  "subconcepts": [
+   "range-query-index"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "With a B-tree index on city, which predicate can use the index?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "city LIKE 'Mum%'",
+    "correct": true
+   },
+   {
+    "text": "city LIKE '%bai'",
+    "misconception": "index-always-faster",
+    "whyWrong": "A leading wildcard gives no starting point in key order."
+   },
+   {
+    "text": "city LIKE '%um%'",
+    "misconception": "index-always-faster",
+    "whyWrong": "A leading wildcard prevents a range search."
+   },
+   {
+    "text": "None of these",
+    "misconception": "index-always-faster",
+    "whyWrong": "A fixed prefix becomes a key range."
+   }
+  ],
+  "explanation": "'Mum%' is the range 'Mum' ≤ city < 'Mun'."
+ },
+ {
+  "id": "ilc-019",
+  "subconcepts": [
+   "index-tradeoffs"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "A composite index is built on (dept, salary). Which query can generally NOT use it efficiently?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "WHERE salary > 50000 (no condition on dept)",
+    "correct": true
+   },
+   {
+    "text": "WHERE dept = 'IT'",
+    "misconception": "index-always-faster",
+    "whyWrong": "dept is the leading column."
+   },
+   {
+    "text": "WHERE dept = 'IT' AND salary > 50000",
+    "misconception": "index-always-faster",
+    "whyWrong": "That uses both columns in order."
+   },
+   {
+    "text": "WHERE dept = 'IT' ORDER BY salary",
+    "misconception": "index-always-faster",
+    "whyWrong": "Within one dept, the entries are ordered by salary."
+   }
+  ],
+  "explanation": "The leftmost-prefix rule: entries are sorted by dept first."
+ },
+ {
+  "id": "ilc-020",
+  "subconcepts": [
+   "full-scan-vs-index"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "A table fits in 3 blocks. Why might the optimiser ignore an index on it?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Reading 3 blocks directly is about as cheap as using the index, so the index adds overhead without gain",
+    "correct": true
+   },
+   {
+    "text": "Small tables cannot be indexed",
+    "misconception": "index-always-faster",
+    "whyWrong": "They can; it rarely helps."
+   },
+   {
+    "text": "Indexes always need 10 or more blocks",
+    "misconception": "index-always-faster",
+    "whyWrong": "There is no such rule."
+   },
+   {
+    "text": "The index would be wrong",
+    "misconception": "index-always-faster",
+    "whyWrong": "It is correct but not useful."
+   }
+  ],
+  "explanation": "Cost-based optimisers compare the estimated reads."
+ },
+ {
+  "id": "ilc-021",
+  "subconcepts": [
+   "index-tradeoffs"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "A table has five indexes. What does one INSERT cost compared with a table without indexes?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "It also updates all five indexes, so writes become slower",
+    "correct": true
+   },
+   {
+    "text": "Nothing extra",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "Every index must get the new entry."
+   },
+   {
+    "text": "Only the primary key index changes",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "All indexes on the table change."
+   },
+   {
+    "text": "Inserts become faster",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "Indexes speed up reads, not writes."
+   }
+  ],
+  "explanation": "Indexes also take disk space."
+ },
+ {
+  "id": "ilc-022",
+  "subconcepts": [
+   "index-tradeoffs"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "A predicate is highly selective. What does that mean for index use?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "It matches only a small fraction of the rows, which is when an index is most useful",
+    "correct": true
+   },
+   {
+    "text": "It matches most rows",
+    "misconception": "index-always-faster",
+    "whyWrong": "High selectivity means FEW rows."
+   },
+   {
+    "text": "It cannot use an index",
+    "misconception": "index-always-faster",
+    "whyWrong": "Selective predicates are ideal for indexes."
+   },
+   {
+    "text": "It must use a full scan",
+    "misconception": "index-always-faster",
+    "whyWrong": "A scan is better for unselective predicates."
+   }
+  ],
+  "explanation": "Selectivity = matching rows / total rows; smaller is more selective."
+ },
+ {
+  "id": "ilc-023",
+  "subconcepts": [
+   "block-access-count"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Why is lookup cost usually measured in block (page) reads rather than key comparisons?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Reading a block from disk takes far longer than comparing keys in memory, so I/O dominates",
+    "correct": true
+   },
+   {
+    "text": "Comparisons are free",
+    "misconception": "index-scan-cost",
+    "whyWrong": "They are cheap compared with I/O, not free."
+   },
+   {
+    "text": "Blocks are smaller than keys",
+    "misconception": "index-scan-cost",
+    "whyWrong": "A block holds many keys."
+   },
+   {
+    "text": "CPUs cannot compare keys",
+    "misconception": "index-scan-cost",
+    "whyWrong": "They can, very fast."
+   }
+  ],
+  "explanation": "That is why B-trees use wide nodes."
+ },
+ {
+  "id": "ilc-024",
+  "subconcepts": [
+   "full-scan-vs-index",
+   "block-access-count"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Finding one record by key in a file of b blocks without an index: unsorted (heap) file vs file sorted on the key?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Heap: about b / 2 reads on average (b worst case); sorted: about log₂ b reads with binary search",
+    "correct": true
+   },
+   {
+    "text": "Both b reads",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Binary search works on the sorted file."
+   },
+   {
+    "text": "Heap: log₂ b; sorted: b / 2",
+    "misconception": "index-scan-cost",
+    "whyWrong": "The order is the other way round."
+   },
+   {
+    "text": "Both 1 read",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Without an index the key's block is unknown."
+   }
+  ],
+  "explanation": "An index brings this down to a few reads."
+ },
+ {
+  "id": "ilc-025",
+  "subconcepts": [
+   "range-query-index"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Why can ORDER BY on an indexed column sometimes skip the sort step?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A B+ tree's leaves already list the keys in order, so the rows can be read in index order",
+    "correct": true
+   },
+   {
+    "text": "Because indexes sort the table on disk",
+    "misconception": "index-always-faster",
+    "whyWrong": "An unclustered index leaves the table order unchanged."
+   },
+   {
+    "text": "Because ORDER BY is ignored when an index exists",
+    "misconception": "index-always-faster",
+    "whyWrong": "The order is still guaranteed, just obtained differently."
+   },
+   {
+    "text": "Hash indexes also give sorted order",
+    "misconception": "index-always-faster",
+    "whyWrong": "Hash indexes are unordered."
+   }
+  ],
+  "explanation": "The optimiser still weighs this against scanning and sorting."
+ }
+]

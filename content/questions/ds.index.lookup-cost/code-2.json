@@ -1,0 +1,986 @@
+[
+ {
+  "id": "ilc-005",
+  "subconcepts": [
+   "range-query-index",
+   "block-access-count"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "A CLUSTERED index of height h (one block read per level) finds the first match; the m matching rows are stored together, bfr per block. Block reads for the range query: clus(h, m, bfr):",
+  "variants": {
+   "python": {
+    "code": [
+     "def clus(h, m, bfr):",
+     "    return h + (m + bfr - 1) // bfr"
+    ],
+    "lineTags": {
+     "2": "range-query-index"
+    },
+    "verifyCode": [
+     "def clus(h, m, bfr):",
+     "    return h + (m + bfr - 1) // bfr",
+     "",
+     "",
+     "print(clus(3, 100, 20))",
+     "print(clus(3, 101, 20))",
+     "print(clus(2, 1, 50))",
+     "print(clus(4, 1000, 10))",
+     "print(clus(3, 0, 10))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int clus(int h, int m, int bfr) {",
+     "        return h + (m + bfr - 1) / bfr;",
+     "    }"
+    ],
+    "lineTags": {
+     "2": "range-query-index"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int clus(int h, int m, int bfr) {",
+     "        return h + (m + bfr - 1) / bfr;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(clus(3, 100, 20));",
+     "        System.out.println(clus(3, 101, 20));",
+     "        System.out.println(clus(2, 1, 50));",
+     "        System.out.println(clus(4, 1000, 10));",
+     "        System.out.println(clus(3, 0, 10));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int clus(int h, int m, int bfr) {",
+     "    return h + (m + bfr - 1) / bfr;",
+     "}"
+    ],
+    "lineTags": {
+     "2": "range-query-index"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "int clus(int h, int m, int bfr) {",
+     "    return h + (m + bfr - 1) / bfr;",
+     "}",
+     "int main() {",
+     "    std::cout << clus(3, 100, 20) << std::endl;",
+     "    std::cout << clus(3, 101, 20) << std::endl;",
+     "    std::cout << clus(2, 1, 50) << std::endl;",
+     "    std::cout << clus(4, 1000, 10) << std::endl;",
+     "    std::cout << clus(3, 0, 10) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "h + ⌈m / bfr⌉",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(3, 100, 20), (3, 101, 20), (2, 1, 50), (4, 1000, 10), (3, 0, 10)]",
+      "def f(h, m, bfr):",
+      "    return h + (m + bfr - 1) // bfr",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "h + m",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Clustered matches share blocks: bfr rows per block.",
+    "code": {
+     "python": [
+      "TESTS = [(3, 100, 20), (3, 101, 20), (2, 1, 50), (4, 1000, 10), (3, 0, 10)]",
+      "def f(h, m, bfr):",
+      "    return h + m",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "h + ⌊m / bfr⌋",
+    "misconception": "index-count-rounding",
+    "whyWrong": "A partly used last block must still be read.",
+    "code": {
+     "python": [
+      "TESTS = [(3, 100, 20), (3, 101, 20), (2, 1, 50), (4, 1000, 10), (3, 0, 10)]",
+      "def f(h, m, bfr):",
+      "    return h + m // bfr",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "⌈m / bfr⌉",
+    "misconception": "index-scan-cost",
+    "whyWrong": "The index levels are read first.",
+    "code": {
+     "python": [
+      "TESTS = [(3, 100, 20), (3, 101, 20), (2, 1, 50), (4, 1000, 10), (3, 0, 10)]",
+      "def f(h, m, bfr):",
+      "    return (m + bfr - 1) // bfr",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "100 matching rows, 20 per block, height 3: 3 + 5 = 8 reads.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "ilc-006",
+  "subconcepts": [
+   "range-query-index",
+   "block-access-count"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "An UNCLUSTERED (secondary) index of height h is used for m matching rows that lie in different blocks (worst case: one block read per row). Block reads: unclus(h, m):",
+  "variants": {
+   "python": {
+    "code": [
+     "def unclus(h, m):",
+     "    return h + m"
+    ],
+    "lineTags": {
+     "2": "range-query-index"
+    },
+    "verifyCode": [
+     "def unclus(h, m):",
+     "    return h + m",
+     "",
+     "",
+     "print(unclus(3, 100))",
+     "print(unclus(2, 1))",
+     "print(unclus(4, 5000))",
+     "print(unclus(3, 0))",
+     "print(unclus(1, 7))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int unclus(int h, int m) {",
+     "        return h + m;",
+     "    }"
+    ],
+    "lineTags": {
+     "2": "range-query-index"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int unclus(int h, int m) {",
+     "        return h + m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(unclus(3, 100));",
+     "        System.out.println(unclus(2, 1));",
+     "        System.out.println(unclus(4, 5000));",
+     "        System.out.println(unclus(3, 0));",
+     "        System.out.println(unclus(1, 7));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int unclus(int h, int m) {",
+     "    return h + m;",
+     "}"
+    ],
+    "lineTags": {
+     "2": "range-query-index"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "int unclus(int h, int m) {",
+     "    return h + m;",
+     "}",
+     "int main() {",
+     "    std::cout << unclus(3, 100) << std::endl;",
+     "    std::cout << unclus(2, 1) << std::endl;",
+     "    std::cout << unclus(4, 5000) << std::endl;",
+     "    std::cout << unclus(3, 0) << std::endl;",
+     "    std::cout << unclus(1, 7) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "h + m",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(3, 100), (2, 1), (4, 5000), (3, 0), (1, 7)]",
+      "def f(h, m):",
+      "    return h + m",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "h + 1",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Every matching row may be in a different block.",
+    "code": {
+     "python": [
+      "TESTS = [(3, 100), (2, 1), (4, 5000), (3, 0), (1, 7)]",
+      "def f(h, m):",
+      "    return h + 1",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "h · m",
+    "misconception": "index-scan-cost",
+    "whyWrong": "The index is descended once; then the rows are fetched.",
+    "code": {
+     "python": [
+      "TESTS = [(3, 100), (2, 1), (4, 5000), (3, 0), (1, 7)]",
+      "def f(h, m):",
+      "    return h * m",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "m",
+    "misconception": "index-scan-cost",
+    "whyWrong": "The index levels are read first.",
+    "code": {
+     "python": [
+      "TESTS = [(3, 100), (2, 1), (4, 5000), (3, 0), (1, 7)]",
+      "def f(h, m):",
+      "    return m",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Unclustered rows are scattered, so each one can cost a separate block read.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "ilc-007",
+  "subconcepts": [
+   "full-scan-vs-index",
+   "index-tradeoffs"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "A table has b blocks. An unclustered index of height h costs h + m reads for m matches; a full scan costs b. What is the LARGEST m for which the index is strictly cheaper? even(b, h):",
+  "variants": {
+   "python": {
+    "code": [
+     "def even(b, h):",
+     "    return b - h - 1"
+    ],
+    "lineTags": {
+     "2": "full-scan-vs-index"
+    },
+    "verifyCode": [
+     "def even(b, h):",
+     "    return b - h - 1",
+     "",
+     "",
+     "print(even(10000, 3))",
+     "print(even(500, 2))",
+     "print(even(100, 4))",
+     "print(even(50, 1))",
+     "print(even(1000000, 3))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int even(int b, int h) {",
+     "        return b - h - 1;",
+     "    }"
+    ],
+    "lineTags": {
+     "2": "full-scan-vs-index"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int even(int b, int h) {",
+     "        return b - h - 1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(even(10000, 3));",
+     "        System.out.println(even(500, 2));",
+     "        System.out.println(even(100, 4));",
+     "        System.out.println(even(50, 1));",
+     "        System.out.println(even(1000000, 3));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int even(int b, int h) {",
+     "    return b - h - 1;",
+     "}"
+    ],
+    "lineTags": {
+     "2": "full-scan-vs-index"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "int even(int b, int h) {",
+     "    return b - h - 1;",
+     "}",
+     "int main() {",
+     "    std::cout << even(10000, 3) << std::endl;",
+     "    std::cout << even(500, 2) << std::endl;",
+     "    std::cout << even(100, 4) << std::endl;",
+     "    std::cout << even(50, 1) << std::endl;",
+     "    std::cout << even(1000000, 3) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "b − h − 1",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(10000, 3), (500, 2), (100, 4), (50, 1), (1000000, 3)]",
+      "def f(b, h):",
+      "    return b - h - 1",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "b − h",
+    "misconception": "index-always-faster",
+    "whyWrong": "At m = b − h both cost b, so the index is not strictly cheaper.",
+    "code": {
+     "python": [
+      "TESTS = [(10000, 3), (500, 2), (100, 4), (50, 1), (1000000, 3)]",
+      "def f(b, h):",
+      "    return b - h",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "b",
+    "misconception": "index-always-faster",
+    "whyWrong": "The index levels add h reads.",
+    "code": {
+     "python": [
+      "TESTS = [(10000, 3), (500, 2), (100, 4), (50, 1), (1000000, 3)]",
+      "def f(b, h):",
+      "    return b",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "b / 2",
+    "misconception": "index-always-faster",
+    "whyWrong": "The break-even point follows from h + m < b.",
+    "code": {
+     "python": [
+      "TESTS = [(10000, 3), (500, 2), (100, 4), (50, 1), (1000000, 3)]",
+      "def f(b, h):",
+      "    return b // 2",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "h + m < b ⇔ m < b − h ⇔ m ≤ b − h − 1. Beyond that, scanning is cheaper.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "ilc-008",
+  "subconcepts": [
+   "index-tradeoffs"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "A table has n rows and a predicate matches s percent of them (n is a multiple of 100). How many rows match? rows(n, s):",
+  "variants": {
+   "python": {
+    "code": [
+     "def rows(n, s):",
+     "    return n * s // 100"
+    ],
+    "lineTags": {
+     "2": "index-tradeoffs"
+    },
+    "verifyCode": [
+     "def rows(n, s):",
+     "    return n * s // 100",
+     "",
+     "",
+     "print(rows(10000, 1))",
+     "print(rows(200, 50))",
+     "print(rows(5000, 2))",
+     "print(rows(100, 100))",
+     "print(rows(300000, 5))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int rows(int n, int s) {",
+     "        return n * s / 100;",
+     "    }"
+    ],
+    "lineTags": {
+     "2": "index-tradeoffs"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int rows(int n, int s) {",
+     "        return n * s / 100;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(rows(10000, 1));",
+     "        System.out.println(rows(200, 50));",
+     "        System.out.println(rows(5000, 2));",
+     "        System.out.println(rows(100, 100));",
+     "        System.out.println(rows(300000, 5));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int rows(int n, int s) {",
+     "    return n * s / 100;",
+     "}"
+    ],
+    "lineTags": {
+     "2": "index-tradeoffs"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "int rows(int n, int s) {",
+     "    return n * s / 100;",
+     "}",
+     "int main() {",
+     "    std::cout << rows(10000, 1) << std::endl;",
+     "    std::cout << rows(200, 50) << std::endl;",
+     "    std::cout << rows(5000, 2) << std::endl;",
+     "    std::cout << rows(100, 100) << std::endl;",
+     "    std::cout << rows(300000, 5) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "n · s / 100",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(10000, 1), (200, 50), (5000, 2), (100, 100), (300000, 5)]",
+      "def f(n, s):",
+      "    return n * s // 100",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "n / s",
+    "misconception": "index-always-faster",
+    "whyWrong": "s percent of n is n · s / 100.",
+    "code": {
+     "python": [
+      "TESTS = [(10000, 1), (200, 50), (5000, 2), (100, 100), (300000, 5)]",
+      "def f(n, s):",
+      "    return n // s",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "n · s",
+    "misconception": "index-always-faster",
+    "whyWrong": "Divide by 100 for a percentage.",
+    "code": {
+     "python": [
+      "TESTS = [(10000, 1), (200, 50), (5000, 2), (100, 100), (300000, 5)]",
+      "def f(n, s):",
+      "    return n * s",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "s",
+    "misconception": "index-always-faster",
+    "whyWrong": "That is the percentage, not the row count.",
+    "code": {
+     "python": [
+      "TESTS = [(10000, 1), (200, 50), (5000, 2), (100, 100), (300000, 5)]",
+      "def f(n, s):",
+      "    return s",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "1% of 10,000 rows is 100 rows: an index helps when this number is small.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "ilc-009",
+  "subconcepts": [
+   "full-scan-vs-index",
+   "block-access-count"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "A table has n rows stored bfr per block. How many block reads does a full scan need? scan(n, bfr):",
+  "variants": {
+   "python": {
+    "code": [
+     "def scan(n, bfr):",
+     "    return (n + bfr - 1) // bfr"
+    ],
+    "lineTags": {
+     "2": "full-scan-vs-index"
+    },
+    "verifyCode": [
+     "def scan(n, bfr):",
+     "    return (n + bfr - 1) // bfr",
+     "",
+     "",
+     "print(scan(10000, 20))",
+     "print(scan(10001, 20))",
+     "print(scan(7, 10))",
+     "print(scan(300, 3))",
+     "print(scan(1, 1))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int scan(int n, int bfr) {",
+     "        return (n + bfr - 1) / bfr;",
+     "    }"
+    ],
+    "lineTags": {
+     "2": "full-scan-vs-index"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int scan(int n, int bfr) {",
+     "        return (n + bfr - 1) / bfr;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(scan(10000, 20));",
+     "        System.out.println(scan(10001, 20));",
+     "        System.out.println(scan(7, 10));",
+     "        System.out.println(scan(300, 3));",
+     "        System.out.println(scan(1, 1));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int scan(int n, int bfr) {",
+     "    return (n + bfr - 1) / bfr;",
+     "}"
+    ],
+    "lineTags": {
+     "2": "full-scan-vs-index"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "int scan(int n, int bfr) {",
+     "    return (n + bfr - 1) / bfr;",
+     "}",
+     "int main() {",
+     "    std::cout << scan(10000, 20) << std::endl;",
+     "    std::cout << scan(10001, 20) << std::endl;",
+     "    std::cout << scan(7, 10) << std::endl;",
+     "    std::cout << scan(300, 3) << std::endl;",
+     "    std::cout << scan(1, 1) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "⌈n / bfr⌉",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(10000, 20), (10001, 20), (7, 10), (300, 3), (1, 1)]",
+      "def f(n, bfr):",
+      "    return (n + bfr - 1) // bfr",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "n",
+    "misconception": "index-scan-cost",
+    "whyWrong": "A block read brings in bfr rows at once.",
+    "code": {
+     "python": [
+      "TESTS = [(10000, 20), (10001, 20), (7, 10), (300, 3), (1, 1)]",
+      "def f(n, bfr):",
+      "    return n",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "⌊n / bfr⌋",
+    "misconception": "index-count-rounding",
+    "whyWrong": "The last, partly filled block is read too.",
+    "code": {
+     "python": [
+      "TESTS = [(10000, 20), (10001, 20), (7, 10), (300, 3), (1, 1)]",
+      "def f(n, bfr):",
+      "    return n // bfr",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "⌈n / bfr⌉ / 2",
+    "misconception": "index-scan-cost",
+    "whyWrong": "A FULL scan reads every block.",
+    "code": {
+     "python": [
+      "TESTS = [(10000, 20), (10001, 20), (7, 10), (300, 3), (1, 1)]",
+      "def f(n, bfr):",
+      "    return ((n + bfr - 1) // bfr) // 2",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "10,000 rows at 20 per block: 500 reads.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "ilc-010",
+  "subconcepts": [
+   "block-access-count"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "k point lookups use a B+ tree index of height h (h ≥ 2). The root and the second level stay cached in memory, so they cost no reads; every lookup also reads one data block. Total reads: cached(k, h):",
+  "variants": {
+   "python": {
+    "code": [
+     "def cached(k, h):",
+     "    return k * (h - 1)"
+    ],
+    "lineTags": {
+     "2": "block-access-count"
+    },
+    "verifyCode": [
+     "def cached(k, h):",
+     "    return k * (h - 1)",
+     "",
+     "",
+     "print(cached(100, 3))",
+     "print(cached(1, 2))",
+     "print(cached(50, 4))",
+     "print(cached(1000, 3))",
+     "print(cached(7, 5))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int cached(int k, int h) {",
+     "        return k * (h - 1);",
+     "    }"
+    ],
+    "lineTags": {
+     "2": "block-access-count"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int cached(int k, int h) {",
+     "        return k * (h - 1);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(cached(100, 3));",
+     "        System.out.println(cached(1, 2));",
+     "        System.out.println(cached(50, 4));",
+     "        System.out.println(cached(1000, 3));",
+     "        System.out.println(cached(7, 5));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int cached(int k, int h) {",
+     "    return k * (h - 1);",
+     "}"
+    ],
+    "lineTags": {
+     "2": "block-access-count"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "int cached(int k, int h) {",
+     "    return k * (h - 1);",
+     "}",
+     "int main() {",
+     "    std::cout << cached(100, 3) << std::endl;",
+     "    std::cout << cached(1, 2) << std::endl;",
+     "    std::cout << cached(50, 4) << std::endl;",
+     "    std::cout << cached(1000, 3) << std::endl;",
+     "    std::cout << cached(7, 5) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "k · (h − 1)",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(100, 3), (1, 2), (50, 4), (1000, 3), (7, 5)]",
+      "def f(k, h):",
+      "    return k * (h - 1)",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "k · (h + 1)",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "The two cached levels cost nothing.",
+    "code": {
+     "python": [
+      "TESTS = [(100, 3), (1, 2), (50, 4), (1000, 3), (7, 5)]",
+      "def f(k, h):",
+      "    return k * (h + 1)",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "k · h",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "Two levels are cached, and the data block is read: (h − 2) + 1.",
+    "code": {
+     "python": [
+      "TESTS = [(100, 3), (1, 2), (50, 4), (1000, 3), (7, 5)]",
+      "def f(k, h):",
+      "    return k * h",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "h + k",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Each lookup descends the uncached levels again.",
+    "code": {
+     "python": [
+      "TESTS = [(100, 3), (1, 2), (50, 4), (1000, 3), (7, 5)]",
+      "def f(k, h):",
+      "    return h + k",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Per lookup: h − 2 uncached index levels + 1 data block = h − 1 reads.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "ilc-011",
+  "subconcepts": [
+   "full-scan-vs-index"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "A table has b blocks; one lookup through an index of height h costs h + 1 reads. How many times cheaper is the index than a full scan (integer part)? gain(b, h):",
+  "variants": {
+   "python": {
+    "code": [
+     "def gain(b, h):",
+     "    return b // (h + 1)"
+    ],
+    "lineTags": {
+     "2": "full-scan-vs-index"
+    },
+    "verifyCode": [
+     "def gain(b, h):",
+     "    return b // (h + 1)",
+     "",
+     "",
+     "print(gain(10000, 3))",
+     "print(gain(500, 4))",
+     "print(gain(100, 1))",
+     "print(gain(12, 2))",
+     "print(gain(1000000, 3))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int gain(int b, int h) {",
+     "        return b / (h + 1);",
+     "    }"
+    ],
+    "lineTags": {
+     "2": "full-scan-vs-index"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int gain(int b, int h) {",
+     "        return b / (h + 1);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(gain(10000, 3));",
+     "        System.out.println(gain(500, 4));",
+     "        System.out.println(gain(100, 1));",
+     "        System.out.println(gain(12, 2));",
+     "        System.out.println(gain(1000000, 3));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int gain(int b, int h) {",
+     "    return b / (h + 1);",
+     "}"
+    ],
+    "lineTags": {
+     "2": "full-scan-vs-index"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "int gain(int b, int h) {",
+     "    return b / (h + 1);",
+     "}",
+     "int main() {",
+     "    std::cout << gain(10000, 3) << std::endl;",
+     "    std::cout << gain(500, 4) << std::endl;",
+     "    std::cout << gain(100, 1) << std::endl;",
+     "    std::cout << gain(12, 2) << std::endl;",
+     "    std::cout << gain(1000000, 3) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "⌊b / (h + 1)⌋",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(10000, 3), (500, 4), (100, 1), (12, 2), (1000000, 3)]",
+      "def f(b, h):",
+      "    return b // (h + 1)",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "⌊b / h⌋",
+    "misconception": "index-scan-cost",
+    "whyWrong": "The data block read must be counted too.",
+    "code": {
+     "python": [
+      "TESTS = [(10000, 3), (500, 4), (100, 1), (12, 2), (1000000, 3)]",
+      "def f(b, h):",
+      "    return b // h",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "b − h − 1",
+    "misconception": "index-scan-cost",
+    "whyWrong": "That is the difference, not the ratio.",
+    "code": {
+     "python": [
+      "TESTS = [(10000, 3), (500, 4), (100, 1), (12, 2), (1000000, 3)]",
+      "def f(b, h):",
+      "    return b - h - 1",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "b · (h + 1)",
+    "misconception": "index-scan-cost",
+    "whyWrong": "The scan is the more expensive side.",
+    "code": {
+     "python": [
+      "TESTS = [(10000, 3), (500, 4), (100, 1), (12, 2), (1000000, 3)]",
+      "def f(b, h):",
+      "    return b * (h + 1)",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "10,000 blocks versus 4 reads: 2500 times fewer reads.",
+  "verify": {
+   "kind": "compute"
+  }
+ }
+]
