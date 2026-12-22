@@ -15,29 +15,32 @@ export default async function PracticeIndex() {
     .filter((n) => n.track !== "eng" && (settings.showExtended || n.tier !== "extended"))
     .map((n) => ({ id: n.id, title: n.title, track: n.track }));
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Practice</h1>
+    <div className="space-y-8">
+      <header>
+        <h1 className="text-3xl">Practice</h1>
+        <p className="mt-1 text-muted-foreground">Quick sessions, or build your own set. To practise one topic, open it from the syllabus.</p>
+      </header>
       <div className="grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border p-4">
-          <p className="font-semibold">Learn path</p>
-          <p className="mb-3 text-sm text-muted-foreground">Topics in recommended order (never locked).</p>
-          <Link href="/syllabus" className="text-sm text-brand underline">Open the syllabus map</Link>
+        <div className="flex flex-col rounded-lg bg-card p-5">
+          <p className="text-lg font-semibold">My doubts</p>
+          <p className="mt-1 flex-1 text-sm text-muted-foreground">New versions of the questions you missed or skipped.</p>
+          <StartSessionButton mode="doubts" className="mt-4 w-full" back="/practice">Practise doubts</StartSessionButton>
         </div>
-        <div className="rounded-xl border p-4">
-          <p className="font-semibold">Practice my doubts</p>
-          <p className="mb-3 text-sm text-muted-foreground">Fresh variants of everything you missed.</p>
-          <StartSessionButton mode="doubts" size="sm" back="/practice">Start</StartSessionButton>
+        <div className="flex flex-col rounded-lg bg-card p-5">
+          <p className="text-lg font-semibold">Speed sprint</p>
+          <p className="mt-1 flex-1 text-sm text-muted-foreground">10 questions against the exam pace.</p>
+          <StartSessionButton mode="sprint" variant="secondary" className="mt-4 w-full" back="/practice">Start sprint</StartSessionButton>
         </div>
-        <div className="rounded-xl border p-4">
-          <p className="font-semibold">Speed sprint</p>
-          <p className="mb-3 text-sm text-muted-foreground">10 questions against a target pace.</p>
-          <StartSessionButton mode="sprint" size="sm" back="/practice">Sprint</StartSessionButton>
+        <div className="flex flex-col rounded-lg bg-card p-5">
+          <p className="text-lg font-semibold">Coding problems</p>
+          <p className="mt-1 flex-1 text-sm text-muted-foreground">Write full programs judged against hidden tests.</p>
+          <Link href="/coding" className="mt-4 inline-flex h-9 items-center justify-center rounded-md bg-secondary px-4 text-sm font-medium hover:bg-accent">Open problems</Link>
         </div>
       </div>
-      <div className="rounded-xl border p-4">
-        <p className="mb-3 font-semibold">Custom practice</p>
+      <section className="rounded-lg bg-card p-5">
+        <h2 className="mb-4 text-xl font-semibold">Build your own set</h2>
         <CustomPracticeForm tracks={TRACKS.filter((t) => t.id !== "eng" && (settings.showExtended || t.id !== "ext")).map((t) => ({ id: t.id, title: t.title }))} topics={topics} />
-      </div>
+      </section>
     </div>
   );
 }

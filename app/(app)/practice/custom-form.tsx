@@ -25,30 +25,38 @@ export function CustomPracticeForm({ tracks, topics }: { tracks: { id: string; t
   const [doubtsOnly, setDoubtsOnly] = useState(false);
   const [count, setCount] = useState(20);
   const shownTopics = useMemo(() => topics.filter((t) => !tr.length || tr.includes(t.track)), [topics, tr]);
-  const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => (
-    <button type="button" onClick={onClick} className={cn("rounded-full border px-2.5 py-0.5 text-xs", on ? "border-primary bg-primary/15" : "text-muted-foreground hover:bg-muted")}>{children}</button>
-  );
   return (
     <div className="space-y-3 text-sm">
       <Row label="Track">{tracks.map((t) => <Chip key={t.id} on={tr.includes(t.id)} onClick={() => setTr(toggle(tr, t.id))}>{t.title}</Chip>)}</Row>
       <Row label="Topic">
-        <select multiple value={nodes} onChange={(e) => setNodes([...e.target.selectedOptions].map((o) => o.value))} className="h-28 w-full rounded-lg border bg-background p-1 text-xs sm:w-96">
+        <select multiple value={nodes} onChange={(e) => setNodes([...e.target.selectedOptions].map((o) => o.value))} className="h-32 w-full rounded-md border bg-background p-1 text-sm sm:w-[28rem]" aria-label="Topics (hold Ctrl to pick several)">
           {shownTopics.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
         </select>
       </Row>
-      <Row label="Type">{TYPES.map(([v, l]) => <Chip key={v} on={types.includes(v)} onClick={() => setTypes(toggle(types, v))}>{l}</Chip>)}</Row>
       <Row label="Difficulty">{DIFFS.map(([v, l]) => <Chip key={v} on={diffs.includes(v)} onClick={() => setDiffs(toggle(diffs, v))}>{l}</Chip>)}</Row>
-      <Row label="Language">{LANGS.map(([v, l]) => <Chip key={v} on={langs.includes(v)} onClick={() => setLangs(toggle(langs, v))}>{l}</Chip>)}</Row>
-      <Row label="Only">
-        <Chip on={unseen} onClick={() => setUnseen(!unseen)}>unseen</Chip>
-        <Chip on={wrong} onClick={() => setWrong(!wrong)}>wrong before</Chip>
-        <Chip on={doubtsOnly} onClick={() => setDoubtsOnly(!doubtsOnly)}>doubt topics</Chip>
-      </Row>
+      <details className="space-y-3">
+        <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">More filters: question type, language, unseen or wrong before</summary>
+        <div className="mt-3 space-y-3">
+          <Row label="Type">{TYPES.map(([v, l]) => <Chip key={v} on={types.includes(v)} onClick={() => setTypes(toggle(types, v))}>{l}</Chip>)}</Row>
+          <Row label="Language">{LANGS.map(([v, l]) => <Chip key={v} on={langs.includes(v)} onClick={() => setLangs(toggle(langs, v))}>{l}</Chip>)}</Row>
+          <Row label="Only">
+            <Chip on={unseen} onClick={() => setUnseen(!unseen)}>Not seen yet</Chip>
+            <Chip on={wrong} onClick={() => setWrong(!wrong)}>Got wrong before</Chip>
+            <Chip on={doubtsOnly} onClick={() => setDoubtsOnly(!doubtsOnly)}>Topics with doubts</Chip>
+          </Row>
+        </div>
+      </details>
       <Row label="Questions"><input type="number" min={5} max={100} value={count} onChange={(e) => setCount(Number(e.target.value) || 20)} className="w-20 rounded border bg-background px-2 py-1" /></Row>
       <StartSessionButton mode="custom" target={count} filters={{ tracks: tr, nodeIds: nodes, types: types as never, difficulties: diffs, languages: langs, unseenOnly: unseen, wrongBefore: wrong, doubtsOnly }} back="/practice">
-        Start custom practice
+        Start practice
       </StartSessionButton>
     </div>
+  );
+}
+
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" aria-pressed={on} onClick={onClick} className={cn("rounded-full px-3 py-1 text-xs", on ? "bg-primary/20 text-brand" : "bg-secondary text-muted-foreground hover:text-foreground")}>{children}</button>
   );
 }
 

@@ -17,7 +17,7 @@ export function StartCodingMock() {
         router.replace(`/exam/coding/${(await r.json()).id}`);
       }}
     >
-      {busy ? "Preparing…" : "Start coding mock"}
+      {busy ? "Preparing…" : "Start a coding test"}
     </Button>
   );
 }

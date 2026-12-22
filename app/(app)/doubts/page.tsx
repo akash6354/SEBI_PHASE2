@@ -46,44 +46,51 @@ export default async function DoubtsPage({ searchParams }: PageProps<"/doubts">)
     return `/doubts?${p.toString()}`;
   };
   const Chip = ({ k, v, label }: { k: string; v: string; label: string }) => (
-    <Link href={link({ [k]: (f as Record<string, string>)[k] === v ? "" : v })} className={cn("rounded-full border px-2 py-0.5 text-xs", (f as Record<string, string>)[k] === v ? "border-primary bg-primary/15" : "text-muted-foreground hover:bg-muted")}>{label}</Link>
+    <Link href={link({ [k]: (f as Record<string, string>)[k] === v ? "" : v })} className={cn("rounded-full px-3 py-1 text-xs", (f as Record<string, string>)[k] === v ? "bg-primary/20 text-brand" : "bg-secondary text-muted-foreground hover:text-foreground")}>{label}</Link>
   );
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">Doubts</h1>
-        <span className="text-sm text-muted-foreground">{openCount} open · resolve each by answering 2 fresh variants correctly on 2 different days</span>
-        {openCount > 0 && <StartSessionButton mode="doubts" className="ml-auto" back="/doubts">Practice my doubts</StartSessionButton>}
-      </div>
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-end gap-3">
+        <div>
+          <h1 className="text-3xl">Doubts</h1>
+          <p className="mt-1 text-muted-foreground">{openCount} open. Every question you got wrong, skipped or guessed lands here. A doubt closes after you answer two new versions of it correctly on two different days.</p>
+        </div>
+        {openCount > 0 && <StartSessionButton mode="doubts" className="ml-auto" back="/doubts">Practise doubts</StartSessionButton>}
+      </header>
 
-      <div className="space-y-2 rounded-xl border p-3">
-        <div className="flex flex-wrap gap-1"><span className="mr-1 text-xs text-muted-foreground">Status</span>{["open", "resolved", "all"].map((s) => <Chip key={s} k="status" v={s} label={s} />)}</div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {[["open", "Open"], ["resolved", "Resolved"], ["all", "All"]].map(([v, l]) => <Chip key={v} k="status" v={v} label={l} />)}
+      </div>
+      <details className="rounded-lg bg-card px-4 py-3" open={!!(f.track || f.topic || f.reason || f.misconception || f.age)}>
+        <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground">Filter by track, topic, reason or date</summary>
+        <div className="mt-3 space-y-2">
         <div className="flex flex-wrap gap-1"><span className="mr-1 text-xs text-muted-foreground">Track</span>{TRACKS.map((t) => <Chip key={t.id} k="track" v={t.id} label={t.title} />)}</div>
         {topics.length > 0 && <div className="flex flex-wrap gap-1"><span className="mr-1 text-xs text-muted-foreground">Topic</span>{topics.map((t) => <Chip key={t} k="topic" v={t} label={syl.byId.get(t)?.title ?? t} />)}</div>}
         <div className="flex flex-wrap gap-1"><span className="mr-1 text-xs text-muted-foreground">Reason</span>{DOUBT_REASONS.map((r) => <Chip key={r} k="reason" v={r} label={r} />)}</div>
         {misconceptions.length > 0 && <div className="flex flex-wrap gap-1"><span className="mr-1 text-xs text-muted-foreground">Misconception</span>{misconceptions.map((m) => <Chip key={m} k="misconception" v={m} label={syl.misconceptions.get(m)?.title ?? m} />)}</div>}
         <div className="flex flex-wrap gap-1"><span className="mr-1 text-xs text-muted-foreground">Age</span>{Object.keys(AGES).map((a) => <Chip key={a} k="age" v={a} label={`last ${a}`} />)}</div>
-      </div>
+        </div>
+      </details>
 
       {filtered.length === 0 ? (
-        <p className="py-10 text-center text-muted-foreground">No doubts match. Wrong, skipped and “not sure” answers land here automatically.</p>
+        <p className="rounded-lg bg-card py-10 text-center text-muted-foreground">No doubts here. Wrong, skipped and guessed answers appear automatically.</p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="divide-y overflow-hidden rounded-lg bg-card">
           {filtered.map(({ d, q }) => {
             const chosen = q.options.find((o) => o.id === d.chosenOption);
             const correct = q.options.find((o) => o.isCorrect);
             const m = d.misconceptionTag ? syl.misconceptions.get(d.misconceptionTag) : undefined;
             const steps = (d.resolveProgress ?? []).length;
             return (
-              <li key={d.id} className="rounded-xl border">
+              <li key={d.id}>
                 <details open={f.open === String(d.id)}>
                   <summary className="flex cursor-pointer flex-wrap items-center gap-2 px-4 py-3 text-sm">
-                    <span className={cn("rounded-full px-2 py-0.5 text-xs", d.status === "open" ? "bg-warn/15 text-warn" : "bg-ok/15 text-ok")}>{d.status === "open" ? `${steps}/2 fresh wins` : "resolved"}</span>
+                    <span className={cn("w-20 shrink-0 text-xs font-medium", d.status === "open" ? "text-medium" : "text-ok")}>{d.status === "open" ? `${steps} of 2 done` : "Resolved"}</span>
                     <span className="font-medium">{syl.byId.get(d.nodeId)?.title ?? d.nodeId}</span>
                     <span className="text-muted-foreground">{m ? m.title : d.kind === "skipped" ? "I didn't know" : d.kind === "not_sure" ? "Not sure" : "Wrong"}</span>
                     {d.userReason && <span className="rounded-full border px-2 py-0.5 text-xs">{d.userReason}</span>}
-                    <span className="ml-auto text-xs text-muted-foreground">{d.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · {d.mode}</span>
+                    <span className="ml-auto text-xs text-muted-foreground">{d.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</span>
                   </summary>
                   <div className="space-y-3 border-t px-4 py-3 text-sm">
                     <p className="whitespace-pre-wrap">{q.stem}</p>
@@ -104,7 +111,7 @@ export default async function DoubtsPage({ searchParams }: PageProps<"/doubts">)
           })}
         </ul>
       )}
-      <p className="text-xs text-muted-foreground">{cardsDue.length} resolved doubts are in spaced review.</p>
+      {cardsDue.length > 0 && <p className="text-xs text-muted-foreground">{cardsDue.length} resolved doubts come back in flashcard review so they stay fixed.</p>}
     </div>
   );
 }

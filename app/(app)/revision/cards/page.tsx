@@ -12,7 +12,7 @@ export default async function CardsPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-2xl font-semibold">Flashcards</h1>
-      <p className="text-sm text-muted-foreground">Due flashcards and resolved doubts, scheduled with FSRS. New cards come from topics you have started (up to 20 a day).</p>
+      <p className="text-sm text-muted-foreground">Cards come back just before you would forget them. New cards come from topics you have started, up to 20 a day. Press Space to show the answer.</p>
       <CardReviewer cards={cards} />
     </div>
   );

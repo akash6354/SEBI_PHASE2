@@ -23,11 +23,11 @@ export function CardReviewer({ cards }: { cards: ReviewCardView[] }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
-  if (!c) return <p className="rounded-xl border p-6 text-center text-muted-foreground">{cards.length ? "Done for now — all due cards reviewed." : "No cards due."}</p>;
+  if (!c) return <p className="rounded-lg bg-card p-8 text-center text-muted-foreground">{cards.length ? "All due cards are reviewed. Come back tomorrow." : "No cards are due today."}</p>;
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">{i + 1}/{cards.length} · {c.topic} · {c.cardType === "doubt" ? "resolved doubt" : c.isNew ? "new" : "review"}</p>
-      <div className="min-h-40 space-y-3 rounded-xl border p-5">
+      <div className="min-h-44 space-y-3 rounded-lg bg-card p-6 text-[15px]">
         <p className="whitespace-pre-wrap">{c.front}</p>
         {c.code && <pre className="max-h-64 overflow-auto rounded border bg-code-bg p-2 font-mono text-xs">{c.code}</pre>}
         {shown && <p className="whitespace-pre-wrap border-t pt-3 text-sm">{c.back}</p>}
