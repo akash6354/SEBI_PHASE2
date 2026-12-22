@@ -1,0 +1,320 @@
+[
+ {
+  "id": "tsl-004",
+  "subconcepts": [
+   "object-slicing"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "C++: Shape s = c, where c is a Circle; then s.kind() is printed (kind is virtual). What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Shape {",
+     "    int sides = 1;",
+     "    virtual std::string kind() const { return \"Shape\"; }",
+     "    virtual ~Shape() = default;",
+     "};",
+     "",
+     "struct Circle : Shape {",
+     "    int radius = 2;",
+     "    std::string kind() const override { return \"Circle\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Circle c;",
+     "    Shape s = c;",
+     "    std::cout << s.kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "object-slicing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Shape",
+    "correct": true
+   },
+   {
+    "text": "Circle",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Copying into a Base OBJECT slices off the Derived part, including its dynamic type."
+   },
+   {
+    "text": "ShapeCircle",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Only one name is printed."
+   },
+   {
+    "text": "It does not compile",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Copying a Circle into a Shape is allowed."
+   }
+  ],
+  "explanation": "s is a genuine Shape object, so the virtual call finds Shape::kind: Shape.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsl-005",
+  "subconcepts": [
+   "slicing-by-value-param",
+   "avoid-slicing-reference"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "C++: a Derived object is passed to byValue(Base), byRef(const Base&) and byPtr(const Base*); each returns x.name(). What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string name() const { return \"Base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string name() const override { return \"Derived\"; }",
+     "};",
+     "",
+     "std::string byValue(Base x) { return x.name(); }",
+     "std::string byRef(const Base& x) { return x.name(); }",
+     "std::string byPtr(const Base* x) { return x->name(); }",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    std::cout << byValue(d) << \" \" << byRef(d) << \" \" << byPtr(&d) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "slicing-by-value-param"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Base Derived Derived",
+    "correct": true
+   },
+   {
+    "text": "Derived Derived Derived",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Passing BY VALUE copies (and slices) the object."
+   },
+   {
+    "text": "Base Base Base",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "References and pointers keep the dynamic type."
+   },
+   {
+    "text": "Base Derived Base",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "A pointer also avoids slicing."
+   }
+  ],
+  "explanation": "Only the by-value parameter is a sliced copy: Base Derived Derived.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsl-006",
+  "subconcepts": [
+   "object-slicing"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "C++: std::vector<Animal> zoo; zoo.push_back(Dog()); then zoo[0].sound() is printed. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Animal {",
+     "    int legs = 1;",
+     "    virtual std::string sound() const { return \"Animal\"; }",
+     "    virtual ~Animal() = default;",
+     "};",
+     "",
+     "struct Dog : Animal {",
+     "    int tricks = 2;",
+     "    std::string sound() const override { return \"Dog\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    std::vector<Animal> zoo;",
+     "    zoo.push_back(Dog());",
+     "    std::cout << zoo[0].sound() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "object-slicing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Animal",
+    "correct": true
+   },
+   {
+    "text": "Dog",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "A vector of Animal stores Animal objects; the Dog part is sliced off."
+   },
+   {
+    "text": "It does not compile",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "push_back accepts a Dog, which converts to Animal."
+   },
+   {
+    "text": "AnimalDog",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "One name is printed."
+   }
+  ],
+  "explanation": "Containers of base OBJECTS slice; use pointers (e.g. std::unique_ptr<Base>): Animal.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsl-007",
+  "subconcepts": [
+   "object-slicing"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "C++: Savings sv; sv.balance = 5; sv.rate = 7; Account ac = sv; ac.balance = 9. What does std::cout << ac.balance << \" \" << sv.balance << \" \" << sv.rate print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Account {",
+     "    int balance = 1;",
+     "    virtual std::string label() const { return \"Account\"; }",
+     "    virtual ~Account() = default;",
+     "};",
+     "",
+     "struct Savings : Account {",
+     "    int rate = 2;",
+     "    std::string label() const override { return \"Savings\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Savings sv;",
+     "    sv.balance = 5;",
+     "    sv.rate = 7;",
+     "    Account ac = sv;",
+     "    ac.balance = 9;",
+     "    std::cout << ac.balance << \" \" << sv.balance << \" \" << sv.rate << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "20": "object-slicing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "9 5 7",
+    "correct": true
+   },
+   {
+    "text": "9 9 7",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "ac is an independent copy; changing it does not affect sv."
+   },
+   {
+    "text": "5 5 7",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "ac.balance was set to 9 after the copy."
+   },
+   {
+    "text": "9 5 2",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "sv.rate was set to 7."
+   }
+  ],
+  "explanation": "Slicing copies the Base part into a new object: 9 5 7.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsl-008",
+  "subconcepts": [
+   "avoid-slicing-reference"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "C++: Derived d; const Base& r = d; Base* p = &d. What does std::cout << r.name() << \" \" << p->name() print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string name() const { return \"Base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string name() const override { return \"Derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    const Base& r = d;",
+     "    const Base* p = &d;",
+     "    std::cout << r.name() << \" \" << p->name() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "avoid-slicing-reference"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Derived Derived",
+    "correct": true
+   },
+   {
+    "text": "Base Base",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "References and pointers refer to the original Derived object."
+   },
+   {
+    "text": "Base Derived",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "A reference does not copy, so nothing is sliced."
+   },
+   {
+    "text": "Derived Base",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "A pointer also keeps the dynamic type."
+   }
+  ],
+  "explanation": "No copy is made, so virtual calls reach Derived: Derived Derived.",
+  "watchedVars": []
+ }
+]

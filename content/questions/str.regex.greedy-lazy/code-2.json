@@ -1,0 +1,937 @@
+[
+ {
+  "id": "rgl-004",
+  "subconcepts": [
+   "lazy-quantifier",
+   "greedy-quantifier"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "All matches are found (Python finditer / Java find loop); the count is printed, then each match. Pattern <.*?> on the text <a><b>. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "body = '<a><b>'",
+     "caught = []",
+     "for cur in re.finditer(r'<.*?>', body):",
+     "    caught.append(cur.group(0))",
+     "print(len(caught), *caught)"
+    ],
+    "lineTags": {
+     "5": "lazy-quantifier"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.regex.Matcher;",
+     "import java.util.regex.Pattern;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Matcher cur = Pattern.compile(\"<.*?>\").matcher(\"<a><b>\");",
+     "        int nfound = 0;",
+     "        String caught = \"\";",
+     "        while (cur.find()) {",
+     "            nfound++;",
+     "            caught += \" \" + cur.group(0);",
+     "        }",
+     "        System.out.println(nfound + caught);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "lazy-quantifier"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 <a> <b>",
+    "correct": true
+   },
+   {
+    "text": "1 <a><b>",
+    "misconception": "lazy-longest",
+    "whyWrong": "The greedy <.*> would swallow both tags in one match.",
+    "code": {
+     "python": [
+      "import re",
+      "",
+      "body = '<a><b>'",
+      "caught = []",
+      "for cur in re.finditer(r'<.*>', body):",
+      "    caught.append(cur.group(0))",
+      "print(len(caught), *caught)"
+     ],
+     "java": [
+      "import java.util.regex.Matcher;",
+      "import java.util.regex.Pattern;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Matcher cur = Pattern.compile(\"<.*>\").matcher(\"<a><b>\");",
+      "        int nfound = 0;",
+      "        String caught = \"\";",
+      "        while (cur.find()) {",
+      "            nfound++;",
+      "            caught += \" \" + cur.group(0);",
+      "        }",
+      "        System.out.println(nfound + caught);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "1 <a>",
+    "misconception": "greedy-shortest",
+    "whyWrong": "After the first match the search continues and finds <b>."
+   }
+  ],
+  "explanation": "The lazy .*? stops at the FIRST >, so each tag is a separate match: 2 <a> <b>.",
+  "watchedVars": []
+ },
+ {
+  "id": "rgl-005",
+  "subconcepts": [
+   "greedy-quantifier",
+   "lazy-quantifier"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "All matches are found (Python finditer / Java find loop); the count is printed, then each match. The LAZY pattern \\d+? on 12345. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "pt = re.compile(r'\\d+?')",
+     "nfound = [x.group(0) for x in pt.finditer('12345')]",
+     "print(' '.join([str(len(nfound))] + nfound))"
+    ],
+    "lineTags": {
+     "3": "greedy-quantifier"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Pattern pt = Pattern.compile(\"\\\\d+?\");",
+     "        Matcher hunt = pt.matcher(\"12345\");",
+     "        List<String> list = new ArrayList<>();",
+     "        while (hunt.find()) list.add(hunt.group(0));",
+     "        list.add(0, String.valueOf(list.size()));",
+     "        System.out.println(String.join(\" \", list));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "greedy-quantifier"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 1 2 3 4 5",
+    "correct": true
+   },
+   {
+    "text": "1 12345",
+    "misconception": "lazy-longest",
+    "whyWrong": "The greedy \\d+ takes all five digits at once.",
+    "code": {
+     "python": [
+      "import re",
+      "",
+      "pt = re.compile(r'\\d+')",
+      "nfound = [x.group(0) for x in pt.finditer('12345')]",
+      "print(' '.join([str(len(nfound))] + nfound))"
+     ],
+     "java": [
+      "import java.util.*;",
+      "import java.util.regex.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Pattern pt = Pattern.compile(\"\\\\d+\");",
+      "        Matcher hunt = pt.matcher(\"12345\");",
+      "        List<String> list = new ArrayList<>();",
+      "        while (hunt.find()) list.add(hunt.group(0));",
+      "        list.add(0, String.valueOf(list.size()));",
+      "        System.out.println(String.join(\" \", list));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "1 1",
+    "misconception": "greedy-shortest",
+    "whyWrong": "Matching continues after each one-digit match."
+   },
+   {
+    "text": "6 1 2 3 4 5",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "\\d+? takes as few digits as possible: one digit per match: 5 1 2 3 4 5.",
+  "watchedVars": []
+ },
+ {
+  "id": "rgl-006",
+  "subconcepts": [
+   "greedy-quantifier"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "All matches are found (Python finditer / Java find loop); the count is printed, then each match. Pattern a.*c on abcabc. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "seeker = re.compile(r'a.*c')",
+     "out = []",
+     "bits = [m.group(0) for m in seeker.finditer('abcabc')]",
+     "out.append(str(len(bits)))",
+     "out += bits",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "3": "greedy-quantifier"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Pattern p = Pattern.compile(\"a.*c\");",
+     "        StringBuilder outb = new StringBuilder();",
+     "        {",
+     "            Matcher m = p.matcher(\"abcabc\");",
+     "            int n = 0;",
+     "            StringBuilder more = new StringBuilder();",
+     "            while (m.find()) { n++; more.append(' ').append(m.group(0)); }",
+     "            if (outb.length() > 0) outb.append(' ');",
+     "            outb.append(n).append(more);",
+     "        }",
+     "        System.out.println(outb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "greedy-quantifier"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 abcabc",
+    "correct": true
+   },
+   {
+    "text": "2 abc abc",
+    "misconception": "greedy-shortest",
+    "whyWrong": "a.*?c (lazy) would stop at the first c and give two matches.",
+    "code": {
+     "python": [
+      "import re",
+      "",
+      "seeker = re.compile(r'a.*?c')",
+      "out = []",
+      "bits = [m.group(0) for m in seeker.finditer('abcabc')]",
+      "out.append(str(len(bits)))",
+      "out += bits",
+      "print(\" \".join(out))"
+     ],
+     "java": [
+      "import java.util.regex.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Pattern p = Pattern.compile(\"a.*?c\");",
+      "        StringBuilder outb = new StringBuilder();",
+      "        {",
+      "            Matcher m = p.matcher(\"abcabc\");",
+      "            int n = 0;",
+      "            StringBuilder more = new StringBuilder();",
+      "            while (m.find()) { n++; more.append(' ').append(m.group(0)); }",
+      "            if (outb.length() > 0) outb.append(' ');",
+      "            outb.append(n).append(more);",
+      "        }",
+      "        System.out.println(outb);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "1 abc",
+    "misconception": "greedy-no-backtrack",
+    "whyWrong": "The greedy .* backtracks only as far as the LAST c."
+   },
+   {
+    "text": "0",
+    "misconception": "greedy-no-backtrack",
+    "whyWrong": "The text starts with a and contains c, so there is a match."
+   }
+  ],
+  "explanation": "The greedy .* runs to the end and backtracks only to the LAST c: one match covering everything: 1 abcabc.",
+  "watchedVars": []
+ },
+ {
+  "id": "rgl-007",
+  "subconcepts": [
+   "greedy-backtracking",
+   "greedy-quantifier"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "All matches are found (Python finditer / Java find loop); the count is printed, then each match. Pattern .*foo on xfooyfoo. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "inp = 'xfooyfoo'",
+     "taken = []",
+     "for probe in re.finditer(r'.*foo', inp):",
+     "    taken.append(probe.group(0))",
+     "print(len(taken), *taken)"
+    ],
+    "lineTags": {
+     "5": "greedy-backtracking"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.regex.Matcher;",
+     "import java.util.regex.Pattern;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Matcher probe = Pattern.compile(\".*foo\").matcher(\"xfooyfoo\");",
+     "        int matched = 0;",
+     "        String taken = \"\";",
+     "        while (probe.find()) {",
+     "            matched++;",
+     "            taken += \" \" + probe.group(0);",
+     "        }",
+     "        System.out.println(matched + taken);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "greedy-backtracking"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 xfooyfoo",
+    "correct": true
+   },
+   {
+    "text": "2 xfoo yfoo",
+    "misconception": "greedy-shortest",
+    "whyWrong": "The lazy .*?foo would match xfoo and then yfoo.",
+    "code": {
+     "python": [
+      "import re",
+      "",
+      "inp = 'xfooyfoo'",
+      "taken = []",
+      "for probe in re.finditer(r'.*?foo', inp):",
+      "    taken.append(probe.group(0))",
+      "print(len(taken), *taken)"
+     ],
+     "java": [
+      "import java.util.regex.Matcher;",
+      "import java.util.regex.Pattern;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Matcher probe = Pattern.compile(\".*?foo\").matcher(\"xfooyfoo\");",
+      "        int matched = 0;",
+      "        String taken = \"\";",
+      "        while (probe.find()) {",
+      "            matched++;",
+      "            taken += \" \" + probe.group(0);",
+      "        }",
+      "        System.out.println(matched + taken);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "1 xfoo",
+    "misconception": "greedy-no-backtrack",
+    "whyWrong": "Greedy matching backtracks from the end, so it reaches the LAST foo."
+   }
+  ],
+  "explanation": ".* first eats the whole text, then gives back characters until foo matches at the end: 1 xfooyfoo.",
+  "watchedVars": []
+ },
+ {
+  "id": "rgl-008",
+  "subconcepts": [
+   "lazy-quantifier"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "The pattern ^a.*?b$ is searched in aXbYb. The match (or none) is printed. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "compiled = re.compile(r'^a.*?b$')",
+     "lead = compiled.search('aXbYb')",
+     "print('none' if lead is None else lead.group(0))"
+    ],
+    "lineTags": {
+     "3": "lazy-quantifier"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Pattern compiled = Pattern.compile(\"^a.*?b$\");",
+     "        Matcher trace = compiled.matcher(\"aXbYb\");",
+     "        String lead = trace.find() ? trace.group(0) : \"none\";",
+     "        System.out.println(lead);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "lazy-quantifier"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "aXbYb",
+    "correct": true
+   },
+   {
+    "text": "aXb",
+    "misconception": "lazy-longest",
+    "whyWrong": "Without $ the lazy match stops at the first b.",
+    "code": {
+     "python": [
+      "import re",
+      "",
+      "compiled = re.compile(r'^a.*?b')",
+      "lead = compiled.search('aXbYb')",
+      "print('none' if lead is None else lead.group(0))"
+     ],
+     "java": [
+      "import java.util.regex.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Pattern compiled = Pattern.compile(\"^a.*?b\");",
+      "        Matcher trace = compiled.matcher(\"aXbYb\");",
+      "        String lead = trace.find() ? trace.group(0) : \"none\";",
+      "        System.out.println(lead);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "none",
+    "misconception": "greedy-shortest",
+    "whyWrong": "The whole string matches; the anchors only force where it ends."
+   }
+  ],
+  "explanation": "Lazy .*? would like to stop at the first b, but $ forces it to keep extending to the end: aXbYb.",
+  "watchedVars": []
+ },
+ {
+  "id": "rgl-009",
+  "subconcepts": [
+   "greedy-quantifier",
+   "lazy-quantifier"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "All matches are found (Python finditer / Java find loop); the count is printed, then each match. Pattern a{2,4} on aaaaaa (six a's). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "probe2 = re.compile(r'a{2,4}')",
+     "out = []",
+     "frags = [m.group(0) for m in probe2.finditer('aaaaaa')]",
+     "out.append(str(len(frags)))",
+     "out += frags",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "3": "greedy-quantifier"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Pattern p = Pattern.compile(\"a{2,4}\");",
+     "        StringBuilder line2 = new StringBuilder();",
+     "        {",
+     "            Matcher m = p.matcher(\"aaaaaa\");",
+     "            int n = 0;",
+     "            StringBuilder addon = new StringBuilder();",
+     "            while (m.find()) { n++; addon.append(' ').append(m.group(0)); }",
+     "            if (line2.length() > 0) line2.append(' ');",
+     "            line2.append(n).append(addon);",
+     "        }",
+     "        System.out.println(line2);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "greedy-quantifier"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 aaaa aa",
+    "correct": true
+   },
+   {
+    "text": "3 aa aa aa",
+    "misconception": "greedy-shortest",
+    "whyWrong": "The lazy a{2,4}? takes the minimum 2 each time: three matches.",
+    "code": {
+     "python": [
+      "import re",
+      "",
+      "probe2 = re.compile(r'a{2,4}?')",
+      "out = []",
+      "frags = [m.group(0) for m in probe2.finditer('aaaaaa')]",
+      "out.append(str(len(frags)))",
+      "out += frags",
+      "print(\" \".join(out))"
+     ],
+     "java": [
+      "import java.util.regex.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Pattern p = Pattern.compile(\"a{2,4}?\");",
+      "        StringBuilder line2 = new StringBuilder();",
+      "        {",
+      "            Matcher m = p.matcher(\"aaaaaa\");",
+      "            int n = 0;",
+      "            StringBuilder addon = new StringBuilder();",
+      "            while (m.find()) { n++; addon.append(' ').append(m.group(0)); }",
+      "            if (line2.length() > 0) line2.append(' ');",
+      "            line2.append(n).append(addon);",
+      "        }",
+      "        System.out.println(line2);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "1 aaaaaa",
+    "misconception": "greedy-no-backtrack",
+    "whyWrong": "At most 4 characters per match."
+   }
+  ],
+  "explanation": "Greedy {2,4} takes 4, then the remaining 2: 2 aaaa aa.",
+  "watchedVars": []
+ },
+ {
+  "id": "rgl-010",
+  "subconcepts": [
+   "greedy-backtracking"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "The pattern \\w+\\d is searched in abc123 (greedy), and the match is printed. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "record = 'abc123'",
+     "scan = re.search(r'\\w+\\d', record)",
+     "if scan:",
+     "    print(scan.group(0))",
+     "else:",
+     "    print('none')"
+    ],
+    "lineTags": {
+     "4": "greedy-backtracking"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.regex.Matcher;",
+     "import java.util.regex.Pattern;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Matcher scan = Pattern.compile(\"\\\\w+\\\\d\").matcher(\"abc123\");",
+     "        if (scan.find()) System.out.println(scan.group(0));",
+     "        else System.out.println(\"none\");",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "greedy-backtracking"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "abc123",
+    "correct": true
+   },
+   {
+    "text": "abc1",
+    "misconception": "lazy-longest",
+    "whyWrong": "The lazy \\w+? stops as soon as a digit follows: abc1.",
+    "code": {
+     "python": [
+      "import re",
+      "",
+      "record = 'abc123'",
+      "scan = re.search(r'\\w+?\\d', record)",
+      "if scan:",
+      "    print(scan.group(0))",
+      "else:",
+      "    print('none')"
+     ],
+     "java": [
+      "import java.util.regex.Matcher;",
+      "import java.util.regex.Pattern;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Matcher scan = Pattern.compile(\"\\\\w+?\\\\d\").matcher(\"abc123\");",
+      "        if (scan.find()) System.out.println(scan.group(0));",
+      "        else System.out.println(\"none\");",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "abc12",
+    "misconception": "greedy-no-backtrack",
+    "whyWrong": "The match includes the digit that \\d consumes."
+   },
+   {
+    "text": "none",
+    "misconception": "greedy-no-backtrack",
+    "whyWrong": "Greedy quantifiers BACKTRACK; they do not fail at the first obstacle."
+   }
+  ],
+  "explanation": "\\w+ first takes abc123, then gives back the 3 so that \\d can match: abc123.",
+  "watchedVars": []
+ },
+ {
+  "id": "rgl-011",
+  "subconcepts": [
+   "lazy-quantifier"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "All matches are found (Python finditer / Java find loop); the count is printed, then each match. Pattern \"(.*?)\" with GROUP 1 printed, on the text say \"hi\" and \"bye\". What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "expr = re.compile(r'\"(.*?)\"')",
+     "times = [x.group(1) for x in expr.finditer('say \"hi\" and \"bye\"')]",
+     "print(' '.join([str(len(times))] + times))"
+    ],
+    "lineTags": {
+     "3": "lazy-quantifier"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Pattern expr = Pattern.compile(\"\\\"(.*?)\\\"\");",
+     "        Matcher step = expr.matcher(\"say \\\"hi\\\" and \\\"bye\\\"\");",
+     "        List<String> list = new ArrayList<>();",
+     "        while (step.find()) list.add(step.group(1));",
+     "        list.add(0, String.valueOf(list.size()));",
+     "        System.out.println(String.join(\" \", list));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "lazy-quantifier"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 hi bye",
+    "correct": true
+   },
+   {
+    "text": "1 hi\" and \"bye",
+    "misconception": "lazy-longest",
+    "whyWrong": "The greedy (.*) spans from the first quote to the LAST one.",
+    "code": {
+     "python": [
+      "import re",
+      "",
+      "expr = re.compile(r'\"(.*)\"')",
+      "times = [x.group(1) for x in expr.finditer('say \"hi\" and \"bye\"')]",
+      "print(' '.join([str(len(times))] + times))"
+     ],
+     "java": [
+      "import java.util.*;",
+      "import java.util.regex.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Pattern expr = Pattern.compile(\"\\\"(.*)\\\"\");",
+      "        Matcher step = expr.matcher(\"say \\\"hi\\\" and \\\"bye\\\"\");",
+      "        List<String> list = new ArrayList<>();",
+      "        while (step.find()) list.add(step.group(1));",
+      "        list.add(0, String.valueOf(list.size()));",
+      "        System.out.println(String.join(\" \", list));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "2 \"hi\" \"bye\"",
+    "misconception": "greedy-shortest",
+    "whyWrong": "Group 1 excludes the quotes."
+   }
+  ],
+  "explanation": "The lazy group captures each quoted word separately: 2 hi bye.",
+  "watchedVars": []
+ },
+ {
+  "id": "rgl-012",
+  "subconcepts": [
+   "greedy-quantifier"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "All matches are found (Python finditer / Java find loop); the count is printed, then each match. Pattern o+ on foo boooo. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "needle = re.compile(r'o+')",
+     "out = []",
+     "segs = [m.group(0) for m in needle.finditer('foo boooo')]",
+     "out.append(str(len(segs)))",
+     "out += segs",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "3": "greedy-quantifier"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Pattern p = Pattern.compile(\"o+\");",
+     "        StringBuilder built = new StringBuilder();",
+     "        {",
+     "            Matcher m = p.matcher(\"foo boooo\");",
+     "            int n = 0;",
+     "            StringBuilder suffix = new StringBuilder();",
+     "            while (m.find()) { n++; suffix.append(' ').append(m.group(0)); }",
+     "            if (built.length() > 0) built.append(' ');",
+     "            built.append(n).append(suffix);",
+     "        }",
+     "        System.out.println(built);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "greedy-quantifier"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 oo oooo",
+    "correct": true
+   },
+   {
+    "text": "6 o o o o o o",
+    "misconception": "greedy-shortest",
+    "whyWrong": "The lazy o+? would give one match per o.",
+    "code": {
+     "python": [
+      "import re",
+      "",
+      "needle = re.compile(r'o+?')",
+      "out = []",
+      "segs = [m.group(0) for m in needle.finditer('foo boooo')]",
+      "out.append(str(len(segs)))",
+      "out += segs",
+      "print(\" \".join(out))"
+     ],
+     "java": [
+      "import java.util.regex.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Pattern p = Pattern.compile(\"o+?\");",
+      "        StringBuilder built = new StringBuilder();",
+      "        {",
+      "            Matcher m = p.matcher(\"foo boooo\");",
+      "            int n = 0;",
+      "            StringBuilder suffix = new StringBuilder();",
+      "            while (m.find()) { n++; suffix.append(' ').append(m.group(0)); }",
+      "            if (built.length() > 0) built.append(' ');",
+      "            built.append(n).append(suffix);",
+      "        }",
+      "        System.out.println(built);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "1 oo",
+    "misconception": "greedy-shortest",
+    "whyWrong": "The search continues after the first run."
+   }
+  ],
+  "explanation": "Each run of o's is one greedy match: 2 oo oooo.",
+  "watchedVars": []
+ },
+ {
+  "id": "rgl-013",
+  "subconcepts": [
+   "greedy-backtracking",
+   "lazy-quantifier"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "All matches are found (Python finditer / Java find loop); the count is printed, then each match. Pattern <[^>]*> on <p><i>. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "text = '<p><i>'",
+     "parts = []",
+     "for look in re.finditer(r'<[^>]*>', text):",
+     "    parts.append(look.group(0))",
+     "print(len(parts), *parts)"
+    ],
+    "lineTags": {
+     "5": "greedy-backtracking"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.regex.Matcher;",
+     "import java.util.regex.Pattern;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Matcher look = Pattern.compile(\"<[^>]*>\").matcher(\"<p><i>\");",
+     "        int hits = 0;",
+     "        String parts = \"\";",
+     "        while (look.find()) {",
+     "            hits++;",
+     "            parts += \" \" + look.group(0);",
+     "        }",
+     "        System.out.println(hits + parts);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "greedy-backtracking"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 <p> <i>",
+    "correct": true
+   },
+   {
+    "text": "1 <p><i>",
+    "misconception": "lazy-longest",
+    "whyWrong": "<.*> with . could cross > and match both tags.",
+    "code": {
+     "python": [
+      "import re",
+      "",
+      "text = '<p><i>'",
+      "parts = []",
+      "for look in re.finditer(r'<.*>', text):",
+      "    parts.append(look.group(0))",
+      "print(len(parts), *parts)"
+     ],
+     "java": [
+      "import java.util.regex.Matcher;",
+      "import java.util.regex.Pattern;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Matcher look = Pattern.compile(\"<.*>\").matcher(\"<p><i>\");",
+      "        int hits = 0;",
+      "        String parts = \"\";",
+      "        while (look.find()) {",
+      "            hits++;",
+      "            parts += \" \" + look.group(0);",
+      "        }",
+      "        System.out.println(hits + parts);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "2 p i",
+    "misconception": "greedy-shortest",
+    "whyWrong": "The match includes the angle brackets."
+   },
+   {
+    "text": "1 <p>",
+    "misconception": "greedy-shortest",
+    "whyWrong": "The search continues and finds <i> as well."
+   }
+  ],
+  "explanation": "[^>]* cannot cross a >, so even greedily each tag is matched separately, without backtracking: 2 <p> <i>.",
+  "watchedVars": []
+ }
+]
