@@ -1,0 +1,1799 @@
+[
+ {
+  "id": "tsr-010",
+  "subconcepts": [
+   "type-sizes"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "C++ on 64-bit Linux (gcc). What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void tell(const std::string& x) { out += (out.empty() ? \"\" : \" \") + x; }",
+     "void tell(unsigned long long x) { tell(std::to_string(x)); }",
+     "int main() {",
+     "    tell(sizeof(char));",
+     "    tell(sizeof(short));",
+     "    tell(sizeof(int));",
+     "    tell(sizeof(long));",
+     "    tell(sizeof(long long));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "type-sizes"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 4 8 8",
+    "correct": true
+   },
+   {
+    "text": "1 2 4 4 8",
+    "misconception": "c-size-assumed-fixed",
+    "whyWrong": "On 64-bit Linux (LP64) long is 8 bytes; it is 4 bytes on 64-bit Windows."
+   },
+   {
+    "text": "1 2 2 4 8",
+    "misconception": "c-size-assumed-fixed",
+    "whyWrong": "int is 4 bytes with gcc on Linux."
+   },
+   {
+    "text": "8 16 32 64 64",
+    "misconception": "c-size-assumed-fixed",
+    "whyWrong": "sizeof counts BYTES, not bits."
+   }
+  ],
+  "explanation": "sizeof(char) is 1 by definition. With gcc on 64-bit Linux: short 2, int 4, long 8, long long 8."
+ },
+ {
+  "id": "tsr-011",
+  "subconcepts": [
+   "int-ranges",
+   "type-sizes"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Java: what does this program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void mark(String x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static void mark(long x) { mark(String.valueOf(x)); }",
+     "    public static void main(String[] args) {",
+     "        mark(Byte.MAX_VALUE);",
+     "        mark(Short.MAX_VALUE);",
+     "        mark(Integer.MAX_VALUE);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "int-ranges"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "127 32767 2147483647",
+    "correct": true
+   },
+   {
+    "text": "255 65535 4294967295",
+    "misconception": "int-range-confused",
+    "whyWrong": "Java's byte, short and int are SIGNED: one bit is the sign."
+   },
+   {
+    "text": "128 32768 2147483648",
+    "misconception": "int-range-confused",
+    "whyWrong": "The maximum of an n-bit signed type is 2^(n−1) − 1."
+   },
+   {
+    "text": "127 32767 9223372036854775807",
+    "misconception": "c-sizes-for-java",
+    "whyWrong": "Integer is 32 bits; 9223372036854775807 is Long.MAX_VALUE."
+   }
+  ],
+  "explanation": "Signed n-bit types range from −2^(n−1) to 2^(n−1) − 1: byte 8, short 16, int 32 bits."
+ },
+ {
+  "id": "tsr-012",
+  "subconcepts": [
+   "java-int-overflow-wraps"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Java: what does this program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void emit(String x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static void emit(long x) { emit(String.valueOf(x)); }",
+     "    public static void main(String[] args) {",
+     "        byte b = 127;",
+     "        b++;",
+     "        short s = 32767;",
+     "        s++;",
+     "        emit(b);",
+     "        emit(s);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "java-int-overflow-wraps"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "-128 -32768",
+    "correct": true
+   },
+   {
+    "text": "128 32768",
+    "misconception": "integer-overflow",
+    "whyWrong": "b++ stores the result back into a byte, which wraps from 127 to −128."
+   },
+   {
+    "text": "127 32767",
+    "misconception": "unsigned-saturates",
+    "whyWrong": "Java does not clamp at the maximum; it wraps around."
+   },
+   {
+    "text": "Exception",
+    "misconception": "java-overflow-throws",
+    "whyWrong": "Java integer overflow never throws; it wraps silently."
+   }
+  ],
+  "explanation": "Incrementing the largest byte (or short) wraps to the smallest value: 127 + 1 → −128, 32767 + 1 → −32768."
+ },
+ {
+  "id": "tsr-013",
+  "subconcepts": [
+   "unsigned-wraparound"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "C++: what does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void say(const std::string& x) { out += (out.empty() ? \"\" : \" \") + x; }",
+     "void say(unsigned long long x) { say(std::to_string(x)); }",
+     "int main() {",
+     "    unsigned char c = 255;",
+     "    c++;",
+     "    unsigned short u = 0;",
+     "    u--;",
+     "    say(c);",
+     "    say(u);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "unsigned-wraparound"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0 65535",
+    "correct": true
+   },
+   {
+    "text": "256 -1",
+    "misconception": "unsigned-no-wrap",
+    "whyWrong": "Unsigned types hold only 0 … 2ⁿ − 1; the value wraps modulo 2ⁿ."
+   },
+   {
+    "text": "255 0",
+    "misconception": "unsigned-saturates",
+    "whyWrong": "Unsigned arithmetic wraps; it does not stop at the limits."
+   },
+   {
+    "text": "0 4294967295",
+    "misconception": "unsigned-no-wrap",
+    "whyWrong": "unsigned short is 16 bits, so 0 − 1 becomes 65535."
+   }
+  ],
+  "explanation": "Unsigned wrap-around is well defined in C++: 255 + 1 → 0 for 8 bits and 0 − 1 → 65535 for 16 bits."
+ },
+ {
+  "id": "tsr-014",
+  "subconcepts": [
+   "java-int-overflow-wraps",
+   "int-ranges"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Java: what does this program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void add(String x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static void add(long x) { add(String.valueOf(x)); }",
+     "    public static void main(String[] args) {",
+     "        add(Integer.MAX_VALUE + 1);",
+     "        add(Long.MAX_VALUE + 1);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "java-int-overflow-wraps"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "-2147483648 -9223372036854775808",
+    "correct": true
+   },
+   {
+    "text": "2147483648 9223372036854775808",
+    "misconception": "integer-overflow",
+    "whyWrong": "Neither sum fits its type; both wrap to the minimum."
+   },
+   {
+    "text": "2147483648 -9223372036854775808",
+    "misconception": "widening-too-late",
+    "whyWrong": "Integer.MAX_VALUE + 1 is computed in int (32 bits) even though put takes a long."
+   },
+   {
+    "text": "-2147483648 9223372036854775808",
+    "misconception": "integer-overflow",
+    "whyWrong": "long also wraps: there is no bigger Java primitive to hold the result."
+   }
+  ],
+  "explanation": "int arithmetic is done in 32 bits and long arithmetic in 64 bits; both wrap from MAX to MIN."
+ },
+ {
+  "id": "tsr-015",
+  "subconcepts": [
+   "python-bigint"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: what does this program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def show(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "show(2 ** 63)",
+     "show(-2 ** 63 - 1)",
+     "show(2 ** 100 % 1000)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "8": "python-bigint"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "9223372036854775808 -9223372036854775809 376",
+    "correct": true
+   },
+   {
+    "text": "-9223372036854775808 9223372036854775807 376",
+    "misconception": "python-int-wraps",
+    "whyWrong": "Python ints never overflow: 2 ** 63 is simply a bigger number."
+   },
+   {
+    "text": "9223372036854775808 -9223372036854775809 0",
+    "misconception": "python-int-wraps",
+    "whyWrong": "2 ** 100 is computed exactly, so its last three digits are 376."
+   },
+   {
+    "text": "9223372036854775808 9223372036854775807 376",
+    "misconception": "python-int-wraps",
+    "whyWrong": "−2 ** 63 − 1 is −(2⁶³) − 1, an ordinary negative int."
+   }
+  ],
+  "explanation": "Python integers have arbitrary precision, so no value wraps."
+ },
+ {
+  "id": "tsr-016",
+  "subconcepts": [
+   "java-int-overflow-wraps"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Java: what does this program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void push(String x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static void push(long x) { push(String.valueOf(x)); }",
+     "    public static void main(String[] args) {",
+     "        int lo = Integer.MIN_VALUE;",
+     "        push(lo - 1);",
+     "        push(-lo);",
+     "        push(lo / 2);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "java-int-overflow-wraps"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2147483647 -2147483648 -1073741824",
+    "correct": true
+   },
+   {
+    "text": "-2147483649 2147483648 -1073741824",
+    "misconception": "integer-overflow",
+    "whyWrong": "int results wrap: MIN − 1 becomes MAX and −MIN stays MIN."
+   },
+   {
+    "text": "2147483647 2147483647 -1073741824",
+    "misconception": "unsigned-saturates",
+    "whyWrong": "Negating MIN overflows and wraps back to MIN; it does not stop at MAX."
+   },
+   {
+    "text": "Exception",
+    "misconception": "java-overflow-throws",
+    "whyWrong": "Java int overflow never throws."
+   }
+  ],
+  "explanation": "−2³¹ − 1 wraps to 2³¹ − 1; −(−2³¹) = 2³¹ does not fit and wraps to −2³¹. Division by 2 is exact here."
+ },
+ {
+  "id": "tsr-017",
+  "subconcepts": [
+   "unsigned-wraparound"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "C++ with 32-bit unsigned int: what does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void note(const std::string& x) { out += (out.empty() ? \"\" : \" \") + x; }",
+     "void note(unsigned long long x) { note(std::to_string(x)); }",
+     "int main() {",
+     "    unsigned a = 3, b = 5;",
+     "    note(a - b);",
+     "    note((a - b) / 2);",
+     "    note(b - a);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "unsigned-wraparound"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4294967294 2147483647 2",
+    "correct": true
+   },
+   {
+    "text": "-2 -1 2",
+    "misconception": "unsigned-no-wrap",
+    "whyWrong": "a − b is unsigned: −2 wraps to 2³² − 2."
+   },
+   {
+    "text": "0 0 2",
+    "misconception": "unsigned-saturates",
+    "whyWrong": "Unsigned subtraction wraps; it does not stop at 0."
+   },
+   {
+    "text": "4294967294 -1 2",
+    "misconception": "unsigned-no-wrap",
+    "whyWrong": "The quotient of an unsigned value is unsigned too: 2147483647."
+   }
+  ],
+  "explanation": "Unsigned subtraction is done modulo 2³²: 3 − 5 = 4294967294, and half of that is 2147483647."
+ },
+ {
+  "id": "tsr-018",
+  "subconcepts": [
+   "type-sizes",
+   "int-ranges"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void rec(const std::string& x) { out += (out.empty() ? \"\" : \" \") + x; }",
+     "void rec(unsigned long long x) { rec(std::to_string(x)); }",
+     "int main() {",
+     "    unsigned long long big = 1ULL << 40;",
+     "    rec(big);",
+     "    rec(big >> 30);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "type-sizes"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void rec(String x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static void rec(long x) { rec(String.valueOf(x)); }",
+     "    public static void main(String[] args) {",
+     "        long big = 1L << 40;",
+     "        rec(big);",
+     "        rec(big >> 30);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "type-sizes"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def rec(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "big = 1 << 40",
+     "rec(big)",
+     "rec(big >> 30)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "8": "type-sizes"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1099511627776 1024",
+    "correct": true
+   },
+   {
+    "text": "0 0",
+    "misconception": "integer-overflow",
+    "whyWrong": "The constant is 64-bit (1ULL / 1L), so 2⁴⁰ fits."
+   },
+   {
+    "text": "256 0",
+    "misconception": "integer-overflow",
+    "whyWrong": "Shifting a 64-bit 1 by 40 gives 2⁴⁰, it does not wrap at 32 bits."
+   },
+   {
+    "text": "1099511627776 1073741824",
+    "misconception": "concept-confusion",
+    "whyWrong": "2⁴⁰ >> 30 = 2¹⁰ = 1024."
+   }
+  ],
+  "explanation": "With a 64-bit operand 1 << 40 = 1099511627776; shifting back by 30 leaves 2¹⁰."
+ },
+ {
+  "id": "tsr-019",
+  "subconcepts": [
+   "python-bigint"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: bit_length() is the number of bits needed without the sign. What does this program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def pr(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "pr((2 ** 64).bit_length())",
+     "pr((255).bit_length())",
+     "pr((-1).bit_length())",
+     "pr((0).bit_length())",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "8": "python-bigint"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "65 8 1 0",
+    "correct": true
+   },
+   {
+    "text": "64 8 1 0",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "2⁶⁴ is a 1 followed by 64 zeros: 65 bits."
+   },
+   {
+    "text": "65 8 64 0",
+    "misconception": "python-int-wraps",
+    "whyWrong": "Python ints have no fixed width; −1 needs just 1 bit plus its sign."
+   },
+   {
+    "text": "65 8 1 1",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "0 needs no bits at all."
+   }
+  ],
+  "explanation": "bit_length(x) is the smallest k with |x| < 2^k."
+ },
+ {
+  "id": "tsr-020",
+  "subconcepts": [
+   "java-int-overflow-wraps",
+   "int-ranges"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Java: char is an unsigned 16-bit type. What does this program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void write(String x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static void write(long x) { write(String.valueOf(x)); }",
+     "    public static void main(String[] args) {",
+     "        char c = Character.MAX_VALUE;",
+     "        write((int) c);",
+     "        c++;",
+     "        write((int) c);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "java-int-overflow-wraps"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "65535 0",
+    "correct": true
+   },
+   {
+    "text": "65535 65536",
+    "misconception": "integer-overflow",
+    "whyWrong": "c++ stores back into a char, which wraps to 0."
+   },
+   {
+    "text": "32767 -32768",
+    "misconception": "int-range-confused",
+    "whyWrong": "char is unsigned: 0 … 65535."
+   },
+   {
+    "text": "65535 -1",
+    "misconception": "unsigned-no-wrap",
+    "whyWrong": "An unsigned char value cannot be negative."
+   }
+  ],
+  "explanation": "Java's char ranges over 0 … 65535 and wraps like other fixed-size types."
+ },
+ {
+  "id": "tsr-021",
+  "subconcepts": [
+   "python-bigint"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Python: what does this program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def keep(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "keep(10 ** 20 + 1)",
+     "keep(10 ** 20 // 10 ** 18)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "8": "python-bigint"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "100000000000000000001 100",
+    "correct": true
+   },
+   {
+    "text": "1e+20 100",
+    "misconception": "python-int-wraps",
+    "whyWrong": "Integer arithmetic stays integer; no float is involved."
+   },
+   {
+    "text": "-1 100",
+    "misconception": "python-int-wraps",
+    "whyWrong": "Python ints do not overflow."
+   },
+   {
+    "text": "100000000000000000000 100",
+    "misconception": "python-int-wraps",
+    "whyWrong": "The + 1 is kept exactly."
+   }
+  ],
+  "explanation": "Python's int grows as needed, so 10²⁰ + 1 is exact."
+ },
+ {
+  "id": "tsr-022",
+  "subconcepts": [
+   "java-int-overflow-wraps"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Java: x doubles on every pass. What is x right after the pass with k = 31?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void tell(String x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static void tell(long x) { tell(String.valueOf(x)); }",
+     "    public static void main(String[] args) {",
+     "        int x = 1;",
+     "        for (int k = 1; k <= 32; k++) x *= 2;",
+     "        tell(x);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "java-int-overflow-wraps"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void tell(String x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static void tell(long x) { tell(String.valueOf(x)); }",
+     "    public static void main(String[] args) {",
+     "        int x = 1;",
+     "        for (int k = 1; k <= 32; k++) {",
+     "            x *= 2;",
+     "            if (k == 31) tell(x);",
+     "        }",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "-2147483648",
+    "correct": true
+   },
+   {
+    "text": "2147483648",
+    "misconception": "integer-overflow",
+    "whyWrong": "2³¹ does not fit in an int; it wraps to −2³¹."
+   },
+   {
+    "text": "1073741824",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is after 30 passes."
+   },
+   {
+    "text": "0",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is after 32 passes, when the 1 bit is shifted out."
+   }
+  ],
+  "explanation": "Doubling is a left shift: after 31 passes only the sign bit is set, which is −2147483648.",
+  "watchedVars": [
+   "k",
+   "x"
+  ]
+ },
+ {
+  "id": "tsr-023",
+  "subconcepts": [
+   "unsigned-wraparound"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "C++: u starts at 0 and 1 is subtracted three times. What is u right after the SECOND subtraction?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void mark(const std::string& x) { out += (out.empty() ? \"\" : \" \") + x; }",
+     "void mark(unsigned long long x) { mark(std::to_string(x)); }",
+     "int main() {",
+     "    unsigned u = 0;",
+     "    for (int k = 1; k <= 3; k++) u -= 1;",
+     "    mark(u);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "unsigned-wraparound"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void mark(const std::string& x) { out += (out.empty() ? \"\" : \" \") + x; }",
+     "void mark(unsigned long long x) { mark(std::to_string(x)); }",
+     "int main() {",
+     "    unsigned u = 0;",
+     "    for (int k = 1; k <= 3; k++) {",
+     "        u -= 1;",
+     "        if (k == 2) mark(u);",
+     "    }",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "4294967294",
+    "correct": true
+   },
+   {
+    "text": "-2",
+    "misconception": "unsigned-no-wrap",
+    "whyWrong": "unsigned cannot be negative; it wraps modulo 2³²."
+   },
+   {
+    "text": "0",
+    "misconception": "unsigned-saturates",
+    "whyWrong": "There is no clamping at 0."
+   },
+   {
+    "text": "4294967295",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is after the FIRST subtraction."
+   }
+  ],
+  "explanation": "0 − 1 = 4294967295, minus 1 again = 4294967294.",
+  "watchedVars": [
+   "k",
+   "u"
+  ]
+ },
+ {
+  "id": "tsr-024",
+  "subconcepts": [
+   "python-bigint"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Python: x doubles 70 times. What is x right after the pass with i = 63?",
+  "variants": {
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def emit(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "x = 1",
+     "for i in range(70):",
+     "    x *= 2",
+     "emit(x)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "10": "python-bigint"
+    },
+    "verifyCode": [
+     "out = []",
+     "",
+     "",
+     "def emit(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "x = 1",
+     "for i in range(70):",
+     "    x *= 2",
+     "    if i == 63: emit(x)",
+     "print(\" \".join(out))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "18446744073709551616",
+    "correct": true
+   },
+   {
+    "text": "-9223372036854775808",
+    "misconception": "python-int-wraps",
+    "whyWrong": "Python ints have no 64-bit limit."
+   },
+   {
+    "text": "0",
+    "misconception": "python-int-wraps",
+    "whyWrong": "Nothing is shifted out: x keeps growing."
+   },
+   {
+    "text": "9223372036854775808",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "range starts at 0, so after i = 63 there have been 64 doublings."
+   }
+  ],
+  "explanation": "i = 0 … 63 are 64 passes, so x = 2⁶⁴ exactly.",
+  "watchedVars": [
+   "i",
+   "x"
+  ]
+ },
+ {
+  "id": "tsr-025",
+  "subconcepts": [
+   "java-int-overflow-wraps"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Java: sum adds k · k for k = 1 … 2000 in an int. What is sum at the end?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void say(String x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static void say(long x) { say(String.valueOf(x)); }",
+     "    public static void main(String[] args) {",
+     "        int sum = 0;",
+     "        for (int k = 1; k <= 2000; k++) sum += k * k;",
+     "        say(sum);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "java-int-overflow-wraps"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "-1626300296",
+    "correct": true
+   },
+   {
+    "text": "2668667000",
+    "misconception": "integer-overflow",
+    "whyWrong": "The true total 2668667000 exceeds Integer.MAX_VALUE, so the int sum wraps."
+   },
+   {
+    "text": "2147483647",
+    "misconception": "unsigned-saturates",
+    "whyWrong": "Java does not clamp at MAX_VALUE."
+   },
+   {
+    "text": "Exception",
+    "misconception": "java-overflow-throws",
+    "whyWrong": "Overflow does not throw in Java."
+   }
+  ],
+  "explanation": "1² + … + 2000² = 2668667000, which is more than 2³¹ − 1, so the int result is that value minus 2³².",
+  "watchedVars": [
+   "k",
+   "sum"
+  ]
+ },
+ {
+  "id": "tsr-026",
+  "subconcepts": [
+   "java-int-overflow-wraps"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Java: b starts at 120 and b++ runs 10 times. What is b right after the EIGHTH increment?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void add(String x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static void add(long x) { add(String.valueOf(x)); }",
+     "    public static void main(String[] args) {",
+     "        byte b = 120;",
+     "        for (int k = 1; k <= 10; k++) b++;",
+     "        add(b);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "java-int-overflow-wraps"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void add(String x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static void add(long x) { add(String.valueOf(x)); }",
+     "    public static void main(String[] args) {",
+     "        byte b = 120;",
+     "        for (int k = 1; k <= 10; k++) {",
+     "            b++;",
+     "            if (k == 8) add(b);",
+     "        }",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "-128",
+    "correct": true
+   },
+   {
+    "text": "128",
+    "misconception": "integer-overflow",
+    "whyWrong": "A byte holds at most 127; 127 + 1 wraps to −128."
+   },
+   {
+    "text": "127",
+    "misconception": "unsigned-saturates",
+    "whyWrong": "There is no clamping."
+   },
+   {
+    "text": "-127",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is after the ninth increment."
+   }
+  ],
+  "explanation": "120 → 127 after 7 increments; the 8th wraps to −128.",
+  "watchedVars": [
+   "k",
+   "b"
+  ]
+ },
+ {
+  "id": "tsr-027",
+  "subconcepts": [
+   "unsigned-wraparound"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "C++: c is an unsigned char starting at 250. What is c right after the SIXTH c++?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void show(const std::string& x) { out += (out.empty() ? \"\" : \" \") + x; }",
+     "void show(unsigned long long x) { show(std::to_string(x)); }",
+     "int main() {",
+     "    unsigned char c = 250;",
+     "    for (int k = 1; k <= 10; k++) c++;",
+     "    show(c);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "unsigned-wraparound"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void show(const std::string& x) { out += (out.empty() ? \"\" : \" \") + x; }",
+     "void show(unsigned long long x) { show(std::to_string(x)); }",
+     "int main() {",
+     "    unsigned char c = 250;",
+     "    for (int k = 1; k <= 10; k++) {",
+     "        c++;",
+     "        if (k == 6) show(c);",
+     "    }",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "0",
+    "correct": true
+   },
+   {
+    "text": "256",
+    "misconception": "unsigned-no-wrap",
+    "whyWrong": "unsigned char holds 0 … 255; 255 + 1 wraps to 0."
+   },
+   {
+    "text": "255",
+    "misconception": "unsigned-saturates",
+    "whyWrong": "There is no clamping."
+   },
+   {
+    "text": "1",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is after the seventh increment."
+   }
+  ],
+  "explanation": "250 + 5 = 255; the sixth increment wraps to 0.",
+  "watchedVars": [
+   "k",
+   "c"
+  ]
+ },
+ {
+  "id": "tsr-028",
+  "subconcepts": [
+   "int-ranges"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "1 ≤ bits ≤ 62. What does top(bits) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def top(bits):",
+     "    return 2 ** bits - 1"
+    ],
+    "lineTags": {
+     "2": "int-ranges"
+    },
+    "verifyCode": [
+     "def top(bits):",
+     "    return 2 ** bits - 1",
+     "",
+     "",
+     "print(str(top(1)).lower())",
+     "print(str(top(8)).lower())",
+     "print(str(top(16)).lower())",
+     "print(str(top(31)).lower())",
+     "print(str(top(62)).lower())"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static long top(int bits) {",
+     "        return (1L << bits) - 1;",
+     "    }"
+    ],
+    "lineTags": {
+     "2": "int-ranges"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static long top(int bits) {",
+     "        return (1L << bits) - 1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(top(1));",
+     "        System.out.println(top(8));",
+     "        System.out.println(top(16));",
+     "        System.out.println(top(31));",
+     "        System.out.println(top(62));",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The largest value an UNSIGNED integer with that many bits can hold",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(1,), (8,), (16,), (31,), (62,)]",
+      "def f(b):",
+      "    return (1 << b) - 1",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "The largest value a SIGNED integer with that many bits can hold",
+    "misconception": "int-range-confused",
+    "whyWrong": "A signed type spends one bit on the sign: 2^(bits − 1) − 1.",
+    "code": {
+     "python": [
+      "TESTS = [(1,), (8,), (16,), (31,), (62,)]",
+      "def f(b):",
+      "    return 2 ** (b - 1) - 1",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "The number of values such an integer can hold",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "There are 2^bits values; the largest is one less.",
+    "code": {
+     "python": [
+      "TESTS = [(1,), (8,), (16,), (31,), (62,)]",
+      "def f(b):",
+      "    return 2 ** b",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "bits · 2 − 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "The range grows exponentially with the number of bits.",
+    "code": {
+     "python": [
+      "TESTS = [(1,), (8,), (16,), (31,), (62,)]",
+      "def f(b):",
+      "    return 2 * b - 1",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   }
+  ],
+  "explanation": "n bits give 2ⁿ patterns, so the largest unsigned value is 2ⁿ − 1 (255 for 8 bits).",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "tsr-029",
+  "subconcepts": [
+   "java-int-overflow-wraps"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Java, a ≥ 0 and b > 0. What does wraps(a, b) return?",
+  "variants": {
+   "java": {
+    "code": [
+     "    static boolean wraps(int a, int b) {",
+     "        return a + b < a;",
+     "    }"
+    ],
+    "lineTags": {
+     "2": "java-int-overflow-wraps"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static boolean wraps(int a, int b) {",
+     "        return a + b < a;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(wraps(1, 2));",
+     "        System.out.println(wraps(2147483647, 1));",
+     "        System.out.println(wraps(2000000000, 2000000000));",
+     "        System.out.println(wraps(5, 2147483642));",
+     "        System.out.println(wraps(0, 2147483647));",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "true exactly when a + b does not fit in an int",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(1, 2), (2147483647, 1), (2000000000, 2000000000), (5, 2147483642), (0, 2147483647)]",
+      "def f(a, b):",
+      "    return a + b > 2 ** 31 - 1",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "Always false, since adding a positive b makes the sum bigger",
+    "misconception": "integer-overflow",
+    "whyWrong": "In Java an int sum that is too large wraps to a negative number.",
+    "code": {
+     "python": [
+      "TESTS = [(1, 2), (2147483647, 1), (2000000000, 2000000000), (5, 2147483642), (0, 2147483647)]",
+      "def f(a, b):",
+      "    return False",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "true exactly when b > a",
+    "misconception": "concept-confusion",
+    "whyWrong": "1 + 2 does not overflow although 2 > 1.",
+    "code": {
+     "python": [
+      "TESTS = [(1, 2), (2147483647, 1), (2000000000, 2000000000), (5, 2147483642), (0, 2147483647)]",
+      "def f(a, b):",
+      "    return b > a",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "true exactly when a > b",
+    "misconception": "concept-confusion",
+    "whyWrong": "2000000000 + 2000000000 overflows although a == b.",
+    "code": {
+     "python": [
+      "TESTS = [(1, 2), (2147483647, 1), (2000000000, 2000000000), (5, 2147483642), (0, 2147483647)]",
+      "def f(a, b):",
+      "    return a > b",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   }
+  ],
+  "explanation": "With wrap-around, a + b < a can only happen when the true sum passed Integer.MAX_VALUE. (Math.addExact throws instead.)",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "tsr-030",
+  "subconcepts": [
+   "unsigned-wraparound"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "C++. What does diff(a, b) return (32-bit unsigned)?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "unsigned diff(unsigned a, unsigned b) {",
+     "    return a - b;",
+     "}"
+    ],
+    "lineTags": {
+     "2": "unsigned-wraparound"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "unsigned diff(unsigned a, unsigned b) {",
+     "    return a - b;",
+     "}",
+     "int main() {",
+     "    std::cout << diff(5, 3) << std::endl;",
+     "    std::cout << diff(3, 5) << std::endl;",
+     "    std::cout << diff(0, 1) << std::endl;",
+     "    std::cout << diff(10, 10) << std::endl;",
+     "    std::cout << diff(100, 101) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "(a − b) modulo 2³², i.e. a − b + 2³² when b > a",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(5, 3), (3, 5), (0, 1), (10, 10), (100, 101)]",
+      "def f(a, b):",
+      "    return (a - b) % 2 ** 32",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "|a − b|",
+    "misconception": "unsigned-no-wrap",
+    "whyWrong": "3 − 5 does not become 2; it wraps to 4294967294.",
+    "code": {
+     "python": [
+      "TESTS = [(5, 3), (3, 5), (0, 1), (10, 10), (100, 101)]",
+      "def f(a, b):",
+      "    return abs(a - b)",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "max(a − b, 0)",
+    "misconception": "unsigned-saturates",
+    "whyWrong": "Unsigned arithmetic wraps; it does not saturate at 0.",
+    "code": {
+     "python": [
+      "TESTS = [(5, 3), (3, 5), (0, 1), (10, 10), (100, 101)]",
+      "def f(a, b):",
+      "    return max(a - b, 0)",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "a − b, possibly negative",
+    "misconception": "unsigned-no-wrap",
+    "whyWrong": "The result type is unsigned, so it can never be negative.",
+    "code": {
+     "python": [
+      "TESTS = [(5, 3), (3, 5), (0, 1), (10, 10), (100, 101)]",
+      "def f(a, b):",
+      "    return a - b",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   }
+  ],
+  "explanation": "Unsigned arithmetic in C and C++ is defined modulo 2ⁿ.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "tsr-031",
+  "subconcepts": [
+   "python-bigint",
+   "unsigned-wraparound"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python. What does u32(n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def u32(n):",
+     "    return n % 2 ** 32"
+    ],
+    "lineTags": {
+     "2": "python-bigint"
+    },
+    "verifyCode": [
+     "def u32(n):",
+     "    return n % 2 ** 32",
+     "",
+     "",
+     "print(str(u32(5)).lower())",
+     "print(str(u32(-1)).lower())",
+     "print(str(u32(4294967296)).lower())",
+     "print(str(u32(4294967303)).lower())",
+     "print(str(u32(-2147483648)).lower())"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The value a 32-bit unsigned variable would hold after storing n",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(5,), (-1,), (4294967296,), (4294967303,), (-2147483648,)]",
+      "def f(n):",
+      "    return n & 0xFFFFFFFF",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "n itself, because Python ints are unbounded",
+    "misconception": "python-int-wraps",
+    "whyWrong": "The % 2 ** 32 maps every int into 0 … 2³² − 1.",
+    "code": {
+     "python": [
+      "TESTS = [(5,), (-1,), (4294967296,), (4294967303,), (-2147483648,)]",
+      "def f(n):",
+      "    return n",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "The value a 32-bit SIGNED variable would hold",
+    "misconception": "int-range-confused",
+    "whyWrong": "−1 maps to 4294967295 here, not −1.",
+    "code": {
+     "python": [
+      "TESTS = [(5,), (-1,), (4294967296,), (4294967303,), (-2147483648,)]",
+      "def f(n):",
+      "    return ((n + 2 ** 31) % 2 ** 32) - 2 ** 31",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "|n| modulo 2³²",
+    "misconception": "unsigned-no-wrap",
+    "whyWrong": "−1 % 2 ** 32 is 4294967295, not 1.",
+    "code": {
+     "python": [
+      "TESTS = [(5,), (-1,), (4294967296,), (4294967303,), (-2147483648,)]",
+      "def f(n):",
+      "    return abs(n) % 2 ** 32",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   }
+  ],
+  "explanation": "Python's % with a positive divisor is never negative, so it imitates unsigned wrap-around; & 0xFFFFFFFF does the same.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "tsr-032",
+  "subconcepts": [
+   "type-sizes",
+   "int-ranges"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "x ≥ 0. What does width(x) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def width(x):",
+     "    n = 0",
+     "    while x > 0:",
+     "        x >>= 1",
+     "        n += 1",
+     "    return n"
+    ],
+    "lineTags": {
+     "4": "type-sizes"
+    },
+    "verifyCode": [
+     "def width(x):",
+     "    n = 0",
+     "    while x > 0:",
+     "        x >>= 1",
+     "        n += 1",
+     "    return n",
+     "",
+     "",
+     "print(str(width(0)).lower())",
+     "print(str(width(1)).lower())",
+     "print(str(width(255)).lower())",
+     "print(str(width(256)).lower())",
+     "print(str(width(1000000)).lower())"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int width(long x) {",
+     "        int n = 0;",
+     "        while (x > 0) {",
+     "            x >>= 1;",
+     "            n++;",
+     "        }",
+     "        return n;",
+     "    }"
+    ],
+    "lineTags": {
+     "4": "type-sizes"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int width(long x) {",
+     "        int n = 0;",
+     "        while (x > 0) {",
+     "            x >>= 1;",
+     "            n++;",
+     "        }",
+     "        return n;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(width(0));",
+     "        System.out.println(width(1));",
+     "        System.out.println(width(255));",
+     "        System.out.println(width(256));",
+     "        System.out.println(width(1000000));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int width(unsigned long long x) {",
+     "    int n = 0;",
+     "    while (x > 0) {",
+     "        x >>= 1;",
+     "        n++;",
+     "    }",
+     "    return n;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "type-sizes"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "int width(unsigned long long x) {",
+     "    int n = 0;",
+     "    while (x > 0) {",
+     "        x >>= 1;",
+     "        n++;",
+     "    }",
+     "    return n;",
+     "}",
+     "int main() {",
+     "    std::cout << width(0) << std::endl;",
+     "    std::cout << width(1) << std::endl;",
+     "    std::cout << width(255) << std::endl;",
+     "    std::cout << width(256) << std::endl;",
+     "    std::cout << width(1000000) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The number of bits needed to write x in binary (0 for x = 0)",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(0,), (1,), (255,), (256,), (1000000,)]",
+      "def f(x):",
+      "    return x.bit_length()",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "The number of 1 bits of x",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every shift counts, whether the bit was 0 or 1.",
+    "code": {
+     "python": [
+      "TESTS = [(0,), (1,), (255,), (256,), (1000000,)]",
+      "def f(x):",
+      "    return bin(x).count('1')",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "The number of decimal digits of x",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each step halves x, so it counts binary digits.",
+    "code": {
+     "python": [
+      "TESTS = [(0,), (1,), (255,), (256,), (1000000,)]",
+      "def f(x):",
+      "    return len(str(x)) if x else 0",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   },
+   {
+    "text": "log₂ x rounded down",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "256 = 2⁸ needs 9 bits; ⌊log₂ 256⌋ is 8.",
+    "code": {
+     "python": [
+      "TESTS = [(0,), (1,), (255,), (256,), (1000000,)]",
+      "def f(x):",
+      "    return x.bit_length() - 1 if x else 0",
+      "for t in TESTS:",
+      "    print(str(f(*t)).lower())"
+     ]
+    }
+   }
+  ],
+  "explanation": "Each shift removes one bit; the loop stops when nothing is left.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "tsr-033",
+  "subconcepts": [
+   "int-ranges"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "Java: what happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int x = 2147483648;",
+     "        System.out.println(x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "int-ranges"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error: the literal 2147483648 is too large for an int",
+    "correct": true
+   },
+   {
+    "text": "It prints -2147483648",
+    "misconception": "integer-overflow",
+    "whyWrong": "Wrap-around applies to arithmetic results, but a literal that does not fit is rejected outright."
+   },
+   {
+    "text": "It compiles but throws when the line runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The literal is checked by the compiler."
+   }
+  ],
+  "explanation": "Integer literals must fit their type; write 2147483648L for a long.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsr-034",
+  "subconcepts": [
+   "java-int-overflow-wraps"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "Java: what happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int a = Integer.MAX_VALUE;",
+     "        System.out.println(a + 1);",
+     "        System.out.println(Math.addExact(a, 1));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "java-int-overflow-wraps"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints -2147483648, then Math.addExact throws an ArithmeticException",
+    "correct": true
+   },
+   {
+    "text": "It prints -2147483648 twice",
+    "misconception": "java-overflow-throws",
+    "whyWrong": "Math.addExact exists precisely to detect overflow; it throws instead of wrapping."
+   },
+   {
+    "text": "Compile error: the sum does not fit in an int",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "a is a variable; nothing is checked at compile time."
+   }
+  ],
+  "explanation": "Plain + wraps silently; Math.addExact / multiplyExact throw ArithmeticException on overflow.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsr-035",
+  "subconcepts": [
+   "int-ranges",
+   "type-sizes"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "Java: what happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        byte b = 200;",
+     "        System.out.println(b);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "int-ranges"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error: 200 is outside byte's range (−128 … 127), so the int constant cannot be narrowed implicitly",
+    "correct": true
+   },
+   {
+    "text": "It prints -56",
+    "misconception": "integer-overflow",
+    "whyWrong": "(byte) 200 would give −56, but without a cast the compiler rejects the assignment."
+   },
+   {
+    "text": "It compiles but throws when the value is stored",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The range check for constants happens at compile time."
+   }
+  ],
+  "explanation": "A constant is narrowed implicitly only if it fits; byte b = 100; compiles, byte b = 200; does not.",
+  "watchedVars": []
+ }
+]
