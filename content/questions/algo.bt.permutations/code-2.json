@@ -1,0 +1,4893 @@
+[
+ {
+  "id": "perm-011",
+  "subconcepts": [
+   "permutation-used-array",
+   "permutation-order"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "The used-array method tries a[0], a[1], a[2] in index order at every position. What is printed for a = {3, 1, 2}?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {3, 1, 2};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int buf[n];",
+     "int calls = 0, count = 0;",
+     "std::string all, last;",
+     "void note(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        note(buf);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            buf[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {3, 1, 2};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] buf = new int[n];",
+     "    static int calls = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void note(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            note(buf);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                buf[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    }
+   },
+   "python": {
+    "code": [
+     "a = [3, 1, 2]",
+     "n = len(a)",
+     "used = [False] * n",
+     "buf = [0] * n",
+     "calls = count = 0",
+     "out = []",
+     "",
+     "",
+     "def note(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        note(buf)",
+     "        return",
+     "    for j in range(n):",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            buf[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "312 321 132 123 231 213",
+    "correct": true
+   },
+   {
+    "text": "123 132 213 231 312 321",
+    "misconception": "perm-swap-lexicographic",
+    "whyWrong": "The method follows the INDEX order of a, not the numeric order; for unsorted input the output is not sorted."
+   },
+   {
+    "text": "312",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "After the recursive call the element must be released (used[j] = false) so later branches can use it."
+   },
+   {
+    "text": "310 320 130 120 230 210",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "A permutation is complete only when all n positions are filled (k == n)."
+   }
+  ],
+  "explanation": "Index order, not value order: the first permutation is a itself (312), and the last is a reversed (213): 312 321 132 123 231 213."
+ },
+ {
+  "id": "perm-012",
+  "subconcepts": [
+   "permutation-swap-method",
+   "permutation-order"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "The swap method fixes position k by swapping a[k] with each a[j], j ≥ k, and swaps back afterwards. What is printed for a = {3, 1, 2}?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {3, 1, 2};",
+     "const int n = 3;",
+     "int calls = 0, found = 0;",
+     "std::string all, last;",
+     "void add(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    found++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        add(a);",
+     "        return;",
+     "    }",
+     "    for (int j = k; j < n; j++) {",
+     "        int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        rec(k + 1);",
+     "        t = a[k]; a[k] = a[j]; a[j] = t;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "21": "permutation-swap-method"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {3, 1, 2};",
+     "    static int n = a.length;",
+     "    static int calls = 0, found = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void add(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        found++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            add(a);",
+     "            return;",
+     "        }",
+     "        for (int j = k; j < n; j++) {",
+     "            int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "            rec(k + 1);",
+     "            t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "20": "permutation-swap-method"
+    }
+   },
+   "python": {
+    "code": [
+     "a = [3, 1, 2]",
+     "n = len(a)",
+     "calls = found = 0",
+     "out = []",
+     "",
+     "",
+     "def add(xs):",
+     "    global found",
+     "    found += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        add(a)",
+     "        return",
+     "    for j in range(k, n):",
+     "        a[k], a[j] = a[j], a[k]",
+     "        rec(k + 1)",
+     "        a[k], a[j] = a[j], a[k]",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "20": "permutation-swap-method"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "312 321 132 123 213 231",
+    "correct": true
+   },
+   {
+    "text": "312 321 231 213 312 321",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "Without swapping back, the array is left changed and later branches start from the wrong order."
+   },
+   {
+    "text": "312 321 132 123 231 213",
+    "misconception": "perm-swap-lexicographic",
+    "whyWrong": "That is the output of the used-array method; this program uses the swap method."
+   },
+   {
+    "text": "123 132 213 231 312 321",
+    "misconception": "perm-swap-lexicographic",
+    "whyWrong": "That is lexicographic order; this method's order depends on how it picks values, not on their size."
+   }
+  ],
+  "explanation": "k = 0 keeps 3, then swaps in 1, then 2; the two orders of the remaining pair follow each choice: 312 321 132 123 213 231."
+ },
+ {
+  "id": "perm-013",
+  "subconcepts": [
+   "permutations-with-duplicates",
+   "permutation-used-array"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "The used-array method runs on the sorted a = {1, 2, 2} with the skip rule: skip a[j] if it equals a[j − 1] and a[j − 1] is not in use. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 2};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int chosen[n];",
+     "int entered = 0, count = 0;",
+     "std::string all, last;",
+     "void push(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    entered++;",
+     "    if (k == n) {",
+     "        push(chosen);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (j > 0 && a[j] == a[j - 1] && !used[j - 1]) continue;",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            chosen[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "24": "permutation-used-array"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 2};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] chosen = new int[n];",
+     "    static int entered = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void push(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        entered++;",
+     "        if (k == n) {",
+     "            push(chosen);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (j > 0 && a[j] == a[j - 1] && !used[j - 1]) continue;",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                chosen[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    }
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 2]",
+     "n = len(a)",
+     "used = [False] * n",
+     "chosen = [0] * n",
+     "entered = count = 0",
+     "out = []",
+     "",
+     "",
+     "def push(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global entered",
+     "    entered += 1",
+     "    if k == n:",
+     "        push(chosen)",
+     "        return",
+     "    for j in range(n):",
+     "        if j > 0 and a[j] == a[j - 1] and not used[j - 1]: continue",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            chosen[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "122 212 221",
+    "correct": true
+   },
+   {
+    "text": "122",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "After the recursive call the element must be released (used[j] = false) so later branches can use it."
+   },
+   {
+    "text": "120 210 220",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "A permutation is complete only when all n positions are filled (k == n)."
+   },
+   {
+    "text": "122 122 212 221 212 221",
+    "misconception": "perm-duplicates-ignored",
+    "whyWrong": "Without the skip rule equal values produce the same permutation several times."
+   }
+  ],
+  "explanation": "The rule allows the second 2 only after the first 2 is in use, so each distinct order appears once: 122 212 221."
+ },
+ {
+  "id": "perm-014",
+  "subconcepts": [
+   "permutations-with-duplicates",
+   "permutation-used-array"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "The used-array method runs on a = {1, 1, 2} with NO duplicate rule. It prints count, the number of permutations printed, and then calls, the number of calls to rec. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 1, 2};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int pick[n];",
+     "int calls = 0, count = 0;",
+     "std::string all, last;",
+     "void emit(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        emit(pick);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            pick[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << \" \" << calls << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 1, 2};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] pick = new int[n];",
+     "    static int calls = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void emit(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            emit(pick);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                pick[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count + \" \" + calls);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    }
+   },
+   "python": {
+    "code": [
+     "a = [1, 1, 2]",
+     "n = len(a)",
+     "used = [False] * n",
+     "pick = [0] * n",
+     "calls = count = 0",
+     "out = []",
+     "",
+     "",
+     "def emit(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        emit(pick)",
+     "        return",
+     "    for j in range(n):",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            pick[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(count, calls)"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6 16",
+    "correct": true
+   },
+   {
+    "text": "3 10",
+    "misconception": "perm-duplicates-ignored",
+    "whyWrong": "Without the skip rule nothing is pruned, so all 6 orderings (with repeats) are produced."
+   },
+   {
+    "text": "0 1",
+    "misconception": "perm-used-check-wrong",
+    "whyWrong": "The test is negated: only elements that are NOT in use may be placed."
+   },
+   {
+    "text": "1 4",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "After the recursive call the element must be released (used[j] = false) so later branches can use it."
+   }
+  ],
+  "explanation": "Without a rule both 1s are treated as different: 3! = 6 permutations, 3 of them repeats. calls = 1 + 3 + 6 + 6 = 16: 6 16."
+ },
+ {
+  "id": "perm-015",
+  "subconcepts": [
+   "permutation-used-array"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "The used-array method runs on a = {1, 2, 3}. peek(k) prints k and the filled prefix cur[0 … k − 1] when rec is entered for the 5th time. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int cur[n];",
+     "int visits = 0, count = 0;",
+     "std::string all, last;",
+     "void record(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    visits++;",
+     "    if (k == n) {",
+     "        record(cur);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            cur[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int cur[n];",
+     "int visits = 0, count = 0;",
+     "std::string all, last;",
+     "void record(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void peek(int k) {",
+     "    std::string s;",
+     "    for (int i = 0; i < k; i++) s += std::to_string(cur[i]);",
+     "    std::cout << k << \" \" << (s.empty() ? \"-\" : s) << std::endl;",
+     "}",
+     "void rec(int k) {",
+     "    visits++;",
+     "    if (visits == 5) peek(k);",
+     "    if (k == n) {",
+     "        record(cur);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            cur[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] cur = new int[n];",
+     "    static int visits = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void record(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        visits++;",
+     "        if (k == n) {",
+     "            record(cur);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                cur[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] cur = new int[n];",
+     "    static int visits = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void record(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void peek(int k) {",
+     "        String s = \"\";",
+     "        for (int i = 0; i < k; i++) s += cur[i];",
+     "        System.out.println(k + \" \" + (s.isEmpty() ? \"-\" : s));",
+     "    }",
+     "    static void rec(int k) {",
+     "        visits++;",
+     "        if (visits == 5) peek(k);",
+     "        if (k == n) {",
+     "            record(cur);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                cur[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "used = [False] * n",
+     "cur = [0] * n",
+     "visits = count = 0",
+     "out = []",
+     "",
+     "",
+     "def record(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global visits",
+     "    visits += 1",
+     "    if k == n:",
+     "        record(cur)",
+     "        return",
+     "    for j in range(n):",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            cur[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    },
+    "verifyCode": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "used = [False] * n",
+     "cur = [0] * n",
+     "visits = count = 0",
+     "out = []",
+     "",
+     "",
+     "def record(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def peek(k):",
+     "    print(k, \"\".join(map(str, cur[:k])) or \"-\")",
+     "",
+     "",
+     "def rec(k):",
+     "    global visits",
+     "    visits += 1",
+     "    if visits == 5: peek(k)",
+     "    if k == n:",
+     "        record(cur)",
+     "        return",
+     "    for j in range(n):",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            cur[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "2 13",
+    "correct": true
+   },
+   {
+    "text": "3 123",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 4, not call 5."
+   },
+   {
+    "text": "3 132",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 6, not call 5."
+   },
+   {
+    "text": "1 2",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 7, not call 5."
+   }
+  ],
+  "explanation": "Calls: rec(0), rec(1) [1], rec(2) [1 2], rec(3) [1 2 3] (a leaf), then back to k = 2, which tries 3: the 5th call is rec(2) with prefix 13: 2 13.",
+  "watchedVars": [
+   "k",
+   "cur",
+   "calls"
+  ]
+ },
+ {
+  "id": "perm-016",
+  "subconcepts": [
+   "permutation-swap-method"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "The swap method runs on a = {1, 2, 3}. peek(k) prints k and the whole array a when rec is entered for the 6th time. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "int calls = 0, total = 0;",
+     "std::string all, last;",
+     "void keep(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    total++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        keep(a);",
+     "        return;",
+     "    }",
+     "    for (int j = k; j < n; j++) {",
+     "        int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        rec(k + 1);",
+     "        t = a[k]; a[k] = a[j]; a[j] = t;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "21": "permutation-swap-method"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "int calls = 0, total = 0;",
+     "std::string all, last;",
+     "void keep(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    total++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void peek(int k) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(a[i]);",
+     "    std::cout << k << \" \" << (s.empty() ? \"-\" : s) << std::endl;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (calls == 6) peek(k);",
+     "    if (k == n) {",
+     "        keep(a);",
+     "        return;",
+     "    }",
+     "    for (int j = k; j < n; j++) {",
+     "        int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        rec(k + 1);",
+     "        t = a[k]; a[k] = a[j]; a[j] = t;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static int calls = 0, total = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void keep(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        total++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            keep(a);",
+     "            return;",
+     "        }",
+     "        for (int j = k; j < n; j++) {",
+     "            int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "            rec(k + 1);",
+     "            t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "20": "permutation-swap-method"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static int calls = 0, total = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void keep(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        total++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void peek(int k) {",
+     "        String s = \"\";",
+     "        for (int i = 0; i < n; i++) s += a[i];",
+     "        System.out.println(k + \" \" + (s.isEmpty() ? \"-\" : s));",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (calls == 6) peek(k);",
+     "        if (k == n) {",
+     "            keep(a);",
+     "            return;",
+     "        }",
+     "        for (int j = k; j < n; j++) {",
+     "            int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "            rec(k + 1);",
+     "            t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "calls = total = 0",
+     "out = []",
+     "",
+     "",
+     "def keep(xs):",
+     "    global total",
+     "    total += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        keep(a)",
+     "        return",
+     "    for j in range(k, n):",
+     "        a[k], a[j] = a[j], a[k]",
+     "        rec(k + 1)",
+     "        a[k], a[j] = a[j], a[k]",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "20": "permutation-swap-method"
+    },
+    "verifyCode": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "calls = total = 0",
+     "out = []",
+     "",
+     "",
+     "def keep(xs):",
+     "    global total",
+     "    total += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def peek(k):",
+     "    print(k, \"\".join(map(str, a)) or \"-\")",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if calls == 6: peek(k)",
+     "    if k == n:",
+     "        keep(a)",
+     "        return",
+     "    for j in range(k, n):",
+     "        a[k], a[j] = a[j], a[k]",
+     "        rec(k + 1)",
+     "        a[k], a[j] = a[j], a[k]",
+     "",
+     "",
+     "rec(0)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "3 132",
+    "correct": true
+   },
+   {
+    "text": "2 132",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 5, not call 6."
+   },
+   {
+    "text": "1 213",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 7, not call 6."
+   },
+   {
+    "text": "2 213",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 8, not call 6."
+   }
+  ],
+  "explanation": "Calls: rec(0), rec(1), rec(2), the leaf rec(3) with 123; then rec(1) swaps a[1] and a[2] (132), calls rec(2), and the 6th call is the leaf rec(3) with a = 132: 3 132.",
+  "watchedVars": [
+   "k",
+   "a",
+   "calls"
+  ]
+ },
+ {
+  "id": "perm-017",
+  "subconcepts": [
+   "permutation-used-array"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "The used-array method runs on a = {1, 2, 3, 4}. peek(k) prints k and the prefix cur[0 … k − 1] when rec is entered for the 10th time. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3, 4};",
+     "const int n = 4;",
+     "bool used[n];",
+     "int cur[n];",
+     "int calls = 0, count = 0;",
+     "std::string all, last;",
+     "void save(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        save(cur);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            cur[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3, 4};",
+     "const int n = 4;",
+     "bool used[n];",
+     "int cur[n];",
+     "int calls = 0, count = 0;",
+     "std::string all, last;",
+     "void save(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void peek(int k) {",
+     "    std::string s;",
+     "    for (int i = 0; i < k; i++) s += std::to_string(cur[i]);",
+     "    std::cout << k << \" \" << (s.empty() ? \"-\" : s) << std::endl;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (calls == 10) peek(k);",
+     "    if (k == n) {",
+     "        save(cur);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            cur[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3, 4};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] cur = new int[n];",
+     "    static int calls = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void save(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            save(cur);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                cur[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3, 4};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] cur = new int[n];",
+     "    static int calls = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void save(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void peek(int k) {",
+     "        String s = \"\";",
+     "        for (int i = 0; i < k; i++) s += cur[i];",
+     "        System.out.println(k + \" \" + (s.isEmpty() ? \"-\" : s));",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (calls == 10) peek(k);",
+     "        if (k == n) {",
+     "            save(cur);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                cur[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 3, 4]",
+     "n = len(a)",
+     "used = [False] * n",
+     "cur = [0] * n",
+     "calls = count = 0",
+     "out = []",
+     "",
+     "",
+     "def save(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        save(cur)",
+     "        return",
+     "    for j in range(n):",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            cur[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    },
+    "verifyCode": [
+     "a = [1, 2, 3, 4]",
+     "n = len(a)",
+     "used = [False] * n",
+     "cur = [0] * n",
+     "calls = count = 0",
+     "out = []",
+     "",
+     "",
+     "def save(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def peek(k):",
+     "    print(k, \"\".join(map(str, cur[:k])) or \"-\")",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if calls == 10: peek(k)",
+     "    if k == n:",
+     "        save(cur)",
+     "        return",
+     "    for j in range(n):",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            cur[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "4 1324",
+    "correct": true
+   },
+   {
+    "text": "3 132",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 9, not call 10."
+   },
+   {
+    "text": "3 134",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 11, not call 10."
+   },
+   {
+    "text": "4 1342",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 12, not call 10."
+   }
+  ],
+  "explanation": "Count the calls in depth-first order: the branch starting 1 2 takes 5 calls (rec(2), then two subtrees), so call 10 falls inside the 1 3 branch: 4 1324.",
+  "watchedVars": [
+   "k",
+   "cur",
+   "calls"
+  ]
+ },
+ {
+  "id": "perm-018",
+  "subconcepts": [
+   "permutation-swap-method"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "The swap method runs on a = {1, 2, 3, 4}. peek(k) prints k and the whole array a when rec is entered for the 17th time. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3, 4};",
+     "const int n = 4;",
+     "int calls = 0, count = 0;",
+     "std::string all, last;",
+     "void note(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        note(a);",
+     "        return;",
+     "    }",
+     "    for (int j = k; j < n; j++) {",
+     "        int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        rec(k + 1);",
+     "        t = a[k]; a[k] = a[j]; a[j] = t;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "21": "permutation-swap-method"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3, 4};",
+     "const int n = 4;",
+     "int calls = 0, count = 0;",
+     "std::string all, last;",
+     "void note(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void peek(int k) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(a[i]);",
+     "    std::cout << k << \" \" << (s.empty() ? \"-\" : s) << std::endl;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (calls == 17) peek(k);",
+     "    if (k == n) {",
+     "        note(a);",
+     "        return;",
+     "    }",
+     "    for (int j = k; j < n; j++) {",
+     "        int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        rec(k + 1);",
+     "        t = a[k]; a[k] = a[j]; a[j] = t;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3, 4};",
+     "    static int n = a.length;",
+     "    static int calls = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void note(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            note(a);",
+     "            return;",
+     "        }",
+     "        for (int j = k; j < n; j++) {",
+     "            int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "            rec(k + 1);",
+     "            t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "20": "permutation-swap-method"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3, 4};",
+     "    static int n = a.length;",
+     "    static int calls = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void note(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void peek(int k) {",
+     "        String s = \"\";",
+     "        for (int i = 0; i < n; i++) s += a[i];",
+     "        System.out.println(k + \" \" + (s.isEmpty() ? \"-\" : s));",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (calls == 17) peek(k);",
+     "        if (k == n) {",
+     "            note(a);",
+     "            return;",
+     "        }",
+     "        for (int j = k; j < n; j++) {",
+     "            int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "            rec(k + 1);",
+     "            t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 3, 4]",
+     "n = len(a)",
+     "calls = count = 0",
+     "out = []",
+     "",
+     "",
+     "def note(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        note(a)",
+     "        return",
+     "    for j in range(k, n):",
+     "        a[k], a[j] = a[j], a[k]",
+     "        rec(k + 1)",
+     "        a[k], a[j] = a[j], a[k]",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "20": "permutation-swap-method"
+    },
+    "verifyCode": [
+     "a = [1, 2, 3, 4]",
+     "n = len(a)",
+     "calls = count = 0",
+     "out = []",
+     "",
+     "",
+     "def note(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def peek(k):",
+     "    print(k, \"\".join(map(str, a)) or \"-\")",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if calls == 17: peek(k)",
+     "    if k == n:",
+     "        note(a)",
+     "        return",
+     "    for j in range(k, n):",
+     "        a[k], a[j] = a[j], a[k]",
+     "        rec(k + 1)",
+     "        a[k], a[j] = a[j], a[k]",
+     "",
+     "",
+     "rec(0)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "4 1423",
+    "correct": true
+   },
+   {
+    "text": "3 1423",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 16, not call 17."
+   },
+   {
+    "text": "1 2134",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 18, not call 17."
+   },
+   {
+    "text": "2 2134",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 19, not call 17."
+   }
+  ],
+  "explanation": "With 1 in front, rec(1) and everything below it make 1 + 3·(1 + 2·2) = 16 calls (calls 2–17). Call 17 is the last leaf of that branch; the swap order there is 1234 1243 1324 1342 1432 1423: 4 1423.",
+  "watchedVars": [
+   "k",
+   "a",
+   "calls"
+  ]
+ },
+ {
+  "id": "perm-019",
+  "subconcepts": [
+   "permutations-with-duplicates",
+   "permutation-used-array"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "The used-array method with the duplicate skip rule runs on a = {1, 1, 2}. peek(k) prints k and the prefix when rec is entered for the 6th time. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 1, 2};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int cur[n];",
+     "int calls = 0, found = 0;",
+     "std::string all, last;",
+     "void add(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    found++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        add(cur);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (j > 0 && a[j] == a[j - 1] && !used[j - 1]) continue;",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            cur[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "24": "permutation-used-array"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 1, 2};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int cur[n];",
+     "int calls = 0, found = 0;",
+     "std::string all, last;",
+     "void add(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    found++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void peek(int k) {",
+     "    std::string s;",
+     "    for (int i = 0; i < k; i++) s += std::to_string(cur[i]);",
+     "    std::cout << k << \" \" << (s.empty() ? \"-\" : s) << std::endl;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (calls == 6) peek(k);",
+     "    if (k == n) {",
+     "        add(cur);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (j > 0 && a[j] == a[j - 1] && !used[j - 1]) continue;",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            cur[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 1, 2};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] cur = new int[n];",
+     "    static int calls = 0, found = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void add(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        found++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            add(cur);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (j > 0 && a[j] == a[j - 1] && !used[j - 1]) continue;",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                cur[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int[] a = {1, 1, 2};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] cur = new int[n];",
+     "    static int calls = 0, found = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void add(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        found++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void peek(int k) {",
+     "        String s = \"\";",
+     "        for (int i = 0; i < k; i++) s += cur[i];",
+     "        System.out.println(k + \" \" + (s.isEmpty() ? \"-\" : s));",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (calls == 6) peek(k);",
+     "        if (k == n) {",
+     "            add(cur);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (j > 0 && a[j] == a[j - 1] && !used[j - 1]) continue;",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                cur[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "a = [1, 1, 2]",
+     "n = len(a)",
+     "used = [False] * n",
+     "cur = [0] * n",
+     "calls = found = 0",
+     "out = []",
+     "",
+     "",
+     "def add(xs):",
+     "    global found",
+     "    found += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        add(cur)",
+     "        return",
+     "    for j in range(n):",
+     "        if j > 0 and a[j] == a[j - 1] and not used[j - 1]: continue",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            cur[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    },
+    "verifyCode": [
+     "a = [1, 1, 2]",
+     "n = len(a)",
+     "used = [False] * n",
+     "cur = [0] * n",
+     "calls = found = 0",
+     "out = []",
+     "",
+     "",
+     "def add(xs):",
+     "    global found",
+     "    found += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def peek(k):",
+     "    print(k, \"\".join(map(str, cur[:k])) or \"-\")",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if calls == 6: peek(k)",
+     "    if k == n:",
+     "        add(cur)",
+     "        return",
+     "    for j in range(n):",
+     "        if j > 0 and a[j] == a[j - 1] and not used[j - 1]: continue",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            cur[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "3 121",
+    "correct": true
+   },
+   {
+    "text": "2 12",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 5, not call 6."
+   },
+   {
+    "text": "1 2",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 7, not call 6."
+   },
+   {
+    "text": "2 21",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state at call 8, not call 6."
+   }
+  ],
+  "explanation": "The skip rule stops the second 1 from starting a branch on its own, so fewer calls happen than without the rule: 3 121.",
+  "watchedVars": [
+   "k",
+   "cur",
+   "calls"
+  ]
+ },
+ {
+  "id": "perm-020",
+  "subconcepts": [
+   "permutation-swap-method"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The swap method should print all permutations of {1, 2, 3}: 123 132 213 231 321 312. It prints nothing. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "int entered = 0, count = 0;",
+     "std::string all, last;",
+     "void push(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    entered++;",
+     "    if (k == n) {",
+     "        push(a);",
+     "        return;",
+     "    }",
+     "    for (int j = k + 1; j < n; j++) {",
+     "        int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        rec(k + 1);",
+     "        t = a[k]; a[k] = a[j]; a[j] = t;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "20": "permutation-swap-method"
+    },
+    "bugLine": 20
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static int entered = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void push(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        entered++;",
+     "        if (k == n) {",
+     "            push(a);",
+     "            return;",
+     "        }",
+     "        for (int j = k + 1; j < n; j++) {",
+     "            int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "            rec(k + 1);",
+     "            t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "19": "permutation-swap-method"
+    },
+    "bugLine": 19
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "entered = count = 0",
+     "out = []",
+     "",
+     "",
+     "def push(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global entered",
+     "    entered += 1",
+     "    if k == n:",
+     "        push(a)",
+     "        return",
+     "    for j in range(k + 1, n):",
+     "        a[k], a[j] = a[j], a[k]",
+     "        rec(k + 1)",
+     "        a[k], a[j] = a[j], a[k]",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "19": "permutation-swap-method"
+    },
+    "bugLine": 19
+   }
+  },
+  "options": [
+   {
+    "text": "The loop starts at j = k + 1, so a[k] is never kept in place; it must start at j = k (swapping a[k] with itself)",
+    "correct": true
+   },
+   {
+    "text": "The swap back after the call is missing",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "The swap back is there; the first choice for each position is skipped."
+   },
+   {
+    "text": "The base case should be k == n − 1",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "k == n means every position has been fixed."
+   },
+   {
+    "text": "The method can only print n permutations",
+    "misconception": "perm-count-wrong",
+    "whyWrong": "There are n! = 6 permutations of three distinct values."
+   }
+  ],
+  "explanation": "Choosing j = k means 'leave a[k] where it is'. Without that choice at the last level (k = n − 1) there is no j at all, so nothing is printed.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "123 132 213 231 321 312",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "int entered = 0, count = 0;",
+     "std::string all, last;",
+     "void push(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    entered++;",
+     "    if (k == n) {",
+     "        push(a);",
+     "        return;",
+     "    }",
+     "    for (int j = k; j < n; j++) {",
+     "        int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        rec(k + 1);",
+     "        t = a[k]; a[k] = a[j]; a[j] = t;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static int entered = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void push(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        entered++;",
+     "        if (k == n) {",
+     "            push(a);",
+     "            return;",
+     "        }",
+     "        for (int j = k; j < n; j++) {",
+     "            int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "            rec(k + 1);",
+     "            t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "entered = count = 0",
+     "out = []",
+     "",
+     "",
+     "def push(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global entered",
+     "    entered += 1",
+     "    if k == n:",
+     "        push(a)",
+     "        return",
+     "    for j in range(k, n):",
+     "        a[k], a[j] = a[j], a[k]",
+     "        rec(k + 1)",
+     "        a[k], a[j] = a[j], a[k]",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "perm-021",
+  "subconcepts": [
+   "permutation-swap-method"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The swap method should print 123 132 213 231 321 312 for {1, 2, 3}, but it prints 123 132 312 321 123 132. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "int calls = 0, count = 0;",
+     "std::string all, last;",
+     "void emit(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        emit(a);",
+     "        return;",
+     "    }",
+     "    for (int j = k; j < n; j++) {",
+     "        int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        rec(k + 1);",
+     "        // no swap back",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "permutation-swap-method"
+    },
+    "bugLine": 23
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static int calls = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void emit(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            emit(a);",
+     "            return;",
+     "        }",
+     "        for (int j = k; j < n; j++) {",
+     "            int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "            rec(k + 1);",
+     "            // no swap back",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "permutation-swap-method"
+    },
+    "bugLine": 22
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "calls = count = 0",
+     "out = []",
+     "",
+     "",
+     "def emit(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        emit(a)",
+     "        return",
+     "    for j in range(k, n):",
+     "        a[k], a[j] = a[j], a[k]",
+     "        rec(k + 1)",
+     "        pass  # no swap back",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "22": "permutation-swap-method"
+    },
+    "bugLine": 22
+   }
+  },
+  "options": [
+   {
+    "text": "The second swap (swapping back after the recursive call) is missing, so each branch starts from the order the previous branch left behind",
+    "correct": true
+   },
+   {
+    "text": "j must start at k + 1",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "Then a[k] itself would never stay in place."
+   },
+   {
+    "text": "The base case must print a copy of a",
+    "misconception": "concept-confusion",
+    "whyWrong": "Printing a directly is fine; the array is just in the wrong state."
+   },
+   {
+    "text": "The swap method only works on sorted input",
+    "misconception": "perm-swap-lexicographic",
+    "whyWrong": "It works on any input; it needs the undo step."
+   }
+  ],
+  "explanation": "Backtracking must restore the state: swap back so that the next j swaps into the ORIGINAL order.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "123 132 213 231 321 312",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "int calls = 0, count = 0;",
+     "std::string all, last;",
+     "void emit(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        emit(a);",
+     "        return;",
+     "    }",
+     "    for (int j = k; j < n; j++) {",
+     "        int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        rec(k + 1);",
+     "        t = a[k]; a[k] = a[j]; a[j] = t;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static int calls = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void emit(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            emit(a);",
+     "            return;",
+     "        }",
+     "        for (int j = k; j < n; j++) {",
+     "            int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "            rec(k + 1);",
+     "            t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "calls = count = 0",
+     "out = []",
+     "",
+     "",
+     "def emit(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        emit(a)",
+     "        return",
+     "    for j in range(k, n):",
+     "        a[k], a[j] = a[j], a[k]",
+     "        rec(k + 1)",
+     "        a[k], a[j] = a[j], a[k]",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "perm-022",
+  "subconcepts": [
+   "permutation-used-array"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "The used-array method should print 123 132 213 231 312 321 for {1, 2, 3}, but it prints 120 130 210 230 310 320. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int cur[n];",
+     "int visits = 0, count = 0;",
+     "std::string all, last;",
+     "void record(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    visits++;",
+     "    if (k == n - 1) {",
+     "        record(cur);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            cur[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "permutation-used-array"
+    },
+    "bugLine": 18
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] cur = new int[n];",
+     "    static int visits = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void record(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        visits++;",
+     "        if (k == n - 1) {",
+     "            record(cur);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                cur[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "permutation-used-array"
+    },
+    "bugLine": 17
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "used = [False] * n",
+     "cur = [0] * n",
+     "visits = count = 0",
+     "out = []",
+     "",
+     "",
+     "def record(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global visits",
+     "    visits += 1",
+     "    if k == n - 1:",
+     "        record(cur)",
+     "        return",
+     "    for j in range(n):",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            cur[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "18": "permutation-used-array"
+    },
+    "bugLine": 18
+   }
+  },
+  "options": [
+   {
+    "text": "The base case k == n − 1 prints before the last position is filled, so cur[n − 1] still holds a stale value",
+    "correct": true
+   },
+   {
+    "text": "used[j] is never reset",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "It is reset after each call."
+   },
+   {
+    "text": "The loop must start at j = k",
+    "misconception": "perm-used-check-wrong",
+    "whyWrong": "The used-array method tries every j from 0; the used flags exclude taken values."
+   },
+   {
+    "text": "cur must be cleared after each permutation",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each position is overwritten before it is read — except when the base case comes one level too early."
+   }
+  ],
+  "explanation": "A permutation is complete only at k == n. One level earlier only n − 1 positions are filled.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "123 132 213 231 312 321",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int cur[n];",
+     "int visits = 0, count = 0;",
+     "std::string all, last;",
+     "void record(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    visits++;",
+     "    if (k == n) {",
+     "        record(cur);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            cur[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] cur = new int[n];",
+     "    static int visits = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void record(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        visits++;",
+     "        if (k == n) {",
+     "            record(cur);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                cur[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "used = [False] * n",
+     "cur = [0] * n",
+     "visits = count = 0",
+     "out = []",
+     "",
+     "",
+     "def record(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global visits",
+     "    visits += 1",
+     "    if k == n:",
+     "        record(cur)",
+     "        return",
+     "    for j in range(n):",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            cur[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "perm-023",
+  "subconcepts": [
+   "permutations-with-duplicates",
+   "permutation-used-array"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "With the skip rule, the used-array method on the sorted {1, 1, 2} should print the 3 distinct permutations 112 121 211, but it prints nothing. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 1, 2};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int slot[n];",
+     "int calls = 0, total = 0;",
+     "std::string all, last;",
+     "void keep(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    total++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        keep(slot);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (j > 0 && a[j] == a[j - 1]) continue;",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            slot[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    },
+    "bugLine": 23
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 1, 2};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] slot = new int[n];",
+     "    static int calls = 0, total = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void keep(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        total++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            keep(slot);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (j > 0 && a[j] == a[j - 1]) continue;",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                slot[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    },
+    "bugLine": 22
+   },
+   "python": {
+    "code": [
+     "a = [1, 1, 2]",
+     "n = len(a)",
+     "used = [False] * n",
+     "slot = [0] * n",
+     "calls = total = 0",
+     "out = []",
+     "",
+     "",
+     "def keep(xs):",
+     "    global total",
+     "    total += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        keep(slot)",
+     "        return",
+     "    for j in range(n):",
+     "        if j > 0 and a[j] == a[j - 1]: continue",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            slot[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    },
+    "bugLine": 22
+   }
+  },
+  "options": [
+   {
+    "text": "The rule skips a[j] whenever it equals a[j − 1], even when a[j − 1] is already in use; it must also require that a[j − 1] is NOT in use",
+    "correct": true
+   },
+   {
+    "text": "The input must not be sorted",
+    "misconception": "perm-duplicates-ignored",
+    "whyWrong": "The rule only works on SORTED input, where equal values are neighbours."
+   },
+   {
+    "text": "used[j] is released too early",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "Releasing after the call is correct."
+   },
+   {
+    "text": "Duplicates cannot be handled by backtracking",
+    "misconception": "perm-duplicates-ignored",
+    "whyWrong": "They can: the extra condition prevents equal values from starting the same branch twice."
+   }
+  ],
+  "explanation": "The second 1 may be used only after the first 1; without the used check it can never be used, so 1 1 … never appears.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "112 121 211",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 1, 2};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int slot[n];",
+     "int calls = 0, total = 0;",
+     "std::string all, last;",
+     "void keep(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    total++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        keep(slot);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (j > 0 && a[j] == a[j - 1] && !used[j - 1]) continue;",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            slot[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int[] a = {1, 1, 2};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] slot = new int[n];",
+     "    static int calls = 0, total = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void keep(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        total++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            keep(slot);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (j > 0 && a[j] == a[j - 1] && !used[j - 1]) continue;",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                slot[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "a = [1, 1, 2]",
+     "n = len(a)",
+     "used = [False] * n",
+     "slot = [0] * n",
+     "calls = total = 0",
+     "out = []",
+     "",
+     "",
+     "def keep(xs):",
+     "    global total",
+     "    total += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        keep(slot)",
+     "        return",
+     "    for j in range(n):",
+     "        if j > 0 and a[j] == a[j - 1] and not used[j - 1]: continue",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            slot[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "perm-024",
+  "subconcepts": [
+   "permutation-used-array"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which test completes the used-array method so that it prints 123 132 213 231 312 321 for {1, 2, 3}?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int cur[n];",
+     "int steps = 0, count = 0;",
+     "std::string all, last;",
+     "void save(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    steps++;",
+     "    if (k == n) {",
+     "        save(cur);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (/*__BLANK__*/) {",
+     "            used[j] = true;",
+     "            cur[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] cur = new int[n];",
+     "    static int steps = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void save(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        steps++;",
+     "        if (k == n) {",
+     "            save(cur);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (/*__BLANK__*/) {",
+     "                used[j] = true;",
+     "                cur[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    }
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "used = [False] * n",
+     "cur = [0] * n",
+     "steps = count = 0",
+     "out = []",
+     "",
+     "",
+     "def save(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global steps",
+     "    steps += 1",
+     "    if k == n:",
+     "        save(cur)",
+     "        return",
+     "    for j in range(n):",
+     "        if /*__BLANK__*/:",
+     "            used[j] = True",
+     "            cur[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "123 132 213 231 312 321"
+  },
+  "options": [
+   {
+    "text": "!used[j]",
+    "correct": true,
+    "code": {
+     "cpp": "!used[j]",
+     "java": "!used[j]",
+     "python": "not used[j]"
+    }
+   },
+   {
+    "text": "used[j]",
+    "misconception": "perm-used-check-wrong",
+    "whyWrong": "That only allows elements that are already taken, so nothing is placed.",
+    "code": {
+     "cpp": "used[j]",
+     "java": "used[j]",
+     "python": "used[j]"
+    }
+   },
+   {
+    "text": "j != k",
+    "misconception": "perm-used-check-wrong",
+    "whyWrong": "The test must look at the element, not compare an index with the position.",
+    "code": {
+     "cpp": "j != k",
+     "java": "j != k",
+     "python": "j != k"
+    }
+   },
+   {
+    "text": "!used[k]",
+    "misconception": "perm-used-check-wrong",
+    "whyWrong": "used is indexed by the element's index j, not by the position k.",
+    "code": {
+     "cpp": "!used[k]",
+     "java": "!used[k]",
+     "python": "not used[k]"
+    }
+   }
+  ],
+  "explanation": "An element can be placed if it is not already part of the current prefix."
+ },
+ {
+  "id": "perm-025",
+  "subconcepts": [
+   "permutation-swap-method"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which loop start completes the swap method so that it prints 123 132 213 231 321 312 for {1, 2, 3}?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "int calls = 0, count = 0;",
+     "std::string all, last;",
+     "void note(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        note(a);",
+     "        return;",
+     "    }",
+     "    for (int j = /*__BLANK__*/; j < n; j++) {",
+     "        int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        rec(k + 1);",
+     "        t = a[k]; a[k] = a[j]; a[j] = t;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "20": "permutation-swap-method"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static int calls = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void note(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            note(a);",
+     "            return;",
+     "        }",
+     "        for (int j = /*__BLANK__*/; j < n; j++) {",
+     "            int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "            rec(k + 1);",
+     "            t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "19": "permutation-swap-method"
+    }
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "calls = count = 0",
+     "out = []",
+     "",
+     "",
+     "def note(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        note(a)",
+     "        return",
+     "    for j in range(/*__BLANK__*/, n):",
+     "        a[k], a[j] = a[j], a[k]",
+     "        rec(k + 1)",
+     "        a[k], a[j] = a[j], a[k]",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "19": "permutation-swap-method"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "123 132 213 231 321 312"
+  },
+  "options": [
+   {
+    "text": "k",
+    "correct": true,
+    "code": {
+     "cpp": "k",
+     "java": "k",
+     "python": "k"
+    }
+   },
+   {
+    "text": "k + 1",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "Then a[k] would never stay in place and the last level has no choice at all.",
+    "code": {
+     "cpp": "k + 1",
+     "java": "k + 1",
+     "python": "k + 1"
+    }
+   },
+   {
+    "text": "0",
+    "misconception": "perm-used-check-wrong",
+    "whyWrong": "Swapping with positions before k would disturb the fixed prefix.",
+    "code": {
+     "cpp": "0",
+     "java": "0",
+     "python": "0"
+    }
+   },
+   {
+    "text": "1",
+    "misconception": "perm-used-check-wrong",
+    "whyWrong": "The range must start at the position being fixed.",
+    "code": {
+     "cpp": "1",
+     "java": "1",
+     "python": "1"
+    }
+   }
+  ],
+  "explanation": "Position k can be filled by any of a[k … n − 1]; j = k keeps the current value."
+ },
+ {
+  "id": "perm-026",
+  "subconcepts": [
+   "permutation-used-array"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Which statement after the recursive call completes the used-array method so that it prints 123 132 213 231 312 321 for {1, 2, 3}?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int cur[n];",
+     "int calls = 0, found = 0;",
+     "std::string all, last;",
+     "void add(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    found++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        add(cur);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            cur[k] = a[j];",
+     "            rec(k + 1);",
+     "            /*__BLANK__*/",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "27": "permutation-used-array"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] cur = new int[n];",
+     "    static int calls = 0, found = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void add(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        found++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            add(cur);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                cur[k] = a[j];",
+     "                rec(k + 1);",
+     "                /*__BLANK__*/",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "26": "permutation-used-array"
+    }
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "used = [False] * n",
+     "cur = [0] * n",
+     "calls = found = 0",
+     "out = []",
+     "",
+     "",
+     "def add(xs):",
+     "    global found",
+     "    found += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        add(cur)",
+     "        return",
+     "    for j in range(n):",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            cur[k] = a[j]",
+     "            rec(k + 1)",
+     "            /*__BLANK__*/",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "26": "permutation-used-array"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "123 132 213 231 312 321"
+  },
+  "options": [
+   {
+    "text": "used[j] = false;",
+    "correct": true,
+    "code": {
+     "cpp": "used[j] = false;",
+     "java": "used[j] = false;",
+     "python": "used[j] = False"
+    }
+   },
+   {
+    "text": "used[j] = true;",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "The element must be released, or no later branch can use it.",
+    "code": {
+     "cpp": "used[j] = true;",
+     "java": "used[j] = true;",
+     "python": "used[j] = True"
+    }
+   },
+   {
+    "text": "used[k] = false;",
+    "misconception": "perm-used-check-wrong",
+    "whyWrong": "used[j] was set, so used[j] must be cleared.",
+    "code": {
+     "cpp": "used[k] = false;",
+     "java": "used[k] = false;",
+     "python": "used[k] = False"
+    }
+   },
+   {
+    "text": "cur[k] = 0;",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "Clearing cur is not needed; the used flag must be undone.",
+    "code": {
+     "cpp": "cur[k] = 0;",
+     "java": "cur[k] = 0;",
+     "python": "cur[k] = 0"
+    }
+   }
+  ],
+  "explanation": "Undo exactly what was done before the call: used[j] was set, so clear it."
+ },
+ {
+  "id": "perm-027",
+  "subconcepts": [
+   "permutations-with-duplicates"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "a = {1, 2, 2} is sorted. Which skip condition makes the used-array method print each distinct permutation once: 122 212 221?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 2};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int chosen[n];",
+     "int entered = 0, count = 0;",
+     "std::string all, last;",
+     "void push(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    entered++;",
+     "    if (k == n) {",
+     "        push(chosen);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (/*__BLANK__*/) continue;",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            chosen[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << all << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 2};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] chosen = new int[n];",
+     "    static int entered = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void push(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        entered++;",
+     "        if (k == n) {",
+     "            push(chosen);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (/*__BLANK__*/) continue;",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                chosen[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(all);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    }
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 2]",
+     "n = len(a)",
+     "used = [False] * n",
+     "chosen = [0] * n",
+     "entered = count = 0",
+     "out = []",
+     "",
+     "",
+     "def push(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global entered",
+     "    entered += 1",
+     "    if k == n:",
+     "        push(chosen)",
+     "        return",
+     "    for j in range(n):",
+     "        if /*__BLANK__*/: continue",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            chosen[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "122 212 221"
+  },
+  "options": [
+   {
+    "text": "j > 0 && a[j] == a[j - 1] && !used[j - 1]",
+    "correct": true,
+    "code": {
+     "cpp": "j > 0 && a[j] == a[j - 1] && !used[j - 1]",
+     "java": "j > 0 && a[j] == a[j - 1] && !used[j - 1]",
+     "python": "j > 0 and a[j] == a[j - 1] and not used[j - 1]"
+    }
+   },
+   {
+    "text": "j > 0 && a[j] == a[j - 1]",
+    "misconception": "perm-duplicates-ignored",
+    "whyWrong": "That never lets the second 2 be used, even after the first.",
+    "code": {
+     "cpp": "j > 0 && a[j] == a[j - 1]",
+     "java": "j > 0 && a[j] == a[j - 1]",
+     "python": "j > 0 and a[j] == a[j - 1]"
+    }
+   },
+   {
+    "text": "used[j]",
+    "misconception": "perm-duplicates-ignored",
+    "whyWrong": "That only repeats the normal in-use test; duplicates still appear.",
+    "code": {
+     "cpp": "used[j]",
+     "java": "used[j]",
+     "python": "used[j]"
+    }
+   },
+   {
+    "text": "j > 0 && a[j] != a[j - 1]",
+    "misconception": "perm-duplicates-ignored",
+    "whyWrong": "That skips the values that are DIFFERENT from their neighbour.",
+    "code": {
+     "cpp": "j > 0 && a[j] != a[j - 1]",
+     "java": "j > 0 && a[j] != a[j - 1]",
+     "python": "j > 0 and a[j] != a[j - 1]"
+    }
+   }
+  ],
+  "explanation": "Among equal values, use them only in index order: a[j] may start a branch only if its equal left neighbour is already in use."
+ },
+ {
+  "id": "perm-028",
+  "subconcepts": [
+   "permutation-swap-method",
+   "permutation-used-array"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "leaves(n, 0) mirrors the backtracking tree: at depth k there are n − k choices. What does leaves(n, 0) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def leaves(n, k):",
+     "    if k == n:",
+     "        return 1",
+     "    return (n - k) * leaves(n, k + 1)"
+    ],
+    "lineTags": {
+     "4": "permutation-swap-method"
+    },
+    "verifyCode": [
+     "def leaves(n, k):",
+     "    if k == n:",
+     "        return 1",
+     "    return (n - k) * leaves(n, k + 1)",
+     "",
+     "",
+     "print(leaves(1, 0))",
+     "print(leaves(3, 0))",
+     "print(leaves(4, 0))",
+     "print(leaves(5, 0))",
+     "print(leaves(6, 0))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static long leaves(int n, int k) {",
+     "        if (k == n) return 1;",
+     "        return (n - k) * leaves(n, k + 1);",
+     "    }"
+    ],
+    "lineTags": {
+     "3": "permutation-swap-method"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static long leaves(int n, int k) {",
+     "        if (k == n) return 1;",
+     "        return (n - k) * leaves(n, k + 1);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(leaves(1, 0));",
+     "        System.out.println(leaves(3, 0));",
+     "        System.out.println(leaves(4, 0));",
+     "        System.out.println(leaves(5, 0));",
+     "        System.out.println(leaves(6, 0));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "long long leaves(int n, int k) {",
+     "    if (k == n) return 1;",
+     "    return (n - k) * leaves(n, k + 1);",
+     "}"
+    ],
+    "lineTags": {
+     "3": "permutation-swap-method"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <vector>",
+     "long long leaves(int n, int k) {",
+     "    if (k == n) return 1;",
+     "    return (n - k) * leaves(n, k + 1);",
+     "}",
+     "int main() {",
+     "    std::cout << leaves(1, 0) << std::endl;",
+     "    std::cout << leaves(3, 0) << std::endl;",
+     "    std::cout << leaves(4, 0) << std::endl;",
+     "    std::cout << leaves(5, 0) << std::endl;",
+     "    std::cout << leaves(6, 0) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "n!, the number of permutations of n distinct values",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [[1, 0], [3, 0], [4, 0], [5, 0], [6, 0]]",
+      "def f(n, k):",
+      "    import math",
+      "    return math.factorial(n)",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   },
+   {
+    "text": "nⁿ",
+    "misconception": "perm-count-wrong",
+    "whyWrong": "Each level has one choice FEWER than the previous one.",
+    "code": {
+     "python": [
+      "TESTS = [[1, 0], [3, 0], [4, 0], [5, 0], [6, 0]]",
+      "def f(n, k):",
+      "    return n ** n",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   },
+   {
+    "text": "2ⁿ",
+    "misconception": "perm-count-wrong",
+    "whyWrong": "That counts subsets, not orderings.",
+    "code": {
+     "python": [
+      "TESTS = [[1, 0], [3, 0], [4, 0], [5, 0], [6, 0]]",
+      "def f(n, k):",
+      "    return 2 ** n",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   },
+   {
+    "text": "n(n − 1)/2",
+    "misconception": "perm-count-wrong",
+    "whyWrong": "The choices multiply; they do not add.",
+    "code": {
+     "python": [
+      "TESTS = [[1, 0], [3, 0], [4, 0], [5, 0], [6, 0]]",
+      "def f(n, k):",
+      "    return n * (n - 1) // 2",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   }
+  ],
+  "explanation": "n · (n − 1) · … · 1 = n! leaves.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "perm-029",
+  "subconcepts": [
+   "permutations-with-duplicates"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "What does f(a) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(a):",
+     "    a = sorted(a)",
+     "    n = len(a)",
+     "    used = [False] * n",
+     "    found = [0]",
+     "",
+     "    def rec(k):",
+     "        if k == n:",
+     "            found[0] += 1",
+     "            return",
+     "        for j in range(n):",
+     "            if j > 0 and a[j] == a[j - 1] and not used[j - 1]:",
+     "                continue",
+     "            if not used[j]:",
+     "                used[j] = True",
+     "                rec(k + 1)",
+     "                used[j] = False",
+     "",
+     "    rec(0)",
+     "    return found[0]"
+    ],
+    "lineTags": {
+     "12": "permutations-with-duplicates"
+    },
+    "verifyCode": [
+     "def f(a):",
+     "    a = sorted(a)",
+     "    n = len(a)",
+     "    used = [False] * n",
+     "    found = [0]",
+     "",
+     "    def rec(k):",
+     "        if k == n:",
+     "            found[0] += 1",
+     "            return",
+     "        for j in range(n):",
+     "            if j > 0 and a[j] == a[j - 1] and not used[j - 1]:",
+     "                continue",
+     "            if not used[j]:",
+     "                used[j] = True",
+     "                rec(k + 1)",
+     "                used[j] = False",
+     "",
+     "    rec(0)",
+     "    return found[0]",
+     "",
+     "",
+     "print(f([1, 2, 3]))",
+     "print(f([1, 1, 2]))",
+     "print(f([2, 2, 2]))",
+     "print(f([1, 1, 2, 2]))",
+     "print(f([3, 1, 3, 1, 2]))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The number of DISTINCT permutations: n! divided by the factorial of each value's count",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [[[1, 2, 3]], [[1, 1, 2]], [[2, 2, 2]], [[1, 1, 2, 2]], [[3, 1, 3, 1, 2]]]",
+      "def f(a):",
+      "    import math",
+      "    from collections import Counter",
+      "    r = math.factorial(len(a))",
+      "    for c in Counter(a).values():",
+      "        r //= math.factorial(c)",
+      "    return r",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   },
+   {
+    "text": "n!",
+    "misconception": "perm-duplicates-ignored",
+    "whyWrong": "Repeated values give repeated orderings, which the skip rule removes.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 2, 3]], [[1, 1, 2]], [[2, 2, 2]], [[1, 1, 2, 2]], [[3, 1, 3, 1, 2]]]",
+      "def f(a):",
+      "    import math",
+      "    return math.factorial(len(a))",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   },
+   {
+    "text": "n! divided by the number of distinct values",
+    "misconception": "perm-duplicates-ignored",
+    "whyWrong": "Divide by c! for each value that appears c times.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 2, 3]], [[1, 1, 2]], [[2, 2, 2]], [[1, 1, 2, 2]], [[3, 1, 3, 1, 2]]]",
+      "def f(a):",
+      "    import math",
+      "    return math.factorial(len(a)) // len(set(a))",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   },
+   {
+    "text": "The number of distinct values",
+    "misconception": "perm-duplicates-ignored",
+    "whyWrong": "It counts complete orderings.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 2, 3]], [[1, 1, 2]], [[2, 2, 2]], [[1, 1, 2, 2]], [[3, 1, 3, 1, 2]]]",
+      "def f(a):",
+      "    return len(set(a))",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   }
+  ],
+  "explanation": "{1, 1, 2, 2} has 4!/(2!·2!) = 6 distinct orderings; {3, 1, 3, 1, 2} has 5!/(2!·2!) = 30.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "perm-030",
+  "subconcepts": [
+   "permutation-order"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "p is a permutation of distinct values. What does f(p) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(p):",
+     "    n = len(p)",
+     "    fact = [1] * (n + 1)",
+     "    for i in range(1, n + 1):",
+     "        fact[i] = fact[i - 1] * i",
+     "    r = 0",
+     "    for i in range(n):",
+     "        smaller = sum(1 for j in range(i + 1, n) if p[j] < p[i])",
+     "        r += smaller * fact[n - 1 - i]",
+     "    return r"
+    ],
+    "lineTags": {
+     "9": "permutation-order"
+    },
+    "verifyCode": [
+     "def f(p):",
+     "    n = len(p)",
+     "    fact = [1] * (n + 1)",
+     "    for i in range(1, n + 1):",
+     "        fact[i] = fact[i - 1] * i",
+     "    r = 0",
+     "    for i in range(n):",
+     "        smaller = sum(1 for j in range(i + 1, n) if p[j] < p[i])",
+     "        r += smaller * fact[n - 1 - i]",
+     "    return r",
+     "",
+     "",
+     "print(f([1, 2, 3]))",
+     "print(f([3, 2, 1]))",
+     "print(f([2, 1, 3]))",
+     "print(f([2, 3, 1, 4]))",
+     "print(f([4, 3, 2, 1]))",
+     "print(f([1, 3, 2, 4]))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int f(int[] p) {",
+     "        int n = p.length, r = 0;",
+     "        int[] fact = new int[n + 1];",
+     "        fact[0] = 1;",
+     "        for (int i = 1; i <= n; i++) fact[i] = fact[i - 1] * i;",
+     "        for (int i = 0; i < n; i++) {",
+     "            int smaller = 0;",
+     "            for (int j = i + 1; j < n; j++) if (p[j] < p[i]) smaller++;",
+     "            r += smaller * fact[n - 1 - i];",
+     "        }",
+     "        return r;",
+     "    }"
+    ],
+    "lineTags": {
+     "9": "permutation-order"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int f(int[] p) {",
+     "        int n = p.length, r = 0;",
+     "        int[] fact = new int[n + 1];",
+     "        fact[0] = 1;",
+     "        for (int i = 1; i <= n; i++) fact[i] = fact[i - 1] * i;",
+     "        for (int i = 0; i < n; i++) {",
+     "            int smaller = 0;",
+     "            for (int j = i + 1; j < n; j++) if (p[j] < p[i]) smaller++;",
+     "            r += smaller * fact[n - 1 - i];",
+     "        }",
+     "        return r;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(f(new int[]{1, 2, 3}));",
+     "        System.out.println(f(new int[]{3, 2, 1}));",
+     "        System.out.println(f(new int[]{2, 1, 3}));",
+     "        System.out.println(f(new int[]{2, 3, 1, 4}));",
+     "        System.out.println(f(new int[]{4, 3, 2, 1}));",
+     "        System.out.println(f(new int[]{1, 3, 2, 4}));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int f(std::vector<int> p) {",
+     "    int n = p.size(), r = 0;",
+     "    std::vector<int> fact(n + 1, 1);",
+     "    for (int i = 1; i <= n; i++) fact[i] = fact[i - 1] * i;",
+     "    for (int i = 0; i < n; i++) {",
+     "        int smaller = 0;",
+     "        for (int j = i + 1; j < n; j++) if (p[j] < p[i]) smaller++;",
+     "        r += smaller * fact[n - 1 - i];",
+     "    }",
+     "    return r;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "permutation-order"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <vector>",
+     "int f(std::vector<int> p) {",
+     "    int n = p.size(), r = 0;",
+     "    std::vector<int> fact(n + 1, 1);",
+     "    for (int i = 1; i <= n; i++) fact[i] = fact[i - 1] * i;",
+     "    for (int i = 0; i < n; i++) {",
+     "        int smaller = 0;",
+     "        for (int j = i + 1; j < n; j++) if (p[j] < p[i]) smaller++;",
+     "        r += smaller * fact[n - 1 - i];",
+     "    }",
+     "    return r;",
+     "}",
+     "int main() {",
+     "    std::cout << f(std::vector<int>{1, 2, 3}) << std::endl;",
+     "    std::cout << f(std::vector<int>{3, 2, 1}) << std::endl;",
+     "    std::cout << f(std::vector<int>{2, 1, 3}) << std::endl;",
+     "    std::cout << f(std::vector<int>{2, 3, 1, 4}) << std::endl;",
+     "    std::cout << f(std::vector<int>{4, 3, 2, 1}) << std::endl;",
+     "    std::cout << f(std::vector<int>{1, 3, 2, 4}) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The position of p in the lexicographic list of all permutations of its values, counting from 0",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [[[1, 2, 3]], [[3, 2, 1]], [[2, 1, 3]], [[2, 3, 1, 4]], [[4, 3, 2, 1]], [[1, 3, 2, 4]]]",
+      "def f(p):",
+      "    from itertools import permutations",
+      "    return sorted(permutations(sorted(p))).index(tuple(p))",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   },
+   {
+    "text": "The position of p in the swap method's output order, counting from 0",
+    "misconception": "perm-swap-lexicographic",
+    "whyWrong": "The swap method's order is not lexicographic: for {1, 2, 3} it puts 321 before 312.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 2, 3]], [[3, 2, 1]], [[2, 1, 3]], [[2, 3, 1, 4]], [[4, 3, 2, 1]], [[1, 3, 2, 4]]]",
+      "def f(p):",
+      "    a = sorted(p)",
+      "    out = []",
+      "    def rec(k):",
+      "        if k == len(a):",
+      "            out.append(tuple(a))",
+      "            return",
+      "        for j in range(k, len(a)):",
+      "            a[k], a[j] = a[j], a[k]",
+      "            rec(k + 1)",
+      "            a[k], a[j] = a[j], a[k]",
+      "    rec(0)",
+      "    return out.index(tuple(p))",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   },
+   {
+    "text": "The number of inversions of p",
+    "misconception": "concept-confusion",
+    "whyWrong": "Inversions are counted per element but each one is weighted by a factorial.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 2, 3]], [[3, 2, 1]], [[2, 1, 3]], [[2, 3, 1, 4]], [[4, 3, 2, 1]], [[1, 3, 2, 4]]]",
+      "def f(p):",
+      "    return sum(1 for i in range(len(p)) for j in range(i + 1, len(p)) if p[i] > p[j])",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   },
+   {
+    "text": "The number of permutations that come AFTER p",
+    "misconception": "concept-confusion",
+    "whyWrong": "321 gives 5 (the last of six), not 0.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 2, 3]], [[3, 2, 1]], [[2, 1, 3]], [[2, 3, 1, 4]], [[4, 3, 2, 1]], [[1, 3, 2, 4]]]",
+      "def f(p):",
+      "    import math",
+      "    from itertools import permutations",
+      "    return math.factorial(len(p)) - 1 - sorted(permutations(sorted(p))).index(tuple(p))",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Each smaller value to the right of p[i] means a whole block of (n − 1 − i)! permutations comes first: this is the factorial number system.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "perm-031",
+  "subconcepts": [
+   "permutation-order"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "p is a list of digits 1–9. What does f(p) return (read as a number)?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(p):",
+     "    p = list(p)",
+     "    i = len(p) - 2",
+     "    while i >= 0 and p[i] >= p[i + 1]:",
+     "        i -= 1",
+     "    if i < 0:",
+     "        return int(''.join(map(str, p[::-1])))",
+     "    j = len(p) - 1",
+     "    while p[j] <= p[i]:",
+     "        j -= 1",
+     "    p[i], p[j] = p[j], p[i]",
+     "    p[i + 1:] = reversed(p[i + 1:])",
+     "    return int(''.join(map(str, p)))"
+    ],
+    "lineTags": {
+     "4": "permutation-order"
+    },
+    "verifyCode": [
+     "def f(p):",
+     "    p = list(p)",
+     "    i = len(p) - 2",
+     "    while i >= 0 and p[i] >= p[i + 1]:",
+     "        i -= 1",
+     "    if i < 0:",
+     "        return int(''.join(map(str, p[::-1])))",
+     "    j = len(p) - 1",
+     "    while p[j] <= p[i]:",
+     "        j -= 1",
+     "    p[i], p[j] = p[j], p[i]",
+     "    p[i + 1:] = reversed(p[i + 1:])",
+     "    return int(''.join(map(str, p)))",
+     "",
+     "",
+     "print(f([1, 2, 3]))",
+     "print(f([1, 3, 2]))",
+     "print(f([2, 3, 1]))",
+     "print(f([3, 2, 1]))",
+     "print(f([1, 4, 3, 2]))",
+     "print(f([2, 1, 4, 3]))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The next permutation of p in lexicographic order, or the first (sorted) one if p is the last",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [[[1, 2, 3]], [[1, 3, 2]], [[2, 3, 1]], [[3, 2, 1]], [[1, 4, 3, 2]], [[2, 1, 4, 3]]]",
+      "def f(p):",
+      "    from itertools import permutations",
+      "    allp = sorted(set(permutations(sorted(p))))",
+      "    i = allp.index(tuple(p))",
+      "    q = allp[(i + 1) % len(allp)]",
+      "    return int(''.join(map(str, q)))",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   },
+   {
+    "text": "p with its last two digits swapped",
+    "misconception": "concept-confusion",
+    "whyWrong": "That works for 123 → 132 but not for 132 → 213.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 2, 3]], [[1, 3, 2]], [[2, 3, 1]], [[3, 2, 1]], [[1, 4, 3, 2]], [[2, 1, 4, 3]]]",
+      "def f(p):",
+      "    p = list(p)",
+      "    p[-1], p[-2] = p[-2], p[-1]",
+      "    return int(''.join(map(str, p)))",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   },
+   {
+    "text": "p sorted in increasing order",
+    "misconception": "concept-confusion",
+    "whyWrong": "Only the last permutation wraps around to the sorted one.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 2, 3]], [[1, 3, 2]], [[2, 3, 1]], [[3, 2, 1]], [[1, 4, 3, 2]], [[2, 1, 4, 3]]]",
+      "def f(p):",
+      "    return int(''.join(map(str, sorted(p))))",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   },
+   {
+    "text": "The previous permutation of p",
+    "misconception": "concept-confusion",
+    "whyWrong": "The suffix test p[i] >= p[i + 1] looks for the first place where the sequence can still INCREASE.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 2, 3]], [[1, 3, 2]], [[2, 3, 1]], [[3, 2, 1]], [[1, 4, 3, 2]], [[2, 1, 4, 3]]]",
+      "def f(p):",
+      "    from itertools import permutations",
+      "    allp = sorted(set(permutations(sorted(p))))",
+      "    i = allp.index(tuple(p))",
+      "    q = allp[i - 1]",
+      "    return int(''.join(map(str, q)))",
+      "for t in TESTS:",
+      "    print(f(*[list(x) if isinstance(x, list) else x for x in t]))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Find the rightmost i with p[i] < p[i + 1], swap p[i] with the smallest larger value to its right, then reverse the suffix: the classic next-permutation step.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "perm-032",
+  "subconcepts": [
+   "permutation-used-array"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "The used-array method runs on a = {4, 5, 6, 7} and prints count, the number of permutations printed. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {4, 5, 6, 7};",
+     "const int n = 4;",
+     "bool used[n];",
+     "int buf[n];",
+     "int calls = 0, count = 0;",
+     "std::string all, last;",
+     "void note(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        note(buf);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            buf[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {4, 5, 6, 7};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] buf = new int[n];",
+     "    static int calls = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void note(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            note(buf);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                buf[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    }
+   },
+   "python": {
+    "code": [
+     "a = [4, 5, 6, 7]",
+     "n = len(a)",
+     "used = [False] * n",
+     "buf = [0] * n",
+     "calls = count = 0",
+     "out = []",
+     "",
+     "",
+     "def note(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        note(buf)",
+     "        return",
+     "    for j in range(n):",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            buf[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(count)"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "24",
+    "correct": true
+   },
+   {
+    "text": "0",
+    "misconception": "perm-used-check-wrong",
+    "whyWrong": "The test is negated: only elements that are NOT in use may be placed."
+   },
+   {
+    "text": "1",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "After the recursive call the element must be released (used[j] = false) so later branches can use it."
+   },
+   {
+    "text": "25",
+    "misconception": "perm-count-wrong",
+    "whyWrong": "Count the leaves (or calls) again level by level."
+   }
+  ],
+  "explanation": "4! = 24 permutations: 24.",
+  "watchedVars": [
+   "count"
+  ]
+ },
+ {
+  "id": "perm-033",
+  "subconcepts": [
+   "permutations-with-duplicates"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "The used-array method with the duplicate skip rule runs on the sorted a = {1, 1, 2, 2} and prints count. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 1, 2, 2};",
+     "const int n = 4;",
+     "bool used[n];",
+     "int cur[n];",
+     "int calls = 0, count = 0;",
+     "std::string all, last;",
+     "void add(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        add(cur);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (j > 0 && a[j] == a[j - 1] && !used[j - 1]) continue;",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            cur[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "24": "permutation-used-array"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 1, 2, 2};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] cur = new int[n];",
+     "    static int calls = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void add(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            add(cur);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (j > 0 && a[j] == a[j - 1] && !used[j - 1]) continue;",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                cur[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    }
+   },
+   "python": {
+    "code": [
+     "a = [1, 1, 2, 2]",
+     "n = len(a)",
+     "used = [False] * n",
+     "cur = [0] * n",
+     "calls = count = 0",
+     "out = []",
+     "",
+     "",
+     "def add(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        add(cur)",
+     "        return",
+     "    for j in range(n):",
+     "        if j > 0 and a[j] == a[j - 1] and not used[j - 1]: continue",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            cur[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(count)"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6",
+    "correct": true
+   },
+   {
+    "text": "0",
+    "misconception": "perm-used-check-wrong",
+    "whyWrong": "The test is negated: only elements that are NOT in use may be placed."
+   },
+   {
+    "text": "1",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "After the recursive call the element must be released (used[j] = false) so later branches can use it."
+   },
+   {
+    "text": "24",
+    "misconception": "perm-duplicates-ignored",
+    "whyWrong": "Without the skip rule equal values produce the same permutation several times."
+   }
+  ],
+  "explanation": "Distinct orderings of a multiset: 4!/(2!·2!) = 6: 6.",
+  "watchedVars": [
+   "count"
+  ]
+ },
+ {
+  "id": "perm-034",
+  "subconcepts": [
+   "permutation-used-array"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "The used-array method runs on a = {1, 2, 3} and prints calls, the number of times rec is entered (leaves included). What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "bool used[n];",
+     "int chosen[n];",
+     "int calls = 0, count = 0;",
+     "std::string all, last;",
+     "void push(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        push(chosen);",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (!used[j]) {",
+     "            used[j] = true;",
+     "            chosen[k] = a[j];",
+     "            rec(k + 1);",
+     "            used[j] = false;",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << calls << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "permutation-used-array"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static boolean[] used = new boolean[n];",
+     "    static int[] chosen = new int[n];",
+     "    static int calls = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void push(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            push(chosen);",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (!used[j]) {",
+     "                used[j] = true;",
+     "                chosen[k] = a[j];",
+     "                rec(k + 1);",
+     "                used[j] = false;",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(calls);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    }
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "used = [False] * n",
+     "chosen = [0] * n",
+     "calls = count = 0",
+     "out = []",
+     "",
+     "",
+     "def push(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        push(chosen)",
+     "        return",
+     "    for j in range(n):",
+     "        if not used[j]:",
+     "            used[j] = True",
+     "            chosen[k] = a[j]",
+     "            rec(k + 1)",
+     "            used[j] = False",
+     "",
+     "",
+     "rec(0)",
+     "print(calls)"
+    ],
+    "lineTags": {
+     "22": "permutation-used-array"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "16",
+    "correct": true
+   },
+   {
+    "text": "1",
+    "misconception": "perm-used-check-wrong",
+    "whyWrong": "The test is negated: only elements that are NOT in use may be placed."
+   },
+   {
+    "text": "4",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "After the recursive call the element must be released (used[j] = false) so later branches can use it."
+   },
+   {
+    "text": "10",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "A permutation is complete only when all n positions are filled (k == n)."
+   }
+  ],
+  "explanation": "1 call at depth 0, 3 at depth 1, 3·2 = 6 at depth 2 and 6 leaves at depth 3: 16: 16.",
+  "watchedVars": [
+   "calls"
+  ]
+ },
+ {
+  "id": "perm-035",
+  "subconcepts": [
+   "permutation-swap-method",
+   "permutation-order"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "The swap method runs on a = {1, 2, 3} and prints only the LAST permutation it reaches. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int a[] = {1, 2, 3};",
+     "const int n = 3;",
+     "int calls = 0, count = 0;",
+     "std::string all, last;",
+     "void emit(const int* xs) {",
+     "    std::string s;",
+     "    for (int i = 0; i < n; i++) s += std::to_string(xs[i]);",
+     "    count++;",
+     "    last = s;",
+     "    all += (all.empty() ? \"\" : \" \") + s;",
+     "}",
+     "void rec(int k) {",
+     "    calls++;",
+     "    if (k == n) {",
+     "        emit(a);",
+     "        return;",
+     "    }",
+     "    for (int j = k; j < n; j++) {",
+     "        int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        rec(k + 1);",
+     "        t = a[k]; a[k] = a[j]; a[j] = t;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << last << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "21": "permutation-swap-method"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] a = {1, 2, 3};",
+     "    static int n = a.length;",
+     "    static int calls = 0, count = 0;",
+     "    static String all = \"\", last = \"\";",
+     "    static void emit(int[] xs) {",
+     "        String s = \"\";",
+     "        for (int x : xs) s += x;",
+     "        count++;",
+     "        last = s;",
+     "        all += (all.isEmpty() ? \"\" : \" \") + s;",
+     "    }",
+     "    static void rec(int k) {",
+     "        calls++;",
+     "        if (k == n) {",
+     "            emit(a);",
+     "            return;",
+     "        }",
+     "        for (int j = k; j < n; j++) {",
+     "            int t = a[k]; a[k] = a[j]; a[j] = t;",
+     "            rec(k + 1);",
+     "            t = a[k]; a[k] = a[j]; a[j] = t;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(last);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "20": "permutation-swap-method"
+    }
+   },
+   "python": {
+    "code": [
+     "a = [1, 2, 3]",
+     "n = len(a)",
+     "calls = count = 0",
+     "out = []",
+     "",
+     "",
+     "def emit(xs):",
+     "    global count",
+     "    count += 1",
+     "    out.append(\"\".join(map(str, xs)))",
+     "",
+     "",
+     "def rec(k):",
+     "    global calls",
+     "    calls += 1",
+     "    if k == n:",
+     "        emit(a)",
+     "        return",
+     "    for j in range(k, n):",
+     "        a[k], a[j] = a[j], a[k]",
+     "        rec(k + 1)",
+     "        a[k], a[j] = a[j], a[k]",
+     "",
+     "",
+     "rec(0)",
+     "print(out[-1])"
+    ],
+    "lineTags": {
+     "20": "permutation-swap-method"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "312",
+    "correct": true
+   },
+   {
+    "text": "321",
+    "misconception": "perm-swap-lexicographic",
+    "whyWrong": "The swap method is not lexicographic: after 3 is swapped to the front the rest is 2 1, so 321 comes before 312."
+   },
+   {
+    "text": "123",
+    "misconception": "concept-confusion",
+    "whyWrong": "123 is the FIRST permutation reached (every swap at the first visit is a self-swap)."
+   },
+   {
+    "text": "231",
+    "misconception": "concept-confusion",
+    "whyWrong": "231 comes after 213 in the swap order, but 321 and 312 still follow."
+   }
+  ],
+  "explanation": "Its order is 123 132 213 231 321 312, so the last one is not the reverse of the input: 312.",
+  "watchedVars": [
+   "a",
+   "k"
+  ]
+ }
+]

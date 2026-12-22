@@ -1,0 +1,138 @@
+[
+ {
+  "id": "cstr-039",
+  "subconcepts": [
+   "strlen-vs-sizeof"
+  ],
+  "type": "complexity",
+  "difficulty": "medium",
+  "stem": "for (size_t i = 0; i < strlen(s); i++) { … } runs over a string of n characters, and the body does not change s. Without compiler optimisation, what does the loop cost?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "O(n²): strlen scans the whole string again at every test of the condition",
+    "correct": true
+   },
+   {
+    "text": "O(n): one pass over the string",
+    "misconception": "sizeof-equals-strlen",
+    "whyWrong": "Each of the n + 1 tests calls strlen, which itself walks n characters."
+   },
+   {
+    "text": "O(1): strlen just reads a stored length",
+    "misconception": "sizeof-equals-strlen",
+    "whyWrong": "A C string has no stored length; strlen must search for '\\0'."
+   },
+   {
+    "text": "O(n log n)",
+    "misconception": "concept-confusion",
+    "whyWrong": "There is no halving; it is n tests × n characters."
+   }
+  ],
+  "explanation": "Store the length once (size_t len = strlen(s);) to make the loop O(n). Compilers may hoist the call, but you should not rely on it."
+ },
+ {
+  "id": "cstr-040",
+  "subconcepts": [
+   "string-functions-c"
+  ],
+  "type": "complexity",
+  "difficulty": "hard",
+  "stem": "A buffer starts empty, and strcat appends one character k times. What is the total cost?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "O(k²): each strcat first walks to the current end of the buffer",
+    "correct": true
+   },
+   {
+    "text": "O(k): each append is O(1)",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "strcat has to find the destination's terminator before it can copy."
+   },
+   {
+    "text": "O(k log k)",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "The walk to the end grows linearly with the length."
+   },
+   {
+    "text": "O(1) overall",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "Each call does work proportional to the current length."
+   }
+  ],
+  "explanation": "1 + 2 + … + k = O(k²). Keeping a pointer to the end (or the length) makes each append O(1)."
+ },
+ {
+  "id": "cstr-037",
+  "subconcepts": [
+   "buffer-size-plus-one"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "A C++ program contains char s[3] = \"abc\"; and then prints s[0]. What happens?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Compile error: \"abc\" needs 4 bytes with its terminator, and C++ rejects an initializer that does not fit",
+    "correct": true
+   },
+   {
+    "text": "It prints a",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "C allows this (dropping the terminator), but C++ requires room for the '\\0'."
+   },
+   {
+    "text": "It compiles but crashes at run time",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The size is checked when compiling."
+   },
+   {
+    "text": "It prints abc followed by garbage",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "The program never gets that far in C++: the initializer is rejected."
+   }
+  ],
+  "explanation": "A string literal initializer must fit including its '\\0'. C silently drops the terminator when the array is exactly one byte too short; C++ makes that an error (gcc: initializer-string for array of chars is too long)."
+ },
+ {
+  "id": "cstr-038",
+  "subconcepts": [
+   "char-array-vs-literal-pointer"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "In C++, const char* p = \"hi\"; p[0] = 'H'; std::cout << p; — what happens?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Compile error: p points to const char, so p[0] cannot be assigned",
+    "correct": true
+   },
+   {
+    "text": "It prints Hi",
+    "misconception": "string-literal-modifiable",
+    "whyWrong": "A string literal is read-only; through a const char* the compiler forbids the write."
+   },
+   {
+    "text": "It compiles but crashes when the literal is written",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "With const char* the write is rejected before the program runs."
+   },
+   {
+    "text": "It prints hi, because the assignment is ignored",
+    "misconception": "string-literal-modifiable",
+    "whyWrong": "The assignment is not ignored; it does not compile."
+   }
+  ],
+  "explanation": "String literals are arrays of const char. Use char p[] = \"hi\" to get a modifiable copy."
+ }
+]

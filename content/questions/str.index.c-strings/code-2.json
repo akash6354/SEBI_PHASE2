@@ -1,0 +1,1629 @@
+[
+ {
+  "id": "cstr-014",
+  "subconcepts": [
+   "null-terminator",
+   "strlen-vs-sizeof"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "A terminator is written into the middle of the buffer. What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char buf[12] = \"network\";",
+     "    size_t before = std::strlen(buf);",
+     "    buf[3] = '\\0';",
+     "    std::cout << sizeof(buf) << \" \" << before << \" \" << std::strlen(buf) << \" \" << buf << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "null-terminator",
+     "7": "strlen-vs-sizeof"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "12 7 3 net",
+    "correct": true
+   },
+   {
+    "text": "8 7 3 net",
+    "misconception": "sizeof-equals-strlen",
+    "whyWrong": "sizeof gives the size of the ARRAY, 12 bytes, not the length of the text + 1."
+   },
+   {
+    "text": "12 7 7 network",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "Writing '\\0' at index 3 ends the string there: strlen and printing stop at the first terminator."
+   },
+   {
+    "text": "12 8 4 net",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "strlen does not count the terminator."
+   }
+  ],
+  "explanation": "sizeof(buf) is the declared array size, 12. strlen counts characters up to the first '\\0': 7 for \"network\", then 3 after buf[3] = '\\0', and printing shows \"net\"."
+ },
+ {
+  "id": "cstr-015",
+  "subconcepts": [
+   "string-functions-c",
+   "strlen-vs-sizeof"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char a[20] = \"data\";",
+     "    std::strcat(a, \"base\");",
+     "    std::cout << a << \" \" << std::strlen(a) << \" \" << sizeof(a) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "string-functions-c"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "database 8 20",
+    "correct": true
+   },
+   {
+    "text": "data 4 20",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "strcat appends to the destination array itself; a now holds \"database\"."
+   },
+   {
+    "text": "database 8 9",
+    "misconception": "sizeof-equals-strlen",
+    "whyWrong": "sizeof(a) is the declared size, 20, not the string length + 1."
+   },
+   {
+    "text": "database 9 20",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "strlen does not count the terminator."
+   }
+  ],
+  "explanation": "strcat copies \"base\" over a's terminator and adds a new one: \"database\", length 8. The array is still 20 bytes."
+ },
+ {
+  "id": "cstr-016",
+  "subconcepts": [
+   "char-array-vs-literal-pointer",
+   "strlen-vs-sizeof"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "64-bit Linux, gcc. What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    const char* p = \"abc\";",
+     "    char a[] = \"abc\";",
+     "    std::cout << sizeof(p) << \" \" << sizeof(a) << \" \" << std::strlen(p) << \" \" << sizeof(*p) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "char-array-vs-literal-pointer"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "8 4 3 1",
+    "correct": true
+   },
+   {
+    "text": "4 4 3 1",
+    "misconception": "sizeof-pointer-is-array",
+    "whyWrong": "sizeof(p) is the size of a POINTER, 8 bytes on 64-bit Linux, not of the text it points to."
+   },
+   {
+    "text": "8 3 3 1",
+    "misconception": "sizeof-equals-strlen",
+    "whyWrong": "char a[] = \"abc\" reserves room for the terminator too: 4 bytes."
+   },
+   {
+    "text": "8 4 3 8",
+    "misconception": "sizeof-pointer-is-array",
+    "whyWrong": "*p is a single char, so sizeof(*p) is 1."
+   }
+  ],
+  "explanation": "p is a pointer (8 bytes); a is an array of 4 chars ('a', 'b', 'c', '\\0'); strlen(p) is 3; *p is one char (1 byte)."
+ },
+ {
+  "id": "cstr-017",
+  "subconcepts": [
+   "null-terminator",
+   "string-functions-c"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "The loop replaces every comma with '\\0'. What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char s[] = \"a,b,,c\";",
+     "    int parts = 1;",
+     "    for (char* q = s; *q; q++) {",
+     "        if (*q == ',') {",
+     "            *q = '\\0';",
+     "            parts++;",
+     "        }",
+     "    }",
+     "    std::cout << parts << \" \" << std::strlen(s) << \" \" << std::strlen(s + 2) << \" \" << std::strlen(s + 4) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "null-terminator"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 1 1 0",
+    "correct": true
+   },
+   {
+    "text": "4 6 4 2",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "After the loop the array holds a\\0b\\0\\0c; strlen stops at the first '\\0' it meets."
+   },
+   {
+    "text": "3 1 1 0",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every comma adds a part, including the one that produces the empty field."
+   },
+   {
+    "text": "4 1 1 1",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "s + 4 points at the second terminator (the old second comma), so its length is 0."
+   }
+  ],
+  "explanation": "The array becomes a \\0 b \\0 \\0 c \\0. strlen(s) = 1, strlen(s + 2) = 1 (\"b\"), strlen(s + 4) = 0 (an empty string). Three commas → 4 parts. The loop condition *q only looks at the original terminator because the new ones are written behind q."
+ },
+ {
+  "id": "cstr-018",
+  "subconcepts": [
+   "null-terminator"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "When the while loop stops, what are n and the int value of s[n]? Answer as n value.",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    const char* s = \"loop\";",
+     "    int n = 0;",
+     "    while (s[n] != '\\0') n++;",
+     "    std::cout << s << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "null-terminator"
+    },
+    "verifyCode": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    const char* s = \"loop\";",
+     "    int n = 0;",
+     "    while (s[n] != '\\0') n++;",
+     "    std::cout << n << \" \" << (int)s[n] << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "4 0",
+    "correct": true
+   },
+   {
+    "text": "5 0",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "The loop stops AT the terminator; it is not counted."
+   },
+   {
+    "text": "3 112",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "The loop runs while s[n] is not '\\0', so it also passes the last letter 'p'."
+   },
+   {
+    "text": "4 48",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "'\\0' is the byte 0, not the digit character '0' (48)."
+   }
+  ],
+  "explanation": "n counts the 4 letters and stops at index 4, where s[4] is the terminator '\\0' with value 0.",
+  "watchedVars": [
+   "n"
+  ]
+ },
+ {
+  "id": "cstr-019",
+  "subconcepts": [
+   "string-functions-c",
+   "null-terminator"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "This is the classic copy loop. When it ends, what are steps and d - dst? Answer as steps distance.",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char dst[8];",
+     "    const char* s = \"copy\";",
+     "    char* d = dst;",
+     "    int steps = 0;",
+     "    while ((*d++ = *s++) != '\\0') steps++;",
+     "    std::cout << dst << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "string-functions-c"
+    },
+    "verifyCode": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char dst[8];",
+     "    const char* s = \"copy\";",
+     "    char* d = dst;",
+     "    int steps = 0;",
+     "    while ((*d++ = *s++) != '\\0') steps++;",
+     "    std::cout << steps << \" \" << (d - dst) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "4 5",
+    "correct": true
+   },
+   {
+    "text": "5 5",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "The body (steps++) runs only for the 4 letters; copying the terminator ends the loop."
+   },
+   {
+    "text": "4 4",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "The terminator is copied too (the assignment happens before the test), and d moves past it."
+   },
+   {
+    "text": "5 6",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "Five characters are copied in total, so d ends 5 places after dst."
+   }
+  ],
+  "explanation": "Each test copies one char and advances both pointers. 'c', 'o', 'p', 'y' make the body run 4 times; the fifth copy is '\\0', which ends the loop with d already moved: d − dst = 5.",
+  "watchedVars": [
+   "steps",
+   "d"
+  ]
+ },
+ {
+  "id": "cstr-020",
+  "subconcepts": [
+   "string-functions-c",
+   "buffer-size-plus-one"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "b is filled with 'x' and then strncpy copies at most 5 bytes. Afterwards, what are strlen(b), the int value of b[4] and the char b[5]?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char b[6];",
+     "    std::memset(b, 'x', sizeof(b));",
+     "    std::strncpy(b, \"hey\", 5);",
+     "    std::cout << b << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "string-functions-c"
+    },
+    "verifyCode": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char b[6];",
+     "    std::memset(b, 'x', sizeof(b));",
+     "    std::strncpy(b, \"hey\", 5);",
+     "    std::cout << std::strlen(b) << \" \" << (int)b[4] << \" \" << b[5] << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "3 0 x",
+    "correct": true
+   },
+   {
+    "text": "3 120 x",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "When the source is shorter than n, strncpy pads the rest of the n bytes with '\\0'."
+   },
+   {
+    "text": "3 0 0",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "strncpy writes exactly n = 5 bytes; b[5] keeps its 'x'."
+   },
+   {
+    "text": "5 0 x",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "strlen stops at the first '\\0', right after \"hey\"."
+   }
+  ],
+  "explanation": "strncpy copies \"hey\" and its terminator, then pads with '\\0' up to 5 bytes: h e y \\0 \\0 x. strlen is 3, b[4] is 0 and b[5] is still 'x'.",
+  "watchedVars": [
+   "b"
+  ]
+ },
+ {
+  "id": "cstr-021",
+  "subconcepts": [
+   "strlen-vs-sizeof",
+   "null-terminator"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "The loop runs for i < sizeof(w). When it ends, what are seen and the int value of the last character it visited, w[seen - 1]?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char w[] = \"abc\";",
+     "    int seen = 0;",
+     "    for (size_t i = 0; i < sizeof(w); i++) seen++;",
+     "    std::cout << w << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "strlen-vs-sizeof"
+    },
+    "verifyCode": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char w[] = \"abc\";",
+     "    int seen = 0;",
+     "    for (size_t i = 0; i < sizeof(w); i++) seen++;",
+     "    std::cout << seen << \" \" << (int)w[seen - 1] << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "4 0",
+    "correct": true
+   },
+   {
+    "text": "3 99",
+    "misconception": "sizeof-equals-strlen",
+    "whyWrong": "sizeof(w) is 4: the array also holds the terminator."
+   },
+   {
+    "text": "4 99",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "The fourth element is the terminator '\\0', value 0, not 'c'."
+   },
+   {
+    "text": "5 0",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "The loop runs exactly sizeof(w) = 4 times."
+   }
+  ],
+  "explanation": "char w[] = \"abc\" is 4 bytes, so the loop visits w[0] … w[3]; the last one is '\\0' (0).",
+  "watchedVars": [
+   "seen",
+   "i"
+  ]
+ },
+ {
+  "id": "cstr-022",
+  "subconcepts": [
+   "null-terminator",
+   "buffer-size-plus-one"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "out is pre-filled with '*'. The program should copy src into out and print abc, but it prints abc****. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char out[8];",
+     "    std::memset(out, '*', 7);",
+     "    out[7] = '\\0';",
+     "    const char* src = \"abc\";",
+     "    for (size_t i = 0; i < std::strlen(src); i++) out[i] = src[i];",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "null-terminator"
+    },
+    "bugLine": 8
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "abc",
+   "fixed": {
+    "cpp": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char out[8];",
+     "    std::memset(out, '*', 7);",
+     "    out[7] = '\\0';",
+     "    const char* src = \"abc\";",
+     "    for (size_t i = 0; i <= std::strlen(src); i++) out[i] = src[i];",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The loop stops before copying the terminator; it must run to i <= strlen(src) so that '\\0' is copied too",
+    "correct": true
+   },
+   {
+    "text": "out must be declared char out[3]",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "Three bytes cannot hold \"abc\" and its terminator."
+   },
+   {
+    "text": "memset should fill 8 bytes",
+    "misconception": "concept-confusion",
+    "whyWrong": "The stars are only visible because no terminator was copied."
+   },
+   {
+    "text": "The loop should start at i = 1",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "Index 0 holds the first character and must be copied."
+   }
+  ],
+  "explanation": "A C string ends at '\\0'. Without copying it, printing out continues into the leftover stars."
+ },
+ {
+  "id": "cstr-023",
+  "subconcepts": [
+   "strlen-vs-sizeof",
+   "char-array-vs-literal-pointer"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "vowels should count the vowels in its argument and the program should print 5, but it prints 2. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int vowels(const char* s) {",
+     "    int c = 0;",
+     "    for (size_t i = 0; i < sizeof(s) - 1; i++) {",
+     "        if (std::strchr(\"aeiou\", s[i])) c++;",
+     "    }",
+     "    return c;",
+     "}",
+     "int main() {",
+     "    std::cout << vowels(\"programming is fun\") << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "strlen-vs-sizeof"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "5",
+   "fixed": {
+    "cpp": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int vowels(const char* s) {",
+     "    int c = 0;",
+     "    for (size_t i = 0; i < std::strlen(s); i++) {",
+     "        if (std::strchr(\"aeiou\", s[i])) c++;",
+     "    }",
+     "    return c;",
+     "}",
+     "int main() {",
+     "    std::cout << vowels(\"programming is fun\") << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "sizeof(s) is the size of the POINTER s (8 bytes), so only the first 7 characters are checked; the bound must be strlen(s)",
+    "correct": true
+   },
+   {
+    "text": "strchr cannot search a string literal",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "strchr reads the literal \"aeiou\" without changing it; that is allowed."
+   },
+   {
+    "text": "The loop must run to i <= sizeof(s)",
+    "misconception": "sizeof-pointer-is-array",
+    "whyWrong": "The bound must come from the string's length, not the pointer's size."
+   },
+   {
+    "text": "vowels must take char s[] to know the array size",
+    "misconception": "sizeof-pointer-is-array",
+    "whyWrong": "A char s[] parameter is still a pointer; sizeof would still give 8."
+   }
+  ],
+  "explanation": "Inside the function s is a const char*: sizeof(s) is 8 whatever the string is. Only strlen walks to the terminator."
+ },
+ {
+  "id": "cstr-024",
+  "subconcepts": [
+   "string-functions-c"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The program should print equal when both arrays hold the same word, but it prints different. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char a[] = \"token\";",
+     "    char b[] = \"token\";",
+     "    if (std::strcmp(a, b)) std::cout << \"equal\" << std::endl;",
+     "    else std::cout << \"different\" << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "string-functions-c"
+    },
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "equal",
+   "fixed": {
+    "cpp": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char a[] = \"token\";",
+     "    char b[] = \"token\";",
+     "    if (std::strcmp(a, b) == 0) std::cout << \"equal\" << std::endl;",
+     "    else std::cout << \"different\" << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "strcmp returns 0 when the strings are equal, so the test must be strcmp(a, b) == 0",
+    "correct": true
+   },
+   {
+    "text": "The arrays must be compared with a == b",
+    "misconception": "c-string-eq-compare",
+    "whyWrong": "== on arrays compares their addresses, which always differ here."
+   },
+   {
+    "text": "strcmp only works on string literals",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "strcmp works on any null-terminated char arrays."
+   },
+   {
+    "text": "The arrays need one more byte for strcmp to work",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "char a[] = \"token\" already includes the terminator."
+   }
+  ],
+  "explanation": "strcmp gives a negative, zero or positive result like a three-way comparison; 0 (false in an if) means equal."
+ },
+ {
+  "id": "cstr-025",
+  "subconcepts": [
+   "null-terminator"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "The program should trim the trailing spaces and print [hi] 2, but it prints [h] 1. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char t[] = \"hi   \";",
+     "    size_t n = std::strlen(t);",
+     "    while (n > 0 && t[n - 1] == ' ') n--;",
+     "    t[n - 1] = '\\0';",
+     "    std::cout << \"[\" << t << \"] \" << std::strlen(t) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "null-terminator"
+    },
+    "bugLine": 7
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "[hi] 2",
+   "fixed": {
+    "cpp": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char t[] = \"hi   \";",
+     "    size_t n = std::strlen(t);",
+     "    while (n > 0 && t[n - 1] == ' ') n--;",
+     "    t[n] = '\\0';",
+     "    std::cout << \"[\" << t << \"] \" << std::strlen(t) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "After the loop n is the length of the trimmed text, so the terminator belongs at t[n], not t[n - 1] (which cuts off the last letter)",
+    "correct": true
+   },
+   {
+    "text": "The loop should test t[n] instead of t[n - 1]",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "t[n] starts as the original terminator; the loop must look at the character before it."
+   },
+   {
+    "text": "strlen(t) must be computed after the loop",
+    "misconception": "concept-confusion",
+    "whyWrong": "n is updated by the loop; recomputing at the start is right."
+   },
+   {
+    "text": "t must be a const char* to be trimmed",
+    "misconception": "string-literal-modifiable",
+    "whyWrong": "A literal behind a pointer cannot be modified; the array copy can."
+   }
+  ],
+  "explanation": "\"hi   \" has length 5; the loop drops the three spaces, leaving n = 2. Writing '\\0' at index 2 keeps \"hi\"."
+ },
+ {
+  "id": "cstr-026",
+  "subconcepts": [
+   "null-terminator"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which condition completes the length loop so that the program prints 5?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    const char* s = \"ab0cd\";",
+     "    int n = 0;",
+     "    while (/*__BLANK__*/) n++;",
+     "    std::cout << n << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "null-terminator"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "5"
+  },
+  "options": [
+   {
+    "text": "s[n] != '\\0'",
+    "correct": true,
+    "code": {
+     "cpp": "s[n] != '\\0'"
+    }
+   },
+   {
+    "text": "s[n] != '0'",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "'0' is the digit character (48); the terminator is '\\0' (0). This stops at the digit.",
+    "code": {
+     "cpp": "s[n] != '0'"
+    }
+   },
+   {
+    "text": "s[n + 1] != '\\0'",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That stops one character early.",
+    "code": {
+     "cpp": "s[n + 1] != '\\0'"
+    }
+   },
+   {
+    "text": "s[n] == '\\0'",
+    "misconception": "concept-confusion",
+    "whyWrong": "The loop must continue WHILE the character is not the terminator.",
+    "code": {
+     "cpp": "s[n] == '\\0'"
+    }
+   }
+  ],
+  "explanation": "A C string's length is the number of characters before '\\0'. The digit '0' in the middle is an ordinary character."
+ },
+ {
+  "id": "cstr-027",
+  "subconcepts": [
+   "null-terminator",
+   "buffer-size-plus-one"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "The loop copies w backwards into out, which was filled with 'x'. Which statement completes the program so that it prints god 3?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char out[8];",
+     "    std::memset(out, 'x', 7);",
+     "    out[7] = '\\0';",
+     "    const char* w = \"dog\";",
+     "    size_t k = 0;",
+     "    for (size_t i = std::strlen(w); i > 0; i--) out[k++] = w[i - 1];",
+     "    /*__BLANK__*/",
+     "    std::cout << out << \" \" << std::strlen(out) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "null-terminator"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "god 3"
+  },
+  "options": [
+   {
+    "text": "out[k] = '\\0';",
+    "correct": true,
+    "code": {
+     "cpp": "out[k] = '\\0';"
+    }
+   },
+   {
+    "text": "out[k] = '0';",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "'0' is a digit; the string needs the byte 0 to end.",
+    "code": {
+     "cpp": "out[k] = '0';"
+    }
+   },
+   {
+    "text": "out[k - 1] = '\\0';",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "k is already one past the last copied character; k − 1 cuts off the 'd'.",
+    "code": {
+     "cpp": "out[k - 1] = '\\0';"
+    }
+   },
+   {
+    "text": "/* no statement */",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "Without a terminator the copy runs on into the x's.",
+    "code": {
+     "cpp": "/* no statement */"
+    }
+   }
+  ],
+  "explanation": "After the loop k = 3 characters have been written; the terminator goes right after them, at out[k]."
+ },
+ {
+  "id": "cstr-028",
+  "subconcepts": [
+   "string-functions-c",
+   "char-array-vs-literal-pointer"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "at points to the '@'. Which expression for user, the length of the part before '@', makes the program print 5 site.org?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    const char* email = \"alice@site.org\";",
+     "    const char* at = std::strchr(email, '@');",
+     "    long user = /*__BLANK__*/;",
+     "    std::cout << user << \" \" << at + 1 << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "string-functions-c"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "5 site.org"
+  },
+  "options": [
+   {
+    "text": "at - email",
+    "correct": true,
+    "code": {
+     "cpp": "at - email"
+    }
+   },
+   {
+    "text": "at - email + 1",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "Subtracting the pointers already gives the number of characters before '@'.",
+    "code": {
+     "cpp": "at - email + 1"
+    }
+   },
+   {
+    "text": "(long)std::strlen(at)",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "strlen(at) measures \"@site.org\", the part from '@' to the end.",
+    "code": {
+     "cpp": "(long)std::strlen(at)"
+    }
+   },
+   {
+    "text": "(long)sizeof(at)",
+    "misconception": "sizeof-pointer-is-array",
+    "whyWrong": "sizeof(at) is the size of the pointer itself.",
+    "code": {
+     "cpp": "(long)sizeof(at)"
+    }
+   }
+  ],
+  "explanation": "strchr returns a POINTER to the '@'; the distance between that pointer and the start of the string is the index of '@', which is the length of the user part (5)."
+ },
+ {
+  "id": "cstr-029",
+  "subconcepts": [
+   "null-terminator"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "What does f(s) return for a C string s?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "int f(const char* s) {",
+     "    int n = 0;",
+     "    while (*s++) n++;",
+     "    return n;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "null-terminator"
+    },
+    "verifyCode": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int f(const char* s) {",
+     "    int n = 0;",
+     "    while (*s++) n++;",
+     "    return n;",
+     "}",
+     "int main() {",
+     "    std::cout << f(\"\") << std::endl;",
+     "    std::cout << f(\"abc\") << std::endl;",
+     "    std::cout << f(\"hello world\") << std::endl;",
+     "    std::cout << f(\"a b\") << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The number of characters before the terminator: the same as strlen(s)",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [('',), ('abc',), ('hello world',), ('a b',)]",
+      "def f(s):",
+      "    return len(s)",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "strlen(s) + 1, counting the terminator",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "The test *s++ is false for '\\0', so it is not counted.",
+    "code": {
+     "python": [
+      "TESTS = [('',), ('abc',), ('hello world',), ('a b',)]",
+      "def f(s):",
+      "    return len(s) + 1",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The number of non-space characters",
+    "misconception": "concept-confusion",
+    "whyWrong": "Spaces are counted like any other character.",
+    "code": {
+     "python": [
+      "TESTS = [('',), ('abc',), ('hello world',), ('a b',)]",
+      "def f(s):",
+      "    return len(s.replace(' ', ''))",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The index of the last character",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "For \"abc\" it returns 3, not 2.",
+    "code": {
+     "python": [
+      "TESTS = [('',), ('abc',), ('hello world',), ('a b',)]",
+      "def f(s):",
+      "    return len(s) - 1",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   }
+  ],
+  "explanation": "*s++ reads the current character and then moves on; the loop counts every character until the terminator.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "cstr-030",
+  "subconcepts": [
+   "string-functions-c"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "What does f(a, b) return?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "int f(const char* a, const char* b) {",
+     "    while (*a && *a == *b) {",
+     "        a++;",
+     "        b++;",
+     "    }",
+     "    if (*a == *b) return 0;",
+     "    return (unsigned char)*a < (unsigned char)*b ? -1 : 1;",
+     "}"
+    ],
+    "lineTags": {
+     "2": "string-functions-c"
+    },
+    "verifyCode": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int f(const char* a, const char* b) {",
+     "    while (*a && *a == *b) {",
+     "        a++;",
+     "        b++;",
+     "    }",
+     "    if (*a == *b) return 0;",
+     "    return (unsigned char)*a < (unsigned char)*b ? -1 : 1;",
+     "}",
+     "int main() {",
+     "    std::cout << f(\"abc\", \"abc\") << std::endl;",
+     "    std::cout << f(\"abc\", \"abd\") << std::endl;",
+     "    std::cout << f(\"b\", \"abc\") << std::endl;",
+     "    std::cout << f(\"ab\", \"abc\") << std::endl;",
+     "    std::cout << f(\"\", \"\") << std::endl;",
+     "    std::cout << f(\"zz\", \"z\") << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "−1, 0 or 1 by dictionary order: the sign of strcmp(a, b)",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [('abc', 'abc'), ('abc', 'abd'), ('b', 'abc'), ('ab', 'abc'), ('', ''), ('zz', 'z')]",
+      "def f(a, b):",
+      "    return (a > b) - (a < b)",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "1 if the strings are equal, 0 otherwise",
+    "misconception": "strcmp-truthy-equal",
+    "whyWrong": "Equal strings give 0, like strcmp.",
+    "code": {
+     "python": [
+      "TESTS = [('abc', 'abc'), ('abc', 'abd'), ('b', 'abc'), ('ab', 'abc'), ('', ''), ('zz', 'z')]",
+      "def f(a, b):",
+      "    return 1 if a == b else 0",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The comparison of the lengths",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "\"b\" vs \"abc\" gives 1 although \"b\" is shorter.",
+    "code": {
+     "python": [
+      "TESTS = [('abc', 'abc'), ('abc', 'abd'), ('b', 'abc'), ('ab', 'abc'), ('', ''), ('zz', 'z')]",
+      "def f(a, b):",
+      "    return (len(a) > len(b)) - (len(a) < len(b))",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The comparison of the first characters only",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "\"abc\" vs \"abd\" differ only at the third character and give −1.",
+    "code": {
+     "python": [
+      "TESTS = [('abc', 'abc'), ('abc', 'abd'), ('b', 'abc'), ('ab', 'abc'), ('', ''), ('zz', 'z')]",
+      "def f(a, b):",
+      "    x, y = a[:1], b[:1]",
+      "    return (x > y) - (x < y)",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Walk while both strings agree; the first difference (or the end of one string, whose '\\0' is smallest) decides the order.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "cstr-031",
+  "subconcepts": [
+   "string-functions-c"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "What does f(h, n) return for non-empty n?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "int f(const char* h, const char* n) {",
+     "    int c = 0;",
+     "    const char* p = h;",
+     "    while ((p = std::strstr(p, n)) != nullptr) {",
+     "        c++;",
+     "        p++;",
+     "    }",
+     "    return c;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "string-functions-c"
+    },
+    "verifyCode": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int f(const char* h, const char* n) {",
+     "    int c = 0;",
+     "    const char* p = h;",
+     "    while ((p = std::strstr(p, n)) != nullptr) {",
+     "        c++;",
+     "        p++;",
+     "    }",
+     "    return c;",
+     "}",
+     "int main() {",
+     "    std::cout << f(\"aaaa\", \"aa\") << std::endl;",
+     "    std::cout << f(\"banana\", \"ana\") << std::endl;",
+     "    std::cout << f(\"abc\", \"d\") << std::endl;",
+     "    std::cout << f(\"abab\", \"ab\") << std::endl;",
+     "    std::cout << f(\"x\", \"x\") << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "How many times n occurs in h, counting overlapping occurrences",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('abab', 'ab'), ('x', 'x')]",
+      "def f(h, n):",
+      "    return sum(1 for i in range(len(h) - len(n) + 1) if h[i:i + len(n)] == n)",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "How many NON-overlapping occurrences there are",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "p moves on by only one character, so \"aa\" is found 3 times in \"aaaa\".",
+    "code": {
+     "python": [
+      "TESTS = [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('abab', 'ab'), ('x', 'x')]",
+      "def f(h, n):",
+      "    return h.count(n)",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The index of the first occurrence",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "strstr returns a pointer, and the loop counts matches.",
+    "code": {
+     "python": [
+      "TESTS = [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('abab', 'ab'), ('x', 'x')]",
+      "def f(h, n):",
+      "    return h.find(n)",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "1 if n occurs in h, else 0",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "The loop keeps searching after the first match.",
+    "code": {
+     "python": [
+      "TESTS = [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('abab', 'ab'), ('x', 'x')]",
+      "def f(h, n):",
+      "    return 1 if n in h else 0",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   }
+  ],
+  "explanation": "strstr returns a pointer to the next match (or nullptr). Restarting one character later finds overlapping matches too.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "cstr-032",
+  "subconcepts": [
+   "string-functions-c",
+   "null-terminator"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "What does f(s) return?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "int f(const char* s) {",
+     "    int w = 0;",
+     "    bool in = false;",
+     "    for (; *s; s++) {",
+     "        if (*s != ' ' && !in) {",
+     "            w++;",
+     "            in = true;",
+     "        } else if (*s == ' ') {",
+     "            in = false;",
+     "        }",
+     "    }",
+     "    return w;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "null-terminator"
+    },
+    "verifyCode": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int f(const char* s) {",
+     "    int w = 0;",
+     "    bool in = false;",
+     "    for (; *s; s++) {",
+     "        if (*s != ' ' && !in) {",
+     "            w++;",
+     "            in = true;",
+     "        } else if (*s == ' ') {",
+     "            in = false;",
+     "        }",
+     "    }",
+     "    return w;",
+     "}",
+     "int main() {",
+     "    std::cout << f(\"one two\") << std::endl;",
+     "    std::cout << f(\"  lead\") << std::endl;",
+     "    std::cout << f(\"a  b   c \") << std::endl;",
+     "    std::cout << f(\"\") << std::endl;",
+     "    std::cout << f(\"word\") << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The number of words (runs of non-space characters)",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [('one two',), ('  lead',), ('a  b   c ',), ('',), ('word',)]",
+      "def f(s):",
+      "    return len(s.split())",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The number of spaces + 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Several spaces in a row, or leading spaces, do not start new words.",
+    "code": {
+     "python": [
+      "TESTS = [('one two',), ('  lead',), ('a  b   c ',), ('',), ('word',)]",
+      "def f(s):",
+      "    return s.count(' ') + 1",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The number of spaces",
+    "misconception": "concept-confusion",
+    "whyWrong": "w counts the starts of words.",
+    "code": {
+     "python": [
+      "TESTS = [('one two',), ('  lead',), ('a  b   c ',), ('',), ('word',)]",
+      "def f(s):",
+      "    return s.count(' ')",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The length of the longest word",
+    "misconception": "concept-confusion",
+    "whyWrong": "w increases once per word, not per character.",
+    "code": {
+     "python": [
+      "TESTS = [('one two',), ('  lead',), ('a  b   c ',), ('',), ('word',)]",
+      "def f(s):",
+      "    return max([len(x) for x in s.split()] + [0])",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   }
+  ],
+  "explanation": "in remembers whether we are inside a word; w grows exactly when a non-space follows a space or the start.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "cstr-033",
+  "subconcepts": [
+   "strlen-vs-sizeof"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    const char* s = \"success\";",
+     "    int c = 0;",
+     "    for (size_t i = 0; i < std::strlen(s); i++) {",
+     "        if (s[i] == 's') c++;",
+     "    }",
+     "    std::cout << c << \" \" << std::strlen(s) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "strlen-vs-sizeof"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 7",
+    "correct": true
+   },
+   {
+    "text": "3 8",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "strlen does not count the terminator: \"success\" has 7 characters."
+   },
+   {
+    "text": "2 7",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "The last character, an 's', is checked too."
+   },
+   {
+    "text": "4 7",
+    "misconception": "concept-confusion",
+    "whyWrong": "s-u-c-c-e-s-s has three s's."
+   }
+  ],
+  "explanation": "\"success\" has 7 characters, three of them 's'.",
+  "watchedVars": [
+   "c",
+   "i"
+  ]
+ },
+ {
+  "id": "cstr-034",
+  "subconcepts": [
+   "null-terminator",
+   "strlen-vs-sizeof"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "The literal contains an embedded '\\0'. What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char s[] = \"ab\\0cd\";",
+     "    int c = 0;",
+     "    for (size_t i = 0; i < sizeof(s); i++) {",
+     "        if (s[i]) c++;",
+     "    }",
+     "    std::cout << c << \" \" << std::strlen(s) << \" \" << sizeof(s) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "null-terminator"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 2 6",
+    "correct": true
+   },
+   {
+    "text": "2 2 6",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "The loop runs over the whole array (sizeof), so it also sees c and d after the embedded '\\0'."
+   },
+   {
+    "text": "4 5 6",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "strlen stops at the FIRST '\\0', after \"ab\"."
+   },
+   {
+    "text": "4 2 5",
+    "misconception": "sizeof-equals-strlen",
+    "whyWrong": "The array holds a, b, \\0, c, d and the final terminator: 6 bytes."
+   }
+  ],
+  "explanation": "The array is a b \\0 c d \\0 (6 bytes). Four bytes are non-zero; strlen stops at index 2.",
+  "watchedVars": [
+   "c",
+   "i"
+  ]
+ },
+ {
+  "id": "cstr-035",
+  "subconcepts": [
+   "string-functions-c",
+   "char-array-vs-literal-pointer"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    const char* path = \"/usr/local/bin\";",
+     "    const char* last = std::strrchr(path, '/');",
+     "    const char* first = std::strchr(path, '/');",
+     "    std::cout << last + 1 << \" \" << (last - path) << \" \" << (first - path) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "string-functions-c"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "bin 10 0",
+    "correct": true
+   },
+   {
+    "text": "bin 11 0",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "last points AT the final '/', index 10; last + 1 starts the name."
+   },
+   {
+    "text": "/bin 10 0",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "Printing last + 1 skips the '/' itself."
+   },
+   {
+    "text": "usr/local/bin 10 0",
+    "misconception": "c-string-func-misread",
+    "whyWrong": "strrchr finds the LAST occurrence, strchr the first."
+   }
+  ],
+  "explanation": "strrchr returns a pointer to the last '/', at index 10, so last + 1 is \"bin\"; strchr finds the first '/', at index 0.",
+  "watchedVars": [
+   "last",
+   "first"
+  ]
+ },
+ {
+  "id": "cstr-036",
+  "subconcepts": [
+   "char-array-vs-literal-pointer",
+   "null-terminator"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <cstring>",
+     "#include <iostream>",
+     "int main() {",
+     "    char s[] = \"stressed\";",
+     "    int swaps = 0;",
+     "    for (char *l = s, *r = s + std::strlen(s) - 1; l < r; l++, r--) {",
+     "        char t = *l;",
+     "        *l = *r;",
+     "        *r = t;",
+     "        swaps++;",
+     "    }",
+     "    std::cout << s << \" \" << swaps << \" \" << std::strlen(s) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "char-array-vs-literal-pointer"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "desserts 4 8",
+    "correct": true
+   },
+   {
+    "text": "desserts 8 8",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "Each swap fixes two characters; the pointers meet in the middle after 4 swaps."
+   },
+   {
+    "text": "stressed 4 8",
+    "misconception": "concept-confusion",
+    "whyWrong": "The swaps change the array in place."
+   },
+   {
+    "text": "desserts 4 9",
+    "misconception": "null-terminator-forgotten",
+    "whyWrong": "strlen does not count the terminator, which was never moved."
+   }
+  ],
+  "explanation": "The array (not a literal) can be modified. l and r meet in the middle after 4 swaps; \"stressed\" reversed is \"desserts\".",
+  "watchedVars": [
+   "l",
+   "r",
+   "swaps"
+  ]
+ }
+]
