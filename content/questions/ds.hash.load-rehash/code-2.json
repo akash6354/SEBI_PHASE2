@@ -1,0 +1,1693 @@
+[
+ {
+  "id": "lrh-015",
+  "subconcepts": [
+   "rehash-threshold"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Capacity cap; the table resizes as soon as size / cap exceeds 3/4. firstResize(cap) returns the size whose insertion triggers the first resize (cap a multiple of 4). What does it return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def firstResize(cap):",
+     "    return cap * 3 // 4 + 1"
+    ],
+    "lineTags": {
+     "2": "rehash-threshold"
+    },
+    "verifyCode": [
+     "def firstResize(cap):",
+     "    return cap * 3 // 4 + 1",
+     "",
+     "",
+     "print(firstResize(4))",
+     "print(firstResize(16))",
+     "print(firstResize(64))",
+     "print(firstResize(100))",
+     "print(firstResize(1024))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int firstResize(int cap) {",
+     "        return cap * 3 / 4 + 1;",
+     "    }"
+    ],
+    "lineTags": {
+     "2": "rehash-threshold"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int firstResize(int cap) {",
+     "        return cap * 3 / 4 + 1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(firstResize(4));",
+     "        System.out.println(firstResize(16));",
+     "        System.out.println(firstResize(64));",
+     "        System.out.println(firstResize(100));",
+     "        System.out.println(firstResize(1024));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int firstResize(int cap) {",
+     "    return cap * 3 / 4 + 1;",
+     "}"
+    ],
+    "lineTags": {
+     "2": "rehash-threshold"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "int firstResize(int cap) {",
+     "    return cap * 3 / 4 + 1;",
+     "}",
+     "int main() {",
+     "    std::cout << firstResize(4) << std::endl;",
+     "    std::cout << firstResize(16) << std::endl;",
+     "    std::cout << firstResize(64) << std::endl;",
+     "    std::cout << firstResize(100) << std::endl;",
+     "    std::cout << firstResize(1024) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "0.75 · cap + 1",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(4,), (16,), (64,), (100,), (1024,)]",
+      "def f(cap):",
+      "    return cap * 3 // 4 + 1",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "0.75 · cap",
+    "misconception": "threshold-miscount",
+    "whyWrong": "At exactly 0.75 · cap the load factor equals, but does not exceed, 0.75.",
+    "code": {
+     "python": [
+      "TESTS = [(4,), (16,), (64,), (100,), (1024,)]",
+      "def f(cap):",
+      "    return cap * 3 // 4",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "cap",
+    "misconception": "threshold-miscount",
+    "whyWrong": "The threshold is 0.75, not a full table.",
+    "code": {
+     "python": [
+      "TESTS = [(4,), (16,), (64,), (100,), (1024,)]",
+      "def f(cap):",
+      "    return cap",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "cap + 1",
+    "misconception": "threshold-miscount",
+    "whyWrong": "That is the rule for resizing only when overfull.",
+    "code": {
+     "python": [
+      "TESTS = [(4,), (16,), (64,), (100,), (1024,)]",
+      "def f(cap):",
+      "    return cap + 1",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Java's HashMap with capacity 16 resizes when the 13th entry is added.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "lrh-016",
+  "subconcepts": [
+   "rehash-cost-amortized"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Capacity starts at 1 and doubles when full. moves(n) counts the keys moved by all resizes during n inserts (n ≥ 1). What does it return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def moves(n):",
+     "    cap, m = 1, 0",
+     "    for s in range(1, n + 1):",
+     "        if s > cap:",
+     "            m += s - 1",
+     "            cap *= 2",
+     "    return m"
+    ],
+    "lineTags": {
+     "5": "rehash-cost-amortized"
+    },
+    "verifyCode": [
+     "def moves(n):",
+     "    cap, m = 1, 0",
+     "    for s in range(1, n + 1):",
+     "        if s > cap:",
+     "            m += s - 1",
+     "            cap *= 2",
+     "    return m",
+     "",
+     "",
+     "print(moves(1))",
+     "print(moves(2))",
+     "print(moves(5))",
+     "print(moves(32))",
+     "print(moves(33))",
+     "print(moves(100))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int moves(int n) {",
+     "        int cap = 1, m = 0;",
+     "        for (int s = 1; s <= n; s++) {",
+     "            if (s > cap) {",
+     "                m += s - 1;",
+     "                cap *= 2;",
+     "            }",
+     "        }",
+     "        return m;",
+     "    }"
+    ],
+    "lineTags": {
+     "5": "rehash-cost-amortized"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int moves(int n) {",
+     "        int cap = 1, m = 0;",
+     "        for (int s = 1; s <= n; s++) {",
+     "            if (s > cap) {",
+     "                m += s - 1;",
+     "                cap *= 2;",
+     "            }",
+     "        }",
+     "        return m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(moves(1));",
+     "        System.out.println(moves(2));",
+     "        System.out.println(moves(5));",
+     "        System.out.println(moves(32));",
+     "        System.out.println(moves(33));",
+     "        System.out.println(moves(100));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int moves(int n) {",
+     "    int cap = 1, m = 0;",
+     "    for (int s = 1; s <= n; s++) {",
+     "        if (s > cap) {",
+     "            m += s - 1;",
+     "            cap *= 2;",
+     "        }",
+     "    }",
+     "    return m;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "rehash-cost-amortized"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "int moves(int n) {",
+     "    int cap = 1, m = 0;",
+     "    for (int s = 1; s <= n; s++) {",
+     "        if (s > cap) {",
+     "            m += s - 1;",
+     "            cap *= 2;",
+     "        }",
+     "    }",
+     "    return m;",
+     "}",
+     "int main() {",
+     "    std::cout << moves(1) << std::endl;",
+     "    std::cout << moves(2) << std::endl;",
+     "    std::cout << moves(5) << std::endl;",
+     "    std::cout << moves(32) << std::endl;",
+     "    std::cout << moves(33) << std::endl;",
+     "    std::cout << moves(100) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The largest power of 2 below n, times 2, minus 1 (i.e. 1 + 2 + 4 + … up to below n), which is less than 2n",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(1,), (2,), (5,), (32,), (33,), (100,)]",
+      "def f(n):",
+      "    m, p = 0, 1",
+      "    while p < n:",
+      "        m += p",
+      "        p *= 2",
+      "    return m",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "n(n − 1)/2",
+    "misconception": "rehash-cost-quadratic",
+    "whyWrong": "That is the cost of growing by one slot at a time.",
+    "code": {
+     "python": [
+      "TESTS = [(1,), (2,), (5,), (32,), (33,), (100,)]",
+      "def f(n):",
+      "    return n * (n - 1) // 2",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "n − 1",
+    "misconception": "rehash-cost-quadratic",
+    "whyWrong": "Each resize moves ALL current keys.",
+    "code": {
+     "python": [
+      "TESTS = [(1,), (2,), (5,), (32,), (33,), (100,)]",
+      "def f(n):",
+      "    return n - 1",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "n log₂ n",
+    "misconception": "rehash-cost-quadratic",
+    "whyWrong": "The moves form a geometric series below 2n.",
+    "code": {
+     "python": [
+      "TESTS = [(1,), (2,), (5,), (32,), (33,), (100,)]",
+      "def f(n):",
+      "    import math",
+      "    return int(n * math.log2(n)) if n > 1 else 0",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Doubling gives amortised O(1) moves per insert.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "lrh-017",
+  "subconcepts": [
+   "load-factor"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "A table has m slots and n keys. pct(n, m) returns the load factor as a whole percentage (rounded down). What does it return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def pct(n, m):",
+     "    return n * 100 // m"
+    ],
+    "lineTags": {
+     "2": "load-factor"
+    },
+    "verifyCode": [
+     "def pct(n, m):",
+     "    return n * 100 // m",
+     "",
+     "",
+     "print(pct(6, 8))",
+     "print(pct(12, 16))",
+     "print(pct(40, 16))",
+     "print(pct(1, 3))",
+     "print(pct(0, 10))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int pct(int n, int m) {",
+     "        return n * 100 / m;",
+     "    }"
+    ],
+    "lineTags": {
+     "2": "load-factor"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int pct(int n, int m) {",
+     "        return n * 100 / m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(pct(6, 8));",
+     "        System.out.println(pct(12, 16));",
+     "        System.out.println(pct(40, 16));",
+     "        System.out.println(pct(1, 3));",
+     "        System.out.println(pct(0, 10));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int pct(int n, int m) {",
+     "    return n * 100 / m;",
+     "}"
+    ],
+    "lineTags": {
+     "2": "load-factor"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "int pct(int n, int m) {",
+     "    return n * 100 / m;",
+     "}",
+     "int main() {",
+     "    std::cout << pct(6, 8) << std::endl;",
+     "    std::cout << pct(12, 16) << std::endl;",
+     "    std::cout << pct(40, 16) << std::endl;",
+     "    std::cout << pct(1, 3) << std::endl;",
+     "    std::cout << pct(0, 10) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "⌊100 · n / m⌋, the load factor α = n / m in percent",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(6, 8), (12, 16), (40, 16), (1, 3), (0, 10)]",
+      "def f(n, m):",
+      "    return n * 100 // m",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "⌊100 · m / n⌋",
+    "misconception": "load-factor-inverted",
+    "whyWrong": "α is keys per slot, n / m.",
+    "code": {
+     "python": [
+      "TESTS = [(6, 8), (12, 16), (40, 16), (1, 3), (0, 10)]",
+      "def f(n, m):",
+      "    return m * 100 // n if n else 0",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "n − m",
+    "misconception": "load-factor-inverted",
+    "whyWrong": "The load factor is a ratio.",
+    "code": {
+     "python": [
+      "TESTS = [(6, 8), (12, 16), (40, 16), (1, 3), (0, 10)]",
+      "def f(n, m):",
+      "    return n - m",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "⌊100 · n / (n + m)⌋",
+    "misconception": "load-factor-inverted",
+    "whyWrong": "Divide by the number of slots only.",
+    "code": {
+     "python": [
+      "TESTS = [(6, 8), (12, 16), (40, 16), (1, 3), (0, 10)]",
+      "def f(n, m):",
+      "    return n * 100 // (n + m)",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "A chained table can exceed 100 % (α > 1).",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "lrh-018",
+  "subconcepts": [
+   "table-resize"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Starting capacity c (c ≥ 1), doubling each time. caps(c, n) returns the smallest capacity c·2ᵏ that is at least n (n ≥ 1). What does it return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def caps(c, n):",
+     "    cap = c",
+     "    while cap < n:",
+     "        cap *= 2",
+     "    return cap"
+    ],
+    "lineTags": {
+     "4": "table-resize"
+    },
+    "verifyCode": [
+     "def caps(c, n):",
+     "    cap = c",
+     "    while cap < n:",
+     "        cap *= 2",
+     "    return cap",
+     "",
+     "",
+     "print(caps(16, 10))",
+     "print(caps(16, 16))",
+     "print(caps(16, 17))",
+     "print(caps(1, 100))",
+     "print(caps(10, 1000))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int caps(int c, int n) {",
+     "        int cap = c;",
+     "        while (cap < n) cap *= 2;",
+     "        return cap;",
+     "    }"
+    ],
+    "lineTags": {
+     "3": "table-resize"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int caps(int c, int n) {",
+     "        int cap = c;",
+     "        while (cap < n) cap *= 2;",
+     "        return cap;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(caps(16, 10));",
+     "        System.out.println(caps(16, 16));",
+     "        System.out.println(caps(16, 17));",
+     "        System.out.println(caps(1, 100));",
+     "        System.out.println(caps(10, 1000));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int caps(int c, int n) {",
+     "    int cap = c;",
+     "    while (cap < n) cap *= 2;",
+     "    return cap;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "table-resize"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "int caps(int c, int n) {",
+     "    int cap = c;",
+     "    while (cap < n) cap *= 2;",
+     "    return cap;",
+     "}",
+     "int main() {",
+     "    std::cout << caps(16, 10) << std::endl;",
+     "    std::cout << caps(16, 16) << std::endl;",
+     "    std::cout << caps(16, 17) << std::endl;",
+     "    std::cout << caps(1, 100) << std::endl;",
+     "    std::cout << caps(10, 1000) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "c · 2^⌈log₂(n / c)⌉ (or c if n ≤ c)",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(16, 10), (16, 16), (16, 17), (1, 100), (10, 1000)]",
+      "def f(c, n):",
+      "    cap = c",
+      "    while cap < n:",
+      "        cap *= 2",
+      "    return cap",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "n",
+    "misconception": "threshold-miscount",
+    "whyWrong": "The capacity only takes values c · 2ᵏ.",
+    "code": {
+     "python": [
+      "TESTS = [(16, 10), (16, 16), (16, 17), (1, 100), (10, 1000)]",
+      "def f(c, n):",
+      "    return n",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "2n",
+    "misconception": "threshold-miscount",
+    "whyWrong": "It stops at the first capacity ≥ n.",
+    "code": {
+     "python": [
+      "TESTS = [(16, 10), (16, 16), (16, 17), (1, 100), (10, 1000)]",
+      "def f(c, n):",
+      "    return 2 * n",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "c + n",
+    "misconception": "rehash-cost-quadratic",
+    "whyWrong": "The capacity doubles; it does not add.",
+    "code": {
+     "python": [
+      "TESTS = [(16, 10), (16, 16), (16, 17), (1, 100), (10, 1000)]",
+      "def f(c, n):",
+      "    return c + n",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "16 → 32 is needed for 17 keys.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "lrh-005",
+  "subconcepts": [
+   "rehash-threshold"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "A table starts with capacity 16 and doubles as soon as size / capacity exceeds 0.75 (tested after each insert). After 13 inserts, what are the capacity and the number of resizes?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void rec(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int cap = 16, size = 0, resizes = 0, moved = 0;",
+     "    for (int k = 0; k < 13; k++) {",
+     "        size++;",
+     "        if (size * 4 > cap * 3) {",
+     "            cap *= 2;",
+     "            resizes++;",
+     "            moved += size;",
+     "        }",
+     "    }",
+     "    rec(cap);",
+     "    rec(resizes);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "rehash-threshold"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void rec(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int cap = 16, size = 0, resizes = 0, moved = 0;",
+     "        for (int k = 0; k < 13; k++) {",
+     "            size++;",
+     "            if (size * 4 > cap * 3) {",
+     "                cap *= 2;",
+     "                resizes++;",
+     "                moved += size;",
+     "            }",
+     "        }",
+     "        rec(cap);",
+     "        rec(resizes);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "rehash-threshold"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def rec(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "cap = 16; size = 0; resizes = 0; moved = 0",
+     "for k in range(0, 13):",
+     "    size += 1",
+     "    if size * 4 > cap * 3:",
+     "        cap *= 2",
+     "        resizes += 1",
+     "        moved += size",
+     "rec(cap)",
+     "rec(resizes)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "11": "rehash-threshold"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "32 1",
+    "correct": true
+   },
+   {
+    "text": "16 0",
+    "misconception": "threshold-miscount",
+    "whyWrong": "The threshold is 0.75, not 1."
+   },
+   {
+    "text": "33 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   },
+   {
+    "text": "32 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "The 13th insert makes 13/16 = 0.8125 > 0.75, so the table doubles once to 32: 32 1."
+ },
+ {
+  "id": "lrh-006",
+  "subconcepts": [
+   "rehash-threshold"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Same rule (double when size / capacity > 0.75), but only 12 keys are inserted into capacity 16. What are the capacity and the number of resizes?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void pr(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int cap = 16, size = 0, resizes = 0, moved = 0;",
+     "    for (int k = 0; k < 12; k++) {",
+     "        size++;",
+     "        if (size * 4 > cap * 3) {",
+     "            cap *= 2;",
+     "            resizes++;",
+     "            moved += size;",
+     "        }",
+     "    }",
+     "    pr(cap);",
+     "    pr(resizes);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "rehash-threshold"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void pr(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int cap = 16, size = 0, resizes = 0, moved = 0;",
+     "        for (int k = 0; k < 12; k++) {",
+     "            size++;",
+     "            if (size * 4 > cap * 3) {",
+     "                cap *= 2;",
+     "                resizes++;",
+     "                moved += size;",
+     "            }",
+     "        }",
+     "        pr(cap);",
+     "        pr(resizes);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "rehash-threshold"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def pr(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "cap = 16; size = 0; resizes = 0; moved = 0",
+     "for k in range(0, 12):",
+     "    size += 1",
+     "    if size * 4 > cap * 3:",
+     "        cap *= 2",
+     "        resizes += 1",
+     "        moved += size",
+     "pr(cap)",
+     "pr(resizes)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "11": "rehash-threshold"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "16 0",
+    "correct": true
+   },
+   {
+    "text": "32 1",
+    "misconception": "threshold-miscount",
+    "whyWrong": "The test is strictly greater than 0.75."
+   },
+   {
+    "text": "32 2",
+    "misconception": "threshold-miscount",
+    "whyWrong": "No threshold is crossed."
+   },
+   {
+    "text": "17 0",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "12/16 = 0.75 exactly, which does not EXCEED 0.75: no resize: 16 0."
+ },
+ {
+  "id": "lrh-007",
+  "subconcepts": [
+   "table-resize",
+   "rehash-cost-amortized"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Capacity 16, doubling when size / capacity > 0.75. After 100 inserts, what are the capacity, the number of resizes and the total number of keys moved by all resizes?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void write(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int cap = 16, size = 0, resizes = 0, moved = 0;",
+     "    for (int k = 0; k < 100; k++) {",
+     "        size++;",
+     "        if (size * 4 > cap * 3) {",
+     "            cap *= 2;",
+     "            resizes++;",
+     "            moved += size;",
+     "        }",
+     "    }",
+     "    write(cap);",
+     "    write(resizes);",
+     "    write(moved);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "table-resize"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void write(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int cap = 16, size = 0, resizes = 0, moved = 0;",
+     "        for (int k = 0; k < 100; k++) {",
+     "            size++;",
+     "            if (size * 4 > cap * 3) {",
+     "                cap *= 2;",
+     "                resizes++;",
+     "                moved += size;",
+     "            }",
+     "        }",
+     "        write(cap);",
+     "        write(resizes);",
+     "        write(moved);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "table-resize"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def write(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "cap = 16; size = 0; resizes = 0; moved = 0",
+     "for k in range(0, 100):",
+     "    size += 1",
+     "    if size * 4 > cap * 3:",
+     "        cap *= 2",
+     "        resizes += 1",
+     "        moved += size",
+     "write(cap)",
+     "write(resizes)",
+     "write(moved)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "14": "table-resize"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "256 4 184",
+    "correct": true
+   },
+   {
+    "text": "256 4 480",
+    "misconception": "rehash-cost-quadratic",
+    "whyWrong": "A resize re-inserts the CURRENT keys, not the new capacity."
+   },
+   {
+    "text": "144 8 440",
+    "misconception": "rehash-cost-quadratic",
+    "whyWrong": "The capacity doubles; growing by a constant would resize far more often."
+   },
+   {
+    "text": "257 4 184",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "Resizes happen at 13, 25, 49 and 97 keys (16 → 32 → 64 → 128 → 256), moving 13 + 25 + 49 + 97 keys: 256 4 184."
+ },
+ {
+  "id": "lrh-008",
+  "subconcepts": [
+   "table-resize"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "A table starts with capacity 4 and doubles when it becomes OVERFULL (size > capacity, tested after each insert). After 9 inserts, what are the capacity, resizes and keys moved?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void keep(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int cap = 4, size = 0, resizes = 0, moved = 0;",
+     "    for (int k = 0; k < 9; k++) {",
+     "        size++;",
+     "        if (size * 1 > cap * 1) {",
+     "            cap *= 2;",
+     "            resizes++;",
+     "            moved += size;",
+     "        }",
+     "    }",
+     "    keep(cap);",
+     "    keep(resizes);",
+     "    keep(moved);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "table-resize"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void keep(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int cap = 4, size = 0, resizes = 0, moved = 0;",
+     "        for (int k = 0; k < 9; k++) {",
+     "            size++;",
+     "            if (size * 1 > cap * 1) {",
+     "                cap *= 2;",
+     "                resizes++;",
+     "                moved += size;",
+     "            }",
+     "        }",
+     "        keep(cap);",
+     "        keep(resizes);",
+     "        keep(moved);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "table-resize"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def keep(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "cap = 4; size = 0; resizes = 0; moved = 0",
+     "for k in range(0, 9):",
+     "    size += 1",
+     "    if size * 1 > cap * 1:",
+     "        cap *= 2",
+     "        resizes += 1",
+     "        moved += size",
+     "keep(cap)",
+     "keep(resizes)",
+     "keep(moved)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "11": "table-resize"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "16 2 14",
+    "correct": true
+   },
+   {
+    "text": "16 2 12",
+    "misconception": "threshold-miscount",
+    "whyWrong": "The table doubles only when size EXCEEDS capacity."
+   },
+   {
+    "text": "16 2 2",
+    "misconception": "rehash-cost-quadratic",
+    "whyWrong": "Every key in the table is moved at each resize."
+   },
+   {
+    "text": "17 2 14",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "Resizes at 5 keys (4 → 8) and 9 keys (8 → 16), moving 5 + 9: 16 2 14."
+ },
+ {
+  "id": "lrh-009",
+  "subconcepts": [
+   "rehash-threshold",
+   "load-factor"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Capacity 8, doubling when size / capacity > 0.5. What is the capacity after the 5th, 10th and 20th insert?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void tell(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int cap = 8, size = 0, resizes = 0, moved = 0;",
+     "    for (int k = 0; k < 20; k++) {",
+     "        size++;",
+     "        if (size * 2 > cap * 1) {",
+     "            cap *= 2;",
+     "            resizes++;",
+     "            moved += size;",
+     "        }",
+     "        if (k == 4 || k == 9 || k == 19) tell(cap);",
+     "    }",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "rehash-threshold"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void tell(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int cap = 8, size = 0, resizes = 0, moved = 0;",
+     "        for (int k = 0; k < 20; k++) {",
+     "            size++;",
+     "            if (size * 2 > cap * 1) {",
+     "                cap *= 2;",
+     "                resizes++;",
+     "                moved += size;",
+     "            }",
+     "            if (k == 4 || k == 9 || k == 19) tell(cap);",
+     "        }",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "rehash-threshold"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def tell(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "cap = 8; size = 0; resizes = 0; moved = 0",
+     "for k in range(0, 20):",
+     "    size += 1",
+     "    if size * 2 > cap * 1:",
+     "        cap *= 2",
+     "        resizes += 1",
+     "        moved += size",
+     "    if k == 4 or k == 9 or k == 19: tell(cap)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "11": "rehash-threshold"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "16 32 64",
+    "correct": true
+   },
+   {
+    "text": "8 16 32",
+    "misconception": "threshold-miscount",
+    "whyWrong": "The threshold is 0.5 here, not 0.75."
+   },
+   {
+    "text": "17 32 64",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   },
+   {
+    "text": "16 33 64",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "5/8 > 0.5 → 16; 9/16 > 0.5 → 32 (at the 9th insert); 17/32 > 0.5 → 64 (at the 17th): 16 32 64.",
+  "watchedVars": [
+   "size",
+   "cap"
+  ]
+ },
+ {
+  "id": "lrh-010",
+  "subconcepts": [
+   "load-factor"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Capacity 16, doubling when the load factor exceeds 0.75. The program prints the load factor (as a percentage, rounded down) right after the 12th, 13th and 25th inserts (after any resize). What is printed? (Python uses //.)",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void mark(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int cap = 16, size = 0, resizes = 0, moved = 0;",
+     "    for (int k = 0; k < 30; k++) {",
+     "        size++;",
+     "        if (size * 4 > cap * 3) {",
+     "            cap *= 2;",
+     "            resizes++;",
+     "            moved += size;",
+     "        }",
+     "        if (size == 12 || size == 13 || size == 25) {",
+     "            mark(size * 100 / cap);",
+     "        }",
+     "    }",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "load-factor"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void mark(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int cap = 16, size = 0, resizes = 0, moved = 0;",
+     "        for (int k = 0; k < 30; k++) {",
+     "            size++;",
+     "            if (size * 4 > cap * 3) {",
+     "                cap *= 2;",
+     "                resizes++;",
+     "                moved += size;",
+     "            }",
+     "            if (size == 12 || size == 13 || size == 25) {",
+     "                mark(size * 100 / cap);",
+     "            }",
+     "        }",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "load-factor"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def mark(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "cap = 16; size = 0; resizes = 0; moved = 0",
+     "for k in range(0, 30):",
+     "    size += 1",
+     "    if size * 4 > cap * 3:",
+     "        cap *= 2",
+     "        resizes += 1",
+     "        moved += size",
+     "    if size == 12 or size == 13 or size == 25:",
+     "        mark(size * 100 // cap)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "11": "load-factor"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "75 40 39",
+    "correct": true
+   },
+   {
+    "text": "133 246 256",
+    "misconception": "load-factor-inverted",
+    "whyWrong": "Load factor is size / capacity, not the inverse."
+   },
+   {
+    "text": "75 81 78",
+    "misconception": "threshold-miscount",
+    "whyWrong": "The resize happens immediately, so the factor drops after the 13th and 25th inserts."
+   },
+   {
+    "text": "76 40 39",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "12/16 = 75 %; the 13th insert triggers a resize to 32, so 13/32 = 40 %; the 25th triggers 64: 25/64 = 39 %: 75 40 39.",
+  "watchedVars": [
+   "size",
+   "cap"
+  ]
+ },
+ {
+  "id": "lrh-011",
+  "subconcepts": [
+   "rehash-cost-amortized"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Capacity starts at 1 and doubles before an insert that would not fit, moving the existing size − 1 keys. After 32 inserts, what are the capacity, the total moves and moves + inserts?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void emit(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int cap = 1, moved = 0;",
+     "    for (int size = 1; size <= 32; size++) {",
+     "        if (size > cap) {",
+     "            moved += size - 1;",
+     "            cap *= 2;",
+     "        }",
+     "    }",
+     "    emit(cap);",
+     "    emit(moved);",
+     "    emit(moved + 32);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "rehash-cost-amortized"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void emit(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int cap = 1, moved = 0;",
+     "        for (int size = 1; size <= 32; size++) {",
+     "            if (size > cap) {",
+     "                moved += size - 1;",
+     "                cap *= 2;",
+     "            }",
+     "        }",
+     "        emit(cap);",
+     "        emit(moved);",
+     "        emit(moved + 32);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "rehash-cost-amortized"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def emit(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "cap = 1; moved = 0",
+     "for size in range(1, 32 + 1):",
+     "    if size > cap:",
+     "        moved += size - 1",
+     "        cap *= 2",
+     "emit(cap)",
+     "emit(moved)",
+     "emit(moved + 32)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "11": "rehash-cost-amortized"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "32 31 63",
+    "correct": true
+   },
+   {
+    "text": "32 496 528",
+    "misconception": "rehash-cost-quadratic",
+    "whyWrong": "Growing by 1 would move 0 + 1 + … + 31 = 496 keys (quadratic)."
+   },
+   {
+    "text": "33 31 63",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   },
+   {
+    "text": "32 32 63",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "Moves 1 + 2 + 4 + 8 + 16 = 31 < 32: total work 63, about 2n — amortised O(1) per insert: 32 31 63."
+ },
+ {
+  "id": "lrh-012",
+  "subconcepts": [
+   "rehash-cost-amortized",
+   "table-resize"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Capacity starts at 1 and grows by a CONSTANT 4 slots when full (moving the existing keys). After 32 inserts, what are the capacity and the total moves?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void say(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int cap = 1, moved = 0;",
+     "    for (int size = 1; size <= 32; size++) {",
+     "        if (size > cap) {",
+     "            moved += size - 1;",
+     "            cap += 4;",
+     "        }",
+     "    }",
+     "    say(cap);",
+     "    say(moved);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "rehash-cost-amortized"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void say(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int cap = 1, moved = 0;",
+     "        for (int size = 1; size <= 32; size++) {",
+     "            if (size > cap) {",
+     "                moved += size - 1;",
+     "                cap += 4;",
+     "            }",
+     "        }",
+     "        say(cap);",
+     "        say(moved);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "rehash-cost-amortized"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def say(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "cap = 1; moved = 0",
+     "for size in range(1, 32 + 1):",
+     "    if size > cap:",
+     "        moved += size - 1",
+     "        cap += 4",
+     "say(cap)",
+     "say(moved)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "12": "rehash-cost-amortized"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "33 120",
+    "correct": true
+   },
+   {
+    "text": "32 31",
+    "misconception": "rehash-cost-quadratic",
+    "whyWrong": "That is the doubling strategy (31 moves)."
+   },
+   {
+    "text": "33 32",
+    "misconception": "rehash-cost-quadratic",
+    "whyWrong": "All stored keys are moved each time."
+   },
+   {
+    "text": "34 120",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "Resizes at sizes 2, 6, 10, …, 30, moving 1 + 5 + 9 + … + 29 = 120 keys — quadratic growth of the total work: 33 120."
+ },
+ {
+  "id": "lrh-013",
+  "subconcepts": [
+   "rehash-threshold"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Capacity 8, doubling when size / capacity > 0.75, but the test runs BEFORE each insert. After 7 inserts, what is the capacity?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void add(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int cap = 8, size = 0, resizes = 0, moved = 0;",
+     "    for (int k = 0; k < 7; k++) {",
+     "        if (size * 4 > cap * 3) {",
+     "            cap *= 2;",
+     "            resizes++;",
+     "            moved += size;",
+     "        }",
+     "        size++;",
+     "    }",
+     "    add(cap);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "rehash-threshold"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void add(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int cap = 8, size = 0, resizes = 0, moved = 0;",
+     "        for (int k = 0; k < 7; k++) {",
+     "            if (size * 4 > cap * 3) {",
+     "                cap *= 2;",
+     "                resizes++;",
+     "                moved += size;",
+     "            }",
+     "            size++;",
+     "        }",
+     "        add(cap);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "rehash-threshold"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def add(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "cap = 8; size = 0; resizes = 0; moved = 0",
+     "for k in range(0, 7):",
+     "    if size * 4 > cap * 3:",
+     "        cap *= 2",
+     "        resizes += 1",
+     "        moved += size",
+     "    size += 1",
+     "add(cap)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "10": "rehash-threshold"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "8",
+    "correct": true
+   },
+   {
+    "text": "16",
+    "misconception": "threshold-miscount",
+    "whyWrong": "Testing after the insert gives the same answer here only by chance; check the exact moment."
+   },
+   {
+    "text": "32",
+    "misconception": "threshold-miscount",
+    "whyWrong": "There is at most one candidate resize."
+   },
+   {
+    "text": "4",
+    "misconception": "threshold-miscount",
+    "whyWrong": "The table never shrinks."
+   }
+  ],
+  "explanation": "The test before the 7th insert sees 6/8 = 0.75, not above 0.75, so no resize happens; the table ends with 7 keys in capacity 8: 8."
+ },
+ {
+  "id": "lrh-014",
+  "subconcepts": [
+   "load-factor"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "A table with 8 slots holds 6 keys; then it doubles to 16 slots without new keys. What load factors (in %) are printed? (Python uses //.)",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string out;",
+     "void show(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int slots = 8, n = 0;",
+     "    for (int k = 0; k < 6; k++) n++;",
+     "    show(n * 100 / slots);",
+     "    slots *= 2;",
+     "    show(n * 100 / slots);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "load-factor"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void show(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int slots = 8, n = 0;",
+     "        for (int k = 0; k < 6; k++) n++;",
+     "        show(n * 100 / slots);",
+     "        slots *= 2;",
+     "        show(n * 100 / slots);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "load-factor"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "",
+     "def show(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "slots = 8; n = 0",
+     "for k in range(0, 6): n += 1",
+     "show(n * 100 // slots)",
+     "slots *= 2",
+     "show(n * 100 // slots)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "10": "load-factor"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "75 37",
+    "correct": true
+   },
+   {
+    "text": "133 266",
+    "misconception": "load-factor-inverted",
+    "whyWrong": "Load factor is n / m (keys per slot)."
+   },
+   {
+    "text": "75 75",
+    "misconception": "load-factor-inverted",
+    "whyWrong": "Doubling the slots halves the load factor."
+   },
+   {
+    "text": "75 150",
+    "misconception": "load-factor-inverted",
+    "whyWrong": "More slots mean a SMALLER load factor."
+   }
+  ],
+  "explanation": "6/8 = 75 % and 6/16 = 37.5 %, printed as 37: 75 37."
+ }
+]
