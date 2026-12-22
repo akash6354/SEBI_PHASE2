@@ -1,0 +1,2539 @@
+[
+ {
+  "id": "mro-009",
+  "subconcepts": [
+   "cooperative-super",
+   "super-follows-mro"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "What does this program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def __init__(self):",
+     "        print(\"A\", end=\" \")",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        print(\"B<\", end=\" \")",
+     "        super().__init__()",
+     "        print(\"B>\", end=\" \")",
+     "",
+     "class C(A):",
+     "    def __init__(self):",
+     "        print(\"C<\", end=\" \")",
+     "        super().__init__()",
+     "        print(\"C>\", end=\" \")",
+     "",
+     "class D(B, C):",
+     "    def __init__(self):",
+     "        print(\"D<\", end=\" \")",
+     "        super().__init__()",
+     "        print(\"D>\")",
+     "",
+     "D()"
+    ],
+    "lineTags": {
+     "17": "c3-mro",
+     "8": "super-follows-mro"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "D< B< C< A C> B> D>",
+    "correct": true
+   },
+   {
+    "text": "D< B< A B> D>",
+    "misconception": "mro-depth-first",
+    "whyWrong": "The MRO is D, B, C, A (C3), not D, B, A, C. B's super() goes to C, and A comes last."
+   },
+   {
+    "text": "D< B< A B> C< A C> D>",
+    "misconception": "diamond-base-twice",
+    "whyWrong": "That is what calling each parent explicitly would print. With super() every class runs once, A included."
+   },
+   {
+    "text": "D< C< B< A B> C> D>",
+    "misconception": "mro-right-to-left",
+    "whyWrong": "Bases are searched in the order they are listed: B before C."
+   }
+  ],
+  "explanation": "D.__mro__ is D, B, C, A, object. Each __init__ prints its opening mark, passes control to the next class in that MRO, and prints its closing mark when the call returns, so the closing marks come out in reverse."
+ },
+ {
+  "id": "mro-010",
+  "subconcepts": [
+   "java-super-call",
+   "super-follows-mro"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "What does this program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "class A {",
+     "    void hi() { System.out.print(\"A\"); }",
+     "}",
+     "class B extends A {",
+     "    void hi() { super.hi(); System.out.print(\"B\"); }",
+     "}",
+     "class C extends B {",
+     "    void hi() { System.out.print(\"C\"); super.hi(); }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        new C().hi();",
+     "        System.out.println();",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "java-super-call"
+    }
+   },
+   "python": {
+    "code": [
+     "class A:",
+     "    def hi(self):",
+     "        print(\"A\", end=\"\")",
+     "",
+     "class B(A):",
+     "    def hi(self):",
+     "        super().hi()",
+     "        print(\"B\", end=\"\")",
+     "",
+     "class C(B):",
+     "    def hi(self):",
+     "        print(\"C\", end=\"\")",
+     "        super().hi()",
+     "",
+     "C().hi()",
+     "print()"
+    ],
+    "lineTags": {
+     "7": "super-follows-mro"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "CAB",
+    "correct": true
+   },
+   {
+    "text": "CBA",
+    "misconception": "concept-confusion",
+    "whyWrong": "B calls super first and prints B only after A's version returns."
+   },
+   {
+    "text": "ABC",
+    "misconception": "inherit-always-base",
+    "whyWrong": "C's own method runs first and prints C before it calls up the chain."
+   },
+   {
+    "text": "C",
+    "misconception": "super-call-forgotten",
+    "whyWrong": "C calls super, which runs B's version, which in turn calls A's."
+   }
+  ],
+  "explanation": "C prints C, then calls B's version. B first calls A's version (A), then prints B. Result: CAB."
+ },
+ {
+  "id": "mro-011",
+  "subconcepts": [
+   "c3-mro"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "What does this program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    x = 1",
+     "",
+     "class B(A):",
+     "    pass",
+     "",
+     "class C(A):",
+     "    x = 3",
+     "",
+     "class D(B, C):",
+     "    pass",
+     "",
+     "print(D.x, B.x, D().x)"
+    ],
+    "lineTags": {
+     "10": "c3-mro"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 1 3",
+    "correct": true
+   },
+   {
+    "text": "1 1 1",
+    "misconception": "mro-depth-first",
+    "whyWrong": "D's MRO is D, B, C, A: C (which sets x = 3) is searched before A."
+   },
+   {
+    "text": "3 3 3",
+    "misconception": "sibling-shares-overrides",
+    "whyWrong": "B's own MRO is B, A. C is not one of B's bases, so B.x is A's 1."
+   },
+   {
+    "text": "1 1 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "Class and instance lookups follow the same MRO; D.x and D().x are both 3."
+   }
+  ],
+  "explanation": "Attribute lookup walks the MRO and stops at the first class that defines the name. D: D, B, C → x = 3. B: B, A → x = 1. The instance has no x of its own, so D().x is 3 as well."
+ },
+ {
+  "id": "mro-012",
+  "subconcepts": [
+   "java-super-call",
+   "super-follows-mro"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "What does this program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "class A {",
+     "    String name() { return \"A\"; }",
+     "    String describe() { return \"I am \" + name(); }",
+     "}",
+     "class B extends A {",
+     "    String name() { return \"B\"; }",
+     "    String describe() { return super.describe() + \"!\"; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new B().describe());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "java-super-call"
+    }
+   },
+   "python": {
+    "code": [
+     "class A:",
+     "    def name(self):",
+     "        return \"A\"",
+     "    def describe(self):",
+     "        return \"I am \" + self.name()",
+     "",
+     "class B(A):",
+     "    def name(self):",
+     "        return \"B\"",
+     "    def describe(self):",
+     "        return super().describe() + \"!\"",
+     "",
+     "print(B().describe())"
+    ],
+    "lineTags": {
+     "11": "super-follows-mro"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "I am B!",
+    "correct": true
+   },
+   {
+    "text": "I am A!",
+    "misconception": "super-body-static",
+    "whyWrong": "super only picks WHICH describe runs. Inside it, name() is still called on the B object, so B's name() runs."
+   },
+   {
+    "text": "I am B",
+    "misconception": "super-call-forgotten",
+    "whyWrong": "B's describe adds \"!\" to what A's version returns."
+   },
+   {
+    "text": "I am A",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "The object is a B, so describe() is B's version, which adds \"!\" and whose inner name() call reaches B's name()."
+   }
+  ],
+  "explanation": "new B().describe() runs B's describe, which calls A's describe through super. That calls name() on the same B object, so it gets \"B\". Result: I am B!"
+ },
+ {
+  "id": "mro-013",
+  "subconcepts": [
+   "super-follows-mro",
+   "c3-mro"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "What is log right after D().run() returns?",
+  "variants": {
+   "python": {
+    "code": [
+     "log = []",
+     "",
+     "class A:",
+     "    def run(self):",
+     "        log.append(\"A\")",
+     "",
+     "class B(A):",
+     "    def run(self):",
+     "        log.append(\"B\")",
+     "        super().run()",
+     "",
+     "class C(A):",
+     "    def run(self):",
+     "        log.append(\"C\")",
+     "        super().run()",
+     "",
+     "class D(B, C):",
+     "    pass",
+     "",
+     "D().run()",
+     "print(len(log))"
+    ],
+    "lineTags": {
+     "17": "c3-mro",
+     "10": "super-follows-mro"
+    },
+    "verifyCode": [
+     "log = []",
+     "",
+     "class A:",
+     "    def run(self):",
+     "        log.append(\"A\")",
+     "",
+     "class B(A):",
+     "    def run(self):",
+     "        log.append(\"B\")",
+     "        super().run()",
+     "",
+     "class C(A):",
+     "    def run(self):",
+     "        log.append(\"C\")",
+     "        super().run()",
+     "",
+     "class D(B, C):",
+     "    pass",
+     "",
+     "D().run()",
+     "print(*log)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "B C A",
+    "correct": true
+   },
+   {
+    "text": "B A",
+    "misconception": "super-is-parent",
+    "whyWrong": "B's super() goes to the next class in D's MRO, which is C, not B's parent A."
+   },
+   {
+    "text": "B A C A",
+    "misconception": "diamond-base-twice",
+    "whyWrong": "With super() each class in the MRO runs once, so A runs once, at the end."
+   },
+   {
+    "text": "C B A",
+    "misconception": "mro-right-to-left",
+    "whyWrong": "D(B, C) lists B first, so B's run is found first."
+   }
+  ],
+  "explanation": "D has no run, so lookup goes D → B. The MRO is D, B, C, A: B appends B and super() passes on to C, C appends C and passes on to A, and A appends A.",
+  "watchedVars": [
+   "log"
+  ]
+ },
+ {
+  "id": "mro-014",
+  "subconcepts": [
+   "c3-mro",
+   "super-follows-mro"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "What is r after the call?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def greet(self):",
+     "        return \"A\"",
+     "",
+     "class B(A):",
+     "    pass",
+     "",
+     "class C(A):",
+     "    def greet(self):",
+     "        return \"C+\" + super().greet()",
+     "",
+     "class D(B, C):",
+     "    pass",
+     "",
+     "r = D().greet()",
+     "print(len(r))"
+    ],
+    "lineTags": {
+     "12": "c3-mro",
+     "10": "super-follows-mro"
+    },
+    "verifyCode": [
+     "class A:",
+     "    def greet(self):",
+     "        return \"A\"",
+     "",
+     "class B(A):",
+     "    pass",
+     "",
+     "class C(A):",
+     "    def greet(self):",
+     "        return \"C+\" + super().greet()",
+     "",
+     "class D(B, C):",
+     "    pass",
+     "",
+     "r = D().greet()",
+     "print(r)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "C+A",
+    "correct": true
+   },
+   {
+    "text": "A",
+    "misconception": "mro-depth-first",
+    "whyWrong": "The MRO is D, B, C, A. B has no greet, and C comes before A, so C's greet is found first."
+   },
+   {
+    "text": "C+A+A",
+    "misconception": "diamond-base-twice",
+    "whyWrong": "C's super() call runs A's greet once; nothing calls it again."
+   },
+   {
+    "text": "C",
+    "misconception": "super-chain-unbroken",
+    "whyWrong": "C's greet calls super().greet(), which is A's, and adds its result."
+   }
+  ],
+  "explanation": "Lookup for greet: D (no), B (no), C (yes). C's greet adds A's result through super(): r = C+A.",
+  "watchedVars": [
+   "r"
+  ]
+ },
+ {
+  "id": "mro-015",
+  "subconcepts": [
+   "cooperative-super",
+   "super-follows-mro"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "What is obj.trail when D() has finished?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Base:",
+     "    def __init__(self):",
+     "        self.trail = []",
+     "",
+     "class A(Base):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.trail.append(\"A\")",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.trail.append(\"B\")",
+     "",
+     "class C(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.trail.append(\"C\")",
+     "",
+     "class D(B, C):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.trail.append(\"D\")",
+     "",
+     "obj = D()",
+     "print(len(obj.trail))"
+    ],
+    "lineTags": {
+     "20": "c3-mro",
+     "7": "cooperative-super"
+    },
+    "verifyCode": [
+     "class Base:",
+     "    def __init__(self):",
+     "        self.trail = []",
+     "",
+     "class A(Base):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.trail.append(\"A\")",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.trail.append(\"B\")",
+     "",
+     "class C(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.trail.append(\"C\")",
+     "",
+     "class D(B, C):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.trail.append(\"D\")",
+     "",
+     "obj = D()",
+     "print(*obj.trail)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "A C B D",
+    "correct": true
+   },
+   {
+    "text": "D B C A",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each class appends AFTER its super() call returns, so the deepest class in the chain appends first."
+   },
+   {
+    "text": "A B C D",
+    "misconception": "mro-right-to-left",
+    "whyWrong": "The MRO is D, B, C, A, Base. Appends happen in the reverse of that order: A, C, B, D."
+   },
+   {
+    "text": "A B A C D",
+    "misconception": "diamond-base-twice",
+    "whyWrong": "A is in the MRO once, so its __init__ runs once."
+   }
+  ],
+  "explanation": "The MRO is D, B, C, A, Base. The super() calls go down that chain to Base, which creates the list. Each __init__ then appends on the way back: A, C, B, D.",
+  "watchedVars": [
+   "obj.trail"
+  ]
+ },
+ {
+  "id": "mro-016",
+  "subconcepts": [
+   "c3-mro"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "What is names (shown here as space-separated names)?",
+  "variants": {
+   "python": {
+    "code": [
+     "class X: pass",
+     "class Y: pass",
+     "class Z: pass",
+     "class A(X, Y): pass",
+     "class B(Y, Z): pass",
+     "class M(A, B): pass",
+     "",
+     "names = [k.__name__ for k in M.__mro__]",
+     "print(len(names))"
+    ],
+    "lineTags": {
+     "6": "c3-mro"
+    },
+    "verifyCode": [
+     "class X: pass",
+     "class Y: pass",
+     "class Z: pass",
+     "class A(X, Y): pass",
+     "class B(Y, Z): pass",
+     "class M(A, B): pass",
+     "",
+     "names = [k.__name__ for k in M.__mro__]",
+     "print(*names)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "M A X B Y Z object",
+    "correct": true
+   },
+   {
+    "text": "M A X Y B Z object",
+    "misconception": "mro-depth-first",
+    "whyWrong": "Y cannot come before B: B is a subclass of Y and lists it as a base, so C3 puts B first."
+   },
+   {
+    "text": "M A B X Y Z object",
+    "misconception": "concept-confusion",
+    "whyWrong": "C3 is not breadth-first. After A it takes A's first base X, because nothing else in the merge lists X later."
+   },
+   {
+    "text": "M A X Y B Y Z object",
+    "misconception": "diamond-base-twice",
+    "whyWrong": "Each class appears in the MRO exactly once."
+   }
+  ],
+  "explanation": "C3 merges [A, X, Y, object], [B, Y, Z, object] and [A, B]: M; A; X (no list has X in its tail); Y is blocked (it is in the tail of B's list), so B; then Y, Z, object.",
+  "watchedVars": [
+   "names"
+  ]
+ },
+ {
+  "id": "mro-017",
+  "subconcepts": [
+   "java-super-call"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "What is s?",
+  "variants": {
+   "java": {
+    "code": [
+     "class A {",
+     "    String name() { return \"A\"; }",
+     "    String label() { return \"[\" + name() + \"]\"; }",
+     "}",
+     "class B extends A {",
+     "    String name() { return \"B\"; }",
+     "}",
+     "class C extends B {",
+     "    String label() { return super.label() + name(); }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = new C().label();",
+     "        System.out.println(s.length());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "java-super-call"
+    },
+    "verifyCode": [
+     "class A {",
+     "    String name() { return \"A\"; }",
+     "    String label() { return \"[\" + name() + \"]\"; }",
+     "}",
+     "class B extends A {",
+     "    String name() { return \"B\"; }",
+     "}",
+     "class C extends B {",
+     "    String label() { return super.label() + name(); }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = new C().label();",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "[B]B",
+    "correct": true
+   },
+   {
+    "text": "[A]B",
+    "misconception": "super-body-static",
+    "whyWrong": "super.label() runs A's label, but its name() call still dispatches on the C object, whose nearest name() is B's."
+   },
+   {
+    "text": "[A]A",
+    "misconception": "inherit-always-base",
+    "whyWrong": "C inherits name() from B, so both name() calls give B."
+   },
+   {
+    "text": "[C]C",
+    "misconception": "concept-confusion",
+    "whyWrong": "C does not define name(); it inherits B's, which returns \"B\"."
+   }
+  ],
+  "explanation": "C's label calls A's label through super. A's label calls name() on the C object: C has no name(), so B's runs → \"[B]\". Then C adds name() again: [B]B.",
+  "watchedVars": [
+   "s"
+  ]
+ },
+ {
+  "id": "mro-018",
+  "subconcepts": [
+   "super-follows-mro"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The program should print Rex 4 but stops with a TypeError. What is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Animal:",
+     "    def __init__(self):",
+     "        self.legs = 4",
+     "",
+     "class Dog(Animal):",
+     "    def __init__(self, name):",
+     "        super.__init__()",
+     "        self.name = name",
+     "",
+     "d = Dog(\"Rex\")",
+     "print(d.name, d.legs)"
+    ],
+    "lineTags": {
+     "7": "super-follows-mro"
+    },
+    "bugLine": 7
+   }
+  },
+  "options": [
+   {
+    "text": "super must be called: super().__init__(), not super.__init__()",
+    "correct": true
+   },
+   {
+    "text": "Dog must call Animal() to create the parent part",
+    "misconception": "concept-confusion",
+    "whyWrong": "Animal() would build a separate Animal object; it does not set up d."
+   },
+   {
+    "text": "Python runs Animal.__init__ by itself, so the line should simply be removed",
+    "misconception": "python-super-init-auto",
+    "whyWrong": "Once Dog defines __init__, Animal's is not run unless Dog calls it, and then d.legs would not exist."
+   },
+   {
+    "text": "self.name must be set before the parent's __init__ runs",
+    "misconception": "concept-confusion",
+    "whyWrong": "The order of these two lines does not matter here; the call itself is broken."
+   }
+  ],
+  "explanation": "super.__init__ looks up __init__ on the built-in super type itself and calls it with no object, which raises TypeError. super() (with parentheses) gives the proxy for the next class in the MRO.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "Rex 4",
+   "fixed": {
+    "python": [
+     "class Animal:",
+     "    def __init__(self):",
+     "        self.legs = 4",
+     "",
+     "class Dog(Animal):",
+     "    def __init__(self, name):",
+     "        super().__init__()",
+     "        self.name = name",
+     "",
+     "d = Dog(\"Rex\")",
+     "print(d.name, d.legs)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "mro-019",
+  "subconcepts": [
+   "java-super-call"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "C's tag should build on B's, so the program should print CBA. Instead it ends with StackOverflowError. What is wrong?",
+  "variants": {
+   "java": {
+    "code": [
+     "class A {",
+     "    String tag() { return \"A\"; }",
+     "}",
+     "class B extends A {",
+     "    String tag() { return \"B\" + super.tag(); }",
+     "}",
+     "class C extends B {",
+     "    String tag() { return \"C\" + this.tag(); }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new C().tag());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "java-super-call"
+    },
+    "bugLine": 8
+   }
+  },
+  "options": [
+   {
+    "text": "this.tag() calls C's own tag again, forever; it should be super.tag()",
+    "correct": true
+   },
+   {
+    "text": "It should be super.super.tag(), to reach A's version and skip B",
+    "misconception": "java-super-super",
+    "whyWrong": "Java has no super.super, and CBA needs B's version anyway."
+   },
+   {
+    "text": "B must declare tag as final so that C cannot recurse",
+    "misconception": "concept-confusion",
+    "whyWrong": "Then C could not override tag at all, and the program would not compile."
+   },
+   {
+    "text": "tag must be static so that this.tag() is bound to B",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Static methods cannot use this or super, and hiding would not give CBA."
+   }
+  ],
+  "explanation": "In C, this.tag() is a normal virtual call on a C object, so it runs C.tag again and never stops. super.tag() calls B's version, which calls A's: CBA.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "CBA",
+   "fixed": {
+    "java": [
+     "class A {",
+     "    String tag() { return \"A\"; }",
+     "}",
+     "class B extends A {",
+     "    String tag() { return \"B\" + super.tag(); }",
+     "}",
+     "class C extends B {",
+     "    String tag() { return \"C\" + super.tag(); }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new C().tag());",
+     "    }",
+     "}"
+    ]
+   }
+  }
+ },
+ {
+  "id": "mro-020",
+  "subconcepts": [
+   "cooperative-super",
+   "super-follows-mro"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Every part should register itself, so the program should print wheels engine car. It prints engine car. What is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Base:",
+     "    def __init__(self):",
+     "        self.parts = []",
+     "",
+     "class Engine(Base):",
+     "    def __init__(self):",
+     "        Base.__init__(self)",
+     "        self.parts.append(\"engine\")",
+     "",
+     "class Wheels(Base):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.parts.append(\"wheels\")",
+     "",
+     "class Car(Engine, Wheels):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.parts.append(\"car\")",
+     "",
+     "print(*Car().parts)"
+    ],
+    "lineTags": {
+     "7": "cooperative-super"
+    },
+    "bugLine": 7
+   }
+  },
+  "options": [
+   {
+    "text": "Engine calls Base.__init__ directly, so Wheels (next after Engine in Car's MRO) is skipped; it should call super().__init__()",
+    "correct": true
+   },
+   {
+    "text": "The bases are in the wrong order; it should be Car(Wheels, Engine)",
+    "misconception": "mro-right-to-left",
+    "whyWrong": "Then the MRO is Car, Wheels, Engine, Base: Wheels' super() reaches Engine, which still jumps straight to Base. The result is engine wheels car."
+   },
+   {
+    "text": "Wheels must not call super(), because Base would run twice",
+    "misconception": "diamond-base-twice",
+    "whyWrong": "Wheels never runs at all here. With super() everywhere, Base runs once."
+   },
+   {
+    "text": "Car must call Engine.__init__(self) and Wheels.__init__(self) itself",
+    "misconception": "super-is-parent",
+    "whyWrong": "The second call resets parts through Base again, so engine is lost: wheels car."
+   }
+  ],
+  "explanation": "Car's MRO is Car, Engine, Wheels, Base. For the chain to reach Wheels, Engine must hand on with super(). Its hard-coded Base.__init__ skips Wheels.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "wheels engine car",
+   "fixed": {
+    "python": [
+     "class Base:",
+     "    def __init__(self):",
+     "        self.parts = []",
+     "",
+     "class Engine(Base):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.parts.append(\"engine\")",
+     "",
+     "class Wheels(Base):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.parts.append(\"wheels\")",
+     "",
+     "class Car(Engine, Wheels):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.parts.append(\"car\")",
+     "",
+     "print(*Car().parts)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "mro-021",
+  "subconcepts": [
+   "cooperative-super"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "The program should print 10 pen but stops with TypeError: missing argument 'price'. What is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Base:",
+     "    def __init__(self, **kw):",
+     "        self.parts = []",
+     "",
+     "class Named(Base):",
+     "    def __init__(self, name, **kw):",
+     "        super().__init__()",
+     "        self.parts.append(name)",
+     "",
+     "class Priced(Base):",
+     "    def __init__(self, price, **kw):",
+     "        super().__init__(**kw)",
+     "        self.parts.append(str(price))",
+     "",
+     "class Item(Named, Priced):",
+     "    pass",
+     "",
+     "print(*Item(name=\"pen\", price=10).parts)"
+    ],
+    "lineTags": {
+     "7": "cooperative-super"
+    },
+    "bugLine": 7
+   }
+  },
+  "options": [
+   {
+    "text": "Named drops the remaining keyword arguments; the next class in Item's MRO is Priced, which needs price, so Named must pass **kw on",
+    "correct": true
+   },
+   {
+    "text": "Named's super() reaches Base, which does not accept price",
+    "misconception": "super-is-parent",
+    "whyWrong": "For an Item, the class after Named in the MRO is Priced, not Base."
+   },
+   {
+    "text": "Item must define __init__ and call both parents' __init__ itself",
+    "misconception": "concept-confusion",
+    "whyWrong": "Not needed: one cooperative chain reaches every class, provided each passes the arguments on."
+   },
+   {
+    "text": "kw must be passed as super().__init__(kw), not with **",
+    "misconception": "call-unpack-order",
+    "whyWrong": "That passes one positional dict; Priced would get it as price and price would not be in it."
+   }
+  ],
+  "explanation": "Item's MRO is Item, Named, Priced, Base. Named takes name and must pass the rest (price=10) along; without **kw, Priced is called with no price.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "10 pen",
+   "fixed": {
+    "python": [
+     "class Base:",
+     "    def __init__(self, **kw):",
+     "        self.parts = []",
+     "",
+     "class Named(Base):",
+     "    def __init__(self, name, **kw):",
+     "        super().__init__(**kw)",
+     "        self.parts.append(name)",
+     "",
+     "class Priced(Base):",
+     "    def __init__(self, price, **kw):",
+     "        super().__init__(**kw)",
+     "        self.parts.append(str(price))",
+     "",
+     "class Item(Named, Priced):",
+     "    pass",
+     "",
+     "print(*Item(name=\"pen\", price=10).parts)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "mro-022",
+  "subconcepts": [
+   "c3-mro",
+   "super-follows-mro"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "Every read must be logged before the cache is checked, so the program should print log>cache>disk. It prints cache>log>disk. What is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Store:",
+     "    def get(self):",
+     "        return \"disk\"",
+     "",
+     "class Cache(Store):",
+     "    def get(self):",
+     "        return \"cache>\" + super().get()",
+     "",
+     "class Logger(Store):",
+     "    def get(self):",
+     "        return \"log>\" + super().get()",
+     "",
+     "class App(Cache, Logger):",
+     "    pass",
+     "",
+     "print(App().get())"
+    ],
+    "lineTags": {
+     "13": "c3-mro"
+    },
+    "bugLine": 13
+   }
+  },
+  "options": [
+   {
+    "text": "The bases are listed in the wrong order; App(Logger, Cache) puts Logger first in the MRO",
+    "correct": true
+   },
+   {
+    "text": "Cache's super() reaches Store, so Cache must call Logger.get(self) instead",
+    "misconception": "super-is-parent",
+    "whyWrong": "For an App, Cache's super() already reaches Logger; the problem is only which class comes first."
+   },
+   {
+    "text": "Python searches bases from right to left, so Store must also be listed: App(Cache, Logger, Store)",
+    "misconception": "mro-right-to-left",
+    "whyWrong": "Bases are searched left to right, and adding Store changes nothing: it is already last."
+   },
+   {
+    "text": "Logger must not call super(), otherwise disk is read twice",
+    "misconception": "diamond-base-twice",
+    "whyWrong": "With super() everywhere, Store.get runs once."
+   }
+  ],
+  "explanation": "App(Cache, Logger) gives the MRO App, Cache, Logger, Store, so Cache's text comes first. Swapping the bases gives App, Logger, Cache, Store: log>cache>disk.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "log>cache>disk",
+   "fixed": {
+    "python": [
+     "class Store:",
+     "    def get(self):",
+     "        return \"disk\"",
+     "",
+     "class Cache(Store):",
+     "    def get(self):",
+     "        return \"cache>\" + super().get()",
+     "",
+     "class Logger(Store):",
+     "    def get(self):",
+     "        return \"log>\" + super().get()",
+     "",
+     "class App(Logger, Cache):",
+     "    pass",
+     "",
+     "print(App().get())"
+    ]
+   }
+  }
+ },
+ {
+  "id": "mro-023",
+  "subconcepts": [
+   "super-follows-mro"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "What happens when this program runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    pass",
+     "",
+     "class B(A):",
+     "    def greet(self):",
+     "        return \"B\" + super().greet()",
+     "",
+     "print(B().greet())"
+    ],
+    "lineTags": {
+     "6": "super-follows-mro"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It stops with AttributeError: 'super' object has no attribute 'greet'",
+    "correct": true
+   },
+   {
+    "text": "It prints B",
+    "misconception": "super-chain-unbroken",
+    "whyWrong": "A missing method is not skipped quietly: super().greet() looks for greet after B in the MRO (A, object), finds none, and raises."
+   },
+   {
+    "text": "SyntaxError, because A defines no greet",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "Python looks methods up only when the call runs; the class definitions are valid."
+   }
+  ],
+  "explanation": "B's MRO is B, A, object. super().greet() searches A and object, neither of which has greet, so AttributeError is raised when greet runs."
+ },
+ {
+  "id": "mro-024",
+  "subconcepts": [
+   "java-super-call"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "What happens when this program runs?",
+  "variants": {
+   "java": {
+    "code": [
+     "class A {",
+     "    String tag() { return \"A\"; }",
+     "}",
+     "class B extends A {",
+     "    String tag() { return \"B\"; }",
+     "}",
+     "class C extends B {",
+     "    String tag() { return \"C\" + super.super.tag(); }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new C().tag());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "java-super-call"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error",
+    "correct": true
+   },
+   {
+    "text": "It prints CA",
+    "misconception": "java-super-super",
+    "whyWrong": "Java has no super.super; a class can only reach its direct superclass's version."
+   },
+   {
+    "text": "It compiles, then throws an exception when tag runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "super.super is rejected by the compiler; the program never runs."
+   }
+  ],
+  "explanation": "super.super.tag() is not valid Java. C can call B's version with super.tag(); A's version is reachable only if B exposes it."
+ },
+ {
+  "id": "mro-025",
+  "subconcepts": [
+   "c3-mro"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "What happens when this program runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class X: pass",
+     "class Y: pass",
+     "class P(X, Y): pass",
+     "class Q(Y, X): pass",
+     "class R(P, Q): pass",
+     "",
+     "print(*[k.__name__ for k in R.__mro__])"
+    ],
+    "lineTags": {
+     "5": "c3-mro"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "ok",
+    "3": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "TypeError: Cannot create a consistent method resolution order (MRO)",
+    "correct": true
+   },
+   {
+    "text": "It prints R P Q X Y object",
+    "misconception": "mro-conflict-ignored",
+    "whyWrong": "P needs X before Y, and Q needs Y before X. No order keeps both, so C3 fails."
+   },
+   {
+    "text": "It prints R P X Y Q object",
+    "misconception": "mro-depth-first",
+    "whyWrong": "Python does not fall back to a depth-first search when C3 fails; the class statement raises."
+   },
+   {
+    "text": "SyntaxError at class R",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The MRO is computed when the class statement RUNS, so the error is a TypeError at run time."
+   }
+  ],
+  "explanation": "C3 must keep every local order: P says X before Y, Q says Y before X. They cannot both hold, so creating R raises TypeError."
+ },
+ {
+  "id": "mro-026",
+  "subconcepts": [
+   "c3-mro"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Which header for D is valid Python and makes D inherit from B and then C?",
+  "variants": {
+   "python": {
+    "code": [
+     "class B:",
+     "    pass",
+     "",
+     "class C:",
+     "    pass",
+     "",
+     "# header of D ?",
+     "    pass",
+     "",
+     "print(*[k.__name__ for k in D.__mro__])"
+    ],
+    "lineTags": {
+     "10": "c3-mro"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "class D(B, C):",
+    "correct": true,
+    "code": {
+     "python": [
+      "class B:",
+      "    pass",
+      "",
+      "class C:",
+      "    pass",
+      "",
+      "class D(B, C):",
+      "    pass",
+      "",
+      "print(*[k.__name__ for k in D.__mro__])"
+     ]
+    }
+   },
+   {
+    "text": "class D extends B, C:",
+    "misconception": "concept-confusion",
+    "whyWrong": "extends is Java syntax; Python lists the bases in parentheses.",
+    "code": {
+     "python": [
+      "class B:",
+      "    pass",
+      "",
+      "class C:",
+      "    pass",
+      "",
+      "class D extends B, C:",
+      "    pass",
+      "",
+      "print(*[k.__name__ for k in D.__mro__])"
+     ]
+    }
+   },
+   {
+    "text": "class D(B, C)",
+    "misconception": "concept-confusion",
+    "whyWrong": "A class header must end with a colon.",
+    "code": {
+     "python": [
+      "class B:",
+      "    pass",
+      "",
+      "class C:",
+      "    pass",
+      "",
+      "class D(B, C)",
+      "    pass",
+      "",
+      "print(*[k.__name__ for k in D.__mro__])"
+     ]
+    }
+   },
+   {
+    "text": "class D(B; C):",
+    "misconception": "concept-confusion",
+    "whyWrong": "Bases are separated by commas.",
+    "code": {
+     "python": [
+      "class B:",
+      "    pass",
+      "",
+      "class C:",
+      "    pass",
+      "",
+      "class D(B; C):",
+      "    pass",
+      "",
+      "print(*[k.__name__ for k in D.__mro__])"
+     ]
+    }
+   }
+  ],
+  "explanation": "class D(B, C): lists the bases in order; D's MRO is D, B, C, object."
+ },
+ {
+  "id": "mro-027",
+  "subconcepts": [
+   "java-super-call"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "Which line, as the body of B's tag, compiles and returns \"B\" followed by A's version?",
+  "variants": {
+   "java": {
+    "code": [
+     "class A {",
+     "    String tag() { return \"A\"; }",
+     "}",
+     "class B extends A {",
+     "    String tag() {",
+     "        // ?",
+     "    }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new B().tag());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "java-super-call"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "return \"B\" + super.tag();",
+    "correct": true,
+    "code": {
+     "java": [
+      "class A {",
+      "    String tag() { return \"A\"; }",
+      "}",
+      "class B extends A {",
+      "    String tag() {",
+      "        return \"B\" + super.tag();",
+      "    }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new B().tag());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "return \"B\" + super().tag();",
+    "misconception": "java-super-parens",
+    "whyWrong": "In Java super() is only a constructor call; methods use super.tag().",
+    "code": {
+     "java": [
+      "class A {",
+      "    String tag() { return \"A\"; }",
+      "}",
+      "class B extends A {",
+      "    String tag() {",
+      "        return \"B\" + super().tag();",
+      "    }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new B().tag());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "return \"B\" + A.tag();",
+    "misconception": "concept-confusion",
+    "whyWrong": "A.tag() would call a STATIC method; tag is an instance method, so this does not compile.",
+    "code": {
+     "java": [
+      "class A {",
+      "    String tag() { return \"A\"; }",
+      "}",
+      "class B extends A {",
+      "    String tag() {",
+      "        return \"B\" + A.tag();",
+      "    }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new B().tag());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "return \"B\" + super->tag();",
+    "misconception": "concept-confusion",
+    "whyWrong": "Java has no -> member access; it uses a dot.",
+    "code": {
+     "java": [
+      "class A {",
+      "    String tag() { return \"A\"; }",
+      "}",
+      "class B extends A {",
+      "    String tag() {",
+      "        return \"B\" + super->tag();",
+      "    }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new B().tag());",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "super.tag() calls the superclass's version on the current object. super() exists only as the first statement of a constructor."
+ },
+ {
+  "id": "mro-028",
+  "subconcepts": [
+   "cooperative-super"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "Which line, as the first line of Child.__init__, is valid Python and lets the program print ria 7?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Base:",
+     "    def __init__(self, name, **kw):",
+     "        self.name = name",
+     "",
+     "class Child(Base):",
+     "    def __init__(self, name, age, **kw):",
+     "        # ?",
+     "        self.age = age",
+     "",
+     "c = Child(\"ria\", 7)",
+     "print(c.name, c.age)"
+    ],
+    "lineTags": {
+     "5": "cooperative-super"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "super().__init__(name, **kw)",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Base:",
+      "    def __init__(self, name, **kw):",
+      "        self.name = name",
+      "",
+      "class Child(Base):",
+      "    def __init__(self, name, age, **kw):",
+      "        super().__init__(name, **kw)",
+      "        self.age = age",
+      "",
+      "c = Child(\"ria\", 7)",
+      "print(c.name, c.age)"
+     ]
+    }
+   },
+   {
+    "text": "super().__init__(**kw, name)",
+    "misconception": "call-unpack-order",
+    "whyWrong": "A positional argument cannot follow **kw unpacking in a call.",
+    "code": {
+     "python": [
+      "class Base:",
+      "    def __init__(self, name, **kw):",
+      "        self.name = name",
+      "",
+      "class Child(Base):",
+      "    def __init__(self, name, age, **kw):",
+      "        super().__init__(**kw, name)",
+      "        self.age = age",
+      "",
+      "c = Child(\"ria\", 7)",
+      "print(c.name, c.age)"
+     ]
+    }
+   },
+   {
+    "text": "super().__init__(name, kw**)",
+    "misconception": "call-unpack-order",
+    "whyWrong": "** comes BEFORE the name it unpacks: **kw.",
+    "code": {
+     "python": [
+      "class Base:",
+      "    def __init__(self, name, **kw):",
+      "        self.name = name",
+      "",
+      "class Child(Base):",
+      "    def __init__(self, name, age, **kw):",
+      "        super().__init__(name, kw**)",
+      "        self.age = age",
+      "",
+      "c = Child(\"ria\", 7)",
+      "print(c.name, c.age)"
+     ]
+    }
+   },
+   {
+    "text": "super().__init__(name, *, **kw)",
+    "misconception": "call-unpack-order",
+    "whyWrong": "A bare * marks keyword-only parameters in a def; it is not allowed in a call.",
+    "code": {
+     "python": [
+      "class Base:",
+      "    def __init__(self, name, **kw):",
+      "        self.name = name",
+      "",
+      "class Child(Base):",
+      "    def __init__(self, name, age, **kw):",
+      "        super().__init__(name, *, **kw)",
+      "        self.age = age",
+      "",
+      "c = Child(\"ria\", 7)",
+      "print(c.name, c.age)"
+     ]
+    }
+   }
+  ],
+  "explanation": "In a call, positional arguments come first and **kw unpacking after them. The bare * and the kw** spelling are syntax errors."
+ },
+ {
+  "id": "mro-029",
+  "subconcepts": [
+   "java-super-call"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Which body for the Student constructor compiles (Java 15) and makes the program print ria 2?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Person {",
+     "    String name;",
+     "    Person(String name) { this.name = name; }",
+     "}",
+     "class Student extends Person {",
+     "    int year;",
+     "    Student(String name, int year) {",
+     "        // ?",
+     "    }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Student s = new Student(\"ria\", 2);",
+     "        System.out.println(s.name + \" \" + s.year);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "java-super-call"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "super(name); this.year = year;",
+    "correct": true,
+    "code": {
+     "java": [
+      "class Person {",
+      "    String name;",
+      "    Person(String name) { this.name = name; }",
+      "}",
+      "class Student extends Person {",
+      "    int year;",
+      "    Student(String name, int year) {",
+      "        super(name); this.year = year;",
+      "    }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Student s = new Student(\"ria\", 2);",
+      "        System.out.println(s.name + \" \" + s.year);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "this.year = year; super(name);",
+    "misconception": "super-ctor-not-first",
+    "whyWrong": "Before Java 22 the call to super(...) must be the first statement of the constructor.",
+    "code": {
+     "java": [
+      "class Person {",
+      "    String name;",
+      "    Person(String name) { this.name = name; }",
+      "}",
+      "class Student extends Person {",
+      "    int year;",
+      "    Student(String name, int year) {",
+      "        this.year = year; super(name);",
+      "    }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Student s = new Student(\"ria\", 2);",
+      "        System.out.println(s.name + \" \" + s.year);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "this.name = name; this.year = year;",
+    "misconception": "implicit-default-kept",
+    "whyWrong": "Without an explicit call, Java inserts super(), and Person has no no-argument constructor.",
+    "code": {
+     "java": [
+      "class Person {",
+      "    String name;",
+      "    Person(String name) { this.name = name; }",
+      "}",
+      "class Student extends Person {",
+      "    int year;",
+      "    Student(String name, int year) {",
+      "        this.name = name; this.year = year;",
+      "    }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Student s = new Student(\"ria\", 2);",
+      "        System.out.println(s.name + \" \" + s.year);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Person(name); this.year = year;",
+    "misconception": "concept-confusion",
+    "whyWrong": "A constructor cannot be called by its name like a method; the parent's constructor is reached with super(...).",
+    "code": {
+     "java": [
+      "class Person {",
+      "    String name;",
+      "    Person(String name) { this.name = name; }",
+      "}",
+      "class Student extends Person {",
+      "    int year;",
+      "    Student(String name, int year) {",
+      "        Person(name); this.year = year;",
+      "    }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Student s = new Student(\"ria\", 2);",
+      "        System.out.println(s.name + \" \" + s.year);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Person defines only Person(String), so every Student constructor must start with super(name). Putting it later, leaving it out (Java then adds super()), or calling Person(name) does not compile."
+ },
+ {
+  "id": "mro-030",
+  "subconcepts": [
+   "super-follows-mro"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which line completes B.greet so that the program prints B>A?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def greet(self):",
+     "        return \"A\"",
+     "",
+     "class B(A):",
+     "    def greet(self):",
+     "        /*__BLANK__*/",
+     "",
+     "print(B().greet())"
+    ],
+    "lineTags": {
+     "5": "super-follows-mro"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "B>A"
+  },
+  "options": [
+   {
+    "text": "return \"B>\" + super().greet()",
+    "correct": true,
+    "code": {
+     "python": "return \"B>\" + super().greet()"
+    }
+   },
+   {
+    "text": "return \"B>\" + self.greet()",
+    "misconception": "self-call-is-parent",
+    "whyWrong": "self.greet() runs B's greet again, which never stops (RecursionError).",
+    "code": {
+     "python": "return \"B>\" + self.greet()"
+    }
+   },
+   {
+    "text": "return \"B>\" + super.greet()",
+    "misconception": "python-super-no-parens",
+    "whyWrong": "super must be called; super.greet looks on the built-in super type and fails.",
+    "code": {
+     "python": "return \"B>\" + super.greet()"
+    }
+   },
+   {
+    "text": "return \"B>\" + A.greet()",
+    "misconception": "concept-confusion",
+    "whyWrong": "A.greet is a plain function when reached through the class; it needs self passed explicitly.",
+    "code": {
+     "python": "return \"B>\" + A.greet()"
+    }
+   }
+  ],
+  "explanation": "super().greet() finds greet in the next class of B's MRO (A) and calls it on the same object."
+ },
+ {
+  "id": "mro-031",
+  "subconcepts": [
+   "java-super-call"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which line completes the Point3 constructor so that the program prints 1 2 3?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Point {",
+     "    int x, y;",
+     "    Point(int x, int y) { this.x = x; this.y = y; }",
+     "}",
+     "class Point3 extends Point {",
+     "    int z;",
+     "    Point3(int x, int y, int z) {",
+     "        /*__BLANK__*/",
+     "        this.z = z;",
+     "    }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Point3 p = new Point3(1, 2, 3);",
+     "        System.out.println(p.x + \" \" + p.y + \" \" + p.z);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "java-super-call"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 2 3"
+  },
+  "options": [
+   {
+    "text": "super(x, y);",
+    "correct": true,
+    "code": {
+     "java": "super(x, y);"
+    }
+   },
+   {
+    "text": "Point(x, y);",
+    "misconception": "concept-confusion",
+    "whyWrong": "A constructor is not called by name like a method; the parent's constructor is reached with super(...).",
+    "code": {
+     "java": "Point(x, y);"
+    }
+   },
+   {
+    "text": "super.Point(x, y);",
+    "misconception": "concept-confusion",
+    "whyWrong": "Constructors are not members reached through super.; only super(...) calls one.",
+    "code": {
+     "java": "super.Point(x, y);"
+    }
+   },
+   {
+    "text": "this.x = x; this.y = y;",
+    "misconception": "implicit-default-kept",
+    "whyWrong": "Without super(...), Java inserts super(), and Point has no no-argument constructor, so it does not compile.",
+    "code": {
+     "java": "this.x = x; this.y = y;"
+    }
+   }
+  ],
+  "explanation": "Point has only Point(int, int), so Point3's constructor must begin with super(x, y). The other lines do not compile."
+ },
+ {
+  "id": "mro-032",
+  "subconcepts": [
+   "super-follows-mro",
+   "cooperative-super"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Which line completes B.show so that the program prints D B C A?",
+  "variants": {
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "class A:",
+     "    def show(self):",
+     "        out.append(\"A\")",
+     "",
+     "class B(A):",
+     "    def show(self):",
+     "        out.append(\"B\")",
+     "        /*__BLANK__*/",
+     "",
+     "class C(A):",
+     "    def show(self):",
+     "        out.append(\"C\")",
+     "        super().show()",
+     "",
+     "class D(B, C):",
+     "    def show(self):",
+     "        out.append(\"D\")",
+     "        super().show()",
+     "",
+     "D().show()",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "17": "c3-mro"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "D B C A"
+  },
+  "options": [
+   {
+    "text": "super().show()",
+    "correct": true,
+    "code": {
+     "python": "super().show()"
+    }
+   },
+   {
+    "text": "A.show(self)",
+    "misconception": "super-is-parent",
+    "whyWrong": "That jumps straight to A and skips C: D B A.",
+    "code": {
+     "python": "A.show(self)"
+    }
+   },
+   {
+    "text": "pass",
+    "misconception": "super-chain-unbroken",
+    "whyWrong": "The chain stops at B when B does not pass control on: D B.",
+    "code": {
+     "python": "pass"
+    }
+   },
+   {
+    "text": "super(C, self).show()",
+    "misconception": "concept-confusion",
+    "whyWrong": "super(C, self) starts the search AFTER C in the MRO, so C is skipped: D B A.",
+    "code": {
+     "python": "super(C, self).show()"
+    }
+   }
+  ],
+  "explanation": "D's MRO is D, B, C, A. B's super() therefore reaches C, and C's reaches A. Naming A, or starting after C, skips C."
+ },
+ {
+  "id": "mro-033",
+  "subconcepts": [
+   "c3-mro"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which base list completes class D so that the program prints D C B A?",
+  "variants": {
+   "python": {
+    "code": [
+     "seen = []",
+     "",
+     "class A:",
+     "    def visit(self):",
+     "        seen.append(\"A\")",
+     "",
+     "class B(A):",
+     "    def visit(self):",
+     "        seen.append(\"B\")",
+     "        super().visit()",
+     "",
+     "class C(A):",
+     "    def visit(self):",
+     "        seen.append(\"C\")",
+     "        super().visit()",
+     "",
+     "class D(/*__BLANK__*/):",
+     "    def visit(self):",
+     "        seen.append(\"D\")",
+     "        super().visit()",
+     "",
+     "D().visit()",
+     "print(*seen)"
+    ],
+    "lineTags": {
+     "17": "c3-mro"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "D C B A"
+  },
+  "options": [
+   {
+    "text": "C, B",
+    "correct": true,
+    "code": {
+     "python": "C, B"
+    }
+   },
+   {
+    "text": "B, C",
+    "misconception": "mro-right-to-left",
+    "whyWrong": "Bases are searched in the order written, so B, C gives D B C A.",
+    "code": {
+     "python": "B, C"
+    }
+   },
+   {
+    "text": "C",
+    "misconception": "concept-confusion",
+    "whyWrong": "With C alone, B is not in D's MRO at all: D C A.",
+    "code": {
+     "python": "C"
+    }
+   },
+   {
+    "text": "A, C, B",
+    "misconception": "mro-conflict-ignored",
+    "whyWrong": "A cannot come before its own subclasses: C3 fails and the class statement raises TypeError.",
+    "code": {
+     "python": "A, C, B"
+    }
+   }
+  ],
+  "explanation": "D(C, B) gives the MRO D, C, B, A, object, so the super() chain appends D, C, B, A."
+ },
+ {
+  "id": "mro-034",
+  "subconcepts": [
+   "super-follows-mro"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Which line, used as the body of B.greet, makes the program print exactly the same?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def greet(self):",
+     "        return \"A\"",
+     "",
+     "class B(A):",
+     "    def greet(self):",
+     "        return \"B\" + super().greet()",
+     "",
+     "print(B().greet())"
+    ],
+    "lineTags": {
+     "5": "super-follows-mro"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "return \"B\" + super(B, self).greet()",
+    "correct": true,
+    "code": {
+     "python": [
+      "class A:",
+      "    def greet(self):",
+      "        return \"A\"",
+      "",
+      "class B(A):",
+      "    def greet(self):",
+      "        return \"B\" + super(B, self).greet()",
+      "",
+      "print(B().greet())"
+     ]
+    }
+   },
+   {
+    "text": "return \"B\" + self.greet()",
+    "misconception": "self-call-is-parent",
+    "whyWrong": "self.greet() calls B's greet again and recurses until RecursionError.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def greet(self):",
+      "        return \"A\"",
+      "",
+      "class B(A):",
+      "    def greet(self):",
+      "        return \"B\" + self.greet()",
+      "",
+      "print(B().greet())"
+     ]
+    }
+   },
+   {
+    "text": "return \"B\"",
+    "misconception": "super-call-forgotten",
+    "whyWrong": "An override replaces the parent's method; A's part is lost without the call.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def greet(self):",
+      "        return \"A\"",
+      "",
+      "class B(A):",
+      "    def greet(self):",
+      "        return \"B\"",
+      "",
+      "print(B().greet())"
+     ]
+    }
+   },
+   {
+    "text": "return \"B\" + super(A, self).greet()",
+    "misconception": "concept-confusion",
+    "whyWrong": "super(A, self) starts the search AFTER A, at object, which has no greet: AttributeError.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def greet(self):",
+      "        return \"A\"",
+      "",
+      "class B(A):",
+      "    def greet(self):",
+      "        return \"B\" + super(A, self).greet()",
+      "",
+      "print(B().greet())"
+     ]
+    }
+   }
+  ],
+  "explanation": "Inside a method of B, super() is short for super(B, self): both look for greet after B in the object's MRO."
+ },
+ {
+  "id": "mro-035",
+  "subconcepts": [
+   "super-follows-mro",
+   "c3-mro"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Which line, in place of B's super().show(), makes the program print exactly the same?",
+  "variants": {
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "class A:",
+     "    def show(self):",
+     "        out.append(\"A\")",
+     "",
+     "class B(A):",
+     "    def show(self):",
+     "        out.append(\"B\")",
+     "        super().show()",
+     "",
+     "class C(A):",
+     "    def show(self):",
+     "        out.append(\"C\")",
+     "        super().show()",
+     "",
+     "class D(B, C):",
+     "    pass",
+     "",
+     "D().show()",
+     "out.append(\"|\")",
+     "B().show()",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "17": "c3-mro"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "super(B, self).show()",
+    "correct": true,
+    "code": {
+     "python": [
+      "out = []",
+      "",
+      "class A:",
+      "    def show(self):",
+      "        out.append(\"A\")",
+      "",
+      "class B(A):",
+      "    def show(self):",
+      "        out.append(\"B\")",
+      "        super(B, self).show()",
+      "",
+      "class C(A):",
+      "    def show(self):",
+      "        out.append(\"C\")",
+      "        super().show()",
+      "",
+      "class D(B, C):",
+      "    pass",
+      "",
+      "D().show()",
+      "out.append(\"|\")",
+      "B().show()",
+      "print(*out)"
+     ]
+    }
+   },
+   {
+    "text": "A.show(self)",
+    "misconception": "super-is-parent",
+    "whyWrong": "For the D object that skips C: D's line becomes B A instead of B C A.",
+    "code": {
+     "python": [
+      "out = []",
+      "",
+      "class A:",
+      "    def show(self):",
+      "        out.append(\"A\")",
+      "",
+      "class B(A):",
+      "    def show(self):",
+      "        out.append(\"B\")",
+      "        A.show(self)",
+      "",
+      "class C(A):",
+      "    def show(self):",
+      "        out.append(\"C\")",
+      "        super().show()",
+      "",
+      "class D(B, C):",
+      "    pass",
+      "",
+      "D().show()",
+      "out.append(\"|\")",
+      "B().show()",
+      "print(*out)"
+     ]
+    }
+   },
+   {
+    "text": "C.show(self)",
+    "misconception": "concept-confusion",
+    "whyWrong": "That matches for the D object but not for the plain B, whose next class is A: B C A instead of B A.",
+    "code": {
+     "python": [
+      "out = []",
+      "",
+      "class A:",
+      "    def show(self):",
+      "        out.append(\"A\")",
+      "",
+      "class B(A):",
+      "    def show(self):",
+      "        out.append(\"B\")",
+      "        C.show(self)",
+      "",
+      "class C(A):",
+      "    def show(self):",
+      "        out.append(\"C\")",
+      "        super().show()",
+      "",
+      "class D(B, C):",
+      "    pass",
+      "",
+      "D().show()",
+      "out.append(\"|\")",
+      "B().show()",
+      "print(*out)"
+     ]
+    }
+   },
+   {
+    "text": "super(A, self).show()",
+    "misconception": "concept-confusion",
+    "whyWrong": "That starts the search after A, at object, which has no show: AttributeError.",
+    "code": {
+     "python": [
+      "out = []",
+      "",
+      "class A:",
+      "    def show(self):",
+      "        out.append(\"A\")",
+      "",
+      "class B(A):",
+      "    def show(self):",
+      "        out.append(\"B\")",
+      "        super(A, self).show()",
+      "",
+      "class C(A):",
+      "    def show(self):",
+      "        out.append(\"C\")",
+      "        super().show()",
+      "",
+      "class D(B, C):",
+      "    pass",
+      "",
+      "D().show()",
+      "out.append(\"|\")",
+      "B().show()",
+      "print(*out)"
+     ]
+    }
+   }
+  ],
+  "explanation": "super() inside B means 'the class after B in THIS object's MRO': C for a D, A for a plain B. Only super(B, self) behaves the same in both cases."
+ },
+ {
+  "id": "mro-036",
+  "subconcepts": [
+   "java-super-call"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Which body for C's tag makes the program print exactly the same?",
+  "variants": {
+   "java": {
+    "code": [
+     "class A {",
+     "    String tag() { return \"A\"; }",
+     "}",
+     "class B extends A {",
+     "    String tag() { return \"B\" + super.tag(); }",
+     "}",
+     "class C extends B {",
+     "    String tag() { return \"C\" + super.tag(); }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new C().tag());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "java-super-call"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "return \"C\" + new B().tag();",
+    "correct": true,
+    "code": {
+     "java": [
+      "class A {",
+      "    String tag() { return \"A\"; }",
+      "}",
+      "class B extends A {",
+      "    String tag() { return \"B\" + super.tag(); }",
+      "}",
+      "class C extends B {",
+      "    String tag() { return \"C\" + new B().tag(); }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new C().tag());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "return \"C\" + ((B) this).tag();",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "A cast does not change which override runs: the object is still a C, so this recurses until StackOverflowError.",
+    "code": {
+     "java": [
+      "class A {",
+      "    String tag() { return \"A\"; }",
+      "}",
+      "class B extends A {",
+      "    String tag() { return \"B\" + super.tag(); }",
+      "}",
+      "class C extends B {",
+      "    String tag() { return \"C\" + ((B) this).tag(); }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new C().tag());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "return \"C\" + super.super.tag();",
+    "misconception": "java-super-super",
+    "whyWrong": "Java has no super.super; this does not compile.",
+    "code": {
+     "java": [
+      "class A {",
+      "    String tag() { return \"A\"; }",
+      "}",
+      "class B extends A {",
+      "    String tag() { return \"B\" + super.tag(); }",
+      "}",
+      "class C extends B {",
+      "    String tag() { return \"C\" + super.super.tag(); }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new C().tag());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "return \"C\" + tag();",
+    "misconception": "self-call-is-parent",
+    "whyWrong": "tag() is this.tag(), C's own method: endless recursion.",
+    "code": {
+     "java": [
+      "class A {",
+      "    String tag() { return \"A\"; }",
+      "}",
+      "class B extends A {",
+      "    String tag() { return \"B\" + super.tag(); }",
+      "}",
+      "class C extends B {",
+      "    String tag() { return \"C\" + tag(); }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new C().tag());",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "super.tag() runs B's version on this C, giving BA. B's tag uses no state, so a fresh B gives the same BA. Casting or calling tag() directly still dispatches to C."
+ },
+ {
+  "id": "mro-037",
+  "subconcepts": [
+   "c3-mro"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Which header for D makes the program print exactly the same?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A: pass",
+     "class B(A): pass",
+     "class C(A): pass",
+     "",
+     "class D(B, C):",
+     "    pass",
+     "",
+     "print(*[k.__name__ for k in D.__mro__])"
+    ],
+    "lineTags": {
+     "5": "c3-mro"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "class D(B, C, A):",
+    "correct": true,
+    "code": {
+     "python": [
+      "class A: pass",
+      "class B(A): pass",
+      "class C(A): pass",
+      "",
+      "class D(B, C, A):",
+      "    pass",
+      "",
+      "print(*[k.__name__ for k in D.__mro__])"
+     ]
+    }
+   },
+   {
+    "text": "class D(A, B, C):",
+    "misconception": "mro-conflict-ignored",
+    "whyWrong": "A is listed before its own subclasses B and C, which C3 cannot honour: TypeError.",
+    "code": {
+     "python": [
+      "class A: pass",
+      "class B(A): pass",
+      "class C(A): pass",
+      "",
+      "class D(A, B, C):",
+      "    pass",
+      "",
+      "print(*[k.__name__ for k in D.__mro__])"
+     ]
+    }
+   },
+   {
+    "text": "class D(C, B):",
+    "misconception": "mro-right-to-left",
+    "whyWrong": "The order of bases is kept: D C B A object.",
+    "code": {
+     "python": [
+      "class A: pass",
+      "class B(A): pass",
+      "class C(A): pass",
+      "",
+      "class D(C, B):",
+      "    pass",
+      "",
+      "print(*[k.__name__ for k in D.__mro__])"
+     ]
+    }
+   },
+   {
+    "text": "class D(B, A, C):",
+    "misconception": "mro-depth-first",
+    "whyWrong": "Listing A before C asks for A before C, but C must come before its base A: TypeError.",
+    "code": {
+     "python": [
+      "class A: pass",
+      "class B(A): pass",
+      "class C(A): pass",
+      "",
+      "class D(B, A, C):",
+      "    pass",
+      "",
+      "print(*[k.__name__ for k in D.__mro__])"
+     ]
+    }
+   }
+  ],
+  "explanation": "C3 already places A after both B and C, so naming A last changes nothing: D B C A object. Any list that puts A before B or C has no consistent MRO."
+ }
+]
