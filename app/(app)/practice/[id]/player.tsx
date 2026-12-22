@@ -18,6 +18,7 @@ type Answered = { chosen: string | null; skipped: boolean; correct: boolean; cli
 
 const LANG_LABEL: Record<string, string> = { c: "C", cpp: "C++", java: "Java", python: "Python" };
 const DIFF_LABEL: Record<string, string> = { easy: "Easy", medium: "Medium", hard: "Hard", exam_plus: "Exam+" };
+const DIFF_COLOR: Record<string, string> = { easy: "text-easy", medium: "text-medium", hard: "text-hard", exam_plus: "text-hard" };
 
 export function Player({ sessionId, back, aiEnabled }: { sessionId: string; back: string; aiEnabled: boolean }) {
   const router = useRouter();
@@ -126,7 +127,7 @@ export function Player({ sessionId, back, aiEnabled }: { sessionId: string; back
       <div className="mx-auto max-w-xl space-y-5 py-10 text-center">
         <p className="text-sm text-muted-foreground">{info?.title ?? "Session"} finished</p>
         {info && info.answered > 0 && (
-          <p className="font-serif text-5xl font-semibold">{info.correct}<span className="text-2xl text-muted-foreground"> of {info.answered} correct</span></p>
+          <p className="text-5xl font-semibold">{info.correct}<span className="text-2xl text-muted-foreground"> of {info.answered} correct</span></p>
         )}
         {o ? <p className="text-lg">{o.message}</p> : <p className="text-muted-foreground">There are no more unseen questions in this set right now.</p>}
         {o?.changes?.map((c) => <p key={c.nodeId} className="text-sm">The topic moved from {c.from.replace("_", " ")} to <b>{c.to.replace("_", " ")}</b>.</p>)}
@@ -185,9 +186,9 @@ export function Player({ sessionId, back, aiEnabled }: { sessionId: string; back
         <div className={cn("contents", wide && "lg:sticky lg:top-20 lg:block lg:max-h-[calc(100dvh-6rem)] lg:space-y-4 lg:overflow-y-auto")}>
           <div className="order-1">
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-              {q.language && <span className="rounded-md bg-primary/15 px-2 py-0.5 font-medium text-primary">{LANG_LABEL[q.language] ?? q.language}</span>}
+              {q.language && <span className="rounded-md bg-primary/15 px-2 py-0.5 font-medium text-brand">{LANG_LABEL[q.language] ?? q.language}</span>}
               <span>{q.typeLabel}</span>
-              <span>{DIFF_LABEL[q.difficulty] ?? q.difficulty}</span>
+              <span className={cn("font-medium", DIFF_COLOR[q.difficulty])}>{DIFF_LABEL[q.difficulty] ?? q.difficulty}</span>
               <span className="min-w-0 truncate">{q.nodeTitle}</span>
             </div>
             {q.reason && <p className="mb-3 rounded-md bg-info/10 px-2.5 py-1.5 text-xs text-info">{q.reason}</p>}
@@ -240,7 +241,7 @@ export function Player({ sessionId, back, aiEnabled }: { sessionId: string; back
                   {answered.correct ? <CheckCircle2 className="size-5 text-ok" /> : <XCircle className="size-5 text-bad" />}
                   <span className="font-semibold">{answered.correct ? "Correct" : answered.skipped ? "Skipped. It is in your doubts now." : "Not this time. It is in your doubts now."}</span>
                   {!answered.synced && <span className="text-xs text-muted-foreground">Saving…</span>}
-                  {answered.changes?.map((c) => <span key={c.nodeId} className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">Topic is now {c.to.replace("_", " ")}</span>)}
+                  {answered.changes?.map((c) => <span key={c.nodeId} className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-brand">Topic is now {c.to.replace("_", " ")}</span>)}
                   <div className="ml-auto flex gap-2">
                     {answered.correct && !answered.doubtId && <Button size="sm" variant="outline" onClick={markNotSure}>I guessed: add to doubts</Button>}
                     <Button size="sm" onClick={() => void load()}>Next <ArrowRight /> <kbd className="font-mono text-xs opacity-60">N</kbd></Button>
@@ -256,11 +257,11 @@ export function Player({ sessionId, back, aiEnabled }: { sessionId: string; back
           {showExplain && (
             <div className="space-y-5 rounded-xl border bg-card p-5">
               <div>
-                <h2 className="font-serif text-lg font-semibold">Why this is the answer</h2>
-                <ExplanationText className="mt-1 max-w-[70ch] font-serif text-[1.0625rem] leading-7" text={q.explanation} />
+                <h2 className="text-lg font-semibold">Why this is the answer</h2>
+                <ExplanationText className="mt-1 max-w-[70ch] text-[1.0625rem] leading-7" text={q.explanation} />
               </div>
               <div>
-                <h2 className="font-serif text-lg font-semibold">Why the others are wrong</h2>
+                <h2 className="text-lg font-semibold">Why the others are wrong</h2>
                 <ul className="mt-1 space-y-2 text-sm">
                   {q.options.filter((o) => o.id !== q.correctOption).map((o) => {
                     const f = fb?.[o.id];

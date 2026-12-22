@@ -14,7 +14,7 @@ export function StackViz({ frames, capacity, title }: { frames: StackFrame[]; ca
   return (
     <VizFrame
       title={title}
-      note={<><span className="font-mono text-primary">{f.op}</span>{f.note ? <> — {f.note}</> : null}</>}
+      note={<><span className="font-mono text-brand">{f.op}</span>{f.note ? <> — {f.note}</> : null}</>}
       controls={<PlayerControls p={p} />}
     >
       <div className="flex flex-wrap items-end gap-8">
@@ -49,7 +49,7 @@ export function StackViz({ frames, capacity, title }: { frames: StackFrame[]; ca
                     {v === null ? "" : String(v)}
                   </div>
                   <span className="mt-0.5 font-mono text-[10px] text-muted-foreground">{k}</span>
-                  {f.top === k && <span className="font-mono text-[10px] text-primary">top</span>}
+                  {f.top === k && <span className="font-mono text-[10px] text-brand">top</span>}
                 </div>
               ))}
             </div>

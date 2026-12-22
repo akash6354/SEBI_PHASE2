@@ -25,7 +25,7 @@ export default async function Paper1MockPage({ searchParams }: PageProps<"/mock/
           <li key={x.taskId} className="flex items-center gap-3 px-4 py-3 text-sm">
             <span className="w-28 font-medium capitalize">{x.kind}</span>
             <span>{x.score !== null ? `${x.score.toFixed(1)} / ${x.max}` : "not graded"}</span>
-            {x.submissionId ? <Link className="ml-auto text-primary underline" href={`/writing/task/${x.taskId}?view=${x.submissionId}`}>Feedback{x.score === null ? " & self-grade" : ""} · rewrite</Link> : <span className="ml-auto text-muted-foreground">not attempted</span>}
+            {x.submissionId ? <Link className="ml-auto text-brand underline" href={`/writing/task/${x.taskId}?view=${x.submissionId}`}>Feedback{x.score === null ? " & self-grade" : ""} · rewrite</Link> : <span className="ml-auto text-muted-foreground">not attempted</span>}
           </li>
         ))}
       </ul>

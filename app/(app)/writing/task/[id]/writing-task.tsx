@@ -89,7 +89,7 @@ function Prompt({ task }: { task: { kind: Kind; content: Record<string, unknown>
       <div className="rounded-xl border p-4">
         <p className="text-xs uppercase tracking-wide text-muted-foreground">Essay · {String(c.essayType)}</p>
         <p className="mt-1 text-lg font-medium">{String(c.topic)}</p>
-        <button className="mt-2 text-xs text-primary underline" onClick={() => setHints((h) => !h)}>{hints ? "Hide" : "Show"} outline hints</button>
+        <button className="mt-2 text-xs text-brand underline" onClick={() => setHints((h) => !h)}>{hints ? "Hide" : "Show"} outline hints</button>
         {hints && <ul className="mt-1 list-disc pl-5 text-sm">{(c.outlineHints as string[]).map((h) => <li key={h}>{h}</li>)}</ul>}
       </div>
     );
@@ -279,9 +279,9 @@ function FeedbackView({ v, versions, rubric, kind, content, aiEnabled, onSelect,
           <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Versions</p>
           <ul className="space-y-1">{versions.map((x) => (
             <li key={x.id} className="flex items-center gap-2">
-              <button onClick={() => onSelect(x.id)} className={cn("hover:underline", x.id === v.id && "font-semibold text-primary")}>v{x.version}</button>
+              <button onClick={() => onSelect(x.id)} className={cn("hover:underline", x.id === v.id && "font-semibold text-brand")}>v{x.version}</button>
               <span className="text-xs text-muted-foreground">{x.scores ? `${x.scores.total}/${x.scores.max}` : "—"} · {x.wordCount}w</span>
-              {x.id !== v.id && <button onClick={() => setCompare(x.id)} className={cn("ml-auto text-xs underline", compare === x.id && "text-primary")}>diff</button>}
+              {x.id !== v.id && <button onClick={() => setCompare(x.id)} className={cn("ml-auto text-xs underline", compare === x.id && "text-brand")}>diff</button>}
             </li>
           ))}</ul>
         </div>

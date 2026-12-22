@@ -30,40 +30,60 @@ export default async function MockPage({ params }: PageProps<"/mock/[id]">) {
   const timeById = new Map(a.times.map((t) => [t.id, t]));
   return (
     <div className="mx-auto max-w-4xl space-y-5">
-      <Link href="/mock" className="text-sm text-muted-foreground hover:underline">← Mocks</Link>
-      <h1 className="text-2xl font-semibold">{snap.kind === "weekly" ? "Weekly test" : "Paper 2 mock"} — analysis</h1>
+      <Link href="/mock" className="text-sm text-muted-foreground hover:text-foreground">← Mock tests</Link>
+      <div className="flex flex-wrap items-end gap-3">
+        <div>
+          <h1 className="text-3xl">{snap.kind === "weekly" ? "Weekly test" : "Paper 2"} result</h1>
+          <p className="mt-1 text-muted-foreground">{m.startedAt.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p>
+        </div>
+        <Link href={`/exam/start?kind=${snap.kind === "weekly" ? "weekly" : "paper2"}`} className="ml-auto inline-flex h-9 items-center rounded-md bg-secondary px-4 text-sm font-medium hover:bg-accent">Take another</Link>
+      </div>
       {snap.questions < snap.requested && <p className="rounded-lg bg-warn/10 p-2 text-sm text-warn">Only {snap.questions} verified questions were available for this mock (the configured format asks for {snap.requested}). The bank grows as content is added.</p>}
-      <div className="grid gap-3 sm:grid-cols-4">
-        <Stat label="Score" value={`${s.marks.toFixed(2)} / ${s.maxMarks}`} sub={`${s.percent.toFixed(1)}%`} />
-        <Stat label="Cutoff" value={`${s.cutoffPercent}%`} sub={s.passedCutoff ? "cleared" : "not cleared"} bad={!s.passedCutoff} />
-        <Stat label="Correct / wrong / skipped" value={`${s.correct} / ${s.wrong} / ${s.skipped}`} sub={`−${s.negative.toFixed(2)} negative marks`} />
-        <Stat label="Avg time" value={`${Math.round(a.avgTimeMs / 1000)} s`} sub="per question" />
+      <div className="grid gap-3 rounded-lg bg-card p-5 sm:grid-cols-[1.4fr_repeat(4,1fr)]">
+        <div>
+          <p className="text-sm text-muted-foreground">Score</p>
+          <p className={cn("text-3xl font-semibold tabular-nums", s.passedCutoff ? "text-ok" : "text-bad")}>{s.percent.toFixed(1)}%</p>
+          <p className="text-sm text-muted-foreground">{s.marks.toFixed(2)} of {s.maxMarks} marks. {s.passedCutoff ? `Clears the ${s.cutoffPercent}% cutoff.` : `The cutoff is ${s.cutoffPercent}%.`}</p>
+        </div>
+        <Stat label="Correct" value={String(s.correct)} tone="text-ok" />
+        <Stat label="Wrong" value={String(s.wrong)} tone="text-bad" sub={`−${s.negative.toFixed(2)} marks`} />
+        <Stat label="Skipped" value={String(s.skipped)} />
+        <Stat label="Time per question" value={`${Math.round(a.avgTimeMs / 1000)} s`} />
       </div>
       {a.recommended.length > 0 && (
-        <div className="rounded-xl border p-4">
-          <p className="mb-2 font-semibold">Recommended topics</p>
-          <ul className="space-y-1 text-sm">{a.recommended.map((r) => <li key={r.node}><Link className="hover:underline" href={`/topic/${r.node}`}>{r.title}</Link> <span className="text-muted-foreground">{Math.round(r.accuracy * 100)}% of {r.n}</span></li>)}</ul>
-        </div>
+        <section>
+          <h2 className="mb-2 text-xl font-semibold">Revise these topics</h2>
+          <ul className="divide-y overflow-hidden rounded-lg bg-card text-sm">
+            {a.recommended.map((r) => (
+              <li key={r.node}>
+                <Link className="flex items-center gap-3 px-5 py-2.5 hover:bg-muted/50" href={`/topic/${r.node}`}>
+                  <span className="min-w-0 flex-1 truncate">{r.title}</span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground">{Math.round(r.accuracy * r.n)} of {r.n} right</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {a.misconceptions.length > 0 && (
-        <div className="rounded-xl border p-4">
-          <p className="mb-2 font-semibold">Mistakes by misconception</p>
-          <ul className="flex flex-wrap gap-2 text-sm">{a.misconceptions.map((x) => <li key={x.tag} className="rounded-full border px-2 py-0.5">{x.title} <b>{x.n}</b></li>)}</ul>
-          <p className="mt-2 text-xs text-muted-foreground">Every wrong or skipped answer has been added to <Link className="underline" href="/doubts">Doubts</Link>.</p>
-        </div>
+        <section>
+          <h2 className="mb-2 text-xl font-semibold">Why answers went wrong</h2>
+          <ul className="flex flex-wrap gap-2 text-sm">{a.misconceptions.map((x) => <li key={x.tag} className="rounded-full bg-card px-3 py-1">{x.title} <span className="text-muted-foreground">{x.n}</span></li>)}</ul>
+          <p className="mt-2 text-sm text-muted-foreground">Every wrong or skipped question is now in <Link className="text-brand hover:underline" href="/doubts">Doubts</Link>, so you can practise it again.</p>
+        </section>
       )}
-      <div className="rounded-xl border">
-        <p className="px-4 py-2 font-semibold">Question by question</p>
-        <ol className="divide-y">
+      <section>
+        <h2 className="mb-2 text-xl font-semibold">Every question</h2>
+        <ol className="divide-y overflow-hidden rounded-lg bg-card">
           {qs.map((q, i) => {
             const t = timeById.get(q.id);
             const chosen = ans[q.id]?.option ?? null;
             return (
-              <li key={q.id} className="px-4 py-2 text-sm">
+              <li key={q.id} className="px-5 py-2.5 text-sm">
                 <details>
                   <summary className="flex cursor-pointer flex-wrap items-center gap-2">
                     <span className="w-6 font-mono text-muted-foreground">{i + 1}</span>
-                    <span className={cn("rounded-full px-2 text-xs", t?.correct === null ? "bg-muted" : t?.correct ? "bg-ok/15 text-ok" : "bg-bad/15 text-bad")}>{t?.correct === null ? "skipped" : t?.correct ? "correct" : "wrong"}</span>
+                    <span className={cn("w-16 text-xs font-medium", t?.correct === null ? "text-muted-foreground" : t?.correct ? "text-ok" : "text-bad")}>{t?.correct === null ? "Skipped" : t?.correct ? "Correct" : "Wrong"}</span>
                     <span className="truncate">{q.nodeTitle} · {q.typeLabel}</span>
                     <span className="ml-auto font-mono text-xs text-muted-foreground">{Math.round((t?.timeMs ?? 0) / 1000)} s</span>
                   </summary>
@@ -78,17 +98,17 @@ export default async function MockPage({ params }: PageProps<"/mock/[id]">) {
             );
           })}
         </ol>
-      </div>
+      </section>
     </div>
   );
 }
 
-function Stat({ label, value, sub, bad }: { label: string; value: string; sub?: string; bad?: boolean }) {
+function Stat({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
-    <div className="rounded-xl border p-3">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-xl font-semibold">{value}</p>
-      {sub && <p className={cn("text-xs", bad ? "text-bad" : "text-muted-foreground")}>{sub}</p>}
+    <div>
+      <p className="text-sm text-muted-foreground">{label}</p>
+      <p className={cn("text-2xl font-semibold tabular-nums", tone)}>{value}</p>
+      {sub && <p className="text-xs text-muted-foreground">{sub}</p>}
     </div>
   );
 }

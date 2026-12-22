@@ -10,7 +10,7 @@ export default function Offline() {
         This page has not been saved for offline use yet. Downloaded topics, lessons and question packs still work, and
         any answers you give offline will sync when you are back online.
       </p>
-      <Link href="/offline-packs" className="text-primary underline">Open downloaded packs</Link>
+      <Link href="/offline-packs" className="text-brand underline">Open downloaded packs</Link>
     </main>
   );
 }

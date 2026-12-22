@@ -14,7 +14,7 @@ export function ExplainBack({ nodeId, title, keyPoints }: { nodeId: string; titl
   if (!keyPoints.length) return null;
   return (
     <section>
-      <h2 className="mb-1 font-serif text-xl font-semibold">Explain it back</h2>
+      <h2 className="mb-1 text-xl font-semibold">Explain it back</h2>
       <p className="mb-2 text-xs text-muted-foreground">Explain “{title}” in your own words, as if teaching a friend.</p>
       <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} />
       <Button size="sm" className="mt-2" disabled={busy || text.trim().split(/\s+/).length < 10} onClick={async () => {

@@ -28,7 +28,7 @@ export function TracePanel({ question }: { question: ServedQuestion }) {
     return (
       <div className="space-y-2 rounded-xl border p-3 text-sm">
         <p className="text-muted-foreground">No recorded trace for this language variant (traces are recorded for Python programs). The concept of each line:</p>
-        <ul className="text-xs">{tags.map(([l, t]) => <li key={l}><span className="font-mono">line {l}</span>: {data.lessonFor[t] ? <Link className="text-primary underline" href={data.lessonFor[t]}>{t}</Link> : t}</li>)}</ul>
+        <ul className="text-xs">{tags.map(([l, t]) => <li key={l}><span className="font-mono">line {l}</span>: {data.lessonFor[t] ? <Link className="text-brand underline" href={data.lessonFor[t]}>{t}</Link> : t}</li>)}</ul>
       </div>
     );
 
@@ -128,7 +128,7 @@ function Mine({ q, data }: { q: ServedQuestion; data: TraceData & { steps: Trace
         {div && (
           <span className="text-sm">
             First difference at step {div.step + 1}, line {div.line}: <span className="font-mono">{div.variable}</span> should be <span className="font-mono text-ok">{div.expected}</span>{div.got ? <> (you wrote <span className="font-mono text-bad">{div.got}</span>)</> : null}.
-            {tag && <> Concept: {data.lessonFor[tag] ? <Link className="text-primary underline" href={data.lessonFor[tag]}>{tag}</Link> : <b>{tag}</b>} — re-read that part of the lesson.</>}
+            {tag && <> Concept: {data.lessonFor[tag] ? <Link className="text-brand underline" href={data.lessonFor[tag]}>{tag}</Link> : <b>{tag}</b>} — re-read that part of the lesson.</>}
           </span>
         )}
       </div>

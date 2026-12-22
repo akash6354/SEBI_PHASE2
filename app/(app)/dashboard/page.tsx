@@ -58,7 +58,7 @@ export default async function Dashboard() {
         <Link href={cont.href} className="group flex items-center gap-4 rounded-xl bg-primary px-5 py-4 text-primary-foreground shadow-sm transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           <span className="min-w-0 flex-1">
             <span className="block text-sm opacity-80">{cont.kicker}</span>
-            <span className="block truncate font-serif text-xl font-semibold">{cont.title}</span>
+            <span className="block truncate text-xl font-semibold">{cont.title}</span>
           </span>
           <ArrowRight className="size-6 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
@@ -66,7 +66,7 @@ export default async function Dashboard() {
         <TodayPlan date={plan.date} items={plan.items} completed={plan.completed} />
 
         <section>
-          <h2 className="mb-2 font-serif text-xl font-semibold">Learn next</h2>
+          <h2 className="mb-2 text-xl font-semibold">Learn next</h2>
           <ul className="divide-y rounded-xl border bg-card">
             {next.map((n) => (
               <li key={n.id}>
@@ -81,7 +81,7 @@ export default async function Dashboard() {
         </section>
 
         <section>
-          <h2 className="mb-2 font-serif text-xl font-semibold">The last twelve weeks</h2>
+          <h2 className="mb-2 text-xl font-semibold">The last twelve weeks</h2>
           <div className="w-fit rounded-xl border bg-card p-4">
             <div className="grid grid-flow-col grid-rows-7 gap-1">
               {days.map((d) => (
@@ -102,7 +102,7 @@ export default async function Dashboard() {
 
         <SideList title="Due for review" count={dueTotal} empty="Nothing is due today.">
           {reviews.slice(0, 4).map((r) => <li key={r.nodeId}><Link className="block truncate hover:underline" href={`/topic/${r.nodeId}`}>{r.title}</Link></li>)}
-          {cards.length > 0 && <li><Link className="text-primary hover:underline" href="/revision">Review {cards.length} card{cards.length === 1 ? "" : "s"}</Link></li>}
+          {cards.length > 0 && <li><Link className="text-brand hover:underline" href="/revision">Review {cards.length} card{cards.length === 1 ? "" : "s"}</Link></li>}
         </SideList>
 
         <SideList title="Open doubts" count={doubts.length} empty="No open doubts.">
@@ -130,7 +130,7 @@ function Fact({ href, term, value, note, bad }: { href: string; term: string; va
   return (
     <Link href={href} className="block px-4 py-3 hover:bg-muted/50">
       <dt className="text-sm text-muted-foreground">{term}</dt>
-      <dd className={cn("font-serif text-2xl font-semibold", bad && "text-bad")}>{value}</dd>
+      <dd className={cn("text-2xl font-semibold", bad && "text-bad")}>{value}</dd>
       <dd className="text-xs text-muted-foreground">{note}</dd>
     </Link>
   );

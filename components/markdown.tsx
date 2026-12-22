@@ -15,7 +15,7 @@ function renderInline(nodes: Inline[]): ReactNode[] {
       case "strong": return <strong key={i} className="font-semibold">{renderInline(n.c)}</strong>;
       case "em": return <em key={i}>{renderInline(n.c)}</em>;
       case "del": return <del key={i}>{renderInline(n.c)}</del>;
-      case "link": return <a key={i} href={n.href} target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">{renderInline(n.c)}</a>;
+      case "link": return <a key={i} href={n.href} target="_blank" rel="noopener noreferrer" className="text-brand underline underline-offset-2">{renderInline(n.c)}</a>;
     }
   });
 }

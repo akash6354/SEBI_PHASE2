@@ -24,7 +24,7 @@ export function TodayPlan({ date, items, completed }: { date: string; items: Pla
   return (
     <section>
       <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
-        <h2 className="font-serif text-xl font-semibold">Today&apos;s plan</h2>
+        <h2 className="text-xl font-semibold">Today&apos;s plan</h2>
         <span className="order-3 w-full text-sm text-muted-foreground sm:order-none sm:w-auto">{doneN} of {items.length} done, about {total} minutes</span>
         <Link href="/plan" className="ml-auto text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">Year plan</Link>
       </div>

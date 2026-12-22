@@ -66,7 +66,7 @@ export function TreeViz({ frames, keys, search, title }: { frames?: TreeFrame[];
   const onPath = new Set((f.path ?? []).map(String));
   const marked = new Set((f.mark ?? []).map(String));
   return (
-    <VizFrame title={title} note={<><span className="font-mono text-primary">{f.op}</span>{f.note ? <> — {f.note}</> : null}</>} controls={<PlayerControls p={p} />}>
+    <VizFrame title={title} note={<><span className="font-mono text-brand">{f.op}</span>{f.note ? <> — {f.note}</> : null}</>} controls={<PlayerControls p={p} />}>
       {f.tree === null ? (
         <p className="text-sm text-muted-foreground">(empty tree)</p>
       ) : (

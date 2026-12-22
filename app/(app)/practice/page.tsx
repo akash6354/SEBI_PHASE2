@@ -21,7 +21,7 @@ export default async function PracticeIndex() {
         <div className="rounded-xl border p-4">
           <p className="font-semibold">Learn path</p>
           <p className="mb-3 text-sm text-muted-foreground">Topics in recommended order (never locked).</p>
-          <Link href="/syllabus" className="text-sm text-primary underline">Open the syllabus map</Link>
+          <Link href="/syllabus" className="text-sm text-brand underline">Open the syllabus map</Link>
         </div>
         <div className="rounded-xl border p-4">
           <p className="font-semibold">Practice my doubts</p>

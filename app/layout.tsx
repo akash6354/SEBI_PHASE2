@@ -7,7 +7,6 @@ import "./globals.css";
 
 // Self-hosted Geist (OFL, from the `geist` package): no network needed at build time or offline.
 const geistSans = localFont({ src: "../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2", variable: "--font-sans", weight: "100 900" });
-const literata = localFont({ src: [{ path: "../node_modules/@fontsource-variable/literata/files/literata-latin-wght-normal.woff2", style: "normal" }, { path: "../node_modules/@fontsource-variable/literata/files/literata-latin-wght-italic.woff2", style: "italic" }], variable: "--font-reading", weight: "200 900" });
 const geistMono = localFont({ src: "../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2", variable: "--font-geist-mono", weight: "100 900" });
 
 export const metadata: Metadata = {
@@ -20,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#121927",
+  themeColor: "#1a1a1a",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -31,7 +30,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const dark = isDarkTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="en" className={`${dark ? "dark " : ""}${geistSans.variable} ${geistMono.variable} ${literata.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${dark ? "dark " : ""}${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>
       </body>

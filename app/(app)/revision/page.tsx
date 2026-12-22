@@ -35,16 +35,16 @@ export default async function RevisionPage({ searchParams }: PageProps<"/revisio
           ].map((t) => (
             <Link key={t.href} href={t.href} className={"rounded-lg border bg-card px-4 py-3 hover:border-primary/60" + (t.hot ? " border-primary/50" : "")}>
               <span className="block font-medium">{t.title}</span>
-              <span className={"block text-sm " + (t.hot ? "text-primary" : "text-muted-foreground")}>{t.note}</span>
+              <span className={"block text-sm " + (t.hot ? "text-brand" : "text-muted-foreground")}>{t.note}</span>
             </Link>
           ))}
         </div>
       </div>
-      <h2 className="font-serif text-2xl font-semibold">Cheat sheets <span className="font-sans text-base font-normal text-muted-foreground">{lessons.length}</span></h2>
+      <h2 className="text-2xl font-semibold">Cheat sheets <span className="font-sans text-base font-normal text-muted-foreground">{lessons.length}</span></h2>
       {shown.length === 0 && <p className="text-muted-foreground">Cheat sheets appear as lessons are written.</p>}
       {shown.map((l) => (
         <section key={l.nodeId} className="rounded-xl border bg-card p-5 print:break-inside-avoid">
-          <h3 className="mb-2 font-serif text-lg font-semibold"><Link href={`/topic/${l.nodeId}`} className="hover:underline">{syl.byId.get(l.nodeId)?.title ?? l.title}</Link></h3>
+          <h3 className="mb-2 text-lg font-semibold"><Link href={`/topic/${l.nodeId}`} className="hover:underline">{syl.byId.get(l.nodeId)?.title ?? l.title}</Link></h3>
           <CheatSheetView lesson={l} />
         </section>
       ))}

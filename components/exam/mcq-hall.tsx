@@ -158,7 +158,7 @@ export function McqHall({ id, examName, paperTitle, section, username, questions
         <div className="grid grid-cols-5 gap-2">
           {questions.map((qq, k) => (
             <button key={qq.id} onClick={() => goTo(k)} aria-label={`Question ${k + 1}`} aria-current={k === i ? "true" : undefined}
-              className={cn("rounded-[5px] outline-offset-2", k === i && "outline outline-2 outline-primary")}>
+              className={cn("rounded-md p-0.5", k === i ? "bg-[var(--ex-head)]" : "bg-transparent")}>
               <StatusMark status={statusOf(qq)} className="h-9 w-full text-sm">{k + 1}</StatusMark>
             </button>
           ))}
@@ -203,7 +203,7 @@ export function McqHall({ id, examName, paperTitle, section, username, questions
             )}
             <fieldset className="mt-5 space-y-2" aria-label={`Options for question ${i + 1}`}>
               {q.options.map((o) => (
-                <label key={o.id} className={cn("flex cursor-pointer items-start gap-3 rounded-md border bg-card px-3 py-2.5 transition-colors", pending === o.id ? "border-primary bg-primary/5" : "hover:bg-muted")}>
+                <label key={o.id} className={cn("flex cursor-pointer items-start gap-3 rounded-md border bg-card px-3 py-2.5", pending === o.id ? "bg-primary/[0.06]" : "hover:bg-muted")}>
                   <input type="radio" name={`q-${q.id}`} className="mt-1 size-4 accent-[var(--primary)]" checked={pending === o.id} onChange={() => setPending(o.id)} />
                   <span className="whitespace-pre-wrap font-mono text-sm leading-6">{o.text}</span>
                 </label>

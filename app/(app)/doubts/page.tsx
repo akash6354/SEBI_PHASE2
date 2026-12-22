@@ -93,7 +93,7 @@ export default async function DoubtsPage({ searchParams }: PageProps<"/doubts">)
                       <p><span className="text-muted-foreground">Correct: </span><span className="font-mono text-ok">{correct?.text}</span></p>
                     </div>
                     {chosen?.whyWrong && <p className="rounded bg-bad/5 p-2">{chosen.whyWrong}</p>}
-                    {m && <p className="text-xs">Misconception: <b>{m.title}</b> — {m.belief} {m.lesson && <Link className="text-primary underline" href={`/topic/${m.lesson.split("#")[0]}`}>Re-read the lesson</Link>}</p>}
+                    {m && <p className="text-xs">Misconception: <b>{m.title}</b> — {m.belief} {m.lesson && <Link className="text-brand underline" href={`/topic/${m.lesson.split("#")[0]}`}>Re-read the lesson</Link>}</p>}
                     <ExplanationText className="text-muted-foreground" text={q.explanation} />
                     <DoubtEditor id={d.id} reason={d.userReason} notes={d.notes} />
                     {d.aiThread.length > 0 && <details><summary className="cursor-pointer text-xs text-muted-foreground">AI tutor conversation ({d.aiThread.length})</summary>{d.aiThread.map((t, i) => <div key={i} className="mt-2 text-xs"><b>{t.role}:</b>{t.role === "assistant" ? <Markdown className="mt-1 text-xs" text={t.content} /> : <p className="whitespace-pre-wrap">{t.content}</p>}</div>)}</details>}

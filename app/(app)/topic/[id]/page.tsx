@@ -100,7 +100,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
         <ExplainBack nodeId={id} title={node.title} keyPoints={node.keyPoints} />
 
         <section>
-          <h2 className="mb-2 font-serif text-xl font-semibold">Doubts in this topic <span className="font-sans text-base font-normal text-muted-foreground">{st.doubts.length}</span></h2>
+          <h2 className="mb-2 text-xl font-semibold">Doubts in this topic <span className="font-sans text-base font-normal text-muted-foreground">{st.doubts.length}</span></h2>
           {st.doubts.length === 0 ? <p className="text-sm text-muted-foreground">No open doubts here.</p> : (
             <ul className="space-y-1 text-sm">
               {st.doubts.slice(0, 6).map((d) => (

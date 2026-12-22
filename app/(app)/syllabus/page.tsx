@@ -85,7 +85,7 @@ export default async function SyllabusPage() {
         return (
           <section key={t.id} id={t.id} className="scroll-mt-20">
             <header className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b pb-2">
-              <h2 className="font-serif text-2xl font-semibold">{root.title}</h2>
+              <h2 className="text-2xl font-semibold">{root.title}</h2>
               <span className="text-sm text-muted-foreground">{weightLabel(t)}, {s.complete} of {s.total} complete</span>
               <span className="ml-auto"><DownloadPack track={t.id} label="Offline pack" /></span>
             </header>
