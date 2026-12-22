@@ -1,0 +1,3663 @@
+[
+ {
+  "id": "msa-014",
+  "subconcepts": [
+   "kadane",
+   "all-negative-case"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int maxSub(const std::vector<int> &a, int n) {",
+     "    int cur = a[0], best = a[0];",
+     "    for (int i = 1; i < n; i++) {",
+     "        cur = std::max(a[i], cur + a[i]);",
+     "        best = std::max(best, cur);",
+     "    }",
+     "    return best;",
+     "}",
+     "int main() {",
+     "    std::vector<int> a0 = {4, -1, 2, 1};",
+     "    put(maxSub(a0, (int) a0.size()));",
+     "    std::vector<int> a1 = {-5, -2, -8};",
+     "    put(maxSub(a1, (int) a1.size()));",
+     "    std::vector<int> a2 = {3, -7, 4, -1, 6, -10, 2};",
+     "    put(maxSub(a2, (int) a2.size()));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "kadane"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int maxSub(int[] a, int n) {",
+     "        int cur = a[0], best = a[0];",
+     "        for (int i = 1; i < n; i++) {",
+     "            cur = Math.max(a[i], cur + a[i]);",
+     "            best = Math.max(best, cur);",
+     "        }",
+     "        return best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a0 = {4, -1, 2, 1};",
+     "        put(maxSub(a0, a0.length));",
+     "        int[] a1 = {-5, -2, -8};",
+     "        put(maxSub(a1, a1.length));",
+     "        int[] a2 = {3, -7, 4, -1, 6, -10, 2};",
+     "        put(maxSub(a2, a2.length));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "kadane"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def max_sub(a, n):",
+     "    cur = best = a[0]",
+     "    for i in range(1, n):",
+     "        cur = max(a[i], cur + a[i])",
+     "        best = max(best, cur)",
+     "    return best",
+     "",
+     "a0 = [4, -1, 2, 1]",
+     "put(max_sub(a0, len(a0)))",
+     "a1 = [-5, -2, -8]",
+     "put(max_sub(a1, len(a1)))",
+     "a2 = [3, -7, 4, -1, 6, -10, 2]",
+     "put(max_sub(a2, len(a2)))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "8": "kadane"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6 -2 9",
+    "correct": true
+   },
+   {
+    "text": "6 0 9",
+    "misconception": "kadane-all-negative-zero",
+    "whyWrong": "The run restarts at the element itself, so an all-negative array gives its largest element (−2), not 0."
+   },
+   {
+    "text": "6 -15 -3",
+    "misconception": "max-subarray-whole-array",
+    "whyWrong": "The best run need not be the whole array: in the last array 4 − 1 + 6 = 9 beats the total."
+   },
+   {
+    "text": "4 -2 6",
+    "misconception": "max-subarray-element-only",
+    "whyWrong": "A run of several elements can beat the largest single element: 4 − 1 + 2 + 1 = 6."
+   }
+  ],
+  "explanation": "Best runs: 4 −1 2 1 → 6; all negative → the largest element −2; 4 −1 6 → 9."
+ },
+ {
+  "id": "msa-015",
+  "subconcepts": [
+   "max-subarray-dc",
+   "max-crossing-sum"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Every element is positive. What does the program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int cross(const std::vector<int> &a, int lo, int mid, int hi) {",
+     "    int s = 0, left = a[mid];",
+     "    for (int i = mid; i >= lo; i--) {",
+     "        s += a[i];",
+     "        left = std::max(left, s);",
+     "    }",
+     "    s = 0;",
+     "    int right = a[mid + 1];",
+     "    for (int i = mid + 1; i <= hi; i++) {",
+     "        s += a[i];",
+     "        right = std::max(right, s);",
+     "    }",
+     "    return left + right;",
+     "}",
+     "int best(const std::vector<int> &a, int lo, int hi) {",
+     "    if (lo == hi) return a[lo];",
+     "    int mid = (lo + hi) / 2;",
+     "    int l = best(a, lo, mid);",
+     "    int r = best(a, mid + 1, hi);",
+     "    int c = cross(a, lo, mid, hi);",
+     "    return std::max(std::max(l, r), c);",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {2, 3, 1, 5};",
+     "    put(best(a, 0, (int) a.size() - 1));",
+     "    put(cross(a, 0, 1, 3));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "27": "max-crossing-sum"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int cross(int[] a, int lo, int mid, int hi) {",
+     "        int s = 0, left = a[mid];",
+     "        for (int i = mid; i >= lo; i--) {",
+     "            s += a[i];",
+     "            left = Math.max(left, s);",
+     "        }",
+     "        s = 0;",
+     "        int right = a[mid + 1];",
+     "        for (int i = mid + 1; i <= hi; i++) {",
+     "            s += a[i];",
+     "            right = Math.max(right, s);",
+     "        }",
+     "        return left + right;",
+     "    }",
+     "    static int best(int[] a, int lo, int hi) {",
+     "        if (lo == hi) return a[lo];",
+     "        int mid = (lo + hi) / 2;",
+     "        int l = best(a, lo, mid);",
+     "        int r = best(a, mid + 1, hi);",
+     "        int c = cross(a, lo, mid, hi);",
+     "        return Math.max(Math.max(l, r), c);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {2, 3, 1, 5};",
+     "        put(best(a, 0, a.length - 1));",
+     "        put(cross(a, 0, 1, 3));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "23": "max-crossing-sum"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def cross(a, lo, mid, hi):",
+     "    s, left = 0, a[mid]",
+     "    for i in range(mid, lo - 1, -1):",
+     "        s += a[i]",
+     "        left = max(left, s)",
+     "    s, right = 0, a[mid + 1]",
+     "    for i in range(mid + 1, hi + 1):",
+     "        s += a[i]",
+     "        right = max(right, s)",
+     "    return left + right",
+     "",
+     "def best(a, lo, hi):",
+     "    if lo == hi:",
+     "        return a[lo]",
+     "    mid = (lo + hi) // 2",
+     "    l = best(a, lo, mid)",
+     "    r = best(a, mid + 1, hi)",
+     "    c = cross(a, lo, mid, hi)",
+     "    return max(l, r, c)",
+     "",
+     "a = [2, 3, 1, 5]",
+     "put(best(a, 0, len(a) - 1))",
+     "put(cross(a, 0, 1, 3))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "22": "max-crossing-sum"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "11 11",
+    "correct": true
+   },
+   {
+    "text": "5 11",
+    "misconception": "max-crossing-forgotten",
+    "whyWrong": "With all positive numbers the best subarray is the whole array, and it crosses the middle: 11."
+   },
+   {
+    "text": "11 8",
+    "misconception": "concept-confusion",
+    "whyWrong": "cross(a, 0, 1, 3) adds the best suffix of a[0..1] (5) and the best prefix of a[2..3] (6): 11."
+   },
+   {
+    "text": "5 5",
+    "misconception": "max-subarray-element-only",
+    "whyWrong": "The answer is a SUM of consecutive elements, not one element."
+   }
+  ],
+  "explanation": "Adding a positive number always helps, so the best subarray is the whole array: 2 + 3 + 1 + 5 = 11. The crossing sum for the top split also takes everything."
+ },
+ {
+  "id": "msa-016",
+  "subconcepts": [
+   "kadane"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Kadane's algorithm runs on a = 3 −4 5 −1 2. What are cur and best right after the element 5 (index 2) is processed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int maxSub(const std::vector<int> &a, int n) {",
+     "    int cur = a[0], best = a[0];",
+     "    for (int i = 1; i < n; i++) {",
+     "        cur = std::max(a[i], cur + a[i]);",
+     "        best = std::max(best, cur);",
+     "    }",
+     "    return best;",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {3, -4, 5, -1, 2};",
+     "    put(maxSub(a, (int) a.size()));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "kadane"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int maxSub(const std::vector<int> &a, int n) {",
+     "    int cur = a[0], best = a[0];",
+     "    for (int i = 1; i < n; i++) {",
+     "        cur = std::max(a[i], cur + a[i]);",
+     "        best = std::max(best, cur);",
+     "        if (i == 2) std::cout << \"cur = \" << cur << \", \" << \"best = \" << best << std::endl;",
+     "    }",
+     "    return best;",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {3, -4, 5, -1, 2};",
+     "    maxSub(a, (int) a.size());",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int maxSub(int[] a, int n) {",
+     "        int cur = a[0], best = a[0];",
+     "        for (int i = 1; i < n; i++) {",
+     "            cur = Math.max(a[i], cur + a[i]);",
+     "            best = Math.max(best, cur);",
+     "        }",
+     "        return best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {3, -4, 5, -1, 2};",
+     "        put(maxSub(a, a.length));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "kadane"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int maxSub(int[] a, int n) {",
+     "        int cur = a[0], best = a[0];",
+     "        for (int i = 1; i < n; i++) {",
+     "            cur = Math.max(a[i], cur + a[i]);",
+     "            best = Math.max(best, cur);",
+     "            if (i == 2) System.out.println(\"cur = \" + cur + \", \" + \"best = \" + best);",
+     "        }",
+     "        return best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {3, -4, 5, -1, 2};",
+     "        maxSub(a, a.length);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def max_sub(a, n):",
+     "    cur = best = a[0]",
+     "    for i in range(1, n):",
+     "        cur = max(a[i], cur + a[i])",
+     "        best = max(best, cur)",
+     "    return best",
+     "",
+     "a = [3, -4, 5, -1, 2]",
+     "put(max_sub(a, len(a)))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "8": "kadane"
+    },
+    "verifyCode": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def max_sub(a, n):",
+     "    cur = best = a[0]",
+     "    for i in range(1, n):",
+     "        cur = max(a[i], cur + a[i])",
+     "        best = max(best, cur)",
+     "        if i == 2:",
+     "            print(\"cur = \" + str(cur) + \", \" + \"best = \" + str(best))",
+     "    return best",
+     "",
+     "a = [3, -4, 5, -1, 2]",
+     "max_sub(a, len(a))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "cur = 5, best = 5",
+    "correct": true
+   },
+   {
+    "text": "cur = 4, best = 4",
+    "misconception": "kadane-no-restart",
+    "whyWrong": "cur restarts at 5 because −1 + 5 = 4 is less than 5 on its own."
+   },
+   {
+    "text": "cur = 5, best = 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "best is updated right after cur: max(3, 5) = 5."
+   },
+   {
+    "text": "cur = -1, best = 5",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "cur was −1 BEFORE index 2 was processed; after it, cur = max(5, −1 + 5) = 5."
+   }
+  ],
+  "explanation": "Index 0: cur = best = 3. Index 1: cur = max(−4, −1) = −1, best = 3. Index 2: cur = max(5, −1 + 5) = 5, best = 5.",
+  "watchedVars": [
+   "cur",
+   "best"
+  ]
+ },
+ {
+  "id": "msa-017",
+  "subconcepts": [
+   "max-subarray-dc",
+   "max-crossing-sum"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "best(a, 0, 7) runs on a = 2 −5 6 −1 3 −8 4 1. At the TOP level, what are l (best in the left half), r (best in the right half) and c (best crossing sum)?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int cross(const std::vector<int> &a, int lo, int mid, int hi) {",
+     "    int s = 0, left = a[mid];",
+     "    for (int i = mid; i >= lo; i--) {",
+     "        s += a[i];",
+     "        left = std::max(left, s);",
+     "    }",
+     "    s = 0;",
+     "    int right = a[mid + 1];",
+     "    for (int i = mid + 1; i <= hi; i++) {",
+     "        s += a[i];",
+     "        right = std::max(right, s);",
+     "    }",
+     "    return left + right;",
+     "}",
+     "int best(const std::vector<int> &a, int lo, int hi) {",
+     "    if (lo == hi) return a[lo];",
+     "    int mid = (lo + hi) / 2;",
+     "    int l = best(a, lo, mid);",
+     "    int r = best(a, mid + 1, hi);",
+     "    int c = cross(a, lo, mid, hi);",
+     "    return std::max(std::max(l, r), c);",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {2, -5, 6, -1, 3, -8, 4, 1};",
+     "    put(best(a, 0, (int) a.size() - 1));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "27": "max-crossing-sum"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int cross(const std::vector<int> &a, int lo, int mid, int hi) {",
+     "    int s = 0, left = a[mid];",
+     "    for (int i = mid; i >= lo; i--) {",
+     "        s += a[i];",
+     "        left = std::max(left, s);",
+     "    }",
+     "    s = 0;",
+     "    int right = a[mid + 1];",
+     "    for (int i = mid + 1; i <= hi; i++) {",
+     "        s += a[i];",
+     "        right = std::max(right, s);",
+     "    }",
+     "    return left + right;",
+     "}",
+     "int best(const std::vector<int> &a, int lo, int hi) {",
+     "    if (lo == hi) return a[lo];",
+     "    int mid = (lo + hi) / 2;",
+     "    int l = best(a, lo, mid);",
+     "    int r = best(a, mid + 1, hi);",
+     "    int c = cross(a, lo, mid, hi);",
+     "    if (lo == 0 && hi == (int) a.size() - 1) std::cout << \"left = \" << l << \", right = \" << r << \", cross = \" << c << std::endl;",
+     "    return std::max(std::max(l, r), c);",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {2, -5, 6, -1, 3, -8, 4, 1};",
+     "    best(a, 0, (int) a.size() - 1);",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int cross(int[] a, int lo, int mid, int hi) {",
+     "        int s = 0, left = a[mid];",
+     "        for (int i = mid; i >= lo; i--) {",
+     "            s += a[i];",
+     "            left = Math.max(left, s);",
+     "        }",
+     "        s = 0;",
+     "        int right = a[mid + 1];",
+     "        for (int i = mid + 1; i <= hi; i++) {",
+     "            s += a[i];",
+     "            right = Math.max(right, s);",
+     "        }",
+     "        return left + right;",
+     "    }",
+     "    static int best(int[] a, int lo, int hi) {",
+     "        if (lo == hi) return a[lo];",
+     "        int mid = (lo + hi) / 2;",
+     "        int l = best(a, lo, mid);",
+     "        int r = best(a, mid + 1, hi);",
+     "        int c = cross(a, lo, mid, hi);",
+     "        return Math.max(Math.max(l, r), c);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {2, -5, 6, -1, 3, -8, 4, 1};",
+     "        put(best(a, 0, a.length - 1));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "23": "max-crossing-sum"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int cross(int[] a, int lo, int mid, int hi) {",
+     "        int s = 0, left = a[mid];",
+     "        for (int i = mid; i >= lo; i--) {",
+     "            s += a[i];",
+     "            left = Math.max(left, s);",
+     "        }",
+     "        s = 0;",
+     "        int right = a[mid + 1];",
+     "        for (int i = mid + 1; i <= hi; i++) {",
+     "            s += a[i];",
+     "            right = Math.max(right, s);",
+     "        }",
+     "        return left + right;",
+     "    }",
+     "    static int best(int[] a, int lo, int hi) {",
+     "        if (lo == hi) return a[lo];",
+     "        int mid = (lo + hi) / 2;",
+     "        int l = best(a, lo, mid);",
+     "        int r = best(a, mid + 1, hi);",
+     "        int c = cross(a, lo, mid, hi);",
+     "        if (lo == 0 && hi == a.length - 1) System.out.println(\"left = \" + l + \", right = \" + r + \", cross = \" + c);",
+     "        return Math.max(Math.max(l, r), c);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {2, -5, 6, -1, 3, -8, 4, 1};",
+     "        best(a, 0, a.length - 1);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def cross(a, lo, mid, hi):",
+     "    s, left = 0, a[mid]",
+     "    for i in range(mid, lo - 1, -1):",
+     "        s += a[i]",
+     "        left = max(left, s)",
+     "    s, right = 0, a[mid + 1]",
+     "    for i in range(mid + 1, hi + 1):",
+     "        s += a[i]",
+     "        right = max(right, s)",
+     "    return left + right",
+     "",
+     "def best(a, lo, hi):",
+     "    if lo == hi:",
+     "        return a[lo]",
+     "    mid = (lo + hi) // 2",
+     "    l = best(a, lo, mid)",
+     "    r = best(a, mid + 1, hi)",
+     "    c = cross(a, lo, mid, hi)",
+     "    return max(l, r, c)",
+     "",
+     "a = [2, -5, 6, -1, 3, -8, 4, 1]",
+     "put(best(a, 0, len(a) - 1))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "22": "max-crossing-sum"
+    },
+    "verifyCode": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def cross(a, lo, mid, hi):",
+     "    s, left = 0, a[mid]",
+     "    for i in range(mid, lo - 1, -1):",
+     "        s += a[i]",
+     "        left = max(left, s)",
+     "    s, right = 0, a[mid + 1]",
+     "    for i in range(mid + 1, hi + 1):",
+     "        s += a[i]",
+     "        right = max(right, s)",
+     "    return left + right",
+     "",
+     "def best(a, lo, hi):",
+     "    if lo == hi:",
+     "        return a[lo]",
+     "    mid = (lo + hi) // 2",
+     "    l = best(a, lo, mid)",
+     "    r = best(a, mid + 1, hi)",
+     "    c = cross(a, lo, mid, hi)",
+     "    if lo == 0 and hi == len(a) - 1:",
+     "        print(\"left = \" + str(l) + \", right = \" + str(r) + \", cross = \" + str(c))",
+     "    return max(l, r, c)",
+     "",
+     "a = [2, -5, 6, -1, 3, -8, 4, 1]",
+     "best(a, 0, len(a) - 1)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "left = 6, right = 5, cross = 8",
+    "correct": true
+   },
+   {
+    "text": "left = 2, right = 0, cross = 8",
+    "misconception": "max-subarray-whole-array",
+    "whyWrong": "Each half returns its BEST subarray, not its total: the left half's best is 6, not 2 − 5 + 6 − 1 = 2."
+   },
+   {
+    "text": "left = 6, right = 5, cross = 2",
+    "misconception": "max-subarray-whole-array",
+    "whyWrong": "The crossing sum takes the best suffix of the left half plus the best prefix of the right half, not the whole array."
+   },
+   {
+    "text": "left = 6, right = 4, cross = 8",
+    "misconception": "max-subarray-element-only",
+    "whyWrong": "best returns the best SUM of consecutive elements, which here equals the largest element on the left (6) only by chance; on the right 4 + 1 = 5 beats 4."
+   }
+  ],
+  "explanation": "Left half 2 −5 6 −1: best is 6. Right half 3 −8 4 1: best is 4 + 1 = 5. Crossing: best suffix of the left ending at index 3 (6 − 1 = 5) plus best prefix of the right starting at index 4 (3): 8. The answer is max(6, 5, 8) = 8.",
+  "watchedVars": [
+   "l",
+   "r",
+   "c"
+  ]
+ },
+ {
+  "id": "msa-018",
+  "subconcepts": [
+   "kadane"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "This Kadane variant also tracks where runs start. It runs on a = −1 4 −2 5 −9 3 3. What are start, best_start and best_end after the LAST element (index 6) is processed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int maxSub(const std::vector<int> &a, int n) {",
+     "    int cur = a[0], best = a[0];",
+     "    int start = 0, bestStart = 0, bestEnd = 0;",
+     "    for (int i = 1; i < n; i++) {",
+     "        if (a[i] > cur + a[i]) {",
+     "            cur = a[i];",
+     "            start = i;",
+     "        } else {",
+     "            cur += a[i];",
+     "        }",
+     "        if (cur > best) {",
+     "            best = cur;",
+     "            bestStart = start;",
+     "            bestEnd = i;",
+     "        }",
+     "    }",
+     "    put(bestStart);",
+     "    put(bestEnd);",
+     "    return best;",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {-1, 4, -2, 5, -9, 3, 3};",
+     "    put(maxSub(a, (int) a.size()));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "kadane"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int maxSub(const std::vector<int> &a, int n) {",
+     "    int cur = a[0], best = a[0];",
+     "    int start = 0, bestStart = 0, bestEnd = 0;",
+     "    for (int i = 1; i < n; i++) {",
+     "        if (a[i] > cur + a[i]) {",
+     "            cur = a[i];",
+     "            start = i;",
+     "        } else {",
+     "            cur += a[i];",
+     "        }",
+     "        if (cur > best) {",
+     "            best = cur;",
+     "            bestStart = start;",
+     "            bestEnd = i;",
+     "        }",
+     "        if (i == 6) std::cout << \"start = \" << start << \", best_start = \" << bestStart << \", best_end = \" << bestEnd << std::endl;",
+     "    }",
+     "    return best;",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {-1, 4, -2, 5, -9, 3, 3};",
+     "    maxSub(a, (int) a.size());",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int maxSub(int[] a, int n) {",
+     "        int cur = a[0], best = a[0];",
+     "        int start = 0, bestStart = 0, bestEnd = 0;",
+     "        for (int i = 1; i < n; i++) {",
+     "            if (a[i] > cur + a[i]) {",
+     "                cur = a[i];",
+     "                start = i;",
+     "            } else {",
+     "                cur += a[i];",
+     "            }",
+     "            if (cur > best) {",
+     "                best = cur;",
+     "                bestStart = start;",
+     "                bestEnd = i;",
+     "            }",
+     "        }",
+     "        put(bestStart);",
+     "        put(bestEnd);",
+     "        return best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {-1, 4, -2, 5, -9, 3, 3};",
+     "        put(maxSub(a, a.length));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "kadane"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int maxSub(int[] a, int n) {",
+     "        int cur = a[0], best = a[0];",
+     "        int start = 0, bestStart = 0, bestEnd = 0;",
+     "        for (int i = 1; i < n; i++) {",
+     "            if (a[i] > cur + a[i]) {",
+     "                cur = a[i];",
+     "                start = i;",
+     "            } else {",
+     "                cur += a[i];",
+     "            }",
+     "            if (cur > best) {",
+     "                best = cur;",
+     "                bestStart = start;",
+     "                bestEnd = i;",
+     "            }",
+     "            if (i == 6) System.out.println(\"start = \" + start + \", best_start = \" + bestStart + \", best_end = \" + bestEnd);",
+     "        }",
+     "        return best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {-1, 4, -2, 5, -9, 3, 3};",
+     "        maxSub(a, a.length);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def max_sub(a, n):",
+     "    cur, best = a[0], a[0]",
+     "    start = best_start = best_end = 0",
+     "    for i in range(1, n):",
+     "        if a[i] > cur + a[i]:",
+     "            cur, start = a[i], i",
+     "        else:",
+     "            cur += a[i]",
+     "        if cur > best:",
+     "            best, best_start, best_end = cur, start, i",
+     "    put(best_start)",
+     "    put(best_end)",
+     "    return best",
+     "",
+     "a = [-1, 4, -2, 5, -9, 3, 3]",
+     "put(max_sub(a, len(a)))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "9": "kadane"
+    },
+    "verifyCode": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def max_sub(a, n):",
+     "    cur, best = a[0], a[0]",
+     "    start = best_start = best_end = 0",
+     "    for i in range(1, n):",
+     "        if a[i] > cur + a[i]:",
+     "            cur, start = a[i], i",
+     "        else:",
+     "            cur += a[i]",
+     "        if cur > best:",
+     "            best, best_start, best_end = cur, start, i",
+     "        if i == 6:",
+     "            print(\"start = \" + str(start) + \", best_start = \" + str(best_start) + \", best_end = \" + str(best_end))",
+     "    return best",
+     "",
+     "a = [-1, 4, -2, 5, -9, 3, 3]",
+     "max_sub(a, len(a))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "start = 5, best_start = 1, best_end = 3",
+    "correct": true
+   },
+   {
+    "text": "start = 5, best_start = 5, best_end = 6",
+    "misconception": "concept-confusion",
+    "whyWrong": "The current run 3 3 sums to 6, which does not beat the earlier best 4 − 2 + 5 = 7, so best_start and best_end stay."
+   },
+   {
+    "text": "start = 1, best_start = 1, best_end = 6",
+    "misconception": "kadane-no-restart",
+    "whyWrong": "After −9 the run total drops below the next element, so the run restarts at index 5."
+   },
+   {
+    "text": "start = 5, best_start = 0, best_end = 3",
+    "misconception": "kadane-all-negative-zero",
+    "whyWrong": "The first element (−1) is dropped as soon as 4 starts a better run at index 1."
+   }
+  ],
+  "explanation": "Runs: 4 starts a new run at index 1 (4 > −1 + 4); 4 −2 5 = 7 is the best so far (indexes 1–3). After −9 the run total is −2, so 3 restarts at index 5; 3 + 3 = 6 < 7. Final: start = 5, best 1–3.",
+  "watchedVars": [
+   "cur",
+   "start",
+   "best"
+  ]
+ },
+ {
+  "id": "msa-019",
+  "subconcepts": [
+   "kadane"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Kadane's algorithm runs on a = 6 −2 −3 4 −1 5. What are here and overall right after index 3 (the 4) is processed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int bestRun(const std::vector<int> &v, int n) {",
+     "    int here = v[0], overall = v[0];",
+     "    for (int i = 1; i < n; i++) {",
+     "        here = std::max(v[i], here + v[i]);",
+     "        overall = std::max(overall, here);",
+     "    }",
+     "    return overall;",
+     "}",
+     "int main() {",
+     "    std::vector<int> v = {6, -2, -3, 4, -1, 5};",
+     "    put(bestRun(v, (int) v.size()));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "kadane"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int bestRun(const std::vector<int> &v, int n) {",
+     "    int here = v[0], overall = v[0];",
+     "    for (int i = 1; i < n; i++) {",
+     "        here = std::max(v[i], here + v[i]);",
+     "        overall = std::max(overall, here);",
+     "        if (i == 3) std::cout << \"here = \" << here << \", \" << \"overall = \" << overall << std::endl;",
+     "    }",
+     "    return overall;",
+     "}",
+     "int main() {",
+     "    std::vector<int> v = {6, -2, -3, 4, -1, 5};",
+     "    bestRun(v, (int) v.size());",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int bestRun(int[] v, int n) {",
+     "        int here = v[0], overall = v[0];",
+     "        for (int i = 1; i < n; i++) {",
+     "            here = Math.max(v[i], here + v[i]);",
+     "            overall = Math.max(overall, here);",
+     "        }",
+     "        return overall;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] v = {6, -2, -3, 4, -1, 5};",
+     "        put(bestRun(v, v.length));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "kadane"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int bestRun(int[] v, int n) {",
+     "        int here = v[0], overall = v[0];",
+     "        for (int i = 1; i < n; i++) {",
+     "            here = Math.max(v[i], here + v[i]);",
+     "            overall = Math.max(overall, here);",
+     "            if (i == 3) System.out.println(\"here = \" + here + \", \" + \"overall = \" + overall);",
+     "        }",
+     "        return overall;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] v = {6, -2, -3, 4, -1, 5};",
+     "        bestRun(v, v.length);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def best_run(v, n):",
+     "    here = overall = v[0]",
+     "    for i in range(1, n):",
+     "        here = max(v[i], here + v[i])",
+     "        overall = max(overall, here)",
+     "    return overall",
+     "",
+     "v = [6, -2, -3, 4, -1, 5]",
+     "put(best_run(v, len(v)))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "8": "kadane"
+    },
+    "verifyCode": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def best_run(v, n):",
+     "    here = overall = v[0]",
+     "    for i in range(1, n):",
+     "        here = max(v[i], here + v[i])",
+     "        overall = max(overall, here)",
+     "        if i == 3:",
+     "            print(\"here = \" + str(here) + \", \" + \"overall = \" + str(overall))",
+     "    return overall",
+     "",
+     "v = [6, -2, -3, 4, -1, 5]",
+     "best_run(v, len(v))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "here = 5, overall = 6",
+    "correct": true
+   },
+   {
+    "text": "here = 4, overall = 6",
+    "misconception": "kadane-no-restart",
+    "whyWrong": "The run is NOT restarted: 1 + 4 = 5 is larger than 4 alone, so the run 6 −2 −3 4 continues."
+   },
+   {
+    "text": "here = 5, overall = 5",
+    "misconception": "concept-confusion",
+    "whyWrong": "overall never decreases; it is still 6 from the first element."
+   },
+   {
+    "text": "here = 4, overall = 4",
+    "misconception": "kadane-all-negative-zero",
+    "whyWrong": "A run is restarted only when its total plus a[i] is smaller than a[i]; that is not the case here."
+   }
+  ],
+  "explanation": "here: 6, then 4, then 1, then max(4, 1 + 4) = 5. overall stays 6 (the first element). Later −1 and 5 lift here to 9.",
+  "watchedVars": [
+   "here",
+   "overall"
+  ]
+ },
+ {
+  "id": "msa-020",
+  "subconcepts": [
+   "kadane"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The program should print 5 9, but prints something else. What is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int maxSub(const std::vector<int> &a, int n) {",
+     "    int cur = a[0], best = a[0];",
+     "    for (int i = 0; i < n; i++) {",
+     "        cur = std::max(a[i], cur + a[i]);",
+     "        best = std::max(best, cur);",
+     "    }",
+     "    return best;",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {5, -9, 1};",
+     "    put(maxSub(a, (int) a.size()));",
+     "    std::vector<int> b = {-3, 7, 2};",
+     "    put(maxSub(b, (int) b.size()));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "kadane"
+    },
+    "bugLine": 10
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int maxSub(int[] a, int n) {",
+     "        int cur = a[0], best = a[0];",
+     "        for (int i = 0; i < n; i++) {",
+     "            cur = Math.max(a[i], cur + a[i]);",
+     "            best = Math.max(best, cur);",
+     "        }",
+     "        return best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {5, -9, 1};",
+     "        put(maxSub(a, a.length));",
+     "        int[] b = {-3, 7, 2};",
+     "        put(maxSub(b, b.length));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "kadane"
+    },
+    "bugLine": 6
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def max_sub(a, n):",
+     "    cur = best = a[0]",
+     "    for i in range(0, n):",
+     "        cur = max(a[i], cur + a[i])",
+     "        best = max(best, cur)",
+     "    return best",
+     "",
+     "a = [5, -9, 1]",
+     "put(max_sub(a, len(a)))",
+     "b = [-3, 7, 2]",
+     "put(max_sub(b, len(b)))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "7": "kadane"
+    },
+    "bugLine": 7
+   }
+  },
+  "options": [
+   {
+    "text": "The loop starts at index 0 although a[0] is already in cur and best, so a[0] is counted twice",
+    "correct": true
+   },
+   {
+    "text": "best must start at 0",
+    "misconception": "kadane-all-negative-zero",
+    "whyWrong": "Starting best at 0 would break all-negative arrays; best = a[0] is right."
+   },
+   {
+    "text": "cur must be reset to 0 whenever it is negative",
+    "misconception": "kadane-all-negative-zero",
+    "whyWrong": "Kadane restarts at the element itself (max(a[i], cur + a[i])), which is already done."
+   },
+   {
+    "text": "The loop should stop at n − 1",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "Then the last element would never be considered."
+   }
+  ],
+  "explanation": "With i starting at 0, the first step computes max(a[0], a[0] + a[0]), doubling a positive first element: 5 becomes 10. Starting at 1 fixes it.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "5 9",
+   "fixed": {
+    "cpp": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int maxSub(const std::vector<int> &a, int n) {",
+     "    int cur = a[0], best = a[0];",
+     "    for (int i = 1; i < n; i++) {",
+     "        cur = std::max(a[i], cur + a[i]);",
+     "        best = std::max(best, cur);",
+     "    }",
+     "    return best;",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {5, -9, 1};",
+     "    put(maxSub(a, (int) a.size()));",
+     "    std::vector<int> b = {-3, 7, 2};",
+     "    put(maxSub(b, (int) b.size()));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int maxSub(int[] a, int n) {",
+     "        int cur = a[0], best = a[0];",
+     "        for (int i = 1; i < n; i++) {",
+     "            cur = Math.max(a[i], cur + a[i]);",
+     "            best = Math.max(best, cur);",
+     "        }",
+     "        return best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {5, -9, 1};",
+     "        put(maxSub(a, a.length));",
+     "        int[] b = {-3, 7, 2};",
+     "        put(maxSub(b, b.length));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def max_sub(a, n):",
+     "    cur = best = a[0]",
+     "    for i in range(1, n):",
+     "        cur = max(a[i], cur + a[i])",
+     "        best = max(best, cur)",
+     "    return best",
+     "",
+     "a = [5, -9, 1]",
+     "put(max_sub(a, len(a)))",
+     "b = [-3, 7, 2]",
+     "put(max_sub(b, len(b)))",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "msa-021",
+  "subconcepts": [
+   "max-crossing-sum",
+   "max-subarray-dc"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "The divide-and-conquer program should print 6 for a = 3 −2 5 −1 −4 2, but it prints a larger number. What is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int cross(const std::vector<int> &a, int lo, int mid, int hi) {",
+     "    int s = 0, left = a[mid];",
+     "    for (int i = mid; i >= lo; i--) {",
+     "        s += a[i];",
+     "        left = std::max(left, s);",
+     "    }",
+     "    s = 0;",
+     "    int right = a[mid + 1];",
+     "    for (int i = mid; i <= hi; i++) {",
+     "        s += a[i];",
+     "        right = std::max(right, s);",
+     "    }",
+     "    return left + right;",
+     "}",
+     "int best(const std::vector<int> &a, int lo, int hi) {",
+     "    if (lo == hi) return a[lo];",
+     "    int mid = (lo + hi) / 2;",
+     "    int l = best(a, lo, mid);",
+     "    int r = best(a, mid + 1, hi);",
+     "    int c = cross(a, lo, mid, hi);",
+     "    return std::max(std::max(l, r), c);",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {3, -2, 5, -1, -4, 2};",
+     "    put(best(a, 0, (int) a.size() - 1));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "max-crossing-sum"
+    },
+    "bugLine": 16
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int cross(int[] a, int lo, int mid, int hi) {",
+     "        int s = 0, left = a[mid];",
+     "        for (int i = mid; i >= lo; i--) {",
+     "            s += a[i];",
+     "            left = Math.max(left, s);",
+     "        }",
+     "        s = 0;",
+     "        int right = a[mid + 1];",
+     "        for (int i = mid; i <= hi; i++) {",
+     "            s += a[i];",
+     "            right = Math.max(right, s);",
+     "        }",
+     "        return left + right;",
+     "    }",
+     "    static int best(int[] a, int lo, int hi) {",
+     "        if (lo == hi) return a[lo];",
+     "        int mid = (lo + hi) / 2;",
+     "        int l = best(a, lo, mid);",
+     "        int r = best(a, mid + 1, hi);",
+     "        int c = cross(a, lo, mid, hi);",
+     "        return Math.max(Math.max(l, r), c);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {3, -2, 5, -1, -4, 2};",
+     "        put(best(a, 0, a.length - 1));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "max-crossing-sum"
+    },
+    "bugLine": 12
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def cross(a, lo, mid, hi):",
+     "    s, left = 0, a[mid]",
+     "    for i in range(mid, lo - 1, -1):",
+     "        s += a[i]",
+     "        left = max(left, s)",
+     "    s, right = 0, a[mid + 1]",
+     "    for i in range(mid, hi + 1):",
+     "        s += a[i]",
+     "        right = max(right, s)",
+     "    return left + right",
+     "",
+     "def best(a, lo, hi):",
+     "    if lo == hi:",
+     "        return a[lo]",
+     "    mid = (lo + hi) // 2",
+     "    l = best(a, lo, mid)",
+     "    r = best(a, mid + 1, hi)",
+     "    c = cross(a, lo, mid, hi)",
+     "    return max(l, r, c)",
+     "",
+     "a = [3, -2, 5, -1, -4, 2]",
+     "put(best(a, 0, len(a) - 1))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "11": "max-crossing-sum"
+    },
+    "bugLine": 11
+   }
+  },
+  "options": [
+   {
+    "text": "The right-hand loop of cross starts at mid instead of mid + 1, so a[mid] is counted in both halves of the crossing sum",
+    "correct": true
+   },
+   {
+    "text": "The crossing sum should be skipped when both halves are positive",
+    "misconception": "max-crossing-forgotten",
+    "whyWrong": "The crossing case is exactly where the best subarray can be; it must always be considered."
+   },
+   {
+    "text": "The left loop should run from lo up to mid",
+    "misconception": "concept-confusion",
+    "whyWrong": "The left part must be a SUFFIX ending at mid, so walking down from mid is right."
+   },
+   {
+    "text": "best should return l + r instead of the maximum",
+    "misconception": "max-subarray-whole-array",
+    "whyWrong": "Adding the two halves' best sums does not describe one contiguous subarray."
+   }
+  ],
+  "explanation": "The crossing subarray is a[i..mid] + a[mid+1..j]. Starting the right loop at mid adds a[mid] a second time, inflating the result.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "6",
+   "fixed": {
+    "cpp": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int cross(const std::vector<int> &a, int lo, int mid, int hi) {",
+     "    int s = 0, left = a[mid];",
+     "    for (int i = mid; i >= lo; i--) {",
+     "        s += a[i];",
+     "        left = std::max(left, s);",
+     "    }",
+     "    s = 0;",
+     "    int right = a[mid + 1];",
+     "    for (int i = mid + 1; i <= hi; i++) {",
+     "        s += a[i];",
+     "        right = std::max(right, s);",
+     "    }",
+     "    return left + right;",
+     "}",
+     "int best(const std::vector<int> &a, int lo, int hi) {",
+     "    if (lo == hi) return a[lo];",
+     "    int mid = (lo + hi) / 2;",
+     "    int l = best(a, lo, mid);",
+     "    int r = best(a, mid + 1, hi);",
+     "    int c = cross(a, lo, mid, hi);",
+     "    return std::max(std::max(l, r), c);",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {3, -2, 5, -1, -4, 2};",
+     "    put(best(a, 0, (int) a.size() - 1));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int cross(int[] a, int lo, int mid, int hi) {",
+     "        int s = 0, left = a[mid];",
+     "        for (int i = mid; i >= lo; i--) {",
+     "            s += a[i];",
+     "            left = Math.max(left, s);",
+     "        }",
+     "        s = 0;",
+     "        int right = a[mid + 1];",
+     "        for (int i = mid + 1; i <= hi; i++) {",
+     "            s += a[i];",
+     "            right = Math.max(right, s);",
+     "        }",
+     "        return left + right;",
+     "    }",
+     "    static int best(int[] a, int lo, int hi) {",
+     "        if (lo == hi) return a[lo];",
+     "        int mid = (lo + hi) / 2;",
+     "        int l = best(a, lo, mid);",
+     "        int r = best(a, mid + 1, hi);",
+     "        int c = cross(a, lo, mid, hi);",
+     "        return Math.max(Math.max(l, r), c);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {3, -2, 5, -1, -4, 2};",
+     "        put(best(a, 0, a.length - 1));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def cross(a, lo, mid, hi):",
+     "    s, left = 0, a[mid]",
+     "    for i in range(mid, lo - 1, -1):",
+     "        s += a[i]",
+     "        left = max(left, s)",
+     "    s, right = 0, a[mid + 1]",
+     "    for i in range(mid + 1, hi + 1):",
+     "        s += a[i]",
+     "        right = max(right, s)",
+     "    return left + right",
+     "",
+     "def best(a, lo, hi):",
+     "    if lo == hi:",
+     "        return a[lo]",
+     "    mid = (lo + hi) // 2",
+     "    l = best(a, lo, mid)",
+     "    r = best(a, mid + 1, hi)",
+     "    c = cross(a, lo, mid, hi)",
+     "    return max(l, r, c)",
+     "",
+     "a = [3, -2, 5, -1, -4, 2]",
+     "put(best(a, 0, len(a) - 1))",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "msa-022",
+  "subconcepts": [
+   "all-negative-case",
+   "kadane"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "For the all-negative array −4 −1 −7 −3 the answer should be −1 (the program prints both answers, -1 3). What is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int maxSub(const std::vector<int> &a, int n) {",
+     "    int cur = 0, best = 0;",
+     "    for (int i = 1; i < n; i++) {",
+     "        cur = std::max(a[i], cur + a[i]);",
+     "        best = std::max(best, cur);",
+     "    }",
+     "    return best;",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {-4, -1, -7, -3};",
+     "    put(maxSub(a, (int) a.size()));",
+     "    std::vector<int> b = {2, -1, 2};",
+     "    put(maxSub(b, (int) b.size()));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "all-negative-case"
+    },
+    "bugLine": 9
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int maxSub(int[] a, int n) {",
+     "        int cur = 0, best = 0;",
+     "        for (int i = 1; i < n; i++) {",
+     "            cur = Math.max(a[i], cur + a[i]);",
+     "            best = Math.max(best, cur);",
+     "        }",
+     "        return best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {-4, -1, -7, -3};",
+     "        put(maxSub(a, a.length));",
+     "        int[] b = {2, -1, 2};",
+     "        put(maxSub(b, b.length));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "all-negative-case"
+    },
+    "bugLine": 5
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def max_sub(a, n):",
+     "    cur = best = 0",
+     "    for i in range(1, n):",
+     "        cur = max(a[i], cur + a[i])",
+     "        best = max(best, cur)",
+     "    return best",
+     "",
+     "a = [-4, -1, -7, -3]",
+     "put(max_sub(a, len(a)))",
+     "b = [2, -1, 2]",
+     "put(max_sub(b, len(b)))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "6": "all-negative-case"
+    },
+    "bugLine": 6
+   }
+  },
+  "options": [
+   {
+    "text": "cur and best start at 0 (the empty subarray), so an all-negative array reports 0; they must start at a[0]",
+    "correct": true
+   },
+   {
+    "text": "cur should be updated with max(0, cur + a[i])",
+    "misconception": "kadane-all-negative-zero",
+    "whyWrong": "That also allows the empty subarray and still gives 0."
+   },
+   {
+    "text": "best should be the minimum, not the maximum",
+    "misconception": "concept-confusion",
+    "whyWrong": "We want the largest sum; −1 is larger than every other non-empty sum."
+   },
+   {
+    "text": "The loop should start at index 0 for negative arrays",
+    "misconception": "concept-confusion",
+    "whyWrong": "The loop already processes every element after the first; the starting values are the problem."
+   }
+  ],
+  "explanation": "With both starting at 0, best can never drop below 0, but every non-empty subarray here is negative. Starting from a[0] (with the loop from index 1) gives −1.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "-1 3",
+   "fixed": {
+    "cpp": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int maxSub(const std::vector<int> &a, int n) {",
+     "    int cur = a[0], best = a[0];",
+     "    for (int i = 1; i < n; i++) {",
+     "        cur = std::max(a[i], cur + a[i]);",
+     "        best = std::max(best, cur);",
+     "    }",
+     "    return best;",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {-4, -1, -7, -3};",
+     "    put(maxSub(a, (int) a.size()));",
+     "    std::vector<int> b = {2, -1, 2};",
+     "    put(maxSub(b, (int) b.size()));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int maxSub(int[] a, int n) {",
+     "        int cur = a[0], best = a[0];",
+     "        for (int i = 1; i < n; i++) {",
+     "            cur = Math.max(a[i], cur + a[i]);",
+     "            best = Math.max(best, cur);",
+     "        }",
+     "        return best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {-4, -1, -7, -3};",
+     "        put(maxSub(a, a.length));",
+     "        int[] b = {2, -1, 2};",
+     "        put(maxSub(b, b.length));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def max_sub(a, n):",
+     "    cur = best = a[0]",
+     "    for i in range(1, n):",
+     "        cur = max(a[i], cur + a[i])",
+     "        best = max(best, cur)",
+     "    return best",
+     "",
+     "a = [-4, -1, -7, -3]",
+     "put(max_sub(a, len(a)))",
+     "b = [2, -1, 2]",
+     "put(max_sub(b, len(b)))",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "msa-023",
+  "subconcepts": [
+   "max-subarray-dc",
+   "max-crossing-sum"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "The program should print 6 for a = 1 −3 4 −1 2 1 −6 5, but prints a smaller number. What is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int cross(const std::vector<int> &a, int lo, int mid, int hi) {",
+     "    int s = 0, left = a[mid];",
+     "    for (int i = mid; i >= lo; i--) {",
+     "        s += a[i];",
+     "        left = std::max(left, s);",
+     "    }",
+     "    s = 0;",
+     "    int right = a[mid + 1];",
+     "    for (int i = mid + 1; i <= hi; i++) {",
+     "        s += a[i];",
+     "        right = std::max(right, s);",
+     "    }",
+     "    return left + right;",
+     "}",
+     "int best(const std::vector<int> &a, int lo, int hi) {",
+     "    if (lo == hi) return a[lo];",
+     "    int mid = (lo + hi) / 2;",
+     "    int l = best(a, lo, mid);",
+     "    int r = best(a, mid + 1, hi);",
+     "    int c = cross(a, lo, mid, hi);",
+     "    return std::max(l, r);",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {1, -3, 4, -1, 2, 1, -6, 5};",
+     "    put(best(a, 0, (int) a.size() - 1));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "28": "max-crossing-sum"
+    },
+    "bugLine": 28
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int cross(int[] a, int lo, int mid, int hi) {",
+     "        int s = 0, left = a[mid];",
+     "        for (int i = mid; i >= lo; i--) {",
+     "            s += a[i];",
+     "            left = Math.max(left, s);",
+     "        }",
+     "        s = 0;",
+     "        int right = a[mid + 1];",
+     "        for (int i = mid + 1; i <= hi; i++) {",
+     "            s += a[i];",
+     "            right = Math.max(right, s);",
+     "        }",
+     "        return left + right;",
+     "    }",
+     "    static int best(int[] a, int lo, int hi) {",
+     "        if (lo == hi) return a[lo];",
+     "        int mid = (lo + hi) / 2;",
+     "        int l = best(a, lo, mid);",
+     "        int r = best(a, mid + 1, hi);",
+     "        int c = cross(a, lo, mid, hi);",
+     "        return Math.max(l, r);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {1, -3, 4, -1, 2, 1, -6, 5};",
+     "        put(best(a, 0, a.length - 1));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "24": "max-crossing-sum"
+    },
+    "bugLine": 24
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def cross(a, lo, mid, hi):",
+     "    s, left = 0, a[mid]",
+     "    for i in range(mid, lo - 1, -1):",
+     "        s += a[i]",
+     "        left = max(left, s)",
+     "    s, right = 0, a[mid + 1]",
+     "    for i in range(mid + 1, hi + 1):",
+     "        s += a[i]",
+     "        right = max(right, s)",
+     "    return left + right",
+     "",
+     "def best(a, lo, hi):",
+     "    if lo == hi:",
+     "        return a[lo]",
+     "    mid = (lo + hi) // 2",
+     "    l = best(a, lo, mid)",
+     "    r = best(a, mid + 1, hi)",
+     "    c = cross(a, lo, mid, hi)",
+     "    return max(l, r)",
+     "",
+     "a = [1, -3, 4, -1, 2, 1, -6, 5]",
+     "put(best(a, 0, len(a) - 1))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "23": "max-crossing-sum"
+    },
+    "bugLine": 23
+   }
+  },
+  "options": [
+   {
+    "text": "best ignores c, the crossing sum, so a best subarray that spans the middle is never found",
+    "correct": true
+   },
+   {
+    "text": "cross should only be computed at the top level",
+    "misconception": "max-crossing-forgotten",
+    "whyWrong": "A subarray can cross the split point at ANY level of the recursion."
+   },
+   {
+    "text": "The base case should return 0 for a single element",
+    "misconception": "kadane-all-negative-zero",
+    "whyWrong": "A one-element range's best subarray is that element itself."
+   },
+   {
+    "text": "mid should be rounded up",
+    "misconception": "concept-confusion",
+    "whyWrong": "Either split works as long as all three candidates are compared."
+   }
+  ],
+  "explanation": "The best run here, 4 −1 2 1 = 6, spans indexes 2–5 and crosses the top split (between 3 and 4). Without c, only the halves' own answers count.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "6",
+   "fixed": {
+    "cpp": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int cross(const std::vector<int> &a, int lo, int mid, int hi) {",
+     "    int s = 0, left = a[mid];",
+     "    for (int i = mid; i >= lo; i--) {",
+     "        s += a[i];",
+     "        left = std::max(left, s);",
+     "    }",
+     "    s = 0;",
+     "    int right = a[mid + 1];",
+     "    for (int i = mid + 1; i <= hi; i++) {",
+     "        s += a[i];",
+     "        right = std::max(right, s);",
+     "    }",
+     "    return left + right;",
+     "}",
+     "int best(const std::vector<int> &a, int lo, int hi) {",
+     "    if (lo == hi) return a[lo];",
+     "    int mid = (lo + hi) / 2;",
+     "    int l = best(a, lo, mid);",
+     "    int r = best(a, mid + 1, hi);",
+     "    int c = cross(a, lo, mid, hi);",
+     "    return std::max(std::max(l, r), c);",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {1, -3, 4, -1, 2, 1, -6, 5};",
+     "    put(best(a, 0, (int) a.size() - 1));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int cross(int[] a, int lo, int mid, int hi) {",
+     "        int s = 0, left = a[mid];",
+     "        for (int i = mid; i >= lo; i--) {",
+     "            s += a[i];",
+     "            left = Math.max(left, s);",
+     "        }",
+     "        s = 0;",
+     "        int right = a[mid + 1];",
+     "        for (int i = mid + 1; i <= hi; i++) {",
+     "            s += a[i];",
+     "            right = Math.max(right, s);",
+     "        }",
+     "        return left + right;",
+     "    }",
+     "    static int best(int[] a, int lo, int hi) {",
+     "        if (lo == hi) return a[lo];",
+     "        int mid = (lo + hi) / 2;",
+     "        int l = best(a, lo, mid);",
+     "        int r = best(a, mid + 1, hi);",
+     "        int c = cross(a, lo, mid, hi);",
+     "        return Math.max(Math.max(l, r), c);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {1, -3, 4, -1, 2, 1, -6, 5};",
+     "        put(best(a, 0, a.length - 1));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def cross(a, lo, mid, hi):",
+     "    s, left = 0, a[mid]",
+     "    for i in range(mid, lo - 1, -1):",
+     "        s += a[i]",
+     "        left = max(left, s)",
+     "    s, right = 0, a[mid + 1]",
+     "    for i in range(mid + 1, hi + 1):",
+     "        s += a[i]",
+     "        right = max(right, s)",
+     "    return left + right",
+     "",
+     "def best(a, lo, hi):",
+     "    if lo == hi:",
+     "        return a[lo]",
+     "    mid = (lo + hi) // 2",
+     "    l = best(a, lo, mid)",
+     "    r = best(a, mid + 1, hi)",
+     "    c = cross(a, lo, mid, hi)",
+     "    return max(l, r, c)",
+     "",
+     "a = [1, -3, 4, -1, 2, 1, -6, 5]",
+     "put(best(a, 0, len(a) - 1))",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "msa-024",
+  "subconcepts": [
+   "kadane",
+   "all-negative-case"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which line starts Kadane's algorithm so that the program prints -2 6 7?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int maxSub(const std::vector<int> &a, int n) {",
+     "    /*__BLANK__*/",
+     "    for (int i = 1; i < n; i++) {",
+     "        cur = std::max(a[i], cur + a[i]);",
+     "        best = std::max(best, cur);",
+     "    }",
+     "    return best;",
+     "}",
+     "int main() {",
+     "    std::vector<int> a0 = {-6, -2, -9};",
+     "    put(maxSub(a0, (int) a0.size()));",
+     "    std::vector<int> a1 = {3, -1, 4};",
+     "    put(maxSub(a1, (int) a1.size()));",
+     "    std::vector<int> a2 = {-1, 7, -2};",
+     "    put(maxSub(a2, (int) a2.size()));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "kadane"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int maxSub(int[] a, int n) {",
+     "        /*__BLANK__*/",
+     "        for (int i = 1; i < n; i++) {",
+     "            cur = Math.max(a[i], cur + a[i]);",
+     "            best = Math.max(best, cur);",
+     "        }",
+     "        return best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a0 = {-6, -2, -9};",
+     "        put(maxSub(a0, a0.length));",
+     "        int[] a1 = {3, -1, 4};",
+     "        put(maxSub(a1, a1.length));",
+     "        int[] a2 = {-1, 7, -2};",
+     "        put(maxSub(a2, a2.length));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "kadane"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def max_sub(a, n):",
+     "    /*__BLANK__*/",
+     "    for i in range(1, n):",
+     "        cur = max(a[i], cur + a[i])",
+     "        best = max(best, cur)",
+     "    return best",
+     "",
+     "a0 = [-6, -2, -9]",
+     "put(max_sub(a0, len(a0)))",
+     "a1 = [3, -1, 4]",
+     "put(max_sub(a1, len(a1)))",
+     "a2 = [-1, 7, -2]",
+     "put(max_sub(a2, len(a2)))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "6": "kadane"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "-2 6 7"
+  },
+  "options": [
+   {
+    "text": "cur = best = a[0]",
+    "correct": true,
+    "code": {
+     "java": "int cur = a[0], best = a[0];",
+     "cpp": "int cur = a[0], best = a[0];",
+     "python": "cur = best = a[0]"
+    }
+   },
+   {
+    "text": "cur = best = 0",
+    "misconception": "kadane-all-negative-zero",
+    "whyWrong": "Starting at 0 stands for the EMPTY subarray, so the all-negative array would give 0 instead of −2.",
+    "code": {
+     "java": "int cur = 0, best = 0;",
+     "cpp": "int cur = 0, best = 0;",
+     "python": "cur = best = 0"
+    }
+   },
+   {
+    "text": "cur = 0; best = a[0]",
+    "misconception": "concept-confusion",
+    "whyWrong": "cur must hold the best run ending at index 0, which is a[0]; starting at 0 drops a[0] from every later run.",
+    "code": {
+     "java": "int cur = 0, best = a[0];",
+     "cpp": "int cur = 0, best = a[0];",
+     "python": "cur, best = 0, a[0]"
+    }
+   },
+   {
+    "text": "cur = best = a[1]",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "The loop starts at index 1, so a[1] would be counted twice and a[0] never.",
+    "code": {
+     "java": "int cur = a[1], best = a[1];",
+     "cpp": "int cur = a[1], best = a[1];",
+     "python": "cur = best = a[1]"
+    }
+   }
+  ],
+  "explanation": "The best run ending at index 0 is a[0] itself, and so is the best so far. The loop then handles indexes 1 … n − 1."
+ },
+ {
+  "id": "msa-025",
+  "subconcepts": [
+   "max-subarray-dc",
+   "max-crossing-sum"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Which expression completes best (the divide-and-conquer combine step) so that the program prints 6 -1?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int cross(const std::vector<int> &a, int lo, int mid, int hi) {",
+     "    int s = 0, left = a[mid];",
+     "    for (int i = mid; i >= lo; i--) {",
+     "        s += a[i];",
+     "        left = std::max(left, s);",
+     "    }",
+     "    s = 0;",
+     "    int right = a[mid + 1];",
+     "    for (int i = mid + 1; i <= hi; i++) {",
+     "        s += a[i];",
+     "        right = std::max(right, s);",
+     "    }",
+     "    return left + right;",
+     "}",
+     "int best(const std::vector<int> &a, int lo, int hi) {",
+     "    if (lo == hi) return a[lo];",
+     "    int mid = (lo + hi) / 2;",
+     "    int l = best(a, lo, mid);",
+     "    int r = best(a, mid + 1, hi);",
+     "    int c = cross(a, lo, mid, hi);",
+     "    return /*__BLANK__*/;",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {1, -3, 4, -1, 2, 1, -6, 5};",
+     "    put(best(a, 0, (int) a.size() - 1));",
+     "    std::vector<int> b = {-3, -5, -1};",
+     "    put(best(b, 0, (int) b.size() - 1));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "28": "max-subarray-dc"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int cross(int[] a, int lo, int mid, int hi) {",
+     "        int s = 0, left = a[mid];",
+     "        for (int i = mid; i >= lo; i--) {",
+     "            s += a[i];",
+     "            left = Math.max(left, s);",
+     "        }",
+     "        s = 0;",
+     "        int right = a[mid + 1];",
+     "        for (int i = mid + 1; i <= hi; i++) {",
+     "            s += a[i];",
+     "            right = Math.max(right, s);",
+     "        }",
+     "        return left + right;",
+     "    }",
+     "    static int best(int[] a, int lo, int hi) {",
+     "        if (lo == hi) return a[lo];",
+     "        int mid = (lo + hi) / 2;",
+     "        int l = best(a, lo, mid);",
+     "        int r = best(a, mid + 1, hi);",
+     "        int c = cross(a, lo, mid, hi);",
+     "        return /*__BLANK__*/;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {1, -3, 4, -1, 2, 1, -6, 5};",
+     "        put(best(a, 0, a.length - 1));",
+     "        int[] b = {-3, -5, -1};",
+     "        put(best(b, 0, b.length - 1));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "24": "max-subarray-dc"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def cross(a, lo, mid, hi):",
+     "    s, left = 0, a[mid]",
+     "    for i in range(mid, lo - 1, -1):",
+     "        s += a[i]",
+     "        left = max(left, s)",
+     "    s, right = 0, a[mid + 1]",
+     "    for i in range(mid + 1, hi + 1):",
+     "        s += a[i]",
+     "        right = max(right, s)",
+     "    return left + right",
+     "",
+     "def best(a, lo, hi):",
+     "    if lo == hi:",
+     "        return a[lo]",
+     "    mid = (lo + hi) // 2",
+     "    l = best(a, lo, mid)",
+     "    r = best(a, mid + 1, hi)",
+     "    c = cross(a, lo, mid, hi)",
+     "    return /*__BLANK__*/",
+     "",
+     "a = [1, -3, 4, -1, 2, 1, -6, 5]",
+     "put(best(a, 0, len(a) - 1))",
+     "b = [-3, -5, -1]",
+     "put(best(b, 0, len(b) - 1))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "23": "max-subarray-dc"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "6 -1"
+  },
+  "options": [
+   {
+    "text": "max(max(l, r), c)",
+    "correct": true,
+    "code": {
+     "java": "Math.max(Math.max(l, r), c)",
+     "cpp": "std::max(std::max(l, r), c)",
+     "python": "max(max(l, r), c)"
+    }
+   },
+   {
+    "text": "max(l, r)",
+    "misconception": "max-crossing-forgotten",
+    "whyWrong": "Without c, a best run that spans the split point is lost: the first array would give 5, not 6.",
+    "code": {
+     "java": "Math.max(l, r)",
+     "cpp": "std::max(l, r)",
+     "python": "max(l, r)"
+    }
+   },
+   {
+    "text": "l + r",
+    "misconception": "max-subarray-whole-array",
+    "whyWrong": "The two halves' best runs are usually not adjacent, so their sum is not one subarray.",
+    "code": {
+     "java": "l + r",
+     "cpp": "l + r",
+     "python": "l + r"
+    }
+   },
+   {
+    "text": "max(l, r) + c",
+    "misconception": "concept-confusion",
+    "whyWrong": "The three are alternatives; the answer is the best of them, not a sum.",
+    "code": {
+     "java": "Math.max(l, r) + c",
+     "cpp": "std::max(l, r) + c",
+     "python": "max(l, r) + c"
+    }
+   }
+  ],
+  "explanation": "The best subarray lies entirely in the left half, entirely in the right half, or across the middle. Taking the maximum of l, r and c covers all three."
+ },
+ {
+  "id": "msa-026",
+  "subconcepts": [
+   "max-crossing-sum",
+   "all-negative-case"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which starting value of left completes cross (the best sum of a[i..mid] for lo ≤ i ≤ mid) so that the program prints 2 -4 2?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int cross(const std::vector<int> &a, int lo, int mid, int hi) {",
+     "    int s = 0, left = /*__BLANK__*/;",
+     "    for (int i = mid; i >= lo; i--) {",
+     "        s += a[i];",
+     "        left = std::max(left, s);",
+     "    }",
+     "    s = 0;",
+     "    int right = a[mid + 1];",
+     "    for (int i = mid + 1; i <= hi; i++) {",
+     "        s += a[i];",
+     "        right = std::max(right, s);",
+     "    }",
+     "    return left + right;",
+     "}",
+     "int best(const std::vector<int> &a, int lo, int hi) {",
+     "    if (lo == hi) return a[lo];",
+     "    int mid = (lo + hi) / 2;",
+     "    int l = best(a, lo, mid);",
+     "    int r = best(a, mid + 1, hi);",
+     "    int c = cross(a, lo, mid, hi);",
+     "    return std::max(std::max(l, r), c);",
+     "}",
+     "int main() {",
+     "    std::vector<int> a0 = {2, -1, 3, -6, 4};",
+     "    put(cross(a0, 0, 2, (int) a0.size() - 1));",
+     "    std::vector<int> a1 = {-2, -3, -1};",
+     "    put(cross(a1, 0, 1, (int) a1.size() - 1));",
+     "    std::vector<int> a2 = {5, -9, 6};",
+     "    put(cross(a2, 0, 1, (int) a2.size() - 1));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "max-crossing-sum"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int cross(int[] a, int lo, int mid, int hi) {",
+     "        int s = 0, left = /*__BLANK__*/;",
+     "        for (int i = mid; i >= lo; i--) {",
+     "            s += a[i];",
+     "            left = Math.max(left, s);",
+     "        }",
+     "        s = 0;",
+     "        int right = a[mid + 1];",
+     "        for (int i = mid + 1; i <= hi; i++) {",
+     "            s += a[i];",
+     "            right = Math.max(right, s);",
+     "        }",
+     "        return left + right;",
+     "    }",
+     "    static int best(int[] a, int lo, int hi) {",
+     "        if (lo == hi) return a[lo];",
+     "        int mid = (lo + hi) / 2;",
+     "        int l = best(a, lo, mid);",
+     "        int r = best(a, mid + 1, hi);",
+     "        int c = cross(a, lo, mid, hi);",
+     "        return Math.max(Math.max(l, r), c);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a0 = {2, -1, 3, -6, 4};",
+     "        put(cross(a0, 0, 2, a0.length - 1));",
+     "        int[] a1 = {-2, -3, -1};",
+     "        put(cross(a1, 0, 1, a1.length - 1));",
+     "        int[] a2 = {5, -9, 6};",
+     "        put(cross(a2, 0, 1, a2.length - 1));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "max-crossing-sum"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def cross(a, lo, mid, hi):",
+     "    s, left = 0, /*__BLANK__*/",
+     "    for i in range(mid, lo - 1, -1):",
+     "        s += a[i]",
+     "        left = max(left, s)",
+     "    s, right = 0, a[mid + 1]",
+     "    for i in range(mid + 1, hi + 1):",
+     "        s += a[i]",
+     "        right = max(right, s)",
+     "    return left + right",
+     "",
+     "def best(a, lo, hi):",
+     "    if lo == hi:",
+     "        return a[lo]",
+     "    mid = (lo + hi) // 2",
+     "    l = best(a, lo, mid)",
+     "    r = best(a, mid + 1, hi)",
+     "    c = cross(a, lo, mid, hi)",
+     "    return max(l, r, c)",
+     "",
+     "a0 = [2, -1, 3, -6, 4]",
+     "put(cross(a0, 0, 2, len(a0) - 1))",
+     "a1 = [-2, -3, -1]",
+     "put(cross(a1, 0, 1, len(a1) - 1))",
+     "a2 = [5, -9, 6]",
+     "put(cross(a2, 0, 1, len(a2) - 1))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "6": "max-crossing-sum"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "2 -4 2"
+  },
+  "options": [
+   {
+    "text": "a[mid]",
+    "correct": true,
+    "code": {
+     "java": "a[mid]",
+     "cpp": "a[mid]",
+     "python": "a[mid]"
+    }
+   },
+   {
+    "text": "0",
+    "misconception": "kadane-all-negative-zero",
+    "whyWrong": "left must be a sum that INCLUDES a[mid]; 0 would allow an empty left part, wrong when every suffix is negative.",
+    "code": {
+     "java": "0",
+     "cpp": "0",
+     "python": "0"
+    }
+   },
+   {
+    "text": "a[lo]",
+    "misconception": "concept-confusion",
+    "whyWrong": "a[lo] on its own is not a suffix ending at mid (unless lo = mid), so it can be too large.",
+    "code": {
+     "java": "a[lo]",
+     "cpp": "a[lo]",
+     "python": "a[lo]"
+    }
+   },
+   {
+    "text": "a[mid + 1]",
+    "misconception": "concept-confusion",
+    "whyWrong": "a[mid + 1] belongs to the RIGHT part; using it as a left starting value can overstate the left sum.",
+    "code": {
+     "java": "a[mid + 1]",
+     "cpp": "a[mid + 1]",
+     "python": "a[mid + 1]"
+    }
+   }
+  ],
+  "explanation": "The first suffix tried is a[mid] itself, so starting left at a[mid] (or −∞) is safe. A start of 0 or a value from outside the suffixes can beat every real suffix and corrupt the crossing sum."
+ },
+ {
+  "id": "msa-027",
+  "subconcepts": [
+   "kadane"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "a has n ≥ 2 elements. What does f(a, n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(a, n):",
+     "    best = a[0] + a[1]",
+     "    for i in range(1, n - 1):",
+     "        best = max(best, a[i] + a[i + 1])",
+     "    return best"
+    ],
+    "lineTags": {
+     "4": "kadane"
+    },
+    "verifyCode": [
+     "def f(a, n):",
+     "    best = a[0] + a[1]",
+     "    for i in range(1, n - 1):",
+     "        best = max(best, a[i] + a[i + 1])",
+     "    return best",
+     "",
+     "print(f([1, 5, 2, 8], 4))",
+     "print(f([-1, -2, -3], 3))",
+     "print(f([9, -10, 9], 3))",
+     "print(f([4, 4], 2))",
+     "print(f([3, 1, 1, 3, 2], 5))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int f(int[] a, int n) {",
+     "        int best = a[0] + a[1];",
+     "        for (int i = 1; i + 1 < n; i++) best = Math.max(best, a[i] + a[i + 1]);",
+     "        return best;",
+     "    }"
+    ],
+    "lineTags": {
+     "3": "kadane"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int f(int[] a, int n) {",
+     "        int best = a[0] + a[1];",
+     "        for (int i = 1; i + 1 < n; i++) best = Math.max(best, a[i] + a[i + 1]);",
+     "        return best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(f(new int[]{1, 5, 2, 8}, 4));",
+     "        System.out.println(f(new int[]{-1, -2, -3}, 3));",
+     "        System.out.println(f(new int[]{9, -10, 9}, 3));",
+     "        System.out.println(f(new int[]{4, 4}, 2));",
+     "        System.out.println(f(new int[]{3, 1, 1, 3, 2}, 5));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int f(const std::vector<int> &a, int n) {",
+     "    int best = a[0] + a[1];",
+     "    for (int i = 1; i + 1 < n; i++) best = std::max(best, a[i] + a[i + 1]);",
+     "    return best;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "kadane"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <vector>",
+     "int f(const std::vector<int> &a, int n) {",
+     "    int best = a[0] + a[1];",
+     "    for (int i = 1; i + 1 < n; i++) best = std::max(best, a[i] + a[i + 1]);",
+     "    return best;",
+     "}",
+     "int main() {",
+     "    std::cout << f(std::vector<int>{1, 5, 2, 8}, 4) << std::endl;",
+     "    std::cout << f(std::vector<int>{-1, -2, -3}, 3) << std::endl;",
+     "    std::cout << f(std::vector<int>{9, -10, 9}, 3) << std::endl;",
+     "    std::cout << f(std::vector<int>{4, 4}, 2) << std::endl;",
+     "    std::cout << f(std::vector<int>{3, 1, 1, 3, 2}, 5) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The largest sum of two ADJACENT elements",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [([1, 5, 2, 8], 4), ([-1, -2, -3], 3), ([9, -10, 9], 3), ([4, 4], 2), ([3, 1, 1, 3, 2], 5)]",
+      "def f(a, n):",
+      "    return max(a[i] + a[i + 1] for i in range(n - 1))",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "The sum of the two largest elements",
+    "misconception": "max-subarray-element-only",
+    "whyWrong": "Only neighbours are added: for 9 −10 9 the answer is −1, not 18.",
+    "code": {
+     "python": [
+      "TESTS = [([1, 5, 2, 8], 4), ([-1, -2, -3], 3), ([9, -10, 9], 3), ([4, 4], 2), ([3, 1, 1, 3, 2], 5)]",
+      "def f(a, n):",
+      "    s = sorted(a)",
+      "    return s[-1] + s[-2]",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "The largest sum of any subarray",
+    "misconception": "concept-confusion",
+    "whyWrong": "Only runs of exactly two elements are considered: for 1 5 2 8 the answer is 10, not 16.",
+    "code": {
+     "python": [
+      "TESTS = [([1, 5, 2, 8], 4), ([-1, -2, -3], 3), ([9, -10, 9], 3), ([4, 4], 2), ([3, 1, 1, 3, 2], 5)]",
+      "def f(a, n):",
+      "    return max(sum(a[i:j]) for i in range(n) for j in range(i + 1, n + 1))",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "Twice the largest element",
+    "misconception": "max-subarray-element-only",
+    "whyWrong": "a[i] + a[i + 1] adds two different positions.",
+    "code": {
+     "python": [
+      "TESTS = [([1, 5, 2, 8], 4), ([-1, -2, -3], 3), ([9, -10, 9], 3), ([4, 4], 2), ([3, 1, 1, 3, 2], 5)]",
+      "def f(a, n):",
+      "    return 2 * max(a)",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "best starts with the first pair and the loop checks every later pair (i, i + 1). This is a window of fixed size 2.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "msa-028",
+  "subconcepts": [
+   "kadane",
+   "all-negative-case"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "a has n ≥ 1 elements. What does f(a, n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(xs, n):",
+     "    run = top = 0",
+     "    for i in range(n):",
+     "        run = max(0, run + xs[i])",
+     "        top = max(top, run)",
+     "    return top"
+    ],
+    "lineTags": {
+     "4": "all-negative-case"
+    },
+    "verifyCode": [
+     "def f(xs, n):",
+     "    run = top = 0",
+     "    for i in range(n):",
+     "        run = max(0, run + xs[i])",
+     "        top = max(top, run)",
+     "    return top",
+     "",
+     "print(f([-2, 1, -3, 4, -1, 2, 1, -5, 4], 9))",
+     "print(f([-3, -1, -4], 3))",
+     "print(f([5, -1, 5], 3))",
+     "print(f([0], 1))",
+     "print(f([-7, 2], 2))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int f(int[] xs, int n) {",
+     "        int run = 0, top = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            run = Math.max(0, run + xs[i]);",
+     "            top = Math.max(top, run);",
+     "        }",
+     "        return top;",
+     "    }"
+    ],
+    "lineTags": {
+     "4": "all-negative-case"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int f(int[] xs, int n) {",
+     "        int run = 0, top = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            run = Math.max(0, run + xs[i]);",
+     "            top = Math.max(top, run);",
+     "        }",
+     "        return top;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(f(new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4}, 9));",
+     "        System.out.println(f(new int[]{-3, -1, -4}, 3));",
+     "        System.out.println(f(new int[]{5, -1, 5}, 3));",
+     "        System.out.println(f(new int[]{0}, 1));",
+     "        System.out.println(f(new int[]{-7, 2}, 2));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int f(const std::vector<int> &xs, int n) {",
+     "    int run = 0, top = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        run = std::max(0, run + xs[i]);",
+     "        top = std::max(top, run);",
+     "    }",
+     "    return top;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "all-negative-case"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <vector>",
+     "int f(const std::vector<int> &xs, int n) {",
+     "    int run = 0, top = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        run = std::max(0, run + xs[i]);",
+     "        top = std::max(top, run);",
+     "    }",
+     "    return top;",
+     "}",
+     "int main() {",
+     "    std::cout << f(std::vector<int>{-2, 1, -3, 4, -1, 2, 1, -5, 4}, 9) << std::endl;",
+     "    std::cout << f(std::vector<int>{-3, -1, -4}, 3) << std::endl;",
+     "    std::cout << f(std::vector<int>{5, -1, 5}, 3) << std::endl;",
+     "    std::cout << f(std::vector<int>{0}, 1) << std::endl;",
+     "    std::cout << f(std::vector<int>{-7, 2}, 2) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The largest subarray sum when the EMPTY subarray (sum 0) is allowed",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [([-2, 1, -3, 4, -1, 2, 1, -5, 4], 9), ([-3, -1, -4], 3), ([5, -1, 5], 3), ([0], 1), ([-7, 2], 2)]",
+      "def f(a, n):",
+      "    return max([0] + [sum(a[i:j]) for i in range(n) for j in range(i + 1, n + 1)])",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "The largest sum of a non-empty subarray",
+    "misconception": "kadane-all-negative-zero",
+    "whyWrong": "For −3 −1 −4 this returns 0, but every non-empty subarray is negative (the top is −1).",
+    "code": {
+     "python": [
+      "TESTS = [([-2, 1, -3, 4, -1, 2, 1, -5, 4], 9), ([-3, -1, -4], 3), ([5, -1, 5], 3), ([0], 1), ([-7, 2], 2)]",
+      "def f(a, n):",
+      "    return max(sum(a[i:j]) for i in range(n) for j in range(i + 1, n + 1))",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "The sum of all positive elements",
+    "misconception": "max-subarray-element-only",
+    "whyWrong": "Positive elements must be consecutive to be added: 5 −1 5 gives 9, not 10.",
+    "code": {
+     "python": [
+      "TESTS = [([-2, 1, -3, 4, -1, 2, 1, -5, 4], 9), ([-3, -1, -4], 3), ([5, -1, 5], 3), ([0], 1), ([-7, 2], 2)]",
+      "def f(a, n):",
+      "    return sum(x for x in a if x > 0)",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "The largest element, or 0 if it is negative",
+    "misconception": "max-subarray-element-only",
+    "whyWrong": "Runs of several elements count: −2 1 −3 4 −1 2 1 −5 4 gives 6.",
+    "code": {
+     "python": [
+      "TESTS = [([-2, 1, -3, 4, -1, 2, 1, -5, 4], 9), ([-3, -1, -4], 3), ([5, -1, 5], 3), ([0], 1), ([-7, 2], 2)]",
+      "def f(a, n):",
+      "    return max(0, max(a))",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Resetting run to 0 means 'start again with an empty run', so the result can never be negative: it is the top sum with the empty subarray allowed.",
+  "verify": {
+   "kind": "compute"
+  },
+  "watchedVars": []
+ },
+ {
+  "id": "msa-029",
+  "subconcepts": [
+   "kadane"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "a has n elements and 1 ≤ k ≤ n. What does f(a, n, k) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(a, n, k):",
+     "    s = sum(a[:k])",
+     "    best = s",
+     "    for i in range(k, n):",
+     "        s += a[i] - a[i - k]",
+     "        best = max(best, s)",
+     "    return best"
+    ],
+    "lineTags": {
+     "5": "kadane"
+    },
+    "verifyCode": [
+     "def f(a, n, k):",
+     "    s = sum(a[:k])",
+     "    best = s",
+     "    for i in range(k, n):",
+     "        s += a[i] - a[i - k]",
+     "        best = max(best, s)",
+     "    return best",
+     "",
+     "print(f([1, 5, 2, 8, -3], 5, 2))",
+     "print(f([4, -1, 6, -9, 9, 1], 6, 3))",
+     "print(f([-2, -1, -3], 3, 1))",
+     "print(f([3, 3, 3], 3, 3))",
+     "print(f([2, 7, -8, 4, 5], 5, 2))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int f(int[] a, int n, int k) {",
+     "        int s = 0;",
+     "        for (int i = 0; i < k; i++) s += a[i];",
+     "        int best = s;",
+     "        for (int i = k; i < n; i++) {",
+     "            s += a[i] - a[i - k];",
+     "            best = Math.max(best, s);",
+     "        }",
+     "        return best;",
+     "    }"
+    ],
+    "lineTags": {
+     "6": "kadane"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int f(int[] a, int n, int k) {",
+     "        int s = 0;",
+     "        for (int i = 0; i < k; i++) s += a[i];",
+     "        int best = s;",
+     "        for (int i = k; i < n; i++) {",
+     "            s += a[i] - a[i - k];",
+     "            best = Math.max(best, s);",
+     "        }",
+     "        return best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(f(new int[]{1, 5, 2, 8, -3}, 5, 2));",
+     "        System.out.println(f(new int[]{4, -1, 6, -9, 9, 1}, 6, 3));",
+     "        System.out.println(f(new int[]{-2, -1, -3}, 3, 1));",
+     "        System.out.println(f(new int[]{3, 3, 3}, 3, 3));",
+     "        System.out.println(f(new int[]{2, 7, -8, 4, 5}, 5, 2));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int f(const std::vector<int> &a, int n, int k) {",
+     "    int s = 0;",
+     "    for (int i = 0; i < k; i++) s += a[i];",
+     "    int best = s;",
+     "    for (int i = k; i < n; i++) {",
+     "        s += a[i] - a[i - k];",
+     "        best = std::max(best, s);",
+     "    }",
+     "    return best;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "kadane"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <vector>",
+     "int f(const std::vector<int> &a, int n, int k) {",
+     "    int s = 0;",
+     "    for (int i = 0; i < k; i++) s += a[i];",
+     "    int best = s;",
+     "    for (int i = k; i < n; i++) {",
+     "        s += a[i] - a[i - k];",
+     "        best = std::max(best, s);",
+     "    }",
+     "    return best;",
+     "}",
+     "int main() {",
+     "    std::cout << f(std::vector<int>{1, 5, 2, 8, -3}, 5, 2) << std::endl;",
+     "    std::cout << f(std::vector<int>{4, -1, 6, -9, 9, 1}, 6, 3) << std::endl;",
+     "    std::cout << f(std::vector<int>{-2, -1, -3}, 3, 1) << std::endl;",
+     "    std::cout << f(std::vector<int>{3, 3, 3}, 3, 3) << std::endl;",
+     "    std::cout << f(std::vector<int>{2, 7, -8, 4, 5}, 5, 2) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The largest sum of exactly k consecutive elements",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [([1, 5, 2, 8, -3], 5, 2), ([4, -1, 6, -9, 9, 1], 6, 3), ([-2, -1, -3], 3, 1), ([3, 3, 3], 3, 3), ([2, 7, -8, 4, 5], 5, 2)]",
+      "def f(a, n, k):",
+      "    return max(sum(a[i:i + k]) for i in range(n - k + 1))",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "The sum of the k largest elements",
+    "misconception": "max-subarray-element-only",
+    "whyWrong": "Only CONSECUTIVE elements are summed: for 2 7 −8 4 5 with k = 2 the answer is 9, not 12.",
+    "code": {
+     "python": [
+      "TESTS = [([1, 5, 2, 8, -3], 5, 2), ([4, -1, 6, -9, 9, 1], 6, 3), ([-2, -1, -3], 3, 1), ([3, 3, 3], 3, 3), ([2, 7, -8, 4, 5], 5, 2)]",
+      "def f(a, n, k):",
+      "    return sum(sorted(a)[-k:])",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "The largest sum of at most k consecutive elements",
+    "misconception": "concept-confusion",
+    "whyWrong": "The window always holds exactly k elements; shorter runs are never considered.",
+    "code": {
+     "python": [
+      "TESTS = [([1, 5, 2, 8, -3], 5, 2), ([4, -1, 6, -9, 9, 1], 6, 3), ([-2, -1, -3], 3, 1), ([3, 3, 3], 3, 3), ([2, 7, -8, 4, 5], 5, 2)]",
+      "def f(a, n, k):",
+      "    return max(sum(a[i:j]) for i in range(n) for j in range(i + 1, min(n, i + k) + 1))",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "The sum of the first k elements",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is only the starting value of s; the loop slides the window to every later position.",
+    "code": {
+     "python": [
+      "TESTS = [([1, 5, 2, 8, -3], 5, 2), ([4, -1, 6, -9, 9, 1], 6, 3), ([-2, -1, -3], 3, 1), ([3, 3, 3], 3, 3), ([2, 7, -8, 4, 5], 5, 2)]",
+      "def f(a, n, k):",
+      "    return sum(a[:k])",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "s holds the sum of a window of k elements; each step adds the new element and drops the one leaving. best keeps the largest window sum: O(n).",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "msa-030",
+  "subconcepts": [
+   "kadane",
+   "all-negative-case"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "a is a non-empty list. What does f(a) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(a):",
+     "    total = sum(a)",
+     "    cur_max = best_max = a[0]",
+     "    cur_min = best_min = a[0]",
+     "    for x in a[1:]:",
+     "        cur_max = max(x, cur_max + x)",
+     "        best_max = max(best_max, cur_max)",
+     "        cur_min = min(x, cur_min + x)",
+     "        best_min = min(best_min, cur_min)",
+     "    if best_max < 0:",
+     "        return best_max",
+     "    return max(best_max, total - best_min)"
+    ],
+    "lineTags": {
+     "12": "kadane"
+    },
+    "verifyCode": [
+     "def f(a):",
+     "    total = sum(a)",
+     "    cur_max = best_max = a[0]",
+     "    cur_min = best_min = a[0]",
+     "    for x in a[1:]:",
+     "        cur_max = max(x, cur_max + x)",
+     "        best_max = max(best_max, cur_max)",
+     "        cur_min = min(x, cur_min + x)",
+     "        best_min = min(best_min, cur_min)",
+     "    if best_max < 0:",
+     "        return best_max",
+     "    return max(best_max, total - best_min)",
+     "",
+     "print(f([5, -3, 5]))",
+     "print(f([1, -2, 3, -2]))",
+     "print(f([-3, -2, -3]))",
+     "print(f([8, -8, 9, -9, 10, -11, 12]))",
+     "print(f([2, -1, 2, -10, 3]))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The largest sum of a non-empty run when the array is treated as CIRCULAR (a run may wrap from the end to the start)",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [([5, -3, 5],), ([1, -2, 3, -2],), ([-3, -2, -3],), ([8, -8, 9, -9, 10, -11, 12],), ([2, -1, 2, -10, 3],)]",
+      "def f(a):",
+      "    n = len(a)",
+      "    return max(sum(a[(i + j) % n] for j in range(length)) for i in range(n) for length in range(1, n + 1))",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "The largest sum of a non-empty run (no wrapping)",
+    "misconception": "concept-confusion",
+    "whyWrong": "For 5 −3 5 the wrapped run 5, 5 (end then start) gives 10, more than any straight run (7).",
+    "code": {
+     "python": [
+      "TESTS = [([5, -3, 5],), ([1, -2, 3, -2],), ([-3, -2, -3],), ([8, -8, 9, -9, 10, -11, 12],), ([2, -1, 2, -10, 3],)]",
+      "def f(a):",
+      "    return max(sum(a[i:j]) for i in range(len(a)) for j in range(i + 1, len(a) + 1))",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "The total minus the smallest element",
+    "misconception": "max-subarray-element-only",
+    "whyWrong": "total − best_min removes the smallest RUN, not the smallest element.",
+    "code": {
+     "python": [
+      "TESTS = [([5, -3, 5],), ([1, -2, 3, -2],), ([-3, -2, -3],), ([8, -8, 9, -9, 10, -11, 12],), ([2, -1, 2, -10, 3],)]",
+      "def f(a):",
+      "    return sum(a) - min(a)",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   },
+   {
+    "text": "The largest circular run, but 0 for an all-negative array",
+    "misconception": "kadane-all-negative-zero",
+    "whyWrong": "When every element is negative the function returns best_max, the largest element (−2), not 0.",
+    "code": {
+     "python": [
+      "TESTS = [([5, -3, 5],), ([1, -2, 3, -2],), ([-3, -2, -3],), ([8, -8, 9, -9, 10, -11, 12],), ([2, -1, 2, -10, 3],)]",
+      "def f(a):",
+      "    n = len(a)",
+      "    b = max(sum(a[(i + j) % n] for j in range(length)) for i in range(n) for length in range(1, n + 1))",
+      "    return max(b, 0)",
+      "for t in TESTS:",
+      "    print(f(*t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "A wrapping run is everything EXCEPT a non-wrapping run in the middle, so its best sum is total − (smallest run sum). The answer is the better of that and the normal Kadane result; an all-negative array is handled separately.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "msa-031",
+  "subconcepts": [
+   "kadane"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "Kadane's algorithm runs on a = 2 −3 1 4 −6 −1 5 −2 3 and prints i each time a new run starts at index i. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int scan(const std::vector<int> &a, int n) {",
+     "    int total = a[0], peak = a[0];",
+     "    for (int i = 1; i < n; i++) {",
+     "        if (a[i] > total + a[i]) {",
+     "            put(i);",
+     "            total = a[i];",
+     "        } else {",
+     "            total += a[i];",
+     "        }",
+     "        peak = std::max(peak, total);",
+     "    }",
+     "    return peak;",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {2, -3, 1, 4, -6, -1, 5, -2, 3};",
+     "    scan(a, (int) a.size());",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "kadane"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int scan(int[] a, int n) {",
+     "        int total = a[0], peak = a[0];",
+     "        for (int i = 1; i < n; i++) {",
+     "            if (a[i] > total + a[i]) {",
+     "                put(i);",
+     "                total = a[i];",
+     "            } else {",
+     "                total += a[i];",
+     "            }",
+     "            peak = Math.max(peak, total);",
+     "        }",
+     "        return peak;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {2, -3, 1, 4, -6, -1, 5, -2, 3};",
+     "        scan(a, a.length);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "kadane"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def scan(a, n):",
+     "    total = peak = a[0]",
+     "    for i in range(1, n):",
+     "        if a[i] > total + a[i]:",
+     "            put(i)",
+     "            total = a[i]",
+     "        else:",
+     "            total += a[i]",
+     "        peak = max(peak, total)",
+     "    return peak",
+     "",
+     "a = [2, -3, 1, 4, -6, -1, 5, -2, 3]",
+     "scan(a, len(a))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "8": "kadane"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 5 6",
+    "correct": true
+   },
+   {
+    "text": "2 3 6 8",
+    "misconception": "kadane-no-restart",
+    "whyWrong": "A run restarts only when the running sum so far is NEGATIVE (a[i] > total + a[i]), not at every positive element."
+   },
+   {
+    "text": "2 5 6 8",
+    "misconception": "concept-confusion",
+    "whyWrong": "The test is on total, the total of the current run, not on the previous element alone."
+   },
+   {
+    "text": "2 6 8",
+    "misconception": "concept-confusion",
+    "whyWrong": "After 5 at index 6 the run total stays positive, so 3 at index 8 extends it."
+   }
+  ],
+  "explanation": "total: 2, −1; at 2, 1 > −1 + 1 restarts (total 1); 5; −1; at 5, −1 > −1 + (−1) restarts (total −1); at 6, 5 > −1 + 5 restarts (total 5); 3; 6. Restarts at 2 5 6.",
+  "watchedVars": [
+   "total",
+   "i"
+  ]
+ },
+ {
+  "id": "msa-032",
+  "subconcepts": [
+   "max-subarray-dc"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "calls counts every call of best. How many calls does best(a, 0, 7) make on an array of 8 elements (the program prints the count)?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int calls = 0;",
+     "int cross(const std::vector<int> &a, int lo, int mid, int hi) {",
+     "    int s = 0, left = a[mid];",
+     "    for (int i = mid; i >= lo; i--) {",
+     "        s += a[i];",
+     "        left = std::max(left, s);",
+     "    }",
+     "    s = 0;",
+     "    int right = a[mid + 1];",
+     "    for (int i = mid + 1; i <= hi; i++) {",
+     "        s += a[i];",
+     "        right = std::max(right, s);",
+     "    }",
+     "    return left + right;",
+     "}",
+     "int best(const std::vector<int> &a, int lo, int hi) {",
+     "    calls++;",
+     "    if (lo == hi) return a[lo];",
+     "    int mid = (lo + hi) / 2;",
+     "    int l = best(a, lo, mid);",
+     "    int r = best(a, mid + 1, hi);",
+     "    int c = cross(a, lo, mid, hi);",
+     "    return std::max(std::max(l, r), c);",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {1, 2, 3, 4, 5, 6, 7, 8};",
+     "    best(a, 0, (int) a.size() - 1);",
+     "    put(calls);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "29": "max-crossing-sum"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int calls = 0;",
+     "    static int cross(int[] a, int lo, int mid, int hi) {",
+     "        int s = 0, left = a[mid];",
+     "        for (int i = mid; i >= lo; i--) {",
+     "            s += a[i];",
+     "            left = Math.max(left, s);",
+     "        }",
+     "        s = 0;",
+     "        int right = a[mid + 1];",
+     "        for (int i = mid + 1; i <= hi; i++) {",
+     "            s += a[i];",
+     "            right = Math.max(right, s);",
+     "        }",
+     "        return left + right;",
+     "    }",
+     "    static int best(int[] a, int lo, int hi) {",
+     "        calls++;",
+     "        if (lo == hi) return a[lo];",
+     "        int mid = (lo + hi) / 2;",
+     "        int l = best(a, lo, mid);",
+     "        int r = best(a, mid + 1, hi);",
+     "        int c = cross(a, lo, mid, hi);",
+     "        return Math.max(Math.max(l, r), c);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {1, 2, 3, 4, 5, 6, 7, 8};",
+     "        best(a, 0, a.length - 1);",
+     "        put(calls);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "25": "max-crossing-sum"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "calls = 0",
+     "",
+     "def cross(a, lo, mid, hi):",
+     "    s, left = 0, a[mid]",
+     "    for i in range(mid, lo - 1, -1):",
+     "        s += a[i]",
+     "        left = max(left, s)",
+     "    s, right = 0, a[mid + 1]",
+     "    for i in range(mid + 1, hi + 1):",
+     "        s += a[i]",
+     "        right = max(right, s)",
+     "    return left + right",
+     "",
+     "def best(a, lo, hi):",
+     "    global calls",
+     "    calls += 1",
+     "    if lo == hi:",
+     "        return a[lo]",
+     "    mid = (lo + hi) // 2",
+     "    l = best(a, lo, mid)",
+     "    r = best(a, mid + 1, hi)",
+     "    c = cross(a, lo, mid, hi)",
+     "    return max(l, r, c)",
+     "",
+     "a = [1, 2, 3, 4, 5, 6, 7, 8]",
+     "best(a, 0, len(a) - 1)",
+     "put(calls)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "26": "max-crossing-sum"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "15",
+    "correct": true
+   },
+   {
+    "text": "8",
+    "misconception": "concept-confusion",
+    "whyWrong": "Besides the 8 one-element base cases, every internal split is a call too: 8 + 4 + 2 + 1."
+   },
+   {
+    "text": "3",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is the DEPTH of the recursion (log₂ 8), not the number of calls."
+   },
+   {
+    "text": "16",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "A recursion tree with 8 leaves has 7 internal nodes: 15 calls in total."
+   }
+  ],
+  "explanation": "Each range of size > 1 splits into two halves, so the call tree is a full binary tree with 8 leaves (ranges of size 1) and 7 internal nodes: 15 calls.",
+  "watchedVars": [
+   "calls"
+  ]
+ },
+ {
+  "id": "msa-033",
+  "subconcepts": [
+   "kadane"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "The program prints every index at which best improves, then the final best. a = −5 3 −1 4 −10 2 8 −1. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int maxSub(const std::vector<int> &a, int n) {",
+     "    int cur = a[0], best = a[0];",
+     "    for (int i = 1; i < n; i++) {",
+     "        cur = std::max(a[i], cur + a[i]);",
+     "        if (cur > best) {",
+     "            best = cur;",
+     "            put(i);",
+     "        }",
+     "    }",
+     "    return best;",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {-5, 3, -1, 4, -10, 2, 8, -1};",
+     "    put(maxSub(a, (int) a.size()));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "kadane"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int maxSub(int[] a, int n) {",
+     "        int cur = a[0], best = a[0];",
+     "        for (int i = 1; i < n; i++) {",
+     "            cur = Math.max(a[i], cur + a[i]);",
+     "            if (cur > best) {",
+     "                best = cur;",
+     "                put(i);",
+     "            }",
+     "        }",
+     "        return best;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {-5, 3, -1, 4, -10, 2, 8, -1};",
+     "        put(maxSub(a, a.length));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "kadane"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "def max_sub(a, n):",
+     "    cur = best = a[0]",
+     "    for i in range(1, n):",
+     "        cur = max(a[i], cur + a[i])",
+     "        if cur > best:",
+     "            best = cur",
+     "            put(i)",
+     "    return best",
+     "",
+     "a = [-5, 3, -1, 4, -10, 2, 8, -1]",
+     "put(max_sub(a, len(a)))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "8": "kadane"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 3 6 10",
+    "correct": true
+   },
+   {
+    "text": "1 3 5 6 10",
+    "misconception": "max-subarray-element-only",
+    "whyWrong": "best improves when the RUN sum ending at i beats it, which need not happen at every positive element (2 at index 5 does not)."
+   },
+   {
+    "text": "1 3 6 17",
+    "misconception": "max-subarray-element-only",
+    "whyWrong": "The final best is a sum of consecutive elements: 2 + 8 = 10, not every positive element."
+   },
+   {
+    "text": "1 3 6",
+    "misconception": "kadane-no-restart",
+    "whyWrong": "After −10 the run restarts at 2; then 2 + 8 = 10 beats the old best 6 at index 6."
+   }
+  ],
+  "explanation": "cur: 3 (best 3 at i = 1), 2, 6 (best 6 at i = 3), −4, 2, 10 (best 10 at i = 6), 9. Output: 1 3 6 10.",
+  "watchedVars": [
+   "cur",
+   "best"
+  ]
+ },
+ {
+  "id": "msa-034",
+  "subconcepts": [
+   "max-subarray-dc",
+   "max-crossing-sum"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "scanned adds up how many elements each call of cross examines (hi − lo + 1). For an array of 16 elements, what does the program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "void put(const char *x) { out += (out.empty() ? \"\" : \" \") + std::string(x); }",
+     "int scanned = 0;",
+     "int cross(const std::vector<int> &a, int lo, int mid, int hi) {",
+     "    scanned += hi - lo + 1;",
+     "    int s = 0, left = a[mid];",
+     "    for (int i = mid; i >= lo; i--) {",
+     "        s += a[i];",
+     "        left = std::max(left, s);",
+     "    }",
+     "    s = 0;",
+     "    int right = a[mid + 1];",
+     "    for (int i = mid + 1; i <= hi; i++) {",
+     "        s += a[i];",
+     "        right = std::max(right, s);",
+     "    }",
+     "    return left + right;",
+     "}",
+     "int best(const std::vector<int> &a, int lo, int hi) {",
+     "    if (lo == hi) return a[lo];",
+     "    int mid = (lo + hi) / 2;",
+     "    int l = best(a, lo, mid);",
+     "    int r = best(a, mid + 1, hi);",
+     "    int c = cross(a, lo, mid, hi);",
+     "    return std::max(std::max(l, r), c);",
+     "}",
+     "int main() {",
+     "    std::vector<int> a = {1, -2, 3, -4, 5, -6, 7, -8, 9, -10, 11, -12, 13, -14, 15, -16};",
+     "    best(a, 0, (int) a.size() - 1);",
+     "    put(scanned);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "29": "max-crossing-sum"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(Object x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int scanned = 0;",
+     "    static int cross(int[] a, int lo, int mid, int hi) {",
+     "        scanned += hi - lo + 1;",
+     "        int s = 0, left = a[mid];",
+     "        for (int i = mid; i >= lo; i--) {",
+     "            s += a[i];",
+     "            left = Math.max(left, s);",
+     "        }",
+     "        s = 0;",
+     "        int right = a[mid + 1];",
+     "        for (int i = mid + 1; i <= hi; i++) {",
+     "            s += a[i];",
+     "            right = Math.max(right, s);",
+     "        }",
+     "        return left + right;",
+     "    }",
+     "    static int best(int[] a, int lo, int hi) {",
+     "        if (lo == hi) return a[lo];",
+     "        int mid = (lo + hi) / 2;",
+     "        int l = best(a, lo, mid);",
+     "        int r = best(a, mid + 1, hi);",
+     "        int c = cross(a, lo, mid, hi);",
+     "        return Math.max(Math.max(l, r), c);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] a = {1, -2, 3, -4, 5, -6, 7, -8, 9, -10, 11, -12, 13, -14, 15, -16};",
+     "        best(a, 0, a.length - 1);",
+     "        put(scanned);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "25": "max-crossing-sum"
+    }
+   },
+   "python": {
+    "code": [
+     "out = []",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "scanned = 0",
+     "",
+     "def cross(a, lo, mid, hi):",
+     "    global scanned",
+     "    scanned += hi - lo + 1",
+     "    s, left = 0, a[mid]",
+     "    for i in range(mid, lo - 1, -1):",
+     "        s += a[i]",
+     "        left = max(left, s)",
+     "    s, right = 0, a[mid + 1]",
+     "    for i in range(mid + 1, hi + 1):",
+     "        s += a[i]",
+     "        right = max(right, s)",
+     "    return left + right",
+     "",
+     "def best(a, lo, hi):",
+     "    if lo == hi:",
+     "        return a[lo]",
+     "    mid = (lo + hi) // 2",
+     "    l = best(a, lo, mid)",
+     "    r = best(a, mid + 1, hi)",
+     "    c = cross(a, lo, mid, hi)",
+     "    return max(l, r, c)",
+     "",
+     "a = [1, -2, 3, -4, 5, -6, 7, -8, 9, -10, 11, -12, 13, -14, 15, -16]",
+     "best(a, 0, len(a) - 1)",
+     "put(scanned)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "26": "max-crossing-sum"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "64",
+    "correct": true
+   },
+   {
+    "text": "16",
+    "misconception": "concept-confusion",
+    "whyWrong": "cross runs at EVERY level of the recursion, and each level examines all 16 elements in total."
+   },
+   {
+    "text": "256",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each level costs n = 16, and there are only log₂ 16 = 4 levels: 64, not 16²."
+   },
+   {
+    "text": "80",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "There are 4 levels of splitting (ranges of 16, 8, 4, 2); ranges of size 1 do not call cross."
+   }
+  ],
+  "explanation": "Level by level: one range of 16, two of 8, four of 4, eight of 2: each level scans 16 elements, and there are log₂ 16 = 4 levels. 16 · 4 = 64, the n log n cost.",
+  "watchedVars": [
+   "scanned"
+  ]
+ }
+]

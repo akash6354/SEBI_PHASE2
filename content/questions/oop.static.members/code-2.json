@@ -1,0 +1,2127 @@
+[
+ {
+  "id": "st-013",
+  "subconcepts": [
+   "static-shared-counter"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "What is Robot's built counter right after the SECOND robot is created?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Robot {",
+     "    static int built = 0;",
+     "    Robot() { built++; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Robot a = new Robot();",
+     "        Robot b = new Robot();",
+     "        Robot c = new Robot();",
+     "        System.out.println(c.built);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "static-shared-counter"
+    },
+    "verifyCode": [
+     "class Robot {",
+     "    static int built = 0;",
+     "    Robot() { built++; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Robot a = new Robot();",
+     "        Robot b = new Robot();",
+     "        System.out.println(Robot.built);",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "class Robot {",
+     "public:",
+     "    static int built;",
+     "    Robot() { built++; }",
+     "};",
+     "int Robot::built = 0;",
+     "int main() {",
+     "    Robot a, b, c;",
+     "    std::cout << c.built << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-shared-counter"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "class Robot {",
+     "public:",
+     "    static int built;",
+     "    Robot() { built++; }",
+     "};",
+     "int Robot::built = 0;",
+     "int main() {",
+     "    Robot a, b;",
+     "    std::cout << Robot::built << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "class Robot:",
+     "    built = 0",
+     "    def __init__(self):",
+     "        Robot.built += 1",
+     "",
+     "a = Robot()",
+     "b = Robot()",
+     "c = Robot()",
+     "print(c.built)"
+    ],
+    "lineTags": {
+     "4": "static-shared-counter"
+    },
+    "verifyCode": [
+     "class Robot:",
+     "    built = 0",
+     "    def __init__(self):",
+     "        Robot.built += 1",
+     "",
+     "a = Robot()",
+     "b = Robot()",
+     "print(Robot.built)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "2",
+    "correct": true
+   },
+   {
+    "text": "1",
+    "misconception": "static-vs-instance",
+    "whyWrong": "built belongs to the CLASS, so both constructions add to the same counter."
+   },
+   {
+    "text": "3",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is after the third robot."
+   },
+   {
+    "text": "0",
+    "misconception": "static-init-repeated",
+    "whyWrong": "The counter is set to 0 only once, not again for each object."
+   }
+  ],
+  "explanation": "A static (class-level) field exists once for the whole class. Each constructor call adds 1 to that single counter: 1, then 2.",
+  "watchedVars": [
+   "built"
+  ]
+ },
+ {
+  "id": "st-014",
+  "subconcepts": [
+   "static-access-via-instance",
+   "static-shared-counter"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "After the three hit() calls, what are Page.hits, a.hits and b.hits?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Page:",
+     "    hits = 0",
+     "    def hit(self):",
+     "        self.hits += 1",
+     "",
+     "a = Page()",
+     "b = Page()",
+     "a.hit()",
+     "a.hit()",
+     "b.hit()",
+     "print(Page.hits + a.hits + b.hits)"
+    ],
+    "lineTags": {
+     "4": "static-access-via-instance"
+    },
+    "verifyCode": [
+     "class Page:",
+     "    hits = 0",
+     "    def hit(self):",
+     "        self.hits += 1",
+     "",
+     "a = Page()",
+     "b = Page()",
+     "a.hit()",
+     "a.hit()",
+     "b.hit()",
+     "print(Page.hits, a.hits, b.hits)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "0 2 1",
+    "correct": true
+   },
+   {
+    "text": "3 3 3",
+    "misconception": "static-shadow-by-instance",
+    "whyWrong": "self.hits += 1 reads the class value but WRITES an instance attribute; the class attribute stays 0."
+   },
+   {
+    "text": "0 0 0",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each call does create or update an instance attribute hits on that object."
+   },
+   {
+    "text": "3 2 1",
+    "misconception": "static-shadow-by-instance",
+    "whyWrong": "Page.hits itself is never assigned; only the instances get their own hits."
+   }
+  ],
+  "explanation": "The first a.hit() reads Page.hits (0) and stores a.hits = 1; the second makes a.hits = 2. b.hit() stores b.hits = 1. Page.hits is untouched: 0.",
+  "watchedVars": [
+   "self.hits"
+  ]
+ },
+ {
+  "id": "st-015",
+  "subconcepts": [
+   "static-shared-counter",
+   "static-method-no-this"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "What are a.interest() and b.interest() right after Account.setRate(0.05) runs?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Account {",
+     "    static double rate = 0.10;",
+     "    double balance;",
+     "    Account(double b) { balance = b; }",
+     "    static void setRate(double r) { rate = r; }",
+     "    double interest() { return balance * rate; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Account a = new Account(100), b = new Account(400);",
+     "        double before = a.interest();",
+     "        Account.setRate(0.05);",
+     "        System.out.println(before + a.interest() + b.interest());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-method-no-this"
+    },
+    "verifyCode": [
+     "class Account {",
+     "    static double rate = 0.10;",
+     "    double balance;",
+     "    Account(double b) { balance = b; }",
+     "    static void setRate(double r) { rate = r; }",
+     "    double interest() { return balance * rate; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Account a = new Account(100), b = new Account(400);",
+     "        double before = a.interest();",
+     "        Account.setRate(0.05);",
+     "        System.out.println(a.interest() + \" \" + b.interest());",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "5.0 20.0",
+    "correct": true
+   },
+   {
+    "text": "10.0 20.0",
+    "misconception": "static-vs-instance",
+    "whyWrong": "rate is one shared field; setRate changes it for EVERY account, a included."
+   },
+   {
+    "text": "5.0 40.0",
+    "misconception": "static-vs-instance",
+    "whyWrong": "b reads the same rate as a: 400 · 0.05 = 20."
+   },
+   {
+    "text": "10.0 40.0",
+    "misconception": "static-init-repeated",
+    "whyWrong": "The static field keeps the value set by setRate; it is not re-initialised to 0.10."
+   }
+  ],
+  "explanation": "setRate is a static method that changes the single class field rate. After it, every account computes balance · 0.05: 100 → 5.0, 400 → 20.0.",
+  "watchedVars": [
+   "rate"
+  ]
+ },
+ {
+  "id": "st-016",
+  "subconcepts": [
+   "static-init-once",
+   "static-shared-counter"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "What are p.id, q.id and Part::made right after q is created?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int nextId() {",
+     "    static int n = 100;",
+     "    return ++n;",
+     "}",
+     "class Part {",
+     "public:",
+     "    static int made;",
+     "    int id;",
+     "    Part() : id(nextId()) { made++; }",
+     "};",
+     "int Part::made = 0;",
+     "int main() {",
+     "    Part p;",
+     "    nextId();",
+     "    Part q;",
+     "    Part r;",
+     "    std::cout << r.id << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-init-once"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "int nextId() {",
+     "    static int n = 100;",
+     "    return ++n;",
+     "}",
+     "class Part {",
+     "public:",
+     "    static int made;",
+     "    int id;",
+     "    Part() : id(nextId()) { made++; }",
+     "};",
+     "int Part::made = 0;",
+     "int main() {",
+     "    Part p;",
+     "    nextId();",
+     "    Part q;",
+     "    std::cout << p.id << \" \" << q.id << \" \" << Part::made << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "101 103 2",
+    "correct": true
+   },
+   {
+    "text": "101 101 2",
+    "misconception": "static-init-repeated",
+    "whyWrong": "A static local is initialised ONCE; later calls continue from the stored n."
+   },
+   {
+    "text": "101 102 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "The direct call nextId() between the two objects also advances n."
+   },
+   {
+    "text": "101 103 3",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "made counts Part objects only: p and q, so 2."
+   }
+  ],
+  "explanation": "n starts at 100 once. p gets 101; the extra nextId() returns 102; q gets 103. Two Parts have been built, so made = 2.",
+  "watchedVars": [
+   "n",
+   "made"
+  ]
+ },
+ {
+  "id": "st-017",
+  "subconcepts": [
+   "static-shared-counter"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Every Visitor should add to one shared total, so the program should print 3. It prints 1. What is wrong?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Visitor {",
+     "    int total = 0;",
+     "    Visitor() { total++; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Visitor a = new Visitor(), b = new Visitor(), c = new Visitor();",
+     "        System.out.println(c.total);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "static-shared-counter"
+    },
+    "bugLine": 2
+   },
+   "python": {
+    "code": [
+     "class Visitor:",
+     "    total = 0",
+     "    def __init__(self):",
+     "        self.total += 1",
+     "",
+     "a, b, c = Visitor(), Visitor(), Visitor()",
+     "print(c.total)"
+    ],
+    "lineTags": {
+     "4": "static-shared-counter"
+    },
+    "bugLine": 4
+   }
+  },
+  "options": [
+   {
+    "text": "The counter is updated per object, not on the class: it must be a class-level (static) counter that the constructor increments",
+    "correct": true
+   },
+   {
+    "text": "The constructor must be called three times on the same object",
+    "misconception": "static-vs-instance",
+    "whyWrong": "Three objects are built; the problem is where the count is stored."
+   },
+   {
+    "text": "total must be reset to 0 in the constructor",
+    "misconception": "static-init-repeated",
+    "whyWrong": "Resetting would make the count 1 every time."
+   },
+   {
+    "text": "Only the last object's count is printed; print a.total instead",
+    "misconception": "static-vs-instance",
+    "whyWrong": "Every object's own counter is 1, so a.total is 1 as well."
+   }
+  ],
+  "explanation": "Java: without static, each Visitor has its own total, which reaches 1. Python: self.total += 1 creates an instance attribute. Making the counter static (Java) or writing Visitor.total += 1 (Python) shares it.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "3",
+   "fixed": {
+    "java": [
+     "class Visitor {",
+     "    static int total = 0;",
+     "    Visitor() { total++; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Visitor a = new Visitor(), b = new Visitor(), c = new Visitor();",
+     "        System.out.println(c.total);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "class Visitor:",
+     "    total = 0",
+     "    def __init__(self):",
+     "        Visitor.total += 1",
+     "",
+     "a, b, c = Visitor(), Visitor(), Visitor()",
+     "print(c.total)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "st-018",
+  "subconcepts": [
+   "static-method-no-this"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "The program should print 2 but does not compile. What is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "class Obj {",
+     "public:",
+     "    static int count;",
+     "    Obj() { count++; }",
+     "    static int total() { return this->count; }",
+     "};",
+     "int Obj::count = 0;",
+     "int main() {",
+     "    Obj a, b;",
+     "    (void)a;",
+     "    (void)b;",
+     "    std::cout << Obj::total() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "static-method-no-this"
+    },
+    "bugLine": 7
+   }
+  },
+  "options": [
+   {
+    "text": "A static member function has no this pointer; it must use the static member directly (count, or Obj::count)",
+    "correct": true
+   },
+   {
+    "text": "count must be made non-static",
+    "misconception": "static-method-uses-instance",
+    "whyWrong": "Then count would not be shared, and a static function could not reach it either."
+   },
+   {
+    "text": "total() must be called on an object, as a.total()",
+    "misconception": "concept-confusion",
+    "whyWrong": "Calling through an object is allowed, but the function still has no this, so the error remains."
+   },
+   {
+    "text": "total() must be declared const",
+    "misconception": "concept-confusion",
+    "whyWrong": "A static member function cannot be const at all; const applies to this, which it does not have."
+   }
+  ],
+  "explanation": "Static member functions belong to the class, not to an object, so there is no this. count is a static member, so total() may simply return count.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "2",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "class Obj {",
+     "public:",
+     "    static int count;",
+     "    Obj() { count++; }",
+     "    static int total() { return count; }",
+     "};",
+     "int Obj::count = 0;",
+     "int main() {",
+     "    Obj a, b;",
+     "    (void)a;",
+     "    (void)b;",
+     "    std::cout << Obj::total() << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  }
+ },
+ {
+  "id": "st-019",
+  "subconcepts": [
+   "static-method-no-this"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Shape.unit() should create a Shape, so the program should print Shape 1. It stops with TypeError. What is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Shape:",
+     "    sides = 1",
+     "",
+     "    @staticmethod",
+     "    def unit(cls):",
+     "        return cls()",
+     "",
+     "s = Shape.unit()",
+     "print(type(s).__name__, s.sides)"
+    ],
+    "lineTags": {
+     "4": "static-method-no-this"
+    },
+    "bugLine": 4
+   }
+  },
+  "options": [
+   {
+    "text": "With @staticmethod nothing is passed for cls; the method needs @classmethod, which passes the class automatically",
+    "correct": true
+   },
+   {
+    "text": "unit must take self instead of cls",
+    "misconception": "static-method-uses-instance",
+    "whyWrong": "No object exists yet; a static method receives neither self nor cls."
+   },
+   {
+    "text": "A class cannot create an object of itself inside its own method",
+    "misconception": "concept-confusion",
+    "whyWrong": "It can; factory methods do exactly that."
+   },
+   {
+    "text": "The decorator must be written after the def line",
+    "misconception": "concept-confusion",
+    "whyWrong": "Decorators go on the line(s) directly above def."
+   }
+  ],
+  "explanation": "@classmethod passes the class as the first argument, so cls() builds a Shape. @staticmethod passes nothing, so unit() is missing cls.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "Shape 1",
+   "fixed": {
+    "python": [
+     "class Shape:",
+     "    sides = 1",
+     "",
+     "    @classmethod",
+     "    def unit(cls):",
+     "        return cls()",
+     "",
+     "s = Shape.unit()",
+     "print(type(s).__name__, s.sides)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "st-020",
+  "subconcepts": [
+   "static-access-via-instance",
+   "static-shared-counter"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "Both counters should reach 2, so the program should print 2 2. It prints 2 0. What is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Meter:",
+     "    reads = 0",
+     "    def read(self):",
+     "        Meter.reads += 1",
+     "",
+     "class Gauge:",
+     "    reads = 0",
+     "    def read(self):",
+     "        self.reads = self.reads + 1",
+     "",
+     "m, g = Meter(), Gauge()",
+     "for _ in range(2):",
+     "    m.read()",
+     "    g.read()",
+     "print(Meter.reads, Gauge.reads)"
+    ],
+    "lineTags": {
+     "9": "static-access-via-instance"
+    },
+    "bugLine": 9
+   }
+  },
+  "options": [
+   {
+    "text": "Gauge.read assigns self.reads, which creates an instance attribute; the class attribute Gauge.reads stays 0. It must assign Gauge.reads",
+    "correct": true
+   },
+   {
+    "text": "Gauge.reads must be set in __init__",
+    "misconception": "static-init-repeated",
+    "whyWrong": "That would create or reset a per-object value, not update the shared one."
+   },
+   {
+    "text": "The loop must call Gauge.read() on the class",
+    "misconception": "concept-confusion",
+    "whyWrong": "read is an instance method; calling it on the class without an object fails."
+   },
+   {
+    "text": "Class attributes cannot be changed after the class is defined",
+    "misconception": "concept-confusion",
+    "whyWrong": "Meter shows that Meter.reads += 1 updates the class attribute fine."
+   }
+  ],
+  "explanation": "Reading self.reads finds the class value, but assigning self.reads = … stores a new attribute on g. Only an assignment to Gauge.reads changes the shared counter.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "2 2",
+   "fixed": {
+    "python": [
+     "class Meter:",
+     "    reads = 0",
+     "    def read(self):",
+     "        Meter.reads += 1",
+     "",
+     "class Gauge:",
+     "    reads = 0",
+     "    def read(self):",
+     "        Gauge.reads = Gauge.reads + 1",
+     "",
+     "m, g = Meter(), Gauge()",
+     "for _ in range(2):",
+     "    m.read()",
+     "    g.read()",
+     "print(Meter.reads, Gauge.reads)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "st-021",
+  "subconcepts": [
+   "static-method-no-this"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "What happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Box {",
+     "    int size = 3;",
+     "    int area() { return size * size; }",
+     "    static int both() { return area() * 2; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(Box.both());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-no-this"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error",
+    "correct": true
+   },
+   {
+    "text": "It prints 18",
+    "misconception": "static-method-uses-instance",
+    "whyWrong": "A static method has no object, so it cannot call the instance method area() without one."
+   },
+   {
+    "text": "It compiles, then throws an exception when both() runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "Java rejects the call at compile time: non-static method cannot be referenced from a static context."
+   }
+  ],
+  "explanation": "both() is static, so there is no this for area() to run on. It would need an object, e.g. new Box().area()."
+ },
+ {
+  "id": "st-022",
+  "subconcepts": [
+   "static-shared-counter"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "What happens when this program is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "class Counter {",
+     "public:",
+     "    static int count;",
+     "    Counter() { count++; }",
+     "};",
+     "int main() {",
+     "    Counter a, b;",
+     "    (void)a;",
+     "    (void)b;",
+     "    std::cout << Counter::count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-shared-counter"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It fails to build: the linker reports an undefined reference to Counter::count",
+    "correct": true
+   },
+   {
+    "text": "It prints 2",
+    "misconception": "static-member-definition-missing",
+    "whyWrong": "Inside the class, static int count; only DECLARES the member; without int Counter::count = 0; outside, no storage exists."
+   },
+   {
+    "text": "It builds, then crashes when count is incremented",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The missing definition is caught when the program is linked, before it can run."
+   }
+  ],
+  "explanation": "Before C++17 inline variables, a non-const static data member needs exactly one definition outside the class: int Counter::count = 0;."
+ },
+ {
+  "id": "st-023",
+  "subconcepts": [
+   "static-access-via-instance"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "What happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Counter {",
+     "    static int total = 2;",
+     "    String name = \"c\";",
+     "    static int getTotal() { return total; }",
+     "    String getName() { return name; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Counter z = null;",
+     "        System.out.println(z.getTotal());",
+     "        System.out.println(z.getName());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "static-access-via-instance"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints 2, then throws NullPointerException",
+    "correct": true
+   },
+   {
+    "text": "It prints 2 and then c",
+    "misconception": "static-null-access-npe",
+    "whyWrong": "getName() is an instance method; calling it needs a real object, and z is null."
+   },
+   {
+    "text": "Compile error: a static method cannot be called through a variable",
+    "misconception": "concept-confusion",
+    "whyWrong": "Java allows z.getTotal() (with a warning); it is compiled as Counter.getTotal()."
+   }
+  ],
+  "explanation": "A static method call through a reference uses only the reference's declared type, so z.getTotal() works even though z is null. z.getName() needs the object and throws."
+ },
+ {
+  "id": "st-024",
+  "subconcepts": [
+   "static-method-no-this"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "What happens when this program runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Temp:",
+     "    unit = \"C\"",
+     "",
+     "    def __init__(self, v):",
+     "        self.v = v",
+     "",
+     "    @staticmethod",
+     "    def label():",
+     "        return str(self.v) + unit",
+     "",
+     "print(Temp(21).label())"
+    ],
+    "lineTags": {
+     "8": "static-method-no-this"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It stops with NameError",
+    "correct": true
+   },
+   {
+    "text": "It prints 21C",
+    "misconception": "static-method-uses-instance",
+    "whyWrong": "A static method receives no self, so the name self does not exist inside label."
+   },
+   {
+    "text": "SyntaxError: a static method cannot use self",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The code is valid syntax; the missing name is only discovered when label() runs."
+   }
+  ],
+  "explanation": "@staticmethod functions get only the arguments passed explicitly. Inside label, self (and the bare name unit) are undefined, so calling it raises NameError."
+ },
+ {
+  "id": "st-025",
+  "subconcepts": [
+   "static-shared-counter"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Which declaration of count compiles and makes the program print 2?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Stats {",
+     "    // declaration of count ?",
+     "    Stats() { count++; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        new Stats();",
+     "        new Stats();",
+     "        System.out.println(Stats.count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-shared-counter"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "static int count = 0;",
+    "correct": true,
+    "code": {
+     "java": [
+      "class Stats {",
+      "    static int count = 0;",
+      "    Stats() { count++; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        new Stats();",
+      "        new Stats();",
+      "        System.out.println(Stats.count);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int static count = 0;",
+    "misconception": "concept-confusion",
+    "whyWrong": "Modifiers such as static come before the type.",
+    "code": {
+     "java": [
+      "class Stats {",
+      "    int static count = 0;",
+      "    Stats() { count++; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        new Stats();",
+      "        new Stats();",
+      "        System.out.println(Stats.count);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static: int count = 0;",
+    "misconception": "concept-confusion",
+    "whyWrong": "Java has no 'static:' sections; each member carries its own modifier.",
+    "code": {
+     "java": [
+      "class Stats {",
+      "    static: int count = 0;",
+      "    Stats() { count++; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        new Stats();",
+      "        new Stats();",
+      "        System.out.println(Stats.count);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static count int = 0;",
+    "misconception": "concept-confusion",
+    "whyWrong": "The type comes before the name: static int count.",
+    "code": {
+     "java": [
+      "class Stats {",
+      "    static count int = 0;",
+      "    Stats() { count++; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        new Stats();",
+      "        new Stats();",
+      "        System.out.println(Stats.count);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "static int count = 0; declares one class-wide counter, reached as Stats.count."
+ },
+ {
+  "id": "st-026",
+  "subconcepts": [
+   "static-shared-counter"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "Which line, after the class, defines the static member so that the program compiles and prints 3?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "class Counter {",
+     "public:",
+     "    static int count;",
+     "    Counter() { count++; }",
+     "};",
+     "// definition of count ?",
+     "int main() {",
+     "    Counter a, b, c;",
+     "    (void)a;",
+     "    (void)b;",
+     "    (void)c;",
+     "    std::cout << Counter::count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-shared-counter"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "int Counter::count = 0;",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "class Counter {",
+      "public:",
+      "    static int count;",
+      "    Counter() { count++; }",
+      "};",
+      "int Counter::count = 0;",
+      "int main() {",
+      "    Counter a, b, c;",
+      "    (void)a;",
+      "    (void)b;",
+      "    (void)c;",
+      "    std::cout << Counter::count << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static int Counter::count = 0;",
+    "misconception": "concept-confusion",
+    "whyWrong": "static is written only on the declaration inside the class; repeating it on the definition is an error.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "class Counter {",
+      "public:",
+      "    static int count;",
+      "    Counter() { count++; }",
+      "};",
+      "static int Counter::count = 0;",
+      "int main() {",
+      "    Counter a, b, c;",
+      "    (void)a;",
+      "    (void)b;",
+      "    (void)c;",
+      "    std::cout << Counter::count << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int Counter.count = 0;",
+    "misconception": "concept-confusion",
+    "whyWrong": "Members are named with ::, not a dot, outside the class.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "class Counter {",
+      "public:",
+      "    static int count;",
+      "    Counter() { count++; }",
+      "};",
+      "int Counter.count = 0;",
+      "int main() {",
+      "    Counter a, b, c;",
+      "    (void)a;",
+      "    (void)b;",
+      "    (void)c;",
+      "    std::cout << Counter::count << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Counter::int count = 0;",
+    "misconception": "concept-confusion",
+    "whyWrong": "The type comes first, then the qualified name: int Counter::count.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "class Counter {",
+      "public:",
+      "    static int count;",
+      "    Counter() { count++; }",
+      "};",
+      "Counter::int count = 0;",
+      "int main() {",
+      "    Counter a, b, c;",
+      "    (void)a;",
+      "    (void)b;",
+      "    (void)c;",
+      "    std::cout << Counter::count << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "A static data member is declared in the class and defined (with storage) exactly once outside it: int Counter::count = 0;."
+ },
+ {
+  "id": "st-027",
+  "subconcepts": [
+   "static-method-no-this"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "Which line, placed above def to_km, is valid Python and makes the program print 2.5?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Conv:",
+     "    # decorator ?",
+     "    def to_km(m):",
+     "        return m / 1000",
+     "",
+     "print(Conv.to_km(2500))"
+    ],
+    "lineTags": {
+     "3": "static-method-no-this"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "@staticmethod",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Conv:",
+      "    @staticmethod",
+      "    def to_km(m):",
+      "        return m / 1000",
+      "",
+      "print(Conv.to_km(2500))"
+     ]
+    }
+   },
+   {
+    "text": "@static method",
+    "misconception": "concept-confusion",
+    "whyWrong": "A decorator is a single expression; two names separated by a space are a syntax error.",
+    "code": {
+     "python": [
+      "class Conv:",
+      "    @static method",
+      "    def to_km(m):",
+      "        return m / 1000",
+      "",
+      "print(Conv.to_km(2500))"
+     ]
+    }
+   },
+   {
+    "text": "static def",
+    "misconception": "concept-confusion",
+    "whyWrong": "Python has no static keyword; the decorator @staticmethod is used instead.",
+    "code": {
+     "python": [
+      "class Conv:",
+      "    static def",
+      "    def to_km(m):",
+      "        return m / 1000",
+      "",
+      "print(Conv.to_km(2500))"
+     ]
+    }
+   },
+   {
+    "text": "@staticmethod:",
+    "misconception": "concept-confusion",
+    "whyWrong": "A decorator line has no colon.",
+    "code": {
+     "python": [
+      "class Conv:",
+      "    @staticmethod:",
+      "    def to_km(m):",
+      "        return m / 1000",
+      "",
+      "print(Conv.to_km(2500))"
+     ]
+    }
+   }
+  ],
+  "explanation": "@staticmethod makes to_km an ordinary function stored on the class, so Conv.to_km(2500) passes 2500 as m."
+ },
+ {
+  "id": "st-028",
+  "subconcepts": [
+   "static-init-once"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Which static initialiser compiles and makes the program print 5?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Config {",
+     "    static int total;",
+     "    // initialiser ?",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(Config.total);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "static-init-once"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "static { total = 5; }",
+    "correct": true,
+    "code": {
+     "java": [
+      "class Config {",
+      "    static int total;",
+      "    static { total = 5; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(Config.total);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static() { total = 5; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "A static initialiser has no parentheses; it is just static { … }.",
+    "code": {
+     "java": [
+      "class Config {",
+      "    static int total;",
+      "    static() { total = 5; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(Config.total);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static void { total = 5; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "It is not a method, so it has no return type or name.",
+    "code": {
+     "java": [
+      "class Config {",
+      "    static int total;",
+      "    static void { total = 5; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(Config.total);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "{ static total = 5; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "static cannot be used inside a block like that; the whole block is marked static.",
+    "code": {
+     "java": [
+      "class Config {",
+      "    static int total;",
+      "    { static total = 5; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(Config.total);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "A static block runs once, when the class is initialised, before Config.total is first read."
+ },
+ {
+  "id": "st-029",
+  "subconcepts": [
+   "static-method-no-this",
+   "static-shared-counter"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which statement completes current() so that the program prints 2 2?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Counter {",
+     "    static int count = 0;",
+     "    Counter() { count++; }",
+     "    static int current() {",
+     "        /*__BLANK__*/",
+     "    }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        new Counter();",
+     "        new Counter();",
+     "        System.out.println(Counter.current() + \" \" + Counter.current());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-no-this"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "2 2"
+  },
+  "options": [
+   {
+    "text": "return Counter.count;",
+    "correct": true,
+    "code": {
+     "java": "return Counter.count;"
+    }
+   },
+   {
+    "text": "return this.count;",
+    "misconception": "static-method-uses-instance",
+    "whyWrong": "A static method has no this, so this does not compile.",
+    "code": {
+     "java": "return this.count;"
+    }
+   },
+   {
+    "text": "return count++;",
+    "misconception": "concept-confusion",
+    "whyWrong": "That also changes the counter: the second call would print 3.",
+    "code": {
+     "java": "return count++;"
+    }
+   },
+   {
+    "text": "return new Counter().count;",
+    "misconception": "concept-confusion",
+    "whyWrong": "Creating a Counter runs the constructor, which adds to count: 3 4.",
+    "code": {
+     "java": "return new Counter().count;"
+    }
+   }
+  ],
+  "explanation": "A static method can read a static field directly (count or Counter.count); it must not touch instance state or create objects as a side effect."
+ },
+ {
+  "id": "st-030",
+  "subconcepts": [
+   "static-shared-counter",
+   "static-access-via-instance"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Which line completes __init__ so that the program prints 2 2 2?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Robot:",
+     "    made = 0",
+     "    def __init__(self, name):",
+     "        self.name = name",
+     "        /*__BLANK__*/",
+     "",
+     "r1, r2 = Robot(\"a\"), Robot(\"b\")",
+     "print(Robot.made, r1.made, r2.made)"
+    ],
+    "lineTags": {
+     "2": "static-shared-counter"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "2 2 2"
+  },
+  "options": [
+   {
+    "text": "Robot.made += 1",
+    "correct": true,
+    "code": {
+     "python": "Robot.made += 1"
+    }
+   },
+   {
+    "text": "self.made += 1",
+    "misconception": "static-shadow-by-instance",
+    "whyWrong": "That gives each robot its own attribute made = 1 and leaves Robot.made at 0: 0 1 1.",
+    "code": {
+     "python": "self.made += 1"
+    }
+   },
+   {
+    "text": "made += 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Inside a method, made is a local name that has no value yet: UnboundLocalError.",
+    "code": {
+     "python": "made += 1"
+    }
+   },
+   {
+    "text": "global made; made += 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "made is a class attribute, not a global variable, so this raises NameError.",
+    "code": {
+     "python": "global made; made += 1"
+    }
+   }
+  ],
+  "explanation": "Assigning through the class name updates the shared attribute; r1.made and r2.made have no attribute of their own, so they read the class value 2."
+ },
+ {
+  "id": "st-031",
+  "subconcepts": [
+   "static-init-once",
+   "static-shared-counter"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which declaration completes log() so that every Logger shares one call counter and the program prints 3?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "class Logger {",
+     "public:",
+     "    int log() {",
+     "        /*__BLANK__*/",
+     "        return ++calls;",
+     "    }",
+     "};",
+     "int main() {",
+     "    Logger a, b;",
+     "    a.log();",
+     "    b.log();",
+     "    std::cout << a.log() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-init-once"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "3"
+  },
+  "options": [
+   {
+    "text": "static int calls = 0;",
+    "correct": true,
+    "code": {
+     "cpp": "static int calls = 0;"
+    }
+   },
+   {
+    "text": "int calls = 0;",
+    "misconception": "static-init-repeated",
+    "whyWrong": "A plain local is created afresh on every call, so log() always returns 1.",
+    "code": {
+     "cpp": "int calls = 0;"
+    }
+   },
+   {
+    "text": "static int calls; calls = 0;",
+    "misconception": "static-init-repeated",
+    "whyWrong": "The assignment runs on every call and resets the counter, so log() returns 1.",
+    "code": {
+     "cpp": "static int calls; calls = 0;"
+    }
+   },
+   {
+    "text": "const int calls = 0;",
+    "misconception": "concept-confusion",
+    "whyWrong": "A const variable cannot be incremented; this does not compile.",
+    "code": {
+     "cpp": "const int calls = 0;"
+    }
+   }
+  ],
+  "explanation": "A static local variable is initialised once and keeps its value between calls, and it is shared by every object, because it belongs to the function."
+ },
+ {
+  "id": "st-032",
+  "subconcepts": [
+   "static-access-via-instance"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Which expression, in place of Counter.count, makes the program print exactly the same?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Counter {",
+     "    static int count = 0;",
+     "    Counter() { count++; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Counter c = new Counter();",
+     "        new Counter();",
+     "        System.out.println(Counter.count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "static-access-via-instance"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "c.count",
+    "correct": true,
+    "code": {
+     "java": [
+      "class Counter {",
+      "    static int count = 0;",
+      "    Counter() { count++; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Counter c = new Counter();",
+      "        new Counter();",
+      "        System.out.println(c.count);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Counter.count + 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "That prints 3, not the 2 objects counted.",
+    "code": {
+     "java": [
+      "class Counter {",
+      "    static int count = 0;",
+      "    Counter() { count++; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Counter c = new Counter();",
+      "        new Counter();",
+      "        System.out.println(Counter.count + 1);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "this.count",
+    "misconception": "static-method-uses-instance",
+    "whyWrong": "main is static and has no this; this does not compile.",
+    "code": {
+     "java": [
+      "class Counter {",
+      "    static int count = 0;",
+      "    Counter() { count++; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Counter c = new Counter();",
+      "        new Counter();",
+      "        System.out.println(this.count);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "c.count()",
+    "misconception": "concept-confusion",
+    "whyWrong": "count is a field, not a method; this does not compile.",
+    "code": {
+     "java": [
+      "class Counter {",
+      "    static int count = 0;",
+      "    Counter() { count++; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        Counter c = new Counter();",
+      "        new Counter();",
+      "        System.out.println(c.count());",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "A static field can be read through any reference of the class (c.count); it is the same single variable as Counter.count."
+ },
+ {
+  "id": "st-033",
+  "subconcepts": [
+   "static-access-via-instance",
+   "static-shared-counter"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Which line, in place of Shop.total += 1, makes the program print exactly the same?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Shop:",
+     "    total = 0",
+     "    def sell(self):",
+     "        Shop.total += 1",
+     "",
+     "a, b = Shop(), Shop()",
+     "a.sell()",
+     "b.sell()",
+     "b.sell()",
+     "print(Shop.total)"
+    ],
+    "lineTags": {
+     "2": "static-shared-counter"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "type(self).total += 1",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Shop:",
+      "    total = 0",
+      "    def sell(self):",
+      "        type(self).total += 1",
+      "",
+      "a, b = Shop(), Shop()",
+      "a.sell()",
+      "b.sell()",
+      "b.sell()",
+      "print(Shop.total)"
+     ]
+    }
+   },
+   {
+    "text": "self.total += 1",
+    "misconception": "static-shadow-by-instance",
+    "whyWrong": "That creates instance attributes; Shop.total stays 0.",
+    "code": {
+     "python": [
+      "class Shop:",
+      "    total = 0",
+      "    def sell(self):",
+      "        self.total += 1",
+      "",
+      "a, b = Shop(), Shop()",
+      "a.sell()",
+      "b.sell()",
+      "b.sell()",
+      "print(Shop.total)"
+     ]
+    }
+   },
+   {
+    "text": "total += 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "total is not a local or global name inside the method: UnboundLocalError.",
+    "code": {
+     "python": [
+      "class Shop:",
+      "    total = 0",
+      "    def sell(self):",
+      "        total += 1",
+      "",
+      "a, b = Shop(), Shop()",
+      "a.sell()",
+      "b.sell()",
+      "b.sell()",
+      "print(Shop.total)"
+     ]
+    }
+   },
+   {
+    "text": "self.__class__.total = 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "That sets the class attribute to 1 each time instead of adding: it prints 1.",
+    "code": {
+     "python": [
+      "class Shop:",
+      "    total = 0",
+      "    def sell(self):",
+      "        self.__class__.total = 1",
+      "",
+      "a, b = Shop(), Shop()",
+      "a.sell()",
+      "b.sell()",
+      "b.sell()",
+      "print(Shop.total)"
+     ]
+    }
+   }
+  ],
+  "explanation": "type(self) (or self.__class__) is the class Shop, so type(self).total += 1 updates the same class attribute."
+ },
+ {
+  "id": "st-034",
+  "subconcepts": [
+   "static-access-via-instance",
+   "static-method-no-this"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Which expression, in place of Seq::next(), makes the program print exactly the same?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "class Seq {",
+     "public:",
+     "    static int n;",
+     "    static int next() { return ++n; }",
+     "};",
+     "int Seq::n = 0;",
+     "int main() {",
+     "    Seq s;",
+     "    (void)s;",
+     "    Seq::next();",
+     "    std::cout << Seq::next() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "static-method-no-this"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "s.next()",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "class Seq {",
+      "public:",
+      "    static int n;",
+      "    static int next() { return ++n; }",
+      "};",
+      "int Seq::n = 0;",
+      "int main() {",
+      "    Seq s;",
+      "    (void)s;",
+      "    Seq::next();",
+      "    std::cout << s.next() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "next()",
+    "misconception": "concept-confusion",
+    "whyWrong": "Outside the class there is no free function next; the name must be qualified or called through an object.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "class Seq {",
+      "public:",
+      "    static int n;",
+      "    static int next() { return ++n; }",
+      "};",
+      "int Seq::n = 0;",
+      "int main() {",
+      "    Seq s;",
+      "    (void)s;",
+      "    Seq::next();",
+      "    std::cout << next() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Seq::n + 2",
+    "misconception": "static-vs-instance",
+    "whyWrong": "That reads n (1) and adds 2 without calling next(): it prints 3, while next() prints 2.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "class Seq {",
+      "public:",
+      "    static int n;",
+      "    static int next() { return ++n; }",
+      "};",
+      "int Seq::n = 0;",
+      "int main() {",
+      "    Seq s;",
+      "    (void)s;",
+      "    Seq::next();",
+      "    std::cout << Seq::n + 2 << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "this->next()",
+    "misconception": "static-method-uses-instance",
+    "whyWrong": "main is not a member function, so there is no this.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "class Seq {",
+      "public:",
+      "    static int n;",
+      "    static int next() { return ++n; }",
+      "};",
+      "int Seq::n = 0;",
+      "int main() {",
+      "    Seq s;",
+      "    (void)s;",
+      "    Seq::next();",
+      "    std::cout << this->next() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "A static member function can be called through the class (Seq::next()) or through any object (s.next()); both run the same function on the shared n."
+ },
+ {
+  "id": "st-035",
+  "subconcepts": [
+   "static-init-once"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Which declarations make the program print exactly the same?",
+  "variants": {
+   "java": {
+    "code": [
+     "class S {",
+     "    static int a = 1;",
+     "    static int b = a + 1;",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(S.b);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-init-once"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "static int a;\nstatic int b;\nstatic { a = 1; b = a + 1; }",
+    "correct": true,
+    "code": {
+     "java": [
+      "class S {",
+      "    static int a;",
+      "    static int b;",
+      "    static { a = 1; b = a + 1; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(S.b);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static int b = a + 1;\nstatic int a = 1;",
+    "misconception": "java-static-init-order",
+    "whyWrong": "Static initialisers run in textual order; using a before its declaration is an illegal forward reference, a compile error.",
+    "code": {
+     "java": [
+      "class S {",
+      "    static int b = a + 1;",
+      "    static int a = 1;",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(S.b);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int a = 1;\nstatic int b = a + 1;",
+    "misconception": "static-vs-instance",
+    "whyWrong": "A static initialiser cannot read the instance field a: compile error.",
+    "code": {
+     "java": [
+      "class S {",
+      "    int a = 1;",
+      "    static int b = a + 1;",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(S.b);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static int a = 1;\nint b = a + 1;",
+    "misconception": "static-vs-instance",
+    "whyWrong": "b is now an instance field, so S.b (static access) does not compile.",
+    "code": {
+     "java": [
+      "class S {",
+      "    static int a = 1;",
+      "    int b = a + 1;",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(S.b);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Both versions initialise a and then b, once, when class S is initialised; S.b is 2."
+ },
+ {
+  "id": "st-036",
+  "subconcepts": [
+   "static-shared-counter",
+   "static-access-via-instance"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "What does this program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Tally:",
+     "    count = 0",
+     "    def __init__(self):",
+     "        Tally.count += 1",
+     "        self.no = Tally.count",
+     "",
+     "x, y, z = Tally(), Tally(), Tally()",
+     "print(x.no, y.no, z.no, x.count)"
+    ],
+    "lineTags": {
+     "4": "static-shared-counter"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 3 3",
+    "correct": true
+   },
+   {
+    "text": "1 1 1 1",
+    "misconception": "static-vs-instance",
+    "whyWrong": "Tally.count is one shared counter; each object sees it after the previous increments."
+   },
+   {
+    "text": "1 2 3 1",
+    "misconception": "static-shadow-by-instance",
+    "whyWrong": "x has no count of its own, so x.count reads the class attribute, which is now 3."
+   },
+   {
+    "text": "3 3 3 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "self.no copies the counter's value at construction time; later increments do not change it."
+   }
+  ],
+  "explanation": "Each constructor adds 1 to the shared Tally.count and stores the current value in self.no: 1, 2, 3. x.count finds no instance attribute and reads Tally.count = 3."
+ },
+ {
+  "id": "st-037",
+  "subconcepts": [
+   "static-shared-counter",
+   "static-method-no-this"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "What does this program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Item {",
+     "    static int next = 1;",
+     "    final int id;",
+     "    Item() { id = next++; }",
+     "    static void reset() { next = 1; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Item a = new Item(), b = new Item();",
+     "        Item.reset();",
+     "        Item c = new Item();",
+     "        System.out.println(a.id + \" \" + b.id + \" \" + c.id + \" \" + Item.next);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-method-no-this"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 1 2",
+    "correct": true
+   },
+   {
+    "text": "1 2 3 4",
+    "misconception": "static-init-repeated",
+    "whyWrong": "reset() sets the shared next back to 1 before c is created."
+   },
+   {
+    "text": "1 1 1 2",
+    "misconception": "static-vs-instance",
+    "whyWrong": "next is shared: a takes 1, b takes 2."
+   },
+   {
+    "text": "1 2 1 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "next++ hands out the current value and THEN increments, so after c, next is 2."
+   }
+  ],
+  "explanation": "a.id = 1 and b.id = 2 (next becomes 3). reset() sets the shared next to 1, so c.id = 1 and next becomes 2."
+ }
+]
