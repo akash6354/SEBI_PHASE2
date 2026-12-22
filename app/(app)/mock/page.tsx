@@ -3,7 +3,6 @@ import { desc, eq } from "drizzle-orm";
 import { requireUser } from "@/lib/identity";
 import { db, schema } from "@/lib/db";
 import { readExamConfig, paper } from "@/lib/exam-config";
-import { StartMockButton } from "./start-mock";
 import { projectedScore } from "@/lib/analytics/projection";
 
 export const metadata = { title: "Mocks" };
@@ -29,17 +28,17 @@ export default async function MockIndex() {
         <div className="rounded-xl border p-4">
           <p className="font-semibold">Paper 2 — full mock</p>
           <p className="mb-3 text-sm text-muted-foreground">{mcq?.questions} MCQs · {p2.durationMinutes} min · +{mcq?.marksPerQuestion} / −{mcq?.negativeMarking} · no feedback until you submit. Format from the exam config ({cfg.activeMockFormat}).</p>
-          <StartMockButton kind="paper2">Start Paper 2 mock</StartMockButton>
+          <Link href="/exam/start?kind=paper2" className="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-sm text-primary-foreground">Start Paper 2 mock</Link>
         </div>
         <div className="rounded-xl border p-4">
           <p className="font-semibold">Paper 1 — full mock</p>
           <p className="mb-3 text-sm text-muted-foreground">{p1.sections.map((s) => `${s.title} ${s.marks}`).join(" · ")} · {p1.durationMinutes} min, typed.</p>
-          <Link href="/mock/paper1" className="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-sm text-primary-foreground">Start Paper 1 mock</Link>
+          <Link href="/exam/start?kind=paper1" className="inline-flex h-8 items-center rounded-lg bg-primary px-3 text-sm text-primary-foreground">Start Paper 1 mock</Link>
         </div>
         <div className="rounded-xl border p-4">
           <p className="font-semibold">Weekly test {today === cfg.weeklyTest.dayOfWeek && <span className="ml-1 rounded-full bg-primary/15 px-2 text-xs text-primary">due today</span>}</p>
           <p className="mb-3 text-sm text-muted-foreground">{cfg.weeklyTest.questions} mixed questions · {cfg.weeklyTest.durationMinutes} min.</p>
-          <StartMockButton kind="weekly" variant="outline">Start weekly test</StartMockButton>
+          <Link href="/exam/start?kind=weekly" className="inline-flex h-8 items-center rounded-lg border px-3 text-sm hover:bg-muted">Start weekly test</Link>
         </div>
         <div className="rounded-xl border p-4">
           <p className="font-semibold">Coding mock</p>
@@ -54,7 +53,7 @@ export default async function MockIndex() {
             const s = m.score as { marks?: number; maxMarks?: number; percent?: number; total?: number; max?: number } | null;
             return (
               <li key={m.id} className="flex flex-wrap items-center gap-2 py-2">
-                <Link href={m.kind === "paper1" ? `/mock/paper1?id=${m.id}` : `/mock/${m.id}`} className="font-medium hover:underline">{m.kind === "paper1" ? "Paper 1" : m.kind === "weekly" ? "Weekly test" : "Paper 2"}</Link>
+                <Link href={!m.submittedAt ? `/exam/${m.id}` : m.kind === "paper1" ? `/mock/paper1?id=${m.id}` : `/mock/${m.id}`} className="font-medium hover:underline">{m.kind === "paper1" ? "Paper 1" : m.kind === "weekly" ? "Weekly test" : "Paper 2"}</Link>
                 <span className="text-muted-foreground">{m.startedAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
                 <span className="ml-auto">{m.submittedAt ? (s?.percent !== undefined ? `${s.marks?.toFixed(2)}/${s.maxMarks} (${s.percent.toFixed(1)}%)` : s?.total !== undefined ? `${s.total}/${s.max}` : "submitted") : "in progress"}</span>
               </li>

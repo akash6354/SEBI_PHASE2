@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { inArray } from "drizzle-orm";
 import { requireUser } from "@/lib/identity";
-import { db, schema } from "@/lib/db";
 import { refreshPaper1Score } from "@/lib/mocks/paper1";
-import { Paper1Exam, StartPaper1 } from "./paper1-exam";
+import { redirect } from "next/navigation";
 
 export const metadata = { title: "Paper 1 mock" };
 
@@ -11,15 +9,10 @@ export default async function Paper1MockPage({ searchParams }: PageProps<"/mock/
   const user = await requireUser();
   const sp = await searchParams;
   const id = typeof sp.id === "string" ? sp.id : null;
-  if (!id) return <StartPaper1 />;
+  if (!id) redirect("/exam/start?kind=paper1");
   const m = await refreshPaper1Score(user, id);
   if (!m) return <p>Mock not found.</p>;
-  const tasks = await db.select().from(schema.writingTasks).where(inArray(schema.writingTasks.id, m.questionIds));
-  const snap = m.configSnapshot as { durationMinutes: number; sections: { kind: string; title: string; marks: number; suggestedMinutes?: number }[] };
-  if (!m.submittedAt) {
-    const left = Math.max(0, Math.round(snap.durationMinutes * 60 - (Date.now() - m.startedAt.getTime()) / 1000));
-    return <Paper1Exam id={id} secondsLeft={left} sections={snap.sections} tasks={tasks.map((t) => ({ id: t.id, kind: t.kind, content: t.content }))} />;
-  }
+  if (!m.submittedAt) redirect(`/exam/${id}`);
   const s = m.score as { total?: number; max: number; percent?: number; pending?: boolean; passedCutoff?: boolean; sections: { taskId: string; kind: string; submissionId: number; score: number | null; max: number }[] };
   return (
     <div className="mx-auto max-w-3xl space-y-4">

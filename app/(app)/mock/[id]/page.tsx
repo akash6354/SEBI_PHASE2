@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/identity";
 import { getMock, mockQuestions, type MockAnswer, type MockScore } from "@/lib/mocks/paper2";
-import { MockExam } from "./mock-exam";
 import { cn } from "@/lib/utils";
 import { ExplanationText } from "@/components/explanation-text";
 
@@ -22,11 +21,8 @@ export default async function MockPage({ params }: PageProps<"/mock/[id]">) {
   const m = await getMock(user, id);
   if (!m || m.kind === "paper1") notFound();
   const snap = m.configSnapshot as { durationMinutes: number; marksPerQuestion: number; negativeMarking: number; kind: string; requested: number; questions: number };
-  if (!m.submittedAt) {
-    const qs = await mockQuestions(id, m.questionIds, false);
-    const elapsed = (Date.now() - m.startedAt.getTime()) / 1000;
-    return <MockExam id={id} title={snap.kind === "weekly" ? "Weekly test" : "Paper 2 mock"} questions={qs} answers={m.answers as Record<string, MockAnswer>} secondsLeft={Math.max(0, Math.round(snap.durationMinutes * 60 - elapsed))} marks={snap.marksPerQuestion} negative={snap.negativeMarking} />;
-  }
+  // A running attempt lives in the exam hall (no app navigation).
+  if (!m.submittedAt) redirect(`/exam/${id}`);
   const s = m.score as MockScore;
   const a = m.analysis as Analysis;
   const qs = await mockQuestions(id, m.questionIds, true);
