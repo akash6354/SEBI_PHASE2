@@ -20,22 +20,23 @@ export function TodayPlan({ date, items, completed }: { date: string; items: Pla
     void toggle(it.id, true);
     router.push(`/practice/${id}?back=/dashboard`);
   };
+  const doneN = Object.values(done).filter(Boolean).length;
   return (
-    <div className="rounded-xl border p-4">
-      <div className="mb-2 flex items-center gap-2">
-        <p className="text-sm font-semibold">Today&apos;s plan</p>
-        <span className="text-xs text-muted-foreground">{Object.values(done).filter(Boolean).length}/{items.length} · ~{total} min</span>
-        <Link href="/plan" className="ml-auto text-xs underline">Year plan</Link>
+    <section>
+      <div className="mb-2 flex flex-wrap items-baseline gap-x-3">
+        <h2 className="font-serif text-xl font-semibold">Today&apos;s plan</h2>
+        <span className="order-3 w-full text-sm text-muted-foreground sm:order-none sm:w-auto">{doneN} of {items.length} done, about {total} minutes</span>
+        <Link href="/plan" className="ml-auto text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">Year plan</Link>
       </div>
-      <ul className="divide-y">
+      <ul className="divide-y rounded-xl border bg-card">
         {items.map((it) => (
-          <li key={it.id} className="flex items-center gap-2 py-1.5 text-sm">
-            <input type="checkbox" aria-label={`Done: ${it.title}`} checked={!!done[it.id]} onChange={(e) => toggle(it.id, e.target.checked)} />
-            <button onClick={() => start(it)} className={cn("text-left hover:underline", done[it.id] && "text-muted-foreground line-through")}>{it.title}</button>
-            <span className="ml-auto text-xs text-muted-foreground">{it.minutes}m</span>
+          <li key={it.id} className="flex items-center gap-3 px-4 py-2.5">
+            <input type="checkbox" className="size-4 shrink-0 accent-[var(--primary)]" aria-label={`Done: ${it.title}`} checked={!!done[it.id]} onChange={(e) => toggle(it.id, e.target.checked)} />
+            <button onClick={() => start(it)} className={cn("min-w-0 flex-1 truncate text-left hover:underline", done[it.id] && "text-muted-foreground line-through")}>{it.title}</button>
+            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{it.minutes} min</span>
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
