@@ -68,9 +68,24 @@ export function LessonShell({
   }, [nodeId]);
 
   const idx = shown.findIndex((s) => s.id === active);
+  const prev = idx > 0 ? shown[idx - 1] : null;
+  const next = idx >= 0 && idx < shown.length - 1 ? shown[idx + 1] : null;
+
+  // Left/right arrow keys move between sections (ignored while typing).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.altKey || e.ctrlKey || e.metaKey || t?.closest("input,textarea,select,[contenteditable=true]")) return;
+      if (e.key === "ArrowRight" && next) setActive(next.id);
+      if (e.key === "ArrowLeft" && prev) setActive(prev.id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [next, prev, setActive]);
+
   return (
     <LessonCtx.Provider value={{ nodeId, active, setActive, opened, stepped, markExample, visible }}>
-      <div id="lesson-top" className="scrollbar-none flex gap-1 overflow-x-auto pb-2 no-print" role="tablist" aria-label="Lesson sections">
+      <div id="lesson-top" className="scrollbar-none -mx-1 flex gap-1 overflow-x-auto border-b px-1 no-print" role="tablist" aria-label="Lesson sections">
         {shown.map((s, i) => (
           <button
             key={s.id}
@@ -78,19 +93,28 @@ export function LessonShell({
             aria-selected={active === s.id}
             onClick={() => setActive(s.id)}
             className={cn(
-              "flex shrink-0 items-center gap-1 rounded-full border px-3 py-1 text-xs",
-              active === s.id ? "border-primary bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted",
+              "-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2 text-sm",
+              active === s.id ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
-            {opened.has(s.id) && <CheckCircle2 className="size-3 text-ok" aria-label="opened" />}
-            {i + 1}. {s.title}
+            {opened.has(s.id) ? <CheckCircle2 className="size-3.5 text-ok" aria-label="read" /> : <span className="text-xs tabular-nums text-muted-foreground">{i + 1}</span>}
+            {s.title}
           </button>
         ))}
       </div>
       <div className="prose-lesson">{children}</div>
-      <div className="mt-6 flex justify-between no-print">
-        <Button variant="outline" size="sm" disabled={idx <= 0} onClick={() => setActive(shown[idx - 1].id)}><ChevronLeft /> Previous</Button>
-        <Button variant="outline" size="sm" disabled={idx >= shown.length - 1} onClick={() => setActive(shown[idx + 1].id)}>Next <ChevronRight /></Button>
+      <div className="mt-8 flex items-stretch gap-3 border-t pt-4 no-print">
+        {prev ? (
+          <button onClick={() => setActive(prev.id)} className="flex min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-muted-foreground hover:bg-muted hover:text-foreground">
+            <ChevronLeft className="size-4 shrink-0" /><span className="truncate">{prev.title}</span>
+          </button>
+        ) : <span />}
+        <span className="ml-auto self-center text-xs tabular-nums text-muted-foreground">{idx + 1} of {shown.length}</span>
+        {next ? (
+          <button onClick={() => setActive(next.id)} className="flex min-w-0 items-center gap-2 rounded-lg bg-primary px-4 py-2 text-left text-sm font-medium text-primary-foreground hover:brightness-105">
+            <span className="min-w-0"><span className="block text-xs opacity-75">Next</span><span className="block truncate">{next.title}</span></span><ChevronRight className="size-4 shrink-0" />
+          </button>
+        ) : <span className="self-center text-sm text-muted-foreground">End of the lesson. Practise it from the panel.</span>}
       </div>
     </LessonCtx.Provider>
   );
@@ -102,20 +126,20 @@ export function SectionPanel({ id, children }: { id: string; children: ReactNode
   return (
     <section data-section={id} hidden={hidden} className="print:block">
       {children}
-      {ctx && <p className="mt-4 text-right text-xs no-print"><a href={`/tutor?node=${ctx.nodeId}&section=${id}`} className="text-muted-foreground underline">Ask about this section</a></p>}
+      {ctx && <p className="mt-6 text-sm no-print" style={{ fontFamily: "var(--font-sans)" }}><a href={`/tutor?node=${ctx.nodeId}&section=${id}`} className="text-muted-foreground underline underline-offset-2 hover:text-foreground">Ask a question about this section</a></p>}
     </section>
   );
 }
 
 export function Callout({ children }: { children: ReactNode }) {
-  return <div className="my-4 rounded-lg border-l-4 border-info bg-info/10 px-4 py-2 text-sm">{children}</div>;
+  return <div className="my-5 rounded-r-lg border-l-[3px] border-info bg-info/[0.07] px-4 py-2.5 [&>p]:my-1">{children}</div>;
 }
 
 export function Trap({ title, misconception, children }: { title: string; misconception?: string; children: ReactNode }) {
   return (
-    <div className="my-3 rounded-lg border border-warn/40 bg-warn/10 px-4 py-2" data-misconception={misconception}>
-      <p className="m-0 text-sm font-semibold">⚠ {title}</p>
-      <div className="text-sm [&>p]:my-1">{children}</div>
+    <div className="my-4 rounded-r-lg border-l-[3px] border-warn bg-warn/[0.07] px-4 py-2.5" data-misconception={misconception}>
+      <p className="m-0 font-semibold text-warn">{title}</p>
+      <div className="[&>p]:my-1">{children}</div>
     </div>
   );
 }
@@ -178,7 +202,7 @@ export function WorkedExampleStepper({ id, title, lines, steps, output }: { id: 
     <div className="not-prose my-5 rounded-xl border bg-card">
       <div className="flex items-center justify-between gap-2 border-b px-4 py-2">
         <p className="m-0 text-sm font-semibold">{title}</p>
-        {done && <span className="flex items-center gap-1 text-xs text-ok"><CheckCircle2 className="size-3.5" /> stepped through</span>}
+        {done && <span className="flex items-center gap-1 text-xs text-ok"><CheckCircle2 className="size-3.5" /> Done</span>}
       </div>
       <div className="grid gap-0 md:grid-cols-[1fr_minmax(12rem,16rem)]">
         <pre className="code-lines m-0 overflow-x-auto bg-code-bg p-3 font-mono text-[13px] leading-6">
@@ -190,7 +214,7 @@ export function WorkedExampleStepper({ id, title, lines, steps, output }: { id: 
           ))}
         </pre>
         <div className="border-t p-3 text-sm md:border-t-0 md:border-l">
-          <p className="m-0 mb-2 text-xs uppercase tracking-wide text-muted-foreground">Variables</p>
+          <p className="m-0 mb-2 text-xs font-medium text-muted-foreground">Variables</p>
           {allVars.length === 0 ? <p className="m-0 text-muted-foreground">—</p> : (
             <table className="m-0 w-full text-xs">
               <tbody>
@@ -205,14 +229,14 @@ export function WorkedExampleStepper({ id, title, lines, steps, output }: { id: 
           )}
           {outSoFar && (
             <>
-              <p className="m-0 mt-3 mb-1 text-xs uppercase tracking-wide text-muted-foreground">Output</p>
+              <p className="m-0 mt-3 mb-1 text-xs font-medium text-muted-foreground">Output</p>
               <pre className="m-0 whitespace-pre-wrap rounded bg-muted p-2 font-mono text-xs">{outSoFar}</pre>
             </>
           )}
         </div>
       </div>
       <div className="border-t px-4 py-2 text-sm" aria-live="polite">
-        {step ? <span><span className="font-mono text-xs text-muted-foreground">line {step.line} · step {i + 1}/{steps.length}</span> — {step.note}</span> : <span className="text-muted-foreground">Press ▶ or “Step” to walk through the code line by line.</span>}
+        {step ? <span><span className="mr-2 text-xs tabular-nums text-muted-foreground">Step {i + 1} of {steps.length}, line {step.line}</span>{step.note}</span> : <span className="text-muted-foreground">Press Step to walk through the code one line at a time, or Play to watch it run.</span>}
       </div>
       <div className="flex flex-wrap items-center gap-1 border-t px-3 py-2">
         <Button size="sm" variant="ghost" aria-label="Step back" disabled={i < 0} onClick={() => setI((x) => Math.max(-1, x - 1))}><SkipBack /></Button>

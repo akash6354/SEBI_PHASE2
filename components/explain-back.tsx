@@ -13,8 +13,8 @@ export function ExplainBack({ nodeId, title, keyPoints }: { nodeId: string; titl
   const [busy, setBusy] = useState(false);
   if (!keyPoints.length) return null;
   return (
-    <div className="rounded-xl border p-4">
-      <p className="mb-1 text-sm font-semibold">Explain it back</p>
+    <section>
+      <h2 className="mb-1 font-serif text-xl font-semibold">Explain it back</h2>
       <p className="mb-2 text-xs text-muted-foreground">Explain “{title}” in your own words, as if teaching a friend.</p>
       <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} />
       <Button size="sm" className="mt-2" disabled={busy || text.trim().split(/\s+/).length < 10} onClick={async () => {
@@ -38,6 +38,6 @@ export function ExplainBack({ nodeId, title, keyPoints }: { nodeId: string; titl
           {!!res.errors?.length && <div className="text-bad"><p>Errors:</p><ul className="list-disc pl-5">{res.errors.map((m, i) => <li key={i}><MarkdownInline text={m} /></li>)}</ul></div>}
         </div>
       )}
-    </div>
+    </section>
   );
 }

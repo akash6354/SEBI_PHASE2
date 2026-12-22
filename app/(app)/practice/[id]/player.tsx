@@ -118,18 +118,21 @@ export function Player({ sessionId, back, aiEnabled }: { sessionId: string; back
   }, [answered, q, submit, load]);
 
   if (error) return <div className="space-y-3"><p className="text-bad">{error}</p><Button onClick={load}>Retry</Button></div>;
-  if (loading && !q) return <div className="h-64 animate-pulse rounded-xl bg-muted" />;
+  if (loading && !q) return <div className="mx-auto h-72 max-w-3xl animate-pulse rounded-xl bg-muted" />;
 
   if (!q) {
     const o = info?.outcome;
     return (
-      <div className="mx-auto max-w-xl space-y-4 py-6 text-center">
-        <h1 className="text-2xl font-semibold">{info?.title ?? "Session"} — done</h1>
-        {o ? <p>{o.message}</p> : <p className="text-muted-foreground">No more fresh questions for this set right now.</p>}
-        {o?.changes?.map((c) => <p key={c.nodeId} className="text-sm">Topic state: {c.from} → <b>{c.to}</b></p>)}
-        <div className="flex justify-center gap-2">
-          <Button onClick={() => router.push(back)}>Back</Button>
-          <Button variant="outline" onClick={() => router.push("/doubts")}>Open Doubts</Button>
+      <div className="mx-auto max-w-xl space-y-5 py-10 text-center">
+        <p className="text-sm text-muted-foreground">{info?.title ?? "Session"} finished</p>
+        {info && info.answered > 0 && (
+          <p className="font-serif text-5xl font-semibold">{info.correct}<span className="text-2xl text-muted-foreground"> of {info.answered} correct</span></p>
+        )}
+        {o ? <p className="text-lg">{o.message}</p> : <p className="text-muted-foreground">There are no more unseen questions in this set right now.</p>}
+        {o?.changes?.map((c) => <p key={c.nodeId} className="text-sm">The topic moved from {c.from.replace("_", " ")} to <b>{c.to.replace("_", " ")}</b>.</p>)}
+        <div className="flex justify-center gap-2 pt-2">
+          <Button size="lg" onClick={() => router.push(back)}>Continue</Button>
+          <Button size="lg" variant="outline" onClick={() => router.push("/doubts")}>Review my doubts</Button>
         </div>
       </div>
     );
@@ -137,115 +140,133 @@ export function Player({ sessionId, back, aiEnabled }: { sessionId: string; back
 
   const fb = answered ? q.feedback : null;
   const pace = info?.targetSecondsPerQuestion;
+  const codeOptions = !!q.code;
+  // Long programs: code on the left, question and options pinned on the right (wide screens only).
+  const wide = (q.codeHtml?.length ?? 0) > 14;
+  const progressPct = info?.target ? Math.min(100, (info.answered / info.target) * 100) : null;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <Link href={back} className="hover:underline">← {info?.title ?? "Back"}</Link>
-        <span className="ml-auto flex items-center gap-1">
-          <Timer className="size-3.5" />
-          <span className={cn("font-mono", pace && elapsed > pace && "text-bad")}>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</span>
-          {pace ? <span>/ {pace}s target</span> : null}
-        </span>
-        <span>· {info?.target ? `${Math.min(q.index, info.target)}/${info.target}` : `#${q.index}`}</span>
-        {info && info.answered > 0 && <span>· {info.correct}/{info.answered} correct</span>}
-      </div>
-
-      <div className="rounded-xl border bg-card p-4 md:p-5">
-        <div className="mb-2 flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="rounded-full bg-muted px-2 py-0.5">{q.typeLabel}</span>
-          <span className="rounded-full bg-muted px-2 py-0.5">{DIFF_LABEL[q.difficulty] ?? q.difficulty}</span>
-          {q.language && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-primary">{LANG_LABEL[q.language] ?? q.language}</span>}
-          <span className="text-muted-foreground">{q.nodeTitle}</span>
+    <div className={cn("mx-auto space-y-4", wide ? "max-w-6xl" : "max-w-3xl")}>
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+          <Link href={back} className="min-w-0 truncate hover:text-foreground" title="Leave this session; your answers are saved">← {info?.title ?? "Back"}</Link>
+          <span className="ml-auto tabular-nums">{info?.target ? `Question ${Math.min(q.index, info.target)} of ${info.target}` : `Question ${q.index}`}</span>
+          {info && info.answered > 0 && <span className="tabular-nums">{info.correct} correct</span>}
+          <span className="flex items-center gap-1 tabular-nums" title={pace ? `Target ${pace} seconds a question` : "Time on this question"}>
+            <Timer className="size-3.5" />
+            <span className={cn(pace && elapsed > pace && "text-bad")}>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</span>
+            {pace ? <span className="text-xs">/ {pace}s</span> : null}
+          </span>
         </div>
-        {q.reason && <p className="mb-2 rounded bg-info/10 px-2 py-1 text-xs text-info">{q.reason}</p>}
-        <p className="whitespace-pre-wrap text-[15px] leading-relaxed">{q.stem}</p>
-
-        {q.codeHtml && (
-          <pre className="code-lines mt-3 overflow-x-auto rounded-lg border bg-code-bg py-2 font-mono text-[13px] leading-6">
-            {q.codeHtml.map((html, i) => {
-              const tag = q.lineTags[String(i + 1)];
-              return (
-                <div key={i} className="flex px-3" title={answered && tag ? tag : undefined}>
-                  <span className="mr-3 w-6 shrink-0 select-none text-right text-muted-foreground/60">{i + 1}</span>
-                  <span dangerouslySetInnerHTML={{ __html: html || " " }} />
-                </div>
-              );
-            })}
-          </pre>
-        )}
-        {q.environment && <p className="mt-1 text-[11px] text-muted-foreground">{q.environment}</p>}
-
-        <div className="mt-4 grid gap-2" role="radiogroup" aria-label="Options">
-          {q.options.map((o, i) => {
-            const isChosen = answered?.chosen === o.id;
-            const isCorrect = o.id === q.correctOption;
-            return (
-              <button
-                key={o.id}
-                role="radio"
-                aria-checked={isChosen}
-                disabled={!!answered}
-                onClick={() => submit(o.id)}
-                className={cn(
-                  "flex items-start gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
-                  !answered && "hover:border-primary hover:bg-primary/5",
-                  answered && isCorrect && "border-ok bg-ok/10",
-                  answered && isChosen && !isCorrect && "border-bad bg-bad/10",
-                  answered && !isChosen && !isCorrect && "opacity-70",
-                )}
-              >
-                <kbd className="mt-0.5 rounded border bg-muted px-1.5 font-mono text-xs">{i + 1}</kbd>
-                <span className="whitespace-pre-wrap font-mono text-sm">{o.text}</span>
-                {answered && isCorrect && <CheckCircle2 className="ml-auto size-4 shrink-0 text-ok" />}
-                {answered && isChosen && !isCorrect && <XCircle className="ml-auto size-4 shrink-0 text-bad" />}
-              </button>
-            );
-          })}
-        </div>
-
-        {!answered && (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-muted-foreground">Confidence:</span>
-            {([["sure", "Sure", "S"], ["fifty", "50-50", "F"], ["guess", "Guess", "G"]] as const).map(([v, l, k]) => (
-              <button key={v} onClick={() => setConfidence((c) => (c === v ? null : v))} className={cn("rounded-full border px-2.5 py-0.5 text-xs", confidence === v ? "border-primary bg-primary/15" : "text-muted-foreground")}>
-                {l} <kbd className="font-mono opacity-60">{k}</kbd>
-              </button>
-            ))}
-            <Button variant="ghost" size="sm" className="ml-auto" onClick={() => submit(null)}>
-              <HelpCircle /> I don&apos;t know <kbd className="font-mono text-xs opacity-60">0</kbd>
-            </Button>
+        {progressPct !== null && (
+          <div className="h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={info?.answered} aria-valuemax={info?.target} aria-label="Session progress">
+            <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${progressPct}%` }} />
           </div>
         )}
+      </div>
+
+      <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-4 rounded-xl border bg-card p-5 md:p-6", wide && "lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start lg:gap-6")}>
+        <div className={cn("order-2", wide && "lg:order-none lg:min-w-0")}>
+          {q.codeHtml && (
+            <pre className="code-lines mt-3 overflow-x-auto rounded-lg border bg-code-bg py-2 font-mono text-[13px] leading-6">
+              {q.codeHtml.map((html, i) => {
+                const tag = q.lineTags[String(i + 1)];
+                return (
+                  <div key={i} className="flex px-3" title={answered && tag ? tag : undefined}>
+                    <span className="mr-3 w-6 shrink-0 select-none text-right text-muted-foreground/60">{i + 1}</span>
+                    <span dangerouslySetInnerHTML={{ __html: html || " " }} />
+                  </div>
+                );
+              })}
+            </pre>
+          )}
+          {q.environment && <p className="mt-1 text-[11px] text-muted-foreground">{q.environment}</p>}
+        </div>
+        <div className={cn("contents", wide && "lg:sticky lg:top-20 lg:block lg:max-h-[calc(100dvh-6rem)] lg:space-y-4 lg:overflow-y-auto")}>
+          <div className="order-1">
+            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+              {q.language && <span className="rounded-md bg-primary/15 px-2 py-0.5 font-medium text-primary">{LANG_LABEL[q.language] ?? q.language}</span>}
+              <span>{q.typeLabel}</span>
+              <span>{DIFF_LABEL[q.difficulty] ?? q.difficulty}</span>
+              <span className="min-w-0 truncate">{q.nodeTitle}</span>
+            </div>
+            {q.reason && <p className="mb-3 rounded-md bg-info/10 px-2.5 py-1.5 text-xs text-info">{q.reason}</p>}
+            <p className="whitespace-pre-wrap text-base leading-relaxed">{q.stem}</p>
+          </div>
+          <div className="order-3 space-y-3">
+            <div className="grid gap-2" role="radiogroup" aria-label="Options">
+              {q.options.map((o, i) => {
+                const isChosen = answered?.chosen === o.id;
+                const isCorrect = o.id === q.correctOption;
+                return (
+                  <button
+                    key={o.id}
+                    role="radio"
+                    aria-checked={isChosen}
+                    disabled={!!answered}
+                    onClick={() => submit(o.id)}
+                    className={cn(
+                      "flex items-start gap-3 rounded-lg border px-3.5 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary",
+                      !answered && "hover:border-primary/70 hover:bg-primary/5",
+                      answered && isCorrect && "border-ok bg-ok/10",
+                      answered && isChosen && !isCorrect && "border-bad bg-bad/10",
+                      answered && !isChosen && !isCorrect && "opacity-60",
+                    )}
+                  >
+                    <kbd className="grid size-6 shrink-0 place-items-center rounded-md border bg-muted text-xs tabular-nums text-muted-foreground">{i + 1}</kbd>
+                    <span className={cn("mt-0.5 min-w-0 whitespace-pre-wrap break-words", codeOptions ? "font-mono text-sm" : "text-[15px]")}>{o.text}</span>
+                    {answered && isCorrect && <CheckCircle2 className="ml-auto size-4 shrink-0 text-ok" />}
+                    {answered && isChosen && !isCorrect && <XCircle className="ml-auto size-4 shrink-0 text-bad" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            {!answered && (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <span className="text-xs text-muted-foreground">How sure are you?</span>
+                {([["sure", "Sure", "S"], ["fifty", "50-50", "F"], ["guess", "Guess", "G"]] as const).map(([v, l, k]) => (
+                  <button key={v} onClick={() => setConfidence((c) => (c === v ? null : v))} className={cn("rounded-full border px-2.5 py-0.5 text-xs", confidence === v ? "border-primary bg-primary/15" : "text-muted-foreground")}>
+                    {l} <kbd className="font-mono opacity-60">{k}</kbd>
+                  </button>
+                ))}
+                <Button variant="ghost" size="sm" className="ml-auto" onClick={() => submit(null)}>
+                  <HelpCircle /> I don&apos;t know <kbd className="font-mono text-xs opacity-60">0</kbd>
+                </Button>
+              </div>
+            )}
+            {answered && (
+                <div className={cn("flex flex-wrap items-center gap-2 rounded-lg border p-3", answered.correct ? "border-ok/40 bg-ok/5" : "border-bad/40 bg-bad/5")}>
+                  {answered.correct ? <CheckCircle2 className="size-5 text-ok" /> : <XCircle className="size-5 text-bad" />}
+                  <span className="font-semibold">{answered.correct ? "Correct" : answered.skipped ? "Skipped. It is in your doubts now." : "Not this time. It is in your doubts now."}</span>
+                  {!answered.synced && <span className="text-xs text-muted-foreground">Saving…</span>}
+                  {answered.changes?.map((c) => <span key={c.nodeId} className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">Topic is now {c.to.replace("_", " ")}</span>)}
+                  <div className="ml-auto flex gap-2">
+                    {answered.correct && !answered.doubtId && <Button size="sm" variant="outline" onClick={markNotSure}>I guessed: add to doubts</Button>}
+                    <Button size="sm" onClick={() => void load()}>Next <ArrowRight /> <kbd className="font-mono text-xs opacity-60">N</kbd></Button>
+                  </div>
+                </div>
+            )}
+          </div>
+        </div>
       </div>
 
       {answered && (
         <div className="space-y-3">
-          <div className={cn("flex flex-wrap items-center gap-2 rounded-xl border p-3", answered.correct ? "border-ok/40 bg-ok/5" : "border-bad/40 bg-bad/5")}>
-            {answered.correct ? <CheckCircle2 className="size-5 text-ok" /> : <XCircle className="size-5 text-bad" />}
-            <span className="font-semibold">{answered.correct ? "Correct" : answered.skipped ? "Skipped — added to Doubts" : "Not quite — added to Doubts"}</span>
-            {!answered.synced && <span className="text-xs text-muted-foreground">(saving…)</span>}
-            {answered.changes?.map((c) => <span key={c.nodeId} className="rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">Topic now {c.to}</span>)}
-            <div className="ml-auto flex gap-2">
-              {answered.correct && !answered.doubtId && <Button size="sm" variant="outline" onClick={markNotSure}>Not sure → Doubts</Button>}
-              <Button size="sm" onClick={() => void load()}>Next <ArrowRight /> <kbd className="font-mono text-xs opacity-60">N</kbd></Button>
-            </div>
-          </div>
-
           {showExplain && (
-            <div className="space-y-3 rounded-xl border p-4">
+            <div className="space-y-5 rounded-xl border bg-card p-5">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Explanation</p>
-                <ExplanationText className="mt-1" text={q.explanation} />
+                <h2 className="font-serif text-lg font-semibold">Why this is the answer</h2>
+                <ExplanationText className="mt-1 max-w-[70ch] font-serif text-[1.0625rem] leading-7" text={q.explanation} />
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Why the others are wrong</p>
+                <h2 className="font-serif text-lg font-semibold">Why the others are wrong</h2>
                 <ul className="mt-1 space-y-2 text-sm">
                   {q.options.filter((o) => o.id !== q.correctOption).map((o) => {
                     const f = fb?.[o.id];
                     return (
                       <li key={o.id} className={cn("rounded-lg border p-2", answered.chosen === o.id && "border-bad/50")}>
-                        <span className="font-mono">{o.text}</span>
+                        <span className={cn(codeOptions && "font-mono")}>{o.text}</span>
                         {f?.misconceptionTitle && (
                           <span className="ml-2 rounded-full bg-warn/15 px-2 py-0.5 text-[11px] text-warn">
                             {f.lesson ? <Link href={`/topic/${f.lesson.split("#")[0]}`} className="hover:underline">{f.misconceptionTitle}</Link> : f.misconceptionTitle}
@@ -267,7 +288,7 @@ export function Player({ sessionId, back, aiEnabled }: { sessionId: string; back
             <Button size="sm" variant="outline" disabled={!aiEnabled} title={aiEnabled ? "Ask the AI tutor" : "Needs an AI key (GROQ_API_KEY)"} onClick={() => router.push(`/tutor?question=${q.id}${answered.doubtId ? `&doubt=${answered.doubtId}` : ""}`)}><Bot /> Ask AI</Button>
             <Button size="sm" variant="outline" disabled={!answered.doubtId} title={answered.doubtId ? "" : "Notes attach to a doubt"} onClick={() => setPanel((p) => (p === "note" ? null : "note"))}><StickyNote /> Add note</Button>
             <Button size="sm" variant="ghost" onClick={() => setPanel((p) => (p === "report" ? null : "report"))}><Flag /> Report issue</Button>
-            <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setPanel((p) => (p === "help" ? null : "help"))}><Keyboard /> ?</Button>
+            <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setPanel((p) => (p === "help" ? null : "help"))}><Keyboard /> Shortcuts</Button>
           </div>
 
           {panel === "trace" && <TracePanel question={q} />}

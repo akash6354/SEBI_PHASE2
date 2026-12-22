@@ -33,8 +33,8 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
     const kids = syl.children.get(id) ?? [];
     return (
       <div className="space-y-3">
-        <h1 className="text-2xl font-semibold">{node.title}</h1>
-        <ul className="space-y-1">{kids.map((k) => <li key={k.id}><Link className="text-primary underline" href={`/topic/${k.id}`}>{k.title}</Link></li>)}</ul>
+        <h1 className="text-3xl">{node.title}</h1>
+        <ul className="divide-y rounded-lg border bg-card">{kids.map((k) => <li key={k.id}><Link className="block px-4 py-2.5 hover:bg-muted/60" href={`/topic/${k.id}`}>{k.title}</Link></li>)}</ul>
       </div>
     );
   }
@@ -60,24 +60,23 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
   const prereqWeak = node.prerequisites.filter((p) => syl.byId.get(p));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="min-w-0 space-y-4">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="min-w-0 space-y-6">
         <div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {crumbs.map((c, i) => <span key={c.id}>{i > 0 && " › "}<Link href={c.isLeaf ? `/topic/${c.id}` : `/syllabus#${c.id}`} className="hover:underline">{c.title}</Link></span>)}
           </p>
-          <h1 className="mt-1 text-2xl font-semibold">{node.title}</h1>
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <h1 className="mt-1 text-3xl leading-tight">{node.title}</h1>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">
             <StateBadge state={st.state} reviewDue={reviewDue} suspect={st.progress.suspect} />
-            <span className="rounded-full border px-2 py-0.5">{node.tier}</span>
-            <span>{(syl.effectiveWeight(id) * 100).toFixed(1)}% of its track</span>
-            {prereqWeak.length > 0 && <span>· builds on {prereqWeak.map((p, i) => <span key={p}>{i > 0 && ", "}<Link className="underline" href={`/topic/${p}`}>{syl.byId.get(p)!.title}</Link></span>)}</span>}
+            <span title="Share of its track's weight in the exam">{(syl.effectiveWeight(id) * 100).toFixed(1)}% of its track{node.tier !== "core" ? `, ${node.tier}` : ""}</span>
+            {prereqWeak.length > 0 && <span>Builds on {prereqWeak.map((p, i) => <span key={p}>{i > 0 && ", "}<Link className="underline underline-offset-2 hover:text-foreground" href={`/topic/${p}`}>{syl.byId.get(p)!.title}</Link></span>)}</span>}
           </div>
         </div>
 
         {st.state === "weak" && (
           <div className="rounded-xl border border-bad/40 bg-bad/5 p-4">
-            <p className="flex items-center gap-2 font-semibold text-bad"><AlertTriangle className="size-4" /> This topic is weak — let&apos;s fix exactly what is missing</p>
+            <p className="flex items-center gap-2 font-semibold text-bad"><AlertTriangle className="size-4" /> This topic is weak. Fix what is missing, then pass the short gauntlet.</p>
             <ul className="mt-2 list-disc pl-5 text-sm">{(st.progress.weakReasons ?? []).map((r) => <li key={r}>{r}</li>)}</ul>
             {focus && (
               <p className="mt-2 text-sm">
@@ -96,12 +95,28 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
             The lesson for this topic has not been written yet. You can still practise any verified questions below.
           </div>
         )}
+
+        <div className="grid gap-6 pt-2 md:grid-cols-2">
+        <ExplainBack nodeId={id} title={node.title} keyPoints={node.keyPoints} />
+
+        <section>
+          <h2 className="mb-2 font-serif text-xl font-semibold">Doubts in this topic <span className="font-sans text-base font-normal text-muted-foreground">{st.doubts.length}</span></h2>
+          {st.doubts.length === 0 ? <p className="text-sm text-muted-foreground">No open doubts here.</p> : (
+            <ul className="space-y-1 text-sm">
+              {st.doubts.slice(0, 6).map((d) => (
+                <li key={d.id}><Link href={`/doubts?open=${d.id}`} className="hover:underline">{d.misconceptionTag ? syl.misconceptions.get(d.misconceptionTag)?.title ?? d.misconceptionTag : d.kind === "skipped" ? "Skipped (I don't know)" : "Not sure"}</Link></li>
+              ))}
+            </ul>
+          )}
+          {st.doubts.length > 0 && <StartSessionButton mode="doubts" filters={{ nodeIds: [id] }} variant="outline" size="sm" className="mt-2" back={`/topic/${id}`}>Practise these doubts</StartSessionButton>}
+        </section>
+        </div>
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-16 lg:self-start">
+      <aside className="space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:pb-2">
         <div className="space-y-2 rounded-xl border p-4">
           <StartSessionButton mode="gauntlet" nodeId={id} className="w-full" size="lg" back={`/topic/${id}`}>
-            {st.state === "complete" ? "Practise more (Gauntlet)" : "Start the Topic Gauntlet"}
+            {st.state === "complete" ? "Practise more" : "Practise this topic"}
           </StartSessionButton>
           {(reviewDue || st.state === "complete") && (
             <StartSessionButton mode="review" nodeId={id} variant={reviewDue ? "default" : "outline"} className="w-full" back={`/topic/${id}`}>
@@ -109,12 +124,12 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
             </StartSessionButton>
           )}
           {st.progress.suspect && <StartSessionButton mode="diagnostic" nodeId={id} variant="outline" className="w-full" back={`/topic/${id}`}>Diagnostic quiz (suspect)</StartSessionButton>}
-          <p className="text-xs text-muted-foreground">{st.questions.length} verified questions · ~{fresh} fresh for you</p>
+          <p className="text-xs text-muted-foreground">{st.questions.length} questions, about {fresh} you have not seen</p>
           <DownloadPack node={id} />
         </div>
 
         <div className="rounded-xl border p-4">
-          <p className="mb-2 text-sm font-semibold">Completion rule</p>
+          <p className="mb-2 flex items-baseline gap-2 text-sm font-semibold">To complete this topic<span className="ml-auto font-normal text-muted-foreground">{st.completion.criteria.filter((c) => c.met).length} of {st.completion.criteria.length}</span></p>
           <ul className="space-y-1.5 text-sm">
             {st.completion.criteria.map((c) => (
               <li key={c.id} className="flex gap-2">
@@ -125,9 +140,9 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
           </ul>
         </div>
 
-        <div className="rounded-xl border p-4">
-          <p className="mb-2 text-sm font-semibold">Coverage matrix</p>
-          <div className="overflow-x-auto">
+        <details className="group rounded-xl border p-4">
+          <summary className="cursor-pointer list-none text-sm font-semibold marker:hidden">Question types covered<span className="float-right text-muted-foreground group-open:rotate-180">⌄</span></summary>
+          <div className="mt-2 overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr><th className="pb-1 text-left font-normal text-muted-foreground">Type</th>{DIFFICULTIES.map((d) => <th key={d} className="pb-1 font-normal text-muted-foreground">{DIFF_LABEL[d]}</th>)}</tr>
@@ -158,22 +173,9 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">Each cell needs {st.settings.completion.minCorrectPerCell} correct answers to different questions. Dashed = no content yet.</p>
-        </div>
+          <p className="mt-2 text-xs text-muted-foreground">Each cell needs {st.settings.completion.minCorrectPerCell} correct answers to different questions. A dashed cell has no questions yet.</p>
+        </details>
 
-        <ExplainBack nodeId={id} title={node.title} keyPoints={node.keyPoints} />
-
-        <div className="rounded-xl border p-4">
-          <p className="mb-2 text-sm font-semibold">Doubts in this topic ({st.doubts.length})</p>
-          {st.doubts.length === 0 ? <p className="text-sm text-muted-foreground">None open.</p> : (
-            <ul className="space-y-1 text-sm">
-              {st.doubts.slice(0, 6).map((d) => (
-                <li key={d.id}><Link href={`/doubts?open=${d.id}`} className="hover:underline">{d.misconceptionTag ? syl.misconceptions.get(d.misconceptionTag)?.title ?? d.misconceptionTag : d.kind === "skipped" ? "Skipped (I don't know)" : "Not sure"}</Link></li>
-              ))}
-            </ul>
-          )}
-          {st.doubts.length > 0 && <StartSessionButton mode="doubts" filters={{ nodeIds: [id] }} variant="outline" size="sm" className="mt-2" back={`/topic/${id}`}>Practise these doubts</StartSessionButton>}
-        </div>
       </aside>
     </div>
   );
