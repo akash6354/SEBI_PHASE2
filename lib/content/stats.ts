@@ -9,8 +9,10 @@ import { readLedger, isVerified } from "@/lib/verify/ledger";
 import { DIFFICULTIES, MCQ_TYPES } from "./schemas";
 import { loadCodingFiles } from "./coding";
 
-/** Languages every language-neutral code topic should cover evenly (D-019). */
+/** Languages that code questions are counted in (existing C rows still count towards the totals). */
 export const CODE_LANGS = ["c", "cpp", "java", "python"] as const;
+/** Languages new questions are written in and balanced across: no new C questions (D-023, replaces D-019's four). */
+export const AUTHORED_LANGS = ["cpp", "java", "python"] as const;
 
 export const TARGETS = {
   paper2Leaves: 150,
@@ -116,10 +118,10 @@ export async function contentStats(syl: Syllabus) {
     const languages: Record<string, number> = {};
     for (const r of ok) languages[r.language ?? "any"] = (languages[r.language ?? "any"] ?? 0) + 1;
     for (const r of ok) if (r.language) codeLangs[r.language] = (codeLangs[r.language] ?? 0) + 1;
-    // Language balance (D-019): a node whose code questions use two or more languages is language-neutral, so
+    // Language balance (D-019, D-023): a node whose code questions use two or more languages is language-neutral, so
     // every language should reach at least half of the best-covered one. Single-language nodes are exempt.
     // Only the languages the syllabus marks as applicable to this topic (e.g. no C for OOP) are expected.
-    const expected = CODE_LANGS.filter((l) => !n.applicableLanguages.length || n.applicableLanguages.includes(l));
+    const expected = AUTHORED_LANGS.filter((l) => !n.applicableLanguages.length || n.applicableLanguages.includes(l));
     const used = expected.filter((l) => codeLangs[l] > 0);
     const most = Math.max(0, ...expected.map((l) => codeLangs[l]));
     const behind = used.length >= 2 ? expected.filter((l) => codeLangs[l] < most / 2) : [];
