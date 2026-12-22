@@ -1,0 +1,3737 @@
+[
+ {
+  "id": "nq-011",
+  "subconcepts": [
+   "nqueens-first-solution",
+   "nqueens-safety-check"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "rec(0) searches 6-Queens row by row, trying columns left to right, and stops at the FIRST solution. The program prints the queen's column in each row (1-based). What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 6;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "bool rec(int i) {",
+     "    if (i == n) {",
+     "        return true;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        if (rec(i + 1)) return true;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "    return false;",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    for (int k = 0; k < n; k++) std::cout << (k ? \" \" : \"\") << pos[k] + 1;",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "nqueens-safety-check"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 6;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static boolean rec(int i) {",
+     "        if (i == n) {",
+     "            return true;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            if (rec(i + 1)) return true;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "        return false;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int p : pos) s.append(s.length() > 0 ? \" \" : \"\").append(p + 1);",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "nqueens-safety-check"
+    }
+   },
+   "python": {
+    "code": [
+     "n = 6",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        return True",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        if rec(i + 1): return True",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "    return False",
+     "",
+     "rec(0)",
+     "print(*[p + 1 for p in pos])"
+    ],
+    "lineTags": {
+     "14": "nqueens-safety-check"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 4 6 1 3 5",
+    "correct": true
+   },
+   {
+    "text": "1 3 5 2 4 6",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "Column 1 in row 1 leads to no solution for n = 6; the search must move the first queen to column 2."
+   },
+   {
+    "text": "2 4 1 3",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "That is the first 4-Queens solution; the board here is 6 × 6."
+   },
+   {
+    "text": "5 3 1 6 4 2",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "That is a mirror image; trying columns left to right finds 2 4 6 1 3 5 first."
+   }
+  ],
+  "explanation": "With row 1 in column 1 every branch dies, so the first solution found has row 1 in column 2: 2 4 6 1 3 5."
+ },
+ {
+  "id": "nq-012",
+  "subconcepts": [
+   "nqueens-solution-count",
+   "nqueens-diagonals"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "The solver counts all solutions for n = 7. What does it print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 7;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        rec(i + 1);",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-safety-check"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 7;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            rec(i + 1);",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-safety-check"
+    }
+   },
+   "python": {
+    "code": [
+     "n = 7",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        rec(i + 1)",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "",
+     "rec(0)",
+     "a = count[0]",
+     "print(a)"
+    ],
+    "lineTags": {
+     "15": "nqueens-safety-check"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "40",
+    "correct": true
+   },
+   {
+    "text": "405",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "That is the count when only one diagonal direction is checked; both are checked here."
+   },
+   {
+    "text": "92",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "92 is the 8-Queens count."
+   },
+   {
+    "text": "7",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "The number of solutions is not n; for n = 7 it is 40."
+   }
+  ],
+  "explanation": "Full backtracking with column and both diagonal checks finds 40 solutions for the 7 × 7 board (it is 2 for n = 4, 10 for n = 5, 4 for n = 6, 92 for n = 8)."
+ },
+ {
+  "id": "nq-013",
+  "subconcepts": [
+   "nqueens-safety-check",
+   "nqueens-diagonals"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "The 4-Queens solver places queens row by row, columns left to right. Which columns (1-based, row by row) hold queens right after the THIRD placement?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 4;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        rec(i + 1);",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-safety-check"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "const int n = 4;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        if (++placed == 3) { for (int r = 0; r <= i; r++) std::cout << (r ? \" \" : \"\") << pos[r] + 1; std::cout << std::endl; }",
+     "        rec(i + 1);",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 4;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            rec(i + 1);",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-safety-check"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int n = 4;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            if (++placed == 3) { StringBuilder s = new StringBuilder(); for (int r = 0; r <= i; r++) s.append(r > 0 ? \" \" : \"\").append(pos[r] + 1); System.out.println(s); }",
+     "            rec(i + 1);",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "n = 4",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        rec(i + 1)",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "",
+     "rec(0)",
+     "print(count[0])"
+    ],
+    "lineTags": {
+     "15": "nqueens-safety-check"
+    },
+    "verifyCode": [
+     "n = 4",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        placed[0] += 1",
+     "        if placed[0] == 3:",
+     "            print(*[pos[r] + 1 for r in range(i + 1)])",
+     "        rec(i + 1)",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "",
+     "rec(0)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "1 4",
+    "correct": true
+   },
+   {
+    "text": "1 3 2",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "Column 2 in row 3 is on a diagonal with the queen in row 2, column 3."
+   },
+   {
+    "text": "1 2",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "Row 2 cannot use column 2: it is diagonal to column 1 in row 1."
+   },
+   {
+    "text": "2 4 1",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "The search starts with column 1 in row 1; columns move right only after backtracking."
+   }
+  ],
+  "explanation": "Placement 1: row 1, column 1. Placement 2: row 2, column 3 (columns 1 and 2 are attacked). Row 3 has no safe square, so the search backtracks, and placement 3 moves row 2's queen to column 4. Queens: 1 4.",
+  "watchedVars": [
+   "pos",
+   "i",
+   "j"
+  ]
+ },
+ {
+  "id": "nq-014",
+  "subconcepts": [
+   "nqueens-safety-check",
+   "nqueens-diagonals"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "The 5-Queens solver places queens row by row, columns left to right. Which columns (1-based, row by row) hold queens right after the SIXTH placement?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 5;",
+     "int taken[n], up[2 * n], down[2 * n], at[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void row(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (taken[j] || up[i + j] || down[i - j + n - 1]) continue;",
+     "        taken[j] = up[i + j] = down[i - j + n - 1] = 1;",
+     "        at[i] = j;",
+     "        row(i + 1);",
+     "        taken[j] = up[i + j] = down[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    row(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-safety-check"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "const int n = 5;",
+     "int taken[n], up[2 * n], down[2 * n], at[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void row(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (taken[j] || up[i + j] || down[i - j + n - 1]) continue;",
+     "        taken[j] = up[i + j] = down[i - j + n - 1] = 1;",
+     "        at[i] = j;",
+     "        if (++placed == 6) { for (int r = 0; r <= i; r++) std::cout << (r ? \" \" : \"\") << at[r] + 1; std::cout << std::endl; }",
+     "        row(i + 1);",
+     "        taken[j] = up[i + j] = down[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    row(0);",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 5;",
+     "    static int[] taken = new int[n], up = new int[2 * n], down = new int[2 * n], at = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void row(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (taken[j] != 0 || up[i + j] != 0 || down[i - j + n - 1] != 0) continue;",
+     "            taken[j] = up[i + j] = down[i - j + n - 1] = 1;",
+     "            at[i] = j;",
+     "            row(i + 1);",
+     "            taken[j] = up[i + j] = down[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        row(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-safety-check"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int n = 5;",
+     "    static int[] taken = new int[n], up = new int[2 * n], down = new int[2 * n], at = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void row(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (taken[j] != 0 || up[i + j] != 0 || down[i - j + n - 1] != 0) continue;",
+     "            taken[j] = up[i + j] = down[i - j + n - 1] = 1;",
+     "            at[i] = j;",
+     "            if (++placed == 6) { StringBuilder s = new StringBuilder(); for (int r = 0; r <= i; r++) s.append(r > 0 ? \" \" : \"\").append(at[r] + 1); System.out.println(s); }",
+     "            row(i + 1);",
+     "            taken[j] = up[i + j] = down[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        row(0);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "n = 5",
+     "taken = [0] * n",
+     "up = [0] * (2 * n)",
+     "down = [0] * (2 * n)",
+     "at = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def row(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if taken[j] or up[i + j] or down[i - j + n - 1]: continue",
+     "        taken[j] = up[i + j] = down[i - j + n - 1] = 1",
+     "        at[i] = j",
+     "        row(i + 1)",
+     "        taken[j] = up[i + j] = down[i - j + n - 1] = 0",
+     "",
+     "row(0)",
+     "print(count[0])"
+    ],
+    "lineTags": {
+     "15": "nqueens-safety-check"
+    },
+    "verifyCode": [
+     "n = 5",
+     "taken = [0] * n",
+     "up = [0] * (2 * n)",
+     "down = [0] * (2 * n)",
+     "at = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def row(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if taken[j] or up[i + j] or down[i - j + n - 1]: continue",
+     "        taken[j] = up[i + j] = down[i - j + n - 1] = 1",
+     "        at[i] = j",
+     "        placed[0] += 1",
+     "        if placed[0] == 6:",
+     "            print(*[at[r] + 1 for r in range(i + 1)])",
+     "        row(i + 1)",
+     "        taken[j] = up[i + j] = down[i - j + n - 1] = 0",
+     "",
+     "row(0)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "1 4",
+    "correct": true
+   },
+   {
+    "text": "1 3 5 2 4",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state after the fifth placement."
+   },
+   {
+    "text": "1 3 5 4",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "After the first solution no other square in rows 3–5 works with 1 3, so the search goes all the way back to row 2 and moves that queen to column 4."
+   },
+   {
+    "text": "1 3 5 2",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "Those four come first, but the sixth placement happens after the first solution is complete and the search backtracks."
+   }
+  ],
+  "explanation": "Placements: 1, 1 3, 1 3 5, 1 3 5 2, 1 3 5 2 4 (a solution). The search then backtracks; the next safe square found gives the sixth placement: 1 4.",
+  "watchedVars": [
+   "pos",
+   "i",
+   "j"
+  ]
+ },
+ {
+  "id": "nq-015",
+  "subconcepts": [
+   "nqueens-first-solution",
+   "nqueens-safety-check"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "The first-solution solver runs on n = 6. How many queens has it PLACED (counting every safe square it uses, including later undone ones) when it finds the first solution?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 6;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "bool rec(int i) {",
+     "    if (i == n) {",
+     "        return true;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        if (rec(i + 1)) return true;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "    return false;",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    for (int k = 0; k < n; k++) std::cout << (k ? \" \" : \"\") << pos[k] + 1;",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "nqueens-safety-check"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "const int n = 6;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "bool rec(int i) {",
+     "    if (i == n) {",
+     "        return true;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        placed++;",
+     "        if (rec(i + 1)) return true;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "    return false;",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << placed << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 6;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static boolean rec(int i) {",
+     "        if (i == n) {",
+     "            return true;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            if (rec(i + 1)) return true;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "        return false;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int p : pos) s.append(s.length() > 0 ? \" \" : \"\").append(p + 1);",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "nqueens-safety-check"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int n = 6;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static boolean rec(int i) {",
+     "        if (i == n) {",
+     "            return true;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            placed++;",
+     "            if (rec(i + 1)) return true;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "        return false;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(placed);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "n = 6",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        return True",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        if rec(i + 1): return True",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "    return False",
+     "",
+     "rec(0)",
+     "print(*[p + 1 for p in pos])"
+    ],
+    "lineTags": {
+     "14": "nqueens-safety-check"
+    },
+    "verifyCode": [
+     "n = 6",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        return True",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        placed[0] += 1",
+     "        if rec(i + 1): return True",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "    return False",
+     "",
+     "rec(0)",
+     "print(placed[0])"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "31",
+    "correct": true
+   },
+   {
+    "text": "6",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "Many placements are undone along the way; the search backtracks a lot before 2 4 6 1 3 5."
+   },
+   {
+    "text": "36",
+    "misconception": "concept-confusion",
+    "whyWrong": "Placements are only made on SAFE squares, and the search stops at the first solution."
+   },
+   {
+    "text": "152",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "That is the count for searching ALL solutions; this solver stops at the first."
+   }
+  ],
+  "explanation": "Row 1 column 1 leads to many dead ends that are all explored first, so the first solution is found only after 31 placements.",
+  "watchedVars": [
+   "placed"
+  ]
+ },
+ {
+  "id": "nq-016",
+  "subconcepts": [
+   "nqueens-safety-check"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The program should print 10 (the number of 5-Queens solutions), but prints fewer. What is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 5;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        rec(i + 1);",
+     "        col[j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "nqueens-safety-check"
+    },
+    "bugLine": 15
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 5;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            rec(i + 1);",
+     "            col[j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "15": "nqueens-safety-check"
+    },
+    "bugLine": 15
+   },
+   "python": {
+    "code": [
+     "n = 5",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        rec(i + 1)",
+     "        col[j] = d2[i - j + n - 1] = 0",
+     "",
+     "rec(0)",
+     "print(count[0])"
+    ],
+    "lineTags": {
+     "19": "nqueens-safety-check"
+    },
+    "bugLine": 19
+   }
+  },
+  "options": [
+   {
+    "text": "The undo step does not clear d1[i + j], so that diagonal stays blocked after the queen is removed",
+    "correct": true
+   },
+   {
+    "text": "Rows must be marked as used too",
+    "misconception": "nqueens-row-check-needed",
+    "whyWrong": "One queen is placed per row by construction; rows never clash."
+   },
+   {
+    "text": "The loop should start at column 1",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "Columns are numbered from 0, so 0 is right."
+   },
+   {
+    "text": "5-Queens has fewer than 10 solutions",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "It has exactly 10."
+   }
+  ],
+  "explanation": "Backtracking must undo every mark it made. A diagonal that stays marked wrongly rejects squares in later branches, so solutions are lost.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "10",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "const int n = 5;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        rec(i + 1);",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int n = 5;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            rec(i + 1);",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "n = 5",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        rec(i + 1)",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "",
+     "rec(0)",
+     "print(count[0])"
+    ]
+   }
+  }
+ },
+ {
+  "id": "nq-017",
+  "subconcepts": [
+   "nqueens-safety-check"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "The program should print 4 (the number of 6-Queens solutions), but prints a different number. What is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 6;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 1; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        rec(i + 1);",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "nqueens-safety-check"
+    },
+    "bugLine": 10
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 6;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 1; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            rec(i + 1);",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "nqueens-safety-check"
+    },
+    "bugLine": 10
+   },
+   "python": {
+    "code": [
+     "n = 6",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(1, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        rec(i + 1)",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "",
+     "rec(0)",
+     "print(count[0])"
+    ],
+    "lineTags": {
+     "14": "nqueens-safety-check"
+    },
+    "bugLine": 14
+   }
+  },
+  "options": [
+   {
+    "text": "The column loop starts at 1, so column 0 is never tried in any row",
+    "correct": true
+   },
+   {
+    "text": "The diagonal index i − j + n − 1 can be negative",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "Adding n − 1 keeps it between 0 and 2n − 2."
+   },
+   {
+    "text": "count should be incremented when a queen is placed",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "That would count placements, not solutions."
+   },
+   {
+    "text": "The base case should be i == n − 1",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "A solution is complete only after row n − 1 has a queen, i.e. when i reaches n."
+   }
+  ],
+  "explanation": "Every column 0 … n − 1 must be tried in every row. Skipping column 0 removes every solution that uses it, which is all of them here.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "4",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "const int n = 6;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        rec(i + 1);",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int n = 6;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            rec(i + 1);",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "n = 6",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        rec(i + 1)",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "",
+     "rec(0)",
+     "print(count[0])"
+    ]
+   }
+  }
+ },
+ {
+  "id": "nq-018",
+  "subconcepts": [
+   "nqueens-first-solution"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "The program should stop at the first 4-Queens solution and print its columns, 2 4 1 3. It prints something else. What is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 4;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "bool rec(int i) {",
+     "    if (i == n) {",
+     "        return true;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        rec(i + 1);",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "    return false;",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    for (int k = 0; k < n; k++) std::cout << (k ? \" \" : \"\") << pos[k] + 1;",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "nqueens-first-solution"
+    },
+    "bugLine": 13
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 4;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static boolean rec(int i) {",
+     "        if (i == n) {",
+     "            return true;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            rec(i + 1);",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "        return false;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int p : pos) s.append(s.length() > 0 ? \" \" : \"\").append(p + 1);",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "nqueens-first-solution"
+    },
+    "bugLine": 13
+   },
+   "python": {
+    "code": [
+     "n = 4",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        return True",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        rec(i + 1)",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "    return False",
+     "",
+     "rec(0)",
+     "print(*[p + 1 for p in pos])"
+    ],
+    "lineTags": {
+     "17": "nqueens-first-solution"
+    },
+    "bugLine": 17
+   }
+  },
+  "options": [
+   {
+    "text": "The result of the recursive call is ignored, so the search does not stop at the first solution and later placements overwrite pos; it must be if (rec(i + 1)) return true;",
+    "correct": true
+   },
+   {
+    "text": "The safety check must also test the row",
+    "misconception": "nqueens-row-check-needed",
+    "whyWrong": "Rows never clash: there is one queen per row."
+   },
+   {
+    "text": "pos should be reset to 0 after each undo",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "Clearing pos would not stop the search either; the true result has to be passed up."
+   },
+   {
+    "text": "The columns should be tried from right to left",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "That changes which solution is first, but the search would still not stop."
+   }
+  ],
+  "explanation": "rec returns true from the base case, but the caller drops that value and keeps looping, so pos ends up holding the last squares tried, not a solution. Passing true up stops every level at once.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "2 4 1 3",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "const int n = 4;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "bool rec(int i) {",
+     "    if (i == n) {",
+     "        return true;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        if (rec(i + 1)) return true;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "    return false;",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    for (int k = 0; k < n; k++) std::cout << (k ? \" \" : \"\") << pos[k] + 1;",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int n = 4;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static boolean rec(int i) {",
+     "        if (i == n) {",
+     "            return true;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            if (rec(i + 1)) return true;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "        return false;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int p : pos) s.append(s.length() > 0 ? \" \" : \"\").append(p + 1);",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "n = 4",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        return True",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        if rec(i + 1): return True",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "    return False",
+     "",
+     "rec(0)",
+     "print(*[p + 1 for p in pos])"
+    ]
+   }
+  }
+ },
+ {
+  "id": "nq-019",
+  "subconcepts": [
+   "nqueens-diagonals"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The program should print 4 (the number of 6-Queens solutions). It prints a larger number. What is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 6;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i + j]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        rec(i + 1);",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-diagonals"
+    },
+    "bugLine": 11
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 6;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i + j] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            rec(i + 1);",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-diagonals"
+    },
+    "bugLine": 11
+   },
+   "python": {
+    "code": [
+     "n = 6",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i + j]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        rec(i + 1)",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "",
+     "rec(0)",
+     "print(count[0])"
+    ],
+    "lineTags": {
+     "15": "nqueens-diagonals"
+    },
+    "bugLine": 15
+   }
+  },
+  "options": [
+   {
+    "text": "The second diagonal is looked up with i + j, the same index as the first, instead of i − j + n − 1; that diagonal direction is never really checked",
+    "correct": true
+   },
+   {
+    "text": "Rows must be checked as well",
+    "misconception": "nqueens-row-check-needed",
+    "whyWrong": "Each row gets exactly one queen, so rows cannot clash."
+   },
+   {
+    "text": "6-Queens really has more than 4 solutions",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "It has exactly 4."
+   },
+   {
+    "text": "d1 and d2 must be the same size as col",
+    "misconception": "concept-confusion",
+    "whyWrong": "There are 2n − 1 diagonals in each direction, so 2n slots are needed."
+   }
+  ],
+  "explanation": "Cells on one '\\' diagonal share i − j, cells on one '/' diagonal share i + j. Using i + j for both means one direction of attack is ignored, so invalid boards are counted.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "4",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "const int n = 6;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        rec(i + 1);",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int n = 6;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            rec(i + 1);",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "n = 6",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        rec(i + 1)",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "",
+     "rec(0)",
+     "print(count[0])"
+    ]
+   }
+  }
+ },
+ {
+  "id": "nq-020",
+  "subconcepts": [
+   "nqueens-solution-count"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which base-case condition completes rec so that the program prints 10 (the number of 5-Queens solutions)?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 5;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (/*__BLANK__*/) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        rec(i + 1);",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "nqueens-solution-count"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 5;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (/*__BLANK__*/) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            rec(i + 1);",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "nqueens-solution-count"
+    }
+   },
+   "python": {
+    "code": [
+     "n = 5",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if /*__BLANK__*/:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        rec(i + 1)",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "",
+     "rec(0)",
+     "print(count[0])"
+    ],
+    "lineTags": {
+     "11": "nqueens-solution-count"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "10"
+  },
+  "options": [
+   {
+    "text": "i == n",
+    "correct": true,
+    "code": {
+     "cpp": "i == n",
+     "java": "i == n",
+     "python": "i == n"
+    }
+   },
+   {
+    "text": "i == n - 1",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That counts as soon as row n − 1 is reached, before its queen is placed.",
+    "code": {
+     "cpp": "i == n - 1",
+     "java": "i == n - 1",
+     "python": "i == n - 1"
+    }
+   },
+   {
+    "text": "i == 1",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "That counts every safe square in the first row, not complete boards.",
+    "code": {
+     "cpp": "i == 1",
+     "java": "i == 1",
+     "python": "i == 1"
+    }
+   },
+   {
+    "text": "i > n",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "i never exceeds n, so nothing is counted.",
+    "code": {
+     "cpp": "i > n",
+     "java": "i > n",
+     "python": "i > n"
+    }
+   }
+  ],
+  "explanation": "A board is complete when every row 0 … n − 1 has a queen, i.e. when rec is called with i == n."
+ },
+ {
+  "id": "nq-021",
+  "subconcepts": [
+   "nqueens-safety-check"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which statement completes the undo step so that the program prints 4 (the number of 6-Queens solutions)?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 6;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        rec(i + 1);",
+     "        /*__BLANK__*/",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "nqueens-safety-check"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 6;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            rec(i + 1);",
+     "            /*__BLANK__*/",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "15": "nqueens-safety-check"
+    }
+   },
+   "python": {
+    "code": [
+     "n = 6",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        rec(i + 1)",
+     "        /*__BLANK__*/",
+     "",
+     "rec(0)",
+     "print(count[0])"
+    ],
+    "lineTags": {
+     "19": "nqueens-safety-check"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "4"
+  },
+  "options": [
+   {
+    "text": "clear col[j], d1[i + j] and d2[i − j + n − 1]",
+    "correct": true,
+    "code": {
+     "cpp": "col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "java": "col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "python": "col[j] = d1[i + j] = d2[i - j + n - 1] = 0"
+    }
+   },
+   {
+    "text": "clear only col[j]",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "The two diagonals stay blocked after the queen is removed, so later boards are wrongly rejected.",
+    "code": {
+     "cpp": "col[j] = 0;",
+     "java": "col[j] = 0;",
+     "python": "col[j] = 0"
+    }
+   },
+   {
+    "text": "do nothing",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "Without undoing, every square once used stays blocked.",
+    "code": {
+     "cpp": ";",
+     "java": ";",
+     "python": "pass"
+    }
+   },
+   {
+    "text": "set the marks to 1 again",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "That keeps the squares blocked instead of releasing them.",
+    "code": {
+     "cpp": "col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "java": "col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "python": "col[j] = d1[i + j] = d2[i - j + n - 1] = 1"
+    }
+   }
+  ],
+  "explanation": "Undo must exactly reverse the choice: the column and both diagonals of the removed queen become free again."
+ },
+ {
+  "id": "nq-022",
+  "subconcepts": [
+   "nqueens-first-solution"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which statement completes the recursive step so that the program stops at the FIRST 6-Queens solution and prints its columns, 2 4 6 1 3 5?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 6;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "bool rec(int i) {",
+     "    if (i == n) {",
+     "        return true;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        /*__BLANK__*/",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "    return false;",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    for (int k = 0; k < n; k++) std::cout << (k ? \" \" : \"\") << pos[k] + 1;",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "nqueens-first-solution"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 6;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static boolean rec(int i) {",
+     "        if (i == n) {",
+     "            return true;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            /*__BLANK__*/",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "        return false;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int p : pos) s.append(s.length() > 0 ? \" \" : \"\").append(p + 1);",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "nqueens-first-solution"
+    }
+   },
+   "python": {
+    "code": [
+     "n = 6",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        return True",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        /*__BLANK__*/",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "    return False",
+     "",
+     "rec(0)",
+     "print(*[p + 1 for p in pos])"
+    ],
+    "lineTags": {
+     "17": "nqueens-first-solution"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "2 4 6 1 3 5"
+  },
+  "options": [
+   {
+    "text": "if (rec(i + 1)) return true;",
+    "correct": true,
+    "code": {
+     "cpp": "if (rec(i + 1)) return true;",
+     "java": "if (rec(i + 1)) return true;",
+     "python": "if rec(i + 1): return True"
+    }
+   },
+   {
+    "text": "rec(i + 1);",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "Ignoring the result lets the search continue and overwrite pos.",
+    "code": {
+     "cpp": "rec(i + 1);",
+     "java": "rec(i + 1);",
+     "python": "rec(i + 1)"
+    }
+   },
+   {
+    "text": "return rec(i + 1);",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "That returns after the FIRST column tried in each row, even if it failed, so the search never moves the queen.",
+    "code": {
+     "cpp": "return rec(i + 1);",
+     "java": "return rec(i + 1);",
+     "python": "return rec(i + 1)"
+    }
+   },
+   {
+    "text": "if (!rec(i + 1)) return false;",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "That gives up on the whole row as soon as one column fails.",
+    "code": {
+     "cpp": "if (!rec(i + 1)) return false;",
+     "java": "if (!rec(i + 1)) return false;",
+     "python": "if not rec(i + 1): return False"
+    }
+   }
+  ],
+  "explanation": "Only a success should end the search early; a failure must let the loop try the next column."
+ },
+ {
+  "id": "nq-023",
+  "subconcepts": [
+   "nqueens-diagonals"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "k is the index into the second diagonal array d2 (used for both the test and the marks). Which expression for k makes the program print 4 (the 6-Queens count)?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 6;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        int k = /*__BLANK__*/;",
+     "        if (col[j] || d1[i + j] || d2[k]) continue;",
+     "        col[j] = d1[i + j] = d2[k] = 1;",
+     "        pos[i] = j;",
+     "        rec(i + 1);",
+     "        col[j] = d1[i + j] = d2[k] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-diagonals"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 6;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            int k = /*__BLANK__*/;",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[k] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[k] = 1;",
+     "            pos[i] = j;",
+     "            rec(i + 1);",
+     "            col[j] = d1[i + j] = d2[k] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-diagonals"
+    }
+   },
+   "python": {
+    "code": [
+     "n = 6",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        k = /*__BLANK__*/",
+     "        if col[j] or d1[i + j] or d2[k]: continue",
+     "        col[j] = d1[i + j] = d2[k] = 1",
+     "        pos[i] = j",
+     "        rec(i + 1)",
+     "        col[j] = d1[i + j] = d2[k] = 0",
+     "",
+     "rec(0)",
+     "print(count[0])"
+    ],
+    "lineTags": {
+     "15": "nqueens-diagonals"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "4"
+  },
+  "options": [
+   {
+    "text": "i - j + n - 1",
+    "correct": true,
+    "code": {
+     "cpp": "i - j + n - 1",
+     "java": "i - j + n - 1",
+     "python": "i - j + n - 1"
+    }
+   },
+   {
+    "text": "i + j",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "i + j is the OTHER diagonal direction, already covered by d1; one direction is then never checked.",
+    "code": {
+     "cpp": "i + j",
+     "java": "i + j",
+     "python": "i + j"
+    }
+   },
+   {
+    "text": "n - 1 - j",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "That depends on the column only (a mirrored column flag), so the diagonal is not checked.",
+    "code": {
+     "cpp": "n - 1 - j",
+     "java": "n - 1 - j",
+     "python": "n - 1 - j"
+    }
+   },
+   {
+    "text": "j",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "That is just the column again; diagonals are not checked at all in that direction.",
+    "code": {
+     "cpp": "j",
+     "java": "j",
+     "python": "j"
+    }
+   }
+  ],
+  "explanation": "Cells on the same '\\' diagonal have equal i − j, which ranges over −(n − 1) … n − 1; adding n − 1 maps it to 0 … 2n − 2."
+ },
+ {
+  "id": "nq-024",
+  "subconcepts": [
+   "nqueens-diagonals",
+   "nqueens-safety-check"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "(r1, c1) and (r2, c2) are squares in different rows. What does attacks return?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "bool attacks(int r1, int c1, int r2, int c2) {",
+     "    return c1 == c2 || std::abs(r1 - r2) == std::abs(c1 - c2);",
+     "}"
+    ],
+    "lineTags": {
+     "2": "nqueens-diagonals"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <cstdlib>",
+     "bool attacks(int r1, int c1, int r2, int c2) {",
+     "    return c1 == c2 || std::abs(r1 - r2) == std::abs(c1 - c2);",
+     "}",
+     "int main() {",
+     "    std::cout << std::boolalpha;",
+     "    std::cout << attacks(0, 0, 3, 3) << std::endl;",
+     "    std::cout << attacks(0, 2, 1, 2) << std::endl;",
+     "    std::cout << attacks(1, 3, 3, 1) << std::endl;",
+     "    std::cout << attacks(0, 1, 2, 2) << std::endl;",
+     "    std::cout << attacks(2, 0, 4, 1) << std::endl;",
+     "    std::cout << attacks(1, 1, 3, 0) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static boolean attacks(int r1, int c1, int r2, int c2) {",
+     "        return c1 == c2 || Math.abs(r1 - r2) == Math.abs(c1 - c2);",
+     "    }"
+    ],
+    "lineTags": {
+     "2": "nqueens-diagonals"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static boolean attacks(int r1, int c1, int r2, int c2) {",
+     "        return c1 == c2 || Math.abs(r1 - r2) == Math.abs(c1 - c2);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(attacks(0, 0, 3, 3));",
+     "        System.out.println(attacks(0, 2, 1, 2));",
+     "        System.out.println(attacks(1, 3, 3, 1));",
+     "        System.out.println(attacks(0, 1, 2, 2));",
+     "        System.out.println(attacks(2, 0, 4, 1));",
+     "        System.out.println(attacks(1, 1, 3, 0));",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def attacks(r1, c1, r2, c2):",
+     "    return c1 == c2 or abs(r1 - r2) == abs(c1 - c2)"
+    ],
+    "lineTags": {
+     "2": "nqueens-diagonals"
+    },
+    "verifyCode": [
+     "def attacks(r1, c1, r2, c2):",
+     "    return c1 == c2 or abs(r1 - r2) == abs(c1 - c2)",
+     "",
+     "def show(r):",
+     "    print(str(r).lower() if isinstance(r, bool) else r)",
+     "show(attacks(0, 0, 3, 3))",
+     "show(attacks(0, 2, 1, 2))",
+     "show(attacks(1, 3, 3, 1))",
+     "show(attacks(0, 1, 2, 2))",
+     "show(attacks(2, 0, 4, 1))",
+     "show(attacks(1, 1, 3, 0))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Whether queens on the two squares attack each other (same column or same diagonal)",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(0, 0, 3, 3), (0, 2, 1, 2), (1, 3, 3, 1), (0, 1, 2, 2), (2, 0, 4, 1), (1, 1, 3, 0)]",
+      "def f(r1, c1, r2, c2):",
+      "    return c1 == c2 or r1 - c1 == r2 - c2 or r1 + c1 == r2 + c2 or r1 == r2",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "Whether they are in the same column",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "The second test also catches diagonals: (0, 0) and (3, 3) give true.",
+    "code": {
+     "python": [
+      "TESTS = [(0, 0, 3, 3), (0, 2, 1, 2), (1, 3, 3, 1), (0, 1, 2, 2), (2, 0, 4, 1), (1, 1, 3, 0)]",
+      "def f(r1, c1, r2, c2):",
+      "    return c1 == c2",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "Whether they share a column or a top-left-to-bottom-right diagonal only",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "abs() covers BOTH diagonal directions: (1, 3) and (3, 1) give true.",
+    "code": {
+     "python": [
+      "TESTS = [(0, 0, 3, 3), (0, 2, 1, 2), (1, 3, 3, 1), (0, 1, 2, 2), (2, 0, 4, 1), (1, 1, 3, 0)]",
+      "def f(r1, c1, r2, c2):",
+      "    return c1 == c2 or r1 - c1 == r2 - c2",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "Whether they are a knight's move apart",
+    "misconception": "concept-confusion",
+    "whyWrong": "Knight moves are a 1-by-2 step; this compares equal row and column distances.",
+    "code": {
+     "python": [
+      "TESTS = [(0, 0, 3, 3), (0, 2, 1, 2), (1, 3, 3, 1), (0, 1, 2, 2), (2, 0, 4, 1), (1, 1, 3, 0)]",
+      "def f(r1, c1, r2, c2):",
+      "    return sorted((abs(r1 - r2), abs(c1 - c2))) == [1, 2]",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Two squares share a diagonal exactly when their row distance equals their column distance. Together with the column test this is the full queen-attack test (rows differ by assumption).",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "nq-025",
+  "subconcepts": [
+   "nqueens-solution-count"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "n ≥ 1. What does queens(n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def queens(n):",
+     "    cols, d1, d2 = set(), set(), set()",
+     "    def go(i):",
+     "        if i == n:",
+     "            return 1",
+     "        total = 0",
+     "        for j in range(n):",
+     "            if j in cols or i + j in d1 or i - j in d2:",
+     "                continue",
+     "            cols.add(j); d1.add(i + j); d2.add(i - j)",
+     "            total += go(i + 1)",
+     "            cols.remove(j); d1.remove(i + j); d2.remove(i - j)",
+     "        return total",
+     "    return go(0)"
+    ],
+    "lineTags": {
+     "8": "nqueens-diagonals"
+    },
+    "verifyCode": [
+     "def queens(n):",
+     "    cols, d1, d2 = set(), set(), set()",
+     "    def go(i):",
+     "        if i == n:",
+     "            return 1",
+     "        total = 0",
+     "        for j in range(n):",
+     "            if j in cols or i + j in d1 or i - j in d2:",
+     "                continue",
+     "            cols.add(j); d1.add(i + j); d2.add(i - j)",
+     "            total += go(i + 1)",
+     "            cols.remove(j); d1.remove(i + j); d2.remove(i - j)",
+     "        return total",
+     "    return go(0)",
+     "",
+     "def show(r):",
+     "    print(str(r).lower() if isinstance(r, bool) else r)",
+     "show(queens(1))",
+     "show(queens(2))",
+     "show(queens(3))",
+     "show(queens(4))",
+     "show(queens(5))",
+     "show(queens(6))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The number of ways to place n non-attacking queens on an n × n board",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(1,), (2,), (3,), (4,), (5,), (6,)]",
+      "def f(n):",
+      "    return [1, 0, 0, 2, 10, 4, 40, 92][n - 1]",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "n!, the number of ways to put one queen in each row and column",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "The diagonal sets rule out most of those permutations: n = 4 gives 2, not 24.",
+    "code": {
+     "python": [
+      "TESTS = [(1,), (2,), (3,), (4,), (5,), (6,)]",
+      "import math",
+      "def f(n):",
+      "    return math.factorial(n)",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "1 for every n, since a solution always exists",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "For n = 2 and n = 3 there is no solution at all.",
+    "code": {
+     "python": [
+      "TESTS = [(1,), (2,), (3,), (4,), (5,), (6,)]",
+      "def f(n):",
+      "    return 1",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "n, one solution per starting column",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "Solution counts vary irregularly: 1, 0, 0, 2, 10, 4.",
+    "code": {
+     "python": [
+      "TESTS = [(1,), (2,), (3,), (4,), (5,), (6,)]",
+      "def f(n):",
+      "    return n",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   }
+  ],
+  "explanation": "The sets hold used columns and both diagonal labels (i + j and i − j). The recursion adds up the complete placements: 1, 0, 0, 2, 10, 4 for n = 1 … 6.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "nq-026",
+  "subconcepts": [
+   "nqueens-safety-check",
+   "nqueens-solution-count"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "n ≥ 1. What does placements(n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def placements(n):",
+     "    cols, d1, d2 = set(), set(), set()",
+     "    count = 0",
+     "    def go(i):",
+     "        nonlocal count",
+     "        if i == n:",
+     "            return",
+     "        for j in range(n):",
+     "            if j in cols or i + j in d1 or i - j in d2:",
+     "                continue",
+     "            count += 1",
+     "            cols.add(j); d1.add(i + j); d2.add(i - j)",
+     "            go(i + 1)",
+     "            cols.remove(j); d1.remove(i + j); d2.remove(i - j)",
+     "    go(0)",
+     "    return count"
+    ],
+    "lineTags": {
+     "11": "nqueens-safety-check"
+    },
+    "verifyCode": [
+     "def placements(n):",
+     "    cols, d1, d2 = set(), set(), set()",
+     "    count = 0",
+     "    def go(i):",
+     "        nonlocal count",
+     "        if i == n:",
+     "            return",
+     "        for j in range(n):",
+     "            if j in cols or i + j in d1 or i - j in d2:",
+     "                continue",
+     "            count += 1",
+     "            cols.add(j); d1.add(i + j); d2.add(i - j)",
+     "            go(i + 1)",
+     "            cols.remove(j); d1.remove(i + j); d2.remove(i - j)",
+     "    go(0)",
+     "    return count",
+     "",
+     "def show(r):",
+     "    print(str(r).lower() if isinstance(r, bool) else r)",
+     "show(placements(1))",
+     "show(placements(2))",
+     "show(placements(3))",
+     "show(placements(4))",
+     "show(placements(5))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The number of safe squares at which the full search places a queen: the nodes of the backtracking tree other than the root",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(1,), (2,), (3,), (4,), (5,)]",
+      "def f(n):",
+      "    def go(i, cols, a, b):",
+      "        if i == n:",
+      "            return 0",
+      "        t = 0",
+      "        for j in range(n):",
+      "            if j in cols or i + j in a or i - j in b:",
+      "                continue",
+      "            t += 1 + go(i + 1, cols | {j}, a | {i + j}, b | {i - j})",
+      "        return t",
+      "    return go(0, frozenset(), frozenset(), frozenset())",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The number of solutions",
+    "misconception": "backtrack-calls-vs-leaves",
+    "whyWrong": "count grows for EVERY placement, including ones that later lead to dead ends: n = 4 gives 16, but only 2 solutions.",
+    "code": {
+     "python": [
+      "TESTS = [(1,), (2,), (3,), (4,), (5,)]",
+      "def f(n):",
+      "    return [1, 0, 0, 2, 10][n - 1]",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "n², the number of squares",
+    "misconception": "concept-confusion",
+    "whyWrong": "A square can be used many times in different branches, or never.",
+    "code": {
+     "python": [
+      "TESTS = [(1,), (2,), (3,), (4,), (5,)]",
+      "def f(n):",
+      "    return n * n",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "n · (number of solutions)",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "Dead-end branches also place queens; for n = 2 there are 2 placements but no solutions.",
+    "code": {
+     "python": [
+      "TESTS = [(1,), (2,), (3,), (4,), (5,)]",
+      "def f(n):",
+      "    return n * [1, 0, 0, 2, 10][n - 1]",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Every time the loop finds a safe square it counts it and recurses, so the total is the number of nodes (below the root) in the search tree: 1, 2, 6, 16, 53 for n = 1 … 5.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "nq-027",
+  "subconcepts": [
+   "nqueens-solution-count",
+   "nqueens-safety-check"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "n ≥ 1. What does left_half(n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def left_half(n):",
+     "    cols, d1, d2 = set(), set(), set()",
+     "    def go(i):",
+     "        if i == n:",
+     "            return 1",
+     "        total = 0",
+     "        for j in range(n):",
+     "            if i == 0 and 2 * j >= n:",
+     "                break",
+     "            if j in cols or i + j in d1 or i - j in d2:",
+     "                continue",
+     "            cols.add(j); d1.add(i + j); d2.add(i - j)",
+     "            total += go(i + 1)",
+     "            cols.remove(j); d1.remove(i + j); d2.remove(i - j)",
+     "        return total",
+     "    return go(0)"
+    ],
+    "lineTags": {
+     "8": "nqueens-solution-count"
+    },
+    "verifyCode": [
+     "def left_half(n):",
+     "    cols, d1, d2 = set(), set(), set()",
+     "    def go(i):",
+     "        if i == n:",
+     "            return 1",
+     "        total = 0",
+     "        for j in range(n):",
+     "            if i == 0 and 2 * j >= n:",
+     "                break",
+     "            if j in cols or i + j in d1 or i - j in d2:",
+     "                continue",
+     "            cols.add(j); d1.add(i + j); d2.add(i - j)",
+     "            total += go(i + 1)",
+     "            cols.remove(j); d1.remove(i + j); d2.remove(i - j)",
+     "        return total",
+     "    return go(0)",
+     "",
+     "def show(r):",
+     "    print(str(r).lower() if isinstance(r, bool) else r)",
+     "show(left_half(4))",
+     "show(left_half(5))",
+     "show(left_half(6))",
+     "show(left_half(7))",
+     "show(left_half(8))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The number of n-Queens solutions whose first-row queen is in the left half of the board (column j < n / 2)",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [(4,), (5,), (6,), (7,), (8,)]",
+      "def f(n):",
+      "    from itertools import permutations",
+      "    return sum(1 for p in permutations(range(n)) if 2 * p[0] < n and all(abs(p[a] - p[b]) != b - a for a in range(n) for b in range(a + 1, n)))",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "Exactly half of all solutions",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "For odd n the middle column is excluded, so it is not simply half: n = 5 has 10 solutions but 4 here.",
+    "code": {
+     "python": [
+      "TESTS = [(4,), (5,), (6,), (7,), (8,)]",
+      "def f(n):",
+      "    return [1, 0, 0, 2, 10, 4, 40, 92][n - 1] // 2",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "All solutions",
+    "misconception": "concept-confusion",
+    "whyWrong": "The loop breaks early in row 0, so only first-row columns j < n/2 are explored.",
+    "code": {
+     "python": [
+      "TESTS = [(4,), (5,), (6,), (7,), (8,)]",
+      "def f(n):",
+      "    return [1, 0, 0, 2, 10, 4, 40, 92][n - 1]",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The number of solutions with the first-row queen in column 0",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "All columns in the left half are allowed in row 0, not just column 0.",
+    "code": {
+     "python": [
+      "TESTS = [(4,), (5,), (6,), (7,), (8,)]",
+      "def f(n):",
+      "    from itertools import permutations",
+      "    return sum(1 for p in permutations(range(n)) if p[0] == 0 and all(abs(p[a] - p[b]) != b - a for a in range(n) for b in range(a + 1, n)))",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Mirroring a board left-to-right maps solutions with the first queen in the left half to those with it in the right half. For even n that is exactly half; for odd n the middle column is left out.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "nq-028",
+  "subconcepts": [
+   "nqueens-solution-count"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "How many times does the 4-Queens solver reach its base case (i == n)? The program prints count.",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 4;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        rec(i + 1);",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-safety-check"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 4;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            rec(i + 1);",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-safety-check"
+    }
+   },
+   "python": {
+    "code": [
+     "n = 4",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        rec(i + 1)",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "",
+     "rec(0)",
+     "print(count[0])"
+    ],
+    "lineTags": {
+     "15": "nqueens-safety-check"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2",
+    "correct": true
+   },
+   {
+    "text": "4",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "There is no 4-Queens solution starting in column 1 or 4; only 2 complete boards exist."
+   },
+   {
+    "text": "0",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "Unlike n = 2 and 3, the 4 × 4 board has solutions."
+   },
+   {
+    "text": "24",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "24 = 4! counts boards with one queen per row and column, ignoring diagonals."
+   }
+  ],
+  "explanation": "4-Queens has exactly 2 solutions (columns 2 4 1 3 and 3 1 4 2), so the base case is reached twice.",
+  "watchedVars": [
+   "count"
+  ]
+ },
+ {
+  "id": "nq-029",
+  "subconcepts": [
+   "nqueens-safety-check"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "placed counts every safe square the 4-Queens solver uses (searching ALL solutions). What does it print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 4;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void rec(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        placed++;",
+     "        rec(i + 1);",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << placed << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-safety-check"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 4;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void rec(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            placed++;",
+     "            rec(i + 1);",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(placed);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-safety-check"
+    }
+   },
+   "python": {
+    "code": [
+     "n = 4",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        placed[0] += 1",
+     "        rec(i + 1)",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "",
+     "rec(0)",
+     "print(placed[0])"
+    ],
+    "lineTags": {
+     "15": "nqueens-safety-check"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "16",
+    "correct": true
+   },
+   {
+    "text": "2",
+    "misconception": "backtrack-calls-vs-leaves",
+    "whyWrong": "That is the number of solutions; dead ends also place queens."
+   },
+   {
+    "text": "8",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "Two solutions of 4 queens each would be 8, but many more queens are placed in branches that fail."
+   },
+   {
+    "text": "64",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "Attacked squares are skipped, so far fewer placements happen than in a search that checks only columns."
+   }
+  ],
+  "explanation": "The search places 4 queens on the first level, then tries the second row under each, and so on; counting every safe square used gives 16.",
+  "watchedVars": [
+   "placed"
+  ]
+ },
+ {
+  "id": "nq-030",
+  "subconcepts": [
+   "nqueens-safety-check",
+   "nqueens-solution-count"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "calls counts every call of rec while the solver searches ALL 5-Queens solutions. What does it print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 5;",
+     "int cols[n], slash[2 * n], backslash[2 * n], q[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void go(int i) {",
+     "    calls++;",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (cols[j] || slash[i + j] || backslash[i - j + n - 1]) continue;",
+     "        cols[j] = slash[i + j] = backslash[i - j + n - 1] = 1;",
+     "        q[i] = j;",
+     "        go(i + 1);",
+     "        cols[j] = slash[i + j] = backslash[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    go(0);",
+     "    std::cout << calls << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "nqueens-safety-check"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 5;",
+     "    static int[] cols = new int[n], slash = new int[2 * n], backslash = new int[2 * n], q = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void go(int i) {",
+     "        calls++;",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (cols[j] != 0 || slash[i + j] != 0 || backslash[i - j + n - 1] != 0) continue;",
+     "            cols[j] = slash[i + j] = backslash[i - j + n - 1] = 1;",
+     "            q[i] = j;",
+     "            go(i + 1);",
+     "            cols[j] = slash[i + j] = backslash[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        go(0);",
+     "        System.out.println(calls);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "nqueens-safety-check"
+    }
+   },
+   "python": {
+    "code": [
+     "n = 5",
+     "cols = [0] * n",
+     "slash = [0] * (2 * n)",
+     "backslash = [0] * (2 * n)",
+     "q = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def go(i):",
+     "    calls[0] += 1",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if cols[j] or slash[i + j] or backslash[i - j + n - 1]: continue",
+     "        cols[j] = slash[i + j] = backslash[i - j + n - 1] = 1",
+     "        q[i] = j",
+     "        go(i + 1)",
+     "        cols[j] = slash[i + j] = backslash[i - j + n - 1] = 0",
+     "",
+     "go(0)",
+     "print(calls[0])"
+    ],
+    "lineTags": {
+     "16": "nqueens-safety-check"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "54",
+    "correct": true
+   },
+   {
+    "text": "10",
+    "misconception": "backtrack-calls-vs-leaves",
+    "whyWrong": "10 is the number of solutions; every partial board is a call."
+   },
+   {
+    "text": "53",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "Every placement leads to one call, and the very first call rec(0) counts too."
+   },
+   {
+    "text": "3125",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "Safe-square checks prune the tree hard; nowhere near 5⁵ boards are visited."
+   }
+  ],
+  "explanation": "rec is called once at the start and once after every placement, so calls = placements + 1 = 54.",
+  "watchedVars": [
+   "calls"
+  ]
+ },
+ {
+  "id": "nq-031",
+  "subconcepts": [
+   "nqueens-first-solution",
+   "nqueens-safety-check"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "The first-solution 4-Queens solver prints the row i each time rec(i) is called. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 4;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "#include <string>",
+     "std::string out;",
+     "bool rec(int i) {",
+     "    out += (out.empty() ? \"\" : \" \") + std::to_string(i);",
+     "    if (i == n) {",
+     "        return true;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        if (rec(i + 1)) return true;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "    return false;",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "nqueens-safety-check"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 4;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static StringBuilder out = new StringBuilder();",
+     "    static boolean rec(int i) {",
+     "        out.append(out.length() > 0 ? \" \" : \"\").append(i);",
+     "        if (i == n) {",
+     "            return true;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            if (rec(i + 1)) return true;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "        return false;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        System.out.println(out);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "nqueens-safety-check"
+    }
+   },
+   "python": {
+    "code": [
+     "n = 4",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "out = []",
+     "",
+     "def rec(i):",
+     "    out.append(str(i))",
+     "    if i == n:",
+     "        return True",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        if rec(i + 1): return True",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "    return False",
+     "",
+     "rec(0)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "16": "nqueens-safety-check"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0 1 2 2 3 1 2 3 4",
+    "correct": true
+   },
+   {
+    "text": "0 1 2 3 4",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "Column 1 in row 1 fails, so the search backtracks several times before the first solution."
+   },
+   {
+    "text": "0 1 2 1 2 3 4",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "After row 2 fails under both choices for row 1's first queen, row 0's queen itself must move."
+   },
+   {
+    "text": "0 1 2 3 1 2 3 4",
+    "misconception": "concept-confusion",
+    "whyWrong": "Count the calls carefully: with the first queen in column 1 the search reaches row 2 twice and row 3 once before giving up."
+   }
+  ],
+  "explanation": "Queen 1 in column 1: row 1 tries column 3 (row 2 fails) and column 4 (row 2 succeeds, row 3 fails). Then queen 1 moves to column 2, and 2 4 1 3 is completed. The calls are 0 1 2 2 3 1 2 3 4.",
+  "watchedVars": [
+   "i"
+  ]
+ },
+ {
+  "id": "nq-038",
+  "subconcepts": [
+   "nqueens-first-solution"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "The first-solution solver runs on n = 4, trying columns left to right. It prints each row's column (1-based). What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 4;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "bool rec(int i) {",
+     "    if (i == n) {",
+     "        return true;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        if (rec(i + 1)) return true;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "    return false;",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    for (int k = 0; k < n; k++) std::cout << (k ? \" \" : \"\") << pos[k] + 1;",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "nqueens-safety-check"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 4;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static boolean rec(int i) {",
+     "        if (i == n) {",
+     "            return true;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            if (rec(i + 1)) return true;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "        return false;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int p : pos) s.append(s.length() > 0 ? \" \" : \"\").append(p + 1);",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "nqueens-safety-check"
+    }
+   },
+   "python": {
+    "code": [
+     "n = 4",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        return True",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        if rec(i + 1): return True",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "    return False",
+     "",
+     "rec(0)",
+     "print(*[p + 1 for p in pos])"
+    ],
+    "lineTags": {
+     "14": "nqueens-safety-check"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 4 1 3",
+    "correct": true
+   },
+   {
+    "text": "3 1 4 2",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "That is the second solution; trying columns left to right finds 2 4 1 3 first."
+   },
+   {
+    "text": "1 3 2 4",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "Queens in rows 2 and 3 (columns 3 and 2) would attack each other diagonally."
+   },
+   {
+    "text": "1 2 3 4",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "All four would lie on one diagonal."
+   }
+  ],
+  "explanation": "No solution has the first queen in column 1, so the search moves it to column 2 and finds 2 4 1 3."
+ },
+ {
+  "id": "nq-039",
+  "subconcepts": [
+   "nqueens-safety-check",
+   "nqueens-first-solution"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The first-solution solver should print the first 5-Queens solution, 1 3 5 2 4, but prints a board where queens attack each other. What is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 5;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "bool rec(int i) {",
+     "    if (i == n) {",
+     "        return true;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        if (rec(i + 1)) return true;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "    return false;",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    for (int k = 0; k < n; k++) std::cout << (k ? \" \" : \"\") << pos[k] + 1;",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "nqueens-diagonals"
+    },
+    "bugLine": 10
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 5;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static boolean rec(int i) {",
+     "        if (i == n) {",
+     "            return true;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            if (rec(i + 1)) return true;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "        return false;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int p : pos) s.append(s.length() > 0 ? \" \" : \"\").append(p + 1);",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "nqueens-diagonals"
+    },
+    "bugLine": 10
+   },
+   "python": {
+    "code": [
+     "n = 5",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        return True",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        if rec(i + 1): return True",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "    return False",
+     "",
+     "rec(0)",
+     "print(*[p + 1 for p in pos])"
+    ],
+    "lineTags": {
+     "14": "nqueens-diagonals"
+    },
+    "bugLine": 14
+   }
+  },
+  "options": [
+   {
+    "text": "The safety test never looks at d2, so attacks along the second diagonal direction go unnoticed",
+    "correct": true
+   },
+   {
+    "text": "The undo step must come before the recursive call",
+    "misconception": "backtrack-undo-skipped",
+    "whyWrong": "Undoing first would free the square while it is still in use."
+   },
+   {
+    "text": "Rows must be checked as well",
+    "misconception": "nqueens-row-check-needed",
+    "whyWrong": "One queen per row is guaranteed by the recursion."
+   },
+   {
+    "text": "The loop must try columns right to left",
+    "misconception": "nqueens-first-wrong",
+    "whyWrong": "That changes which solution is first, not whether boards are valid."
+   }
+  ],
+  "explanation": "d2 is marked and cleared, but if it is never TESTED, a queen can be placed on an attacked '\\' diagonal. All three flags must be checked.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 3 5 2 4",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "const int n = 5;",
+     "int col[n], d1[2 * n], d2[2 * n], pos[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "bool rec(int i) {",
+     "    if (i == n) {",
+     "        return true;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (col[j] || d1[i + j] || d2[i - j + n - 1]) continue;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "        pos[i] = j;",
+     "        if (rec(i + 1)) return true;",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "    }",
+     "    return false;",
+     "}",
+     "int main() {",
+     "    rec(0);",
+     "    for (int k = 0; k < n; k++) std::cout << (k ? \" \" : \"\") << pos[k] + 1;",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int n = 5;",
+     "    static int[] col = new int[n], d1 = new int[2 * n], d2 = new int[2 * n], pos = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static boolean rec(int i) {",
+     "        if (i == n) {",
+     "            return true;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (col[j] != 0 || d1[i + j] != 0 || d2[i - j + n - 1] != 0) continue;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 1;",
+     "            pos[i] = j;",
+     "            if (rec(i + 1)) return true;",
+     "            col[j] = d1[i + j] = d2[i - j + n - 1] = 0;",
+     "        }",
+     "        return false;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        rec(0);",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int p : pos) s.append(s.length() > 0 ? \" \" : \"\").append(p + 1);",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "n = 5",
+     "col = [0] * n",
+     "d1 = [0] * (2 * n)",
+     "d2 = [0] * (2 * n)",
+     "pos = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def rec(i):",
+     "    if i == n:",
+     "        return True",
+     "    for j in range(0, n):",
+     "        if col[j] or d1[i + j] or d2[i - j + n - 1]: continue",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 1",
+     "        pos[i] = j",
+     "        if rec(i + 1): return True",
+     "        col[j] = d1[i + j] = d2[i - j + n - 1] = 0",
+     "    return False",
+     "",
+     "rec(0)",
+     "print(*[p + 1 for p in pos])"
+    ]
+   }
+  }
+ },
+ {
+  "id": "nq-040",
+  "subconcepts": [
+   "nqueens-solution-count"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "The solver counts all 8-Queens solutions. What does it print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "const int n = 8;",
+     "int usedCol[n], sumDiag[2 * n], difDiag[2 * n], where[n];",
+     "int count = 0, placed = 0, calls = 0;",
+     "void place(int i) {",
+     "    if (i == n) {",
+     "        count++;",
+     "        return;",
+     "    }",
+     "    for (int j = 0; j < n; j++) {",
+     "        if (usedCol[j] || sumDiag[i + j] || difDiag[i - j + n - 1]) continue;",
+     "        usedCol[j] = sumDiag[i + j] = difDiag[i - j + n - 1] = 1;",
+     "        where[i] = j;",
+     "        place(i + 1);",
+     "        usedCol[j] = sumDiag[i + j] = difDiag[i - j + n - 1] = 0;",
+     "    }",
+     "}",
+     "int main() {",
+     "    place(0);",
+     "    std::cout << count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-safety-check"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int n = 8;",
+     "    static int[] usedCol = new int[n], sumDiag = new int[2 * n], difDiag = new int[2 * n], where = new int[n];",
+     "    static int count = 0, placed = 0, calls = 0;",
+     "    static void place(int i) {",
+     "        if (i == n) {",
+     "            count++;",
+     "            return;",
+     "        }",
+     "        for (int j = 0; j < n; j++) {",
+     "            if (usedCol[j] != 0 || sumDiag[i + j] != 0 || difDiag[i - j + n - 1] != 0) continue;",
+     "            usedCol[j] = sumDiag[i + j] = difDiag[i - j + n - 1] = 1;",
+     "            where[i] = j;",
+     "            place(i + 1);",
+     "            usedCol[j] = sumDiag[i + j] = difDiag[i - j + n - 1] = 0;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        place(0);",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "nqueens-safety-check"
+    }
+   },
+   "python": {
+    "code": [
+     "n = 8",
+     "usedCol = [0] * n",
+     "sumDiag = [0] * (2 * n)",
+     "difDiag = [0] * (2 * n)",
+     "where = [0] * n",
+     "count = [0]",
+     "placed = [0]",
+     "calls = [0]",
+     "",
+     "def place(i):",
+     "    if i == n:",
+     "        count[0] += 1",
+     "        return",
+     "    for j in range(0, n):",
+     "        if usedCol[j] or sumDiag[i + j] or difDiag[i - j + n - 1]: continue",
+     "        usedCol[j] = sumDiag[i + j] = difDiag[i - j + n - 1] = 1",
+     "        where[i] = j",
+     "        place(i + 1)",
+     "        usedCol[j] = sumDiag[i + j] = difDiag[i - j + n - 1] = 0",
+     "",
+     "place(0)",
+     "print(count[0])"
+    ],
+    "lineTags": {
+     "15": "nqueens-safety-check"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "92",
+    "correct": true
+   },
+   {
+    "text": "12",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "12 is the number of solutions that are different up to rotation and reflection; the solver counts all 92."
+   },
+   {
+    "text": "8",
+    "misconception": "nqueens-count-wrong",
+    "whyWrong": "The count is not n."
+   },
+   {
+    "text": "40320",
+    "misconception": "nqueens-diagonal-ignored",
+    "whyWrong": "8! counts one queen per row and column with diagonals ignored."
+   }
+  ],
+  "explanation": "8-Queens has 92 solutions (12 essentially different ones)."
+ }
+]

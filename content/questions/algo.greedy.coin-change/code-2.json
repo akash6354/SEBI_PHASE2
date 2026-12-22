@@ -1,0 +1,4640 @@
+[
+ {
+  "id": "gcc-007",
+  "subconcepts": [
+   "greedy-coins",
+   "canonical-coin-system"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Coins 50, 20, 10, 5, 2, 1 (largest first). greedy(97) prints every coin it takes, then the program prints the coin count. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {50, 20, 10, 5, 2, 1};",
+     "const int n = 6;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int amt) {",
+     "    int cnt = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (amt >= c[i]) {",
+     "            amt -= c[i];",
+     "            cnt++;",
+     "            put(c[i]);",
+     "        }",
+     "    }",
+     "    return cnt;",
+     "}",
+     "int main() {",
+     "    int k = greedy(97);",
+     "    put(k);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {50, 20, 10, 5, 2, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int amt) {",
+     "        int cnt = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (amt >= c[i]) {",
+     "                amt -= c[i];",
+     "                cnt++;",
+     "                put(c[i]);",
+     "            }",
+     "        }",
+     "        return cnt;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int k = greedy(97);",
+     "        put(k);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [50, 20, 10, 5, 2, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(amt):",
+     "    cnt = 0",
+     "    for i in range(n):",
+     "        while amt >= c[i]:",
+     "            amt -= c[i]",
+     "            cnt += 1",
+     "            put(c[i])",
+     "    return cnt",
+     "",
+     "",
+     "k = greedy(97)",
+     "put(k)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "50 20 20 5 2 5",
+    "correct": true
+   },
+   {
+    "text": "50 20 10 5 2 1 6",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "The while loop takes the same coin again while it still fits: 20 is taken twice."
+   },
+   {
+    "text": "50 20 10 10 5 2 6",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "After 50 and two 20s, 7 is left; 10 no longer fits."
+   },
+   {
+    "text": "50 20 20 5 1 5",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "With >, a coin equal to the remaining amount is refused: the 2 is skipped, one 1 is taken and 1 is left unpaid."
+   }
+  ],
+  "explanation": "Take 50 (47 left), 20 (27 left), 20 again (7 left), 5 (2 left), 2 (0 left): five coins. For this canonical system greedy is optimal."
+ },
+ {
+  "id": "gcc-008",
+  "subconcepts": [
+   "greedy-coin-counterexample",
+   "greedy-coins"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Coins 9, 6, 5, 1. The program prints greedy(11) (largest coin first) and then best(11), the true minimum found by dynamic programming. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {9, 6, 5, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int amt) {",
+     "    int cnt = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (amt >= c[i]) {",
+     "            amt -= c[i];",
+     "            cnt++;",
+     "        }",
+     "    }",
+     "    return cnt;",
+     "}",
+     "int best(int amt) {",
+     "    const int INF = 1000000;",
+     "    int dp[256] = {0};",
+     "    for (int x = 1; x <= amt; x++) {",
+     "        dp[x] = INF;",
+     "        for (int i = 0; i < n; i++) {",
+     "            if (c[i] <= x) {",
+     "                int t = dp[x - c[i]] + 1;",
+     "                if (t < dp[x]) dp[x] = t;",
+     "            }",
+     "        }",
+     "    }",
+     "    return dp[amt] < INF ? dp[amt] : -1;",
+     "}",
+     "int main() {",
+     "    put(greedy(11));",
+     "    put(best(11));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins",
+     "25": "greedy-coin-counterexample"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {9, 6, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int amt) {",
+     "        int cnt = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (amt >= c[i]) {",
+     "                amt -= c[i];",
+     "                cnt++;",
+     "            }",
+     "        }",
+     "        return cnt;",
+     "    }",
+     "    static int best(int amt) {",
+     "        final int INF = 1000000;",
+     "        int[] dp = new int[amt + 1];",
+     "        for (int x = 1; x <= amt; x++) {",
+     "            dp[x] = INF;",
+     "            for (int i = 0; i < n; i++) {",
+     "                if (c[i] <= x) {",
+     "                    int t = dp[x - c[i]] + 1;",
+     "                    if (t < dp[x]) dp[x] = t;",
+     "                }",
+     "            }",
+     "        }",
+     "        return dp[amt] < INF ? dp[amt] : -1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        put(greedy(11));",
+     "        put(best(11));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins",
+     "24": "greedy-coin-counterexample"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [9, 6, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(amt):",
+     "    cnt = 0",
+     "    for i in range(n):",
+     "        while amt >= c[i]:",
+     "            amt -= c[i]",
+     "            cnt += 1",
+     "    return cnt",
+     "",
+     "",
+     "def best(amt):",
+     "    INF = 1000000",
+     "    dp = [0] * (amt + 1)",
+     "    for x in range(1, amt + 1):",
+     "        dp[x] = INF",
+     "        for i in range(n):",
+     "            if c[i] <= x:",
+     "                t = dp[x - c[i]] + 1",
+     "                if t < dp[x]:",
+     "                    dp[x] = t",
+     "    return dp[amt] if dp[amt] < INF else -1",
+     "",
+     "",
+     "put(greedy(11))",
+     "put(best(11))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins",
+     "27": "greedy-coin-counterexample"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 2",
+    "correct": true
+   },
+   {
+    "text": "2 2",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "Greedy takes 9 first and then needs 1 + 1: three coins. Only DP finds 6 + 5."
+   },
+   {
+    "text": "3 3",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "best() tries every last coin; 6 + 5 uses only two."
+   },
+   {
+    "text": "2 3",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "The two results are the other way round: greedy needs 3, the minimum is 2."
+   }
+  ],
+  "explanation": "Greedy: 9, then 1, 1 → 3 coins. DP: 11 = 6 + 5 → 2 coins. {9, 6, 5, 1} is not canonical."
+ },
+ {
+  "id": "gcc-009",
+  "subconcepts": [
+   "greedy-coin-counterexample",
+   "canonical-coin-system"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Coins 25, 10, 1 (no 5-coin). The program prints the first amount from 1 to 40 for which greedy uses more coins than the DP minimum. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {25, 10, 1};",
+     "const int n = 3;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int amt) {",
+     "    int cnt = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (amt >= c[i]) {",
+     "            amt -= c[i];",
+     "            cnt++;",
+     "        }",
+     "    }",
+     "    return cnt;",
+     "}",
+     "int best(int amt) {",
+     "    const int INF = 1000000;",
+     "    int dp[256] = {0};",
+     "    for (int x = 1; x <= amt; x++) {",
+     "        dp[x] = INF;",
+     "        for (int i = 0; i < n; i++) {",
+     "            if (c[i] <= x) {",
+     "                int t = dp[x - c[i]] + 1;",
+     "                if (t < dp[x]) dp[x] = t;",
+     "            }",
+     "        }",
+     "    }",
+     "    return dp[amt] < INF ? dp[amt] : -1;",
+     "}",
+     "int main() {",
+     "    for (int x = 1; x <= 40; x++) {",
+     "        if (greedy(x) > best(x)) {",
+     "            put(x);",
+     "            break;",
+     "        }",
+     "    }",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins",
+     "25": "greedy-coin-counterexample"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {25, 10, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int amt) {",
+     "        int cnt = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (amt >= c[i]) {",
+     "                amt -= c[i];",
+     "                cnt++;",
+     "            }",
+     "        }",
+     "        return cnt;",
+     "    }",
+     "    static int best(int amt) {",
+     "        final int INF = 1000000;",
+     "        int[] dp = new int[amt + 1];",
+     "        for (int x = 1; x <= amt; x++) {",
+     "            dp[x] = INF;",
+     "            for (int i = 0; i < n; i++) {",
+     "                if (c[i] <= x) {",
+     "                    int t = dp[x - c[i]] + 1;",
+     "                    if (t < dp[x]) dp[x] = t;",
+     "                }",
+     "            }",
+     "        }",
+     "        return dp[amt] < INF ? dp[amt] : -1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        for (int x = 1; x <= 40; x++) {",
+     "            if (greedy(x) > best(x)) {",
+     "                put(x);",
+     "                break;",
+     "            }",
+     "        }",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins",
+     "24": "greedy-coin-counterexample"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [25, 10, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(amt):",
+     "    cnt = 0",
+     "    for i in range(n):",
+     "        while amt >= c[i]:",
+     "            amt -= c[i]",
+     "            cnt += 1",
+     "    return cnt",
+     "",
+     "",
+     "def best(amt):",
+     "    INF = 1000000",
+     "    dp = [0] * (amt + 1)",
+     "    for x in range(1, amt + 1):",
+     "        dp[x] = INF",
+     "        for i in range(n):",
+     "            if c[i] <= x:",
+     "                t = dp[x - c[i]] + 1",
+     "                if t < dp[x]:",
+     "                    dp[x] = t",
+     "    return dp[amt] if dp[amt] < INF else -1",
+     "",
+     "",
+     "for x in range(1, 41):",
+     "    if greedy(x) > best(x):",
+     "        put(x)",
+     "        break",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins",
+     "27": "greedy-coin-counterexample"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "30",
+    "correct": true
+   },
+   {
+    "text": "15",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "15 = 10 + five 1s (6 coins) is already the minimum: without a 5-coin nothing does better."
+   },
+   {
+    "text": "26",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "26 = 25 + 1 is optimal (2 coins)."
+   },
+   {
+    "text": "35",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "35 = 25 + 10 is optimal (2 coins); the first failure is smaller."
+   }
+  ],
+  "explanation": "For 30, greedy takes 25 and five 1s (6 coins) but 10 + 10 + 10 uses 3. Every smaller amount is handled optimally."
+ },
+ {
+  "id": "gcc-010",
+  "subconcepts": [
+   "greedy-coins"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Coins are stored in INCREASING order 1, 2, 5, 10, 20, so this greedy scans from the last index down to 0. It prints every coin taken, then the count. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {1, 2, 5, 10, 20};",
+     "const int n = 5;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int amt) {",
+     "    int cnt = 0;",
+     "    for (int i = n - 1; i >= 0; i--) {",
+     "        while (amt >= c[i]) {",
+     "            amt -= c[i];",
+     "            cnt++;",
+     "            put(c[i]);",
+     "        }",
+     "    }",
+     "    return cnt;",
+     "}",
+     "int main() {",
+     "    int k = greedy(38);",
+     "    put(k);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {1, 2, 5, 10, 20};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int amt) {",
+     "        int cnt = 0;",
+     "        for (int i = n - 1; i >= 0; i--) {",
+     "            while (amt >= c[i]) {",
+     "                amt -= c[i];",
+     "                cnt++;",
+     "                put(c[i]);",
+     "            }",
+     "        }",
+     "        return cnt;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int k = greedy(38);",
+     "        put(k);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "greedy-coins"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [1, 2, 5, 10, 20]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(amt):",
+     "    cnt = 0",
+     "    for i in range(n - 1, -1, -1):",
+     "        while amt >= c[i]:",
+     "            amt -= c[i]",
+     "            cnt += 1",
+     "            put(c[i])",
+     "    return cnt",
+     "",
+     "",
+     "k = greedy(38)",
+     "put(k)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "12": "greedy-coins"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "20 10 5 2 1 5",
+    "correct": true
+   },
+   {
+    "text": "1 2 5 10 20 5",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "Coins are printed in the order they are taken; the loop starts at the last index, the 20."
+   },
+   {
+    "text": "20 10 5 1 1 1 6",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "After 20, 10 and 5, 3 is left; the 2-coin fits, so 2 + 1, not three 1s."
+   },
+   {
+    "text": "20 10 5 2 1 1 6",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "After 20, 10 and 5, 3 is left: 2 then 1. No extra 1."
+   }
+  ],
+  "explanation": "Scanning 20, 10, 5, 2, 1: 38 → 18 → 8 → 3 → 1 → 0. Coins 20 10 5 2 1, count 5."
+ },
+ {
+  "id": "gcc-011",
+  "subconcepts": [
+   "greedy-coins"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Coins 10, 5, 2, 1. greedy(28) runs; right after the THIRD coin is taken, which coin was it and how much is left? Answer as coin amount.",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {10, 5, 2, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int left) {",
+     "    int used = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (left >= c[i]) {",
+     "            left -= c[i];",
+     "            used++;",
+     "        }",
+     "    }",
+     "    return used;",
+     "}",
+     "int main() {",
+     "    greedy(28);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {10, 5, 2, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int left) {",
+     "    int used = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (left >= c[i]) {",
+     "            left -= c[i];",
+     "            used++;",
+     "            if (used == 3) { put(c[i]); put(left); }",
+     "        }",
+     "    }",
+     "    return used;",
+     "}",
+     "int main() {",
+     "    greedy(28);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {10, 5, 2, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int left) {",
+     "        int used = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (left >= c[i]) {",
+     "                left -= c[i];",
+     "                used++;",
+     "            }",
+     "        }",
+     "        return used;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        greedy(28);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int[] c = {10, 5, 2, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int left) {",
+     "        int used = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (left >= c[i]) {",
+     "                left -= c[i];",
+     "                used++;",
+     "                if (used == 3) { put(c[i]); put(left); }",
+     "            }",
+     "        }",
+     "        return used;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        greedy(28);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "c = [10, 5, 2, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(left):",
+     "    used = 0",
+     "    for i in range(n):",
+     "        while left >= c[i]:",
+     "            left -= c[i]",
+     "            used += 1",
+     "    return used",
+     "",
+     "",
+     "greedy(28)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins"
+    },
+    "verifyCode": [
+     "c = [10, 5, 2, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(left):",
+     "    used = 0",
+     "    for i in range(n):",
+     "        while left >= c[i]:",
+     "            left -= c[i]",
+     "            used += 1",
+     "            if used == 3: put(c[i]); put(left)",
+     "    return used",
+     "",
+     "",
+     "greedy(28)",
+     "print(\" \".join(out))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "5 3",
+    "correct": true
+   },
+   {
+    "text": "2 11",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "The same coin is taken again while it fits: 10, 10, then 5."
+   },
+   {
+    "text": "2 1",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "After two 10s and a 5, 3 is left; the third coin is the 5, not the 2 that follows."
+   },
+   {
+    "text": "10 8",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state after coin 2, not coin 3."
+   }
+  ],
+  "explanation": "28 → 18 (10) → 8 (10) → 3 (5). The third coin is 5 and 3 is left.",
+  "watchedVars": [
+   "c[i]",
+   "amt",
+   "cnt"
+  ]
+ },
+ {
+  "id": "gcc-012",
+  "subconcepts": [
+   "greedy-coins",
+   "canonical-coin-system"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Coins 200, 100, 50, 20, 10, 5, 1. greedy(386) runs; right after the FOURTH coin, which coin was it and how much is left?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {200, 100, 50, 20, 10, 5, 1};",
+     "const int n = 7;",
+     "std::string out;",
+     "void emit(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int rest) {",
+     "    int taken = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (rest >= c[i]) {",
+     "            rest -= c[i];",
+     "            taken++;",
+     "        }",
+     "    }",
+     "    return taken;",
+     "}",
+     "int main() {",
+     "    greedy(386);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {200, 100, 50, 20, 10, 5, 1};",
+     "const int n = 7;",
+     "std::string out;",
+     "void emit(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int rest) {",
+     "    int taken = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (rest >= c[i]) {",
+     "            rest -= c[i];",
+     "            taken++;",
+     "            if (taken == 4) { emit(c[i]); emit(rest); }",
+     "        }",
+     "    }",
+     "    return taken;",
+     "}",
+     "int main() {",
+     "    greedy(386);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {200, 100, 50, 20, 10, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void emit(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int rest) {",
+     "        int taken = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (rest >= c[i]) {",
+     "                rest -= c[i];",
+     "                taken++;",
+     "            }",
+     "        }",
+     "        return taken;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        greedy(386);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int[] c = {200, 100, 50, 20, 10, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void emit(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int rest) {",
+     "        int taken = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (rest >= c[i]) {",
+     "                rest -= c[i];",
+     "                taken++;",
+     "                if (taken == 4) { emit(c[i]); emit(rest); }",
+     "            }",
+     "        }",
+     "        return taken;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        greedy(386);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "c = [200, 100, 50, 20, 10, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def emit(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(rest):",
+     "    taken = 0",
+     "    for i in range(n):",
+     "        while rest >= c[i]:",
+     "            rest -= c[i]",
+     "            taken += 1",
+     "    return taken",
+     "",
+     "",
+     "greedy(386)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins"
+    },
+    "verifyCode": [
+     "c = [200, 100, 50, 20, 10, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def emit(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(rest):",
+     "    taken = 0",
+     "    for i in range(n):",
+     "        while rest >= c[i]:",
+     "            rest -= c[i]",
+     "            taken += 1",
+     "            if taken == 4: emit(c[i]); emit(rest)",
+     "    return taken",
+     "",
+     "",
+     "greedy(386)",
+     "print(\" \".join(out))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "20 16",
+    "correct": true
+   },
+   {
+    "text": "50 36",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state after coin 3, not coin 4."
+   },
+   {
+    "text": "10 6",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state after coin 5, not coin 4."
+   },
+   {
+    "text": "100 86",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state after coin 2, not coin 4."
+   }
+  ],
+  "explanation": "386 → 186 (200) → 86 (100) → 36 (50) → 16 (20). The fourth coin is 20, leaving 16.",
+  "watchedVars": [
+   "c[i]",
+   "amt",
+   "cnt"
+  ]
+ },
+ {
+  "id": "gcc-013",
+  "subconcepts": [
+   "greedy-coins",
+   "greedy-coin-counterexample"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Coins 7, 5, 1. greedy(24) runs; right after the FIFTH coin, which coin was it and how much is left?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {7, 5, 1};",
+     "const int n = 3;",
+     "std::string out;",
+     "void say(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int due) {",
+     "    int num = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (due >= c[i]) {",
+     "            due -= c[i];",
+     "            num++;",
+     "        }",
+     "    }",
+     "    return num;",
+     "}",
+     "int main() {",
+     "    greedy(24);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {7, 5, 1};",
+     "const int n = 3;",
+     "std::string out;",
+     "void say(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int due) {",
+     "    int num = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (due >= c[i]) {",
+     "            due -= c[i];",
+     "            num++;",
+     "            if (num == 5) { say(c[i]); say(due); }",
+     "        }",
+     "    }",
+     "    return num;",
+     "}",
+     "int main() {",
+     "    greedy(24);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {7, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void say(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int due) {",
+     "        int num = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (due >= c[i]) {",
+     "                due -= c[i];",
+     "                num++;",
+     "            }",
+     "        }",
+     "        return num;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        greedy(24);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int[] c = {7, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void say(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int due) {",
+     "        int num = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (due >= c[i]) {",
+     "                due -= c[i];",
+     "                num++;",
+     "                if (num == 5) { say(c[i]); say(due); }",
+     "            }",
+     "        }",
+     "        return num;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        greedy(24);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "c = [7, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def say(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(due):",
+     "    num = 0",
+     "    for i in range(n):",
+     "        while due >= c[i]:",
+     "            due -= c[i]",
+     "            num += 1",
+     "    return num",
+     "",
+     "",
+     "greedy(24)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins"
+    },
+    "verifyCode": [
+     "c = [7, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def say(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(due):",
+     "    num = 0",
+     "    for i in range(n):",
+     "        while due >= c[i]:",
+     "            due -= c[i]",
+     "            num += 1",
+     "            if num == 5: say(c[i]); say(due)",
+     "    return num",
+     "",
+     "",
+     "greedy(24)",
+     "print(\" \".join(out))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "1 1",
+    "correct": true
+   },
+   {
+    "text": "1 19",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "The scan starts with the largest coin, 7."
+   },
+   {
+    "text": "1 2",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state after coin 4, not coin 5."
+   },
+   {
+    "text": "1 0",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state after coin 6, not coin 5."
+   }
+  ],
+  "explanation": "24 → 17 → 10 → 3 (three 7s), then 1s: 3 → 2 → 1. The fifth coin is 1, leaving 1.",
+  "watchedVars": [
+   "c[i]",
+   "amt",
+   "cnt"
+  ]
+ },
+ {
+  "id": "gcc-014",
+  "subconcepts": [
+   "greedy-coins",
+   "greedy-coin-counterexample"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Coins 12, 10, 5, 1. greedy(31) runs; right after the THIRD coin, which coin was it and how much is left?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {12, 10, 5, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void show(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int remain) {",
+     "    int coins = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (remain >= c[i]) {",
+     "            remain -= c[i];",
+     "            coins++;",
+     "        }",
+     "    }",
+     "    return coins;",
+     "}",
+     "int main() {",
+     "    greedy(31);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {12, 10, 5, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void show(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int remain) {",
+     "    int coins = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (remain >= c[i]) {",
+     "            remain -= c[i];",
+     "            coins++;",
+     "            if (coins == 3) { show(c[i]); show(remain); }",
+     "        }",
+     "    }",
+     "    return coins;",
+     "}",
+     "int main() {",
+     "    greedy(31);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {12, 10, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void show(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int remain) {",
+     "        int coins = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (remain >= c[i]) {",
+     "                remain -= c[i];",
+     "                coins++;",
+     "            }",
+     "        }",
+     "        return coins;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        greedy(31);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int[] c = {12, 10, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void show(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int remain) {",
+     "        int coins = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (remain >= c[i]) {",
+     "                remain -= c[i];",
+     "                coins++;",
+     "                if (coins == 3) { show(c[i]); show(remain); }",
+     "            }",
+     "        }",
+     "        return coins;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        greedy(31);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "c = [12, 10, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def show(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(remain):",
+     "    coins = 0",
+     "    for i in range(n):",
+     "        while remain >= c[i]:",
+     "            remain -= c[i]",
+     "            coins += 1",
+     "    return coins",
+     "",
+     "",
+     "greedy(31)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins"
+    },
+    "verifyCode": [
+     "c = [12, 10, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def show(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(remain):",
+     "    coins = 0",
+     "    for i in range(n):",
+     "        while remain >= c[i]:",
+     "            remain -= c[i]",
+     "            coins += 1",
+     "            if coins == 3: show(c[i]); show(remain)",
+     "    return coins",
+     "",
+     "",
+     "greedy(31)",
+     "print(\" \".join(out))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "5 2",
+    "correct": true
+   },
+   {
+    "text": "5 4",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "The 12-coin is taken twice while it fits."
+   },
+   {
+    "text": "12 7",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state after coin 2, not coin 3."
+   },
+   {
+    "text": "1 1",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state after coin 4, not coin 3."
+   }
+  ],
+  "explanation": "31 → 19 (12) → 7 (12) → 2 (5). The third coin is 5, leaving 2; greedy ends with 1 + 1, five coins, though 10 + 10 + 10 + 1 uses only four.",
+  "watchedVars": [
+   "c[i]",
+   "amt",
+   "cnt"
+  ]
+ },
+ {
+  "id": "gcc-015",
+  "subconcepts": [
+   "greedy-coins"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Coins 10, 5, 2, 1. greedy(47) should print 6, but the program prints 4. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int value[] = {10, 5, 2, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int need) {",
+     "    int pieces = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        if (need >= value[i]) {",
+     "            need -= value[i];",
+     "            pieces++;",
+     "        }",
+     "    }",
+     "    return pieces;",
+     "}",
+     "int main() {",
+     "    put(greedy(47));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins"
+    },
+    "bugLine": 10
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] value = {10, 5, 2, 1};",
+     "    static int n = value.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int need) {",
+     "        int pieces = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            if (need >= value[i]) {",
+     "                need -= value[i];",
+     "                pieces++;",
+     "            }",
+     "        }",
+     "        return pieces;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        put(greedy(47));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    },
+    "bugLine": 9
+   },
+   "python": {
+    "code": [
+     "value = [10, 5, 2, 1]",
+     "n = len(value)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(need):",
+     "    pieces = 0",
+     "    for i in range(n):",
+     "        if need >= value[i]:",
+     "            need -= value[i]",
+     "            pieces += 1",
+     "    return pieces",
+     "",
+     "",
+     "put(greedy(47))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins"
+    },
+    "bugLine": 13
+   }
+  },
+  "options": [
+   {
+    "text": "The coin test is an if, so each coin is used at most once; it must be a while loop so a coin is taken as many times as it fits",
+    "correct": true
+   },
+   {
+    "text": "The coins must be scanned from the smallest",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "Largest first is right; the problem is using each coin only once."
+   },
+   {
+    "text": "The test should be amt > c[i]",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "That would skip a coin equal to the rest; the loop kind is the bug."
+   },
+   {
+    "text": "cnt must start at 1",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "cnt counts coins taken and starts at 0."
+   }
+  ],
+  "explanation": "47 needs 10 four times. With if, the greedy takes 10, 5, 2 and stops at 1 coin each.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "6",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "int value[] = {10, 5, 2, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int need) {",
+     "    int pieces = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (need >= value[i]) {",
+     "            need -= value[i];",
+     "            pieces++;",
+     "        }",
+     "    }",
+     "    return pieces;",
+     "}",
+     "int main() {",
+     "    put(greedy(47));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int[] value = {10, 5, 2, 1};",
+     "    static int n = value.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int need) {",
+     "        int pieces = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (need >= value[i]) {",
+     "                need -= value[i];",
+     "                pieces++;",
+     "            }",
+     "        }",
+     "        return pieces;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        put(greedy(47));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "value = [10, 5, 2, 1]",
+     "n = len(value)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(need):",
+     "    pieces = 0",
+     "    for i in range(n):",
+     "        while need >= value[i]:",
+     "            need -= value[i]",
+     "            pieces += 1",
+     "    return pieces",
+     "",
+     "",
+     "put(greedy(47))",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "gcc-016",
+  "subconcepts": [
+   "greedy-coins"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "Coins 200, 100, 50, 20, 10, 5, 1. greedy(250) should print 2, but the program prints 250. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int denom[] = {200, 100, 50, 20, 10, 5, 1};",
+     "const int n = 7;",
+     "std::string out;",
+     "void emit(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int total) {",
+     "    int tally = 0;",
+     "    for (int i = n - 1; i >= 0; i--) {",
+     "        while (total >= denom[i]) {",
+     "            total -= denom[i];",
+     "            tally++;",
+     "        }",
+     "    }",
+     "    return tally;",
+     "}",
+     "int main() {",
+     "    emit(greedy(250));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    },
+    "bugLine": 9
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] denom = {200, 100, 50, 20, 10, 5, 1};",
+     "    static int n = denom.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void emit(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int total) {",
+     "        int tally = 0;",
+     "        for (int i = n - 1; i >= 0; i--) {",
+     "            while (total >= denom[i]) {",
+     "                total -= denom[i];",
+     "                tally++;",
+     "            }",
+     "        }",
+     "        return tally;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        emit(greedy(250));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "greedy-coins"
+    },
+    "bugLine": 8
+   },
+   "python": {
+    "code": [
+     "denom = [200, 100, 50, 20, 10, 5, 1]",
+     "n = len(denom)",
+     "out = []",
+     "",
+     "",
+     "def emit(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(total):",
+     "    tally = 0",
+     "    for i in range(n - 1, -1, -1):",
+     "        while total >= denom[i]:",
+     "            total -= denom[i]",
+     "            tally += 1",
+     "    return tally",
+     "",
+     "",
+     "emit(greedy(250))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "12": "greedy-coins"
+    },
+    "bugLine": 12
+   }
+  },
+  "options": [
+   {
+    "text": "The coins are stored largest first, but the loop scans them from the last (smallest) index, so the 1-coin is used for everything",
+    "correct": true
+   },
+   {
+    "text": "The while should be an if",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "Then each coin would be used at most once."
+   },
+   {
+    "text": "The system is not canonical",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "It is canonical; greedy only fails here because of the scan direction."
+   },
+   {
+    "text": "cnt is incremented twice",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "cnt grows by one per coin taken."
+   }
+  ],
+  "explanation": "Greedy must try the LARGEST coin first. Starting at the smallest (1), the while loop takes 250 one-coins.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "2",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "int denom[] = {200, 100, 50, 20, 10, 5, 1};",
+     "const int n = 7;",
+     "std::string out;",
+     "void emit(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int total) {",
+     "    int tally = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (total >= denom[i]) {",
+     "            total -= denom[i];",
+     "            tally++;",
+     "        }",
+     "    }",
+     "    return tally;",
+     "}",
+     "int main() {",
+     "    emit(greedy(250));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int[] denom = {200, 100, 50, 20, 10, 5, 1};",
+     "    static int n = denom.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void emit(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int total) {",
+     "        int tally = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (total >= denom[i]) {",
+     "                total -= denom[i];",
+     "                tally++;",
+     "            }",
+     "        }",
+     "        return tally;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        emit(greedy(250));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "denom = [200, 100, 50, 20, 10, 5, 1]",
+     "n = len(denom)",
+     "out = []",
+     "",
+     "",
+     "def emit(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(total):",
+     "    tally = 0",
+     "    for i in range(n):",
+     "        while total >= denom[i]:",
+     "            total -= denom[i]",
+     "            tally += 1",
+     "    return tally",
+     "",
+     "",
+     "emit(greedy(250))",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "gcc-017",
+  "subconcepts": [
+   "greedy-coins"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Coins 10, 5, 2, 1. greedy(30) should print 3, but the program prints 5. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int coin[] = {10, 5, 2, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void out1(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int money) {",
+     "    int nCoins = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (money > coin[i]) {",
+     "            money -= coin[i];",
+     "            nCoins++;",
+     "        }",
+     "    }",
+     "    return nCoins;",
+     "}",
+     "int main() {",
+     "    out1(greedy(30));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins"
+    },
+    "bugLine": 10
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] coin = {10, 5, 2, 1};",
+     "    static int n = coin.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void out1(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int money) {",
+     "        int nCoins = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (money > coin[i]) {",
+     "                money -= coin[i];",
+     "                nCoins++;",
+     "            }",
+     "        }",
+     "        return nCoins;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        out1(greedy(30));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    },
+    "bugLine": 9
+   },
+   "python": {
+    "code": [
+     "coin = [10, 5, 2, 1]",
+     "n = len(coin)",
+     "out = []",
+     "",
+     "",
+     "def out1(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(money):",
+     "    nCoins = 0",
+     "    for i in range(n):",
+     "        while money > coin[i]:",
+     "            money -= coin[i]",
+     "            nCoins += 1",
+     "    return nCoins",
+     "",
+     "",
+     "out1(greedy(30))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins"
+    },
+    "bugLine": 13
+   }
+  },
+  "options": [
+   {
+    "text": "The test amt > c[i] refuses a coin equal to the remaining amount; it must be amt >= c[i]",
+    "correct": true
+   },
+   {
+    "text": "The loop must scan the smallest coin first",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "Largest first is right."
+   },
+   {
+    "text": "amt -= c[i] should be amt %= c[i]",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "Subtracting one coin per iteration is correct."
+   },
+   {
+    "text": "The system is not canonical",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "{10, 5, 2, 1} is canonical: greedy is optimal when coded correctly."
+   }
+  ],
+  "explanation": "With >, 30 takes 10 twice and then refuses the last 10 (10 > 10 is false), finishing with 5 + 2 + 2 + 1.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "3",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "int coin[] = {10, 5, 2, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void out1(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int money) {",
+     "    int nCoins = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (money >= coin[i]) {",
+     "            money -= coin[i];",
+     "            nCoins++;",
+     "        }",
+     "    }",
+     "    return nCoins;",
+     "}",
+     "int main() {",
+     "    out1(greedy(30));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int[] coin = {10, 5, 2, 1};",
+     "    static int n = coin.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void out1(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int money) {",
+     "        int nCoins = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (money >= coin[i]) {",
+     "                money -= coin[i];",
+     "                nCoins++;",
+     "            }",
+     "        }",
+     "        return nCoins;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        out1(greedy(30));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "coin = [10, 5, 2, 1]",
+     "n = len(coin)",
+     "out = []",
+     "",
+     "",
+     "def out1(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(money):",
+     "    nCoins = 0",
+     "    for i in range(n):",
+     "        while money >= coin[i]:",
+     "            money -= coin[i]",
+     "            nCoins += 1",
+     "    return nCoins",
+     "",
+     "",
+     "out1(greedy(30))",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "gcc-018",
+  "subconcepts": [
+   "greedy-coin-counterexample"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Coins 9, 6, 5, 1. best(9) should print the DP minimum 1, but the program prints 0. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {9, 6, 5, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int best(int amt) {",
+     "    const int INF = 1000000;",
+     "    int dp[256] = {0};",
+     "    for (int x = 1; x <= amt; x++) {",
+     "        dp[x] = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            if (c[i] <= x) {",
+     "                int t = dp[x - c[i]] + 1;",
+     "                if (t < dp[x]) dp[x] = t;",
+     "            }",
+     "        }",
+     "    }",
+     "    return dp[amt] < INF ? dp[amt] : -1;",
+     "}",
+     "int main() {",
+     "    put(best(9));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "greedy-coin-counterexample"
+    },
+    "bugLine": 11
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {9, 6, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int best(int amt) {",
+     "        final int INF = 1000000;",
+     "        int[] dp = new int[amt + 1];",
+     "        for (int x = 1; x <= amt; x++) {",
+     "            dp[x] = 0;",
+     "            for (int i = 0; i < n; i++) {",
+     "                if (c[i] <= x) {",
+     "                    int t = dp[x - c[i]] + 1;",
+     "                    if (t < dp[x]) dp[x] = t;",
+     "                }",
+     "            }",
+     "        }",
+     "        return dp[amt] < INF ? dp[amt] : -1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        put(best(9));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coin-counterexample"
+    },
+    "bugLine": 10
+   },
+   "python": {
+    "code": [
+     "c = [9, 6, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def best(amt):",
+     "    INF = 1000000",
+     "    dp = [0] * (amt + 1)",
+     "    for x in range(1, amt + 1):",
+     "        dp[x] = 0",
+     "        for i in range(n):",
+     "            if c[i] <= x:",
+     "                t = dp[x - c[i]] + 1",
+     "                if t < dp[x]:",
+     "                    dp[x] = t",
+     "    return dp[amt] if dp[amt] < INF else -1",
+     "",
+     "",
+     "put(best(9))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "14": "greedy-coin-counterexample"
+    },
+    "bugLine": 14
+   }
+  },
+  "options": [
+   {
+    "text": "dp[x] starts at 0 instead of INF, so no candidate t is ever smaller and every amount looks free",
+    "correct": true
+   },
+   {
+    "text": "best() must take the largest coin first",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "DP tries every last coin; order does not matter."
+   },
+   {
+    "text": "The candidate should be dp[x − c[i]]",
+    "misconception": "coin-update-wrong",
+    "whyWrong": "Adding the coin used (+1) is correct."
+   },
+   {
+    "text": "The guard should be c[i] < x",
+    "misconception": "coin-update-wrong",
+    "whyWrong": "A single coin equal to x must be allowed."
+   }
+  ],
+  "explanation": "Each dp[x] has to start at 'infinity' so that the first reachable candidate replaces it.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {9, 6, 5, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int best(int amt) {",
+     "    const int INF = 1000000;",
+     "    int dp[256] = {0};",
+     "    for (int x = 1; x <= amt; x++) {",
+     "        dp[x] = INF;",
+     "        for (int i = 0; i < n; i++) {",
+     "            if (c[i] <= x) {",
+     "                int t = dp[x - c[i]] + 1;",
+     "                if (t < dp[x]) dp[x] = t;",
+     "            }",
+     "        }",
+     "    }",
+     "    return dp[amt] < INF ? dp[amt] : -1;",
+     "}",
+     "int main() {",
+     "    put(best(9));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int[] c = {9, 6, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int best(int amt) {",
+     "        final int INF = 1000000;",
+     "        int[] dp = new int[amt + 1];",
+     "        for (int x = 1; x <= amt; x++) {",
+     "            dp[x] = INF;",
+     "            for (int i = 0; i < n; i++) {",
+     "                if (c[i] <= x) {",
+     "                    int t = dp[x - c[i]] + 1;",
+     "                    if (t < dp[x]) dp[x] = t;",
+     "                }",
+     "            }",
+     "        }",
+     "        return dp[amt] < INF ? dp[amt] : -1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        put(best(9));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "c = [9, 6, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def best(amt):",
+     "    INF = 1000000",
+     "    dp = [0] * (amt + 1)",
+     "    for x in range(1, amt + 1):",
+     "        dp[x] = INF",
+     "        for i in range(n):",
+     "            if c[i] <= x:",
+     "                t = dp[x - c[i]] + 1",
+     "                if t < dp[x]:",
+     "                    dp[x] = t",
+     "    return dp[amt] if dp[amt] < INF else -1",
+     "",
+     "",
+     "put(best(9))",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "gcc-019",
+  "subconcepts": [
+   "greedy-coins"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Coins 10, 5, 2, 1. Which condition completes the greedy loop so that the program prints 4 for greedy(40)?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {10, 5, 2, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int amt) {",
+     "    int cnt = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (/*__BLANK__*/) {",
+     "            amt -= c[i];",
+     "            cnt++;",
+     "        }",
+     "    }",
+     "    return cnt;",
+     "}",
+     "int main() {",
+     "    put(greedy(40));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {10, 5, 2, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int amt) {",
+     "        int cnt = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (/*__BLANK__*/) {",
+     "                amt -= c[i];",
+     "                cnt++;",
+     "            }",
+     "        }",
+     "        return cnt;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        put(greedy(40));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [10, 5, 2, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(amt):",
+     "    cnt = 0",
+     "    for i in range(n):",
+     "        while /*__BLANK__*/:",
+     "            amt -= c[i]",
+     "            cnt += 1",
+     "    return cnt",
+     "",
+     "",
+     "put(greedy(40))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "4"
+  },
+  "options": [
+   {
+    "text": "amt >= c[i]",
+    "correct": true,
+    "code": {
+     "cpp": "amt >= c[i]",
+     "java": "amt >= c[i]",
+     "python": "amt >= c[i]"
+    }
+   },
+   {
+    "text": "amt > c[i]",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "A coin equal to the remaining amount must be taken too.",
+    "code": {
+     "cpp": "amt > c[i]",
+     "java": "amt > c[i]",
+     "python": "amt > c[i]"
+    }
+   },
+   {
+    "text": "c[i] >= amt",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "The coin must FIT into the amount, not exceed it.",
+    "code": {
+     "cpp": "c[i] >= amt",
+     "java": "c[i] >= amt",
+     "python": "c[i] >= amt"
+    }
+   },
+   {
+    "text": "amt == c[i]",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "A coin is taken whenever it FITS, not only when it equals the amount left.",
+    "code": {
+     "cpp": "amt == c[i]",
+     "java": "amt == c[i]",
+     "python": "amt == c[i]"
+    }
+   }
+  ],
+  "explanation": "Take coin c[i] while it fits into what is left: amt >= c[i]."
+ },
+ {
+  "id": "gcc-020",
+  "subconcepts": [
+   "greedy-coins"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Coins 200, 100, 50, 20, 10, 5, 1. Which statement completes the loop body so that greedy(273) makes the program print 6?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {200, 100, 50, 20, 10, 5, 1};",
+     "const int n = 7;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int amt) {",
+     "    int cnt = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (amt >= c[i]) {",
+     "            /*__BLANK__*/",
+     "            cnt++;",
+     "        }",
+     "    }",
+     "    return cnt;",
+     "}",
+     "int main() {",
+     "    put(greedy(273));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "greedy-coins"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {200, 100, 50, 20, 10, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int amt) {",
+     "        int cnt = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (amt >= c[i]) {",
+     "                /*__BLANK__*/",
+     "                cnt++;",
+     "            }",
+     "        }",
+     "        return cnt;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        put(greedy(273));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [200, 100, 50, 20, 10, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(amt):",
+     "    cnt = 0",
+     "    for i in range(n):",
+     "        while amt >= c[i]:",
+     "            /*__BLANK__*/",
+     "            cnt += 1",
+     "    return cnt",
+     "",
+     "",
+     "put(greedy(273))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "14": "greedy-coins"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "6"
+  },
+  "options": [
+   {
+    "text": "amt -= c[i];",
+    "correct": true,
+    "code": {
+     "cpp": "amt -= c[i];",
+     "java": "amt -= c[i];",
+     "python": "amt -= c[i]"
+    }
+   },
+   {
+    "text": "amt %= c[i];",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "That removes all copies of the coin at once but cnt grows by only 1.",
+    "code": {
+     "cpp": "amt %= c[i];",
+     "java": "amt %= c[i];",
+     "python": "amt %= c[i]"
+    }
+   },
+   {
+    "text": "amt -= 1;",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "Each coin taken reduces the amount by its value.",
+    "code": {
+     "cpp": "amt -= 1;",
+     "java": "amt -= 1;",
+     "python": "amt -= 1"
+    }
+   },
+   {
+    "text": "amt -= 2 * c[i];",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "One coin is taken per pass, so the amount drops by its value once.",
+    "code": {
+     "cpp": "amt -= 2 * c[i];",
+     "java": "amt -= 2 * c[i];",
+     "python": "amt -= 2 * c[i]"
+    }
+   }
+  ],
+  "explanation": "Each pass of the while loop takes one coin: subtract its value and count it."
+ },
+ {
+  "id": "gcc-021",
+  "subconcepts": [
+   "greedy-coin-counterexample"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Coins 9, 6, 5, 1. Which expression completes t, the number of coins if coin c[i] is used last, so that best(18) prints 2?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {9, 6, 5, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int best(int amt) {",
+     "    const int INF = 1000000;",
+     "    int dp[256] = {0};",
+     "    for (int x = 1; x <= amt; x++) {",
+     "        dp[x] = INF;",
+     "        for (int i = 0; i < n; i++) {",
+     "            if (c[i] <= x) {",
+     "                int t = /*__BLANK__*/;",
+     "                if (t < dp[x]) dp[x] = t;",
+     "            }",
+     "        }",
+     "    }",
+     "    return dp[amt] < INF ? dp[amt] : -1;",
+     "}",
+     "int main() {",
+     "    put(best(18));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "greedy-coin-counterexample"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {9, 6, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int best(int amt) {",
+     "        final int INF = 1000000;",
+     "        int[] dp = new int[amt + 1];",
+     "        for (int x = 1; x <= amt; x++) {",
+     "            dp[x] = INF;",
+     "            for (int i = 0; i < n; i++) {",
+     "                if (c[i] <= x) {",
+     "                    int t = /*__BLANK__*/;",
+     "                    if (t < dp[x]) dp[x] = t;",
+     "                }",
+     "            }",
+     "        }",
+     "        return dp[amt] < INF ? dp[amt] : -1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        put(best(18));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "greedy-coin-counterexample"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [9, 6, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def best(amt):",
+     "    INF = 1000000",
+     "    dp = [0] * (amt + 1)",
+     "    for x in range(1, amt + 1):",
+     "        dp[x] = INF",
+     "        for i in range(n):",
+     "            if c[i] <= x:",
+     "                t = /*__BLANK__*/",
+     "                if t < dp[x]:",
+     "                    dp[x] = t",
+     "    return dp[amt] if dp[amt] < INF else -1",
+     "",
+     "",
+     "put(best(18))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "17": "greedy-coin-counterexample"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "2"
+  },
+  "options": [
+   {
+    "text": "dp[x - c[i]] + 1",
+    "correct": true,
+    "code": {
+     "cpp": "dp[x - c[i]] + 1",
+     "java": "dp[x - c[i]] + 1",
+     "python": "dp[x - c[i]] + 1"
+    }
+   },
+   {
+    "text": "dp[x - c[i]]",
+    "misconception": "coin-update-wrong",
+    "whyWrong": "Using coin c[i] adds one coin to the best way of making x − c[i].",
+    "code": {
+     "cpp": "dp[x - c[i]]",
+     "java": "dp[x - c[i]]",
+     "python": "dp[x - c[i]]"
+    }
+   },
+   {
+    "text": "dp[x - 1] + 1",
+    "misconception": "coin-update-wrong",
+    "whyWrong": "The rest after using c[i] is x − c[i], not x − 1.",
+    "code": {
+     "cpp": "dp[x - 1] + 1",
+     "java": "dp[x - 1] + 1",
+     "python": "dp[x - 1] + 1"
+    }
+   },
+   {
+    "text": "dp[c[i]] + 1",
+    "misconception": "coin-update-wrong",
+    "whyWrong": "dp must be read at the amount that remains, x − c[i].",
+    "code": {
+     "cpp": "dp[c[i]] + 1",
+     "java": "dp[c[i]] + 1",
+     "python": "dp[c[i]] + 1"
+    }
+   }
+  ],
+  "explanation": "dp[x] = min over coins c ≤ x of dp[x − c] + 1. 18 = 9 + 9 (2 coins); greedy would also give 9 + 9 here, but the table is built for every amount."
+ },
+ {
+  "id": "gcc-022",
+  "subconcepts": [
+   "greedy-coin-counterexample"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Coins 12, 10, 5, 1. Which statement initialises dp[x] so that best(31) prints 4?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {12, 10, 5, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int best(int amt) {",
+     "    const int INF = 1000000;",
+     "    int dp[256] = {0};",
+     "    for (int x = 1; x <= amt; x++) {",
+     "        /*__BLANK__*/",
+     "        for (int i = 0; i < n; i++) {",
+     "            if (c[i] <= x) {",
+     "                int t = dp[x - c[i]] + 1;",
+     "                if (t < dp[x]) dp[x] = t;",
+     "            }",
+     "        }",
+     "    }",
+     "    return dp[amt] < INF ? dp[amt] : -1;",
+     "}",
+     "int main() {",
+     "    put(best(31));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "greedy-coin-counterexample"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {12, 10, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int best(int amt) {",
+     "        final int INF = 1000000;",
+     "        int[] dp = new int[amt + 1];",
+     "        for (int x = 1; x <= amt; x++) {",
+     "            /*__BLANK__*/",
+     "            for (int i = 0; i < n; i++) {",
+     "                if (c[i] <= x) {",
+     "                    int t = dp[x - c[i]] + 1;",
+     "                    if (t < dp[x]) dp[x] = t;",
+     "                }",
+     "            }",
+     "        }",
+     "        return dp[amt] < INF ? dp[amt] : -1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        put(best(31));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coin-counterexample"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [12, 10, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def best(amt):",
+     "    INF = 1000000",
+     "    dp = [0] * (amt + 1)",
+     "    for x in range(1, amt + 1):",
+     "        /*__BLANK__*/",
+     "        for i in range(n):",
+     "            if c[i] <= x:",
+     "                t = dp[x - c[i]] + 1",
+     "                if t < dp[x]:",
+     "                    dp[x] = t",
+     "    return dp[amt] if dp[amt] < INF else -1",
+     "",
+     "",
+     "put(best(31))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "14": "greedy-coin-counterexample"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "4"
+  },
+  "options": [
+   {
+    "text": "dp[x] = INF;",
+    "correct": true,
+    "code": {
+     "cpp": "dp[x] = INF;",
+     "java": "dp[x] = INF;",
+     "python": "dp[x] = INF"
+    }
+   },
+   {
+    "text": "dp[x] = 0;",
+    "misconception": "coin-unreachable-mishandled",
+    "whyWrong": "No candidate is smaller than 0, so every amount would cost 0 coins.",
+    "code": {
+     "cpp": "dp[x] = 0;",
+     "java": "dp[x] = 0;",
+     "python": "dp[x] = 0"
+    }
+   },
+   {
+    "text": "dp[x] = -1;",
+    "misconception": "coin-unreachable-mishandled",
+    "whyWrong": "−1 would never be replaced by a positive count.",
+    "code": {
+     "cpp": "dp[x] = -1;",
+     "java": "dp[x] = -1;",
+     "python": "dp[x] = -1"
+    }
+   },
+   {
+    "text": "dp[x] = 1;",
+    "misconception": "coin-unreachable-mishandled",
+    "whyWrong": "Starting at 1 caps every answer at one coin.",
+    "code": {
+     "cpp": "dp[x] = 1;",
+     "java": "dp[x] = 1;",
+     "python": "dp[x] = 1"
+    }
+   }
+  ],
+  "explanation": "Start each entry at 'infinity' so the best real candidate replaces it: 31 = 10 + 10 + 10 + 1, four coins (greedy would use five)."
+ },
+ {
+  "id": "gcc-023",
+  "subconcepts": [
+   "greedy-coins"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "The coins 1, 2, 5, 10, 20 are stored in INCREASING order. Which loop header makes greedy(48) print 5?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {1, 2, 5, 10, 20};",
+     "const int n = 5;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int amt) {",
+     "    int cnt = 0;",
+     "    for (/*__BLANK__*/) {",
+     "        while (amt >= c[i]) {",
+     "            amt -= c[i];",
+     "            cnt++;",
+     "        }",
+     "    }",
+     "    return cnt;",
+     "}",
+     "int main() {",
+     "    put(greedy(48));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {1, 2, 5, 10, 20};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int amt) {",
+     "        int cnt = 0;",
+     "        for (/*__BLANK__*/) {",
+     "            while (amt >= c[i]) {",
+     "                amt -= c[i];",
+     "                cnt++;",
+     "            }",
+     "        }",
+     "        return cnt;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        put(greedy(48));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "greedy-coins"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [1, 2, 5, 10, 20]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(amt):",
+     "    cnt = 0",
+     "    for i in /*__BLANK__*/:",
+     "        while amt >= c[i]:",
+     "            amt -= c[i]",
+     "            cnt += 1",
+     "    return cnt",
+     "",
+     "",
+     "put(greedy(48))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "12": "greedy-coins"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "5"
+  },
+  "options": [
+   {
+    "text": "i from n − 1 down to 0",
+    "correct": true,
+    "code": {
+     "cpp": "int i = n - 1; i >= 0; i--",
+     "java": "int i = n - 1; i >= 0; i--",
+     "python": "range(n - 1, -1, -1)"
+    }
+   },
+   {
+    "text": "i from 0 up to n − 1",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "That starts with the 1-coin and uses it for the whole amount.",
+    "code": {
+     "cpp": "int i = 0; i < n; i++",
+     "java": "int i = 0; i < n; i++",
+     "python": "range(n)"
+    }
+   },
+   {
+    "text": "i from 1 up to n − 1",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "That skips the 1-coin and still starts small.",
+    "code": {
+     "cpp": "int i = 1; i < n; i++",
+     "java": "int i = 1; i < n; i++",
+     "python": "range(1, n)"
+    }
+   },
+   {
+    "text": "i from n − 1 down to 1",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "That never tries the 1-coin, so the last 1 of 48 is never paid.",
+    "code": {
+     "cpp": "int i = n - 1; i >= 1; i--",
+     "java": "int i = n - 1; i >= 1; i--",
+     "python": "range(n - 1, 0, -1)"
+    }
+   }
+  ],
+  "explanation": "Greedy must try the largest coin first; with increasing storage that means scanning from the last index down."
+ },
+ {
+  "id": "gcc-024",
+  "subconcepts": [
+   "greedy-coins"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "c lists coin values from largest to smallest, ending with 1. What does pay(c, a) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def pay(c, a):",
+     "    total = 0",
+     "    for k in c:",
+     "        total += a // k",
+     "        a %= k",
+     "    return total"
+    ],
+    "lineTags": {
+     "4": "greedy-coins"
+    },
+    "verifyCode": [
+     "def pay(c, a):",
+     "    total = 0",
+     "    for k in c:",
+     "        total += a // k",
+     "        a %= k",
+     "    return total",
+     "",
+     "",
+     "def show(r):",
+     "    print(str(r).lower() if isinstance(r, bool) else r)",
+     "",
+     "",
+     "show(pay([10, 5, 2, 1], 47))",
+     "show(pay([9, 6, 5, 1], 11))",
+     "show(pay([25, 10, 1], 30))",
+     "show(pay([5, 1], 4))",
+     "show(pay([4, 3, 1], 6))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int pay(int[] c, int a) {",
+     "        int total = 0;",
+     "        for (int k : c) {",
+     "            total += a / k;",
+     "            a %= k;",
+     "        }",
+     "        return total;",
+     "    }"
+    ],
+    "lineTags": {
+     "4": "greedy-coins"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int pay(int[] c, int a) {",
+     "        int total = 0;",
+     "        for (int k : c) {",
+     "            total += a / k;",
+     "            a %= k;",
+     "        }",
+     "        return total;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(pay(new int[]{10, 5, 2, 1}, 47));",
+     "        System.out.println(pay(new int[]{9, 6, 5, 1}, 11));",
+     "        System.out.println(pay(new int[]{25, 10, 1}, 30));",
+     "        System.out.println(pay(new int[]{5, 1}, 4));",
+     "        System.out.println(pay(new int[]{4, 3, 1}, 6));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int pay(std::vector<int> c, int a) {",
+     "    int total = 0;",
+     "    for (int k : c) {",
+     "        total += a / k;",
+     "        a %= k;",
+     "    }",
+     "    return total;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "greedy-coins"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <vector>",
+     "int pay(std::vector<int> c, int a) {",
+     "    int total = 0;",
+     "    for (int k : c) {",
+     "        total += a / k;",
+     "        a %= k;",
+     "    }",
+     "    return total;",
+     "}",
+     "int main() {",
+     "    std::cout << std::boolalpha;",
+     "    std::cout << pay(std::vector<int>{10, 5, 2, 1}, 47) << std::endl;",
+     "    std::cout << pay(std::vector<int>{9, 6, 5, 1}, 11) << std::endl;",
+     "    std::cout << pay(std::vector<int>{25, 10, 1}, 30) << std::endl;",
+     "    std::cout << pay(std::vector<int>{5, 1}, 4) << std::endl;",
+     "    std::cout << pay(std::vector<int>{4, 3, 1}, 6) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The number of coins the largest-first greedy uses for amount a",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [[[10, 5, 2, 1], 47], [[9, 6, 5, 1], 11], [[25, 10, 1], 30], [[5, 1], 4], [[4, 3, 1], 6]]",
+      "def f(c, a):",
+      "    n = 0",
+      "    for k in sorted(c, reverse=True):",
+      "        n += a // k",
+      "        a %= k",
+      "    return n",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The fewest coins that make a",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "For 9, 6, 5, 1 and 11 it returns 3 although 6 + 5 uses 2: this is greedy, not the optimum.",
+    "code": {
+     "python": [
+      "TESTS = [[[10, 5, 2, 1], 47], [[9, 6, 5, 1], 11], [[25, 10, 1], 30], [[5, 1], 4], [[4, 3, 1], 6]]",
+      "def f(c, a):",
+      "    INF = float('inf')",
+      "    d = [0] + [INF] * a",
+      "    for x in range(1, a + 1):",
+      "        d[x] = min([d[x - k] + 1 for k in c if k <= x] + [INF])",
+      "    return d[a] if d[a] < INF else -1",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The number of different coin values used",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "a // k counts how MANY of coin k are taken, not whether it is used.",
+    "code": {
+     "python": [
+      "TESTS = [[[10, 5, 2, 1], 47], [[9, 6, 5, 1], 11], [[25, 10, 1], 30], [[5, 1], 4], [[4, 3, 1], 6]]",
+      "def f(c, a):",
+      "    n = 0",
+      "    for k in c:",
+      "        if a // k: n += 1",
+      "        a %= k",
+      "    return n",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "a divided by the largest coin",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "The remainder is paid with the smaller coins and counted too.",
+    "code": {
+     "python": [
+      "TESTS = [[[10, 5, 2, 1], 47], [[9, 6, 5, 1], 11], [[25, 10, 1], 30], [[5, 1], 4], [[4, 3, 1], 6]]",
+      "def f(c, a):",
+      "    return a // c[0]",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   }
+  ],
+  "explanation": "a // k coins of value k fit; a %= k leaves the rest for smaller coins. That is exactly the greedy loop, done with division.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "gcc-025",
+  "subconcepts": [
+   "greedy-coin-counterexample"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "c lists coin values (any order). What does least(c, a) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def least(c, a):",
+     "    INF = a + 1",
+     "    d = [0] + [INF] * a",
+     "    for x in range(1, a + 1):",
+     "        for k in c:",
+     "            if k <= x and d[x - k] + 1 < d[x]:",
+     "                d[x] = d[x - k] + 1",
+     "    return -1 if d[a] == INF else d[a]"
+    ],
+    "lineTags": {
+     "6": "greedy-coin-counterexample"
+    },
+    "verifyCode": [
+     "def least(c, a):",
+     "    INF = a + 1",
+     "    d = [0] + [INF] * a",
+     "    for x in range(1, a + 1):",
+     "        for k in c:",
+     "            if k <= x and d[x - k] + 1 < d[x]:",
+     "                d[x] = d[x - k] + 1",
+     "    return -1 if d[a] == INF else d[a]",
+     "",
+     "",
+     "def show(r):",
+     "    print(str(r).lower() if isinstance(r, bool) else r)",
+     "",
+     "",
+     "show(least([9, 6, 5, 1], 11))",
+     "show(least([5, 3], 7))",
+     "show(least([5, 3], 9))",
+     "show(least([4, 3, 1], 6))",
+     "show(least([2], 0))",
+     "show(least([7, 2], 3))"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int least(int[] c, int a) {",
+     "        int INF = a + 1;",
+     "        int[] d = new int[a + 1];",
+     "        for (int x = 1; x <= a; x++) {",
+     "            d[x] = INF;",
+     "            for (int k : c)",
+     "                if (k <= x && d[x - k] + 1 < d[x]) d[x] = d[x - k] + 1;",
+     "        }",
+     "        return d[a] == INF ? -1 : d[a];",
+     "    }"
+    ],
+    "lineTags": {
+     "7": "greedy-coin-counterexample"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int least(int[] c, int a) {",
+     "        int INF = a + 1;",
+     "        int[] d = new int[a + 1];",
+     "        for (int x = 1; x <= a; x++) {",
+     "            d[x] = INF;",
+     "            for (int k : c)",
+     "                if (k <= x && d[x - k] + 1 < d[x]) d[x] = d[x - k] + 1;",
+     "        }",
+     "        return d[a] == INF ? -1 : d[a];",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(least(new int[]{9, 6, 5, 1}, 11));",
+     "        System.out.println(least(new int[]{5, 3}, 7));",
+     "        System.out.println(least(new int[]{5, 3}, 9));",
+     "        System.out.println(least(new int[]{4, 3, 1}, 6));",
+     "        System.out.println(least(new int[]{2}, 0));",
+     "        System.out.println(least(new int[]{7, 2}, 3));",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "int least(std::vector<int> c, int a) {",
+     "    int INF = a + 1;",
+     "    std::vector<int> d(a + 1, INF);",
+     "    d[0] = 0;",
+     "    for (int x = 1; x <= a; x++)",
+     "        for (int k : c)",
+     "            if (k <= x && d[x - k] + 1 < d[x]) d[x] = d[x - k] + 1;",
+     "    return d[a] == INF ? -1 : d[a];",
+     "}"
+    ],
+    "lineTags": {
+     "7": "greedy-coin-counterexample"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <vector>",
+     "int least(std::vector<int> c, int a) {",
+     "    int INF = a + 1;",
+     "    std::vector<int> d(a + 1, INF);",
+     "    d[0] = 0;",
+     "    for (int x = 1; x <= a; x++)",
+     "        for (int k : c)",
+     "            if (k <= x && d[x - k] + 1 < d[x]) d[x] = d[x - k] + 1;",
+     "    return d[a] == INF ? -1 : d[a];",
+     "}",
+     "int main() {",
+     "    std::cout << std::boolalpha;",
+     "    std::cout << least(std::vector<int>{9, 6, 5, 1}, 11) << std::endl;",
+     "    std::cout << least(std::vector<int>{5, 3}, 7) << std::endl;",
+     "    std::cout << least(std::vector<int>{5, 3}, 9) << std::endl;",
+     "    std::cout << least(std::vector<int>{4, 3, 1}, 6) << std::endl;",
+     "    std::cout << least(std::vector<int>{2}, 0) << std::endl;",
+     "    std::cout << least(std::vector<int>{7, 2}, 3) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The fewest coins (any coin reusable) that make exactly a, or −1 if a cannot be made",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [[[9, 6, 5, 1], 11], [[5, 3], 7], [[5, 3], 9], [[4, 3, 1], 6], [[2], 0], [[7, 2], 3]]",
+      "def f(c, a):",
+      "    INF = float('inf')",
+      "    d = [0] + [INF] * a",
+      "    for x in range(1, a + 1):",
+      "        d[x] = min([d[x - k] + 1 for k in c if k <= x] + [INF])",
+      "    return d[a] if d[a] < INF else -1",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The number of coins the greedy uses",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "For 9, 6, 5, 1 and 11 it returns 2 (6 + 5), while greedy needs 3.",
+    "code": {
+     "python": [
+      "TESTS = [[[9, 6, 5, 1], 11], [[5, 3], 7], [[5, 3], 9], [[4, 3, 1], 6], [[2], 0], [[7, 2], 3]]",
+      "def f(c, a):",
+      "    n = 0",
+      "    for k in sorted(c, reverse=True):",
+      "        n += a // k",
+      "        a %= k",
+      "    return n if a == 0 else -1",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The number of different ways to make a",
+    "misconception": "concept-confusion",
+    "whyWrong": "d[x] keeps a MINIMUM count, not a number of ways.",
+    "code": {
+     "python": [
+      "TESTS = [[[9, 6, 5, 1], 11], [[5, 3], 7], [[5, 3], 9], [[4, 3, 1], 6], [[2], 0], [[7, 2], 3]]",
+      "def f(c, a):",
+      "    w = [1] + [0] * a",
+      "    for k in c:",
+      "        for x in range(k, a + 1):",
+      "            w[x] += w[x - k]",
+      "    return w[a]",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The fewest coins when each coin may be used at most once",
+    "misconception": "coin-used-once",
+    "whyWrong": "x runs upward and d[x − k] may already use k, so coins are reusable: 9 = 3 + 3 + 3 with coins 5, 3.",
+    "code": {
+     "python": [
+      "TESTS = [[[9, 6, 5, 1], 11], [[5, 3], 7], [[5, 3], 9], [[4, 3, 1], 6], [[2], 0], [[7, 2], 3]]",
+      "def f(c, a):",
+      "    INF = float('inf')",
+      "    d = [0] + [INF] * a",
+      "    for k in c:",
+      "        for x in range(a, k - 1, -1):",
+      "            d[x] = min(d[x], d[x - k] + 1)",
+      "    return d[a] if d[a] < INF else -1",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   }
+  ],
+  "explanation": "a + 1 works as 'infinity' because no answer uses more than a coins of value ≥ 1. Unreachable amounts, such as 7 from {5, 3} or 3 from {7, 2}, stay at INF and give −1.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "gcc-026",
+  "subconcepts": [
+   "greedy-coin-counterexample",
+   "canonical-coin-system"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "c is a coin system that contains 1. What does first_bad(c, limit) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def first_bad(c, limit):",
+     "    def gr(a):",
+     "        n = 0",
+     "        for k in sorted(c, reverse=True):",
+     "            n += a // k",
+     "            a %= k",
+     "        return n",
+     "    d = [0] * (limit + 1)",
+     "    for x in range(1, limit + 1):",
+     "        d[x] = min(d[x - k] + 1 for k in c if k <= x)",
+     "        if gr(x) > d[x]:",
+     "            return x",
+     "    return 0"
+    ],
+    "lineTags": {
+     "11": "greedy-coin-counterexample"
+    },
+    "verifyCode": [
+     "def first_bad(c, limit):",
+     "    def gr(a):",
+     "        n = 0",
+     "        for k in sorted(c, reverse=True):",
+     "            n += a // k",
+     "            a %= k",
+     "        return n",
+     "    d = [0] * (limit + 1)",
+     "    for x in range(1, limit + 1):",
+     "        d[x] = min(d[x - k] + 1 for k in c if k <= x)",
+     "        if gr(x) > d[x]:",
+     "            return x",
+     "    return 0",
+     "",
+     "",
+     "def show(r):",
+     "    print(str(r).lower() if isinstance(r, bool) else r)",
+     "",
+     "",
+     "show(first_bad([1, 3, 4], 20))",
+     "show(first_bad([1, 5, 10, 25], 100))",
+     "show(first_bad([1, 7, 10], 30))",
+     "show(first_bad([1, 2, 5], 50))",
+     "show(first_bad([1, 6, 9], 40))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The smallest amount ≤ limit where greedy uses more coins than the optimum, or 0 if there is none",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [[[1, 3, 4], 20], [[1, 5, 10, 25], 100], [[1, 7, 10], 30], [[1, 2, 5], 50], [[1, 6, 9], 40]]",
+      "def f(c, limit):",
+      "    def g(a):",
+      "        n = 0",
+      "        for k in sorted(c, reverse=True):",
+      "            n += a // k",
+      "            a %= k",
+      "        return n",
+      "    def o(a):",
+      "        best = [0] + [10 ** 9] * a",
+      "        for x in range(1, a + 1):",
+      "            for k in c:",
+      "                if k <= x: best[x] = min(best[x], best[x - k] + 1)",
+      "        return best[a]",
+      "    for x in range(1, limit + 1):",
+      "        if g(x) > o(x): return x",
+      "    return 0",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The number of amounts ≤ limit where greedy fails",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "The function returns at the FIRST failure.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 3, 4], 20], [[1, 5, 10, 25], 100], [[1, 7, 10], 30], [[1, 2, 5], 50], [[1, 6, 9], 40]]",
+      "def f(c, limit):",
+      "    def g(a):",
+      "        n = 0",
+      "        for k in sorted(c, reverse=True):",
+      "            n += a // k",
+      "            a %= k",
+      "        return n",
+      "    d = [0] * (limit + 1)",
+      "    cnt = 0",
+      "    for x in range(1, limit + 1):",
+      "        d[x] = min(d[x - k] + 1 for k in c if k <= x)",
+      "        cnt += g(x) > d[x]",
+      "    return cnt",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The largest amount ≤ limit where greedy fails",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "The scan goes upward and returns immediately.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 3, 4], 20], [[1, 5, 10, 25], 100], [[1, 7, 10], 30], [[1, 2, 5], 50], [[1, 6, 9], 40]]",
+      "def f(c, limit):",
+      "    def g(a):",
+      "        n = 0",
+      "        for k in sorted(c, reverse=True):",
+      "            n += a // k",
+      "            a %= k",
+      "        return n",
+      "    d = [0] * (limit + 1)",
+      "    last = 0",
+      "    for x in range(1, limit + 1):",
+      "        d[x] = min(d[x - k] + 1 for k in c if k <= x)",
+      "        if g(x) > d[x]: last = x",
+      "    return last",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "The sum of the two largest coins",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "That is only the bound below which a counterexample must appear, if one exists.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 3, 4], 20], [[1, 5, 10, 25], 100], [[1, 7, 10], 30], [[1, 2, 5], 50], [[1, 6, 9], 40]]",
+      "def f(c, limit):",
+      "    s = sorted(c)",
+      "    return s[-1] + s[-2]",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   }
+  ],
+  "explanation": "{1, 3, 4} first fails at 6, {1, 7, 10} at 14 (7 + 7), {1, 6, 9} at 12 (6 + 6); the US-style {1, 5, 10, 25} and {1, 2, 5} never fail.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "gcc-027",
+  "subconcepts": [
+   "canonical-coin-system",
+   "greedy-coin-counterexample"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "c is a coin system containing 1 (at least two coins). What does canonical(c) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def canonical(c):",
+     "    s = sorted(c)",
+     "    top = s[-1] + s[-2]",
+     "    d = [0] * (top + 1)",
+     "    for x in range(1, top + 1):",
+     "        d[x] = min(d[x - k] + 1 for k in s if k <= x)",
+     "        a, n = x, 0",
+     "        for k in reversed(s):",
+     "            n += a // k",
+     "            a %= k",
+     "        if n != d[x]:",
+     "            return False",
+     "    return True"
+    ],
+    "lineTags": {
+     "11": "canonical-coin-system"
+    },
+    "verifyCode": [
+     "def canonical(c):",
+     "    s = sorted(c)",
+     "    top = s[-1] + s[-2]",
+     "    d = [0] * (top + 1)",
+     "    for x in range(1, top + 1):",
+     "        d[x] = min(d[x - k] + 1 for k in s if k <= x)",
+     "        a, n = x, 0",
+     "        for k in reversed(s):",
+     "            n += a // k",
+     "            a %= k",
+     "        if n != d[x]:",
+     "            return False",
+     "    return True",
+     "",
+     "",
+     "def show(r):",
+     "    print(str(r).lower() if isinstance(r, bool) else r)",
+     "",
+     "",
+     "show(canonical([1, 3, 4]))",
+     "show(canonical([1, 5, 10, 25]))",
+     "show(canonical([1, 2, 5, 10, 20, 50]))",
+     "show(canonical([1, 7, 10]))",
+     "show(canonical([1, 2, 4, 8]))",
+     "show(canonical([1, 10, 25]))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Whether greedy is optimal for EVERY amount (checking amounts up to the sum of the two largest coins is enough)",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [[[1, 3, 4]], [[1, 5, 10, 25]], [[1, 2, 5, 10, 20, 50]], [[1, 7, 10]], [[1, 2, 4, 8]], [[1, 10, 25]]]",
+      "def f(c):",
+      "    s = sorted(c)",
+      "    for x in range(1, 200):",
+      "        best = [0] + [10 ** 9] * x",
+      "        for y in range(1, x + 1):",
+      "            for k in s:",
+      "                if k <= y: best[y] = min(best[y], best[y - k] + 1)",
+      "        a, n = x, 0",
+      "        for k in reversed(s):",
+      "            n += a // k",
+      "            a %= k",
+      "        if n != best[x]: return False",
+      "    return True",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "Whether each coin is at least twice the previous one",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "{1, 10, 25} satisfies that and still fails at 30 (25 + five 1s vs 10 + 10 + 10).",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 3, 4]], [[1, 5, 10, 25]], [[1, 2, 5, 10, 20, 50]], [[1, 7, 10]], [[1, 2, 4, 8]], [[1, 10, 25]]]",
+      "def f(c):",
+      "    s = sorted(c)",
+      "    return all(s[i] >= 2 * s[i - 1] for i in range(1, len(s)))",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "Whether each coin divides the next one",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "{1, 2, 5, 10, 20, 50} is canonical though 2 does not divide 5.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 3, 4]], [[1, 5, 10, 25]], [[1, 2, 5, 10, 20, 50]], [[1, 7, 10]], [[1, 2, 4, 8]], [[1, 10, 25]]]",
+      "def f(c):",
+      "    s = sorted(c)",
+      "    return all(s[i] % s[i - 1] == 0 for i in range(1, len(s)))",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   },
+   {
+    "text": "Whether greedy is optimal for the amount equal to the largest coin",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "That one amount is always fine (one coin); failures appear at other amounts.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 3, 4]], [[1, 5, 10, 25]], [[1, 2, 5, 10, 20, 50]], [[1, 7, 10]], [[1, 2, 4, 8]], [[1, 10, 25]]]",
+      "def f(c):",
+      "    return True",
+      "for t in TESTS:",
+      "    r = f(*t)",
+      "    print(str(r).lower() if isinstance(r, bool) else r)"
+     ]
+    }
+   }
+  ],
+  "explanation": "A known result (Kozen and Zaks) says the smallest counterexample, if any, is below the sum of the two largest coins, so a finite check decides whether a system is canonical.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "gcc-028",
+  "subconcepts": [
+   "greedy-coins"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "Coins 20, 10, 5, 1, amount 58. checks counts how often the test a < c[i] runs. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {20, 10, 5, 1};",
+     "const int n = 4;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int checks = 0;",
+     "    int a = 58;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (true) {",
+     "            checks++;",
+     "            if (a < c[i]) break;",
+     "            a -= c[i];",
+     "        }",
+     "    }",
+     "    put(checks);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "greedy-coins"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {20, 10, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int checks = 0;",
+     "        int a = 58;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (true) {",
+     "                checks++;",
+     "                if (a < c[i]) break;",
+     "                a -= c[i];",
+     "            }",
+     "        }",
+     "        put(checks);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "greedy-coins"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [20, 10, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "checks = 0",
+     "a = 58",
+     "for i in range(n):",
+     "    while True:",
+     "        checks += 1",
+     "        if a < c[i]:",
+     "            break",
+     "        a -= c[i]",
+     "put(checks)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "15": "greedy-coins"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "11",
+    "correct": true
+   },
+   {
+    "text": "7",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "That is only the number of coins taken; each coin value also needs one failing test to move on."
+   },
+   {
+    "text": "4",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "Every coin taken costs a test too, not only the final failing test for each value."
+   },
+   {
+    "text": "12",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "58 = 20 + 20 + 10 + 5 + 1 + 1 + 1: 7 coins plus 4 failing tests."
+   }
+  ],
+  "explanation": "58 → 20, 20, 10, 5, 1, 1, 1: 7 coins (7 passing tests) plus one failing test per coin value (4): 11.",
+  "watchedVars": [
+   "checks",
+   "a"
+  ]
+ },
+ {
+  "id": "gcc-029",
+  "subconcepts": [
+   "greedy-coin-counterexample"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "Coins 4, 3, 1. bad counts the amounts from 1 to 20 for which greedy does NOT use the minimum number of coins. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {4, 3, 1};",
+     "const int n = 3;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int amt) {",
+     "    int cnt = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (amt >= c[i]) {",
+     "            amt -= c[i];",
+     "            cnt++;",
+     "        }",
+     "    }",
+     "    return cnt;",
+     "}",
+     "int best(int amt) {",
+     "    const int INF = 1000000;",
+     "    int dp[256] = {0};",
+     "    for (int x = 1; x <= amt; x++) {",
+     "        dp[x] = INF;",
+     "        for (int i = 0; i < n; i++) {",
+     "            if (c[i] <= x) {",
+     "                int t = dp[x - c[i]] + 1;",
+     "                if (t < dp[x]) dp[x] = t;",
+     "            }",
+     "        }",
+     "    }",
+     "    return dp[amt] < INF ? dp[amt] : -1;",
+     "}",
+     "int main() {",
+     "    int bad = 0;",
+     "    for (int x = 1; x <= 20; x++) {",
+     "        if (greedy(x) != best(x)) bad++;",
+     "    }",
+     "    put(bad);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins",
+     "25": "greedy-coin-counterexample"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {4, 3, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int amt) {",
+     "        int cnt = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (amt >= c[i]) {",
+     "                amt -= c[i];",
+     "                cnt++;",
+     "            }",
+     "        }",
+     "        return cnt;",
+     "    }",
+     "    static int best(int amt) {",
+     "        final int INF = 1000000;",
+     "        int[] dp = new int[amt + 1];",
+     "        for (int x = 1; x <= amt; x++) {",
+     "            dp[x] = INF;",
+     "            for (int i = 0; i < n; i++) {",
+     "                if (c[i] <= x) {",
+     "                    int t = dp[x - c[i]] + 1;",
+     "                    if (t < dp[x]) dp[x] = t;",
+     "                }",
+     "            }",
+     "        }",
+     "        return dp[amt] < INF ? dp[amt] : -1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int bad = 0;",
+     "        for (int x = 1; x <= 20; x++) {",
+     "            if (greedy(x) != best(x)) bad++;",
+     "        }",
+     "        put(bad);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins",
+     "24": "greedy-coin-counterexample"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [4, 3, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(amt):",
+     "    cnt = 0",
+     "    for i in range(n):",
+     "        while amt >= c[i]:",
+     "            amt -= c[i]",
+     "            cnt += 1",
+     "    return cnt",
+     "",
+     "",
+     "def best(amt):",
+     "    INF = 1000000",
+     "    dp = [0] * (amt + 1)",
+     "    for x in range(1, amt + 1):",
+     "        dp[x] = INF",
+     "        for i in range(n):",
+     "            if c[i] <= x:",
+     "                t = dp[x - c[i]] + 1",
+     "                if t < dp[x]:",
+     "                    dp[x] = t",
+     "    return dp[amt] if dp[amt] < INF else -1",
+     "",
+     "",
+     "bad = 0",
+     "for x in range(1, 21):",
+     "    if greedy(x) != best(x):",
+     "        bad += 1",
+     "put(bad)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins",
+     "27": "greedy-coin-counterexample"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4",
+    "correct": true
+   },
+   {
+    "text": "1",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "6 is the classic failure, but it is not the only one: 10 (4+4+1+1 vs 4+3+3) fails too."
+   },
+   {
+    "text": "0",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "{4, 3, 1} is not canonical."
+   },
+   {
+    "text": "20",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "Most amounts are handled optimally, e.g. 4, 7 = 4 + 3, 8 = 4 + 4."
+   }
+  ],
+  "explanation": "The failing amounts are those ≡ 2 (mod 4) from 6 upward: 6, 10, 14, 18. Greedy takes 4s and ends with 1 + 1, while 3 + 3 replaces 4 + 1 + 1.",
+  "watchedVars": [
+   "bad"
+  ]
+ },
+ {
+  "id": "gcc-030",
+  "subconcepts": [
+   "greedy-coin-counterexample"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "Coins 6, 5, 1. The program prints best(x) for x = 1 … 12. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {6, 5, 1};",
+     "const int n = 3;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int best(int amt) {",
+     "    const int INF = 1000000;",
+     "    int dp[256] = {0};",
+     "    for (int x = 1; x <= amt; x++) {",
+     "        dp[x] = INF;",
+     "        for (int i = 0; i < n; i++) {",
+     "            if (c[i] <= x) {",
+     "                int t = dp[x - c[i]] + 1;",
+     "                if (t < dp[x]) dp[x] = t;",
+     "            }",
+     "        }",
+     "    }",
+     "    return dp[amt] < INF ? dp[amt] : -1;",
+     "}",
+     "int main() {",
+     "    for (int x = 1; x <= 12; x++) put(best(x));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "greedy-coin-counterexample"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {6, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int best(int amt) {",
+     "        final int INF = 1000000;",
+     "        int[] dp = new int[amt + 1];",
+     "        for (int x = 1; x <= amt; x++) {",
+     "            dp[x] = INF;",
+     "            for (int i = 0; i < n; i++) {",
+     "                if (c[i] <= x) {",
+     "                    int t = dp[x - c[i]] + 1;",
+     "                    if (t < dp[x]) dp[x] = t;",
+     "                }",
+     "            }",
+     "        }",
+     "        return dp[amt] < INF ? dp[amt] : -1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        for (int x = 1; x <= 12; x++) put(best(x));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "14": "greedy-coin-counterexample"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [6, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def best(amt):",
+     "    INF = 1000000",
+     "    dp = [0] * (amt + 1)",
+     "    for x in range(1, amt + 1):",
+     "        dp[x] = INF",
+     "        for i in range(n):",
+     "            if c[i] <= x:",
+     "                t = dp[x - c[i]] + 1",
+     "                if t < dp[x]:",
+     "                    dp[x] = t",
+     "    return dp[amt] if dp[amt] < INF else -1",
+     "",
+     "",
+     "for x in range(1, 13):",
+     "    put(best(x))",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "18": "greedy-coin-counterexample"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 3 4 1 1 2 3 4 2 2 2",
+    "correct": true
+   },
+   {
+    "text": "0 0 0 0 0 0 0 0 0 0 0 0",
+    "misconception": "coin-update-wrong",
+    "whyWrong": "Each coin used adds 1 to the count."
+   },
+   {
+    "text": "1 2 3 4 1 1 2 3 4 5 2 2",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "That is greedy (largest first); 10 = 5 + 5 needs only 2 coins."
+   },
+   {
+    "text": "1 2 3 4 1 1 2 3 3 2 2 2",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "9 cannot be made with 3 coins: 6 + 1 + 1 + 1 is the best, 4 coins."
+   }
+  ],
+  "explanation": "1–4 need that many 1s; 5 and 6 are single coins; 7–9 add 1s to 6; 10 = 5 + 5; 11 = 6 + 5; 12 = 6 + 6.",
+  "watchedVars": [
+   "dp"
+  ]
+ },
+ {
+  "id": "gcc-031",
+  "subconcepts": [
+   "greedy-coin-counterexample",
+   "canonical-coin-system"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "Coins 10, 7, 1. The program prints every amount from 1 to 30 for which greedy uses more coins than the minimum. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {10, 7, 1};",
+     "const int n = 3;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int amt) {",
+     "    int cnt = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (amt >= c[i]) {",
+     "            amt -= c[i];",
+     "            cnt++;",
+     "        }",
+     "    }",
+     "    return cnt;",
+     "}",
+     "int best(int amt) {",
+     "    const int INF = 1000000;",
+     "    int dp[256] = {0};",
+     "    for (int x = 1; x <= amt; x++) {",
+     "        dp[x] = INF;",
+     "        for (int i = 0; i < n; i++) {",
+     "            if (c[i] <= x) {",
+     "                int t = dp[x - c[i]] + 1;",
+     "                if (t < dp[x]) dp[x] = t;",
+     "            }",
+     "        }",
+     "    }",
+     "    return dp[amt] < INF ? dp[amt] : -1;",
+     "}",
+     "int main() {",
+     "    for (int x = 1; x <= 30; x++) {",
+     "        if (greedy(x) > best(x)) put(x);",
+     "    }",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins",
+     "25": "greedy-coin-counterexample"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {10, 7, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int amt) {",
+     "        int cnt = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (amt >= c[i]) {",
+     "                amt -= c[i];",
+     "                cnt++;",
+     "            }",
+     "        }",
+     "        return cnt;",
+     "    }",
+     "    static int best(int amt) {",
+     "        final int INF = 1000000;",
+     "        int[] dp = new int[amt + 1];",
+     "        for (int x = 1; x <= amt; x++) {",
+     "            dp[x] = INF;",
+     "            for (int i = 0; i < n; i++) {",
+     "                if (c[i] <= x) {",
+     "                    int t = dp[x - c[i]] + 1;",
+     "                    if (t < dp[x]) dp[x] = t;",
+     "                }",
+     "            }",
+     "        }",
+     "        return dp[amt] < INF ? dp[amt] : -1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        for (int x = 1; x <= 30; x++) {",
+     "            if (greedy(x) > best(x)) put(x);",
+     "        }",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins",
+     "24": "greedy-coin-counterexample"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [10, 7, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(amt):",
+     "    cnt = 0",
+     "    for i in range(n):",
+     "        while amt >= c[i]:",
+     "            amt -= c[i]",
+     "            cnt += 1",
+     "    return cnt",
+     "",
+     "",
+     "def best(amt):",
+     "    INF = 1000000",
+     "    dp = [0] * (amt + 1)",
+     "    for x in range(1, amt + 1):",
+     "        dp[x] = INF",
+     "        for i in range(n):",
+     "            if c[i] <= x:",
+     "                t = dp[x - c[i]] + 1",
+     "                if t < dp[x]:",
+     "                    dp[x] = t",
+     "    return dp[amt] if dp[amt] < INF else -1",
+     "",
+     "",
+     "for x in range(1, 31):",
+     "    if greedy(x) > best(x):",
+     "        put(x)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins",
+     "27": "greedy-coin-counterexample"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "14 15 16 24 25 26",
+    "correct": true
+   },
+   {
+    "text": "14",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "14 = 7 + 7 is the first failure, but there are more up to 30."
+   },
+   {
+    "text": "14 21 28",
+    "misconception": "coin-min-greedy",
+    "whyWrong": "21 = 10 + 10 + 1 and 28 = 10 + 10 + 7 + 1 are already optimal; the failures are 14–16 and 24–26."
+   },
+   {
+    "text": "20",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "The while loop takes a coin AS MANY times as it fits; with if, each coin would be used at most once."
+   }
+  ],
+  "explanation": "Failures: 14, 15, 16 (7 + 7 plus 1s beats 10 plus 1s) and 24, 25, 26 (10 + 7 + 7 plus 1s beats 10 + 10 plus 1s). Every other amount up to 30 is handled optimally.",
+  "watchedVars": [
+   "x"
+  ]
+ },
+ {
+  "id": "gcc-038",
+  "subconcepts": [
+   "greedy-coins",
+   "canonical-coin-system"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Coins 100, 50, 20, 10, 5, 2, 1. greedy(288) prints each coin taken, then the program prints the count. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {100, 50, 20, 10, 5, 2, 1};",
+     "const int n = 7;",
+     "std::string out;",
+     "void put(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int amt) {",
+     "    int cnt = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (amt >= c[i]) {",
+     "            amt -= c[i];",
+     "            cnt++;",
+     "            put(c[i]);",
+     "        }",
+     "    }",
+     "    return cnt;",
+     "}",
+     "int main() {",
+     "    int k = greedy(288);",
+     "    put(k);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {100, 50, 20, 10, 5, 2, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int amt) {",
+     "        int cnt = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (amt >= c[i]) {",
+     "                amt -= c[i];",
+     "                cnt++;",
+     "                put(c[i]);",
+     "            }",
+     "        }",
+     "        return cnt;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int k = greedy(288);",
+     "        put(k);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    }
+   },
+   "python": {
+    "code": [
+     "c = [100, 50, 20, 10, 5, 2, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def put(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(amt):",
+     "    cnt = 0",
+     "    for i in range(n):",
+     "        while amt >= c[i]:",
+     "            amt -= c[i]",
+     "            cnt += 1",
+     "            put(c[i])",
+     "    return cnt",
+     "",
+     "",
+     "k = greedy(288)",
+     "put(k)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "100 100 50 20 10 5 2 1 8",
+    "correct": true
+   },
+   {
+    "text": "100 50 20 10 5 2 1 7",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "A coin is taken again while it still fits: 100 is used twice."
+   },
+   {
+    "text": "100 100 50 20 10 5 2 7",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "A coin equal to the remaining amount is used (>=)."
+   },
+   {
+    "text": "100 100 50 20 10 5 2 1 7",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "The coins are right, but eight coins are taken, so the count is 8."
+   }
+  ],
+  "explanation": "288 → 188 → 88 (two 100s) → 38 (50) → 18 (20) → 8 (10) → 3 (5) → 1 (2) → 0 (1): eight coins."
+ },
+ {
+  "id": "gcc-039",
+  "subconcepts": [
+   "greedy-coins",
+   "greedy-coin-counterexample"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Coins 11, 5, 1. greedy(27) runs; right after the THIRD coin, which coin was it and how much is left?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {11, 5, 1};",
+     "const int n = 3;",
+     "std::string out;",
+     "void note(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int owed) {",
+     "    int k = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (owed >= c[i]) {",
+     "            owed -= c[i];",
+     "            k++;",
+     "        }",
+     "    }",
+     "    return k;",
+     "}",
+     "int main() {",
+     "    greedy(27);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {11, 5, 1};",
+     "const int n = 3;",
+     "std::string out;",
+     "void note(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int owed) {",
+     "    int k = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (owed >= c[i]) {",
+     "            owed -= c[i];",
+     "            k++;",
+     "            if (k == 3) { note(c[i]); note(owed); }",
+     "        }",
+     "    }",
+     "    return k;",
+     "}",
+     "int main() {",
+     "    greedy(27);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {11, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void note(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int owed) {",
+     "        int k = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (owed >= c[i]) {",
+     "                owed -= c[i];",
+     "                k++;",
+     "            }",
+     "        }",
+     "        return k;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        greedy(27);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int[] c = {11, 5, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void note(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int owed) {",
+     "        int k = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (owed >= c[i]) {",
+     "                owed -= c[i];",
+     "                k++;",
+     "                if (k == 3) { note(c[i]); note(owed); }",
+     "            }",
+     "        }",
+     "        return k;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        greedy(27);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "c = [11, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def note(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(owed):",
+     "    k = 0",
+     "    for i in range(n):",
+     "        while owed >= c[i]:",
+     "            owed -= c[i]",
+     "            k += 1",
+     "    return k",
+     "",
+     "",
+     "greedy(27)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins"
+    },
+    "verifyCode": [
+     "c = [11, 5, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def note(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(owed):",
+     "    k = 0",
+     "    for i in range(n):",
+     "        while owed >= c[i]:",
+     "            owed -= c[i]",
+     "            k += 1",
+     "            if k == 3: note(c[i]); note(owed)",
+     "    return k",
+     "",
+     "",
+     "greedy(27)",
+     "print(\" \".join(out))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "5 0",
+    "correct": true
+   },
+   {
+    "text": "1 10",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "11 is taken twice while it fits."
+   },
+   {
+    "text": "1 24",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "The scan starts with the largest coin."
+   },
+   {
+    "text": "11 5",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state after coin 2, not coin 3."
+   }
+  ],
+  "explanation": "27 → 16 (11) → 5 (11) → 0 (5). The third coin is 5 and nothing is left: 3 coins.",
+  "watchedVars": [
+   "c[i]",
+   "amt",
+   "cnt"
+  ]
+ },
+ {
+  "id": "gcc-040",
+  "subconcepts": [
+   "greedy-coin-counterexample",
+   "greedy-coins"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Coins 8, 6, 1. greedy(13) runs; right after the SECOND coin, which coin was it and how much is left?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {8, 6, 1};",
+     "const int n = 3;",
+     "std::string out;",
+     "void add(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int togo) {",
+     "    int count = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (togo >= c[i]) {",
+     "            togo -= c[i];",
+     "            count++;",
+     "        }",
+     "    }",
+     "    return count;",
+     "}",
+     "int main() {",
+     "    greedy(13);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "greedy-coins"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "int c[] = {8, 6, 1};",
+     "const int n = 3;",
+     "std::string out;",
+     "void add(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int greedy(int togo) {",
+     "    int count = 0;",
+     "    for (int i = 0; i < n; i++) {",
+     "        while (togo >= c[i]) {",
+     "            togo -= c[i];",
+     "            count++;",
+     "            if (count == 2) { add(c[i]); add(togo); }",
+     "        }",
+     "    }",
+     "    return count;",
+     "}",
+     "int main() {",
+     "    greedy(13);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[] c = {8, 6, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void add(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int togo) {",
+     "        int count = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (togo >= c[i]) {",
+     "                togo -= c[i];",
+     "                count++;",
+     "            }",
+     "        }",
+     "        return count;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        greedy(13);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "greedy-coins"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int[] c = {8, 6, 1};",
+     "    static int n = c.length;",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void add(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    static int greedy(int togo) {",
+     "        int count = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            while (togo >= c[i]) {",
+     "                togo -= c[i];",
+     "                count++;",
+     "                if (count == 2) { add(c[i]); add(togo); }",
+     "            }",
+     "        }",
+     "        return count;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        greedy(13);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "c = [8, 6, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def add(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(togo):",
+     "    count = 0",
+     "    for i in range(n):",
+     "        while togo >= c[i]:",
+     "            togo -= c[i]",
+     "            count += 1",
+     "    return count",
+     "",
+     "",
+     "greedy(13)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "greedy-coins"
+    },
+    "verifyCode": [
+     "c = [8, 6, 1]",
+     "n = len(c)",
+     "out = []",
+     "",
+     "",
+     "def add(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "def greedy(togo):",
+     "    count = 0",
+     "    for i in range(n):",
+     "        while togo >= c[i]:",
+     "            togo -= c[i]",
+     "            count += 1",
+     "            if count == 2: add(c[i]); add(togo)",
+     "    return count",
+     "",
+     "",
+     "greedy(13)",
+     "print(\" \".join(out))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "1 4",
+    "correct": true
+   },
+   {
+    "text": "1 11",
+    "misconception": "greedy-coin-misapplied",
+    "whyWrong": "The scan starts with the largest coin."
+   },
+   {
+    "text": "8 5",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state after coin 1, not coin 2."
+   },
+   {
+    "text": "1 3",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the state after coin 3, not coin 2."
+   }
+  ],
+  "explanation": "13 → 5 (8). 6 does not fit, so 1s follow: 5 → 4. The second coin is 1 with 4 left (greedy ends with 6 coins; 6 + 6 + 1 would use 3).",
+  "watchedVars": [
+   "c[i]",
+   "amt",
+   "cnt"
+  ]
+ }
+]
