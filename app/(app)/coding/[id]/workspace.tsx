@@ -23,7 +23,8 @@ type Problem = {
   samples: { input: string; output: string; explanation?: string }[]; starter: Record<string, string>; timeLimitMs: number; hidden: number;
 };
 
-export function CodingWorkspace({ problem, mockId, defaultLang }: { problem: Problem; mockId: string | null; defaultLang: string }) {
+/** `exam`: rendered inside the exam hall (no app links, light editor, result callback). */
+export function CodingWorkspace({ problem, mockId, defaultLang, exam, onVerdict }: { problem: Problem; mockId: string | null; defaultLang: string; exam?: boolean; onVerdict?: (problemId: string, verdict: string) => void }) {
   const [lang, setLang] = useState(defaultLang);
   const key = `code:${problem.id}:${lang}`;
   const [code, setCode] = useState("");
@@ -44,7 +45,9 @@ export function CodingWorkspace({ problem, mockId, defaultLang }: { problem: Pro
     setRes(null);
     try {
       const r = await fetch("/api/coding", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action, problemId: problem.id, lang, code, mockId }) });
-      setRes({ ...(await r.json()), kind: action });
+      const j = await r.json();
+      setRes({ ...j, kind: action });
+      if (action === "submit" && j.verdict) onVerdict?.(problem.id, j.verdict);
     } finally {
       setBusy(null);
     }
@@ -53,7 +56,7 @@ export function CodingWorkspace({ problem, mockId, defaultLang }: { problem: Pro
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="space-y-3">
-        <Link href={mockId ? `/coding/mock/${mockId}` : "/coding"} className="text-sm text-muted-foreground hover:underline">← {mockId ? "Coding mock" : "Coding mode"}</Link>
+        {!exam && <Link href={mockId ? `/coding/mock/${mockId}` : "/coding"} className="text-sm text-muted-foreground hover:underline">← {mockId ? "Coding mock" : "Coding mode"}</Link>}
         <h1 className="text-xl font-semibold">{problem.title} <span className="rounded-full bg-muted px-2 text-xs font-normal">{problem.difficulty}</span></h1>
         <p className="whitespace-pre-wrap text-sm leading-7">{problem.statement}</p>
         <p className="text-sm"><b>Constraints:</b> {problem.constraints} · time limit {problem.timeLimitMs / 1000}s · {problem.hidden} hidden tests</p>
@@ -76,7 +79,7 @@ export function CodingWorkspace({ problem, mockId, defaultLang }: { problem: Pro
           <Button size="sm" variant="outline" disabled={!!busy} onClick={() => go("run")}>{busy === "run" ? "Running…" : "Run samples"}</Button>
           <Button size="sm" disabled={!!busy} onClick={() => go("submit")}>{busy === "submit" ? "Judging…" : "Submit"}</Button>
         </div>
-        <CodeEditor value={code} onChange={setCode} lang={lang} height="420px" />
+        <CodeEditor value={code} onChange={setCode} lang={lang} height={exam ? "calc(100dvh - 15rem)" : "420px"} theme={exam ? "light" : undefined} />
         {res && (
           <div className="space-y-1 rounded-xl border p-3 text-sm">
             <p className={cn("font-semibold", res.verdict === "Accepted" ? "text-ok" : "text-bad")}>

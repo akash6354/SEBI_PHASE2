@@ -9,7 +9,7 @@ import type { Lang } from "@/lib/runner/piston";
 export async function POST(req: Request) {
   const user = await apiUser();
   if (!user) return Response.json({ error: "no user" }, { status: 401 });
-  const b = (await req.json()) as { action: "run" | "submit" | "mock"; problemId?: string; lang?: Lang; code?: string; mockId?: string };
+  const b = (await req.json()) as { action: "run" | "submit" | "mock" | "finish"; problemId?: string; lang?: Lang; code?: string; mockId?: string };
   if (b.action === "mock") {
     const cfg = await readExamConfig();
     const f = cfg.mockFormats.coding as { durationMinutes?: number; problems?: number; difficultyMix?: Record<string, number> };
@@ -24,6 +24,12 @@ export async function POST(req: Request) {
     const id = crypto.randomUUID();
     await db.insert(schema.mocks).values({ id, userId: user.id, kind: "coding", configSnapshot: { durationMinutes: f.durationMinutes ?? 180, requested: f.problems ?? 5 }, questionIds: picked, answers: {} });
     return Response.json({ id });
+  }
+  if (b.action === "finish") {
+    // Ends a coding mock: the result page opens and later submissions no longer count towards it.
+    await db.update(schema.mocks).set({ submittedAt: new Date() })
+      .where(and(eq(schema.mocks.id, b.mockId ?? ""), eq(schema.mocks.userId, user.id), eq(schema.mocks.kind, "coding")));
+    return Response.json({ ok: true });
   }
   const p = await db.query.codingProblems.findFirst({ where: eq(schema.codingProblems.id, b.problemId ?? "") });
   if (!p || !b.lang || typeof b.code !== "string") return Response.json({ error: "bad request" }, { status: 400 });

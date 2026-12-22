@@ -52,7 +52,7 @@ export function useCountdown(seconds: number, onExpire: () => void) {
 }
 
 export function fmtClock(s: number) {
-  const x = Math.max(0, s);
+  const x = Math.max(0, Math.floor(s));
   return `${String(Math.floor(x / 3600)).padStart(2, "0")}:${String(Math.floor((x % 3600) / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
 }
 

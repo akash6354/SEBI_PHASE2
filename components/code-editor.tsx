@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 
 const EXT = { c: cpp, cpp, java, python } as const;
 
-export function CodeEditor({ value, onChange, lang, height = "260px" }: { value: string; onChange: (v: string) => void; lang: string; height?: string }) {
+export function CodeEditor({ value, onChange, lang, height = "260px", theme }: { value: string; onChange: (v: string) => void; lang: string; height?: string; theme?: "light" | "dark" }) {
   const [dark, setDark] = useState(true);
   useEffect(() => {
     const el = document.documentElement;
@@ -22,7 +22,7 @@ export function CodeEditor({ value, onChange, lang, height = "260px" }: { value:
     <CodeMirror
       value={value}
       height={height}
-      theme={dark ? "dark" : "light"}
+      theme={theme ?? (dark ? "dark" : "light")}
       extensions={[ext()]}
       onChange={onChange}
       basicSetup={{ lineNumbers: true, foldGutter: false, autocompletion: false }}
