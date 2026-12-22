@@ -2161,6 +2161,167 @@
   "explanation": "Equal keys must keep their original order (stability). Since the left half holds the earlier records, ties must go to the left: ≤, not <."
  },
  {
+  "id": "mrg-041",
+  "subconcepts": [
+   "merge-sort-recursion-order"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Which statement sorts the RIGHT half so that merge sort prints 1 2 3 6 7 8 9 for [7, 3, 9, 1, 6, 2, 8]?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> merge_two(const std::vector<int> &a, const std::vector<int> &b) {",
+     "    std::vector<int> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < a.size() && j < b.size()) {",
+     "        if (a[i] <= b[j]) out.push_back(a[i++]);",
+     "        else out.push_back(b[j++]);",
+     "    }",
+     "    while (i < a.size()) out.push_back(a[i++]);",
+     "    while (j < b.size()) out.push_back(b[j++]);",
+     "    return out;",
+     "}",
+     "std::vector<int> merge_sort(const std::vector<int> &arr) {",
+     "    if (arr.size() <= 1) return arr;",
+     "    size_t mid = arr.size() / 2;",
+     "    std::vector<int> l = merge_sort(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "    /*__BLANK__*/",
+     "    std::vector<int> m = merge_two(l, r);",
+     "    return m;",
+     "}",
+     "int main() {",
+     "    std::cout << show(merge_sort(std::vector<int>{7, 3, 9, 1, 6, 2, 8})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "24": "merge-sort-recursion-order"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] mergeTwo(int[] a, int[] b) {",
+     "        int[] out = new int[a.length + b.length];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < a.length && j < b.length) {",
+     "            if (a[i] <= b[j]) out[k++] = a[i++];",
+     "            else out[k++] = b[j++];",
+     "        }",
+     "        while (i < a.length) out[k++] = a[i++];",
+     "        while (j < b.length) out[k++] = b[j++];",
+     "        return out;",
+     "    }",
+     "    static int[] mergeSort(int[] arr) {",
+     "        if (arr.length <= 1) return arr;",
+     "        int mid = arr.length / 2;",
+     "        int[] l = mergeSort(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "        /*__BLANK__*/",
+     "        int[] m = mergeTwo(l, r);",
+     "        return m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(mergeSort(new int[]{7, 3, 9, 1, 6, 2, 8})));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "merge-sort-recursion-order"
+    }
+   },
+   "python": {
+    "code": [
+     "def merge_two(a, b):",
+     "    out, i, j = [], 0, 0",
+     "    while i < len(a) and j < len(b):",
+     "        if a[i] <= b[j]:",
+     "            out.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(b[j])",
+     "            j += 1",
+     "    out.extend(a[i:])",
+     "    out.extend(b[j:])",
+     "    return out",
+     "def merge_sort(arr):",
+     "    if len(arr) <= 1:",
+     "        return arr",
+     "    mid = len(arr) // 2",
+     "    l = merge_sort(arr[:mid])",
+     "    /*__BLANK__*/",
+     "    m = merge_two(l, r)",
+     "    return m",
+     "",
+     "print(*merge_sort([7, 3, 9, 1, 6, 2, 8]))"
+    ],
+    "lineTags": {
+     "18": "merge-sort-recursion-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "sort the elements from index mid to the end",
+    "correct": true,
+    "code": {
+     "cpp": "std::vector<int> r = merge_sort(std::vector<int>(arr.begin() + mid, arr.end()));",
+     "java": "int[] r = mergeSort(java.util.Arrays.copyOfRange(arr, mid, arr.length));",
+     "python": "r = merge_sort(arr[mid:])"
+    }
+   },
+   {
+    "text": "sort the elements from index mid + 1 to the end",
+    "misconception": "merge-order-confused",
+    "whyWrong": "The element at index mid would belong to neither half and be lost.",
+    "code": {
+     "cpp": "std::vector<int> r = merge_sort(std::vector<int>(arr.begin() + mid + 1, arr.end()));",
+     "java": "int[] r = mergeSort(java.util.Arrays.copyOfRange(arr, mid + 1, arr.length));",
+     "python": "r = merge_sort(arr[mid + 1:])"
+    }
+   },
+   {
+    "text": "sort the elements before index mid",
+    "misconception": "merge-order-confused",
+    "whyWrong": "That sorts the left half a second time; the right half would be lost.",
+    "code": {
+     "cpp": "std::vector<int> r = merge_sort(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "java": "int[] r = mergeSort(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "python": "r = merge_sort(arr[:mid])"
+    }
+   },
+   {
+    "text": "sort the elements from index mid − 1 to the end",
+    "misconception": "merge-order-confused",
+    "whyWrong": "The element at mid − 1 would be in both halves and appear twice.",
+    "code": {
+     "cpp": "std::vector<int> r = merge_sort(std::vector<int>(arr.begin() + mid - 1, arr.end()));",
+     "java": "int[] r = mergeSort(java.util.Arrays.copyOfRange(arr, mid - 1, arr.length));",
+     "python": "r = merge_sort(arr[mid - 1:])"
+    }
+   }
+  ],
+  "explanation": "The halves must split the range exactly: [0, mid) on the left and [mid, n) on the right, with no gap and no overlap.",
+  "verify": {
+   "kind": "fill_line",
+   "placeholder": "/*__BLANK__*/",
+   "expectedOutput": "1 2 3 6 7 8 9"
+  }
+ },
+ {
   "id": "mrg-029",
   "subconcepts": [
    "merge-step"
