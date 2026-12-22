@@ -1,0 +1,3631 @@
+[
+ {
+  "id": "kmp-019",
+  "subconcepts": [
+   "lps-definition",
+   "lps-computation"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "prefix_table builds the LPS array of ABCAB. The program prints the table and then how many entries are non-zero. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> prefix_table(const std::string &pat) {",
+     "    std::vector<int> table(pat.size(), 0);",
+     "    int length = 0;",
+     "    size_t pos = 1;",
+     "    while (pos < pat.size()) {",
+     "        if (pat[pos] == pat[length]) table[pos++] = ++length;",
+     "        else if (length > 0) length = table[length - 1];",
+     "        else table[pos++] = 0;",
+     "    }",
+     "    return table;",
+     "}",
+     "int main() {",
+     "    std::cout << show(prefix_table(\"ABCAB\")) << std::endl;",
+     "    int c = 0;",
+     "    for (int v : prefix_table(\"ABCAB\")) if (v > 0) c++;",
+     "    std::cout << c << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "kmp-fallback"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] prefixTable(String pat) {",
+     "        int[] table = new int[pat.length()];",
+     "        int length = 0, pos = 1;",
+     "        while (pos < pat.length()) {",
+     "            if (pat.charAt(pos) == pat.charAt(length)) table[pos++] = ++length;",
+     "            else if (length > 0) length = table[length - 1];",
+     "            else table[pos++] = 0;",
+     "        }",
+     "        return table;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(prefixTable(\"ABCAB\")));",
+     "        int c = 0;",
+     "        for (int v : prefixTable(\"ABCAB\")) if (v > 0) c++;",
+     "        System.out.println(c);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "kmp-fallback"
+    }
+   },
+   "python": {
+    "code": [
+     "def prefix_table(pat):",
+     "    table = [0] * len(pat)",
+     "    length, pos = 0, 1",
+     "    while pos < len(pat):",
+     "        if pat[pos] == pat[length]:",
+     "            length += 1",
+     "            table[pos] = length",
+     "            pos += 1",
+     "        elif length > 0:",
+     "            length = table[length - 1]",
+     "        else:",
+     "            table[pos] = 0",
+     "            pos += 1",
+     "    return table",
+     "",
+     "print(*prefix_table('ABCAB'))",
+     "print(sum(1 for v in prefix_table('ABCAB') if v > 0))"
+    ],
+    "lineTags": {
+     "10": "kmp-fallback"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0 0 0 1 2\n2",
+    "correct": true
+   },
+   {
+    "text": "1 2 3 4 5\n5",
+    "misconception": "lps-not-proper",
+    "whyWrong": "lps[i] counts PROPER prefixes only; the whole string p[0..i] does not count."
+   },
+   {
+    "text": "0 0 0 1 1\n2",
+    "misconception": "lps-any-repeat",
+    "whyWrong": "AB at the end matches the prefix AB, so lps[4] = 2."
+   },
+   {
+    "text": "0 0 0 0 2\n1",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "At i = 3, A matches the prefix A, so lps[3] = 1."
+   }
+  ],
+  "explanation": "A B C share nothing with the start. Then A matches p[0] (1), and B extends it to AB (2)."
+ },
+ {
+  "id": "kmp-020",
+  "subconcepts": [
+   "kmp-match-positions"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "KMP reports every position where AA occurs in AAAAA. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "std::vector<int> search(const std::string &t, const std::string &p) {",
+     "    std::vector<int> lps = build_lps(p), found;",
+     "    int j = 0;",
+     "    for (int i = 0; i < (int) t.size(); i++) {",
+     "        while (j > 0 && t[i] != p[j]) {",
+     "            j = lps[j - 1];",
+     "        }",
+     "        if (t[i] == p[j]) j++;",
+     "        if (j == (int) p.size()) {",
+     "            found.push_back(i - j + 1);",
+     "            j = lps[j - 1];  // keep the overlap",
+     "        }",
+     "    }",
+     "    return found;",
+     "}",
+     "int main() {",
+     "    std::cout << show(search(\"AAAAA\", \"AA\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "26": "kmp-fallback"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static java.util.List<Integer> search(String t, String p) {",
+     "        int[] lps = buildLps(p);",
+     "        java.util.List<Integer> found = new java.util.ArrayList<>();",
+     "        int j = 0;",
+     "        for (int i = 0; i < t.length(); i++) {",
+     "            while (j > 0 && t.charAt(i) != p.charAt(j)) {",
+     "                j = lps[j - 1];",
+     "            }",
+     "            if (t.charAt(i) == p.charAt(j)) j++;",
+     "            if (j == p.length()) {",
+     "                found.add(i - j + 1);",
+     "                j = lps[j - 1];  // keep the overlap",
+     "            }",
+     "        }",
+     "        return found;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(search(\"AAAAA\", \"AA\")));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "30": "kmp-fallback"
+    }
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def search(t, p):",
+     "    lps = build_lps(p)",
+     "    found, j = [], 0",
+     "    for i in range(len(t)):",
+     "        while j > 0 and t[i] != p[j]:",
+     "            j = lps[j - 1]",
+     "        if t[i] == p[j]:",
+     "            j += 1",
+     "        if j == len(p):",
+     "            found.append(i - j + 1)",
+     "            j = lps[j - 1]  # keep the overlap",
+     "    return found",
+     "",
+     "print(*search('AAAAA', 'AA'))"
+    ],
+    "lineTags": {
+     "16": "kmp-fallback"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0 1 2 3",
+    "correct": true
+   },
+   {
+    "text": "0 2",
+    "misconception": "kmp-overlap-missed",
+    "whyWrong": "After a match j becomes lps[j − 1] = 1, so overlapping matches are found too."
+   },
+   {
+    "text": "0",
+    "misconception": "kmp-overlap-missed",
+    "whyWrong": "KMP keeps scanning after the first match."
+   },
+   {
+    "text": "1 2 3 4",
+    "misconception": "kmp-overlap-missed",
+    "whyWrong": "Positions are where a match STARTS: i − m + 1."
+   }
+  ],
+  "explanation": "AA occurs starting at 0, 1, 2 and 3. Falling back to lps[1] = 1 after each match keeps the overlap."
+ },
+ {
+  "id": "kmp-021",
+  "subconcepts": [
+   "lps-computation"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "prefix_table builds the LPS array of AAABAAAA with a single while loop (length = current border, pos = position). What does the program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> prefix_table(const std::string &pat) {",
+     "    std::vector<int> table(pat.size(), 0);",
+     "    int length = 0;",
+     "    size_t pos = 1;",
+     "    while (pos < pat.size()) {",
+     "        if (pat[pos] == pat[length]) table[pos++] = ++length;",
+     "        else if (length > 0) length = table[length - 1];",
+     "        else table[pos++] = 0;",
+     "    }",
+     "    return table;",
+     "}",
+     "int main() {",
+     "    std::cout << show(prefix_table(\"AAABAAAA\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "kmp-fallback"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] prefixTable(String pat) {",
+     "        int[] table = new int[pat.length()];",
+     "        int length = 0, pos = 1;",
+     "        while (pos < pat.length()) {",
+     "            if (pat.charAt(pos) == pat.charAt(length)) table[pos++] = ++length;",
+     "            else if (length > 0) length = table[length - 1];",
+     "            else table[pos++] = 0;",
+     "        }",
+     "        return table;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(prefixTable(\"AAABAAAA\")));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "kmp-fallback"
+    }
+   },
+   "python": {
+    "code": [
+     "def prefix_table(pat):",
+     "    table = [0] * len(pat)",
+     "    length, pos = 0, 1",
+     "    while pos < len(pat):",
+     "        if pat[pos] == pat[length]:",
+     "            length += 1",
+     "            table[pos] = length",
+     "            pos += 1",
+     "        elif length > 0:",
+     "            length = table[length - 1]",
+     "        else:",
+     "            table[pos] = 0",
+     "            pos += 1",
+     "    return table",
+     "",
+     "print(*prefix_table('AAABAAAA'))"
+    ],
+    "lineTags": {
+     "10": "kmp-fallback"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0 1 2 0 1 2 3 3",
+    "correct": true
+   },
+   {
+    "text": "0 1 2 0 1 2 3 1",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "On a mismatch k falls back to lps[k − 1], not straight to 0."
+   },
+   {
+    "text": "0 1 2 0 1 2 3 4",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "At the last A, AAAB-AAA would need B next; k falls back (3 → 2) and AAA matches again, so lps[7] = 3."
+   },
+   {
+    "text": "0 1 2 1 2 3 3 3",
+    "misconception": "kmp-single-fallback",
+    "whyWrong": "The fallback repeats (while) until the characters match or k is 0."
+   }
+  ],
+  "explanation": "AAA gives 0 1 2; B breaks it (k falls back to 0); AAA rebuilds 1 2 3; the last A mismatches B (k: 3 → 2) and then matches A, so lps[7] = 3."
+ },
+ {
+  "id": "kmp-022",
+  "subconcepts": [
+   "lps-computation"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "While building the LPS array of AABAAA, what is k at the end of the iteration i = 2?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int main() {",
+     "    std::cout << show(build_lps(\"AABAAA\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "kmp-fallback"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "        if (i == 2) std::cout << k << std::endl;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int main() {",
+     "    build_lps(\"AABAAA\");",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(buildLps(\"AABAAA\")));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "kmp-fallback"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "            if (i == 2) System.out.println(k);",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        buildLps(\"AABAAA\");",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "",
+     "print(*build_lps('AABAAA'))"
+    ],
+    "lineTags": {
+     "6": "kmp-fallback"
+    },
+    "verifyCode": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "        if i == 2:",
+     "            print(k)",
+     "    return lps",
+     "",
+     "build_lps('AABAAA')"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "0",
+    "correct": true
+   },
+   {
+    "text": "2",
+    "misconception": "lps-not-proper",
+    "whyWrong": "B breaks the run of A's: no proper prefix of AAB is also a suffix."
+   },
+   {
+    "text": "1",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "k falls back from 1 to lps[0] = 0, and p[2] = B does not match p[0] = A."
+   },
+   {
+    "text": "3",
+    "misconception": "lps-not-proper",
+    "whyWrong": "lps counts proper prefixes only, so it can never be i + 1."
+   }
+  ],
+  "explanation": "At i = 1, AA gives k = 1. At i = 2, B ≠ p[1] = A, so k falls back to lps[0] = 0; B ≠ p[0] too, so k stays 0."
+ },
+ {
+  "id": "kmp-023",
+  "subconcepts": [
+   "kmp-fallback",
+   "lps-computation"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "KMP searches ABABABD (lps = 0 0 1 2 3 4 0) in ABABABCABABABD. fallbacks counts executions of j = lps[j − 1]. What are j and fallbacks right after the text character at i = 6 (the C) has been handled?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "std::vector<int> search(const std::string &t, const std::string &p) {",
+     "    std::vector<int> lps = build_lps(p), found;",
+     "    int j = 0;",
+     "    for (int i = 0; i < (int) t.size(); i++) {",
+     "        while (j > 0 && t[i] != p[j]) {",
+     "            j = lps[j - 1];",
+     "        }",
+     "        if (t[i] == p[j]) j++;",
+     "        if (j == (int) p.size()) {",
+     "            found.push_back(i - j + 1);",
+     "            j = lps[j - 1];  // keep the overlap",
+     "        }",
+     "    }",
+     "    return found;",
+     "}",
+     "int main() {",
+     "    std::cout << show(search(\"ABABABCABABABD\", \"ABABABD\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "26": "kmp-fallback"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "int fallbacks = 0;",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "std::vector<int> search(const std::string &t, const std::string &p) {",
+     "    std::vector<int> lps = build_lps(p), found;",
+     "    int j = 0;",
+     "    for (int i = 0; i < (int) t.size(); i++) {",
+     "        while (j > 0 && t[i] != p[j]) {",
+     "            j = lps[j - 1];",
+     "            fallbacks++;",
+     "        }",
+     "        if (t[i] == p[j]) j++;",
+     "        if (j == (int) p.size()) {",
+     "            found.push_back(i - j + 1);",
+     "            j = lps[j - 1];  // keep the overlap",
+     "        }",
+     "        if (i == 6) std::cout << j << ' ' << fallbacks << std::endl;",
+     "    }",
+     "    return found;",
+     "}",
+     "int main() {",
+     "    search(\"ABABABCABABABD\", \"ABABABD\");",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static java.util.List<Integer> search(String t, String p) {",
+     "        int[] lps = buildLps(p);",
+     "        java.util.List<Integer> found = new java.util.ArrayList<>();",
+     "        int j = 0;",
+     "        for (int i = 0; i < t.length(); i++) {",
+     "            while (j > 0 && t.charAt(i) != p.charAt(j)) {",
+     "                j = lps[j - 1];",
+     "            }",
+     "            if (t.charAt(i) == p.charAt(j)) j++;",
+     "            if (j == p.length()) {",
+     "                found.add(i - j + 1);",
+     "                j = lps[j - 1];  // keep the overlap",
+     "            }",
+     "        }",
+     "        return found;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(search(\"ABABABCABABABD\", \"ABABABD\")));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "30": "kmp-fallback"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int fallbacks = 0;",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static java.util.List<Integer> search(String t, String p) {",
+     "        int[] lps = buildLps(p);",
+     "        java.util.List<Integer> found = new java.util.ArrayList<>();",
+     "        int j = 0;",
+     "        for (int i = 0; i < t.length(); i++) {",
+     "            while (j > 0 && t.charAt(i) != p.charAt(j)) {",
+     "                j = lps[j - 1];",
+     "                fallbacks++;",
+     "            }",
+     "            if (t.charAt(i) == p.charAt(j)) j++;",
+     "            if (j == p.length()) {",
+     "                found.add(i - j + 1);",
+     "                j = lps[j - 1];  // keep the overlap",
+     "            }",
+     "            if (i == 6) System.out.println(j + \" \" + fallbacks);",
+     "        }",
+     "        return found;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        search(\"ABABABCABABABD\", \"ABABABD\");",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def search(t, p):",
+     "    lps = build_lps(p)",
+     "    found, j = [], 0",
+     "    for i in range(len(t)):",
+     "        while j > 0 and t[i] != p[j]:",
+     "            j = lps[j - 1]",
+     "        if t[i] == p[j]:",
+     "            j += 1",
+     "        if j == len(p):",
+     "            found.append(i - j + 1)",
+     "            j = lps[j - 1]  # keep the overlap",
+     "    return found",
+     "",
+     "print(*search('ABABABCABABABD', 'ABABABD'))"
+    ],
+    "lineTags": {
+     "16": "kmp-fallback"
+    },
+    "verifyCode": [
+     "fallbacks = [0]",
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def search(t, p):",
+     "    lps = build_lps(p)",
+     "    found, j = [], 0",
+     "    for i in range(len(t)):",
+     "        while j > 0 and t[i] != p[j]:",
+     "            j = lps[j - 1]",
+     "            fallbacks[0] += 1",
+     "        if t[i] == p[j]:",
+     "            j += 1",
+     "        if j == len(p):",
+     "            found.append(i - j + 1)",
+     "            j = lps[j - 1]  # keep the overlap",
+     "        if i == 6:",
+     "            print(j, fallbacks[0])",
+     "    return found",
+     "",
+     "search('ABABABCABABABD', 'ABABABD')"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "0 3",
+    "correct": true
+   },
+   {
+    "text": "0 1",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "j does not drop straight to 0: it steps through lps values 4, 2, 0 — one fallback each."
+   },
+   {
+    "text": "4 1",
+    "misconception": "kmp-single-fallback",
+    "whyWrong": "The while loop keeps falling back while C does not match: 6 → 4 → 2 → 0."
+   },
+   {
+    "text": "6 0",
+    "misconception": "kmp-text-backtracks",
+    "whyWrong": "C mismatches p[6] = D, so j must fall back."
+   }
+  ],
+  "explanation": "After ABABAB, j = 6. C ≠ D → j = lps[5] = 4; C ≠ A → j = lps[3] = 2; C ≠ A → j = lps[1] = 0. Three fallbacks, then C ≠ A leaves j = 0."
+ },
+ {
+  "id": "kmp-024",
+  "subconcepts": [
+   "lps-computation"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "While building the LPS array of ABACABAB, what are lps[0..6] right after iteration i = 6?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int main() {",
+     "    std::cout << show(build_lps(\"ABACABAB\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "kmp-fallback"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "        if (i == 6) std::cout << show(std::vector<int>(lps.begin(), lps.begin() + 7)) << std::endl;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int main() {",
+     "    build_lps(\"ABACABAB\");",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(buildLps(\"ABACABAB\")));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "kmp-fallback"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "            if (i == 6) System.out.println(show(java.util.Arrays.copyOf(lps, 7)));",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        buildLps(\"ABACABAB\");",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "",
+     "print(*build_lps('ABACABAB'))"
+    ],
+    "lineTags": {
+     "6": "kmp-fallback"
+    },
+    "verifyCode": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "        if i == 6:",
+     "            print(*lps[:7])",
+     "    return lps",
+     "",
+     "build_lps('ABACABAB')"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "0 0 1 0 1 2 3",
+    "correct": true
+   },
+   {
+    "text": "1 0 1 0 1 2 3",
+    "misconception": "lps-not-proper",
+    "whyWrong": "lps[0] is always 0: a single character has no proper prefix."
+   },
+   {
+    "text": "0 0 1 0 1 2 1",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "ABA at the end of ABACABA matches the prefix ABA, so lps[6] = 3."
+   },
+   {
+    "text": "0 0 1 0 1 2 0",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "A at i = 6 continues the match AB → ABA."
+   }
+  ],
+  "explanation": "A B A C: 0 0 1 0. Then A B A again extends the prefix match: 1 2 3."
+ },
+ {
+  "id": "kmp-025",
+  "subconcepts": [
+   "kmp-match-positions"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "search should print every position of AB in CABCABAB (1 4 6), but prints 0 3 5. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "std::vector<int> search(const std::string &t, const std::string &p) {",
+     "    std::vector<int> lps = build_lps(p), found;",
+     "    int j = 0;",
+     "    for (int i = 0; i < (int) t.size(); i++) {",
+     "        while (j > 0 && t[i] != p[j]) {",
+     "            j = lps[j - 1];",
+     "        }",
+     "        if (t[i] == p[j]) j++;",
+     "        if (j == (int) p.size()) {",
+     "            found.push_back(i - j);",
+     "            j = lps[j - 1];  // keep the overlap",
+     "        }",
+     "    }",
+     "    return found;",
+     "}",
+     "int main() {",
+     "    std::cout << show(search(\"CABCABAB\", \"AB\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "30": "kmp-match-positions"
+    },
+    "bugLine": 30
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static java.util.List<Integer> search(String t, String p) {",
+     "        int[] lps = buildLps(p);",
+     "        java.util.List<Integer> found = new java.util.ArrayList<>();",
+     "        int j = 0;",
+     "        for (int i = 0; i < t.length(); i++) {",
+     "            while (j > 0 && t.charAt(i) != p.charAt(j)) {",
+     "                j = lps[j - 1];",
+     "            }",
+     "            if (t.charAt(i) == p.charAt(j)) j++;",
+     "            if (j == p.length()) {",
+     "                found.add(i - j);",
+     "                j = lps[j - 1];  // keep the overlap",
+     "            }",
+     "        }",
+     "        return found;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(search(\"CABCABAB\", \"AB\")));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "34": "kmp-match-positions"
+    },
+    "bugLine": 34
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def search(t, p):",
+     "    lps = build_lps(p)",
+     "    found, j = [], 0",
+     "    for i in range(len(t)):",
+     "        while j > 0 and t[i] != p[j]:",
+     "            j = lps[j - 1]",
+     "        if t[i] == p[j]:",
+     "            j += 1",
+     "        if j == len(p):",
+     "            found.append(i - j)",
+     "            j = lps[j - 1]  # keep the overlap",
+     "    return found",
+     "",
+     "print(*search('CABCABAB', 'AB'))"
+    ],
+    "lineTags": {
+     "20": "kmp-match-positions"
+    },
+    "bugLine": 20
+   }
+  },
+  "options": [
+   {
+    "text": "A match that ends at index i starts at i − m + 1; the code records i − m, one position too early",
+    "correct": true
+   },
+   {
+    "text": "After a match, j must be reset to 0",
+    "misconception": "kmp-overlap-missed",
+    "whyWrong": "Resetting j would miss overlapping matches; the positions are simply off by one."
+   },
+   {
+    "text": "The LPS array is built wrongly",
+    "misconception": "lps-not-proper",
+    "whyWrong": "The right number of matches is found; only their positions are shifted."
+   },
+   {
+    "text": "The text pointer must move back after each match",
+    "misconception": "kmp-text-backtracks",
+    "whyWrong": "KMP never moves back in the text."
+   }
+  ],
+  "explanation": "When j reaches m, the last matched character is t[i], so the match covers t[i − m + 1 .. i].",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 4 6",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "std::vector<int> search(const std::string &t, const std::string &p) {",
+     "    std::vector<int> lps = build_lps(p), found;",
+     "    int j = 0;",
+     "    for (int i = 0; i < (int) t.size(); i++) {",
+     "        while (j > 0 && t[i] != p[j]) {",
+     "            j = lps[j - 1];",
+     "        }",
+     "        if (t[i] == p[j]) j++;",
+     "        if (j == (int) p.size()) {",
+     "            found.push_back(i - j + 1);",
+     "            j = lps[j - 1];  // keep the overlap",
+     "        }",
+     "    }",
+     "    return found;",
+     "}",
+     "int main() {",
+     "    std::cout << show(search(\"CABCABAB\", \"AB\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static java.util.List<Integer> search(String t, String p) {",
+     "        int[] lps = buildLps(p);",
+     "        java.util.List<Integer> found = new java.util.ArrayList<>();",
+     "        int j = 0;",
+     "        for (int i = 0; i < t.length(); i++) {",
+     "            while (j > 0 && t.charAt(i) != p.charAt(j)) {",
+     "                j = lps[j - 1];",
+     "            }",
+     "            if (t.charAt(i) == p.charAt(j)) j++;",
+     "            if (j == p.length()) {",
+     "                found.add(i - j + 1);",
+     "                j = lps[j - 1];  // keep the overlap",
+     "            }",
+     "        }",
+     "        return found;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(search(\"CABCABAB\", \"AB\")));",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def search(t, p):",
+     "    lps = build_lps(p)",
+     "    found, j = [], 0",
+     "    for i in range(len(t)):",
+     "        while j > 0 and t[i] != p[j]:",
+     "            j = lps[j - 1]",
+     "        if t[i] == p[j]:",
+     "            j += 1",
+     "        if j == len(p):",
+     "            found.append(i - j + 1)",
+     "            j = lps[j - 1]  # keep the overlap",
+     "    return found",
+     "",
+     "print(*search('CABCABAB', 'AB'))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "kmp-026",
+  "subconcepts": [
+   "kmp-fallback",
+   "lps-computation"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "build_lps should print 0 0 1 2 3 4 0 1 2 for ABABABCAB, but prints 0 0 1 2 3 4 2 3 4. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        if (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int main() {",
+     "    std::cout << show(build_lps(\"ABABABCAB\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "kmp-fallback"
+    },
+    "bugLine": 13
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            if (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(buildLps(\"ABABABCAB\")));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "16": "kmp-fallback"
+    },
+    "bugLine": 16
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        if k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "",
+     "print(*build_lps('ABABABCAB'))"
+    ],
+    "lineTags": {
+     "5": "kmp-fallback"
+    },
+    "bugLine": 5
+   }
+  },
+  "options": [
+   {
+    "text": "The fallback runs only once (if) instead of repeating (while) until the characters match or k reaches 0",
+    "correct": true
+   },
+   {
+    "text": "k must be reset to 0 on a mismatch",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "Resetting to 0 loses shorter prefix-suffixes; the fallback must step through lps values."
+   },
+   {
+    "text": "The loop must start at i = 0",
+    "misconception": "lps-not-proper",
+    "whyWrong": "Starting at 0 would match p[0] with itself and make lps[0] = 1."
+   },
+   {
+    "text": "lps[i] must be set before k is updated",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "lps[i] records k after the comparison; the order is right."
+   }
+  ],
+  "explanation": "At C, k = 4 (ABAB); C ≠ A → k = lps[3] = 2; C ≠ A → k = lps[1] = 0. With a single if, k stops at 2 and the later entries are wrong.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "0 0 1 2 3 4 0 1 2",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int main() {",
+     "    std::cout << show(build_lps(\"ABABABCAB\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(buildLps(\"ABABABCAB\")));",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "",
+     "print(*build_lps('ABABABCAB'))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "kmp-027",
+  "subconcepts": [
+   "lps-definition"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which statement completes build_lps so that it prints 0 0 1 2 0 1 2 3 for ABABCABA?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        /*__BLANK__*/",
+     "    }",
+     "    return lps;",
+     "}",
+     "int main() {",
+     "    std::cout << show(build_lps(\"ABABCABA\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "lps-definition"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            /*__BLANK__*/",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(buildLps(\"ABABCABA\")));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "20": "lps-definition"
+    }
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        /*__BLANK__*/",
+     "    return lps",
+     "",
+     "print(*build_lps('ABABCABA'))"
+    ],
+    "lineTags": {
+     "9": "lps-definition"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "store k",
+    "correct": true,
+    "code": {
+     "python": "lps[i] = k",
+     "java": "lps[i] = k;",
+     "cpp": "lps[i] = k;"
+    }
+   },
+   {
+    "text": "store k + 1",
+    "misconception": "lps-not-proper",
+    "whyWrong": "k already counts the matched prefix characters; adding 1 overcounts.",
+    "code": {
+     "python": "lps[i] = k + 1",
+     "java": "lps[i] = k + 1;",
+     "cpp": "lps[i] = k + 1;"
+    }
+   },
+   {
+    "text": "store i",
+    "misconception": "lps-not-proper",
+    "whyWrong": "i is a position; lps[i] is the length of a prefix-suffix.",
+    "code": {
+     "python": "lps[i] = i",
+     "java": "lps[i] = i;",
+     "cpp": "lps[i] = (int) i;"
+    }
+   },
+   {
+    "text": "store 0",
+    "misconception": "lps-not-proper",
+    "whyWrong": "Then every entry is 0 and the repeated prefixes are lost.",
+    "code": {
+     "python": "lps[i] = 0",
+     "java": "lps[i] = 0;",
+     "cpp": "lps[i] = 0;"
+    }
+   }
+  ],
+  "explanation": "After the comparison, k is the length of the longest proper prefix of p[0..i] that is also its suffix.",
+  "verify": {
+   "kind": "fill_line",
+   "placeholder": "/*__BLANK__*/",
+   "expectedOutput": "0 0 1 2 0 1 2 3"
+  }
+ },
+ {
+  "id": "kmp-028",
+  "subconcepts": [
+   "kmp-fallback",
+   "lps-computation"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Which statement is the body of the fallback loop, so that build_lps prints 0 1 0 1 2 3 4 5 2 for AABAABAAA?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            /*__BLANK__*/",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int main() {",
+     "    std::cout << show(build_lps(\"AABAABAAA\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "kmp-fallback"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                /*__BLANK__*/",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(buildLps(\"AABAABAAA\")));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "kmp-fallback"
+    }
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            /*__BLANK__*/",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "",
+     "print(*build_lps('AABAABAAA'))"
+    ],
+    "lineTags": {
+     "6": "kmp-fallback"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "k = lps[k − 1]",
+    "correct": true,
+    "code": {
+     "python": "k = lps[k - 1]",
+     "java": "k = lps[k - 1];",
+     "cpp": "k = lps[k - 1];"
+    }
+   },
+   {
+    "text": "k = 0",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "Jumping straight to 0 throws away shorter prefix-suffixes that may still extend.",
+    "code": {
+     "python": "k = 0",
+     "java": "k = 0;",
+     "cpp": "k = 0;"
+    }
+   },
+   {
+    "text": "k = k − 1",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "The next candidate is the longest prefix-suffix of the matched part, lps[k − 1], not k − 1.",
+    "code": {
+     "python": "k = k - 1",
+     "java": "k = k - 1;",
+     "cpp": "k = k - 1;"
+    }
+   },
+   {
+    "text": "k = lps[k]",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "lps[k] describes a prefix one character longer than the part that matched.",
+    "code": {
+     "python": "k = lps[k]",
+     "java": "k = lps[k];",
+     "cpp": "k = lps[k];"
+    }
+   }
+  ],
+  "explanation": "On a mismatch, the matched prefix p[0..k−1] is replaced by its own longest proper prefix-suffix, length lps[k − 1].",
+  "verify": {
+   "kind": "fill_line",
+   "placeholder": "/*__BLANK__*/",
+   "expectedOutput": "0 1 0 1 2 3 4 5 2"
+  }
+ },
+ {
+  "id": "kmp-029",
+  "subconcepts": [
+   "kmp-match-positions",
+   "kmp-fallback"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which statement, run right after a full match, lets search print every (overlapping) position of ABAB in ABABABAB: 0 2 4?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "std::vector<int> search(const std::string &t, const std::string &p) {",
+     "    std::vector<int> lps = build_lps(p), found;",
+     "    int j = 0;",
+     "    for (int i = 0; i < (int) t.size(); i++) {",
+     "        while (j > 0 && t[i] != p[j]) {",
+     "            j = lps[j - 1];",
+     "        }",
+     "        if (t[i] == p[j]) j++;",
+     "        if (j == (int) p.size()) {",
+     "            found.push_back(i - j + 1);",
+     "            /*__BLANK__*/",
+     "        }",
+     "    }",
+     "    return found;",
+     "}",
+     "int main() {",
+     "    std::cout << show(search(\"ABABABAB\", \"ABAB\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "31": "kmp-match-positions"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static java.util.List<Integer> search(String t, String p) {",
+     "        int[] lps = buildLps(p);",
+     "        java.util.List<Integer> found = new java.util.ArrayList<>();",
+     "        int j = 0;",
+     "        for (int i = 0; i < t.length(); i++) {",
+     "            while (j > 0 && t.charAt(i) != p.charAt(j)) {",
+     "                j = lps[j - 1];",
+     "            }",
+     "            if (t.charAt(i) == p.charAt(j)) j++;",
+     "            if (j == p.length()) {",
+     "                found.add(i - j + 1);",
+     "                /*__BLANK__*/",
+     "            }",
+     "        }",
+     "        return found;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(search(\"ABABABAB\", \"ABAB\")));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "35": "kmp-match-positions"
+    }
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def search(t, p):",
+     "    lps = build_lps(p)",
+     "    found, j = [], 0",
+     "    for i in range(len(t)):",
+     "        while j > 0 and t[i] != p[j]:",
+     "            j = lps[j - 1]",
+     "        if t[i] == p[j]:",
+     "            j += 1",
+     "        if j == len(p):",
+     "            found.append(i - j + 1)",
+     "            /*__BLANK__*/",
+     "    return found",
+     "",
+     "print(*search('ABABABAB', 'ABAB'))"
+    ],
+    "lineTags": {
+     "21": "kmp-match-positions"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "j = lps[j − 1]",
+    "correct": true,
+    "code": {
+     "python": "j = lps[j - 1]",
+     "java": "j = lps[j - 1];",
+     "cpp": "j = lps[j - 1];"
+    }
+   },
+   {
+    "text": "j = 0",
+    "misconception": "kmp-overlap-missed",
+    "whyWrong": "Restarting the pattern misses matches that overlap the one just found.",
+    "code": {
+     "python": "j = 0",
+     "java": "j = 0;",
+     "cpp": "j = 0;"
+    }
+   },
+   {
+    "text": "j = j − 1",
+    "misconception": "kmp-overlap-missed",
+    "whyWrong": "The overlap length is lps[m − 1], not m − 1.",
+    "code": {
+     "python": "j = j - 1",
+     "java": "j = j - 1;",
+     "cpp": "j = j - 1;"
+    }
+   },
+   {
+    "text": "j = lps[j − 2]",
+    "misconception": "kmp-overlap-missed",
+    "whyWrong": "That is the prefix-suffix of the pattern without its last character.",
+    "code": {
+     "python": "j = lps[j - 2]",
+     "java": "j = lps[j - 2];",
+     "cpp": "j = lps[j - 2];"
+    }
+   }
+  ],
+  "explanation": "After a match the longest proper prefix of the pattern that is also its suffix (lps[m − 1] = 2, AB) is already matched, so the search continues from there.",
+  "verify": {
+   "kind": "fill_line",
+   "placeholder": "/*__BLANK__*/",
+   "expectedOutput": "0 2 4"
+  }
+ },
+ {
+  "id": "kmp-030",
+  "subconcepts": [
+   "lps-definition"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "f(p) returns the last entry of the LPS array of a non-empty string p. What is it?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int f(const std::string &p) {",
+     "    return build_lps(p).back();",
+     "}"
+    ],
+    "lineTags": {
+     "6": "kmp-fallback"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int f(const std::string &p) {",
+     "    return build_lps(p).back();",
+     "}",
+     "int main() {",
+     "    std::cout << f(\"ABAB\") << std::endl;",
+     "    std::cout << f(\"AAAA\") << std::endl;",
+     "    std::cout << f(\"ABCD\") << std::endl;",
+     "    std::cout << f(\"ABCAB\") << std::endl;",
+     "    std::cout << f(\"ABCBC\") << std::endl;",
+     "    std::cout << f(\"ABCDBC\") << std::endl;",
+     "    std::cout << f(\"XYZYX\") << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static int f(String p) {",
+     "        int[] lps = buildLps(p);",
+     "        return lps[lps.length - 1];",
+     "    }"
+    ],
+    "lineTags": {
+     "6": "kmp-fallback"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static int f(String p) {",
+     "        int[] lps = buildLps(p);",
+     "        return lps[lps.length - 1];",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(f(\"ABAB\"));",
+     "        System.out.println(f(\"AAAA\"));",
+     "        System.out.println(f(\"ABCD\"));",
+     "        System.out.println(f(\"ABCAB\"));",
+     "        System.out.println(f(\"ABCBC\"));",
+     "        System.out.println(f(\"ABCDBC\"));",
+     "        System.out.println(f(\"XYZYX\"));",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def f(p):",
+     "    return build_lps(p)[-1]"
+    ],
+    "lineTags": {
+     "6": "kmp-fallback"
+    },
+    "verifyCode": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def f(p):",
+     "    return build_lps(p)[-1]",
+     "",
+     "print(f('ABAB'))",
+     "print(f('AAAA'))",
+     "print(f('ABCD'))",
+     "print(f('ABCAB'))",
+     "print(f('ABCBC'))",
+     "print(f('ABCDBC'))",
+     "print(f('XYZYX'))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The length of the longest proper prefix of p that is also a suffix of p",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = ['ABAB', 'AAAA', 'ABCD', 'ABCAB', 'ABCBC', 'ABCDBC', 'XYZYX']",
+      "def f(p):",
+      "    return max(k for k in range(len(p)) if p[:k] == p[len(p) - k:])",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "The length of the longest substring that occurs twice in p",
+    "misconception": "lps-any-repeat",
+    "whyWrong": "Only a PREFIX that is also a SUFFIX counts, not any repeated substring.",
+    "code": {
+     "python": [
+      "TESTS = ['ABAB', 'AAAA', 'ABCD', 'ABCAB', 'ABCBC', 'ABCDBC', 'XYZYX']",
+      "def f(p):",
+      "    best = 0",
+      "    for L in range(1, len(p)):",
+      "        seen = set()",
+      "        for a in range(len(p) - L + 1):",
+      "            s = p[a:a + L]",
+      "            if s in seen: best = L",
+      "            seen.add(s)",
+      "    return best",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "len(p) − 1",
+    "misconception": "lps-not-proper",
+    "whyWrong": "That holds only when every character is the same.",
+    "code": {
+     "python": [
+      "TESTS = ['ABAB', 'AAAA', 'ABCD', 'ABCAB', 'ABCBC', 'ABCDBC', 'XYZYX']",
+      "def f(p):",
+      "    return len(p) - 1",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "The number of characters equal to p[0]",
+    "misconception": "lps-not-proper",
+    "whyWrong": "lps measures a matching prefix and suffix, not a count of characters.",
+    "code": {
+     "python": [
+      "TESTS = ['ABAB', 'AAAA', 'ABCD', 'ABCAB', 'ABCBC', 'ABCDBC', 'XYZYX']",
+      "def f(p):",
+      "    return p.count(p[0])",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "lps[m − 1] is the length of the longest border of the whole pattern: a proper prefix that is also a suffix (ABAB → AB, 2).",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "kmp-031",
+  "subconcepts": [
+   "kmp-match-positions"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "f(t, p) returns how many positions search reports for pattern p in text t. In general, what is that number?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "std::vector<int> search(const std::string &t, const std::string &p) {",
+     "    std::vector<int> lps = build_lps(p), found;",
+     "    int j = 0;",
+     "    for (int i = 0; i < (int) t.size(); i++) {",
+     "        while (j > 0 && t[i] != p[j]) {",
+     "            j = lps[j - 1];",
+     "        }",
+     "        if (t[i] == p[j]) j++;",
+     "        if (j == (int) p.size()) {",
+     "            found.push_back(i - j + 1);",
+     "            j = lps[j - 1];  // keep the overlap",
+     "        }",
+     "    }",
+     "    return found;",
+     "}",
+     "int f(const std::string &t, const std::string &p) {",
+     "    return (int) search(t, p).size();",
+     "}"
+    ],
+    "lineTags": {
+     "18": "kmp-fallback"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "std::vector<int> search(const std::string &t, const std::string &p) {",
+     "    std::vector<int> lps = build_lps(p), found;",
+     "    int j = 0;",
+     "    for (int i = 0; i < (int) t.size(); i++) {",
+     "        while (j > 0 && t[i] != p[j]) {",
+     "            j = lps[j - 1];",
+     "        }",
+     "        if (t[i] == p[j]) j++;",
+     "        if (j == (int) p.size()) {",
+     "            found.push_back(i - j + 1);",
+     "            j = lps[j - 1];  // keep the overlap",
+     "        }",
+     "    }",
+     "    return found;",
+     "}",
+     "int f(const std::string &t, const std::string &p) {",
+     "    return (int) search(t, p).size();",
+     "}",
+     "int main() {",
+     "    std::cout << f(\"AAAA\", \"AA\") << std::endl;",
+     "    std::cout << f(\"ABABAB\", \"ABAB\") << std::endl;",
+     "    std::cout << f(\"ABCDE\", \"F\") << std::endl;",
+     "    std::cout << f(\"ABCABC\", \"ABC\") << std::endl;",
+     "    std::cout << f(\"AAAAA\", \"AAA\") << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static java.util.List<Integer> search(String t, String p) {",
+     "        int[] lps = buildLps(p);",
+     "        java.util.List<Integer> found = new java.util.ArrayList<>();",
+     "        int j = 0;",
+     "        for (int i = 0; i < t.length(); i++) {",
+     "            while (j > 0 && t.charAt(i) != p.charAt(j)) {",
+     "                j = lps[j - 1];",
+     "            }",
+     "            if (t.charAt(i) == p.charAt(j)) j++;",
+     "            if (j == p.length()) {",
+     "                found.add(i - j + 1);",
+     "                j = lps[j - 1];  // keep the overlap",
+     "            }",
+     "        }",
+     "        return found;",
+     "    }",
+     "    static int f(String t, String p) {",
+     "        return search(t, p).size();",
+     "    }"
+    ],
+    "lineTags": {
+     "19": "kmp-fallback"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static java.util.List<Integer> search(String t, String p) {",
+     "        int[] lps = buildLps(p);",
+     "        java.util.List<Integer> found = new java.util.ArrayList<>();",
+     "        int j = 0;",
+     "        for (int i = 0; i < t.length(); i++) {",
+     "            while (j > 0 && t.charAt(i) != p.charAt(j)) {",
+     "                j = lps[j - 1];",
+     "            }",
+     "            if (t.charAt(i) == p.charAt(j)) j++;",
+     "            if (j == p.length()) {",
+     "                found.add(i - j + 1);",
+     "                j = lps[j - 1];  // keep the overlap",
+     "            }",
+     "        }",
+     "        return found;",
+     "    }",
+     "    static int f(String t, String p) {",
+     "        return search(t, p).size();",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(f(\"AAAA\", \"AA\"));",
+     "        System.out.println(f(\"ABABAB\", \"ABAB\"));",
+     "        System.out.println(f(\"ABCDE\", \"F\"));",
+     "        System.out.println(f(\"ABCABC\", \"ABC\"));",
+     "        System.out.println(f(\"AAAAA\", \"AAA\"));",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def search(t, p):",
+     "    lps = build_lps(p)",
+     "    found, j = [], 0",
+     "    for i in range(len(t)):",
+     "        while j > 0 and t[i] != p[j]:",
+     "            j = lps[j - 1]",
+     "        if t[i] == p[j]:",
+     "            j += 1",
+     "        if j == len(p):",
+     "            found.append(i - j + 1)",
+     "            j = lps[j - 1]  # keep the overlap",
+     "    return found",
+     "def f(t, p):",
+     "    return len(search(t, p))"
+    ],
+    "lineTags": {
+     "16": "kmp-fallback"
+    },
+    "verifyCode": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def search(t, p):",
+     "    lps = build_lps(p)",
+     "    found, j = [], 0",
+     "    for i in range(len(t)):",
+     "        while j > 0 and t[i] != p[j]:",
+     "            j = lps[j - 1]",
+     "        if t[i] == p[j]:",
+     "            j += 1",
+     "        if j == len(p):",
+     "            found.append(i - j + 1)",
+     "            j = lps[j - 1]  # keep the overlap",
+     "    return found",
+     "def f(t, p):",
+     "    return len(search(t, p))",
+     "",
+     "print(f('AAAA', 'AA'))",
+     "print(f('ABABAB', 'ABAB'))",
+     "print(f('ABCDE', 'F'))",
+     "print(f('ABCABC', 'ABC'))",
+     "print(f('AAAAA', 'AAA'))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The number of occurrences of p in t, overlapping ones included",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [('AAAA', 'AA'), ('ABABAB', 'ABAB'), ('ABCDE', 'F'), ('ABCABC', 'ABC'), ('AAAAA', 'AAA')]",
+      "def f(t):",
+      "    s, p = t",
+      "    return sum(1 for i in range(len(s) - len(p) + 1) if s[i:i + len(p)] == p)",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "The number of non-overlapping occurrences",
+    "misconception": "kmp-overlap-missed",
+    "whyWrong": "After a match j falls back to lps[m − 1], so overlapping matches are counted too.",
+    "code": {
+     "python": [
+      "TESTS = [('AAAA', 'AA'), ('ABABAB', 'ABAB'), ('ABCDE', 'F'), ('ABCABC', 'ABC'), ('AAAAA', 'AAA')]",
+      "def f(t):",
+      "    return t[0].count(t[1])",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "1 if p occurs in t, otherwise 0",
+    "misconception": "kmp-overlap-missed",
+    "whyWrong": "search keeps going after the first match.",
+    "code": {
+     "python": [
+      "TESTS = [('AAAA', 'AA'), ('ABABAB', 'ABAB'), ('ABCDE', 'F'), ('ABCABC', 'ABC'), ('AAAAA', 'AAA')]",
+      "def f(t):",
+      "    return 1 if t[1] in t[0] else 0",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "The index of the first occurrence",
+    "misconception": "kmp-overlap-missed",
+    "whyWrong": "The function counts the reported positions.",
+    "code": {
+     "python": [
+      "TESTS = [('AAAA', 'AA'), ('ABABAB', 'ABAB'), ('ABCDE', 'F'), ('ABCABC', 'ABC'), ('AAAAA', 'AAA')]",
+      "def f(t):",
+      "    return t[0].find(t[1])",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Every position where p starts in t is reported, including matches that overlap (AA appears 3 times in AAAA).",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "kmp-032",
+  "subconcepts": [
+   "lps-definition"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "f(p) returns len(p) − lps[len(p) − 1] for a non-empty string p. What does it equal?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int f(const std::string &p) {",
+     "    return (int) p.size() - build_lps(p).back();",
+     "}"
+    ],
+    "lineTags": {
+     "6": "kmp-fallback"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int f(const std::string &p) {",
+     "    return (int) p.size() - build_lps(p).back();",
+     "}",
+     "int main() {",
+     "    std::cout << f(\"ABABAB\") << std::endl;",
+     "    std::cout << f(\"ABCABCAB\") << std::endl;",
+     "    std::cout << f(\"AAAA\") << std::endl;",
+     "    std::cout << f(\"ABCD\") << std::endl;",
+     "    std::cout << f(\"ABAABAAB\") << std::endl;",
+     "    std::cout << f(\"XYXYX\") << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static int f(String p) {",
+     "        int[] lps = buildLps(p);",
+     "        return p.length() - lps[lps.length - 1];",
+     "    }"
+    ],
+    "lineTags": {
+     "6": "kmp-fallback"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static int f(String p) {",
+     "        int[] lps = buildLps(p);",
+     "        return p.length() - lps[lps.length - 1];",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(f(\"ABABAB\"));",
+     "        System.out.println(f(\"ABCABCAB\"));",
+     "        System.out.println(f(\"AAAA\"));",
+     "        System.out.println(f(\"ABCD\"));",
+     "        System.out.println(f(\"ABAABAAB\"));",
+     "        System.out.println(f(\"XYXYX\"));",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def f(p):",
+     "    return len(p) - build_lps(p)[-1]"
+    ],
+    "lineTags": {
+     "6": "kmp-fallback"
+    },
+    "verifyCode": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def f(p):",
+     "    return len(p) - build_lps(p)[-1]",
+     "",
+     "print(f('ABABAB'))",
+     "print(f('ABCABCAB'))",
+     "print(f('AAAA'))",
+     "print(f('ABCD'))",
+     "print(f('ABAABAAB'))",
+     "print(f('XYXYX'))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The smallest period of p: the smallest k ≥ 1 with p[i] = p[i + k] for every valid i",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = ['ABABAB', 'ABCABCAB', 'AAAA', 'ABCD', 'ABAABAAB', 'XYXYX']",
+      "def f(p):",
+      "    return min(k for k in range(1, len(p) + 1) if all(p[i] == p[i + k] for i in range(len(p) - k)))",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "The number of distinct characters in p",
+    "misconception": "lps-any-repeat",
+    "whyWrong": "ABAABAAB has 2 distinct characters but period 3.",
+    "code": {
+     "python": [
+      "TESTS = ['ABABAB', 'ABCABCAB', 'AAAA', 'ABCD', 'ABAABAAB', 'XYXYX']",
+      "def f(p):",
+      "    return len(set(p))",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "The length of the longest border of p",
+    "misconception": "lps-not-proper",
+    "whyWrong": "That is lps[m − 1] itself; this subtracts it from m.",
+    "code": {
+     "python": [
+      "TESTS = ['ABABAB', 'ABCABCAB', 'AAAA', 'ABCD', 'ABAABAAB', 'XYXYX']",
+      "def f(p):",
+      "    return max(k for k in range(len(p)) if p[:k] == p[len(p) - k:])",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "len(p) / 2, rounded up",
+    "misconception": "lps-not-proper",
+    "whyWrong": "A period depends on the repetition structure, not just the length.",
+    "code": {
+     "python": [
+      "TESTS = ['ABABAB', 'ABCABCAB', 'AAAA', 'ABCD', 'ABAABAAB', 'XYXYX']",
+      "def f(p):",
+      "    return (len(p) + 1) // 2",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "If p has a border of length b, shifting p by m − b lines it up with itself. The longest border gives the smallest such shift: the period.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "kmp-033",
+  "subconcepts": [
+   "lps-definition",
+   "lps-computation"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "What does f(s) return for a non-empty string s?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int f(const std::string &s) {",
+     "    int n = (int) s.size();",
+     "    int k = n - build_lps(s).back();",
+     "    return n % k == 0 ? n / k : 1;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "kmp-fallback"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int f(const std::string &s) {",
+     "    int n = (int) s.size();",
+     "    int k = n - build_lps(s).back();",
+     "    return n % k == 0 ? n / k : 1;",
+     "}",
+     "int main() {",
+     "    std::cout << f(\"ABABAB\") << std::endl;",
+     "    std::cout << f(\"ABCABCAB\") << std::endl;",
+     "    std::cout << f(\"AAAA\") << std::endl;",
+     "    std::cout << f(\"ABCD\") << std::endl;",
+     "    std::cout << f(\"XYXYXYXY\") << std::endl;",
+     "    std::cout << f(\"ABAABA\") << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static int f(String s) {",
+     "        int n = s.length();",
+     "        int[] lps = buildLps(s);",
+     "        int k = n - lps[n - 1];",
+     "        return n % k == 0 ? n / k : 1;",
+     "    }"
+    ],
+    "lineTags": {
+     "6": "kmp-fallback"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static int f(String s) {",
+     "        int n = s.length();",
+     "        int[] lps = buildLps(s);",
+     "        int k = n - lps[n - 1];",
+     "        return n % k == 0 ? n / k : 1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(f(\"ABABAB\"));",
+     "        System.out.println(f(\"ABCABCAB\"));",
+     "        System.out.println(f(\"AAAA\"));",
+     "        System.out.println(f(\"ABCD\"));",
+     "        System.out.println(f(\"XYXYXYXY\"));",
+     "        System.out.println(f(\"ABAABA\"));",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def f(s):",
+     "    n = len(s)",
+     "    k = n - build_lps(s)[-1]",
+     "    return n // k if n % k == 0 else 1"
+    ],
+    "lineTags": {
+     "6": "kmp-fallback"
+    },
+    "verifyCode": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def f(s):",
+     "    n = len(s)",
+     "    k = n - build_lps(s)[-1]",
+     "    return n // k if n % k == 0 else 1",
+     "",
+     "print(f('ABABAB'))",
+     "print(f('ABCABCAB'))",
+     "print(f('AAAA'))",
+     "print(f('ABCD'))",
+     "print(f('XYXYXYXY'))",
+     "print(f('ABAABA'))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The largest r such that s is some string repeated r times",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = ['ABABAB', 'ABCABCAB', 'AAAA', 'ABCD', 'XYXYXYXY', 'ABAABA']",
+      "def f(s):",
+      "    return max(r for r in range(1, len(s) + 1) if len(s) % r == 0 and s[:len(s) // r] * r == s)",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "The number of times s[0] occurs in s",
+    "misconception": "lps-any-repeat",
+    "whyWrong": "ABCABCAB has three A's but is not a whole repetition.",
+    "code": {
+     "python": [
+      "TESTS = ['ABABAB', 'ABCABCAB', 'AAAA', 'ABCD', 'XYXYXYXY', 'ABAABA']",
+      "def f(s):",
+      "    return s.count(s[0])",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "len(s) divided by its smallest period, rounded down",
+    "misconception": "lps-not-proper",
+    "whyWrong": "When the period does not divide len(s) (ABCABCAB), the function returns 1.",
+    "code": {
+     "python": [
+      "TESTS = ['ABABAB', 'ABCABCAB', 'AAAA', 'ABCD', 'XYXYXYXY', 'ABAABA']",
+      "def f(s):",
+      "    k = min(k for k in range(1, len(s) + 1) if all(s[i] == s[i + k] for i in range(len(s) - k)))",
+      "    return len(s) // k",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "The length of the longest border of s",
+    "misconception": "lps-not-proper",
+    "whyWrong": "The function divides n by n − border; it does not return the border itself.",
+    "code": {
+     "python": [
+      "TESTS = ['ABABAB', 'ABCABCAB', 'AAAA', 'ABCD', 'XYXYXYXY', 'ABAABA']",
+      "def f(s):",
+      "    return max(k for k in range(len(s)) if s[:k] == s[len(s) - k:])",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "s is a power of a shorter string exactly when its smallest period k = n − lps[n − 1] divides n; then it is that block repeated n / k times.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "kmp-034",
+  "subconcepts": [
+   "lps-computation",
+   "lps-definition"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "The program builds the LPS array of AAAA and prints it, followed by the sum of its entries. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int main() {",
+     "    std::vector<int> v = build_lps(\"AAAA\");",
+     "    int s = 0;",
+     "    for (int x : v) s += x;",
+     "    std::cout << show(v) << ' ' << s << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "kmp-fallback"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] v = buildLps(\"AAAA\");",
+     "        int s = 0;",
+     "        for (int x : v) s += x;",
+     "        System.out.println(show(v) + \" \" + s);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "kmp-fallback"
+    }
+   },
+   "python": {
+    "code": [
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "",
+     "v = build_lps('AAAA')",
+     "print(*v, sum(v))"
+    ],
+    "lineTags": {
+     "6": "kmp-fallback"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0 1 2 3 6",
+    "correct": true
+   },
+   {
+    "text": "1 2 3 4 10",
+    "misconception": "lps-not-proper",
+    "whyWrong": "lps[0] is 0: the whole of p[0..i] is not a proper prefix."
+   },
+   {
+    "text": "0 1 1 1 3",
+    "misconception": "lps-any-repeat",
+    "whyWrong": "Each new A extends the prefix-suffix: AA, AAA, AAAA have borders 1, 2, 3."
+   },
+   {
+    "text": "0 0 0 0 0",
+    "misconception": "lps-not-proper",
+    "whyWrong": "Repeated characters create borders."
+   }
+  ],
+  "explanation": "Borders of A, AA, AAA, AAAA: 0, 1, 2, 3. Sum 6."
+ },
+ {
+  "id": "kmp-035",
+  "subconcepts": [
+   "lps-computation",
+   "kmp-fallback"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "The program builds the LPS array of AABAACAABAA, counting how many times the fallback k = lps[k − 1] runs. It prints the array and then the count. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "int fallbacks = 0;",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "            fallbacks++;",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "int main() {",
+     "    std::cout << show(build_lps(\"AABAACAABAA\")) << std::endl;",
+     "    std::cout << fallbacks << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "kmp-fallback"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int fallbacks = 0;",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "                fallbacks++;",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(buildLps(\"AABAACAABAA\")));",
+     "        System.out.println(fallbacks);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "18": "kmp-fallback"
+    }
+   },
+   "python": {
+    "code": [
+     "fallbacks = [0]",
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "            fallbacks[0] += 1",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "",
+     "print(*build_lps('AABAACAABAA'))",
+     "print(fallbacks[0])"
+    ],
+    "lineTags": {
+     "7": "kmp-fallback"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0 1 0 1 2 0 1 2 3 4 5\n3",
+    "correct": true
+   },
+   {
+    "text": "0 1 0 1 2 0 1 2 3 4 5\n5",
+    "misconception": "kmp-single-fallback",
+    "whyWrong": "Count only the loop body executions; matches do not trigger a fallback."
+   },
+   {
+    "text": "0 1 0 1 2 1 2 2 3 4 5\n3",
+    "misconception": "kmp-single-fallback",
+    "whyWrong": "The fallback is a while loop: after C it keeps stepping down until k reaches 0, and the later entries depend on that."
+   },
+   {
+    "text": "0 1 0 1 2 0 1 2 3 4 5\n0",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "Mismatches after partial matches (B after AA, C after AABAA) trigger fallbacks."
+   }
+  ],
+  "explanation": "Fallbacks happen at the B (k = 2 → 1) and at the C (k = 2 → 1 → 0, plus earlier steps): 3 in total. The array ends with 5 (AABAA)."
+ },
+ {
+  "id": "kmp-036",
+  "subconcepts": [
+   "kmp-complexity",
+   "kmp-match-positions"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "KMP searches AAAB in AAAAAAB, counting how many times the line 'if t[i] == p[j]' runs (once per text character). It prints the match positions and the count. A naive search would make 16 character comparisons here. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "int comps = 0;",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "std::vector<int> search(const std::string &t, const std::string &p) {",
+     "    std::vector<int> lps = build_lps(p), found;",
+     "    int j = 0;",
+     "    for (int i = 0; i < (int) t.size(); i++) {",
+     "        while (j > 0 && t[i] != p[j]) {",
+     "            j = lps[j - 1];",
+     "        }",
+     "        comps++;",
+     "        if (t[i] == p[j]) j++;",
+     "        if (j == (int) p.size()) {",
+     "            found.push_back(i - j + 1);",
+     "            j = lps[j - 1];  // keep the overlap",
+     "        }",
+     "    }",
+     "    return found;",
+     "}",
+     "int main() {",
+     "    std::cout << show(search(\"AAAAAAB\", \"AAAB\")) << std::endl;",
+     "    std::cout << comps << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "27": "kmp-fallback"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int comps = 0;",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static java.util.List<Integer> search(String t, String p) {",
+     "        int[] lps = buildLps(p);",
+     "        java.util.List<Integer> found = new java.util.ArrayList<>();",
+     "        int j = 0;",
+     "        for (int i = 0; i < t.length(); i++) {",
+     "            while (j > 0 && t.charAt(i) != p.charAt(j)) {",
+     "                j = lps[j - 1];",
+     "            }",
+     "            comps++;",
+     "            if (t.charAt(i) == p.charAt(j)) j++;",
+     "            if (j == p.length()) {",
+     "                found.add(i - j + 1);",
+     "                j = lps[j - 1];  // keep the overlap",
+     "            }",
+     "        }",
+     "        return found;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(search(\"AAAAAAB\", \"AAAB\")));",
+     "        System.out.println(comps);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "31": "kmp-fallback"
+    }
+   },
+   "python": {
+    "code": [
+     "comps = [0]",
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def search(t, p):",
+     "    lps = build_lps(p)",
+     "    found, j = [], 0",
+     "    for i in range(len(t)):",
+     "        while j > 0 and t[i] != p[j]:",
+     "            j = lps[j - 1]",
+     "        comps[0] += 1",
+     "        if t[i] == p[j]:",
+     "            j += 1",
+     "        if j == len(p):",
+     "            found.append(i - j + 1)",
+     "            j = lps[j - 1]  # keep the overlap",
+     "    return found",
+     "",
+     "print(*search('AAAAAAB', 'AAAB'))",
+     "print(comps[0])"
+    ],
+    "lineTags": {
+     "17": "kmp-fallback"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3\n7",
+    "correct": true
+   },
+   {
+    "text": "3\n16",
+    "misconception": "kmp-text-backtracks",
+    "whyWrong": "KMP never re-reads a text character: that line runs exactly once per character."
+   },
+   {
+    "text": "3\n28",
+    "misconception": "kmp-text-backtracks",
+    "whyWrong": "The text index i only moves forward, so the count is n."
+   },
+   {
+    "text": "0\n7",
+    "misconception": "kmp-overlap-missed",
+    "whyWrong": "AAAB starts at index 3."
+   }
+  ],
+  "explanation": "i goes from 0 to 6, executing the comparison once each: 7 times. The naive method restarts at every shift."
+ },
+ {
+  "id": "kmp-037",
+  "subconcepts": [
+   "kmp-fallback",
+   "kmp-match-positions"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "KMP searches ABAB in ABABABAB. It prints the match positions and then how many times the mismatch fallback j = lps[j − 1] (inside the while loop) ran. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "int fallbacks = 0;",
+     "std::vector<int> build_lps(const std::string &p) {",
+     "    std::vector<int> lps(p.size(), 0);",
+     "    int k = 0;",
+     "    for (size_t i = 1; i < p.size(); i++) {",
+     "        while (k > 0 && p[i] != p[k]) {",
+     "            k = lps[k - 1];",
+     "        }",
+     "        if (p[i] == p[k]) k++;",
+     "        lps[i] = k;",
+     "    }",
+     "    return lps;",
+     "}",
+     "std::vector<int> search(const std::string &t, const std::string &p) {",
+     "    std::vector<int> lps = build_lps(p), found;",
+     "    int j = 0;",
+     "    for (int i = 0; i < (int) t.size(); i++) {",
+     "        while (j > 0 && t[i] != p[j]) {",
+     "            j = lps[j - 1];",
+     "            fallbacks++;",
+     "        }",
+     "        if (t[i] == p[j]) j++;",
+     "        if (j == (int) p.size()) {",
+     "            found.push_back(i - j + 1);",
+     "            j = lps[j - 1];  // keep the overlap",
+     "        }",
+     "    }",
+     "    return found;",
+     "}",
+     "int main() {",
+     "    std::cout << show(search(\"ABABABAB\", \"ABAB\")) << std::endl;",
+     "    std::cout << fallbacks << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "27": "kmp-fallback"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static String show(java.util.List<Integer> v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int fallbacks = 0;",
+     "    static int[] buildLps(String p) {",
+     "        int[] lps = new int[p.length()];",
+     "        int k = 0;",
+     "        for (int i = 1; i < p.length(); i++) {",
+     "            while (k > 0 && p.charAt(i) != p.charAt(k)) {",
+     "                k = lps[k - 1];",
+     "            }",
+     "            if (p.charAt(i) == p.charAt(k)) k++;",
+     "            lps[i] = k;",
+     "        }",
+     "        return lps;",
+     "    }",
+     "    static java.util.List<Integer> search(String t, String p) {",
+     "        int[] lps = buildLps(p);",
+     "        java.util.List<Integer> found = new java.util.ArrayList<>();",
+     "        int j = 0;",
+     "        for (int i = 0; i < t.length(); i++) {",
+     "            while (j > 0 && t.charAt(i) != p.charAt(j)) {",
+     "                j = lps[j - 1];",
+     "                fallbacks++;",
+     "            }",
+     "            if (t.charAt(i) == p.charAt(j)) j++;",
+     "            if (j == p.length()) {",
+     "                found.add(i - j + 1);",
+     "                j = lps[j - 1];  // keep the overlap",
+     "            }",
+     "        }",
+     "        return found;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(search(\"ABABABAB\", \"ABAB\")));",
+     "        System.out.println(fallbacks);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "31": "kmp-fallback"
+    }
+   },
+   "python": {
+    "code": [
+     "fallbacks = [0]",
+     "def build_lps(p):",
+     "    lps = [0] * len(p)",
+     "    k = 0",
+     "    for i in range(1, len(p)):",
+     "        while k > 0 and p[i] != p[k]:",
+     "            k = lps[k - 1]",
+     "        if p[i] == p[k]:",
+     "            k += 1",
+     "        lps[i] = k",
+     "    return lps",
+     "def search(t, p):",
+     "    lps = build_lps(p)",
+     "    found, j = [], 0",
+     "    for i in range(len(t)):",
+     "        while j > 0 and t[i] != p[j]:",
+     "            j = lps[j - 1]",
+     "            fallbacks[0] += 1",
+     "        if t[i] == p[j]:",
+     "            j += 1",
+     "        if j == len(p):",
+     "            found.append(i - j + 1)",
+     "            j = lps[j - 1]  # keep the overlap",
+     "    return found",
+     "",
+     "print(*search('ABABABAB', 'ABAB'))",
+     "print(fallbacks[0])"
+    ],
+    "lineTags": {
+     "17": "kmp-fallback"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0 2 4\n0",
+    "correct": true
+   },
+   {
+    "text": "0 4\n0",
+    "misconception": "kmp-overlap-missed",
+    "whyWrong": "After a match j = lps[3] = 2, so the overlapping matches at 2 and 4 are found."
+   },
+   {
+    "text": "0 2 4\n3",
+    "misconception": "lps-fallback-reset",
+    "whyWrong": "The fallbacks after a FULL match are a separate statement; only the mismatch loop is counted here."
+   },
+   {
+    "text": "0 2 4\n4",
+    "misconception": "kmp-text-backtracks",
+    "whyWrong": "Nothing is re-checked: the pattern overlaps itself, so after each match the next text character always continues the match."
+   }
+  ],
+  "explanation": "Matches at 0 2 4. Because the pattern overlaps itself perfectly, every text character extends the current match: the mismatch loop never runs."
+ }
+]
