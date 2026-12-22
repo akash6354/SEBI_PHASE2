@@ -1,0 +1,1562 @@
+[
+ {
+  "id": "clo-006",
+  "subconcepts": [
+   "nonlocal-keyword"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def make_ticker(start):",
+     "    ticks = start",
+     "    def tick():",
+     "        nonlocal ticks",
+     "        ticks += 1",
+     "        return ticks",
+     "    return tick",
+     "",
+     "",
+     "t1 = make_ticker(0)",
+     "t2 = make_ticker(0)",
+     "print(t1(), t1(), t2())"
+    ],
+    "lineTags": {
+     "4": "nonlocal-keyword"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 1",
+    "correct": true
+   },
+   {
+    "text": "1 2 3",
+    "misconception": "closure-shared-state",
+    "whyWrong": "t2 has its own ticks, starting from 0."
+   },
+   {
+    "text": "1 1 1",
+    "misconception": "closure-shared-state",
+    "whyWrong": "t1's ticks persist between calls."
+   },
+   {
+    "text": "2 2 1",
+    "misconception": "closure-shared-state",
+    "whyWrong": "Arguments are evaluated left to right."
+   }
+  ],
+  "explanation": "Each call of make_ticker creates a NEW ticks; t1 has ticked twice, t2 once: 1 2 1.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-007",
+  "subconcepts": [
+   "late-binding-closures"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "fs = [lambda: i for i in range(3)]",
+     "print([f() for f in fs])"
+    ],
+    "lineTags": {
+     "1": "late-binding-closures"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[2, 2, 2]",
+    "correct": true
+   },
+   {
+    "text": "[0, 1, 2]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "Without a default argument, the lambdas share the variable, not its value at creation.",
+    "code": {
+     "python": [
+      "fs = [lambda i=i: i for i in range(3)]",
+      "print([f() for f in fs])"
+     ]
+    }
+   },
+   {
+    "text": "[3, 3, 3]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "range(3) stops at 2."
+   }
+  ],
+  "explanation": "All three lambdas look up i when they are CALLED, after the loop has finished with i = 2: [2, 2, 2].",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-008",
+  "subconcepts": [
+   "late-binding-closures"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "scaled = []",
+     "for i in range(3):",
+     "    scaled.append(lambda i=i: i * 10)",
+     "print([g() for g in scaled])"
+    ],
+    "lineTags": {
+     "3": "late-binding-closures"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[0, 10, 20]",
+    "correct": true
+   },
+   {
+    "text": "[20, 20, 20]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "i=i freezes the current value as a default.",
+    "code": {
+     "python": [
+      "scaled = []",
+      "for i in range(3):",
+      "    scaled.append(lambda: i * 10)",
+      "print([g() for g in scaled])"
+     ]
+    }
+   },
+   {
+    "text": "[0, 1, 2]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "Each value is multiplied by 10."
+   }
+  ],
+  "explanation": "The default value is evaluated when each lambda is CREATED, so each keeps its own i: [0, 10, 20].",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-009",
+  "subconcepts": [
+   "closure-capture"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def make():",
+     "    items = []",
+     "    def add(x):",
+     "        items.append(x)",
+     "        return len(items)",
+     "    return add",
+     "",
+     "",
+     "a = make()",
+     "a(5)",
+     "print(a(7), make()(1))"
+    ],
+    "lineTags": {
+     "4": "closure-capture"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 1",
+    "correct": true
+   },
+   {
+    "text": "2 3",
+    "misconception": "closure-shared-state",
+    "whyWrong": "make() creates a NEW list for each closure."
+   },
+   {
+    "text": "1 1",
+    "misconception": "closure-shared-state",
+    "whyWrong": "a's list keeps the 5 from the first call."
+   },
+   {
+    "text": "Error: items is not defined",
+    "misconception": "closure-shared-state",
+    "whyWrong": "Appending only reads the name items, which the closure can see."
+   }
+  ],
+  "explanation": "Mutating the captured list needs no nonlocal; a's list has 2 items, a fresh make() has 1: 2 1.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-010",
+  "subconcepts": [
+   "nonlocal-keyword",
+   "closure-capture"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def pair():",
+     "    n = 0",
+     "    def inc():",
+     "        nonlocal n",
+     "        n += 1",
+     "        return n",
+     "    def get():",
+     "        return n",
+     "    return inc, get",
+     "",
+     "",
+     "inc, get = pair()",
+     "inc()",
+     "inc()",
+     "print(get())"
+    ],
+    "lineTags": {
+     "4": "nonlocal-keyword"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2",
+    "correct": true
+   },
+   {
+    "text": "0",
+    "misconception": "closure-shared-state",
+    "whyWrong": "Both inner functions share one environment."
+   },
+   {
+    "text": "1",
+    "misconception": "closure-shared-state",
+    "whyWrong": "inc was called twice."
+   },
+   {
+    "text": "Error",
+    "misconception": "nonlocal-misused",
+    "whyWrong": "nonlocal makes the increment legal."
+   }
+  ],
+  "explanation": "inc and get close over the SAME n: 2.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-011",
+  "subconcepts": [
+   "closure-capture"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def outer():",
+     "    x = 1",
+     "    f = lambda: x",
+     "    x = 5",
+     "    return f",
+     "",
+     "",
+     "print(outer()())"
+    ],
+    "lineTags": {
+     "3": "closure-capture"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5",
+    "correct": true
+   },
+   {
+    "text": "1",
+    "misconception": "late-binding-missed",
+    "whyWrong": "Only a default argument would freeze the value 1.",
+    "code": {
+     "python": [
+      "def outer():",
+      "    x = 1",
+      "    f = lambda x=x: x",
+      "    x = 5",
+      "    return f",
+      "",
+      "",
+      "print(outer()())"
+     ]
+    }
+   },
+   {
+    "text": "Error",
+    "misconception": "closure-shared-state",
+    "whyWrong": "x exists in outer's scope when f is called."
+   },
+   {
+    "text": "6",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "The lambda reads x when called, after x has become 5: 5.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-012",
+  "subconcepts": [
+   "nonlocal-keyword"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "x = 0",
+     "",
+     "",
+     "def f():",
+     "    x = 1",
+     "    def g():",
+     "        global x",
+     "        x = 2",
+     "    g()",
+     "    return x",
+     "",
+     "",
+     "print(f(), x)"
+    ],
+    "lineTags": {
+     "7": "nonlocal-keyword"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2",
+    "correct": true
+   },
+   {
+    "text": "2 0",
+    "misconception": "nonlocal-misused",
+    "whyWrong": "nonlocal would change f's x instead.",
+    "code": {
+     "python": [
+      "x = 0",
+      "",
+      "",
+      "def f():",
+      "    x = 1",
+      "    def g():",
+      "        nonlocal x",
+      "        x = 2",
+      "    g()",
+      "    return x",
+      "",
+      "",
+      "print(f(), x)"
+     ]
+    }
+   },
+   {
+    "text": "2 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   },
+   {
+    "text": "1 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "global x rebinds the MODULE-level x; f's local x stays 1: 1 2.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-013",
+  "subconcepts": [
+   "closure-capture"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "from functools import partial",
+     "",
+     "",
+     "def scale(k, x):",
+     "    return k * x",
+     "",
+     "",
+     "fs = [partial(scale, k) for k in range(1, 4)]",
+     "print([f(10) for f in fs])"
+    ],
+    "lineTags": {
+     "8": "closure-capture"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[10, 20, 30]",
+    "correct": true
+   },
+   {
+    "text": "[30, 30, 30]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "partial binds the value immediately."
+   },
+   {
+    "text": "[0, 10, 20]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "k runs from 1 to 3."
+   },
+   {
+    "text": "[10, 10, 10]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "Each partial keeps its own k."
+   }
+  ],
+  "explanation": "partial stores the CURRENT k as an argument, so late binding does not apply: [10, 20, 30].",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-014",
+  "subconcepts": [
+   "closure-capture"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "x = 5",
+     "f = lambda y=x: y",
+     "x = 9",
+     "g = lambda: x",
+     "print(f(), g())"
+    ],
+    "lineTags": {
+     "2": "closure-capture"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 9",
+    "correct": true
+   },
+   {
+    "text": "9 9",
+    "misconception": "late-binding-missed",
+    "whyWrong": "A default argument is evaluated once, when the lambda is defined."
+   },
+   {
+    "text": "5 5",
+    "misconception": "late-binding-missed",
+    "whyWrong": "g has no default, so it sees the current x."
+   },
+   {
+    "text": "6 9",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "The default y = x was evaluated at definition (5); g looks x up at call time (9): 5 9.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-015",
+  "subconcepts": [
+   "late-binding-closures"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "fs = [lambda: i * i for i in range(4)]",
+     "print(fs[1]())"
+    ],
+    "lineTags": {
+     "1": "late-binding-closures"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "9",
+    "correct": true
+   },
+   {
+    "text": "1",
+    "misconception": "late-binding-missed",
+    "whyWrong": "The lambda does not remember i = 1.",
+    "code": {
+     "python": [
+      "fs = [lambda i=i: i * i for i in range(4)]",
+      "print(fs[1]())"
+     ]
+    }
+   },
+   {
+    "text": "4",
+    "misconception": "late-binding-missed",
+    "whyWrong": "i is looked up at call time."
+   },
+   {
+    "text": "10",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "Every lambda sees the final i = 3, even the one created when i was 1: 9.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-016",
+  "subconcepts": [
+   "nonlocal-keyword"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def acc(total=0):",
+     "    def add(x):",
+     "        nonlocal total",
+     "        total += x",
+     "        return total",
+     "    return add",
+     "",
+     "",
+     "a = acc(10)",
+     "a(5)",
+     "print(a(5))"
+    ],
+    "lineTags": {
+     "3": "nonlocal-keyword"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "20",
+    "correct": true
+   },
+   {
+    "text": "15",
+    "misconception": "closure-shared-state",
+    "whyWrong": "The first a(5) also changed total."
+   },
+   {
+    "text": "5",
+    "misconception": "closure-shared-state",
+    "whyWrong": "total starts at 10 and accumulates."
+   },
+   {
+    "text": "10",
+    "misconception": "nonlocal-misused",
+    "whyWrong": "nonlocal lets add rebind total."
+   }
+  ],
+  "explanation": "The parameter total is a variable of acc that add can rebind: 10 + 5 + 5: 20.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-017",
+  "subconcepts": [
+   "nonlocal-keyword",
+   "closure-capture"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def counted(f):",
+     "    calls = 0",
+     "    def wrapper(*args):",
+     "        nonlocal calls",
+     "        calls += 1",
+     "        return f(*args)",
+     "    wrapper.count = lambda: calls",
+     "    return wrapper",
+     "",
+     "",
+     "@counted",
+     "def sq(n):",
+     "    return n * n",
+     "",
+     "",
+     "sq(2)",
+     "sq(3)",
+     "print(sq(4), sq.count())"
+    ],
+    "lineTags": {
+     "5": "nonlocal-keyword"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "16 3",
+    "correct": true
+   },
+   {
+    "text": "16 2",
+    "misconception": "closure-shared-state",
+    "whyWrong": "Arguments are evaluated left to right, so sq(4) runs before count()."
+   },
+   {
+    "text": "16 1",
+    "misconception": "closure-shared-state",
+    "whyWrong": "calls persists in the decorator's closure."
+   },
+   {
+    "text": "4 3",
+    "misconception": "closure-shared-state",
+    "whyWrong": "sq(4) returns 16."
+   }
+  ],
+  "explanation": "The decorator's closure counts the calls; sq(4) is the third call: 16 3.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-018",
+  "subconcepts": [
+   "closure-capture"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "print([(lambda: x)() for x in range(3)])"
+    ],
+    "lineTags": {
+     "1": "closure-capture"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[0, 1, 2]",
+    "correct": true
+   },
+   {
+    "text": "[2, 2, 2]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "Late binding matters only when the call happens later."
+   },
+   {
+    "text": "[0, 0, 0]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "x changes on every iteration."
+   }
+  ],
+  "explanation": "Each lambda is called IMMEDIATELY, while x still has the current value: [0, 1, 2].",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-019",
+  "subconcepts": [
+   "closure-capture"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f():",
+     "    def g():",
+     "        return y",
+     "    y = 3",
+     "    return g()",
+     "",
+     "",
+     "print(f())"
+    ],
+    "lineTags": {
+     "3": "closure-capture"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3",
+    "correct": true
+   },
+   {
+    "text": "Error: y is not defined",
+    "misconception": "closure-shared-state",
+    "whyWrong": "Name lookup happens at call time, not at definition."
+   },
+   {
+    "text": "None",
+    "misconception": "closure-shared-state",
+    "whyWrong": "g returns the value of y."
+   },
+   {
+    "text": "4",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "g looks y up when it RUNS; by then y has been assigned in f: 3.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-020",
+  "subconcepts": [
+   "closure-capture",
+   "nonlocal-keyword"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def tally():",
+     "    box = [0]",
+     "    def bump():",
+     "        box[0] += 1",
+     "    for _ in range(3):",
+     "        bump()",
+     "    return box[0]",
+     "",
+     "",
+     "print(tally())"
+    ],
+    "lineTags": {
+     "4": "closure-capture"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3",
+    "correct": true
+   },
+   {
+    "text": "0",
+    "misconception": "closure-shared-state",
+    "whyWrong": "Each call changes the shared list."
+   },
+   {
+    "text": "UnboundLocalError",
+    "misconception": "nonlocal-misused",
+    "whyWrong": "Only rebinding a name (box = …) would need nonlocal."
+   },
+   {
+    "text": "1",
+    "misconception": "closure-shared-state",
+    "whyWrong": "bump is called three times."
+   }
+  ],
+  "explanation": "box[0] += 1 MUTATES the list; it does not rebind box, so no nonlocal is needed: 3.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-021",
+  "subconcepts": [
+   "nonlocal-keyword"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def a():",
+     "    x = 'a'",
+     "    def b():",
+     "        x = 'b'",
+     "        def c():",
+     "            nonlocal x",
+     "            x = 'c'",
+     "        c()",
+     "        return x",
+     "    return b() + x",
+     "",
+     "",
+     "print(a())"
+    ],
+    "lineTags": {
+     "6": "nonlocal-keyword"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "ca",
+    "correct": true
+   },
+   {
+    "text": "ba",
+    "misconception": "nonlocal-misused",
+    "whyWrong": "c rebinds b's x to 'c'."
+   },
+   {
+    "text": "cc",
+    "misconception": "nonlocal-misused",
+    "whyWrong": "nonlocal reaches only the nearest enclosing scope."
+   },
+   {
+    "text": "bc",
+    "misconception": "nonlocal-misused",
+    "whyWrong": "a's x is unchanged."
+   }
+  ],
+  "explanation": "nonlocal binds to the NEAREST enclosing x, which is b's: b returns 'c', and a's x stays 'a': ca.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-022",
+  "subconcepts": [
+   "late-binding-closures"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "fs = []",
+     "n = 3",
+     "while n > 0:",
+     "    fs.append(lambda: n)",
+     "    n -= 1",
+     "print([f() for f in fs])"
+    ],
+    "lineTags": {
+     "4": "late-binding-closures"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[0, 0, 0]",
+    "correct": true
+   },
+   {
+    "text": "[3, 2, 1]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "The lambdas do not keep 3, 2, 1.",
+    "code": {
+     "python": [
+      "fs = []",
+      "n = 3",
+      "while n > 0:",
+      "    fs.append(lambda n=n: n)",
+      "    n -= 1",
+      "print([f() for f in fs])"
+     ]
+    }
+   },
+   {
+    "text": "[1, 1, 1]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "The loop ends with n = 0."
+   }
+  ],
+  "explanation": "All three lambdas read the global n when called, after the loop has left n = 0: [0, 0, 0].",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-023",
+  "subconcepts": [
+   "closure-capture"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def make_multipliers():",
+     "    return [lambda x, k=k: x * k for k in (2, 3, 4)]",
+     "",
+     "",
+     "print([m(5) for m in make_multipliers()])"
+    ],
+    "lineTags": {
+     "2": "closure-capture"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[10, 15, 20]",
+    "correct": true
+   },
+   {
+    "text": "[20, 20, 20]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "Without the default, all three would use k = 4.",
+    "code": {
+     "python": [
+      "def make_multipliers():",
+      "    return [lambda x: x * k for k in (2, 3, 4)]",
+      "",
+      "",
+      "print([m(5) for m in make_multipliers()])"
+     ]
+    }
+   },
+   {
+    "text": "[2, 3, 4]",
+    "misconception": "late-binding-missed",
+    "whyWrong": "Each lambda multiplies its argument 5."
+   }
+  ],
+  "explanation": "k=k freezes each factor, so the multipliers are 2, 3 and 4: [10, 15, 20].",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-024",
+  "subconcepts": [
+   "closure-capture"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f():",
+     "    v = []",
+     "    return lambda: v",
+     "",
+     "",
+     "a = f()",
+     "b = f()",
+     "a().append(1)",
+     "print(len(a()), len(b()), a() is b())"
+    ],
+    "lineTags": {
+     "3": "closure-capture"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 0 False",
+    "correct": true
+   },
+   {
+    "text": "1 1 True",
+    "misconception": "closure-shared-state",
+    "whyWrong": "Every call of f has its own v."
+   },
+   {
+    "text": "0 0 False",
+    "misconception": "closure-shared-state",
+    "whyWrong": "a().append(1) changes a's list."
+   },
+   {
+    "text": "1 0 True",
+    "misconception": "closure-shared-state",
+    "whyWrong": "The lists are different objects."
+   }
+  ],
+  "explanation": "Each call of f creates a new list, so a and b do not share it: 1 0 False.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-025",
+  "subconcepts": [
+   "nonlocal-keyword"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def make():",
+     "    total = 0",
+     "    def add(x):",
+     "        nonlocal total",
+     "        total += x",
+     "        return total",
+     "    def reset():",
+     "        nonlocal total",
+     "        total = 0",
+     "    return add, reset",
+     "",
+     "",
+     "add, reset = make()",
+     "add(4)",
+     "add(6)",
+     "reset()",
+     "print(add(1))"
+    ],
+    "lineTags": {
+     "9": "nonlocal-keyword"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1",
+    "correct": true
+   },
+   {
+    "text": "11",
+    "misconception": "closure-shared-state",
+    "whyWrong": "reset rebinds the SAME total that add uses."
+   },
+   {
+    "text": "0",
+    "misconception": "closure-shared-state",
+    "whyWrong": "add(1) then adds 1."
+   },
+   {
+    "text": "10",
+    "misconception": "closure-shared-state",
+    "whyWrong": "The reset happened before add(1)."
+   }
+  ],
+  "explanation": "add and reset share total; reset sets it back to 0 before the last add: 1.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-026",
+  "subconcepts": [
+   "nonlocal-keyword"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Python: what does each call print?",
+  "variants": {
+   "python": {
+    "code": [
+     "def make_counter():",
+     "    count = 0",
+     "    def inc():",
+     "        nonlocal count",
+     "        count += 1",
+     "        return count",
+     "    return inc",
+     "",
+     "",
+     "c1, c2 = make_counter(), make_counter()",
+     "print(c1(), c2(), c1(), c1(), c2())"
+    ],
+    "lineTags": {
+     "5": "nonlocal-keyword"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 1 2 3 2",
+    "correct": true
+   },
+   {
+    "text": "1 2 3 4 5",
+    "misconception": "closure-shared-state",
+    "whyWrong": "Each counter has its own count."
+   },
+   {
+    "text": "1 1 1 1 1",
+    "misconception": "closure-shared-state",
+    "whyWrong": "Counts persist across calls."
+   },
+   {
+    "text": "2 1 2 3 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "c1 and c2 count independently: c1 1, c2 1, c1 2, c1 3, c2 2: 1 1 2 3 2.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-027",
+  "subconcepts": [
+   "nonlocal-keyword"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def acc():",
+     "    total = 0",
+     "    def add(x):",
+     "        nonlocal total",
+     "        total += x",
+     "        return total",
+     "    return add",
+     "",
+     "",
+     "a = acc()",
+     "print(a(3), a(4), a(-2))"
+    ],
+    "lineTags": {
+     "5": "nonlocal-keyword"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 7 5",
+    "correct": true
+   },
+   {
+    "text": "3 4 -2",
+    "misconception": "closure-shared-state",
+    "whyWrong": "total accumulates."
+   },
+   {
+    "text": "3 7 9",
+    "misconception": "closure-shared-state",
+    "whyWrong": "−2 is subtracted."
+   },
+   {
+    "text": "4 7 5",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "Running total: 3, 7, 5: 3 7 5.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-028",
+  "subconcepts": [
+   "late-binding-closures"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "fs = {}",
+     "for name in ['a', 'b', 'c']:",
+     "    fs[name] = lambda: name.upper()",
+     "name = 'z'",
+     "print(fs['a'](), fs['c']())"
+    ],
+    "lineTags": {
+     "3": "late-binding-closures"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Z Z",
+    "correct": true
+   },
+   {
+    "text": "A C",
+    "misconception": "late-binding-missed",
+    "whyWrong": "The dict KEYS are fixed, but the lambda bodies look name up later.",
+    "code": {
+     "python": [
+      "fs = {}",
+      "for name in ['a', 'b', 'c']:",
+      "    fs[name] = lambda name=name: name.upper()",
+      "name = 'z'",
+      "print(fs['a'](), fs['c']())"
+     ]
+    }
+   },
+   {
+    "text": "C C",
+    "misconception": "late-binding-missed",
+    "whyWrong": "name was changed to 'z' after the loop."
+   }
+  ],
+  "explanation": "The lambdas read the global name at call time, after it was reassigned to 'z': Z Z.",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-029",
+  "subconcepts": [
+   "nonlocal-keyword"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def outer():",
+     "    n = 1",
+     "    def mid():",
+     "        nonlocal n",
+     "        n *= 10",
+     "        def inner():",
+     "            nonlocal n",
+     "            n += 1",
+     "        inner()",
+     "        return n",
+     "    first = mid()",
+     "    second = mid()",
+     "    return first, second, n",
+     "",
+     "",
+     "print(outer())"
+    ],
+    "lineTags": {
+     "8": "nonlocal-keyword"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "(11, 111, 111)",
+    "correct": true
+   },
+   {
+    "text": "(11, 11, 1)",
+    "misconception": "nonlocal-misused",
+    "whyWrong": "mid and inner rebind outer's n."
+   },
+   {
+    "text": "(11, 111, 11)",
+    "misconception": "nonlocal-misused",
+    "whyWrong": "n is 111 at the end."
+   },
+   {
+    "text": "(2, 3, 3)",
+    "misconception": "nonlocal-misused",
+    "whyWrong": "mid multiplies by 10 first."
+   }
+  ],
+  "explanation": "Both nonlocal declarations refer to outer's n: 1 → 10 → 11, then 110 → 111: (11, 111, 111).",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-030",
+  "subconcepts": [
+   "closure-capture"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Python: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def make(step):",
+     "    def nxt(x):",
+     "        return x + step",
+     "    return nxt",
+     "",
+     "",
+     "f, g = make(2), make(5)",
+     "x = 0",
+     "out = []",
+     "for h in (f, g, f):",
+     "    x = h(x)",
+     "    out.append(x)",
+     "print(out)"
+    ],
+    "lineTags": {
+     "3": "closure-capture"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[2, 7, 9]",
+    "correct": true
+   },
+   {
+    "text": "[2, 4, 6]",
+    "misconception": "closure-shared-state",
+    "whyWrong": "g adds 5."
+   },
+   {
+    "text": "[5, 10, 15]",
+    "misconception": "closure-shared-state",
+    "whyWrong": "f adds 2."
+   },
+   {
+    "text": "[2, 7, 7]",
+    "misconception": "closure-shared-state",
+    "whyWrong": "x is updated each time."
+   }
+  ],
+  "explanation": "Each closure keeps its own step: 0 + 2, + 5, + 2: [2, 7, 9].",
+  "watchedVars": []
+ },
+ {
+  "id": "clo-031",
+  "subconcepts": [
+   "late-binding-closures"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Python: the multipliers should print 10 20 30 but print 30 30 30. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "ms = [lambda x: x * k for k in (1, 2, 3)]",
+     "print(*[m(10) for m in ms])"
+    ],
+    "lineTags": {
+     "1": "late-binding-closures"
+    },
+    "bugLine": 1
+   }
+  },
+  "options": [
+   {
+    "text": "Every lambda looks up k when it is called, after the loop has left k = 3; binding k as a default (k=k) captures each value",
+    "correct": true
+   },
+   {
+    "text": "The list comprehension must be a for loop",
+    "misconception": "late-binding-missed",
+    "whyWrong": "A plain for loop has the same late-binding behaviour."
+   },
+   {
+    "text": "x must be a default argument",
+    "misconception": "late-binding-missed",
+    "whyWrong": "x is supplied at each call; k is the problem."
+   },
+   {
+    "text": "print needs a loop instead of *",
+    "misconception": "closure-shared-state",
+    "whyWrong": "Unpacking prints the same values."
+   }
+  ],
+  "explanation": "Closures capture variables, not values.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "10 20 30",
+   "fixed": {
+    "python": [
+     "ms = [lambda x, k=k: x * k for k in (1, 2, 3)]",
+     "print(*[m(10) for m in ms])"
+    ]
+   }
+  }
+ },
+ {
+  "id": "clo-032",
+  "subconcepts": [
+   "nonlocal-keyword"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "Python: the counter should print 1 2 3 but prints 1 1 1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def make_counter():",
+     "    count = 0",
+     "    def inc():",
+     "        count = 0",
+     "        count += 1",
+     "        return count",
+     "    return inc",
+     "",
+     "",
+     "c = make_counter()",
+     "print(c(), c(), c())"
+    ],
+    "lineTags": {
+     "4": "nonlocal-keyword"
+    },
+    "bugLine": 4
+   }
+  },
+  "options": [
+   {
+    "text": "inc creates its OWN local count = 0 on every call instead of declaring nonlocal count, so the outer count is never used",
+    "correct": true
+   },
+   {
+    "text": "make_counter must be called before each c()",
+    "misconception": "closure-shared-state",
+    "whyWrong": "That would create a new counter each time."
+   },
+   {
+    "text": "count += 1 must be count = count + 1",
+    "misconception": "nonlocal-misused",
+    "whyWrong": "Both forms rebind count the same way."
+   },
+   {
+    "text": "inc must return count + 1",
+    "misconception": "closure-shared-state",
+    "whyWrong": "The value must also be stored."
+   }
+  ],
+  "explanation": "Rebinding an enclosing variable needs nonlocal.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 2 3",
+   "fixed": {
+    "python": [
+     "def make_counter():",
+     "    count = 0",
+     "    def inc():",
+     "        nonlocal count",
+     "        count += 1",
+     "        return count",
+     "    return inc",
+     "",
+     "",
+     "c = make_counter()",
+     "print(c(), c(), c())"
+    ]
+   }
+  }
+ },
+ {
+  "id": "clo-033",
+  "subconcepts": [
+   "late-binding-closures"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "Python: the snapshots should print 3 2 1 but print 0 0 0. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "fs = []",
+     "n = 3",
+     "while n > 0:",
+     "    fs.append(lambda: n)",
+     "    n -= 1",
+     "print(*[f() for f in fs])"
+    ],
+    "lineTags": {
+     "4": "late-binding-closures"
+    },
+    "bugLine": 4
+   }
+  },
+  "options": [
+   {
+    "text": "lambda: n reads n when it is called, after the loop has set it to 0; lambda n=n: n stores the current value",
+    "correct": true
+   },
+   {
+    "text": "The loop must count upwards",
+    "misconception": "late-binding-missed",
+    "whyWrong": "The direction does not change the late binding."
+   },
+   {
+    "text": "n -= 1 must come before append",
+    "misconception": "late-binding-missed",
+    "whyWrong": "That shifts the values but keeps the late binding."
+   },
+   {
+    "text": "fs must be a tuple",
+    "misconception": "closure-shared-state",
+    "whyWrong": "The container type is irrelevant."
+   }
+  ],
+  "explanation": "Default arguments are evaluated when the function is defined.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "3 2 1",
+   "fixed": {
+    "python": [
+     "fs = []",
+     "n = 3",
+     "while n > 0:",
+     "    fs.append(lambda n=n: n)",
+     "    n -= 1",
+     "print(*[f() for f in fs])"
+    ]
+   }
+  }
+ },
+ {
+  "id": "clo-034",
+  "subconcepts": [
+   "closure-capture"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Python: snapshot() should return a function that remembers the value v had when it was made (1), but it prints 2. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def snapshot():",
+     "    v = 1",
+     "    f = lambda: v",
+     "    v = 2",
+     "    return f",
+     "",
+     "",
+     "print(snapshot()())"
+    ],
+    "lineTags": {
+     "3": "closure-capture"
+    },
+    "bugLine": 3
+   }
+  },
+  "options": [
+   {
+    "text": "The lambda captures the variable v, which later becomes 2; it must bind the value at creation with a default (lambda v=v: v)",
+    "correct": true
+   },
+   {
+    "text": "v must be global",
+    "misconception": "closure-shared-state",
+    "whyWrong": "That would still read the latest value."
+   },
+   {
+    "text": "The function must return f()",
+    "misconception": "closure-shared-state",
+    "whyWrong": "snapshot must return a function."
+   },
+   {
+    "text": "v = 2 must come first",
+    "misconception": "late-binding-missed",
+    "whyWrong": "Then the snapshot would hold 2."
+   }
+  ],
+  "explanation": "Capture by variable means later assignments are seen.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1",
+   "fixed": {
+    "python": [
+     "def snapshot():",
+     "    v = 1",
+     "    f = lambda v=v: v",
+     "    v = 2",
+     "    return f",
+     "",
+     "",
+     "print(snapshot()())"
+    ]
+   }
+  }
+ }
+]

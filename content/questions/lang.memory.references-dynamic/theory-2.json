@@ -1,0 +1,276 @@
+[
+ {
+  "id": "rfd-028",
+  "subconcepts": [
+   "dangling-pointer"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "int* p = new int(5); delete p; std::cout << *p; — what does C++ say about the last statement?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Undefined behaviour: p is a dangling pointer to freed memory",
+    "correct": true
+   },
+   {
+    "text": "It prints 5",
+    "misconception": "dangling-assumed-safe",
+    "whyWrong": "The value might still be there, but nothing is guaranteed."
+   },
+   {
+    "text": "It prints 0",
+    "misconception": "dangling-assumed-safe",
+    "whyWrong": "delete does not clear the memory or the pointer."
+   },
+   {
+    "text": "It throws an exception",
+    "misconception": "dangling-assumed-safe",
+    "whyWrong": "C++ does not check; the behaviour is undefined."
+   }
+  ],
+  "explanation": "Set pointers to nullptr after delete, or use smart pointers."
+ },
+ {
+  "id": "rfd-029",
+  "subconcepts": [
+   "memory-leak"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "After for (int i = 0; i < 3; i++) { int* p = new int(i); } finishes, what has happened to the three ints?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "All three are still allocated but unreachable: the program has leaked them",
+    "correct": true
+   },
+   {
+    "text": "They were freed when p went out of scope",
+    "misconception": "leak-misjudged",
+    "whyWrong": "Only the pointer variable p disappears, not the heap object."
+   },
+   {
+    "text": "Only the last one is still allocated",
+    "misconception": "leak-misjudged",
+    "whyWrong": "Each new int stays allocated."
+   },
+   {
+    "text": "They are freed by a garbage collector",
+    "misconception": "leak-misjudged",
+    "whyWrong": "C++ has no garbage collector."
+   }
+  ],
+  "explanation": "Each loop pass loses the only pointer to its int."
+ },
+ {
+  "id": "rfd-030",
+  "subconcepts": [
+   "new-delete",
+   "malloc-free"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Which pairing of allocation and release is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "new with delete, new[] with delete[], malloc with free",
+    "correct": true
+   },
+   {
+    "text": "new[] with delete",
+    "misconception": "new-free-mixed",
+    "whyWrong": "Arrays from new[] need delete[]."
+   },
+   {
+    "text": "malloc with delete",
+    "misconception": "new-free-mixed",
+    "whyWrong": "malloc memory must be released with free."
+   },
+   {
+    "text": "new with free",
+    "misconception": "new-free-mixed",
+    "whyWrong": "free does not run destructors and is the wrong family."
+   }
+  ],
+  "explanation": "Mixing families is undefined behaviour."
+ },
+ {
+  "id": "rfd-031",
+  "subconcepts": [
+   "cpp-reference-alias"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "How does a C++ reference differ from a pointer?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A reference must be initialised, cannot be null in valid code, and cannot be reseated to another object",
+    "correct": true
+   },
+   {
+    "text": "A reference can be re-pointed with =",
+    "misconception": "reference-copy-assumed",
+    "whyWrong": "Assignment through a reference changes the referred object."
+   },
+   {
+    "text": "A reference stores a copy of the object",
+    "misconception": "reference-copy-assumed",
+    "whyWrong": "It is an alias, not a copy."
+   },
+   {
+    "text": "References need * to read the value",
+    "misconception": "reference-copy-assumed",
+    "whyWrong": "A reference is used like the object itself."
+   }
+  ],
+  "explanation": "Pointers can be null, reassigned and used with arithmetic."
+ },
+ {
+  "id": "rfd-032",
+  "subconcepts": [
+   "memory-leak",
+   "new-delete"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "What is RAII, and how does std::unique_ptr use it?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Resources are tied to an object's lifetime: the unique_ptr's destructor deletes the object automatically when it goes out of scope",
+    "correct": true
+   },
+   {
+    "text": "A garbage collector that runs periodically",
+    "misconception": "leak-misjudged",
+    "whyWrong": "C++ has no garbage collector; destruction is deterministic."
+   },
+   {
+    "text": "A way to allocate on the stack only",
+    "misconception": "leak-misjudged",
+    "whyWrong": "unique_ptr owns heap memory."
+   },
+   {
+    "text": "Manual delete calls in every function",
+    "misconception": "leak-misjudged",
+    "whyWrong": "RAII removes the need for them."
+   }
+  ],
+  "explanation": "RAII also handles files, locks and sockets."
+ },
+ {
+  "id": "rfd-033",
+  "subconcepts": [
+   "dangling-pointer"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Why is returning a reference to a local variable from a function a bug?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The local is destroyed when the function returns, so the reference dangles; using it is undefined behaviour",
+    "correct": true
+   },
+   {
+    "text": "It is fine; the local lives until main ends",
+    "misconception": "dangling-assumed-safe",
+    "whyWrong": "Only static or heap objects outlive the call."
+   },
+   {
+    "text": "It is a compile error in every case",
+    "misconception": "dangling-assumed-safe",
+    "whyWrong": "Compilers usually only warn."
+   },
+   {
+    "text": "The value is copied automatically",
+    "misconception": "reference-copy-assumed",
+    "whyWrong": "A reference refers to the original object."
+   }
+  ],
+  "explanation": "Return by value, or return a reference to something that outlives the call."
+ },
+ {
+  "id": "rfd-034",
+  "subconcepts": [
+   "memory-leak"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "In a long-running server, a function calls new on every request but never deletes. What is the consequence?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A memory leak: memory use grows with every request until the process may run out of memory",
+    "correct": true
+   },
+   {
+    "text": "The memory is freed when the function returns",
+    "misconception": "leak-misjudged",
+    "whyWrong": "Heap memory stays allocated until delete."
+   },
+   {
+    "text": "An immediate crash",
+    "misconception": "leak-misjudged",
+    "whyWrong": "Leaks grow silently."
+   },
+   {
+    "text": "Nothing, because the OS frees memory after each request",
+    "misconception": "leak-misjudged",
+    "whyWrong": "The OS frees it only when the process exits."
+   }
+  ],
+  "explanation": "Use smart pointers or containers to own heap memory."
+ },
+ {
+  "id": "rfd-035",
+  "subconcepts": [
+   "new-delete"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "What is the main reason to allocate an array with new int[n] instead of int a[100]?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The size n can be decided at run time, and the array can outlive the function that created it",
+    "correct": true
+   },
+   {
+    "text": "Heap arrays are always faster",
+    "misconception": "dynamic-array-miscount",
+    "whyWrong": "Stack allocation is usually faster."
+   },
+   {
+    "text": "Heap arrays are freed automatically",
+    "misconception": "leak-misjudged",
+    "whyWrong": "They need delete[] (or a std::vector)."
+   },
+   {
+    "text": "Stack arrays cannot hold ints",
+    "misconception": "dynamic-array-miscount",
+    "whyWrong": "They can hold any type."
+   }
+  ],
+  "explanation": "In modern C++ prefer std::vector<int>(n)."
+ }
+]
