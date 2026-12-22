@@ -1,0 +1,1342 @@
+[
+ {
+  "id": "oop-ol-023",
+  "subconcepts": [
+   "overload-exact-vs-promotion"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "What is the log right after the SECOND call, f(2.5)?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String log = \"\";",
+     "    static void f(int x) { log += \"I\"; }",
+     "    static void f(double x) { log += \"D\"; }",
+     "    public static void main(String[] args) {",
+     "        f(2);",
+     "        f(2.5);",
+     "        f('c');",
+     "        System.out.println(log);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "overload-exact-vs-promotion"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String log = \"\";",
+     "    static void f(int x) { log += \"I\"; }",
+     "    static void f(double x) { log += \"D\"; }",
+     "    public static void main(String[] args) {",
+     "        f(2);",
+     "        f(2.5);",
+     "        System.out.println(log);",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string logs;",
+     "void f(int) { logs += \"I\"; }",
+     "void f(double) { logs += \"D\"; }",
+     "int main() {",
+     "    f(2);",
+     "    f(2.5);",
+     "    f('c');",
+     "    std::cout << logs << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "overload-exact-vs-promotion"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string logs;",
+     "void f(int) { logs += \"I\"; }",
+     "void f(double) { logs += \"D\"; }",
+     "int main() {",
+     "    f(2);",
+     "    f(2.5);",
+     "    std::cout << logs << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "ID",
+    "correct": true
+   },
+   {
+    "text": "II",
+    "misconception": "promotion-ignored",
+    "whyWrong": "2.5 is a double, which matches f(double) exactly; it is not truncated to fit f(int)."
+   },
+   {
+    "text": "DD",
+    "misconception": "promotion-ignored",
+    "whyWrong": "2 is an int and matches f(int) exactly."
+   },
+   {
+    "text": "IDI",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the log after the THIRD call (f('c') widens the char to int)."
+   }
+  ],
+  "explanation": "f(2) matches f(int) exactly → I. f(2.5) matches f(double) exactly → D. (f('c') later widens char to int → I.)",
+  "watchedVars": [
+   "log"
+  ]
+ },
+ {
+  "id": "oop-ol-024",
+  "subconcepts": [
+   "overload-exact-vs-promotion"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "What is log right after the loop ends?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String log = \"\";",
+     "    static void describe(Object o) { log += \"O\"; }",
+     "    static void describe(String s) { log += \"S\"; }",
+     "    static void describe(Integer i) { log += \"I\"; }",
+     "    public static void main(String[] args) {",
+     "        Object[] items = {\"a\", 1, 2.0};",
+     "        for (Object it : items) describe(it);",
+     "        describe(\"b\");",
+     "        System.out.println(log);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "overload-exact-vs-promotion"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String log = \"\";",
+     "    static void describe(Object o) { log += \"O\"; }",
+     "    static void describe(String s) { log += \"S\"; }",
+     "    static void describe(Integer i) { log += \"I\"; }",
+     "    public static void main(String[] args) {",
+     "        Object[] items = {\"a\", 1, 2.0};",
+     "        for (Object it : items) describe(it);",
+     "        System.out.println(log);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "OOO",
+    "correct": true
+   },
+   {
+    "text": "SIO",
+    "misconception": "overload-by-runtime-type",
+    "whyWrong": "The overload is chosen at compile time from the STATIC type of it, which is Object, for every element."
+   },
+   {
+    "text": "SOO",
+    "misconception": "overload-by-runtime-type",
+    "whyWrong": "Even the String element is passed through a variable of type Object, so describe(Object) is chosen."
+   },
+   {
+    "text": "OOOS",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is log after the following describe(\"b\") call as well."
+   }
+  ],
+  "explanation": "it has static type Object, so the compiler binds describe(it) to describe(Object) once, for all three elements. Only the later describe(\"b\") picks the String overload.",
+  "watchedVars": [
+   "log"
+  ]
+ },
+ {
+  "id": "oop-ol-025",
+  "subconcepts": [
+   "overload-exact-vs-promotion",
+   "overload-ambiguity"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "What is total right after the THIRD call, f()?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int total = 0;",
+     "    static void f(long x) { total += 1; }",
+     "    static void f(Integer x) { total += 10; }",
+     "    static void f(int... xs) { total += 100; }",
+     "    public static void main(String[] args) {",
+     "        f(5);",
+     "        f(Integer.valueOf(5));",
+     "        f();",
+     "        f(5, 6);",
+     "        System.out.println(total);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "overload-exact-vs-promotion"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static int total = 0;",
+     "    static void f(long x) { total += 1; }",
+     "    static void f(Integer x) { total += 10; }",
+     "    static void f(int... xs) { total += 100; }",
+     "    public static void main(String[] args) {",
+     "        f(5);",
+     "        f(Integer.valueOf(5));",
+     "        f();",
+     "        System.out.println(total);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "111",
+    "correct": true
+   },
+   {
+    "text": "120",
+    "misconception": "java-boxing-before-widening",
+    "whyWrong": "For f(5), widening int → long (phase 1) is preferred to boxing int → Integer (phase 2)."
+   },
+   {
+    "text": "211",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That includes the fourth call, f(5, 6), which also goes to the varargs method."
+   },
+   {
+    "text": "11",
+    "misconception": "concept-confusion",
+    "whyWrong": "f() with no arguments matches the varargs method f(int... xs) with an empty array."
+   }
+  ],
+  "explanation": "f(5): widening to long → +1. f(Integer.valueOf(5)): exact match → +10. f(): only varargs fits → +100. Total after three calls: 111.",
+  "watchedVars": [
+   "total"
+  ]
+ },
+ {
+  "id": "oop-ol-026",
+  "subconcepts": [
+   "overload-return-type-not-enough",
+   "overload-signature"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The program should print 3 3.5 but does not compile. What is wrong?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int avg(int a, int b) { return (a + b) / 2; }",
+     "    static double avg(int a, int b) { return (a + b) / 2.0; }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(avg(3, 4) + \" \" + avg(3.0, 4.0));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "overload-return-type-not-enough"
+    },
+    "bugLine": 3
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int avg(int a, int b) { return (a + b) / 2; }",
+     "double avg(int a, int b) { return (a + b) / 2.0; }",
+     "int main() {",
+     "    std::cout << avg(3, 4) << \" \" << avg(3.0, 4.0) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "overload-return-type-not-enough"
+    },
+    "bugLine": 4
+   }
+  },
+  "options": [
+   {
+    "text": "The two avg methods differ only in their return type, which is not an overload; the second must take double parameters",
+    "correct": true
+   },
+   {
+    "text": "Overloads must all have the same return type",
+    "misconception": "overload-by-return-type",
+    "whyWrong": "Overloads may return different types; what must differ is the parameter list."
+   },
+   {
+    "text": "Overloaded methods need different names",
+    "misconception": "concept-confusion",
+    "whyWrong": "Same name, different parameter lists is exactly what overloading is."
+   },
+   {
+    "text": "avg(3.0, 4.0) needs a cast to int",
+    "misconception": "promotion-ignored",
+    "whyWrong": "With a (double, double) overload the call matches exactly, giving 3.5."
+   }
+  ],
+  "explanation": "A call is resolved from the argument types alone, so two methods with the same parameter list cannot coexist. With avg(double, double), avg(3.0, 4.0) gives 3.5.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "3 3.5",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static int avg(int a, int b) { return (a + b) / 2; }",
+     "    static double avg(double a, double b) { return (a + b) / 2.0; }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(avg(3, 4) + \" \" + avg(3.0, 4.0));",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "int avg(int a, int b) { return (a + b) / 2; }",
+     "double avg(double a, double b) { return (a + b) / 2.0; }",
+     "int main() {",
+     "    std::cout << avg(3, 4) << \" \" << avg(3.0, 4.0) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  }
+ },
+ {
+  "id": "oop-ol-027",
+  "subconcepts": [
+   "python-no-overloading"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The program should print 9 10 but stops with a TypeError. What is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "def area(w):",
+     "    return w * w",
+     "",
+     "def area(w, h):",
+     "    return w * w if h is None else w * h",
+     "",
+     "print(area(3), area(2, 5))"
+    ],
+    "lineTags": {
+     "4": "python-no-overloading"
+    },
+    "bugLine": 4
+   }
+  },
+  "options": [
+   {
+    "text": "The second def replaces the first, so area(3) gets no h; giving h a default (h=None) lets one function handle both calls",
+    "correct": true
+   },
+   {
+    "text": "Python picks the def whose parameter count matches, so the order of the two defs must be swapped",
+    "misconception": "python-overloads-kept",
+    "whyWrong": "Python keeps only the LAST def for a name; swapping them would make area(2, 5) fail instead."
+   },
+   {
+    "text": "area(3) must be written area(3, 0)",
+    "misconception": "concept-confusion",
+    "whyWrong": "Then w * h would be 0, not 9."
+   },
+   {
+    "text": "Each def needs an @overload decorator so that both are kept",
+    "misconception": "python-overloads-kept",
+    "whyWrong": "typing.overload only describes types for checkers; at run time the last definition still wins."
+   }
+  ],
+  "explanation": "A def statement simply binds the name area. The second one rebinds it, so only area(w, h) exists and area(3) is missing h. With h=None, the single function covers both call shapes.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "9 10",
+   "fixed": {
+    "python": [
+     "def area(w):",
+     "    return w * w",
+     "",
+     "def area(w, h=None):",
+     "    return w * w if h is None else w * h",
+     "",
+     "print(area(3), area(2, 5))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "oop-ol-028",
+  "subconcepts": [
+   "overload-signature",
+   "overload-return-type-not-enough"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Which second print, added after the first, compiles and makes a legal overload?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "void print(int x) { std::cout << \"int \" << x << std::endl; }",
+     "// second print ?",
+     "int main() {",
+     "    print(4);",
+     "    print(2.5);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "overload-signature"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "void print(double x)",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "void print(int x) { std::cout << \"int \" << x << std::endl; }",
+      "void print(double x) { std::cout << \"other \" << x << std::endl; }",
+      "int main() {",
+      "    print(4);",
+      "    print(2.5);",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int print(int x)",
+    "misconception": "overload-by-return-type",
+    "whyWrong": "Same parameter list, different return type: that is a conflicting declaration, not an overload.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "void print(int x) { std::cout << \"int \" << x << std::endl; }",
+      "int print(int x) { std::cout << \"other \" << x << std::endl; }",
+      "int main() {",
+      "    print(4);",
+      "    print(2.5);",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "void print(int y)",
+    "misconception": "concept-confusion",
+    "whyWrong": "Parameter names are not part of the signature; this redefines print(int).",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "void print(int x) { std::cout << \"int \" << x << std::endl; }",
+      "void print(int y) { std::cout << \"other \" << x << std::endl; }",
+      "int main() {",
+      "    print(4);",
+      "    print(2.5);",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "void print(const int x)",
+    "misconception": "top-level-const-overload",
+    "whyWrong": "A top-level const on a by-value parameter is ignored in the signature, so this is print(int) again.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "void print(int x) { std::cout << \"int \" << x << std::endl; }",
+      "void print(const int x) { std::cout << \"other \" << x << std::endl; }",
+      "int main() {",
+      "    print(4);",
+      "    print(2.5);",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Overloads must differ in their parameter TYPES (after dropping top-level const). Return type and parameter names do not count."
+ },
+ {
+  "id": "oop-ol-029",
+  "subconcepts": [
+   "overload-signature"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "Which second f, added after the first, compiles together with the calls f(5) and f(2.5)?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "void f(int x) { std::cout << \"int \" << x << std::endl; }",
+     "// second f ?",
+     "int main() {",
+     "    f(5);",
+     "    f(2.5);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "overload-signature"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "void f(double x)",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "void f(int x) { std::cout << \"int \" << x << std::endl; }",
+      "void f(double x) { std::cout << \"second \" << x << std::endl; }",
+      "int main() {",
+      "    f(5);",
+      "    f(2.5);",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "void f(const int x)",
+    "misconception": "top-level-const-overload",
+    "whyWrong": "Top-level const is dropped from the signature: this redefines f(int).",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "void f(int x) { std::cout << \"int \" << x << std::endl; }",
+      "void f(const int x) { std::cout << \"second \" << x << std::endl; }",
+      "int main() {",
+      "    f(5);",
+      "    f(2.5);",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "void f(int x = 0)",
+    "misconception": "concept-confusion",
+    "whyWrong": "A default argument does not change the signature; this is another f(int).",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "void f(int x) { std::cout << \"int \" << x << std::endl; }",
+      "void f(int x = 0) { std::cout << \"second \" << x << std::endl; }",
+      "int main() {",
+      "    f(5);",
+      "    f(2.5);",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int f(int x)",
+    "misconception": "overload-by-return-type",
+    "whyWrong": "Only the return type differs, which is a conflicting declaration.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "void f(int x) { std::cout << \"int \" << x << std::endl; }",
+      "int f(int x) { std::cout << \"second \" << x << std::endl; }",
+      "int main() {",
+      "    f(5);",
+      "    f(2.5);",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "f(double) has a different parameter type, so f(5) picks f(int) and f(2.5) picks f(double). The other three all declare f(int) a second time."
+ },
+ {
+  "id": "oop-ol-030",
+  "subconcepts": [
+   "overload-ambiguity",
+   "overload-exact-vs-promotion"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "f(int... a) is already declared. Which second f compiles together with the call f(1, 2)?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String f(int... a) { return \"varargs\"; }",
+     "    // second f ?",
+     "    public static void main(String[] args) {",
+     "        System.out.println(f(1, 2));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "overload-ambiguity"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "static String f(long a, long b)",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static String f(int... a) { return \"varargs\"; }",
+      "    static String f(long a, long b) { return \"second\"; }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(f(1, 2));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static String f(int... b)",
+    "misconception": "concept-confusion",
+    "whyWrong": "Only the parameter name differs, so this declares the same method twice.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static String f(int... a) { return \"varargs\"; }",
+      "    static String f(int... b) { return \"second\"; }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(f(1, 2));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static String f(int[] a)",
+    "misconception": "concept-confusion",
+    "whyWrong": "int... is an int[] parameter, so f(int[]) has the same signature and cannot be declared as well.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static String f(int... a) { return \"varargs\"; }",
+      "    static String f(int[] a) { return \"second\"; }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(f(1, 2));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static String f(Integer... a)",
+    "misconception": "overload-ambiguity-missed",
+    "whyWrong": "Both varargs methods fit f(1, 2) in the varargs phase and neither is more specific: the call is ambiguous.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static String f(int... a) { return \"varargs\"; }",
+      "    static String f(Integer... a) { return \"second\"; }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(f(1, 2));",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "f(long, long) fits in phase 1 (widening), before varargs are even considered, so f(1, 2) picks it. The int[] and int... versions clash; Integer... makes the call ambiguous."
+ },
+ {
+  "id": "oop-ol-031",
+  "subconcepts": [
+   "overload-signature",
+   "overload-exact-vs-promotion"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which parameter type completes the second describe so that the program compiles and prints whole decimal?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String describe(int x) { return \"whole\"; }",
+     "    static String describe(/*__BLANK__*/ x) { return \"decimal\"; }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(describe(7) + \" \" + describe(2.5));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "overload-signature"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "whole decimal"
+  },
+  "options": [
+   {
+    "text": "double",
+    "correct": true,
+    "code": {
+     "java": "double"
+    }
+   },
+   {
+    "text": "long",
+    "misconception": "promotion-ignored",
+    "whyWrong": "2.5 is a double; Java will not narrow it to long implicitly, so describe(2.5) has no match.",
+    "code": {
+     "java": "long"
+    }
+   },
+   {
+    "text": "float",
+    "misconception": "promotion-ignored",
+    "whyWrong": "A double argument cannot be passed to a float parameter without a cast.",
+    "code": {
+     "java": "float"
+    }
+   },
+   {
+    "text": "int",
+    "misconception": "concept-confusion",
+    "whyWrong": "That repeats describe(int), a duplicate declaration.",
+    "code": {
+     "java": "int"
+    }
+   }
+  ],
+  "explanation": "describe(7) matches describe(int) exactly and describe(2.5) matches describe(double) exactly."
+ },
+ {
+  "id": "oop-ol-032",
+  "subconcepts": [
+   "overload-exact-vs-promotion",
+   "overload-ambiguity"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which call, as the argument of println, makes the program compile and print Object?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String f(Object o) { return \"Object\"; }",
+     "    static String f(String s) { return \"String\"; }",
+     "    static String f(Integer i) { return \"Integer\"; }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(/*__BLANK__*/);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "overload-exact-vs-promotion"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "Object"
+  },
+  "options": [
+   {
+    "text": "f((Object) \"x\")",
+    "correct": true,
+    "code": {
+     "java": "f((Object) \"x\")"
+    }
+   },
+   {
+    "text": "f(null)",
+    "misconception": "overload-ambiguity-missed",
+    "whyWrong": "null fits both f(String) and f(Integer), and neither is more specific: compile error.",
+    "code": {
+     "java": "f(null)"
+    }
+   },
+   {
+    "text": "f(\"x\")",
+    "misconception": "overload-by-runtime-type",
+    "whyWrong": "The argument's static type is String, which matches f(String) exactly.",
+    "code": {
+     "java": "f(\"x\")"
+    }
+   },
+   {
+    "text": "f(5)",
+    "misconception": "java-boxing-before-widening",
+    "whyWrong": "No primitive overload exists, so 5 is boxed to Integer, which matches f(Integer) before f(Object).",
+    "code": {
+     "java": "f(5)"
+    }
+   }
+  ],
+  "explanation": "The cast gives the argument the static type Object, so only f(Object) applies. The overload is chosen from static types at compile time."
+ },
+ {
+  "id": "oop-ol-033",
+  "subconcepts": [
+   "python-no-overloading"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Which definition of area makes the program print exactly the same?",
+  "variants": {
+   "python": {
+    "code": [
+     "def area(w, h=None):",
+     "    return w * w if h is None else w * h",
+     "",
+     "print(area(3), area(2, 5))"
+    ],
+    "lineTags": {
+     "4": "python-no-overloading"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "def area(w, *rest):\n    h = rest[0] if rest else w\n    return w * h",
+    "correct": true,
+    "code": {
+     "python": [
+      "def area(w, *rest):",
+      "    h = rest[0] if rest else w",
+      "    return w * h",
+      "",
+      "print(area(3), area(2, 5))"
+     ]
+    }
+   },
+   {
+    "text": "def area(w):\n    return w * w\n\ndef area(w, h):\n    return w * h",
+    "misconception": "python-overloads-kept",
+    "whyWrong": "The second def replaces the first, so area(3) raises TypeError.",
+    "code": {
+     "python": [
+      "def area(w):",
+      "    return w * w",
+      "",
+      "def area(w, h):",
+      "    return w * h",
+      "",
+      "print(area(3), area(2, 5))"
+     ]
+    }
+   },
+   {
+    "text": "def area(w, h=w):\n    return w * h",
+    "misconception": "concept-confusion",
+    "whyWrong": "Defaults are evaluated when def runs, before any w exists: NameError.",
+    "code": {
+     "python": [
+      "def area(w, h=w):",
+      "    return w * h",
+      "",
+      "print(area(3), area(2, 5))"
+     ]
+    }
+   },
+   {
+    "text": "def area(*, w, h=None):\n    return w * w if h is None else w * h",
+    "misconception": "concept-confusion",
+    "whyWrong": "The * makes w keyword-only, so area(3) is rejected.",
+    "code": {
+     "python": [
+      "def area(*, w, h=None):",
+      "    return w * w if h is None else w * h",
+      "",
+      "print(area(3), area(2, 5))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Python has no overloading; one function with an optional parameter (a default or *rest) serves both call shapes."
+ },
+ {
+  "id": "oop-ol-034",
+  "subconcepts": [
+   "overload-exact-vs-promotion"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Which method, in place of show, makes the program print exactly the same?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static void show(long x) { System.out.print(\"L\" + x + \" \"); }",
+     "    public static void main(String[] args) {",
+     "        show(7);",
+     "        show('A');",
+     "        System.out.println();",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "overload-exact-vs-promotion"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "static void show(double x) { System.out.print(\"L\" + (long) x + \" \"); }",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static void show(double x) { System.out.print(\"L\" + (long) x + \" \"); }",
+      "    public static void main(String[] args) {",
+      "        show(7);",
+      "        show('A');",
+      "        System.out.println();",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static void show(Long x) { System.out.print(\"L\" + x + \" \"); }",
+    "misconception": "java-boxing-before-widening",
+    "whyWrong": "An int argument can box only to Integer, never to Long, so show(7) does not compile.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static void show(Long x) { System.out.print(\"L\" + x + \" \"); }",
+      "    public static void main(String[] args) {",
+      "        show(7);",
+      "        show('A');",
+      "        System.out.println();",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static void show(short x) { System.out.print(\"L\" + x + \" \"); }",
+    "misconception": "promotion-ignored",
+    "whyWrong": "Method calls only WIDEN; the int 7 is not narrowed to short, so this does not compile.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static void show(short x) { System.out.print(\"L\" + x + \" \"); }",
+      "    public static void main(String[] args) {",
+      "        show(7);",
+      "        show('A');",
+      "        System.out.println();",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static void show(Object x) { System.out.print(\"L\" + x + \" \"); }",
+    "misconception": "concept-confusion",
+    "whyWrong": "This compiles, but 'A' is boxed to Character and prints as A, not 65.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static void show(Object x) { System.out.print(\"L\" + x + \" \"); }",
+      "    public static void main(String[] args) {",
+      "        show(7);",
+      "        show('A');",
+      "        System.out.println();",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "The original widens 7 and 'A' to long (7 and 65). A double parameter also accepts both by widening, and the cast back to long prints the same digits."
+ },
+ {
+  "id": "oop-ol-035",
+  "subconcepts": [
+   "overload-exact-vs-promotion",
+   "overload-ambiguity"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Which set of overloads makes the program print exactly the same?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "void f(int) { std::cout << \"int \"; }",
+     "void f(double) { std::cout << \"double \"; }",
+     "int main() {",
+     "    f(5);",
+     "    f(2.5f);",
+     "    f('x');",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "overload-exact-vs-promotion"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "void f(int) { std::cout << \"int \"; }\nvoid f(double) { std::cout << \"double \"; }\nvoid f(long) { std::cout << \"long \"; }",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "void f(int) { std::cout << \"int \"; }",
+      "void f(double) { std::cout << \"double \"; }",
+      "void f(long) { std::cout << \"long \"; }",
+      "int main() {",
+      "    f(5);",
+      "    f(2.5f);",
+      "    f('x');",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "void f(long) { std::cout << \"long \"; }\nvoid f(double) { std::cout << \"double \"; }",
+    "misconception": "overload-ambiguity-missed",
+    "whyWrong": "f(5) needs a conversion to long OR to double, which rank equally: the call is ambiguous.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "void f(long) { std::cout << \"long \"; }",
+      "void f(double) { std::cout << \"double \"; }",
+      "int main() {",
+      "    f(5);",
+      "    f(2.5f);",
+      "    f('x');",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "void f(int) { std::cout << \"int \"; }\nvoid f(double) { std::cout << \"double \"; }\nvoid f(char) { std::cout << \"char \"; }",
+    "misconception": "promotion-ignored",
+    "whyWrong": "f('x') now has an exact match, f(char), so it prints char instead of int.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "void f(int) { std::cout << \"int \"; }",
+      "void f(double) { std::cout << \"double \"; }",
+      "void f(char) { std::cout << \"char \"; }",
+      "int main() {",
+      "    f(5);",
+      "    f(2.5f);",
+      "    f('x');",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "void f(int) { std::cout << \"int \"; }\nvoid f(float) { std::cout << \"float \"; }",
+    "misconception": "promotion-ignored",
+    "whyWrong": "2.5f now matches f(float) exactly and prints float.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "void f(int) { std::cout << \"int \"; }",
+      "void f(float) { std::cout << \"float \"; }",
+      "int main() {",
+      "    f(5);",
+      "    f(2.5f);",
+      "    f('x');",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "In the original, 5 matches f(int) exactly, 2.5f is PROMOTED to double, and 'x' is promoted to int. Adding f(long) changes nothing because exact matches and promotions beat conversions."
+ },
+ {
+  "id": "oop-ol-036",
+  "subconcepts": [
+   "overload-exact-vs-promotion",
+   "overload-signature"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Which method in B makes the program print exactly the same?",
+  "variants": {
+   "java": {
+    "code": [
+     "class A {",
+     "    String m(Object o) { return \"A-Object\"; }",
+     "}",
+     "class B extends A {",
+     "    String m(String s) { return \"B-String\"; }",
+     "}",
+     "public class Main {",
+     "",
+     "    public static void main(String[] args) {",
+     "        A ref = new B();",
+     "        System.out.println(ref.m(\"x\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "overload-exact-vs-promotion"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "String m(Integer i) { return \"B-String\"; }",
+    "correct": true,
+    "code": {
+     "java": [
+      "class A {",
+      "    String m(Object o) { return \"A-Object\"; }",
+      "}",
+      "class B extends A {",
+      "    String m(Integer i) { return \"B-String\"; }",
+      "}",
+      "public class Main {",
+      "",
+      "    public static void main(String[] args) {",
+      "        A ref = new B();",
+      "        System.out.println(ref.m(\"x\"));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "String m(Object o) { return \"B-String\"; }",
+    "misconception": "overload-mistaken-for-override",
+    "whyWrong": "Same parameter type as A.m(Object) makes this an OVERRIDE, so the call dispatches to B: B-String.",
+    "code": {
+     "java": [
+      "class A {",
+      "    String m(Object o) { return \"A-Object\"; }",
+      "}",
+      "class B extends A {",
+      "    String m(Object o) { return \"B-String\"; }",
+      "}",
+      "public class Main {",
+      "",
+      "    public static void main(String[] args) {",
+      "        A ref = new B();",
+      "        System.out.println(ref.m(\"x\"));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "@Override String m(String s) { return \"B-String\"; }",
+    "misconception": "overload-mistaken-for-override",
+    "whyWrong": "m(String) does not override m(Object), so @Override is a compile error.",
+    "code": {
+     "java": [
+      "class A {",
+      "    String m(Object o) { return \"A-Object\"; }",
+      "}",
+      "class B extends A {",
+      "    @Override String m(String s) { return \"B-String\"; }",
+      "}",
+      "public class Main {",
+      "",
+      "    public static void main(String[] args) {",
+      "        A ref = new B();",
+      "        System.out.println(ref.m(\"x\"));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static String m(Object o) { return \"B-String\"; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "A static method cannot hide an instance method; this does not compile.",
+    "code": {
+     "java": [
+      "class A {",
+      "    String m(Object o) { return \"A-Object\"; }",
+      "}",
+      "class B extends A {",
+      "    static String m(Object o) { return \"B-String\"; }",
+      "}",
+      "public class Main {",
+      "",
+      "    public static void main(String[] args) {",
+      "        A ref = new B();",
+      "        System.out.println(ref.m(\"x\"));",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "ref has static type A, whose only m is m(Object). B.m(String) and B.m(Integer) are new overloads in B, not overrides, so the call runs A's version: A-Object."
+ },
+ {
+  "id": "oop-ol-037",
+  "subconcepts": [
+   "python-no-overloading"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "What does this program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "def greet(name=\"friend\", punct=\"!\"):",
+     "    return \"Hi \" + name + punct",
+     "",
+     "print(greet(), greet(\"Ana\"), greet(punct=\"?\"), sep=\" | \")"
+    ],
+    "lineTags": {
+     "1": "python-no-overloading"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Hi friend! | Hi Ana! | Hi friend?",
+    "correct": true
+   },
+   {
+    "text": "Hi friend! | Hi Ana! | Hi ?!",
+    "misconception": "concept-confusion",
+    "whyWrong": "punct=\"?\" is passed by keyword, so it sets punct, not name."
+   },
+   {
+    "text": "Hi friend! | Hi Ana | Hi friend?",
+    "misconception": "concept-confusion",
+    "whyWrong": "punct still has its default \"!\" in the second call."
+   },
+   {
+    "text": "TypeError: greet takes 2 arguments",
+    "misconception": "python-overloads-kept",
+    "whyWrong": "Defaults make the parameters optional; one function serves all three calls."
+   }
+  ],
+  "explanation": "Default values fill in whatever the call leaves out: greet() uses both defaults, greet(\"Ana\") sets name, greet(punct=\"?\") sets only punct."
+ },
+ {
+  "id": "oop-ol-038",
+  "subconcepts": [
+   "overload-exact-vs-promotion",
+   "overload-signature"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "void f(int &x) { std::cout << \"ref \"; x++; }",
+     "void f(const int &x) { std::cout << \"cref\" << x << \" \"; }",
+     "int main() {",
+     "    int v = 1;",
+     "    const int c = 9;",
+     "    f(v);",
+     "    f(5);",
+     "    f(c);",
+     "    std::cout << v << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "overload-signature"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "ref cref5 cref9 2",
+    "correct": true
+   },
+   {
+    "text": "cref1 cref5 cref9 1",
+    "misconception": "promotion-ignored",
+    "whyWrong": "A non-const lvalue v binds best to int&, so f(int &) is chosen for v."
+   },
+   {
+    "text": "ref ref ref 4",
+    "misconception": "concept-confusion",
+    "whyWrong": "A literal or a const object cannot bind to int&; only f(const int &) can take them."
+   },
+   {
+    "text": "Compile error: the call f(v) is ambiguous",
+    "misconception": "overload-ambiguity-missed",
+    "whyWrong": "Binding v to int& is a better match than to const int&, so the call is not ambiguous."
+   }
+  ],
+  "explanation": "Overloads on reference constness are legal. v (a modifiable lvalue) picks f(int &) and is incremented; 5 and the const c can only bind to const int &."
+ }
+]

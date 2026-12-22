@@ -1,0 +1,1482 @@
+[
+ {
+  "id": "oop-ct-022",
+  "subconcepts": [
+   "default-constructor",
+   "parameterized-constructor",
+   "copy-constructor"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "What does this program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Dot {",
+     "    Dot() { System.out.print(\"D\"); }",
+     "    Dot(int v) { System.out.print(\"P\"); }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Dot a = new Dot();",
+     "        Dot b = new Dot(2);",
+     "        Dot c = b;",
+     "        System.out.println();",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "copy-constructor"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Dot {",
+     "    Dot() { std::cout << \"D\"; }",
+     "    Dot(int) { std::cout << \"P\"; }",
+     "};",
+     "int main() {",
+     "    Dot a;",
+     "    Dot b(2);",
+     "    Dot c = b;",
+     "    (void)a;",
+     "    (void)c;",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "copy-constructor"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "DP",
+    "correct": true
+   },
+   {
+    "text": "DPD",
+    "misconception": "copy-ctor-missed",
+    "whyWrong": "Dot c = b does not run the no-argument constructor. In Java it only copies a reference; in C++ it runs the copy constructor, which prints nothing here."
+   },
+   {
+    "text": "DPP",
+    "misconception": "concept-confusion",
+    "whyWrong": "Dot(int) runs only for Dot(2). Making c from b does not call it again."
+   },
+   {
+    "text": "Compile error: Dot has no copy constructor",
+    "misconception": "implicit-default-kept",
+    "whyWrong": "Declaring constructors removes only the implicit no-argument one. C++ still generates a copy constructor, and Java needs none for a reference copy."
+   }
+  ],
+  "explanation": "a runs Dot() → D. b runs Dot(int) → P. c = b makes a copy (C++, implicit copy constructor, silent) or shares the reference (Java); neither prints."
+ },
+ {
+  "id": "oop-ct-023",
+  "subconcepts": [
+   "member-init-order"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "What does this program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Q {",
+     "    int a = f();",
+     "    int b = 3;",
+     "    int f() { return b + 1; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Q q = new Q();",
+     "        System.out.println(q.a + \" \" + q.b);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "member-init-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 3",
+    "correct": true
+   },
+   {
+    "text": "4 3",
+    "misconception": "java-init-after-ctor",
+    "whyWrong": "Field initialisers run one by one, top to bottom. When a's initialiser calls f(), b still has its default value 0."
+   },
+   {
+    "text": "Compile error: illegal forward reference to b",
+    "misconception": "concept-confusion",
+    "whyWrong": "javac rejects a forward reference only when the field is named directly in an initialiser; reading it inside a method is allowed."
+   },
+   {
+    "text": "0 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "f() does run and returns b + 1 = 0 + 1."
+   }
+  ],
+  "explanation": "Before any initialiser runs, every field holds its default (0). a = f() runs first and reads b = 0, so a = 1. Then b = 3."
+ },
+ {
+  "id": "oop-ct-024",
+  "subconcepts": [
+   "member-init-order",
+   "initializer-list"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Part {",
+     "    Part(char c) { std::cout << c; }",
+     "};",
+     "struct Car {",
+     "    Part engine;",
+     "    Part wheel;",
+     "    Car() : engine('e'), wheel('w') { std::cout << \"C\"; }",
+     "    Car(char x) : engine(x), wheel(x) { std::cout << \"K\"; }",
+     "};",
+     "int main() {",
+     "    Car a;",
+     "    std::cout << \"|\";",
+     "    Car b('z');",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "initializer-list"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "ewC|zzK",
+    "correct": true
+   },
+   {
+    "text": "Cew|Kzz",
+    "misconception": "member-after-body",
+    "whyWrong": "Members are constructed BEFORE the constructor body runs, so the body's output comes last."
+   },
+   {
+    "text": "ewC|K",
+    "misconception": "concept-confusion",
+    "whyWrong": "The second constructor also initialises both members, each from x, printing z twice."
+   },
+   {
+    "text": "ewC|ewK",
+    "misconception": "ctor-chain-auto",
+    "whyWrong": "Car(char) does not run Car(); its own initializer list builds both members from x."
+   }
+  ],
+  "explanation": "For each Car, the members are built first, in declaration order (engine, then wheel), with the arguments from the initializer list. Then the constructor body runs."
+ },
+ {
+  "id": "oop-ct-025",
+  "subconcepts": [
+   "parameterized-constructor",
+   "default-constructor"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "What are b.w and b.h right after b is constructed?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Box {",
+     "    int w, h;",
+     "    Box() { w = 1; h = 1; }",
+     "    Box(int s) { w = s; h = s; }",
+     "    Box(int a, int b) { w = a; h = b; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Box b = new Box(3);",
+     "        System.out.println(b.w * b.h);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "parameterized-constructor"
+    },
+    "verifyCode": [
+     "class Box {",
+     "    int w, h;",
+     "    Box() { w = 1; h = 1; }",
+     "    Box(int s) { w = s; h = s; }",
+     "    Box(int a, int b) { w = a; h = b; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Box b = new Box(3);",
+     "        System.out.println(b.w + \" \" + b.h);",
+     "    }",
+     "}"
+    ]
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Box {",
+     "    int w, h;",
+     "    Box() : w(1), h(1) {}",
+     "    Box(int s) : w(s), h(s) {}",
+     "    Box(int a, int b) : w(a), h(b) {}",
+     "};",
+     "int main() {",
+     "    Box b(3);",
+     "    std::cout << b.w * b.h << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "parameterized-constructor"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "struct Box {",
+     "    int w, h;",
+     "    Box() : w(1), h(1) {}",
+     "    Box(int s) : w(s), h(s) {}",
+     "    Box(int a, int b) : w(a), h(b) {}",
+     "};",
+     "int main() {",
+     "    Box b(3);",
+     "    std::cout << b.w << \" \" << b.h << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "3 3",
+    "correct": true
+   },
+   {
+    "text": "3 1",
+    "misconception": "ctor-chain-auto",
+    "whyWrong": "Box(int) does not run Box() first; it sets both fields itself."
+   },
+   {
+    "text": "1 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "One argument selects Box(int s), not the no-argument constructor."
+   },
+   {
+    "text": "3 0",
+    "misconception": "concept-confusion",
+    "whyWrong": "Box(int s) sets h as well as w."
+   }
+  ],
+  "explanation": "The call with one int matches Box(int s), which sets w = h = 3. Only that constructor runs.",
+  "watchedVars": [
+   "b.w",
+   "b.h"
+  ]
+ },
+ {
+  "id": "oop-ct-026",
+  "subconcepts": [
+   "member-init-order",
+   "parameterized-constructor"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "For new C(3), what is x right after the call this() returns?",
+  "variants": {
+   "java": {
+    "code": [
+     "class C {",
+     "    int x = 5;",
+     "    { x *= 2; }",
+     "    C() { x += 1; }",
+     "    C(int v) {",
+     "        this();",
+     "        x += v;",
+     "    }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        C c = new C(3);",
+     "        System.out.println(c.x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "member-init-order",
+     "6": "parameterized-constructor"
+    },
+    "verifyCode": [
+     "class C {",
+     "    int x = 5;",
+     "    { x *= 2; }",
+     "    C() { x += 1; }",
+     "    C(int v) {",
+     "        this();",
+     "        System.out.println(x);",
+     "        x += v;",
+     "    }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        new C(3);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "11",
+    "correct": true
+   },
+   {
+    "text": "6",
+    "misconception": "java-init-after-ctor",
+    "whyWrong": "The field initialiser and the instance block run BEFORE the constructor body: 5, then 10, then C() adds 1."
+   },
+   {
+    "text": "22",
+    "misconception": "init-runs-per-ctor",
+    "whyWrong": "Initialisers run once per object, in the constructor that does not start with this(...). C(int) delegates, so they do not run again."
+   },
+   {
+    "text": "14",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the final value, after x += v."
+   }
+  ],
+  "explanation": "C(int) starts with this(), so C() does the initialising: x = 5, the block doubles it to 10, C()'s body adds 1 → 11. Back in C(int), x += 3 gives 14.",
+  "watchedVars": [
+   "x"
+  ]
+ },
+ {
+  "id": "oop-ct-027",
+  "subconcepts": [
+   "parameterized-constructor"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The program should print 25, but it fails (it does not compile, or stops with TypeError). What is wrong?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Box {",
+     "    int size;",
+     "    void Box(int s) { size = s; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Box b = new Box(5);",
+     "        System.out.println(b.size * b.size);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "parameterized-constructor"
+    },
+    "bugLine": 3
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "class Box {",
+     "public:",
+     "    int size;",
+     "    void Box(int s) { size = s; }",
+     "};",
+     "int main() {",
+     "    Box b(5);",
+     "    std::cout << b.size * b.size << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "parameterized-constructor"
+    },
+    "bugLine": 5
+   },
+   "python": {
+    "code": [
+     "class Box:",
+     "    def __int__(self, s):",
+     "        self.size = s",
+     "",
+     "b = Box(5)",
+     "print(b.size * b.size)"
+    ],
+    "lineTags": {
+     "2": "parameterized-constructor"
+    },
+    "bugLine": 2
+   }
+  },
+  "options": [
+   {
+    "text": "The intended constructor is written as an ordinary method (a void return type, or __int__ instead of __init__), so nothing accepts Box(5)",
+    "correct": true
+   },
+   {
+    "text": "Box also needs a no-argument constructor",
+    "misconception": "implicit-default-kept",
+    "whyWrong": "Box(5) passes an argument; a no-argument constructor would not match it."
+   },
+   {
+    "text": "size must be given a value where it is declared",
+    "misconception": "concept-confusion",
+    "whyWrong": "The constructor is meant to set it; the problem is that there is no such constructor."
+   },
+   {
+    "text": "The constructor must return the new object",
+    "misconception": "init-return-allowed",
+    "whyWrong": "Constructors (and __init__) return nothing; declaring a return type is exactly what breaks it."
+   }
+  ],
+  "explanation": "A constructor has the class's name and no return type (Python: exactly __init__). With void, Java treats it as a method and C++ rejects it; Python's __int__ is just another method, so Box(5) has no matching initialiser.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "25",
+   "fixed": {
+    "java": [
+     "class Box {",
+     "    int size;",
+     "    Box(int s) { size = s; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Box b = new Box(5);",
+     "        System.out.println(b.size * b.size);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "class Box {",
+     "public:",
+     "    int size;",
+     "    Box(int s) { size = s; }",
+     "};",
+     "int main() {",
+     "    Box b(5);",
+     "    std::cout << b.size * b.size << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "python": [
+     "class Box:",
+     "    def __init__(self, s):",
+     "        self.size = s",
+     "",
+     "b = Box(5)",
+     "print(b.size * b.size)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "oop-ct-028",
+  "subconcepts": [
+   "copy-constructor"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "b should start as a copy of a, so the program should print 5 6. It prints 5 1. What is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "class Tally {",
+     "    int total;",
+     "    std::string name;",
+     "public:",
+     "    Tally(const std::string &n) : total(0), name(n) {}",
+     "    Tally(const Tally &o) : total(0), name(o.name) {}",
+     "    void add(int v) { total += v; }",
+     "    int get() const { return total; }",
+     "};",
+     "int main() {",
+     "    Tally a(\"x\");",
+     "    a.add(5);",
+     "    Tally b = a;",
+     "    b.add(1);",
+     "    std::cout << a.get() << \" \" << b.get() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "copy-constructor"
+    },
+    "bugLine": 8
+   },
+   "java": {
+    "code": [
+     "class Tally {",
+     "    private int total;",
+     "    private String name;",
+     "    Tally(String n) { name = n; }",
+     "    Tally(Tally o) { name = o.name; }",
+     "    void add(int v) { total += v; }",
+     "    int get() { return total; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Tally a = new Tally(\"x\");",
+     "        a.add(5);",
+     "        Tally b = new Tally(a);",
+     "        b.add(1);",
+     "        System.out.println(a.get() + \" \" + b.get());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "copy-constructor"
+    },
+    "bugLine": 5
+   }
+  },
+  "options": [
+   {
+    "text": "The copy constructor copies name but not total, so the copy starts again from 0",
+    "correct": true
+   },
+   {
+    "text": "Making b from a is an assignment, so an assignment operator must be written",
+    "misconception": "copy-vs-assignment",
+    "whyWrong": "Tally b = a (C++) and new Tally(a) (Java) create a NEW object, so the copy constructor runs."
+   },
+   {
+    "text": "b shares a's data, so b.add(1) changed a as well",
+    "misconception": "cpp-assign-copies-reference",
+    "whyWrong": "a still prints 5: the objects are separate. b is only missing the copied total."
+   },
+   {
+    "text": "A copy constructor must take its parameter by value",
+    "misconception": "concept-confusion",
+    "whyWrong": "In C++ a by-value parameter would itself need a copy, an endless recursion; it must be a reference."
+   }
+  ],
+  "explanation": "A user-written copy constructor copies only what it is told to. Copying total as well gives b = 5, and after b.add(1) it is 6.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "5 6",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "class Tally {",
+     "    int total;",
+     "    std::string name;",
+     "public:",
+     "    Tally(const std::string &n) : total(0), name(n) {}",
+     "    Tally(const Tally &o) : total(o.total), name(o.name) {}",
+     "    void add(int v) { total += v; }",
+     "    int get() const { return total; }",
+     "};",
+     "int main() {",
+     "    Tally a(\"x\");",
+     "    a.add(5);",
+     "    Tally b = a;",
+     "    b.add(1);",
+     "    std::cout << a.get() << \" \" << b.get() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "class Tally {",
+     "    private int total;",
+     "    private String name;",
+     "    Tally(String n) { name = n; }",
+     "    Tally(Tally o) { name = o.name; total = o.total; }",
+     "    void add(int v) { total += v; }",
+     "    int get() { return total; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Tally a = new Tally(\"x\");",
+     "        a.add(5);",
+     "        Tally b = new Tally(a);",
+     "        b.add(1);",
+     "        System.out.println(a.get() + \" \" + b.get());",
+     "    }",
+     "}"
+    ]
+   }
+  }
+ },
+ {
+  "id": "oop-ct-029",
+  "subconcepts": [
+   "parameterized-constructor"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Which constructor is valid Java and lets the program print 5?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Box {",
+     "    int size;",
+     "    // constructor ?",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Box(5).size);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "1": "parameterized-constructor"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "Box(int s) { size = s; }",
+    "correct": true,
+    "code": {
+     "java": [
+      "class Box {",
+      "    int size;",
+      "    Box(int s) { size = s; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Box(5).size);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "void Box(int s) { size = s; }",
+    "misconception": "ctor-declared-as-method",
+    "whyWrong": "With a return type this is an ordinary method named Box, so new Box(5) finds no constructor.",
+    "code": {
+     "java": [
+      "class Box {",
+      "    int size;",
+      "    void Box(int s) { size = s; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Box(5).size);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Box(int s) : size(s) {}",
+    "misconception": "concept-confusion",
+    "whyWrong": "The member initializer list is C++ syntax; Java assigns fields in the body.",
+    "code": {
+     "java": [
+      "class Box {",
+      "    int size;",
+      "    Box(int s) : size(s) {}",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Box(5).size);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "constructor Box(int s) { size = s; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "Java has no constructor keyword; a constructor is simply named after its class.",
+    "code": {
+     "java": [
+      "class Box {",
+      "    int size;",
+      "    constructor Box(int s) { size = s; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Box(5).size);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "A Java constructor has the class's name, a parameter list and no return type."
+ },
+ {
+  "id": "oop-ct-030",
+  "subconcepts": [
+   "initializer-list",
+   "parameterized-constructor"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Which one-argument constructor compiles and makes Rect r(3) a 3 × 3 rectangle, so that the program prints 9?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Rect {",
+     "    int w, h;",
+     "    Rect(int a, int b) : w(a), h(b) {}",
+     "    // one-argument constructor ?",
+     "};",
+     "int main() {",
+     "    Rect r(3);",
+     "    std::cout << r.w * r.h << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "initializer-list"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "Rect(int s) : Rect(s, s) {}",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct Rect {",
+      "    int w, h;",
+      "    Rect(int a, int b) : w(a), h(b) {}",
+      "    Rect(int s) : Rect(s, s) {}",
+      "};",
+      "int main() {",
+      "    Rect r(3);",
+      "    std::cout << r.w * r.h << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Rect(int s) { this(s, s); }",
+    "misconception": "concept-confusion",
+    "whyWrong": "this(…) as a call is Java syntax; in C++ this is a pointer and cannot be called.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct Rect {",
+      "    int w, h;",
+      "    Rect(int a, int b) : w(a), h(b) {}",
+      "    Rect(int s) { this(s, s); }",
+      "};",
+      "int main() {",
+      "    Rect r(3);",
+      "    std::cout << r.w * r.h << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Rect(int s) : this(s, s) {}",
+    "misconception": "concept-confusion",
+    "whyWrong": "A delegating constructor names the CLASS in the initializer list: Rect(s, s).",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct Rect {",
+      "    int w, h;",
+      "    Rect(int a, int b) : w(a), h(b) {}",
+      "    Rect(int s) : this(s, s) {}",
+      "};",
+      "int main() {",
+      "    Rect r(3);",
+      "    std::cout << r.w * r.h << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Rect(int s) : Rect(s, s), w(s) {}",
+    "misconception": "concept-confusion",
+    "whyWrong": "When a constructor delegates, the delegation must be its only member initializer.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct Rect {",
+      "    int w, h;",
+      "    Rect(int a, int b) : w(a), h(b) {}",
+      "    Rect(int s) : Rect(s, s), w(s) {}",
+      "};",
+      "int main() {",
+      "    Rect r(3);",
+      "    std::cout << r.w * r.h << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "C++11 delegating constructors put the target constructor in the initializer list, alone: Rect(int s) : Rect(s, s) {}."
+ },
+ {
+  "id": "oop-ct-031",
+  "subconcepts": [
+   "initializer-list"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Which completion of the Temp constructor compiles and makes the program print 4 10?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "class Temp {",
+     "    const int lo;",
+     "    int hi;",
+     "public:",
+     "    Temp(int a) /*__BLANK__*/",
+     "    int low() const { return lo; }",
+     "    int span() const { return hi - lo; }",
+     "};",
+     "int main() {",
+     "    Temp t(4);",
+     "    std::cout << t.low() << \" \" << t.span() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "initializer-list"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "4 10"
+  },
+  "options": [
+   {
+    "text": ": lo(a), hi(a + 10) {}",
+    "correct": true,
+    "code": {
+     "cpp": ": lo(a), hi(a + 10) {}"
+    }
+   },
+   {
+    "text": "{ lo = a; hi = a + 10; }",
+    "misconception": "const-member-assigned",
+    "whyWrong": "lo is const: it must be initialised in the initializer list and cannot be assigned in the body.",
+    "code": {
+     "cpp": "{ lo = a; hi = a + 10; }"
+    }
+   },
+   {
+    "text": ": lo(a), hi(lo) {}",
+    "misconception": "concept-confusion",
+    "whyWrong": "That compiles, but hi gets lo's value, 4, so span() is 0.",
+    "code": {
+     "cpp": ": lo(a), hi(lo) {}"
+    }
+   },
+   {
+    "text": ": Temp(a, a + 10) {}",
+    "misconception": "concept-confusion",
+    "whyWrong": "Delegation needs a Temp(int, int) constructor, and there is none.",
+    "code": {
+     "cpp": ": Temp(a, a + 10) {}"
+    }
+   }
+  ],
+  "explanation": "Const members (and references) can only be initialised, so they must appear in the member initializer list: lo(a), hi(a + 10)."
+ },
+ {
+  "id": "oop-ct-032",
+  "subconcepts": [
+   "default-constructor",
+   "parameterized-constructor"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which line completes Bag so that the program prints 1 1?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Bag:",
+     "    /*__BLANK__*/",
+     "        self.items = [] if items is None else items",
+     "",
+     "    def add(self, x):",
+     "        self.items.append(x)",
+     "",
+     "a = Bag()",
+     "a.add(1)",
+     "b = Bag()",
+     "b.add(2)",
+     "print(len(a.items), len(b.items))"
+    ],
+    "lineTags": {
+     "3": "parameterized-constructor"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 1"
+  },
+  "options": [
+   {
+    "text": "def __init__(self, items=None):",
+    "correct": true,
+    "code": {
+     "python": "def __init__(self, items=None):"
+    }
+   },
+   {
+    "text": "def __init__(self, items=[]):",
+    "misconception": "mutable-default-fresh",
+    "whyWrong": "The default list is created once, when def runs. Both Bags store that same list, so the program prints 2 2.",
+    "code": {
+     "python": "def __init__(self, items=[]):"
+    }
+   },
+   {
+    "text": "def __init__(self, items):",
+    "misconception": "concept-confusion",
+    "whyWrong": "Bag() passes no argument, and a parameter without a default is required: TypeError.",
+    "code": {
+     "python": "def __init__(self, items):"
+    }
+   },
+   {
+    "text": "def __init__(items=None):",
+    "misconception": "concept-confusion",
+    "whyWrong": "The first parameter receives the object; without self, Bag() makes items the object and self.items fails with NameError.",
+    "code": {
+     "python": "def __init__(items=None):"
+    }
+   }
+  ],
+  "explanation": "None as the default, with a fresh [] made inside __init__, gives each Bag its own list. A [] default would be shared by every call."
+ },
+ {
+  "id": "oop-ct-033",
+  "subconcepts": [
+   "parameterized-constructor"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which line completes Box(int s) so that new Box(4) is a 4 × 4 box and the program prints 16?",
+  "variants": {
+   "java": {
+    "code": [
+     "class Box {",
+     "    int w, h;",
+     "    Box(int w, int h) { this.w = w; this.h = h; }",
+     "    Box(int s) {",
+     "        /*__BLANK__*/",
+     "    }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Box b = new Box(4);",
+     "        System.out.println(b.w * b.h);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "parameterized-constructor"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "16"
+  },
+  "options": [
+   {
+    "text": "this(s, s);",
+    "correct": true,
+    "code": {
+     "java": "this(s, s);"
+    }
+   },
+   {
+    "text": "new Box(s, s);",
+    "misconception": "concept-confusion",
+    "whyWrong": "That builds a second, separate Box and throws it away; this one keeps w = h = 0, so 0 is printed.",
+    "code": {
+     "java": "new Box(s, s);"
+    }
+   },
+   {
+    "text": "Box(s, s);",
+    "misconception": "concept-confusion",
+    "whyWrong": "A constructor cannot be called by name like a method; this does not compile.",
+    "code": {
+     "java": "Box(s, s);"
+    }
+   },
+   {
+    "text": "super(s, s);",
+    "misconception": "concept-confusion",
+    "whyWrong": "super(…) calls the superclass (Object) constructor, which takes no arguments: compile error.",
+    "code": {
+     "java": "super(s, s);"
+    }
+   }
+  ],
+  "explanation": "this(s, s) as the first statement runs the two-argument constructor on the same object."
+ },
+ {
+  "id": "oop-ct-034",
+  "subconcepts": [
+   "default-constructor",
+   "parameterized-constructor"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Which definition of __init__ makes the program print exactly the same?",
+  "variants": {
+   "python": {
+    "code": [
+     "class P:",
+     "    def __init__(self, x=0, y=0): self.x = x; self.y = y",
+     "",
+     "print(P().x, P(3).x, P(3, 4).y)"
+    ],
+    "lineTags": {
+     "4": "parameterized-constructor"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "def __init__(self, x=0, y=0): self.x, self.y = x, y",
+    "correct": true,
+    "code": {
+     "python": [
+      "class P:",
+      "    def __init__(self, x=0, y=0): self.x, self.y = x, y",
+      "",
+      "print(P().x, P(3).x, P(3, 4).y)"
+     ]
+    }
+   },
+   {
+    "text": "def __init__(self, x, y=0): self.x, self.y = x, y",
+    "misconception": "implicit-default-kept",
+    "whyWrong": "x has no default, so P() with no arguments raises TypeError.",
+    "code": {
+     "python": [
+      "class P:",
+      "    def __init__(self, x, y=0): self.x, self.y = x, y",
+      "",
+      "print(P().x, P(3).x, P(3, 4).y)"
+     ]
+    }
+   },
+   {
+    "text": "def __init__(self, x=0, y=0): x, y = self.x, self.y",
+    "misconception": "concept-confusion",
+    "whyWrong": "That reads the attributes instead of setting them, and they do not exist yet: AttributeError.",
+    "code": {
+     "python": [
+      "class P:",
+      "    def __init__(self, x=0, y=0): x, y = self.x, self.y",
+      "",
+      "print(P().x, P(3).x, P(3, 4).y)"
+     ]
+    }
+   },
+   {
+    "text": "def __init__(self, x=0, y=x): self.x, self.y = x, y",
+    "misconception": "concept-confusion",
+    "whyWrong": "Defaults are evaluated when def runs, where x is not defined: NameError.",
+    "code": {
+     "python": [
+      "class P:",
+      "    def __init__(self, x=0, y=x): self.x, self.y = x, y",
+      "",
+      "print(P().x, P(3).x, P(3, 4).y)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Default parameter values make one __init__ serve P(), P(3) and P(3, 4). Tuple assignment sets both attributes just like two statements."
+ },
+ {
+  "id": "oop-ct-035",
+  "subconcepts": [
+   "copy-constructor"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Which line, in place of T b = a;, makes the program print exactly the same?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct T {",
+     "    static int copies;",
+     "    int v = 1;",
+     "    T() {}",
+     "    T(const T &o) : v(o.v) { copies++; }",
+     "    T &operator=(const T &o) { v = o.v * 10; return *this; }",
+     "};",
+     "int T::copies = 0;",
+     "int main() {",
+     "    T a;",
+     "    a.v = 7;",
+     "    T b = a;",
+     "    std::cout << b.v << \" \" << T::copies << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "copy-constructor"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "T b(a);",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct T {",
+      "    static int copies;",
+      "    int v = 1;",
+      "    T() {}",
+      "    T(const T &o) : v(o.v) { copies++; }",
+      "    T &operator=(const T &o) { v = o.v * 10; return *this; }",
+      "};",
+      "int T::copies = 0;",
+      "int main() {",
+      "    T a;",
+      "    a.v = 7;",
+      "    T b(a);",
+      "    std::cout << b.v << \" \" << T::copies << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "T b; b = a;",
+    "misconception": "copy-vs-assignment",
+    "whyWrong": "That default-constructs b and then ASSIGNS, which runs operator=: 70 0.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct T {",
+      "    static int copies;",
+      "    int v = 1;",
+      "    T() {}",
+      "    T(const T &o) : v(o.v) { copies++; }",
+      "    T &operator=(const T &o) { v = o.v * 10; return *this; }",
+      "};",
+      "int T::copies = 0;",
+      "int main() {",
+      "    T a;",
+      "    a.v = 7;",
+      "    T b; b = a;",
+      "    std::cout << b.v << \" \" << T::copies << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "const T &b = a;",
+    "misconception": "ref-param-copied",
+    "whyWrong": "Binding a reference creates no object, so no copy is counted: 7 0.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct T {",
+      "    static int copies;",
+      "    int v = 1;",
+      "    T() {}",
+      "    T(const T &o) : v(o.v) { copies++; }",
+      "    T &operator=(const T &o) { v = o.v * 10; return *this; }",
+      "};",
+      "int T::copies = 0;",
+      "int main() {",
+      "    T a;",
+      "    a.v = 7;",
+      "    const T &b = a;",
+      "    std::cout << b.v << \" \" << T::copies << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "T b = T();",
+    "misconception": "concept-confusion",
+    "whyWrong": "That initialises b from a fresh T, not from a: 1 0.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct T {",
+      "    static int copies;",
+      "    int v = 1;",
+      "    T() {}",
+      "    T(const T &o) : v(o.v) { copies++; }",
+      "    T &operator=(const T &o) { v = o.v * 10; return *this; }",
+      "};",
+      "int T::copies = 0;",
+      "int main() {",
+      "    T a;",
+      "    a.v = 7;",
+      "    T b = T();",
+      "    std::cout << b.v << \" \" << T::copies << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "T b = a and T b(a) are both copy construction: one call to the copy constructor, b.v = 7."
+ },
+ {
+  "id": "oop-ct-036",
+  "subconcepts": [
+   "parameterized-constructor",
+   "default-constructor"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Which C(int v) makes the program print exactly the same?",
+  "variants": {
+   "java": {
+    "code": [
+     "class C {",
+     "    int x;",
+     "    C() { x = 5; }",
+     "    C(int v) { this(); x += v; }",
+     "}",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new C(3).x + \" \" + new C().x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "default-constructor"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "C(int v) { x = 5 + v; }",
+    "correct": true,
+    "code": {
+     "java": [
+      "class C {",
+      "    int x;",
+      "    C() { x = 5; }",
+      "    C(int v) { x = 5 + v; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new C(3).x + \" \" + new C().x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "C(int v) { x += v; }",
+    "misconception": "ctor-chain-auto",
+    "whyWrong": "C() does not run on its own before C(int); x starts at 0, so new C(3).x is 3.",
+    "code": {
+     "java": [
+      "class C {",
+      "    int x;",
+      "    C() { x = 5; }",
+      "    C(int v) { x += v; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new C(3).x + \" \" + new C().x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "C(int v) { x += v; this(); }",
+    "misconception": "super-ctor-not-first",
+    "whyWrong": "A call to this(...) must be the first statement of a constructor; this does not compile.",
+    "code": {
+     "java": [
+      "class C {",
+      "    int x;",
+      "    C() { x = 5; }",
+      "    C(int v) { x += v; this(); }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new C(3).x + \" \" + new C().x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "C(int v) { new C(); x += v; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "new C() builds another object; this one still starts at 0, giving 3.",
+    "code": {
+     "java": [
+      "class C {",
+      "    int x;",
+      "    C() { x = 5; }",
+      "    C(int v) { new C(); x += v; }",
+      "}",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new C(3).x + \" \" + new C().x);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "this() runs C() on the same object first (x = 5), then x += v gives 8. Writing x = 5 + v directly has the same effect."
+ },
+ {
+  "id": "oop-ct-037",
+  "subconcepts": [
+   "implicit-default-lost"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "What happens when this program is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Dot {",
+     "    int v;",
+     "    Dot(int x) : v(x) {}",
+     "};",
+     "int main() {",
+     "    Dot arr[3];",
+     "    std::cout << arr[0].v << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "implicit-default-lost"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error",
+    "correct": true
+   },
+   {
+    "text": "It prints 0",
+    "misconception": "object-array-construction",
+    "whyWrong": "Each of the three elements must be constructed, and Dot has no constructor that takes no arguments."
+   },
+   {
+    "text": "It compiles, then crashes when arr[0].v is read",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The missing default constructor is found by the compiler."
+   }
+  ],
+  "explanation": "Dot(int) removes the implicit default constructor, so Dot arr[3] cannot build its elements. Dot arr[3] = {1, 2, 3} would compile."
+ },
+ {
+  "id": "oop-ct-038",
+  "subconcepts": [
+   "parameterized-constructor"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "What happens when this program runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class P:",
+     "    def __init__(self):",
+     "        self.k = \"none\"",
+     "",
+     "    def __init__(self, k):",
+     "        self.k = k",
+     "",
+     "print(P(\"a\").k)",
+     "print(P().k)"
+    ],
+    "lineTags": {
+     "5": "parameterized-constructor"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints a, then stops with TypeError",
+    "correct": true
+   },
+   {
+    "text": "It prints a and then none",
+    "misconception": "python-overload-init",
+    "whyWrong": "Python has no overloading: the second def __init__ replaces the first, so P() lacks the argument k."
+   },
+   {
+    "text": "SyntaxError: __init__ is defined twice",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "Defining a name twice is legal; the later definition simply wins."
+   }
+  ],
+  "explanation": "The class body binds __init__ twice; only the one taking k survives. P(\"a\") works, P() raises TypeError: missing argument 'k'. Use a default (k=\"none\") instead."
+ }
+]

@@ -1,0 +1,2687 @@
+[
+ {
+  "id": "dia-011",
+  "subconcepts": [
+   "diamond-ctor-count",
+   "diamond-problem"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "After one D object has been built, what is A's counter made?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    static int made;",
+     "    A() { made++; }",
+     "};",
+     "int A::made = 0;",
+     "struct B : A {};",
+     "struct C : A {};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    (void)d;",
+     "    std::cout << \"built\" << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "diamond-problem"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "struct A {",
+     "    static int made;",
+     "    A() { made++; }",
+     "};",
+     "int A::made = 0;",
+     "struct B : A {};",
+     "struct C : A {};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    (void)d;",
+     "    std::cout << A::made << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "class A:",
+     "    made = 0",
+     "    def __init__(self):",
+     "        A.made += 1",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        A.__init__(self)",
+     "",
+     "class C(A):",
+     "    def __init__(self):",
+     "        A.__init__(self)",
+     "",
+     "class D(B, C):",
+     "    def __init__(self):",
+     "        B.__init__(self)",
+     "        C.__init__(self)",
+     "",
+     "d = D()",
+     "print(\"built\")"
+    ],
+    "lineTags": {
+     "17": "diamond-ctor-count"
+    },
+    "verifyCode": [
+     "class A:",
+     "    made = 0",
+     "    def __init__(self):",
+     "        A.made += 1",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        A.__init__(self)",
+     "",
+     "class C(A):",
+     "    def __init__(self):",
+     "        A.__init__(self)",
+     "",
+     "class D(B, C):",
+     "    def __init__(self):",
+     "        B.__init__(self)",
+     "        C.__init__(self)",
+     "",
+     "d = D()",
+     "print(A.made)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "2",
+    "correct": true
+   },
+   {
+    "text": "1",
+    "misconception": "diamond-single-copy-assumed",
+    "whyWrong": "Each path builds its own A: in C++ D holds two A subobjects; in Python both B and C call A.__init__ by name."
+   },
+   {
+    "text": "3",
+    "misconception": "concept-confusion",
+    "whyWrong": "D does not build an A of its own; only B's part and C's part do."
+   },
+   {
+    "text": "0",
+    "misconception": "concept-confusion",
+    "whyWrong": "Building D builds its bases, and each base builds its A."
+   }
+  ],
+  "explanation": "Without sharing, the A part is built once through B and once through C. (C++: no virtual inheritance; Python: each class names A directly.)",
+  "watchedVars": [
+   "made"
+  ]
+ },
+ {
+  "id": "dia-012",
+  "subconcepts": [
+   "virtual-base-class",
+   "diamond-ctor-count"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "One Copier and one Printer are created. What is the Device counter inits after both exist?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Device {",
+     "    static int inits;",
+     "    int id;",
+     "    Device() : id(inits) { inits++; }",
+     "};",
+     "int Device::inits = 0;",
+     "struct Scanner : virtual Device {",
+     "};",
+     "struct Printer : virtual Device {",
+     "};",
+     "struct Copier : Scanner, Printer {};",
+     "int main() {",
+     "    Copier unit;",
+     "    Printer other;",
+     "    std::cout << unit.id + other.id << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "virtual-base-class"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "struct Device {",
+     "    static int inits;",
+     "    int id;",
+     "    Device() : id(inits) { inits++; }",
+     "};",
+     "int Device::inits = 0;",
+     "struct Scanner : virtual Device {",
+     "};",
+     "struct Printer : virtual Device {",
+     "};",
+     "struct Copier : Scanner, Printer {};",
+     "int main() {",
+     "    Copier unit;",
+     "    Printer other;",
+     "    std::cout << Device::inits << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "class Device:",
+     "    inits = 0",
+     "    def __init__(self, **kw):",
+     "        Device.inits += 1",
+     "        self.log = []",
+     "",
+     "class Scanner(Device):",
+     "    def __init__(self, **kw):",
+     "        super().__init__(**kw)",
+     "        self.log.append(\"scan\")",
+     "",
+     "class Printer(Device):",
+     "    def __init__(self, **kw):",
+     "        super().__init__(**kw)",
+     "        self.log.append(\"print\")",
+     "",
+     "class Copier(Scanner, Printer):",
+     "    pass",
+     "",
+     "unit = Copier()",
+     "other = Printer()",
+     "print(unit.log, other.log)"
+    ],
+    "lineTags": {
+     "17": "diamond-ctor-count"
+    },
+    "verifyCode": [
+     "class Device:",
+     "    inits = 0",
+     "    def __init__(self, **kw):",
+     "        Device.inits += 1",
+     "        self.log = []",
+     "",
+     "class Scanner(Device):",
+     "    def __init__(self, **kw):",
+     "        super().__init__(**kw)",
+     "        self.log.append(\"scan\")",
+     "",
+     "class Printer(Device):",
+     "    def __init__(self, **kw):",
+     "        super().__init__(**kw)",
+     "        self.log.append(\"print\")",
+     "",
+     "class Copier(Scanner, Printer):",
+     "    pass",
+     "",
+     "unit = Copier()",
+     "other = Printer()",
+     "print(Device.inits)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "2",
+    "correct": true
+   },
+   {
+    "text": "3",
+    "misconception": "virtual-base-ignored",
+    "whyWrong": "The Copier holds ONE shared Device (virtual inheritance in C++, one super() chain in Python), so it adds 1, and the Printer adds 1."
+   },
+   {
+    "text": "1",
+    "misconception": "concept-confusion",
+    "whyWrong": "The separate Printer object has its own Device part, built when it is created."
+   },
+   {
+    "text": "4",
+    "misconception": "diamond-single-copy-assumed",
+    "whyWrong": "Each object builds its Device once: one for the Copier, one for the Printer."
+   }
+  ],
+  "explanation": "C++: Scanner and Printer inherit Device virtually, so a Copier contains one Device, built once; the separate Printer builds its own. Python: Copier's MRO is Copier, Scanner, Printer, Device, and the super() chain reaches Device once. Total: 2.",
+  "watchedVars": [
+   "inits"
+  ]
+ },
+ {
+  "id": "dia-013",
+  "subconcepts": [
+   "diamond-problem",
+   "ambiguous-member"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "What are d.B::x and d.C::x right before the final print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    int x = 0;",
+     "};",
+     "struct B : A {};",
+     "struct C : A {};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    d.B::x = 1;",
+     "    d.C::x = d.B::x + 10;",
+     "    d.B::x *= 3;",
+     "    std::cout << d.B::x + d.C::x << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "ambiguous-member"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "struct A {",
+     "    int x = 0;",
+     "};",
+     "struct B : A {};",
+     "struct C : A {};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    d.B::x = 1;",
+     "    d.C::x = d.B::x + 10;",
+     "    d.B::x *= 3;",
+     "    std::cout << d.B::x << \" \" << d.C::x << std::endl;",
+     "",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "3 11",
+    "correct": true
+   },
+   {
+    "text": "33 33",
+    "misconception": "diamond-single-copy-assumed",
+    "whyWrong": "Without virtual inheritance there are two x's, one in each A subobject; changing B's copy does not change C's."
+   },
+   {
+    "text": "1 11",
+    "misconception": "concept-confusion",
+    "whyWrong": "d.B::x *= 3 runs last and triples B's copy to 3."
+   },
+   {
+    "text": "3 13",
+    "misconception": "concept-confusion",
+    "whyWrong": "C's copy is set once, from B's value AT THAT TIME (1), so it is 11."
+   }
+  ],
+  "explanation": "D holds two A subobjects. B's x: 1, later tripled to 3. C's x: 1 + 10 = 11, and nothing changes it afterwards.",
+  "watchedVars": [
+   "d.B::x",
+   "d.C::x"
+  ]
+ },
+ {
+  "id": "dia-014",
+  "subconcepts": [
+   "virtual-base-class",
+   "diamond-ctor-count"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "When D's constructor body starts (before v *= 2), what is v?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    int v;",
+     "    A() : v(0) {}",
+     "    A(int x) : v(x) {}",
+     "};",
+     "struct B : virtual A {",
+     "    B() : A(1) { v += 10; }",
+     "};",
+     "struct C : virtual A {",
+     "    C() : A(2) { v += 100; }",
+     "};",
+     "struct D : B, C {",
+     "    D() : A(5) {",
+     "        v *= 2;",
+     "    }",
+     "};",
+     "int main() {",
+     "    D d;",
+     "    std::cout << d.v << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "virtual-base-class"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "struct A {",
+     "    int v;",
+     "    A() : v(0) {}",
+     "    A(int x) : v(x) {}",
+     "};",
+     "struct B : virtual A {",
+     "    B() : A(1) { v += 10; }",
+     "};",
+     "struct C : virtual A {",
+     "    C() : A(2) { v += 100; }",
+     "};",
+     "struct D : B, C {",
+     "    D() : A(5) {",
+     "        std::cout << v << std::endl;",
+     "        v *= 2;",
+     "    }",
+     "};",
+     "int main() {",
+     "    D d;",
+     "    (void)d;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "115",
+    "correct": true
+   },
+   {
+    "text": "112",
+    "misconception": "virtual-base-init-by-middle",
+    "whyWrong": "B's A(1) and C's A(2) are ignored when a D is built: the most-derived class initialises the virtual base, here with A(5)."
+   },
+   {
+    "text": "15",
+    "misconception": "virtual-base-ignored",
+    "whyWrong": "There is ONE shared v, so C's body adds 100 to the same v that B's body changed."
+   },
+   {
+    "text": "230",
+    "misconception": "off-by-one-bound",
+    "whyWrong": "That is the final value, after D's body doubles v."
+   }
+  ],
+  "explanation": "A is built first, by D, with 5. B's body: 15. C's body: 115. D's body then doubles it to 230.",
+  "watchedVars": [
+   "v"
+  ]
+ },
+ {
+  "id": "dia-015",
+  "subconcepts": [
+   "ambiguous-member",
+   "diamond-problem"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The program should print 1 but does not compile. Which fix is right?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    int x = 1;",
+     "};",
+     "struct B : A {};",
+     "struct C : A {};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    std::cout << d.x << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "ambiguous-member"
+    },
+    "bugLine": 10
+   }
+  },
+  "options": [
+   {
+    "text": "d.x is ambiguous: D holds two x's (through B and through C), so the line must name one, for example d.B::x",
+    "correct": true
+   },
+   {
+    "text": "x must be declared public",
+    "misconception": "concept-confusion",
+    "whyWrong": "Members of a struct are already public; the compiler complains about ambiguity, not access."
+   },
+   {
+    "text": "A needs a constructor that sets x",
+    "misconception": "concept-confusion",
+    "whyWrong": "x already has a default value; the problem is that there are two of them."
+   },
+   {
+    "text": "D must be declared as struct D : virtual B, virtual C",
+    "misconception": "virtual-one-side-enough",
+    "whyWrong": "virtual must go on the inheritance of A (B : virtual A, C : virtual A); making B and C virtual bases of D still leaves two A's."
+   }
+  ],
+  "explanation": "Without virtual inheritance, D has an A inside its B part and another inside its C part. d.x could mean either; d.B::x picks one.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "struct A {",
+     "    int x = 1;",
+     "};",
+     "struct B : A {};",
+     "struct C : A {};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    std::cout << d.B::x << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  }
+ },
+ {
+  "id": "dia-016",
+  "subconcepts": [
+   "virtual-base-class",
+   "diamond-ctor-count"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "D should contain a single shared A, so the program should print 1. It prints 2. What is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    static int made;",
+     "    A() { made++; }",
+     "};",
+     "int A::made = 0;",
+     "struct B : virtual A {};",
+     "struct C : A {};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    (void)d;",
+     "    std::cout << A::made << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "virtual-base-class"
+    },
+    "bugLine": 8
+   }
+  },
+  "options": [
+   {
+    "text": "C inherits A non-virtually, so D still gets a second A; C must also inherit virtual A",
+    "correct": true
+   },
+   {
+    "text": "D must inherit its bases virtually: struct D : virtual B, virtual C",
+    "misconception": "virtual-one-side-enough",
+    "whyWrong": "Sharing is decided on the edges to A. D's B and C parts are already single; it is A that is duplicated."
+   },
+   {
+    "text": "The counter is wrong: one virtual path already makes A shared",
+    "misconception": "virtual-one-side-enough",
+    "whyWrong": "Only the paths marked virtual share their A. C's path builds a separate one, so 2 is right for this code."
+   },
+   {
+    "text": "A must have a virtual destructor",
+    "misconception": "concept-confusion",
+    "whyWrong": "A virtual destructor affects deletion through pointers, not how many A subobjects exist."
+   }
+  ],
+  "explanation": "Every path to A that should share it must say virtual. With B virtual and C not, D has one shared A (via B) plus C's own A.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "struct A {",
+     "    static int made;",
+     "    A() { made++; }",
+     "};",
+     "int A::made = 0;",
+     "struct B : virtual A {};",
+     "struct C : virtual A {};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    (void)d;",
+     "    std::cout << A::made << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  }
+ },
+ {
+  "id": "dia-017",
+  "subconcepts": [
+   "diamond-ctor-count",
+   "diamond-problem"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "A's __init__ should run once per D, so the program should print 1. It prints 2. What is wrong?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    made = 0",
+     "    def __init__(self):",
+     "        A.made += 1",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "",
+     "class C(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "",
+     "class D(B, C):",
+     "    def __init__(self):",
+     "        B.__init__(self); C.__init__(self)",
+     "",
+     "D()",
+     "print(A.made)"
+    ],
+    "lineTags": {
+     "16": "diamond-ctor-count"
+    },
+    "bugLine": 16
+   }
+  },
+  "options": [
+   {
+    "text": "B's super() already passes on to C (and then A); calling C.__init__ as well runs C and A a second time. D should call super().__init__() once",
+    "correct": true
+   },
+   {
+    "text": "B and C should call A.__init__(self) by name instead of super()",
+    "misconception": "super-is-parent",
+    "whyWrong": "Then each of B and C runs A, and A still runs twice."
+   },
+   {
+    "text": "D should list C before B",
+    "misconception": "mro-right-to-left",
+    "whyWrong": "The order changes which runs first, but D still calls both, so A still runs twice."
+   },
+   {
+    "text": "A should remember that it has already run and skip the second call",
+    "misconception": "concept-confusion",
+    "whyWrong": "That hides the symptom; the cooperative super() chain already visits A exactly once."
+   }
+  ],
+  "explanation": "D's MRO is D, B, C, A. One super().__init__() in D starts a chain that runs B, C and A once each. Calling B and C by name starts the chain twice.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1",
+   "fixed": {
+    "python": [
+     "class A:",
+     "    made = 0",
+     "    def __init__(self):",
+     "        A.made += 1",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "",
+     "class C(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "",
+     "class D(B, C):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "",
+     "D()",
+     "print(A.made)"
+    ]
+   }
+  }
+ },
+ {
+  "id": "dia-018",
+  "subconcepts": [
+   "virtual-base-class",
+   "diamond-ctor-count"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "D d(7) should give the shared A the value 7, so the program should print 7. It prints 0. What is wrong?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    int v;",
+     "    A() : v(0) {}",
+     "    A(int x) : v(x) {}",
+     "};",
+     "struct B : virtual A {",
+     "    B(int x) : A(x) {}",
+     "};",
+     "struct C : virtual A {",
+     "    C(int x) : A(x) {}",
+     "};",
+     "struct D : B, C {",
+     "    D(int x) : B(x), C(x) {}",
+     "};",
+     "int main() {",
+     "    D d(7);",
+     "    std::cout << d.v << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "virtual-base-class"
+    },
+    "bugLine": 14
+   }
+  },
+  "options": [
+   {
+    "text": "With virtual inheritance the most-derived class initialises A; B's and C's A(x) are skipped, so D must call A(x) itself",
+    "correct": true
+   },
+   {
+    "text": "C's A(x) overwrites B's, so only B should pass x on",
+    "misconception": "virtual-base-init-by-middle",
+    "whyWrong": "Neither B's nor C's initializer for A is used when a D is built; A gets its default constructor."
+   },
+   {
+    "text": "B and C pass x twice, so A needs a constructor taking two values",
+    "misconception": "virtual-base-ignored",
+    "whyWrong": "There is a single shared A, built once, and B's and C's initializers for it are not used."
+   },
+   {
+    "text": "A's default constructor must be removed",
+    "misconception": "concept-confusion",
+    "whyWrong": "Then D would not compile: it never names an A constructor, and there would be no default to fall back on."
+   }
+  ],
+  "explanation": "For a virtual base, only the initializer in the most-derived class's constructor counts. D names none, so A() runs and v = 0. Adding A(x) to D gives 7.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "7",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "struct A {",
+     "    int v;",
+     "    A() : v(0) {}",
+     "    A(int x) : v(x) {}",
+     "};",
+     "struct B : virtual A {",
+     "    B(int x) : A(x) {}",
+     "};",
+     "struct C : virtual A {",
+     "    C(int x) : A(x) {}",
+     "};",
+     "struct D : B, C {",
+     "    D(int x) : A(x), B(x), C(x) {}",
+     "};",
+     "int main() {",
+     "    D d(7);",
+     "    std::cout << d.v << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  }
+ },
+ {
+  "id": "dia-019",
+  "subconcepts": [
+   "ambiguous-member",
+   "diamond-problem"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "What happens when this program is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    void hello() const { std::cout << \"hello\" << std::endl; }",
+     "};",
+     "struct B : A {};",
+     "struct C : A {};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    d.hello();",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "ambiguous-member"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error",
+    "correct": true
+   },
+   {
+    "text": "It prints hello",
+    "misconception": "diamond-single-copy-assumed",
+    "whyWrong": "D has two A subobjects, so d.hello() could mean either one's hello: the call is ambiguous."
+   },
+   {
+    "text": "It compiles, then fails when hello is called",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "Ambiguity is found by the compiler; the program never runs."
+   }
+  ],
+  "explanation": "Without virtual inheritance, A appears twice in D, and the compiler cannot choose which A's hello to call."
+ },
+ {
+  "id": "dia-020",
+  "subconcepts": [
+   "virtual-base-class",
+   "ambiguous-member"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "What happens when this program is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct Node {",
+     "    int pings = 0;",
+     "    void ping() { pings++; }",
+     "};",
+     "struct Left : virtual Node {};",
+     "struct Right : virtual Node {};",
+     "struct Leaf : Left, Right {};",
+     "int main() {",
+     "    Leaf x;",
+     "    x.ping();",
+     "    x.Left::ping();",
+     "    std::cout << x.pings << \" pings\" << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "virtual-base-class"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It compiles and runs (it prints 2 pings)",
+    "correct": true
+   },
+   {
+    "text": "Compile error: x.ping() is ambiguous",
+    "misconception": "virtual-base-ignored",
+    "whyWrong": "With virtual inheritance Leaf contains one shared Node, so there is only one ping to call."
+   },
+   {
+    "text": "It compiles, then fails at run time when ping is called",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "Nothing is checked at run time here; both calls are valid and simply run."
+   }
+  ],
+  "explanation": "Left and Right share one virtual Node, so x.ping() is unambiguous, and x.Left::ping() reaches the same Node: pings = 2."
+ },
+ {
+  "id": "dia-021",
+  "subconcepts": [
+   "virtual-base-class",
+   "diamond-ctor-count"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "What happens when this program is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    A(int) {}",
+     "};",
+     "struct B : virtual A {",
+     "    B() : A(1) {}",
+     "};",
+     "struct C : virtual A {",
+     "    C() : A(2) {}",
+     "};",
+     "struct D : B, C {",
+     "    D() {}",
+     "};",
+     "int main() {",
+     "    D d;",
+     "    (void)d;",
+     "    std::cout << \"ok\" << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "virtual-base-class"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "compile_error",
+    "1": "ok",
+    "2": "ok",
+    "3": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "Compile error",
+    "correct": true
+   },
+   {
+    "text": "It prints ok; A is built with 1, from B",
+    "misconception": "virtual-base-init-by-middle",
+    "whyWrong": "D is the most-derived class, so D must initialise the virtual A. It names no A constructor, and A has no default one."
+   },
+   {
+    "text": "It prints ok; A is built twice, with 1 and 2",
+    "misconception": "virtual-base-ignored",
+    "whyWrong": "There is one shared A, built once, by D."
+   },
+   {
+    "text": "It compiles, then fails when d is built",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The missing constructor is a compile-time error."
+   }
+  ],
+  "explanation": "D() implicitly asks for A's default constructor, because B's and C's A(…) initializers are not used for a D. A has only A(int), so D() does not compile."
+ },
+ {
+  "id": "dia-022",
+  "subconcepts": [
+   "virtual-base-class"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Which header for B compiles and lets B share A with C, so that the program prints 1?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    static int made;",
+     "    A() { made++; }",
+     "};",
+     "int A::made = 0;",
+     "// header of B ?",
+     "};",
+     "struct C : virtual public A {",
+     "};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    (void)d;",
+     "    std::cout << A::made << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "virtual-base-class"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "struct B : virtual public A {",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    static int made;",
+      "    A() { made++; }",
+      "};",
+      "int A::made = 0;",
+      "struct B : virtual public A {",
+      "};",
+      "struct C : virtual public A {",
+      "};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    (void)d;",
+      "    std::cout << A::made << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "virtual struct B : public A {",
+    "misconception": "concept-confusion",
+    "whyWrong": "virtual belongs on the base in the base list, not before the class.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    static int made;",
+      "    A() { made++; }",
+      "};",
+      "int A::made = 0;",
+      "virtual struct B : public A {",
+      "};",
+      "struct C : virtual public A {",
+      "};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    (void)d;",
+      "    std::cout << A::made << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "struct B : virtual A() {",
+    "misconception": "concept-confusion",
+    "whyWrong": "A base list names classes; A() is not allowed there.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    static int made;",
+      "    A() { made++; }",
+      "};",
+      "int A::made = 0;",
+      "struct B : virtual A() {",
+      "};",
+      "struct C : virtual public A {",
+      "};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    (void)d;",
+      "    std::cout << A::made << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "struct B : public: virtual A {",
+    "misconception": "concept-confusion",
+    "whyWrong": "public: with a colon is a section label inside a class body, not part of a base list.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    static int made;",
+      "    A() { made++; }",
+      "};",
+      "int A::made = 0;",
+      "struct B : public: virtual A {",
+      "};",
+      "struct C : virtual public A {",
+      "};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    (void)d;",
+      "    std::cout << A::made << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "virtual and the access specifier go before the base name, in either order: struct B : virtual public A (or public virtual A)."
+ },
+ {
+  "id": "dia-023",
+  "subconcepts": [
+   "ambiguous-member"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "D contains two x's. Which line compiles and prints the one inherited through B?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    int x = 4;",
+     "};",
+     "struct B : A {};",
+     "struct C : A {};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    // print B's copy of x ?",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "ambiguous-member"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "std::cout << d.B::x << std::endl;",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int x = 4;",
+      "};",
+      "struct B : A {};",
+      "struct C : A {};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d.B::x << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "std::cout << d.B.x << std::endl;",
+    "misconception": "concept-confusion",
+    "whyWrong": "B is a class, not a member, so d.B is not valid. A base is named with ::.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int x = 4;",
+      "};",
+      "struct B : A {};",
+      "struct C : A {};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d.B.x << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "std::cout << d::B::x << std::endl;",
+    "misconception": "concept-confusion",
+    "whyWrong": "d is an object, not a namespace or class; only the member name is qualified: d.B::x.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int x = 4;",
+      "};",
+      "struct B : A {};",
+      "struct C : A {};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d::B::x << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "std::cout << d->B::x << std::endl;",
+    "misconception": "concept-confusion",
+    "whyWrong": "-> is for pointers; d is an object.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int x = 4;",
+      "};",
+      "struct B : A {};",
+      "struct C : A {};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d->B::x << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "A qualified member name d.B::x says which base's member is meant, which resolves the ambiguity."
+ },
+ {
+  "id": "dia-024",
+  "subconcepts": [
+   "virtual-base-class",
+   "diamond-ctor-count"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "Which constructor for D compiles and makes the program print 3?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    int v;",
+     "    A(int x) : v(x) {}",
+     "};",
+     "struct B : virtual A {",
+     "    B() : A(1) {}",
+     "};",
+     "struct C : virtual A {",
+     "    C() : A(2) {}",
+     "};",
+     "struct D : B, C {",
+     "    // constructor of D ?",
+     "};",
+     "int main() {",
+     "    D d;",
+     "    std::cout << d.v << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "virtual-base-class"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "D() : A(3), B(), C() {}",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int v;",
+      "    A(int x) : v(x) {}",
+      "};",
+      "struct B : virtual A {",
+      "    B() : A(1) {}",
+      "};",
+      "struct C : virtual A {",
+      "    C() : A(2) {}",
+      "};",
+      "struct D : B, C {",
+      "    D() : A(3), B(), C() {}",
+      "};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "D() : virtual A(3) {}",
+    "misconception": "concept-confusion",
+    "whyWrong": "virtual is written only in the base list; an initializer just names the base.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int v;",
+      "    A(int x) : v(x) {}",
+      "};",
+      "struct B : virtual A {",
+      "    B() : A(1) {}",
+      "};",
+      "struct C : virtual A {",
+      "    C() : A(2) {}",
+      "};",
+      "struct D : B, C {",
+      "    D() : virtual A(3) {}",
+      "};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "D() { A(3); }",
+    "misconception": "virtual-base-init-by-middle",
+    "whyWrong": "A(3) in the body makes a temporary. The virtual A must be initialised in D's initializer list, and A has no default constructor.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int v;",
+      "    A(int x) : v(x) {}",
+      "};",
+      "struct B : virtual A {",
+      "    B() : A(1) {}",
+      "};",
+      "struct C : virtual A {",
+      "    C() : A(2) {}",
+      "};",
+      "struct D : B, C {",
+      "    D() { A(3); }",
+      "};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "D() : A = 3 {}",
+    "misconception": "concept-confusion",
+    "whyWrong": "Initializers use parentheses or braces: A(3).",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int v;",
+      "    A(int x) : v(x) {}",
+      "};",
+      "struct B : virtual A {",
+      "    B() : A(1) {}",
+      "};",
+      "struct C : virtual A {",
+      "    C() : A(2) {}",
+      "};",
+      "struct D : B, C {",
+      "    D() : A = 3 {}",
+      "};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "The most-derived class initialises a virtual base in its own initializer list. B() and C() may be listed as well; their A(…) parts are skipped."
+ },
+ {
+  "id": "dia-025",
+  "subconcepts": [
+   "ambiguous-member"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Which line, inside D, compiles and makes d.hello() call B's version?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    void hello() const { std::cout << \"A\" << std::endl; }",
+     "};",
+     "struct B : A {",
+     "    void hello() const { std::cout << \"B\" << std::endl; }",
+     "};",
+     "struct C : A {",
+     "    void hello() const { std::cout << \"C\" << std::endl; }",
+     "};",
+     "struct D : B, C {",
+     "    // line that picks B's hello ?",
+     "};",
+     "int main() {",
+     "    D d;",
+     "    d.hello();",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "ambiguous-member"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "using B::hello;",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    void hello() const { std::cout << \"A\" << std::endl; }",
+      "};",
+      "struct B : A {",
+      "    void hello() const { std::cout << \"B\" << std::endl; }",
+      "};",
+      "struct C : A {",
+      "    void hello() const { std::cout << \"C\" << std::endl; }",
+      "};",
+      "struct D : B, C {",
+      "    using B::hello;",
+      "};",
+      "int main() {",
+      "    D d;",
+      "    d.hello();",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "using B.hello;",
+    "misconception": "concept-confusion",
+    "whyWrong": "A using-declaration names the member with ::, not a dot.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    void hello() const { std::cout << \"A\" << std::endl; }",
+      "};",
+      "struct B : A {",
+      "    void hello() const { std::cout << \"B\" << std::endl; }",
+      "};",
+      "struct C : A {",
+      "    void hello() const { std::cout << \"C\" << std::endl; }",
+      "};",
+      "struct D : B, C {",
+      "    using B.hello;",
+      "};",
+      "int main() {",
+      "    D d;",
+      "    d.hello();",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "using hello = B::hello;",
+    "misconception": "concept-confusion",
+    "whyWrong": "using X = … creates a TYPE alias; B::hello is a function.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    void hello() const { std::cout << \"A\" << std::endl; }",
+      "};",
+      "struct B : A {",
+      "    void hello() const { std::cout << \"B\" << std::endl; }",
+      "};",
+      "struct C : A {",
+      "    void hello() const { std::cout << \"C\" << std::endl; }",
+      "};",
+      "struct D : B, C {",
+      "    using hello = B::hello;",
+      "};",
+      "int main() {",
+      "    D d;",
+      "    d.hello();",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "using B::hello();",
+    "misconception": "concept-confusion",
+    "whyWrong": "A using-declaration names the member without a parameter list or call parentheses.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    void hello() const { std::cout << \"A\" << std::endl; }",
+      "};",
+      "struct B : A {",
+      "    void hello() const { std::cout << \"B\" << std::endl; }",
+      "};",
+      "struct C : A {",
+      "    void hello() const { std::cout << \"C\" << std::endl; }",
+      "};",
+      "struct D : B, C {",
+      "    using B::hello();",
+      "};",
+      "int main() {",
+      "    D d;",
+      "    d.hello();",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "using B::hello; brings B's hello into D's scope, so the name is no longer ambiguous."
+ },
+ {
+  "id": "dia-026",
+  "subconcepts": [
+   "virtual-base-class",
+   "diamond-ctor-count"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which words complete C's base list so that D contains a single A and the program prints 1?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    static int made;",
+     "    A() { made++; }",
+     "};",
+     "int A::made = 0;",
+     "struct B : virtual public A {};",
+     "struct C : /*__BLANK__*/ A {};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    (void)d;",
+     "    std::cout << A::made << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "virtual-base-class"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1"
+  },
+  "options": [
+   {
+    "text": "virtual public",
+    "correct": true,
+    "code": {
+     "cpp": "virtual public"
+    }
+   },
+   {
+    "text": "public",
+    "misconception": "virtual-one-side-enough",
+    "whyWrong": "C's path then builds its own A, so D holds two and the program prints 2.",
+    "code": {
+     "cpp": "public"
+    }
+   },
+   {
+    "text": "protected",
+    "misconception": "virtual-one-side-enough",
+    "whyWrong": "The access level does not matter here; without virtual, C's path still builds a second A.",
+    "code": {
+     "cpp": "protected"
+    }
+   },
+   {
+    "text": "static public",
+    "misconception": "concept-confusion",
+    "whyWrong": "static is not allowed in a base list; this does not compile.",
+    "code": {
+     "cpp": "static public"
+    }
+   }
+  ],
+  "explanation": "Both paths to A must be virtual for D to share a single A."
+ },
+ {
+  "id": "dia-027",
+  "subconcepts": [
+   "virtual-base-class"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which initializer list completes D() so that the program prints 3?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    int v;",
+     "    A(int x = 0) : v(x) {}",
+     "};",
+     "struct B : virtual A {",
+     "    B() : A(1) {}",
+     "};",
+     "struct C : virtual A {",
+     "    C() : A(2) {}",
+     "};",
+     "struct D : B, C {",
+     "    D() : /*__BLANK__*/ {}",
+     "};",
+     "int main() {",
+     "    D d;",
+     "    std::cout << d.v << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "virtual-base-class"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "3"
+  },
+  "options": [
+   {
+    "text": "A(3)",
+    "correct": true,
+    "code": {
+     "cpp": "A(3)"
+    }
+   },
+   {
+    "text": "B(), C()",
+    "misconception": "virtual-base-init-by-middle",
+    "whyWrong": "B's A(1) and C's A(2) are skipped for a D; A gets its default 0.",
+    "code": {
+     "cpp": "B(), C()"
+    }
+   },
+   {
+    "text": "C()",
+    "misconception": "virtual-base-init-by-middle",
+    "whyWrong": "C's A(2) is not used either, because D is the most-derived class: 0 is printed.",
+    "code": {
+     "cpp": "C()"
+    }
+   },
+   {
+    "text": "A(1), A(2)",
+    "misconception": "virtual-base-ignored",
+    "whyWrong": "There is one A to initialise, and naming it twice does not compile.",
+    "code": {
+     "cpp": "A(1), A(2)"
+    }
+   }
+  ],
+  "explanation": "Only the most-derived class's initializer for a virtual base is used. B() and C() are then run without their A(…) parts."
+ },
+ {
+  "id": "dia-028",
+  "subconcepts": [
+   "diamond-ctor-count",
+   "diamond-problem"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Which line completes D.__init__ so that the program prints A C B D?",
+  "variants": {
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "class A:",
+     "    def __init__(self):",
+     "        out.append(\"A\")",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        out.append(\"B\")",
+     "",
+     "class C(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        out.append(\"C\")",
+     "",
+     "class D(B, C):",
+     "    def __init__(self):",
+     "        /*__BLANK__*/",
+     "        out.append(\"D\")",
+     "",
+     "D()",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "17": "diamond-problem"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "A C B D"
+  },
+  "options": [
+   {
+    "text": "super().__init__()",
+    "correct": true,
+    "code": {
+     "python": "super().__init__()"
+    }
+   },
+   {
+    "text": "B.__init__(self); C.__init__(self)",
+    "misconception": "diamond-base-twice",
+    "whyWrong": "B's super() already runs C and A; calling C again repeats them: A C B A C D.",
+    "code": {
+     "python": "B.__init__(self); C.__init__(self)"
+    }
+   },
+   {
+    "text": "A.__init__(self)",
+    "misconception": "super-is-parent",
+    "whyWrong": "That runs only A: B and C are skipped, giving A D.",
+    "code": {
+     "python": "A.__init__(self)"
+    }
+   },
+   {
+    "text": "C.__init__(self)",
+    "misconception": "mro-right-to-left",
+    "whyWrong": "That starts at C, so B never runs: A C D.",
+    "code": {
+     "python": "C.__init__(self)"
+    }
+   }
+  ],
+  "explanation": "One super() call in D walks the MRO D, B, C, A. Each class appends after its super() call returns, so the order is A C B D."
+ },
+ {
+  "id": "dia-029",
+  "subconcepts": [
+   "ambiguous-member"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which line, inside D, makes the program compile and print C?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    void hello() const { std::cout << \"A\" << std::endl; }",
+     "};",
+     "struct B : A {",
+     "    void hello() const { std::cout << \"B\" << std::endl; }",
+     "};",
+     "struct C : A {",
+     "    void hello() const { std::cout << \"C\" << std::endl; }",
+     "};",
+     "struct D : B, C {",
+     "    /*__BLANK__*/",
+     "};",
+     "int main() {",
+     "    D d;",
+     "    d.hello();",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "ambiguous-member"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "C"
+  },
+  "options": [
+   {
+    "text": "using C::hello;",
+    "correct": true,
+    "code": {
+     "cpp": "using C::hello;"
+    }
+   },
+   {
+    "text": "using B::hello;",
+    "misconception": "concept-confusion",
+    "whyWrong": "That compiles but picks B's version: B.",
+    "code": {
+     "cpp": "using B::hello;"
+    }
+   },
+   {
+    "text": "using A::hello;",
+    "misconception": "diamond-single-copy-assumed",
+    "whyWrong": "A is an ambiguous base of D (there are two A's), so A::hello cannot be named this way: compile error.",
+    "code": {
+     "cpp": "using A::hello;"
+    }
+   },
+   {
+    "text": "(nothing)",
+    "misconception": "diamond-single-copy-assumed",
+    "whyWrong": "With nothing added, d.hello() is ambiguous between B's and C's hello: compile error.",
+    "code": {
+     "cpp": "/* nothing */"
+    }
+   }
+  ],
+  "explanation": "using C::hello; makes C's hello the one D's scope sees, so d.hello() prints C."
+ },
+ {
+  "id": "dia-030",
+  "subconcepts": [
+   "ambiguous-member",
+   "diamond-problem"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Which line, in place of the print, makes the program print exactly the same?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    int x = 0;",
+     "};",
+     "struct B : A {",
+     "    B() { x = 1; }",
+     "};",
+     "struct C : A {",
+     "    C() { x = 2; }",
+     "};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    std::cout << d.B::x << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "diamond-problem"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "std::cout << static_cast<B &>(d).x << std::endl;",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int x = 0;",
+      "};",
+      "struct B : A {",
+      "    B() { x = 1; }",
+      "};",
+      "struct C : A {",
+      "    C() { x = 2; }",
+      "};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << static_cast<B &>(d).x << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "std::cout << d.C::x << std::endl;",
+    "misconception": "diamond-single-copy-assumed",
+    "whyWrong": "C's x is a separate copy, set to 2 by C's constructor.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int x = 0;",
+      "};",
+      "struct B : A {",
+      "    B() { x = 1; }",
+      "};",
+      "struct C : A {",
+      "    C() { x = 2; }",
+      "};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d.C::x << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "std::cout << d.x << std::endl;",
+    "misconception": "diamond-single-copy-assumed",
+    "whyWrong": "d.x is ambiguous (two x's), so this does not compile.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int x = 0;",
+      "};",
+      "struct B : A {",
+      "    B() { x = 1; }",
+      "};",
+      "struct C : A {",
+      "    C() { x = 2; }",
+      "};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d.x << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "std::cout << d.A::x << std::endl;",
+    "misconception": "diamond-single-copy-assumed",
+    "whyWrong": "A is an ambiguous base of D, so A::x cannot be named through d: compile error.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int x = 0;",
+      "};",
+      "struct B : A {",
+      "    B() { x = 1; }",
+      "};",
+      "struct C : A {",
+      "    C() { x = 2; }",
+      "};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d.A::x << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Viewing d as its B part and reading x reaches exactly B's copy of x, like d.B::x."
+ },
+ {
+  "id": "dia-031",
+  "subconcepts": [
+   "diamond-ctor-count",
+   "diamond-problem"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Which line, as the body of D.__init__, makes the program print exactly the same?",
+  "variants": {
+   "python": {
+    "code": [
+     "out = []",
+     "",
+     "class A:",
+     "    def __init__(self):",
+     "        out.append(\"A\")",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        out.append(\"B\")",
+     "        super().__init__()",
+     "",
+     "class C(A):",
+     "    def __init__(self):",
+     "        out.append(\"C\")",
+     "        super().__init__()",
+     "",
+     "class D(B, C):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "",
+     "D()",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "17": "diamond-problem"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "B.__init__(self)",
+    "correct": true,
+    "code": {
+     "python": [
+      "out = []",
+      "",
+      "class A:",
+      "    def __init__(self):",
+      "        out.append(\"A\")",
+      "",
+      "class B(A):",
+      "    def __init__(self):",
+      "        out.append(\"B\")",
+      "        super().__init__()",
+      "",
+      "class C(A):",
+      "    def __init__(self):",
+      "        out.append(\"C\")",
+      "        super().__init__()",
+      "",
+      "class D(B, C):",
+      "    def __init__(self):",
+      "        B.__init__(self)",
+      "",
+      "D()",
+      "print(*out)"
+     ]
+    }
+   },
+   {
+    "text": "C.__init__(self)",
+    "misconception": "mro-right-to-left",
+    "whyWrong": "Starting at C skips B: C A.",
+    "code": {
+     "python": [
+      "out = []",
+      "",
+      "class A:",
+      "    def __init__(self):",
+      "        out.append(\"A\")",
+      "",
+      "class B(A):",
+      "    def __init__(self):",
+      "        out.append(\"B\")",
+      "        super().__init__()",
+      "",
+      "class C(A):",
+      "    def __init__(self):",
+      "        out.append(\"C\")",
+      "        super().__init__()",
+      "",
+      "class D(B, C):",
+      "    def __init__(self):",
+      "        C.__init__(self)",
+      "",
+      "D()",
+      "print(*out)"
+     ]
+    }
+   },
+   {
+    "text": "B.__init__(self); C.__init__(self)",
+    "misconception": "diamond-base-twice",
+    "whyWrong": "B's chain already runs C and A; the second call repeats them: B C A C A.",
+    "code": {
+     "python": [
+      "out = []",
+      "",
+      "class A:",
+      "    def __init__(self):",
+      "        out.append(\"A\")",
+      "",
+      "class B(A):",
+      "    def __init__(self):",
+      "        out.append(\"B\")",
+      "        super().__init__()",
+      "",
+      "class C(A):",
+      "    def __init__(self):",
+      "        out.append(\"C\")",
+      "        super().__init__()",
+      "",
+      "class D(B, C):",
+      "    def __init__(self):",
+      "        B.__init__(self); C.__init__(self)",
+      "",
+      "D()",
+      "print(*out)"
+     ]
+    }
+   },
+   {
+    "text": "A.__init__(self)",
+    "misconception": "super-is-parent",
+    "whyWrong": "Calling A directly skips B and C: A.",
+    "code": {
+     "python": [
+      "out = []",
+      "",
+      "class A:",
+      "    def __init__(self):",
+      "        out.append(\"A\")",
+      "",
+      "class B(A):",
+      "    def __init__(self):",
+      "        out.append(\"B\")",
+      "        super().__init__()",
+      "",
+      "class C(A):",
+      "    def __init__(self):",
+      "        out.append(\"C\")",
+      "        super().__init__()",
+      "",
+      "class D(B, C):",
+      "    def __init__(self):",
+      "        A.__init__(self)",
+      "",
+      "D()",
+      "print(*out)"
+     ]
+    }
+   }
+  ],
+  "explanation": "For a D, B's super() continues with C, then A. So calling B.__init__ directly starts the same chain as D's super(): B C A."
+ },
+ {
+  "id": "dia-032",
+  "subconcepts": [
+   "virtual-base-class",
+   "diamond-ctor-count"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Which pair of declarations for B and C makes the program print exactly the same?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    static int made;",
+     "    int v = 0;",
+     "    A() { made++; }",
+     "};",
+     "int A::made = 0;",
+     "struct B : virtual A {};",
+     "struct C : virtual A {};",
+     "struct D : B, C {};",
+     "int main() {",
+     "    D d;",
+     "    d.B::v = 5;",
+     "    std::cout << A::made << \" \" << d.C::v << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "virtual-base-class"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "struct B : virtual public A {};\nstruct C : public virtual A {};",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    static int made;",
+      "    int v = 0;",
+      "    A() { made++; }",
+      "};",
+      "int A::made = 0;",
+      "struct B : virtual public A {};",
+      "struct C : public virtual A {};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    d.B::v = 5;",
+      "    std::cout << A::made << \" \" << d.C::v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "struct B : virtual A {};\nstruct C : A {};",
+    "misconception": "virtual-one-side-enough",
+    "whyWrong": "Only virtual paths share A. C's A is separate: 2 0.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    static int made;",
+      "    int v = 0;",
+      "    A() { made++; }",
+      "};",
+      "int A::made = 0;",
+      "struct B : virtual A {};",
+      "struct C : A {};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    d.B::v = 5;",
+      "    std::cout << A::made << \" \" << d.C::v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "struct B : A {};\nstruct C : A {};",
+    "misconception": "diamond-single-copy-assumed",
+    "whyWrong": "Without virtual there are two A's; setting B's v leaves C's at 0: 2 0.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    static int made;",
+      "    int v = 0;",
+      "    A() { made++; }",
+      "};",
+      "int A::made = 0;",
+      "struct B : A {};",
+      "struct C : A {};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    d.B::v = 5;",
+      "    std::cout << A::made << \" \" << d.C::v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "struct B : private virtual A {};\nstruct C : private virtual A {};",
+    "misconception": "concept-confusion",
+    "whyWrong": "A is shared, but private inheritance hides v from main, so d.B::v does not compile.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    static int made;",
+      "    int v = 0;",
+      "    A() { made++; }",
+      "};",
+      "int A::made = 0;",
+      "struct B : private virtual A {};",
+      "struct C : private virtual A {};",
+      "struct D : B, C {};",
+      "int main() {",
+      "    D d;",
+      "    d.B::v = 5;",
+      "    std::cout << A::made << \" \" << d.C::v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "With a single shared A, A::made is 1 and B's v and C's v are the same variable: 1 5. The order of virtual and public does not matter."
+ },
+ {
+  "id": "dia-033",
+  "subconcepts": [
+   "virtual-base-class",
+   "diamond-ctor-count"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Which constructor for D makes the program print exactly the same?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    int v;",
+     "    A(int x = 0) : v(x) { std::cout << \"A\" << x << \" \"; }",
+     "};",
+     "struct B : virtual A {",
+     "    B() : A(1) {}",
+     "};",
+     "struct C : virtual A {",
+     "    C() : A(2) {}",
+     "};",
+     "struct D : B, C {",
+     "    D() : A(3) {}",
+     "};",
+     "int main() {",
+     "    D d;",
+     "    std::cout << d.v << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "virtual-base-class"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "D() : A(3), B(), C() {}",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int v;",
+      "    A(int x = 0) : v(x) { std::cout << \"A\" << x << \" \"; }",
+      "};",
+      "struct B : virtual A {",
+      "    B() : A(1) {}",
+      "};",
+      "struct C : virtual A {",
+      "    C() : A(2) {}",
+      "};",
+      "struct D : B, C {",
+      "    D() : A(3), B(), C() {}",
+      "};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "D() : B(), C() {}",
+    "misconception": "virtual-base-init-by-middle",
+    "whyWrong": "B's and C's A(…) are skipped for a D, so A is built with its default 0: A0 0.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int v;",
+      "    A(int x = 0) : v(x) { std::cout << \"A\" << x << \" \"; }",
+      "};",
+      "struct B : virtual A {",
+      "    B() : A(1) {}",
+      "};",
+      "struct C : virtual A {",
+      "    C() : A(2) {}",
+      "};",
+      "struct D : B, C {",
+      "    D() : B(), C() {}",
+      "};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "D() { v = 3; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "Assignment happens after A is built with its default: A's constructor prints A0, and only then v becomes 3.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int v;",
+      "    A(int x = 0) : v(x) { std::cout << \"A\" << x << \" \"; }",
+      "};",
+      "struct B : virtual A {",
+      "    B() : A(1) {}",
+      "};",
+      "struct C : virtual A {",
+      "    C() : A(2) {}",
+      "};",
+      "struct D : B, C {",
+      "    D() { v = 3; }",
+      "};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "D() : A(3), A(4) {}",
+    "misconception": "virtual-base-ignored",
+    "whyWrong": "There is only one A to initialise; naming it twice does not compile.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "struct A {",
+      "    int v;",
+      "    A(int x = 0) : v(x) { std::cout << \"A\" << x << \" \"; }",
+      "};",
+      "struct B : virtual A {",
+      "    B() : A(1) {}",
+      "};",
+      "struct C : virtual A {",
+      "    C() : A(2) {}",
+      "};",
+      "struct D : B, C {",
+      "    D() : A(3), A(4) {}",
+      "};",
+      "int main() {",
+      "    D d;",
+      "    std::cout << d.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Naming B() and C() as well changes nothing: they run without their A(…) parts, so A is built once with 3: A3 3."
+ },
+ {
+  "id": "dia-034",
+  "subconcepts": [
+   "diamond-problem",
+   "diamond-ctor-count"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct A {",
+     "    ~A() { std::cout << \"~A \"; }",
+     "};",
+     "struct B : A {",
+     "    ~B() { std::cout << \"~B \"; }",
+     "};",
+     "struct C : A {",
+     "    ~C() { std::cout << \"~C \"; }",
+     "};",
+     "struct D : B, C {",
+     "    ~D() { std::cout << \"~D \"; }",
+     "};",
+     "int main() {",
+     "    {",
+     "        D d;",
+     "        (void)d;",
+     "    }",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "diamond-problem"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "~D ~C ~A ~B ~A",
+    "correct": true
+   },
+   {
+    "text": "~D ~B ~A ~C ~A",
+    "misconception": "dtor-order-same-as-ctor",
+    "whyWrong": "Destruction is the reverse of construction. The B part was built first, so it is destroyed last."
+   },
+   {
+    "text": "~D ~C ~B ~A",
+    "misconception": "diamond-single-copy-assumed",
+    "whyWrong": "Without virtual inheritance there are two A subobjects, and each is destroyed."
+   },
+   {
+    "text": "~A ~B ~A ~C ~D",
+    "misconception": "dtor-order-same-as-ctor",
+    "whyWrong": "The derived destructor runs first, then the bases, the reverse of construction."
+   }
+  ],
+  "explanation": "Construction: A B (the B part), A C (the C part), D. Destruction runs the exact reverse: ~D, then the C part (~C ~A), then the B part (~B ~A)."
+ },
+ {
+  "id": "dia-035",
+  "subconcepts": [
+   "virtual-base-class",
+   "diamond-ctor-count"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "What does this program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "struct E {",
+     "    E() { std::cout << \"E \"; }",
+     "};",
+     "struct A {",
+     "    A() { std::cout << \"A \"; }",
+     "};",
+     "struct B : virtual A {",
+     "    B() { std::cout << \"B \"; }",
+     "};",
+     "struct C : virtual A {",
+     "    C() { std::cout << \"C \"; }",
+     "};",
+     "struct D : E, B, C {",
+     "    D() { std::cout << \"D\"; }",
+     "};",
+     "int main() {",
+     "    D d;",
+     "    (void)d;",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "virtual-base-class"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "A E B C D",
+    "correct": true
+   },
+   {
+    "text": "E A B C D",
+    "misconception": "virtual-base-first-missed",
+    "whyWrong": "Virtual bases are built before every non-virtual base, even one listed earlier like E."
+   },
+   {
+    "text": "A E B A C D",
+    "misconception": "virtual-base-ignored",
+    "whyWrong": "B and C share one virtual A, built once."
+   },
+   {
+    "text": "D C B E A",
+    "misconception": "ctor-order-derived-first",
+    "whyWrong": "Bases are built before the derived class, and in the order described, not reversed."
+   }
+  ],
+  "explanation": "For a D, the virtual base A is built first; then the direct bases in declaration order, E, B, C; then D's own body."
+ },
+ {
+  "id": "dia-036",
+  "subconcepts": [
+   "diamond-problem"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "What does this program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def hi(self):",
+     "        print(\"A\", end=\" \")",
+     "",
+     "class B(A):",
+     "    def hi(self):",
+     "        print(\"B\", end=\" \")",
+     "        super().hi()",
+     "",
+     "class C(A):",
+     "    def hi(self):",
+     "        print(\"C\", end=\" \")",
+     "",
+     "class D(B, C):",
+     "    pass",
+     "",
+     "D().hi()",
+     "print()"
+    ],
+    "lineTags": {
+     "14": "diamond-problem"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "B C",
+    "correct": true
+   },
+   {
+    "text": "B C A",
+    "misconception": "super-chain-unbroken",
+    "whyWrong": "C's hi does not call super(), so the chain stops at C and A's hi never runs."
+   },
+   {
+    "text": "B A",
+    "misconception": "super-is-parent",
+    "whyWrong": "B's super() goes to the next class in D's MRO, which is C, not B's parent A."
+   },
+   {
+    "text": "B A C A",
+    "misconception": "diamond-base-twice",
+    "whyWrong": "super() walks one chain, D B C A; it does not visit each parent separately."
+   }
+  ],
+  "explanation": "D inherits hi from B. B prints B and calls super().hi(), which for a D is C's hi. C prints C and stops."
+ },
+ {
+  "id": "dia-037",
+  "subconcepts": [
+   "diamond-ctor-count",
+   "diamond-problem"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "What is d.name right after D() returns?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def __init__(self):",
+     "        self.name = \"A\"",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.name = \"B\"",
+     "",
+     "class C(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.name = \"C\"",
+     "",
+     "class D(B, C):",
+     "    pass",
+     "",
+     "d = D()",
+     "print(len(d.name))"
+    ],
+    "lineTags": {
+     "15": "diamond-problem"
+    },
+    "verifyCode": [
+     "class A:",
+     "    def __init__(self):",
+     "        self.name = \"A\"",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.name = \"B\"",
+     "",
+     "class C(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.name = \"C\"",
+     "",
+     "class D(B, C):",
+     "    pass",
+     "",
+     "d = D()",
+     "print(d.name)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "B",
+    "correct": true
+   },
+   {
+    "text": "C",
+    "misconception": "mro-right-to-left",
+    "whyWrong": "C's assignment happens first: B calls super() BEFORE setting the name, so C sets C, and then B overwrites it with B."
+   },
+   {
+    "text": "A",
+    "misconception": "concept-confusion",
+    "whyWrong": "A sets the name first of all, and the classes later in the chain overwrite it."
+   },
+   {
+    "text": "AttributeError: B and C both set name",
+    "misconception": "diamond-single-copy-assumed",
+    "whyWrong": "There is one object and one attribute; each assignment simply replaces the last value."
+   }
+  ],
+  "explanation": "D() runs B's __init__ (first in the MRO). Its super() runs C's, whose super() runs A's: name = A, then C, and back in B, name = B.",
+  "watchedVars": [
+   "d.name"
+  ]
+ }
+]
