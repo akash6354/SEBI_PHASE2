@@ -1,0 +1,3532 @@
+[
+ {
+  "id": "mrg-017",
+  "subconcepts": [
+   "merge-step"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Two sorted lists [2, 2, 5, 9] and [1, 2, 6] are merged. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> combine(const std::vector<int> &left, const std::vector<int> &right) {",
+     "    std::vector<int> res;",
+     "    size_t p = 0, q = 0;",
+     "    while (p < left.size() && q < right.size()) {",
+     "        if (left[p] <= right[q]) res.push_back(left[p++]);",
+     "        else res.push_back(right[q++]);",
+     "    }",
+     "    while (p < left.size()) res.push_back(left[p++]);",
+     "    while (q < right.size()) res.push_back(right[q++]);",
+     "    return res;",
+     "}",
+     "int main() {",
+     "    std::cout << show(combine(std::vector<int>{2, 2, 5, 9}, std::vector<int>{1, 2, 6})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "merge-step"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] combine(int[] left, int[] right) {",
+     "        int[] res = new int[left.length + right.length];",
+     "        int p = 0, q = 0, k = 0;",
+     "        while (p < left.length && q < right.length) {",
+     "            if (left[p] <= right[q]) res[k++] = left[p++];",
+     "            else res[k++] = right[q++];",
+     "        }",
+     "        while (p < left.length) res[k++] = left[p++];",
+     "        while (q < right.length) res[k++] = right[q++];",
+     "        return res;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(combine(new int[]{2, 2, 5, 9}, new int[]{1, 2, 6})));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "merge-step"
+    }
+   },
+   "python": {
+    "code": [
+     "def combine(left, right):",
+     "    res, p, q = [], 0, 0",
+     "    while p < len(left) and q < len(right):",
+     "        if left[p] <= right[q]:",
+     "            res.append(left[p])",
+     "            p += 1",
+     "        else:",
+     "            res.append(right[q])",
+     "            q += 1",
+     "    res.extend(left[p:])",
+     "    res.extend(right[q:])",
+     "    return res",
+     "",
+     "print(*combine([2, 2, 5, 9], [1, 2, 6]))"
+    ],
+    "lineTags": {
+     "4": "merge-step"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 2 2 5 6 9",
+    "correct": true
+   },
+   {
+    "text": "2 2 5 9 1 2 6",
+    "misconception": "merge-leftover-forgotten",
+    "whyWrong": "Merging interleaves the two lists by value; it does not just join them."
+   },
+   {
+    "text": "1 2 5 6 9",
+    "misconception": "merge-tie-right",
+    "whyWrong": "A merge keeps every element, including repeated values."
+   },
+   {
+    "text": "1 2 2 2 5 6",
+    "misconception": "merge-leftover-forgotten",
+    "whyWrong": "After one list runs out, the rest of the other list (here 9) is still copied."
+   }
+  ],
+  "explanation": "Smaller front element first; on a tie the left list's element goes first. Every element appears once in the output."
+ },
+ {
+  "id": "mrg-018",
+  "subconcepts": [
+   "merge-sort-recursion-order",
+   "merge-step"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Bottom-up merge sort merges runs of width 1, then 2, then 4, … and prints the array after each pass. What is printed for [8, 3, 5, 1, 9, 2]?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "#include <algorithm>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> join_runs(const std::vector<int> &lo, const std::vector<int> &hi) {",
+     "    std::vector<int> merged;",
+     "    size_t x = 0, y = 0;",
+     "    while (x < lo.size() && y < hi.size()) {",
+     "        if (lo[x] <= hi[y]) merged.push_back(lo[x++]);",
+     "        else merged.push_back(hi[y++]);",
+     "    }",
+     "    while (x < lo.size()) merged.push_back(lo[x++]);",
+     "    while (y < hi.size()) merged.push_back(hi[y++]);",
+     "    return merged;",
+     "}",
+     "void bottom_up(std::vector<int> arr) {",
+     "    for (size_t width = 1; width < arr.size(); width *= 2) {",
+     "        std::vector<int> nxt;",
+     "        for (size_t s = 0; s < arr.size(); s += 2 * width) {",
+     "            size_t m = std::min(s + width, arr.size()), e = std::min(s + 2 * width, arr.size());",
+     "            for (int v : join_runs(std::vector<int>(arr.begin() + s, arr.begin() + m), std::vector<int>(arr.begin() + m, arr.begin() + e))) nxt.push_back(v);",
+     "        }",
+     "        arr = nxt;",
+     "        std::cout << show(arr) << std::endl;",
+     "    }",
+     "}",
+     "int main() {",
+     "    bottom_up(std::vector<int>{8, 3, 5, 1, 9, 2});",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "merge-step"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] joinRuns(int[] lo, int[] hi) {",
+     "        int[] merged = new int[lo.length + hi.length];",
+     "        int x = 0, y = 0, k = 0;",
+     "        while (x < lo.length && y < hi.length) {",
+     "            if (lo[x] <= hi[y]) merged[k++] = lo[x++];",
+     "            else merged[k++] = hi[y++];",
+     "        }",
+     "        while (x < lo.length) merged[k++] = lo[x++];",
+     "        while (y < hi.length) merged[k++] = hi[y++];",
+     "        return merged;",
+     "    }",
+     "    static void bottomUp(int[] arr) {",
+     "        for (int width = 1; width < arr.length; width *= 2) {",
+     "            int[] nxt = new int[arr.length];",
+     "            int k = 0;",
+     "            for (int s = 0; s < arr.length; s += 2 * width) {",
+     "                int m = Math.min(s + width, arr.length), e = Math.min(s + 2 * width, arr.length);",
+     "                for (int v : joinRuns(java.util.Arrays.copyOfRange(arr, s, m), java.util.Arrays.copyOfRange(arr, m, e))) nxt[k++] = v;",
+     "            }",
+     "            arr = nxt;",
+     "            System.out.println(show(arr));",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        bottomUp(new int[]{8, 3, 5, 1, 9, 2});",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "merge-step"
+    }
+   },
+   "python": {
+    "code": [
+     "def join_runs(lo, hi):",
+     "    merged, x, y = [], 0, 0",
+     "    while x < len(lo) and y < len(hi):",
+     "        if lo[x] <= hi[y]:",
+     "            merged.append(lo[x])",
+     "            x += 1",
+     "        else:",
+     "            merged.append(hi[y])",
+     "            y += 1",
+     "    merged.extend(lo[x:])",
+     "    merged.extend(hi[y:])",
+     "    return merged",
+     "def bottom_up(arr):",
+     "    width = 1",
+     "    while width < len(arr):",
+     "        nxt = []",
+     "        for s in range(0, len(arr), 2 * width):",
+     "            nxt += join_runs(arr[s:s + width], arr[s + width:s + 2 * width])",
+     "        arr = nxt",
+     "        print(*arr)",
+     "        width *= 2",
+     "",
+     "bottom_up([8, 3, 5, 1, 9, 2])"
+    ],
+    "lineTags": {
+     "4": "merge-step"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 8 1 5 2 9\n1 3 5 8 2 9\n1 2 3 5 8 9",
+    "correct": true
+   },
+   {
+    "text": "1 3 5 8 2 9\n1 2 3 5 8 9",
+    "misconception": "merge-order-confused",
+    "whyWrong": "The first pass (width 1) is printed too: it sorts neighbouring pairs."
+   },
+   {
+    "text": "1 2 3 5 8 9\n1 2 3 5 8 9\n1 2 3 5 8 9",
+    "misconception": "merge-order-confused",
+    "whyWrong": "Each pass only merges runs of the current width; the array is sorted only after the last pass."
+   },
+   {
+    "text": "3 8 1 5 2 9\n1 3 5 8 2 9",
+    "misconception": "merge-order-confused",
+    "whyWrong": "Three passes are needed for 6 elements: widths 1, 2 and 4."
+   }
+  ],
+  "explanation": "Width 1: pairs → 3 8 | 1 5 | 2 9. Width 2: runs of 2 → 1 3 5 8 | 2 9. Width 4: 1 2 3 5 8 9."
+ },
+ {
+  "id": "mrg-019",
+  "subconcepts": [
+   "merge-step"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "merge([1, 5, 9], [2, 3, 10]) runs. What does the output list hold right after its THIRD element has been added?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> merge_two(const std::vector<int> &a, const std::vector<int> &b) {",
+     "    std::vector<int> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < a.size() && j < b.size()) {",
+     "        if (a[i] <= b[j]) out.push_back(a[i++]);",
+     "        else out.push_back(b[j++]);",
+     "    }",
+     "    while (i < a.size()) out.push_back(a[i++]);",
+     "    while (j < b.size()) out.push_back(b[j++]);",
+     "    return out;",
+     "}",
+     "int main() {",
+     "    std::cout << show(merge_two(std::vector<int>{1, 5, 9}, std::vector<int>{2, 3, 10})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "merge-step"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> merge_two(const std::vector<int> &a, const std::vector<int> &b) {",
+     "    std::vector<int> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < a.size() && j < b.size()) {",
+     "        if (a[i] <= b[j]) out.push_back(a[i++]);",
+     "        else out.push_back(b[j++]);",
+     "        if (out.size() == 3) std::cout << show(out) << std::endl;",
+     "    }",
+     "    while (i < a.size()) out.push_back(a[i++]);",
+     "    while (j < b.size()) out.push_back(b[j++]);",
+     "    return out;",
+     "}",
+     "int main() {",
+     "    merge_two(std::vector<int>{1, 5, 9}, std::vector<int>{2, 3, 10});",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] mergeTwo(int[] a, int[] b) {",
+     "        int[] out = new int[a.length + b.length];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < a.length && j < b.length) {",
+     "            if (a[i] <= b[j]) out[k++] = a[i++];",
+     "            else out[k++] = b[j++];",
+     "        }",
+     "        while (i < a.length) out[k++] = a[i++];",
+     "        while (j < b.length) out[k++] = b[j++];",
+     "        return out;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(mergeTwo(new int[]{1, 5, 9}, new int[]{2, 3, 10})));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "merge-step"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] mergeTwo(int[] a, int[] b) {",
+     "        int[] out = new int[a.length + b.length];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < a.length && j < b.length) {",
+     "            if (a[i] <= b[j]) out[k++] = a[i++];",
+     "            else out[k++] = b[j++];",
+     "            if (k == 3) { StringBuilder t = new StringBuilder(); for (int z = 0; z < 3; z++) t.append(z > 0 ? \" \" : \"\").append(out[z]); System.out.println(t); }",
+     "        }",
+     "        while (i < a.length) out[k++] = a[i++];",
+     "        while (j < b.length) out[k++] = b[j++];",
+     "        return out;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        mergeTwo(new int[]{1, 5, 9}, new int[]{2, 3, 10});",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def merge_two(a, b):",
+     "    out, i, j = [], 0, 0",
+     "    while i < len(a) and j < len(b):",
+     "        if a[i] <= b[j]:",
+     "            out.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(b[j])",
+     "            j += 1",
+     "    out.extend(a[i:])",
+     "    out.extend(b[j:])",
+     "    return out",
+     "",
+     "print(*merge_two([1, 5, 9], [2, 3, 10]))"
+    ],
+    "lineTags": {
+     "4": "merge-step"
+    },
+    "verifyCode": [
+     "def merge_two(a, b):",
+     "    out, i, j = [], 0, 0",
+     "    while i < len(a) and j < len(b):",
+     "        if a[i] <= b[j]:",
+     "            out.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(b[j])",
+     "            j += 1",
+     "        if len(out) == 3:",
+     "            print(*out)",
+     "    out.extend(a[i:])",
+     "    out.extend(b[j:])",
+     "    return out",
+     "",
+     "merge_two([1, 5, 9], [2, 3, 10])"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 3",
+    "correct": true
+   },
+   {
+    "text": "1 5 2",
+    "misconception": "merge-step-misread",
+    "whyWrong": "Each step takes the SMALLER of the two front elements, not the lists alternately."
+   },
+   {
+    "text": "1 2 5",
+    "misconception": "merge-step-misread",
+    "whyWrong": "After 1 and 2, the fronts are 5 and 3; 3 is smaller."
+   },
+   {
+    "text": "1 2 3 5",
+    "misconception": "merge-step-misread",
+    "whyWrong": "Only three elements have been added at this point."
+   }
+  ],
+  "explanation": "Fronts 1|2 → 1; 5|2 → 2; 5|3 → 3. The output so far is 1 2 3."
+ },
+ {
+  "id": "mrg-020",
+  "subconcepts": [
+   "merge-sort-recursion-order"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Recursive merge sort sorts [6, 3, 8, 1, 5] (mid = n / 2, left half first). What does the THIRD merge performed produce?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> combine(const std::vector<int> &left, const std::vector<int> &right) {",
+     "    std::vector<int> res;",
+     "    size_t p = 0, q = 0;",
+     "    while (p < left.size() && q < right.size()) {",
+     "        if (left[p] <= right[q]) res.push_back(left[p++]);",
+     "        else res.push_back(right[q++]);",
+     "    }",
+     "    while (p < left.size()) res.push_back(left[p++]);",
+     "    while (q < right.size()) res.push_back(right[q++]);",
+     "    return res;",
+     "}",
+     "std::vector<int> msort(const std::vector<int> &arr) {",
+     "    if (arr.size() <= 1) return arr;",
+     "    size_t mid = arr.size() / 2;",
+     "    std::vector<int> l = msort(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "    std::vector<int> r = msort(std::vector<int>(arr.begin() + mid, arr.end()));",
+     "    std::vector<int> m = combine(l, r);",
+     "    return m;",
+     "}",
+     "int main() {",
+     "    std::cout << show(msort(std::vector<int>{6, 3, 8, 1, 5})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "22": "merge-sort-recursion-order"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "int count = 0;",
+     "std::vector<int> combine(const std::vector<int> &left, const std::vector<int> &right) {",
+     "    std::vector<int> res;",
+     "    size_t p = 0, q = 0;",
+     "    while (p < left.size() && q < right.size()) {",
+     "        if (left[p] <= right[q]) res.push_back(left[p++]);",
+     "        else res.push_back(right[q++]);",
+     "    }",
+     "    while (p < left.size()) res.push_back(left[p++]);",
+     "    while (q < right.size()) res.push_back(right[q++]);",
+     "    return res;",
+     "}",
+     "std::vector<int> msort(const std::vector<int> &arr) {",
+     "    if (arr.size() <= 1) return arr;",
+     "    size_t mid = arr.size() / 2;",
+     "    std::vector<int> l = msort(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "    std::vector<int> r = msort(std::vector<int>(arr.begin() + mid, arr.end()));",
+     "    std::vector<int> m = combine(l, r);",
+     "    if (++count == 3) std::cout << show(m) << std::endl;",
+     "    return m;",
+     "}",
+     "int main() {",
+     "    msort(std::vector<int>{6, 3, 8, 1, 5});",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] combine(int[] left, int[] right) {",
+     "        int[] res = new int[left.length + right.length];",
+     "        int p = 0, q = 0, k = 0;",
+     "        while (p < left.length && q < right.length) {",
+     "            if (left[p] <= right[q]) res[k++] = left[p++];",
+     "            else res[k++] = right[q++];",
+     "        }",
+     "        while (p < left.length) res[k++] = left[p++];",
+     "        while (q < right.length) res[k++] = right[q++];",
+     "        return res;",
+     "    }",
+     "    static int[] msort(int[] arr) {",
+     "        if (arr.length <= 1) return arr;",
+     "        int mid = arr.length / 2;",
+     "        int[] l = msort(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "        int[] r = msort(java.util.Arrays.copyOfRange(arr, mid, arr.length));",
+     "        int[] m = combine(l, r);",
+     "        return m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(msort(new int[]{6, 3, 8, 1, 5})));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "20": "merge-sort-recursion-order"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int count = 0;",
+     "    static int[] combine(int[] left, int[] right) {",
+     "        int[] res = new int[left.length + right.length];",
+     "        int p = 0, q = 0, k = 0;",
+     "        while (p < left.length && q < right.length) {",
+     "            if (left[p] <= right[q]) res[k++] = left[p++];",
+     "            else res[k++] = right[q++];",
+     "        }",
+     "        while (p < left.length) res[k++] = left[p++];",
+     "        while (q < right.length) res[k++] = right[q++];",
+     "        return res;",
+     "    }",
+     "    static int[] msort(int[] arr) {",
+     "        if (arr.length <= 1) return arr;",
+     "        int mid = arr.length / 2;",
+     "        int[] l = msort(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "        int[] r = msort(java.util.Arrays.copyOfRange(arr, mid, arr.length));",
+     "        int[] m = combine(l, r);",
+     "        if (++count == 3) System.out.println(show(m));",
+     "        return m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        msort(new int[]{6, 3, 8, 1, 5});",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def combine(left, right):",
+     "    res, p, q = [], 0, 0",
+     "    while p < len(left) and q < len(right):",
+     "        if left[p] <= right[q]:",
+     "            res.append(left[p])",
+     "            p += 1",
+     "        else:",
+     "            res.append(right[q])",
+     "            q += 1",
+     "    res.extend(left[p:])",
+     "    res.extend(right[q:])",
+     "    return res",
+     "def msort(arr):",
+     "    if len(arr) <= 1:",
+     "        return arr",
+     "    mid = len(arr) // 2",
+     "    l = msort(arr[:mid])",
+     "    r = msort(arr[mid:])",
+     "    m = combine(l, r)",
+     "    return m",
+     "",
+     "print(*msort([6, 3, 8, 1, 5]))"
+    ],
+    "lineTags": {
+     "16": "merge-sort-recursion-order"
+    },
+    "verifyCode": [
+     "count = 0",
+     "def combine(left, right):",
+     "    res, p, q = [], 0, 0",
+     "    while p < len(left) and q < len(right):",
+     "        if left[p] <= right[q]:",
+     "            res.append(left[p])",
+     "            p += 1",
+     "        else:",
+     "            res.append(right[q])",
+     "            q += 1",
+     "    res.extend(left[p:])",
+     "    res.extend(right[q:])",
+     "    return res",
+     "def msort(arr):",
+     "    if len(arr) <= 1:",
+     "        return arr",
+     "    mid = len(arr) // 2",
+     "    l = msort(arr[:mid])",
+     "    r = msort(arr[mid:])",
+     "    m = combine(l, r)",
+     "    global count",
+     "    count += 1",
+     "    if count == 3:",
+     "        print(*m)",
+     "    return m",
+     "",
+     "msort([6, 3, 8, 1, 5])"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "1 5 8",
+    "correct": true
+   },
+   {
+    "text": "1 5",
+    "misconception": "merge-order-confused",
+    "whyWrong": "1 5 is the SECOND merge; the third merges 8 with it."
+   },
+   {
+    "text": "3 6 8",
+    "misconception": "merge-order-confused",
+    "whyWrong": "Merges happen inside each half; 3 6 is never merged with 8 before the final merge."
+   },
+   {
+    "text": "1 3 5 6 8",
+    "misconception": "merge-order-confused",
+    "whyWrong": "That is the final (fourth) merge."
+   }
+  ],
+  "explanation": "Merges in order: [6]+[3] → 3 6; [1]+[5] → 1 5; [8]+[1 5] → 1 5 8; [3 6]+[1 5 8] → 1 3 5 6 8."
+ },
+ {
+  "id": "mrg-021",
+  "subconcepts": [
+   "merge-step",
+   "merge-comparisons"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "merge([2, 5, 8, 9], [1, 6, 7]) keeps index x into the first list and y into the second. What are x and y right after the FOURTH element has been added?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> join_runs(const std::vector<int> &lo, const std::vector<int> &hi) {",
+     "    std::vector<int> merged;",
+     "    size_t x = 0, y = 0;",
+     "    while (x < lo.size() && y < hi.size()) {",
+     "        if (lo[x] <= hi[y]) merged.push_back(lo[x++]);",
+     "        else merged.push_back(hi[y++]);",
+     "    }",
+     "    while (x < lo.size()) merged.push_back(lo[x++]);",
+     "    while (y < hi.size()) merged.push_back(hi[y++]);",
+     "    return merged;",
+     "}",
+     "int main() {",
+     "    std::cout << show(join_runs(std::vector<int>{2, 5, 8, 9}, std::vector<int>{1, 6, 7})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "merge-step"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> join_runs(const std::vector<int> &lo, const std::vector<int> &hi) {",
+     "    std::vector<int> merged;",
+     "    size_t x = 0, y = 0;",
+     "    while (x < lo.size() && y < hi.size()) {",
+     "        if (lo[x] <= hi[y]) merged.push_back(lo[x++]);",
+     "        else merged.push_back(hi[y++]);",
+     "        if (merged.size() == 4) std::cout << x << ' ' << y << std::endl;",
+     "    }",
+     "    while (x < lo.size()) merged.push_back(lo[x++]);",
+     "    while (y < hi.size()) merged.push_back(hi[y++]);",
+     "    return merged;",
+     "}",
+     "int main() {",
+     "    join_runs(std::vector<int>{2, 5, 8, 9}, std::vector<int>{1, 6, 7});",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] joinRuns(int[] lo, int[] hi) {",
+     "        int[] merged = new int[lo.length + hi.length];",
+     "        int x = 0, y = 0, k = 0;",
+     "        while (x < lo.length && y < hi.length) {",
+     "            if (lo[x] <= hi[y]) merged[k++] = lo[x++];",
+     "            else merged[k++] = hi[y++];",
+     "        }",
+     "        while (x < lo.length) merged[k++] = lo[x++];",
+     "        while (y < hi.length) merged[k++] = hi[y++];",
+     "        return merged;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(joinRuns(new int[]{2, 5, 8, 9}, new int[]{1, 6, 7})));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "merge-step"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] joinRuns(int[] lo, int[] hi) {",
+     "        int[] merged = new int[lo.length + hi.length];",
+     "        int x = 0, y = 0, k = 0;",
+     "        while (x < lo.length && y < hi.length) {",
+     "            if (lo[x] <= hi[y]) merged[k++] = lo[x++];",
+     "            else merged[k++] = hi[y++];",
+     "            if (k == 4) System.out.println(x + \" \" + y);",
+     "        }",
+     "        while (x < lo.length) merged[k++] = lo[x++];",
+     "        while (y < hi.length) merged[k++] = hi[y++];",
+     "        return merged;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        joinRuns(new int[]{2, 5, 8, 9}, new int[]{1, 6, 7});",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def join_runs(lo, hi):",
+     "    merged, x, y = [], 0, 0",
+     "    while x < len(lo) and y < len(hi):",
+     "        if lo[x] <= hi[y]:",
+     "            merged.append(lo[x])",
+     "            x += 1",
+     "        else:",
+     "            merged.append(hi[y])",
+     "            y += 1",
+     "    merged.extend(lo[x:])",
+     "    merged.extend(hi[y:])",
+     "    return merged",
+     "",
+     "print(*join_runs([2, 5, 8, 9], [1, 6, 7]))"
+    ],
+    "lineTags": {
+     "4": "merge-step"
+    },
+    "verifyCode": [
+     "def join_runs(lo, hi):",
+     "    merged, x, y = [], 0, 0",
+     "    while x < len(lo) and y < len(hi):",
+     "        if lo[x] <= hi[y]:",
+     "            merged.append(lo[x])",
+     "            x += 1",
+     "        else:",
+     "            merged.append(hi[y])",
+     "            y += 1",
+     "        if len(merged) == 4:",
+     "            print(x, y)",
+     "    merged.extend(lo[x:])",
+     "    merged.extend(hi[y:])",
+     "    return merged",
+     "",
+     "join_runs([2, 5, 8, 9], [1, 6, 7])"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "2 2",
+    "correct": true
+   },
+   {
+    "text": "2 1",
+    "misconception": "merge-step-misread",
+    "whyWrong": "The output so far is 1 2 5 6: two elements from each list."
+   },
+   {
+    "text": "3 1",
+    "misconception": "merge-step-misread",
+    "whyWrong": "6 (from the second list) is smaller than 8, so it was taken fourth."
+   },
+   {
+    "text": "4 4",
+    "misconception": "merge-step-misread",
+    "whyWrong": "An index counts the elements taken from ITS list, not the total."
+   }
+  ],
+  "explanation": "Take 1 (y = 1), 2 (x = 1), 5 (x = 2), 6 (y = 2). So x = 2 and y = 2."
+ },
+ {
+  "id": "mrg-022",
+  "subconcepts": [
+   "merge-comparisons",
+   "merge-sort-recursion-order"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Merge sort counts every element comparison made while merging. It sorts [7, 2, 6, 3, 8, 1, 5, 4]. How many comparisons have been made when the FINAL merge (of the two sorted halves) is about to start?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "int comps = 0;",
+     "std::vector<int> merge_two(const std::vector<int> &a, const std::vector<int> &b) {",
+     "    std::vector<int> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < a.size() && j < b.size()) {",
+     "        comps++;",
+     "        if (a[i] <= b[j]) out.push_back(a[i++]);",
+     "        else out.push_back(b[j++]);",
+     "    }",
+     "    while (i < a.size()) out.push_back(a[i++]);",
+     "    while (j < b.size()) out.push_back(b[j++]);",
+     "    return out;",
+     "}",
+     "std::vector<int> merge_sort(const std::vector<int> &arr) {",
+     "    if (arr.size() <= 1) return arr;",
+     "    size_t mid = arr.size() / 2;",
+     "    std::vector<int> l = merge_sort(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "    std::vector<int> r = merge_sort(std::vector<int>(arr.begin() + mid, arr.end()));",
+     "    std::vector<int> m = merge_two(l, r);",
+     "    return m;",
+     "}",
+     "int main() {",
+     "    std::cout << show(merge_sort(std::vector<int>{7, 2, 6, 3, 8, 1, 5, 4})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "merge-step"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "int comps = 0;",
+     "std::vector<int> merge_two(const std::vector<int> &a, const std::vector<int> &b) {",
+     "    std::vector<int> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < a.size() && j < b.size()) {",
+     "        comps++;",
+     "        if (a[i] <= b[j]) out.push_back(a[i++]);",
+     "        else out.push_back(b[j++]);",
+     "    }",
+     "    while (i < a.size()) out.push_back(a[i++]);",
+     "    while (j < b.size()) out.push_back(b[j++]);",
+     "    return out;",
+     "}",
+     "std::vector<int> merge_sort(const std::vector<int> &arr) {",
+     "    if (arr.size() <= 1) return arr;",
+     "    size_t mid = arr.size() / 2;",
+     "    std::vector<int> l = merge_sort(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "    std::vector<int> r = merge_sort(std::vector<int>(arr.begin() + mid, arr.end()));",
+     "    if (arr.size() == 8) std::cout << comps << std::endl;",
+     "    std::vector<int> m = merge_two(l, r);",
+     "    return m;",
+     "}",
+     "int main() {",
+     "    merge_sort(std::vector<int>{7, 2, 6, 3, 8, 1, 5, 4});",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int comps = 0;",
+     "    static int[] mergeTwo(int[] a, int[] b) {",
+     "        int[] out = new int[a.length + b.length];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < a.length && j < b.length) {",
+     "            comps++;",
+     "            if (a[i] <= b[j]) out[k++] = a[i++];",
+     "            else out[k++] = b[j++];",
+     "        }",
+     "        while (i < a.length) out[k++] = a[i++];",
+     "        while (j < b.length) out[k++] = b[j++];",
+     "        return out;",
+     "    }",
+     "    static int[] mergeSort(int[] arr) {",
+     "        if (arr.length <= 1) return arr;",
+     "        int mid = arr.length / 2;",
+     "        int[] l = mergeSort(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "        int[] r = mergeSort(java.util.Arrays.copyOfRange(arr, mid, arr.length));",
+     "        int[] m = mergeTwo(l, r);",
+     "        return m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(mergeSort(new int[]{7, 2, 6, 3, 8, 1, 5, 4})));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "merge-step"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int comps = 0;",
+     "    static int[] mergeTwo(int[] a, int[] b) {",
+     "        int[] out = new int[a.length + b.length];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < a.length && j < b.length) {",
+     "            comps++;",
+     "            if (a[i] <= b[j]) out[k++] = a[i++];",
+     "            else out[k++] = b[j++];",
+     "        }",
+     "        while (i < a.length) out[k++] = a[i++];",
+     "        while (j < b.length) out[k++] = b[j++];",
+     "        return out;",
+     "    }",
+     "    static int[] mergeSort(int[] arr) {",
+     "        if (arr.length <= 1) return arr;",
+     "        int mid = arr.length / 2;",
+     "        int[] l = mergeSort(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "        int[] r = mergeSort(java.util.Arrays.copyOfRange(arr, mid, arr.length));",
+     "        if (arr.length == 8) System.out.println(comps);",
+     "        int[] m = mergeTwo(l, r);",
+     "        return m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        mergeSort(new int[]{7, 2, 6, 3, 8, 1, 5, 4});",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "comps_box = [0]",
+     "def merge_two(a, b):",
+     "    out, i, j = [], 0, 0",
+     "    while i < len(a) and j < len(b):",
+     "        comps_box[0] += 1",
+     "        if a[i] <= b[j]:",
+     "            out.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(b[j])",
+     "            j += 1",
+     "    out.extend(a[i:])",
+     "    out.extend(b[j:])",
+     "    return out",
+     "def merge_sort(arr):",
+     "    if len(arr) <= 1:",
+     "        return arr",
+     "    mid = len(arr) // 2",
+     "    l = merge_sort(arr[:mid])",
+     "    r = merge_sort(arr[mid:])",
+     "    m = merge_two(l, r)",
+     "    return m",
+     "",
+     "print(*merge_sort([7, 2, 6, 3, 8, 1, 5, 4]))"
+    ],
+    "lineTags": {
+     "6": "merge-step"
+    },
+    "verifyCode": [
+     "comps_box = [0]",
+     "def merge_two(a, b):",
+     "    out, i, j = [], 0, 0",
+     "    while i < len(a) and j < len(b):",
+     "        comps_box[0] += 1",
+     "        if a[i] <= b[j]:",
+     "            out.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(b[j])",
+     "            j += 1",
+     "    out.extend(a[i:])",
+     "    out.extend(b[j:])",
+     "    return out",
+     "def merge_sort(arr):",
+     "    if len(arr) <= 1:",
+     "        return arr",
+     "    mid = len(arr) // 2",
+     "    l = merge_sort(arr[:mid])",
+     "    r = merge_sort(arr[mid:])",
+     "    if len(arr) == 8:",
+     "        print(comps_box[0])",
+     "    m = merge_two(l, r)",
+     "    return m",
+     "",
+     "merge_sort([7, 2, 6, 3, 8, 1, 5, 4])"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "10",
+    "correct": true
+   },
+   {
+    "text": "17",
+    "misconception": "merge-comparisons-miscounted",
+    "whyWrong": "That is the total INCLUDING the final merge."
+   },
+   {
+    "text": "12",
+    "misconception": "merge-comparisons-miscounted",
+    "whyWrong": "Merging runs of 2 can stop early when one run is exhausted; count the actual comparisons."
+   },
+   {
+    "text": "4",
+    "misconception": "merge-order-confused",
+    "whyWrong": "Both halves are fully sorted before the final merge: every smaller merge has happened."
+   }
+  ],
+  "explanation": "Left half [7 2 6 3]: 1 + 1 + 3 comparisons; right half [8 1 5 4]: 1 + 1 + 2. Total before the final merge: 10."
+ },
+ {
+  "id": "mrg-023",
+  "subconcepts": [
+   "merge-step"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "merge([1, 4, 6], [2, 3, 8]) should print 1 2 3 4 6 8, but prints 2 3 8 1 4 6. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> merge_two(const std::vector<int> &a, const std::vector<int> &b) {",
+     "    std::vector<int> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < a.size() && j < b.size()) {",
+     "        if (a[i] >= b[j]) out.push_back(a[i++]);",
+     "        else out.push_back(b[j++]);",
+     "    }",
+     "    while (i < a.size()) out.push_back(a[i++]);",
+     "    while (j < b.size()) out.push_back(b[j++]);",
+     "    return out;",
+     "}",
+     "int main() {",
+     "    std::cout << show(merge_two(std::vector<int>{1, 4, 6}, std::vector<int>{2, 3, 8})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "merge-step"
+    },
+    "bugLine": 13
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] mergeTwo(int[] a, int[] b) {",
+     "        int[] out = new int[a.length + b.length];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < a.length && j < b.length) {",
+     "            if (a[i] >= b[j]) out[k++] = a[i++];",
+     "            else out[k++] = b[j++];",
+     "        }",
+     "        while (i < a.length) out[k++] = a[i++];",
+     "        while (j < b.length) out[k++] = b[j++];",
+     "        return out;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(mergeTwo(new int[]{1, 4, 6}, new int[]{2, 3, 8})));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "merge-step"
+    },
+    "bugLine": 11
+   },
+   "python": {
+    "code": [
+     "def merge_two(a, b):",
+     "    out, i, j = [], 0, 0",
+     "    while i < len(a) and j < len(b):",
+     "        if a[i] >= b[j]:",
+     "            out.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(b[j])",
+     "            j += 1",
+     "    out.extend(a[i:])",
+     "    out.extend(b[j:])",
+     "    return out",
+     "",
+     "print(*merge_two([1, 4, 6], [2, 3, 8]))"
+    ],
+    "lineTags": {
+     "4": "merge-step"
+    },
+    "bugLine": 4
+   }
+  },
+  "options": [
+   {
+    "text": "The comparison takes the LARGER front element first; it must take the smaller one (a[i] <= b[j])",
+    "correct": true
+   },
+   {
+    "text": "The leftover elements are copied in the wrong order",
+    "misconception": "merge-leftover-forgotten",
+    "whyWrong": "Leftovers are already sorted; the problem starts with the very first comparison."
+   },
+   {
+    "text": "Ties must be taken from the right list",
+    "misconception": "merge-tie-right",
+    "whyWrong": "There are no ties here; the comparison direction is wrong."
+   },
+   {
+    "text": "The loop must run while EITHER list has elements",
+    "misconception": "merge-leftover-forgotten",
+    "whyWrong": "That would read past the end of a list; the leftover loops handle the rest."
+   }
+  ],
+  "explanation": "With >= the merge picks 2 over 1, then 3, … so the output is not sorted. <= picks the smaller front (and keeps ties stable).",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 2 3 4 6 8",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> merge_two(const std::vector<int> &a, const std::vector<int> &b) {",
+     "    std::vector<int> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < a.size() && j < b.size()) {",
+     "        if (a[i] <= b[j]) out.push_back(a[i++]);",
+     "        else out.push_back(b[j++]);",
+     "    }",
+     "    while (i < a.size()) out.push_back(a[i++]);",
+     "    while (j < b.size()) out.push_back(b[j++]);",
+     "    return out;",
+     "}",
+     "int main() {",
+     "    std::cout << show(merge_two(std::vector<int>{1, 4, 6}, std::vector<int>{2, 3, 8})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] mergeTwo(int[] a, int[] b) {",
+     "        int[] out = new int[a.length + b.length];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < a.length && j < b.length) {",
+     "            if (a[i] <= b[j]) out[k++] = a[i++];",
+     "            else out[k++] = b[j++];",
+     "        }",
+     "        while (i < a.length) out[k++] = a[i++];",
+     "        while (j < b.length) out[k++] = b[j++];",
+     "        return out;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(mergeTwo(new int[]{1, 4, 6}, new int[]{2, 3, 8})));",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "def merge_two(a, b):",
+     "    out, i, j = [], 0, 0",
+     "    while i < len(a) and j < len(b):",
+     "        if a[i] <= b[j]:",
+     "            out.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(b[j])",
+     "            j += 1",
+     "    out.extend(a[i:])",
+     "    out.extend(b[j:])",
+     "    return out",
+     "",
+     "print(*merge_two([1, 4, 6], [2, 3, 8]))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "mrg-024",
+  "subconcepts": [
+   "merge-sort-recursion-order"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "merge sort should print 1 2 3 5 6 8, but prints 1 5 8. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> combine(const std::vector<int> &left, const std::vector<int> &right) {",
+     "    std::vector<int> res;",
+     "    size_t p = 0, q = 0;",
+     "    while (p < left.size() && q < right.size()) {",
+     "        if (left[p] <= right[q]) res.push_back(left[p++]);",
+     "        else res.push_back(right[q++]);",
+     "    }",
+     "    while (p < left.size()) res.push_back(left[p++]);",
+     "    while (q < right.size()) res.push_back(right[q++]);",
+     "    return res;",
+     "}",
+     "std::vector<int> msort(const std::vector<int> &arr) {",
+     "    if (arr.size() <= 1) return arr;",
+     "    size_t mid = arr.size() / 2;",
+     "    std::vector<int> l = msort(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "    std::vector<int> r = msort(std::vector<int>(arr.begin() + mid + 1, arr.end()));",
+     "    std::vector<int> m = combine(l, r);",
+     "    return m;",
+     "}",
+     "int main() {",
+     "    std::cout << show(msort(std::vector<int>{5, 2, 8, 6, 1, 3})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "24": "merge-sort-recursion-order"
+    },
+    "bugLine": 24
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] combine(int[] left, int[] right) {",
+     "        int[] res = new int[left.length + right.length];",
+     "        int p = 0, q = 0, k = 0;",
+     "        while (p < left.length && q < right.length) {",
+     "            if (left[p] <= right[q]) res[k++] = left[p++];",
+     "            else res[k++] = right[q++];",
+     "        }",
+     "        while (p < left.length) res[k++] = left[p++];",
+     "        while (q < right.length) res[k++] = right[q++];",
+     "        return res;",
+     "    }",
+     "    static int[] msort(int[] arr) {",
+     "        if (arr.length <= 1) return arr;",
+     "        int mid = arr.length / 2;",
+     "        int[] l = msort(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "        int[] r = msort(java.util.Arrays.copyOfRange(arr, mid + 1, arr.length));",
+     "        int[] m = combine(l, r);",
+     "        return m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(msort(new int[]{5, 2, 8, 6, 1, 3})));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "merge-sort-recursion-order"
+    },
+    "bugLine": 22
+   },
+   "python": {
+    "code": [
+     "def combine(left, right):",
+     "    res, p, q = [], 0, 0",
+     "    while p < len(left) and q < len(right):",
+     "        if left[p] <= right[q]:",
+     "            res.append(left[p])",
+     "            p += 1",
+     "        else:",
+     "            res.append(right[q])",
+     "            q += 1",
+     "    res.extend(left[p:])",
+     "    res.extend(right[q:])",
+     "    return res",
+     "def msort(arr):",
+     "    if len(arr) <= 1:",
+     "        return arr",
+     "    mid = len(arr) // 2",
+     "    l = msort(arr[:mid])",
+     "    r = msort(arr[mid + 1:])",
+     "    m = combine(l, r)",
+     "    return m",
+     "",
+     "print(*msort([5, 2, 8, 6, 1, 3]))"
+    ],
+    "lineTags": {
+     "18": "merge-sort-recursion-order"
+    },
+    "bugLine": 18
+   }
+  },
+  "options": [
+   {
+    "text": "The right half starts at mid + 1, so the element at index mid belongs to neither half and is lost at every level",
+    "correct": true
+   },
+   {
+    "text": "mid must be (n + 1) / 2",
+    "misconception": "merge-order-confused",
+    "whyWrong": "Either split point works as long as the halves cover every element."
+   },
+   {
+    "text": "The two halves are merged in the wrong order",
+    "misconception": "merge-order-confused",
+    "whyWrong": "Merging (left, right) or (right, left) gives the same values; elements are missing."
+   },
+   {
+    "text": "The base case must be n <= 2",
+    "misconception": "merge-order-confused",
+    "whyWrong": "Size-2 arrays still need sorting; the base case is fine."
+   }
+  ],
+  "explanation": "The halves must be [0, mid) and [mid, n). Starting the right half at mid + 1 drops one element in every split.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 2 3 5 6 8",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> combine(const std::vector<int> &left, const std::vector<int> &right) {",
+     "    std::vector<int> res;",
+     "    size_t p = 0, q = 0;",
+     "    while (p < left.size() && q < right.size()) {",
+     "        if (left[p] <= right[q]) res.push_back(left[p++]);",
+     "        else res.push_back(right[q++]);",
+     "    }",
+     "    while (p < left.size()) res.push_back(left[p++]);",
+     "    while (q < right.size()) res.push_back(right[q++]);",
+     "    return res;",
+     "}",
+     "std::vector<int> msort(const std::vector<int> &arr) {",
+     "    if (arr.size() <= 1) return arr;",
+     "    size_t mid = arr.size() / 2;",
+     "    std::vector<int> l = msort(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "    std::vector<int> r = msort(std::vector<int>(arr.begin() + mid, arr.end()));",
+     "    std::vector<int> m = combine(l, r);",
+     "    return m;",
+     "}",
+     "int main() {",
+     "    std::cout << show(msort(std::vector<int>{5, 2, 8, 6, 1, 3})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] combine(int[] left, int[] right) {",
+     "        int[] res = new int[left.length + right.length];",
+     "        int p = 0, q = 0, k = 0;",
+     "        while (p < left.length && q < right.length) {",
+     "            if (left[p] <= right[q]) res[k++] = left[p++];",
+     "            else res[k++] = right[q++];",
+     "        }",
+     "        while (p < left.length) res[k++] = left[p++];",
+     "        while (q < right.length) res[k++] = right[q++];",
+     "        return res;",
+     "    }",
+     "    static int[] msort(int[] arr) {",
+     "        if (arr.length <= 1) return arr;",
+     "        int mid = arr.length / 2;",
+     "        int[] l = msort(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "        int[] r = msort(java.util.Arrays.copyOfRange(arr, mid, arr.length));",
+     "        int[] m = combine(l, r);",
+     "        return m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(msort(new int[]{5, 2, 8, 6, 1, 3})));",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "def combine(left, right):",
+     "    res, p, q = [], 0, 0",
+     "    while p < len(left) and q < len(right):",
+     "        if left[p] <= right[q]:",
+     "            res.append(left[p])",
+     "            p += 1",
+     "        else:",
+     "            res.append(right[q])",
+     "            q += 1",
+     "    res.extend(left[p:])",
+     "    res.extend(right[q:])",
+     "    return res",
+     "def msort(arr):",
+     "    if len(arr) <= 1:",
+     "        return arr",
+     "    mid = len(arr) // 2",
+     "    l = msort(arr[:mid])",
+     "    r = msort(arr[mid:])",
+     "    m = combine(l, r)",
+     "    return m",
+     "",
+     "print(*msort([5, 2, 8, 6, 1, 3]))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "mrg-025",
+  "subconcepts": [
+   "merge-sort-recursion-order"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "merge sort should print 1 3 4 7 8 9, but prints 9 9 9 9. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> join_runs(const std::vector<int> &lo, const std::vector<int> &hi) {",
+     "    std::vector<int> merged;",
+     "    size_t x = 0, y = 0;",
+     "    while (x < lo.size() && y < hi.size()) {",
+     "        if (lo[x] <= hi[y]) merged.push_back(lo[x++]);",
+     "        else merged.push_back(hi[y++]);",
+     "    }",
+     "    while (x < lo.size()) merged.push_back(lo[x++]);",
+     "    while (y < hi.size()) merged.push_back(hi[y++]);",
+     "    return merged;",
+     "}",
+     "std::vector<int> sort_list(const std::vector<int> &arr) {",
+     "    if (arr.size() <= 1) return arr;",
+     "    size_t mid = arr.size() / 2;",
+     "    std::vector<int> l = sort_list(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "    std::vector<int> r = sort_list(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "    std::vector<int> m = join_runs(l, r);",
+     "    return m;",
+     "}",
+     "int main() {",
+     "    std::cout << show(sort_list(std::vector<int>{9, 4, 7, 1, 8, 3})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "merge-sort-recursion-order"
+    },
+    "bugLine": 23
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] joinRuns(int[] lo, int[] hi) {",
+     "        int[] merged = new int[lo.length + hi.length];",
+     "        int x = 0, y = 0, k = 0;",
+     "        while (x < lo.length && y < hi.length) {",
+     "            if (lo[x] <= hi[y]) merged[k++] = lo[x++];",
+     "            else merged[k++] = hi[y++];",
+     "        }",
+     "        while (x < lo.length) merged[k++] = lo[x++];",
+     "        while (y < hi.length) merged[k++] = hi[y++];",
+     "        return merged;",
+     "    }",
+     "    static int[] sortList(int[] arr) {",
+     "        if (arr.length <= 1) return arr;",
+     "        int mid = arr.length / 2;",
+     "        int[] l = sortList(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "        int[] r = sortList(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "        int[] m = joinRuns(l, r);",
+     "        return m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(sortList(new int[]{9, 4, 7, 1, 8, 3})));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "21": "merge-sort-recursion-order"
+    },
+    "bugLine": 21
+   },
+   "python": {
+    "code": [
+     "def join_runs(lo, hi):",
+     "    merged, x, y = [], 0, 0",
+     "    while x < len(lo) and y < len(hi):",
+     "        if lo[x] <= hi[y]:",
+     "            merged.append(lo[x])",
+     "            x += 1",
+     "        else:",
+     "            merged.append(hi[y])",
+     "            y += 1",
+     "    merged.extend(lo[x:])",
+     "    merged.extend(hi[y:])",
+     "    return merged",
+     "def sort_list(arr):",
+     "    if len(arr) <= 1:",
+     "        return arr",
+     "    mid = len(arr) // 2",
+     "    l = sort_list(arr[:mid])",
+     "    r = sort_list(arr[:mid])",
+     "    m = join_runs(l, r)",
+     "    return m",
+     "",
+     "print(*sort_list([9, 4, 7, 1, 8, 3]))"
+    ],
+    "lineTags": {
+     "18": "merge-sort-recursion-order"
+    },
+    "bugLine": 18
+   }
+  },
+  "options": [
+   {
+    "text": "The second recursive call sorts the LEFT half again instead of the right half",
+    "correct": true
+   },
+   {
+    "text": "The merge must compare with < instead of <=",
+    "misconception": "merge-tie-right",
+    "whyWrong": "The comparison only affects ties; here whole values are missing and others doubled."
+   },
+   {
+    "text": "The base case must return an empty list",
+    "misconception": "merge-order-confused",
+    "whyWrong": "A one-element list is already sorted and must be returned as it is."
+   },
+   {
+    "text": "mid must be computed after the recursive calls",
+    "misconception": "merge-order-confused",
+    "whyWrong": "mid is needed to make the calls."
+   }
+  ],
+  "explanation": "Every element of the left half appears twice and the right half never appears: the second call must take arr[mid:].",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 3 4 7 8 9",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> join_runs(const std::vector<int> &lo, const std::vector<int> &hi) {",
+     "    std::vector<int> merged;",
+     "    size_t x = 0, y = 0;",
+     "    while (x < lo.size() && y < hi.size()) {",
+     "        if (lo[x] <= hi[y]) merged.push_back(lo[x++]);",
+     "        else merged.push_back(hi[y++]);",
+     "    }",
+     "    while (x < lo.size()) merged.push_back(lo[x++]);",
+     "    while (y < hi.size()) merged.push_back(hi[y++]);",
+     "    return merged;",
+     "}",
+     "std::vector<int> sort_list(const std::vector<int> &arr) {",
+     "    if (arr.size() <= 1) return arr;",
+     "    size_t mid = arr.size() / 2;",
+     "    std::vector<int> l = sort_list(std::vector<int>(arr.begin() + mid, arr.end()));",
+     "    std::vector<int> r = sort_list(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "    std::vector<int> m = join_runs(l, r);",
+     "    return m;",
+     "}",
+     "int main() {",
+     "    std::cout << show(sort_list(std::vector<int>{9, 4, 7, 1, 8, 3})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] joinRuns(int[] lo, int[] hi) {",
+     "        int[] merged = new int[lo.length + hi.length];",
+     "        int x = 0, y = 0, k = 0;",
+     "        while (x < lo.length && y < hi.length) {",
+     "            if (lo[x] <= hi[y]) merged[k++] = lo[x++];",
+     "            else merged[k++] = hi[y++];",
+     "        }",
+     "        while (x < lo.length) merged[k++] = lo[x++];",
+     "        while (y < hi.length) merged[k++] = hi[y++];",
+     "        return merged;",
+     "    }",
+     "    static int[] sortList(int[] arr) {",
+     "        if (arr.length <= 1) return arr;",
+     "        int mid = arr.length / 2;",
+     "        int[] l = sortList(java.util.Arrays.copyOfRange(arr, mid, arr.length));",
+     "        int[] r = sortList(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "        int[] m = joinRuns(l, r);",
+     "        return m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(sortList(new int[]{9, 4, 7, 1, 8, 3})));",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "def join_runs(lo, hi):",
+     "    merged, x, y = [], 0, 0",
+     "    while x < len(lo) and y < len(hi):",
+     "        if lo[x] <= hi[y]:",
+     "            merged.append(lo[x])",
+     "            x += 1",
+     "        else:",
+     "            merged.append(hi[y])",
+     "            y += 1",
+     "    merged.extend(lo[x:])",
+     "    merged.extend(hi[y:])",
+     "    return merged",
+     "def sort_list(arr):",
+     "    if len(arr) <= 1:",
+     "        return arr",
+     "    mid = len(arr) // 2",
+     "    l = sort_list(arr[:mid])",
+     "    r = sort_list(arr[mid:])",
+     "    m = join_runs(l, r)",
+     "    return m",
+     "",
+     "print(*sort_list([9, 4, 7, 1, 8, 3]))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "mrg-026",
+  "subconcepts": [
+   "merge-step"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which condition completes merge so that merging [3, 7, 8] and [1, 4, 9, 12] prints 1 3 4 7 8 9 12?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> combine(const std::vector<int> &left, const std::vector<int> &right) {",
+     "    std::vector<int> res;",
+     "    size_t p = 0, q = 0;",
+     "    while (p < left.size() && q < right.size()) {",
+     "        /*__BLANK__*/",
+     "        else res.push_back(right[q++]);",
+     "    }",
+     "    while (p < left.size()) res.push_back(left[p++]);",
+     "    while (q < right.size()) res.push_back(right[q++]);",
+     "    return res;",
+     "}",
+     "int main() {",
+     "    std::cout << show(combine(std::vector<int>{3, 7, 8}, std::vector<int>{1, 4, 9, 12})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "merge-step"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] combine(int[] left, int[] right) {",
+     "        int[] res = new int[left.length + right.length];",
+     "        int p = 0, q = 0, k = 0;",
+     "        while (p < left.length && q < right.length) {",
+     "            /*__BLANK__*/",
+     "            else res[k++] = right[q++];",
+     "        }",
+     "        while (p < left.length) res[k++] = left[p++];",
+     "        while (q < right.length) res[k++] = right[q++];",
+     "        return res;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(combine(new int[]{3, 7, 8}, new int[]{1, 4, 9, 12})));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "merge-step"
+    }
+   },
+   "python": {
+    "code": [
+     "def combine(left, right):",
+     "    res, p, q = [], 0, 0",
+     "    while p < len(left) and q < len(right):",
+     "        /*__BLANK__*/",
+     "            res.append(left[p])",
+     "            p += 1",
+     "        else:",
+     "            res.append(right[q])",
+     "            q += 1",
+     "    res.extend(left[p:])",
+     "    res.extend(right[q:])",
+     "    return res",
+     "",
+     "print(*combine([3, 7, 8], [1, 4, 9, 12]))"
+    ],
+    "lineTags": {
+     "4": "merge-step"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "take from the first list when its front is ≤ the second list's front",
+    "correct": true,
+    "code": {
+     "cpp": "if (left[p] <= right[q]) res.push_back(left[p++]);",
+     "java": "if (left[p] <= right[q]) res[k++] = left[p++];",
+     "python": "if left[p] <= right[q]:"
+    }
+   },
+   {
+    "text": "take from the first list when its front is ≥ the second list's front",
+    "misconception": "merge-step-misread",
+    "whyWrong": "That takes the larger front first, so the output is not sorted.",
+    "code": {
+     "cpp": "if (left[p] >= right[q]) res.push_back(left[p++]);",
+     "java": "if (left[p] >= right[q]) res[k++] = left[p++];",
+     "python": "if left[p] >= right[q]:"
+    }
+   },
+   {
+    "text": "take from the first list when its index is ≤ the other index",
+    "misconception": "merge-step-misread",
+    "whyWrong": "The indices say nothing about the values; the fronts must be compared.",
+    "code": {
+     "cpp": "if (p <= q) res.push_back(left[p++]);",
+     "java": "if (p <= q) res[k++] = left[p++];",
+     "python": "if p <= q:"
+    }
+   },
+   {
+    "text": "always take from the first list",
+    "misconception": "merge-leftover-forgotten",
+    "whyWrong": "That copies the first list and then the second: a join, not a merge.",
+    "code": {
+     "cpp": "if (true) res.push_back(left[p++]);",
+     "java": "if (true) res[k++] = left[p++];",
+     "python": "if True:"
+    }
+   }
+  ],
+  "explanation": "Each step moves the smaller front element to the output; ≤ also keeps equal elements in their original order.",
+  "verify": {
+   "kind": "fill_line",
+   "placeholder": "/*__BLANK__*/",
+   "expectedOutput": "1 3 4 7 8 9 12"
+  }
+ },
+ {
+  "id": "mrg-027",
+  "subconcepts": [
+   "merge-step"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "The main loop of merge stops when one list runs out. Which statement after the loop copies the rest of the FIRST list, so that merging [2, 9, 11] and [4, 5] prints 2 4 5 9 11?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> join_runs(const std::vector<int> &lo, const std::vector<int> &hi) {",
+     "    std::vector<int> merged;",
+     "    size_t x = 0, y = 0;",
+     "    while (x < lo.size() && y < hi.size()) {",
+     "        if (lo[x] <= hi[y]) merged.push_back(lo[x++]);",
+     "        else merged.push_back(hi[y++]);",
+     "    }",
+     "    /*__BLANK__*/",
+     "    while (y < hi.size()) merged.push_back(hi[y++]);",
+     "    return merged;",
+     "}",
+     "int main() {",
+     "    std::cout << show(join_runs(std::vector<int>{2, 9, 11}, std::vector<int>{4, 5})) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "merge-step"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] joinRuns(int[] lo, int[] hi) {",
+     "        int[] merged = new int[lo.length + hi.length];",
+     "        int x = 0, y = 0, k = 0;",
+     "        while (x < lo.length && y < hi.length) {",
+     "            if (lo[x] <= hi[y]) merged[k++] = lo[x++];",
+     "            else merged[k++] = hi[y++];",
+     "        }",
+     "        /*__BLANK__*/",
+     "        while (y < hi.length) merged[k++] = hi[y++];",
+     "        return merged;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(joinRuns(new int[]{2, 9, 11}, new int[]{4, 5})));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "14": "merge-step"
+    }
+   },
+   "python": {
+    "code": [
+     "def join_runs(lo, hi):",
+     "    merged, x, y = [], 0, 0",
+     "    while x < len(lo) and y < len(hi):",
+     "        if lo[x] <= hi[y]:",
+     "            merged.append(lo[x])",
+     "            x += 1",
+     "        else:",
+     "            merged.append(hi[y])",
+     "            y += 1",
+     "    /*__BLANK__*/",
+     "    merged.extend(hi[y:])",
+     "    return merged",
+     "",
+     "print(*join_runs([2, 9, 11], [4, 5]))"
+    ],
+    "lineTags": {
+     "10": "merge-step"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "copy every remaining element of the first list, from index i on",
+    "correct": true,
+    "code": {
+     "cpp": "while (x < lo.size()) merged.push_back(lo[x++]);",
+     "java": "while (x < lo.length) merged[k++] = lo[x++];",
+     "python": "merged.extend(lo[x:])"
+    }
+   },
+   {
+    "text": "copy only the next element of the first list",
+    "misconception": "merge-leftover-forgotten",
+    "whyWrong": "Several elements can be left over; all of them must be copied.",
+    "code": {
+     "cpp": "if (x < lo.size()) merged.push_back(lo[x++]);",
+     "java": "if (x < lo.length) merged[k++] = lo[x++];",
+     "python": "merged.extend(lo[x:x + 1])"
+    }
+   },
+   {
+    "text": "copy the whole first list again",
+    "misconception": "merge-leftover-forgotten",
+    "whyWrong": "Elements already merged would appear twice.",
+    "code": {
+     "cpp": "for (int v : lo) merged.push_back(v);",
+     "java": "for (int v : lo) merged[k++] = v;",
+     "python": "merged.extend(lo)"
+    }
+   },
+   {
+    "text": "copy nothing",
+    "misconception": "merge-leftover-forgotten",
+    "whyWrong": "9 and 11 would be lost.",
+    "code": {
+     "cpp": "merged.reserve(merged.size());",
+     "java": "k += 0;",
+     "python": "merged.extend([])"
+    }
+   }
+  ],
+  "explanation": "When the second list runs out, 9 and 11 are still waiting in the first list; they are already sorted and larger than everything taken, so they are copied as they are.",
+  "verify": {
+   "kind": "fill_line",
+   "placeholder": "/*__BLANK__*/",
+   "expectedOutput": "2 4 5 9 11"
+  }
+ },
+ {
+  "id": "mrg-028",
+  "subconcepts": [
+   "merge-stable-tie"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Records (key, tag) (3, a), (1, b), (3, c), (2, d), (1, e), (3, f) are merge-sorted by key, and the tags are printed. The sort must be STABLE, printing bedacf. Which line completes the merge?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "#include <utility>",
+     "std::vector<std::pair<int, char>> rsort(const std::vector<std::pair<int, char>> &v) {",
+     "    if (v.size() <= 1) return v;",
+     "    size_t mid = v.size() / 2;",
+     "    auto l = rsort({v.begin(), v.begin() + mid}), r = rsort({v.begin() + mid, v.end()});",
+     "    std::vector<std::pair<int, char>> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < l.size() && j < r.size()) {",
+     "        /*__BLANK__*/",
+     "        else out.push_back(r[j++]);",
+     "    }",
+     "    while (i < l.size()) out.push_back(l[i++]);",
+     "    while (j < r.size()) out.push_back(r[j++]);",
+     "    return out;",
+     "}",
+     "int main() {",
+     "    std::vector<std::pair<int, char>> recs = {{3, 'a'}, {1, 'b'}, {3, 'c'}, {2, 'd'}, {1, 'e'}, {3, 'f'}};",
+     "    std::string s;",
+     "    for (auto &x : rsort(recs)) s += x.second;",
+     "    std::cout << s << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "merge-stable-tie"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[][] rsort(int[][] v) {",
+     "        if (v.length <= 1) return v;",
+     "        int mid = v.length / 2;",
+     "        int[][] l = rsort(java.util.Arrays.copyOfRange(v, 0, mid)), r = rsort(java.util.Arrays.copyOfRange(v, mid, v.length));",
+     "        int[][] out = new int[v.length][];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < l.length && j < r.length) {",
+     "            /*__BLANK__*/",
+     "            else out[k++] = r[j++];",
+     "        }",
+     "        while (i < l.length) out[k++] = l[i++];",
+     "        while (j < r.length) out[k++] = r[j++];",
+     "        return out;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[][] recs = {{3, 'a'}, {1, 'b'}, {3, 'c'}, {2, 'd'}, {1, 'e'}, {3, 'f'}};",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int[] x : rsort(recs)) s.append((char) x[1]);",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "merge-stable-tie"
+    }
+   },
+   "python": {
+    "code": [
+     "def rsort(v):",
+     "    if len(v) <= 1:",
+     "        return v",
+     "    mid = len(v) // 2",
+     "    l, r = rsort(v[:mid]), rsort(v[mid:])",
+     "    out, i, j = [], 0, 0",
+     "    while i < len(l) and j < len(r):",
+     "        /*__BLANK__*/",
+     "            out.append(l[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(r[j])",
+     "            j += 1",
+     "    return out + l[i:] + r[j:]",
+     "",
+     "recs = [(3, 'a'), (1, 'b'), (3, 'c'), (2, 'd'), (1, 'e'), (3, 'f')]",
+     "print(''.join(t for _, t in rsort(recs)))"
+    ],
+    "lineTags": {
+     "8": "merge-stable-tie"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "placeholder": "/*__BLANK__*/",
+   "expectedOutput": "bedacf"
+  },
+  "options": [
+   {
+    "text": "take from the left half when its key is ≤ the right key",
+    "correct": true,
+    "code": {
+     "python": "if l[i][0] <= r[j][0]:",
+     "java": "if (l[i][0] <= r[j][0]) out[k++] = l[i++];",
+     "cpp": "if (l[i].first <= r[j].first) out.push_back(l[i++]);"
+    }
+   },
+   {
+    "text": "take from the left half when its key is < the right key",
+    "misconception": "merge-tie-right",
+    "whyWrong": "On a tie this takes the RIGHT record first, so equal keys swap order: the sort is no longer stable.",
+    "code": {
+     "python": "if l[i][0] < r[j][0]:",
+     "java": "if (l[i][0] < r[j][0]) out[k++] = l[i++];",
+     "cpp": "if (l[i].first < r[j].first) out.push_back(l[i++]);"
+    }
+   },
+   {
+    "text": "take from the left half when its tag is ≤ the right tag",
+    "misconception": "merge-step-misread",
+    "whyWrong": "The records must be ordered by key; the tag only shows the original order.",
+    "code": {
+     "python": "if l[i][1] <= r[j][1]:",
+     "java": "if (l[i][1] <= r[j][1]) out[k++] = l[i++];",
+     "cpp": "if (l[i].second <= r[j].second) out.push_back(l[i++]);"
+    }
+   },
+   {
+    "text": "take from the left half when its key is ≥ the right key",
+    "misconception": "merge-step-misread",
+    "whyWrong": "That sorts in descending order of key.",
+    "code": {
+     "python": "if l[i][0] >= r[j][0]:",
+     "java": "if (l[i][0] >= r[j][0]) out[k++] = l[i++];",
+     "cpp": "if (l[i].first >= r[j].first) out.push_back(l[i++]);"
+    }
+   }
+  ],
+  "explanation": "Equal keys must keep their original order (stability). Since the left half holds the earlier records, ties must go to the left: ≤, not <."
+ },
+ {
+  "id": "mrg-029",
+  "subconcepts": [
+   "merge-step"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "merge_two(a, b) is given two lists that are each sorted in ascending order. What does it return?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "std::vector<int> merge_two(const std::vector<int> &a, const std::vector<int> &b) {",
+     "    std::vector<int> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < a.size() && j < b.size()) {",
+     "        if (a[i] <= b[j]) out.push_back(a[i++]);",
+     "        else out.push_back(b[j++]);",
+     "    }",
+     "    while (i < a.size()) out.push_back(a[i++]);",
+     "    while (j < b.size()) out.push_back(b[j++]);",
+     "    return out;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "merge-step"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "std::vector<int> merge_two(const std::vector<int> &a, const std::vector<int> &b) {",
+     "    std::vector<int> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < a.size() && j < b.size()) {",
+     "        if (a[i] <= b[j]) out.push_back(a[i++]);",
+     "        else out.push_back(b[j++]);",
+     "    }",
+     "    while (i < a.size()) out.push_back(a[i++]);",
+     "    while (j < b.size()) out.push_back(b[j++]);",
+     "    return out;",
+     "}",
+     "int main() {",
+     "    std::cout << show(merge_two(std::vector<int>{1, 4}, std::vector<int>{2, 3})) << std::endl;",
+     "    std::cout << show(merge_two(std::vector<int>{5}, std::vector<int>{1, 9})) << std::endl;",
+     "    std::cout << show(merge_two(std::vector<int>{2, 2, 7}, std::vector<int>{2, 8})) << std::endl;",
+     "    std::cout << show(merge_two(std::vector<int>{}, std::vector<int>{3, 6})) << std::endl;",
+     "    std::cout << show(merge_two(std::vector<int>{10, 20}, std::vector<int>{1})) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int[] mergeTwo(int[] a, int[] b) {",
+     "        int[] out = new int[a.length + b.length];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < a.length && j < b.length) {",
+     "            if (a[i] <= b[j]) out[k++] = a[i++];",
+     "            else out[k++] = b[j++];",
+     "        }",
+     "        while (i < a.length) out[k++] = a[i++];",
+     "        while (j < b.length) out[k++] = b[j++];",
+     "        return out;",
+     "    }"
+    ],
+    "lineTags": {
+     "5": "merge-step"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int[] mergeTwo(int[] a, int[] b) {",
+     "        int[] out = new int[a.length + b.length];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < a.length && j < b.length) {",
+     "            if (a[i] <= b[j]) out[k++] = a[i++];",
+     "            else out[k++] = b[j++];",
+     "        }",
+     "        while (i < a.length) out[k++] = a[i++];",
+     "        while (j < b.length) out[k++] = b[j++];",
+     "        return out;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(mergeTwo(new int[]{1, 4}, new int[]{2, 3})));",
+     "        System.out.println(show(mergeTwo(new int[]{5}, new int[]{1, 9})));",
+     "        System.out.println(show(mergeTwo(new int[]{2, 2, 7}, new int[]{2, 8})));",
+     "        System.out.println(show(mergeTwo(new int[]{}, new int[]{3, 6})));",
+     "        System.out.println(show(mergeTwo(new int[]{10, 20}, new int[]{1})));",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def merge_two(a, b):",
+     "    out, i, j = [], 0, 0",
+     "    while i < len(a) and j < len(b):",
+     "        if a[i] <= b[j]:",
+     "            out.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(b[j])",
+     "            j += 1",
+     "    out.extend(a[i:])",
+     "    out.extend(b[j:])",
+     "    return out"
+    ],
+    "lineTags": {
+     "4": "merge-step"
+    },
+    "verifyCode": [
+     "def merge_two(a, b):",
+     "    out, i, j = [], 0, 0",
+     "    while i < len(a) and j < len(b):",
+     "        if a[i] <= b[j]:",
+     "            out.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(b[j])",
+     "            j += 1",
+     "    out.extend(a[i:])",
+     "    out.extend(b[j:])",
+     "    return out",
+     "",
+     "print(*merge_two([1, 4], [2, 3]))",
+     "print(*merge_two([5], [1, 9]))",
+     "print(*merge_two([2, 2, 7], [2, 8]))",
+     "print(*merge_two([], [3, 6]))",
+     "print(*merge_two([10, 20], [1]))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "All the elements of both lists in ascending order (duplicates kept)",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [[[1, 4], [2, 3]], [[5], [1, 9]], [[2, 2, 7], [2, 8]], [[], [3, 6]], [[10, 20], [1]]]",
+      "def f(t):",
+      "    return ' '.join(map(str, sorted(t[0] + t[1])))",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "The first list followed by the second",
+    "misconception": "merge-leftover-forgotten",
+    "whyWrong": "The fronts are compared at every step, so the lists interleave by value.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 4], [2, 3]], [[5], [1, 9]], [[2, 2, 7], [2, 8]], [[], [3, 6]], [[10, 20], [1]]]",
+      "def f(t):",
+      "    return ' '.join(map(str, t[0] + t[1]))",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "The elements of both lists in ascending order with duplicates removed",
+    "misconception": "merge-tie-right",
+    "whyWrong": "Equal values are both copied; nothing is dropped.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 4], [2, 3]], [[5], [1, 9]], [[2, 2, 7], [2, 8]], [[], [3, 6]], [[10, 20], [1]]]",
+      "def f(t):",
+      "    return ' '.join(map(str, sorted(set(t[0] + t[1]))))",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "The two lists taken alternately, one element from each",
+    "misconception": "merge-step-misread",
+    "whyWrong": "The smaller front is taken, which may come from the same list several times in a row.",
+    "code": {
+     "python": [
+      "TESTS = [[[1, 4], [2, 3]], [[5], [1, 9]], [[2, 2, 7], [2, 8]], [[], [3, 6]], [[10, 20], [1]]]",
+      "def f(t):",
+      "    a, b, out = t[0], t[1], []",
+      "    for k in range(max(len(a), len(b))):",
+      "        if k < len(a): out.append(a[k])",
+      "        if k < len(b): out.append(b[k])",
+      "    return ' '.join(map(str, out))",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Repeatedly moving the smaller front element produces one sorted list containing every element of both lists."
+ },
+ {
+  "id": "mrg-030",
+  "subconcepts": [
+   "merge-space",
+   "merge-sort-recursion-order"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "moved(n) counts how many elements merge sort writes into merge outputs while sorting n elements (each merge of two runs writes all their elements once). For n a power of 2, what does moved(n) return?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "int moved(int n) {",
+     "    if (n <= 1) return 0;",
+     "    int half = n / 2;",
+     "    return moved(half) + moved(n - half) + n;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "merge-space"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "int moved(int n) {",
+     "    if (n <= 1) return 0;",
+     "    int half = n / 2;",
+     "    return moved(half) + moved(n - half) + n;",
+     "}",
+     "int main() {",
+     "    std::cout << moved(1) << std::endl;",
+     "    std::cout << moved(2) << std::endl;",
+     "    std::cout << moved(4) << std::endl;",
+     "    std::cout << moved(8) << std::endl;",
+     "    std::cout << moved(16) << std::endl;",
+     "    std::cout << moved(64) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int moved(int n) {",
+     "        if (n <= 1) return 0;",
+     "        int half = n / 2;",
+     "        return moved(half) + moved(n - half) + n;",
+     "    }"
+    ],
+    "lineTags": {
+     "4": "merge-space"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int moved(int n) {",
+     "        if (n <= 1) return 0;",
+     "        int half = n / 2;",
+     "        return moved(half) + moved(n - half) + n;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(moved(1));",
+     "        System.out.println(moved(2));",
+     "        System.out.println(moved(4));",
+     "        System.out.println(moved(8));",
+     "        System.out.println(moved(16));",
+     "        System.out.println(moved(64));",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def moved(n):",
+     "    if n <= 1:",
+     "        return 0",
+     "    half = n // 2",
+     "    return moved(half) + moved(n - half) + n"
+    ],
+    "lineTags": {
+     "5": "merge-space"
+    },
+    "verifyCode": [
+     "def moved(n):",
+     "    if n <= 1:",
+     "        return 0",
+     "    half = n // 2",
+     "    return moved(half) + moved(n - half) + n",
+     "",
+     "print(moved(1))",
+     "print(moved(2))",
+     "print(moved(4))",
+     "print(moved(8))",
+     "print(moved(16))",
+     "print(moved(64))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "n · log₂ n",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [1, 2, 4, 8, 16, 64]",
+      "import math",
+      "def f(n):",
+      "    return n * int(math.log2(n))",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "n − 1",
+    "misconception": "merge-order-confused",
+    "whyWrong": "n − 1 is the number of MERGES; each merge writes all of its elements.",
+    "code": {
+     "python": [
+      "TESTS = [1, 2, 4, 8, 16, 64]",
+      "def f(n):",
+      "    return n - 1",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "n² / 2",
+    "misconception": "merge-adaptive-assumed",
+    "whyWrong": "Each level of the recursion writes n elements in total, and there are log₂ n levels.",
+    "code": {
+     "python": [
+      "TESTS = [1, 2, 4, 8, 16, 64]",
+      "def f(n):",
+      "    return n * n // 2",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "2n − 1",
+    "misconception": "merge-order-confused",
+    "whyWrong": "2n − 1 counts the recursive calls, not the elements written.",
+    "code": {
+     "python": [
+      "TESTS = [1, 2, 4, 8, 16, 64]",
+      "def f(n):",
+      "    return 2 * n - 1",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Every level of the recursion tree merges all n elements, and halving gives log₂ n levels: n log₂ n writes. This is also why merge sort is Θ(n log n) on every input.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "mrg-031",
+  "subconcepts": [
+   "merge-sort-recursion-order"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "merges(n) counts the merge operations performed by merge sort on n ≥ 1 elements. What does it return?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "int merges(int n) {",
+     "    if (n <= 1) return 0;",
+     "    return merges(n / 2) + merges(n - n / 2) + 1;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "merge-sort-recursion-order"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "int merges(int n) {",
+     "    if (n <= 1) return 0;",
+     "    return merges(n / 2) + merges(n - n / 2) + 1;",
+     "}",
+     "int main() {",
+     "    std::cout << merges(1) << std::endl;",
+     "    std::cout << merges(2) << std::endl;",
+     "    std::cout << merges(3) << std::endl;",
+     "    std::cout << merges(5) << std::endl;",
+     "    std::cout << merges(8) << std::endl;",
+     "    std::cout << merges(13) << std::endl;",
+     "    std::cout << merges(100) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int merges(int n) {",
+     "        if (n <= 1) return 0;",
+     "        return merges(n / 2) + merges(n - n / 2) + 1;",
+     "    }"
+    ],
+    "lineTags": {
+     "3": "merge-sort-recursion-order"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int merges(int n) {",
+     "        if (n <= 1) return 0;",
+     "        return merges(n / 2) + merges(n - n / 2) + 1;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(merges(1));",
+     "        System.out.println(merges(2));",
+     "        System.out.println(merges(3));",
+     "        System.out.println(merges(5));",
+     "        System.out.println(merges(8));",
+     "        System.out.println(merges(13));",
+     "        System.out.println(merges(100));",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def merges(n):",
+     "    if n <= 1:",
+     "        return 0",
+     "    return merges(n // 2) + merges(n - n // 2) + 1"
+    ],
+    "lineTags": {
+     "4": "merge-sort-recursion-order"
+    },
+    "verifyCode": [
+     "def merges(n):",
+     "    if n <= 1:",
+     "        return 0",
+     "    return merges(n // 2) + merges(n - n // 2) + 1",
+     "",
+     "print(merges(1))",
+     "print(merges(2))",
+     "print(merges(3))",
+     "print(merges(5))",
+     "print(merges(8))",
+     "print(merges(13))",
+     "print(merges(100))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "n − 1",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [1, 2, 3, 5, 8, 13, 100]",
+      "def f(n):",
+      "    return n - 1",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "⌈log₂ n⌉",
+    "misconception": "merge-order-confused",
+    "whyWrong": "log₂ n is the number of LEVELS; each level contains many merges.",
+    "code": {
+     "python": [
+      "TESTS = [1, 2, 3, 5, 8, 13, 100]",
+      "import math",
+      "def f(n):",
+      "    return math.ceil(math.log2(n)) if n > 1 else 0",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "n · ⌈log₂ n⌉",
+    "misconception": "merge-order-confused",
+    "whyWrong": "That estimates the elements moved, not the number of merges.",
+    "code": {
+     "python": [
+      "TESTS = [1, 2, 3, 5, 8, 13, 100]",
+      "import math",
+      "def f(n):",
+      "    return n * math.ceil(math.log2(n)) if n > 1 else 0",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "n / 2, rounded down",
+    "misconception": "merge-order-confused",
+    "whyWrong": "Only the bottom level has about n/2 merges; the levels above add more.",
+    "code": {
+     "python": [
+      "TESTS = [1, 2, 3, 5, 8, 13, 100]",
+      "def f(n):",
+      "    return n // 2",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Each merge turns two runs into one. Starting from n single elements and ending with one run takes exactly n − 1 merges.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "mrg-032",
+  "subconcepts": [
+   "merge-comparisons",
+   "merge-step"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "The function below merge-sorts the array and, whenever an element is taken from the RIGHT half, adds the number of elements still waiting in the left half. For the whole array, what does the final count equal?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "long long c = 0;",
+     "std::vector<int> count_inv(const std::vector<int> &arr) {",
+     "    if (arr.size() <= 1) return arr;",
+     "    size_t mid = arr.size() / 2;",
+     "    auto l = count_inv({arr.begin(), arr.begin() + mid}), r = count_inv({arr.begin() + mid, arr.end()});",
+     "    std::vector<int> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < l.size() && j < r.size()) {",
+     "        if (l[i] <= r[j]) out.push_back(l[i++]);",
+     "        else { out.push_back(r[j++]); c += (long long) (l.size() - i); }",
+     "    }",
+     "    while (i < l.size()) out.push_back(l[i++]);",
+     "    while (j < r.size()) out.push_back(r[j++]);",
+     "    return out;",
+     "}",
+     "long long inversions(const std::vector<int> &arr) { c = 0; count_inv(arr); return c; }"
+    ],
+    "lineTags": {
+     "10": "merge-comparisons"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "long long c = 0;",
+     "std::vector<int> count_inv(const std::vector<int> &arr) {",
+     "    if (arr.size() <= 1) return arr;",
+     "    size_t mid = arr.size() / 2;",
+     "    auto l = count_inv({arr.begin(), arr.begin() + mid}), r = count_inv({arr.begin() + mid, arr.end()});",
+     "    std::vector<int> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < l.size() && j < r.size()) {",
+     "        if (l[i] <= r[j]) out.push_back(l[i++]);",
+     "        else { out.push_back(r[j++]); c += (long long) (l.size() - i); }",
+     "    }",
+     "    while (i < l.size()) out.push_back(l[i++]);",
+     "    while (j < r.size()) out.push_back(r[j++]);",
+     "    return out;",
+     "}",
+     "long long inversions(const std::vector<int> &arr) { c = 0; count_inv(arr); return c; }",
+     "int main() {",
+     "    std::cout << inversions(std::vector<int>{2, 4, 1, 3, 5}) << std::endl;",
+     "    std::cout << inversions(std::vector<int>{5, 4, 3, 2, 1}) << std::endl;",
+     "    std::cout << inversions(std::vector<int>{1, 2, 3}) << std::endl;",
+     "    std::cout << inversions(std::vector<int>{3, 1, 2, 3, 1}) << std::endl;",
+     "    std::cout << inversions(std::vector<int>{8, 2, 6, 4}) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static int c = 0;",
+     "    static int[] countInv(int[] arr) {",
+     "        if (arr.length <= 1) return arr;",
+     "        int mid = arr.length / 2;",
+     "        int[] l = countInv(java.util.Arrays.copyOfRange(arr, 0, mid)), r = countInv(java.util.Arrays.copyOfRange(arr, mid, arr.length));",
+     "        int[] out = new int[arr.length];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < l.length && j < r.length) {",
+     "            if (l[i] <= r[j]) out[k++] = l[i++];",
+     "            else { out[k++] = r[j++]; c += l.length - i; }",
+     "        }",
+     "        while (i < l.length) out[k++] = l[i++];",
+     "        while (j < r.length) out[k++] = r[j++];",
+     "        return out;",
+     "    }",
+     "    static int inversions(int[] arr) { c = 0; countInv(arr); return c; }"
+    ],
+    "lineTags": {
+     "10": "merge-comparisons"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int c = 0;",
+     "    static int[] countInv(int[] arr) {",
+     "        if (arr.length <= 1) return arr;",
+     "        int mid = arr.length / 2;",
+     "        int[] l = countInv(java.util.Arrays.copyOfRange(arr, 0, mid)), r = countInv(java.util.Arrays.copyOfRange(arr, mid, arr.length));",
+     "        int[] out = new int[arr.length];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < l.length && j < r.length) {",
+     "            if (l[i] <= r[j]) out[k++] = l[i++];",
+     "            else { out[k++] = r[j++]; c += l.length - i; }",
+     "        }",
+     "        while (i < l.length) out[k++] = l[i++];",
+     "        while (j < r.length) out[k++] = r[j++];",
+     "        return out;",
+     "    }",
+     "    static int inversions(int[] arr) { c = 0; countInv(arr); return c; }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(inversions(new int[]{2, 4, 1, 3, 5}));",
+     "        System.out.println(inversions(new int[]{5, 4, 3, 2, 1}));",
+     "        System.out.println(inversions(new int[]{1, 2, 3}));",
+     "        System.out.println(inversions(new int[]{3, 1, 2, 3, 1}));",
+     "        System.out.println(inversions(new int[]{8, 2, 6, 4}));",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def count_inv(arr):",
+     "    if len(arr) <= 1:",
+     "        return arr, 0",
+     "    mid = len(arr) // 2",
+     "    l, a = count_inv(arr[:mid])",
+     "    r, b = count_inv(arr[mid:])",
+     "    out, i, j, c = [], 0, 0, a + b",
+     "    while i < len(l) and j < len(r):",
+     "        if l[i] <= r[j]:",
+     "            out.append(l[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(r[j])",
+     "            j += 1",
+     "            c += len(l) - i",
+     "    return out + l[i:] + r[j:], c"
+    ],
+    "lineTags": {
+     "15": "merge-comparisons"
+    },
+    "verifyCode": [
+     "def count_inv(arr):",
+     "    if len(arr) <= 1:",
+     "        return arr, 0",
+     "    mid = len(arr) // 2",
+     "    l, a = count_inv(arr[:mid])",
+     "    r, b = count_inv(arr[mid:])",
+     "    out, i, j, c = [], 0, 0, a + b",
+     "    while i < len(l) and j < len(r):",
+     "        if l[i] <= r[j]:",
+     "            out.append(l[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(r[j])",
+     "            j += 1",
+     "            c += len(l) - i",
+     "    return out + l[i:] + r[j:], c",
+     "",
+     "print(count_inv([2, 4, 1, 3, 5])[1])",
+     "print(count_inv([5, 4, 3, 2, 1])[1])",
+     "print(count_inv([1, 2, 3])[1])",
+     "print(count_inv([3, 1, 2, 3, 1])[1])",
+     "print(count_inv([8, 2, 6, 4])[1])"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The number of inversions: pairs of positions i < j with a[i] > a[j]",
+    "correct": true,
+    "code": {
+     "python": [
+      "TESTS = [[2, 4, 1, 3, 5], [5, 4, 3, 2, 1], [1, 2, 3], [3, 1, 2, 3, 1], [8, 2, 6, 4]]",
+      "def f(a):",
+      "    return sum(1 for i in range(len(a)) for j in range(i + 1, len(a)) if a[i] > a[j])",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "The number of comparisons merge sort makes",
+    "misconception": "merge-comparisons-miscounted",
+    "whyWrong": "Nothing is added when the left element is taken, and one right element can add several.",
+    "code": {
+     "python": [
+      "TESTS = [[2, 4, 1, 3, 5], [5, 4, 3, 2, 1], [1, 2, 3], [3, 1, 2, 3, 1], [8, 2, 6, 4]]",
+      "def f(a):",
+      "    c = [0]",
+      "    def ms(v):",
+      "        if len(v) <= 1: return v",
+      "        m = len(v) // 2; l, r = ms(v[:m]), ms(v[m:]); out, i, j = [], 0, 0",
+      "        while i < len(l) and j < len(r):",
+      "            c[0] += 1",
+      "            if l[i] <= r[j]: out.append(l[i]); i += 1",
+      "            else: out.append(r[j]); j += 1",
+      "        return out + l[i:] + r[j:]",
+      "    ms(a)",
+      "    return c[0]",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "The number of adjacent pairs that are out of order",
+    "misconception": "merge-comparisons-miscounted",
+    "whyWrong": "Pairs that are far apart count too.",
+    "code": {
+     "python": [
+      "TESTS = [[2, 4, 1, 3, 5], [5, 4, 3, 2, 1], [1, 2, 3], [3, 1, 2, 3, 1], [8, 2, 6, 4]]",
+      "def f(a):",
+      "    return sum(1 for i in range(len(a) - 1) if a[i] > a[i + 1])",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   },
+   {
+    "text": "n(n − 1) / 2",
+    "misconception": "merge-adaptive-assumed",
+    "whyWrong": "That is the number of ALL pairs; only out-of-order pairs are counted.",
+    "code": {
+     "python": [
+      "TESTS = [[2, 4, 1, 3, 5], [5, 4, 3, 2, 1], [1, 2, 3], [3, 1, 2, 3, 1], [8, 2, 6, 4]]",
+      "def f(a):",
+      "    return len(a) * (len(a) - 1) // 2",
+      "for t in TESTS:",
+      "    print(f(t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "When r[j] is taken before l[i], it is smaller than l[i] and everything after it in l — all of which came earlier in the array. Summing these counts every out-of-order pair exactly once: O(n log n) inversion counting.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "mrg-033",
+  "subconcepts": [
+   "merge-comparisons"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "merge counts its comparisons while merging [3, 8, 12, 20] and [5, 6, 30]. The program prints the output length, the comparisons, and the difference. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "int comps = 0;",
+     "std::vector<int> merge_two(const std::vector<int> &a, const std::vector<int> &b) {",
+     "    std::vector<int> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < a.size() && j < b.size()) {",
+     "        comps++;",
+     "        if (a[i] <= b[j]) out.push_back(a[i++]);",
+     "        else out.push_back(b[j++]);",
+     "    }",
+     "    while (i < a.size()) out.push_back(a[i++]);",
+     "    while (j < b.size()) out.push_back(b[j++]);",
+     "    return out;",
+     "}",
+     "int main() {",
+     "    std::vector<int> m = merge_two(std::vector<int>{3, 8, 12, 20}, std::vector<int>{5, 6, 30});",
+     "    std::cout << m.size() << ' ' << comps << ' ' << m.size() - comps << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "merge-step"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int comps = 0;",
+     "    static int[] mergeTwo(int[] a, int[] b) {",
+     "        int[] out = new int[a.length + b.length];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < a.length && j < b.length) {",
+     "            comps++;",
+     "            if (a[i] <= b[j]) out[k++] = a[i++];",
+     "            else out[k++] = b[j++];",
+     "        }",
+     "        while (i < a.length) out[k++] = a[i++];",
+     "        while (j < b.length) out[k++] = b[j++];",
+     "        return out;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        int[] m = mergeTwo(new int[]{3, 8, 12, 20}, new int[]{5, 6, 30});",
+     "        System.out.println(m.length + \" \" + comps + \" \" + (m.length - comps));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "merge-step"
+    }
+   },
+   "python": {
+    "code": [
+     "comps_box = [0]",
+     "def merge_two(a, b):",
+     "    out, i, j = [], 0, 0",
+     "    while i < len(a) and j < len(b):",
+     "        comps_box[0] += 1",
+     "        if a[i] <= b[j]:",
+     "            out.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(b[j])",
+     "            j += 1",
+     "    out.extend(a[i:])",
+     "    out.extend(b[j:])",
+     "    return out",
+     "",
+     "m = merge_two([3, 8, 12, 20], [5, 6, 30])",
+     "print(len(m), comps_box[0], len(m) - comps_box[0])"
+    ],
+    "lineTags": {
+     "6": "merge-step"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "7 6 1",
+    "correct": true
+   },
+   {
+    "text": "7 7 0",
+    "misconception": "merge-comparisons-miscounted",
+    "whyWrong": "No comparison is needed once one list is empty; the leftovers are copied directly."
+   },
+   {
+    "text": "7 5 2",
+    "misconception": "merge-comparisons-miscounted",
+    "whyWrong": "Count again: 3|5, 8|5, 8|6, 8|30, 12|30, 20|30."
+   },
+   {
+    "text": "7 3 4",
+    "misconception": "merge-comparisons-miscounted",
+    "whyWrong": "Every element placed while both lists are non-empty needs a comparison."
+   }
+  ],
+  "explanation": "3|5, 8|5, 8|6, 8|30, 12|30, 20|30: six comparisons. Then the first list is empty and 30 is copied without comparing."
+ },
+ {
+  "id": "mrg-034",
+  "subconcepts": [
+   "merge-comparisons",
+   "merge-sort-recursion-order"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "Merge sort sorts [4, 1, 3, 2], counting merges and comparisons. The program prints the sorted array, the number of merges and the number of comparisons. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "int comps = 0, merges = 0;",
+     "std::vector<int> join_runs(const std::vector<int> &lo, const std::vector<int> &hi) {",
+     "    std::vector<int> merged;",
+     "    size_t x = 0, y = 0;",
+     "    while (x < lo.size() && y < hi.size()) {",
+     "        comps++;",
+     "        if (lo[x] <= hi[y]) merged.push_back(lo[x++]);",
+     "        else merged.push_back(hi[y++]);",
+     "    }",
+     "    while (x < lo.size()) merged.push_back(lo[x++]);",
+     "    while (y < hi.size()) merged.push_back(hi[y++]);",
+     "    return merged;",
+     "}",
+     "std::vector<int> sort_list(const std::vector<int> &arr) {",
+     "    if (arr.size() <= 1) return arr;",
+     "    size_t mid = arr.size() / 2;",
+     "    std::vector<int> l = sort_list(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "    std::vector<int> r = sort_list(std::vector<int>(arr.begin() + mid, arr.end()));",
+     "    std::vector<int> m = join_runs(l, r);",
+     "    merges++;",
+     "    return m;",
+     "}",
+     "int main() {",
+     "    std::string s = show(sort_list(std::vector<int>{4, 1, 3, 2}));",
+     "    std::cout << s << ' ' << merges << ' ' << comps << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "24": "merge-sort-recursion-order"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int comps = 0, merges = 0;",
+     "    static int[] joinRuns(int[] lo, int[] hi) {",
+     "        int[] merged = new int[lo.length + hi.length];",
+     "        int x = 0, y = 0, k = 0;",
+     "        while (x < lo.length && y < hi.length) {",
+     "            comps++;",
+     "            if (lo[x] <= hi[y]) merged[k++] = lo[x++];",
+     "            else merged[k++] = hi[y++];",
+     "        }",
+     "        while (x < lo.length) merged[k++] = lo[x++];",
+     "        while (y < hi.length) merged[k++] = hi[y++];",
+     "        return merged;",
+     "    }",
+     "    static int[] sortList(int[] arr) {",
+     "        if (arr.length <= 1) return arr;",
+     "        int mid = arr.length / 2;",
+     "        int[] l = sortList(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "        int[] r = sortList(java.util.Arrays.copyOfRange(arr, mid, arr.length));",
+     "        int[] m = joinRuns(l, r);",
+     "        merges++;",
+     "        return m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(sortList(new int[]{4, 1, 3, 2})) + \" \" + merges + \" \" + comps);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "merge-sort-recursion-order"
+    }
+   },
+   "python": {
+    "code": [
+     "stats = [0, 0]",
+     "def join_runs(lo, hi):",
+     "    merged, x, y = [], 0, 0",
+     "    while x < len(lo) and y < len(hi):",
+     "        stats[1] += 1",
+     "        if lo[x] <= hi[y]:",
+     "            merged.append(lo[x])",
+     "            x += 1",
+     "        else:",
+     "            merged.append(hi[y])",
+     "            y += 1",
+     "    merged.extend(lo[x:])",
+     "    merged.extend(hi[y:])",
+     "    return merged",
+     "def sort_list(arr):",
+     "    if len(arr) <= 1:",
+     "        return arr",
+     "    mid = len(arr) // 2",
+     "    l = sort_list(arr[:mid])",
+     "    r = sort_list(arr[mid:])",
+     "    m = join_runs(l, r)",
+     "    stats[0] += 1",
+     "    return m",
+     "",
+     "print(*sort_list([4, 1, 3, 2]), stats[0], stats[1])"
+    ],
+    "lineTags": {
+     "18": "merge-sort-recursion-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 3 4 3 5",
+    "correct": true
+   },
+   {
+    "text": "1 2 3 4 2 5",
+    "misconception": "merge-order-confused",
+    "whyWrong": "Four elements need three merges: two pairs, then the final merge."
+   },
+   {
+    "text": "1 2 3 4 3 6",
+    "misconception": "merge-comparisons-miscounted",
+    "whyWrong": "Merging [1 4] with [2 3] takes 3 comparisons, not 4: once 4 is the only element left, it is copied."
+   },
+   {
+    "text": "1 2 3 4 3 4",
+    "misconception": "merge-comparisons-miscounted",
+    "whyWrong": "Each pair merge needs one comparison, and the final merge needs three."
+   }
+  ],
+  "explanation": "[4]+[1] → 1 comparison; [3]+[2] → 1; [1 4]+[2 3]: 1|2, 4|2, 4|3 → 3. Three merges, five comparisons."
+ },
+ {
+  "id": "mrg-035",
+  "subconcepts": [
+   "merge-comparisons"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "Merge sort counts comparisons on three arrays of 8 elements: 1 … 8 sorted, 8 … 1 reversed, and 1 5 2 6 3 7 4 8. What is printed (one count per line)?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "int comps = 0;",
+     "std::vector<int> combine(const std::vector<int> &left, const std::vector<int> &right) {",
+     "    std::vector<int> res;",
+     "    size_t p = 0, q = 0;",
+     "    while (p < left.size() && q < right.size()) {",
+     "        comps++;",
+     "        if (left[p] <= right[q]) res.push_back(left[p++]);",
+     "        else res.push_back(right[q++]);",
+     "    }",
+     "    while (p < left.size()) res.push_back(left[p++]);",
+     "    while (q < right.size()) res.push_back(right[q++]);",
+     "    return res;",
+     "}",
+     "std::vector<int> msort(const std::vector<int> &arr) {",
+     "    if (arr.size() <= 1) return arr;",
+     "    size_t mid = arr.size() / 2;",
+     "    std::vector<int> l = msort(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "    std::vector<int> r = msort(std::vector<int>(arr.begin() + mid, arr.end()));",
+     "    std::vector<int> m = combine(l, r);",
+     "    return m;",
+     "}",
+     "int main() {",
+     "    comps = 0;",
+     "    msort(std::vector<int>{1, 2, 3, 4, 5, 6, 7, 8});",
+     "    std::cout << comps << std::endl;",
+     "    comps = 0;",
+     "    msort(std::vector<int>{8, 7, 6, 5, 4, 3, 2, 1});",
+     "    std::cout << comps << std::endl;",
+     "    comps = 0;",
+     "    msort(std::vector<int>{1, 5, 2, 6, 3, 7, 4, 8});",
+     "    std::cout << comps << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "24": "merge-sort-recursion-order"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int comps = 0;",
+     "    static int[] combine(int[] left, int[] right) {",
+     "        int[] res = new int[left.length + right.length];",
+     "        int p = 0, q = 0, k = 0;",
+     "        while (p < left.length && q < right.length) {",
+     "            comps++;",
+     "            if (left[p] <= right[q]) res[k++] = left[p++];",
+     "            else res[k++] = right[q++];",
+     "        }",
+     "        while (p < left.length) res[k++] = left[p++];",
+     "        while (q < right.length) res[k++] = right[q++];",
+     "        return res;",
+     "    }",
+     "    static int[] msort(int[] arr) {",
+     "        if (arr.length <= 1) return arr;",
+     "        int mid = arr.length / 2;",
+     "        int[] l = msort(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "        int[] r = msort(java.util.Arrays.copyOfRange(arr, mid, arr.length));",
+     "        int[] m = combine(l, r);",
+     "        return m;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        comps = 0;",
+     "        msort(new int[]{1, 2, 3, 4, 5, 6, 7, 8});",
+     "        System.out.println(comps);",
+     "        comps = 0;",
+     "        msort(new int[]{8, 7, 6, 5, 4, 3, 2, 1});",
+     "        System.out.println(comps);",
+     "        comps = 0;",
+     "        msort(new int[]{1, 5, 2, 6, 3, 7, 4, 8});",
+     "        System.out.println(comps);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "merge-sort-recursion-order"
+    }
+   },
+   "python": {
+    "code": [
+     "comps_box = [0]",
+     "def combine(left, right):",
+     "    res, p, q = [], 0, 0",
+     "    while p < len(left) and q < len(right):",
+     "        comps_box[0] += 1",
+     "        if left[p] <= right[q]:",
+     "            res.append(left[p])",
+     "            p += 1",
+     "        else:",
+     "            res.append(right[q])",
+     "            q += 1",
+     "    res.extend(left[p:])",
+     "    res.extend(right[q:])",
+     "    return res",
+     "def msort(arr):",
+     "    if len(arr) <= 1:",
+     "        return arr",
+     "    mid = len(arr) // 2",
+     "    l = msort(arr[:mid])",
+     "    r = msort(arr[mid:])",
+     "    m = combine(l, r)",
+     "    return m",
+     "",
+     "comps_box[0] = 0",
+     "msort([1, 2, 3, 4, 5, 6, 7, 8])",
+     "print(comps_box[0])",
+     "comps_box[0] = 0",
+     "msort([8, 7, 6, 5, 4, 3, 2, 1])",
+     "print(comps_box[0])",
+     "comps_box[0] = 0",
+     "msort([1, 5, 2, 6, 3, 7, 4, 8])",
+     "print(comps_box[0])"
+    ],
+    "lineTags": {
+     "18": "merge-sort-recursion-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "12\n12\n16",
+    "correct": true
+   },
+   {
+    "text": "7\n28\n17",
+    "misconception": "merge-adaptive-assumed",
+    "whyWrong": "Merge sort does the same splits whatever the order; sorted input is not handled in linear time."
+   },
+   {
+    "text": "17\n17\n17",
+    "misconception": "merge-comparisons-miscounted",
+    "whyWrong": "The count does depend on the data: a merge stops comparing as soon as one run is exhausted."
+   },
+   {
+    "text": "12\n17\n12",
+    "misconception": "merge-comparisons-miscounted",
+    "whyWrong": "Reversed input behaves like sorted input: in every merge one run is exhausted first, after as few comparisons as possible."
+   }
+  ],
+  "explanation": "Sorted and reversed input both stop every merge as soon as one run is exhausted (4 + 4 + 4 = 12 comparisons). The interleaved array needs more: 16 comparisons."
+ },
+ {
+  "id": "mrg-036",
+  "subconcepts": [
+   "merge-space",
+   "merge-sort-recursion-order"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "Merge sort tracks the recursion depth (the top call is depth 1) while sorting [5, 9, 1, 7, 3]. The program prints the sorted array and the deepest depth reached. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "#include <algorithm>",
+     "std::string show(const std::vector<int> &v) {",
+     "    std::string s;",
+     "    for (int x : v) s += (s.empty() ? \"\" : \" \") + std::to_string(x);",
+     "    return s;",
+     "}",
+     "int depth = 0, deepest = 0;",
+     "std::vector<int> merge_two(const std::vector<int> &a, const std::vector<int> &b) {",
+     "    std::vector<int> out;",
+     "    size_t i = 0, j = 0;",
+     "    while (i < a.size() && j < b.size()) {",
+     "        if (a[i] <= b[j]) out.push_back(a[i++]);",
+     "        else out.push_back(b[j++]);",
+     "    }",
+     "    while (i < a.size()) out.push_back(a[i++]);",
+     "    while (j < b.size()) out.push_back(b[j++]);",
+     "    return out;",
+     "}",
+     "std::vector<int> merge_sort(const std::vector<int> &arr) {",
+     "    depth++;",
+     "    deepest = std::max(deepest, depth);",
+     "    if (arr.size() <= 1) { depth--; return arr; }",
+     "    size_t mid = arr.size() / 2;",
+     "    std::vector<int> l = merge_sort(std::vector<int>(arr.begin(), arr.begin() + mid));",
+     "    std::vector<int> r = merge_sort(std::vector<int>(arr.begin() + mid, arr.end()));",
+     "    depth--;",
+     "    return merge_two(l, r);",
+     "}",
+     "int main() {",
+     "    std::string s = show(merge_sort(std::vector<int>{5, 9, 1, 7, 3}));",
+     "    std::cout << s << ' ' << deepest << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "merge-space"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String show(int[] v) {",
+     "        StringBuilder s = new StringBuilder();",
+     "        for (int x : v) s.append(s.length() > 0 ? \" \" : \"\").append(x);",
+     "        return s.toString();",
+     "    }",
+     "    static int depth = 0, deepest = 0;",
+     "    static int[] mergeTwo(int[] a, int[] b) {",
+     "        int[] out = new int[a.length + b.length];",
+     "        int i = 0, j = 0, k = 0;",
+     "        while (i < a.length && j < b.length) {",
+     "            if (a[i] <= b[j]) out[k++] = a[i++];",
+     "            else out[k++] = b[j++];",
+     "        }",
+     "        while (i < a.length) out[k++] = a[i++];",
+     "        while (j < b.length) out[k++] = b[j++];",
+     "        return out;",
+     "    }",
+     "    static int[] mergeSort(int[] arr) {",
+     "        depth++;",
+     "        deepest = Math.max(deepest, depth);",
+     "        if (arr.length <= 1) { depth--; return arr; }",
+     "        int mid = arr.length / 2;",
+     "        int[] l = mergeSort(java.util.Arrays.copyOfRange(arr, 0, mid));",
+     "        int[] r = mergeSort(java.util.Arrays.copyOfRange(arr, mid, arr.length));",
+     "        depth--;",
+     "        return mergeTwo(l, r);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(mergeSort(new int[]{5, 9, 1, 7, 3})) + \" \" + deepest);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "20": "merge-space"
+    }
+   },
+   "python": {
+    "code": [
+     "depth_box = [0, 0]",
+     "def merge_two(a, b):",
+     "    out, i, j = [], 0, 0",
+     "    while i < len(a) and j < len(b):",
+     "        if a[i] <= b[j]:",
+     "            out.append(a[i])",
+     "            i += 1",
+     "        else:",
+     "            out.append(b[j])",
+     "            j += 1",
+     "    out.extend(a[i:])",
+     "    out.extend(b[j:])",
+     "    return out",
+     "def merge_sort(arr):",
+     "    depth_box[0] += 1",
+     "    depth_box[1] = max(depth_box[1], depth_box[0])",
+     "    if len(arr) <= 1:",
+     "        depth_box[0] -= 1",
+     "        return arr",
+     "    mid = len(arr) // 2",
+     "    l = merge_sort(arr[:mid])",
+     "    r = merge_sort(arr[mid:])",
+     "    depth_box[0] -= 1",
+     "    return merge_two(l, r)",
+     "",
+     "print(*merge_sort([5, 9, 1, 7, 3]), depth_box[1])"
+    ],
+    "lineTags": {
+     "15": "merge-space"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 3 5 7 9 4",
+    "correct": true
+   },
+   {
+    "text": "1 3 5 7 9 3",
+    "misconception": "merge-order-confused",
+    "whyWrong": "5 → 3 → 2 → 1 elements: the single-element calls are at depth 4."
+   },
+   {
+    "text": "1 3 5 7 9 5",
+    "misconception": "merge-order-confused",
+    "whyWrong": "Each call halves the array, so the depth grows with log n, not n."
+   },
+   {
+    "text": "1 3 5 7 9 2",
+    "misconception": "merge-order-confused",
+    "whyWrong": "Every level of halving adds a level of recursion until the pieces have one element."
+   }
+  ],
+  "explanation": "Sizes along the deepest path: 5 → 3 (right half) → 2 → 1. Four levels: the recursion depth is about log₂ n + 1."
+ }
+]
