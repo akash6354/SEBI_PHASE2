@@ -1,0 +1,4199 @@
+[
+ {
+  "id": "itl-013",
+  "subconcepts": [
+   "level-order-queue"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "The tree: 20 has children 10 and 30; 10 has a left child 5; 30 has children 25 and 40; 25 has a right child 27. What does the level-order traversal print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct T { int key; T *l, *r; };",
+     "std::deque<T> pool;  // owns every node",
+     "T *mk(int key, T *l, T *r) { pool.push_back({key, l, r}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void level(T *root) {",
+     "    std::deque<T *> q{root};",
+     "    while (!q.empty()) {",
+     "        T *t = q.front();",
+     "        q.pop_front();",
+     "        put(t->key);",
+     "        if (t->l) q.push_back(t->l);",
+     "        if (t->r) q.push_back(t->r);",
+     "    }",
+     "}",
+     "int main() {",
+     "    T *root = mk(20, mk(10, mk(5, nullptr, nullptr), nullptr), mk(30, mk(25, nullptr, mk(27, nullptr, nullptr)), mk(40, nullptr, nullptr)));",
+     "    level(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "level-order-queue"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class T {",
+     "        int key;",
+     "        T l, r;",
+     "        T(int key, T l, T r) { this.key = key; this.l = l; this.r = r; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void level(T root) {",
+     "        java.util.ArrayDeque<T> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            T t = q.pollFirst();",
+     "            put(t.key);",
+     "            if (t.l != null) q.addLast(t.l);",
+     "            if (t.r != null) q.addLast(t.r);",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        T root = new T(20, new T(10, new T(5, null, null), null), new T(30, new T(25, null, new T(27, null, null)), new T(40, null, null)));",
+     "        level(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "16": "level-order-queue"
+    }
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class T:",
+     "    def __init__(self, key, l=None, r=None):",
+     "        self.key, self.l, self.r = key, l, r",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        t = q.popleft()",
+     "        put(t.key)",
+     "        if t.l is not None:",
+     "            q.append(t.l)",
+     "        if t.r is not None:",
+     "            q.append(t.r)",
+     "",
+     "",
+     "root = T(20, T(10, T(5, None, None), None), T(30, T(25, None, T(27, None, None)), T(40, None, None)))",
+     "level(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "12": "level-order-queue"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "20 10 30 5 25 40 27",
+    "correct": true
+   },
+   {
+    "text": "20 30 40 25 27 10 5",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "Taking nodes from the BACK would be a stack; this queue takes them from the front."
+   },
+   {
+    "text": "20 30 10 40 25 5 27",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "Children are enqueued left first, so each level is printed left to right."
+   },
+   {
+    "text": "20 10 5 30 25 27 40",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "That is preorder (depth-first); a queue visits the tree level by level."
+   }
+  ],
+  "explanation": "Level 0: 20. Level 1: 10 30. Level 2: 5 25 40. Level 3: 27. A queue hands nodes out in the order they were added."
+ },
+ {
+  "id": "itl-014",
+  "subconcepts": [
+   "level-by-level"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "by_level processes the tree one level at a time (k = nodes on the current level) and prints only the node with i == k − 1 on each level. The tree: 2 has children 7 and 5; 7 has children 2 and 6; 6 has children 5 and 11; 5 has a right child 9; 9 has a left child 4. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Tree { int data; Tree *lo, *hi; };",
+     "std::deque<Tree> pool;  // owns every node",
+     "Tree *mk(int data, Tree *lo, Tree *hi) { pool.push_back({data, lo, hi}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void by_level(Tree *root) {",
+     "    std::deque<Tree *> q{root};",
+     "    while (!q.empty()) {",
+     "        int k = (int)q.size();",
+     "        for (int i = 0; i < k; i++) {",
+     "            Tree *t = q.front();",
+     "            q.pop_front();",
+     "            if (i == k - 1) put(t->data);",
+     "            if (t->lo) q.push_back(t->lo);",
+     "            if (t->hi) q.push_back(t->hi);",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    Tree *root = mk(2, mk(7, mk(2, nullptr, nullptr), mk(6, mk(5, nullptr, nullptr), mk(11, nullptr, nullptr))), mk(5, nullptr, mk(9, mk(4, nullptr, nullptr), nullptr)));",
+     "    by_level(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "level-by-level"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Tree {",
+     "        int data;",
+     "        Tree lo, hi;",
+     "        Tree(int data, Tree lo, Tree hi) { this.data = data; this.lo = lo; this.hi = hi; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void byLevel(Tree root) {",
+     "        java.util.ArrayDeque<Tree> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            int k = q.size();",
+     "            for (int i = 0; i < k; i++) {",
+     "                Tree t = q.pollFirst();",
+     "                if (i == k - 1) put(t.data);",
+     "                if (t.lo != null) q.addLast(t.lo);",
+     "                if (t.hi != null) q.addLast(t.hi);",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Tree root = new Tree(2, new Tree(7, new Tree(2, null, null), new Tree(6, new Tree(5, null, null), new Tree(11, null, null))), new Tree(5, null, new Tree(9, new Tree(4, null, null), null)));",
+     "        byLevel(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "16": "level-by-level"
+    }
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class Tree:",
+     "    def __init__(self, data, lo=None, hi=None):",
+     "        self.data, self.lo, self.hi = data, lo, hi",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def by_level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        k = len(q)",
+     "        for i in range(k):",
+     "            t = q.popleft()",
+     "            if i == k - 1:",
+     "                put(t.data)",
+     "            if t.lo is not None:",
+     "                q.append(t.lo)",
+     "            if t.hi is not None:",
+     "                q.append(t.hi)",
+     "",
+     "",
+     "root = Tree(2, Tree(7, Tree(2, None, None), Tree(6, Tree(5, None, None), Tree(11, None, None))), Tree(5, None, Tree(9, Tree(4, None, None), None)))",
+     "by_level(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "12": "level-by-level"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 5 9 4",
+    "correct": true
+   },
+   {
+    "text": "2 7 2 5",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "i == 0 would be the FIRST node of each level (the left view); i == k − 1 is the last."
+   },
+   {
+    "text": "2 5 9",
+    "misconception": "concept-confusion",
+    "whyWrong": "Following right pointers from the root stops at 9's missing right child; the right view is the last node of EVERY level, which can sit in the left subtree."
+   },
+   {
+    "text": "9 5 11 4",
+    "misconception": "concept-confusion",
+    "whyWrong": "The last node of each level is printed, not the last four nodes overall."
+   }
+  ],
+  "explanation": "Levels: [2], [7 5], [2 6 9], [5 11 4]. The last node of each: 2 5 9 4 — this is the right view of the tree."
+ },
+ {
+  "id": "itl-015",
+  "subconcepts": [
+   "level-order-queue"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "The tree: 5 has children 9 and 7; 9 has a right child 2; 7 has children 1 and 3; 3 has a left child 6. What does the queue hold (front to back) right after the root 5 has been processed and its children added?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Node { int val; Node *left, *right; };",
+     "std::deque<Node> pool;  // owns every node",
+     "Node *mk(int val, Node *left, Node *right) { pool.push_back({val, left, right}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void level(Node *root) {",
+     "    std::deque<Node *> q{root};",
+     "    while (!q.empty()) {",
+     "        Node *t = q.front();",
+     "        q.pop_front();",
+     "        put(t->val);",
+     "        if (t->left) q.push_back(t->left);",
+     "        if (t->right) q.push_back(t->right);",
+     "    }",
+     "}",
+     "int main() {",
+     "    Node *root = mk(5, mk(9, nullptr, mk(2, nullptr, nullptr)), mk(7, mk(1, nullptr, nullptr), mk(3, mk(6, nullptr, nullptr), nullptr)));",
+     "    level(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "level-order-queue"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Node { int val; Node *left, *right; };",
+     "std::deque<Node> pool;  // owns every node",
+     "Node *mk(int val, Node *left, Node *right) { pool.push_back({val, left, right}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void level(Node *root) {",
+     "    std::deque<Node *> q{root};",
+     "    while (!q.empty()) {",
+     "        Node *t = q.front();",
+     "        q.pop_front();",
+     "        put(t->val);",
+     "        if (t->left) q.push_back(t->left);",
+     "        if (t->right) q.push_back(t->right);",
+     "        if (t->val == 5) { std::string d; for (auto *x : q) d += (d.empty() ? \"\" : \" \") + std::to_string(x->val); std::cout << d << std::endl; }",
+     "    }",
+     "}",
+     "int main() {",
+     "    Node *root = mk(5, mk(9, nullptr, mk(2, nullptr, nullptr)), mk(7, mk(1, nullptr, nullptr), mk(3, mk(6, nullptr, nullptr), nullptr)));",
+     "    level(root);",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Node {",
+     "        int val;",
+     "        Node left, right;",
+     "        Node(int val, Node left, Node right) { this.val = val; this.left = left; this.right = right; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void level(Node root) {",
+     "        java.util.ArrayDeque<Node> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            Node t = q.pollFirst();",
+     "            put(t.val);",
+     "            if (t.left != null) q.addLast(t.left);",
+     "            if (t.right != null) q.addLast(t.right);",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = new Node(5, new Node(9, null, new Node(2, null, null)), new Node(7, new Node(1, null, null), new Node(3, new Node(6, null, null), null)));",
+     "        level(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "16": "level-order-queue"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static class Node {",
+     "        int val;",
+     "        Node left, right;",
+     "        Node(int val, Node left, Node right) { this.val = val; this.left = left; this.right = right; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void level(Node root) {",
+     "        java.util.ArrayDeque<Node> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            Node t = q.pollFirst();",
+     "            put(t.val);",
+     "            if (t.left != null) q.addLast(t.left);",
+     "            if (t.right != null) q.addLast(t.right);",
+     "            if (t.val == 5) { StringBuilder d = new StringBuilder(); for (Node x : q) d.append(d.length() > 0 ? \" \" : \"\").append(x.val); System.out.println(d); }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = new Node(5, new Node(9, null, new Node(2, null, null)), new Node(7, new Node(1, null, null), new Node(3, new Node(6, null, null), null)));",
+     "        level(root);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class Node:",
+     "    def __init__(self, val, left=None, right=None):",
+     "        self.val, self.left, self.right = val, left, right",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        t = q.popleft()",
+     "        put(t.val)",
+     "        if t.left is not None:",
+     "            q.append(t.left)",
+     "        if t.right is not None:",
+     "            q.append(t.right)",
+     "",
+     "",
+     "root = Node(5, Node(9, None, Node(2, None, None)), Node(7, Node(1, None, None), Node(3, Node(6, None, None), None)))",
+     "level(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "12": "level-order-queue"
+    },
+    "verifyCode": [
+     "from collections import deque",
+     "",
+     "class Node:",
+     "    def __init__(self, val, left=None, right=None):",
+     "        self.val, self.left, self.right = val, left, right",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        t = q.popleft()",
+     "        put(t.val)",
+     "        if t.left is not None:",
+     "            q.append(t.left)",
+     "        if t.right is not None:",
+     "            q.append(t.right)",
+     "        if t.val == 5:",
+     "            print(*[x.val for x in q])",
+     "",
+     "",
+     "root = Node(5, Node(9, None, Node(2, None, None)), Node(7, Node(1, None, None), Node(3, Node(6, None, None), None)))",
+     "level(root)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "9 7",
+    "correct": true
+   },
+   {
+    "text": "7 9",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "The left child is added first, so it sits at the front."
+   },
+   {
+    "text": "5 9 7",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "5 was removed from the queue before its children were added."
+   },
+   {
+    "text": "9",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "Both children of the root are added before the next node is taken."
+   }
+  ],
+  "explanation": "The queue starts as [5]; 5 is removed and printed, then 9 and 7 are added at the back: [9, 7]."
+ },
+ {
+  "id": "itl-016",
+  "subconcepts": [
+   "iterative-preorder-stack"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "The tree: 8 has children 3 and 10; 3 has children 1 and 6; 6 has children 4 and 7; 10 has a right child 14; 14 has a left child 13. In the iterative preorder, what does the stack hold (bottom to top) right after node 3 has been popped and its children pushed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct T { int key; T *l, *r; };",
+     "std::deque<T> pool;  // owns every node",
+     "T *mk(int key, T *l, T *r) { pool.push_back({key, l, r}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void preorder(T *root) {",
+     "    std::vector<T *> st{root};",
+     "    while (!st.empty()) {",
+     "        T *t = st.back();",
+     "        st.pop_back();",
+     "        put(t->key);",
+     "        if (t->r) st.push_back(t->r);",
+     "        if (t->l) st.push_back(t->l);",
+     "    }",
+     "}",
+     "int main() {",
+     "    T *root = mk(8, mk(3, mk(1, nullptr, nullptr), mk(6, mk(4, nullptr, nullptr), mk(7, nullptr, nullptr))), mk(10, nullptr, mk(14, mk(13, nullptr, nullptr), nullptr)));",
+     "    preorder(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "iterative-preorder-stack"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct T { int key; T *l, *r; };",
+     "std::deque<T> pool;  // owns every node",
+     "T *mk(int key, T *l, T *r) { pool.push_back({key, l, r}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void preorder(T *root) {",
+     "    std::vector<T *> st{root};",
+     "    while (!st.empty()) {",
+     "        T *t = st.back();",
+     "        st.pop_back();",
+     "        put(t->key);",
+     "        if (t->r) st.push_back(t->r);",
+     "        if (t->l) st.push_back(t->l);",
+     "        if (t->key == 3) { std::string d; for (auto *x : st) d += (d.empty() ? \"\" : \" \") + std::to_string(x->key); std::cout << d << std::endl; }",
+     "    }",
+     "}",
+     "int main() {",
+     "    T *root = mk(8, mk(3, mk(1, nullptr, nullptr), mk(6, mk(4, nullptr, nullptr), mk(7, nullptr, nullptr))), mk(10, nullptr, mk(14, mk(13, nullptr, nullptr), nullptr)));",
+     "    preorder(root);",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class T {",
+     "        int key;",
+     "        T l, r;",
+     "        T(int key, T l, T r) { this.key = key; this.l = l; this.r = r; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void preorder(T root) {",
+     "        java.util.ArrayList<T> st = new java.util.ArrayList<>();",
+     "        st.add(root);",
+     "        while (!st.isEmpty()) {",
+     "            T t = st.remove(st.size() - 1);",
+     "            put(t.key);",
+     "            if (t.r != null) st.add(t.r);",
+     "            if (t.l != null) st.add(t.l);",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        T root = new T(8, new T(3, new T(1, null, null), new T(6, new T(4, null, null), new T(7, null, null))), new T(10, null, new T(14, new T(13, null, null), null)));",
+     "        preorder(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "18": "iterative-preorder-stack"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static class T {",
+     "        int key;",
+     "        T l, r;",
+     "        T(int key, T l, T r) { this.key = key; this.l = l; this.r = r; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void preorder(T root) {",
+     "        java.util.ArrayList<T> st = new java.util.ArrayList<>();",
+     "        st.add(root);",
+     "        while (!st.isEmpty()) {",
+     "            T t = st.remove(st.size() - 1);",
+     "            put(t.key);",
+     "            if (t.r != null) st.add(t.r);",
+     "            if (t.l != null) st.add(t.l);",
+     "            if (t.key == 3) { StringBuilder d = new StringBuilder(); for (T x : st) d.append(d.length() > 0 ? \" \" : \"\").append(x.key); System.out.println(d); }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        T root = new T(8, new T(3, new T(1, null, null), new T(6, new T(4, null, null), new T(7, null, null))), new T(10, null, new T(14, new T(13, null, null), null)));",
+     "        preorder(root);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class T:",
+     "    def __init__(self, key, l=None, r=None):",
+     "        self.key, self.l, self.r = key, l, r",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def preorder(root):",
+     "    st = [root]",
+     "    while st:",
+     "        t = st.pop()",
+     "        put(t.key)",
+     "        if t.r is not None:",
+     "            st.append(t.r)",
+     "        if t.l is not None:",
+     "            st.append(t.l)",
+     "",
+     "",
+     "root = T(8, T(3, T(1, None, None), T(6, T(4, None, None), T(7, None, None))), T(10, None, T(14, T(13, None, None), None)))",
+     "preorder(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "15": "iterative-preorder-stack"
+    },
+    "verifyCode": [
+     "from collections import deque",
+     "",
+     "class T:",
+     "    def __init__(self, key, l=None, r=None):",
+     "        self.key, self.l, self.r = key, l, r",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def preorder(root):",
+     "    st = [root]",
+     "    while st:",
+     "        t = st.pop()",
+     "        put(t.key)",
+     "        if t.r is not None:",
+     "            st.append(t.r)",
+     "        if t.l is not None:",
+     "            st.append(t.l)",
+     "        if t.key == 3:",
+     "            print(*[x.key for x in st])",
+     "",
+     "",
+     "root = T(8, T(3, T(1, None, None), T(6, T(4, None, None), T(7, None, None))), T(10, None, T(14, T(13, None, None), None)))",
+     "preorder(root)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "10 6 1",
+    "correct": true
+   },
+   {
+    "text": "10 1 6",
+    "misconception": "preorder-push-order",
+    "whyWrong": "The right child (6) is pushed before the left child (1), so 1 ends up on top."
+   },
+   {
+    "text": "6 1",
+    "misconception": "preorder-push-order",
+    "whyWrong": "10 was pushed when the root was processed and is still waiting at the bottom."
+   },
+   {
+    "text": "1 6 10",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "A stack is listed bottom to top: 10 went in first, then 6, then 1."
+   }
+  ],
+  "explanation": "Pop 8, push 10 then 3: [10, 3]. Pop 3 (printed), push its right child 6 then its left child 1: [10, 6, 1]. Node 1 is next."
+ },
+ {
+  "id": "itl-017",
+  "subconcepts": [
+   "iterative-inorder-stack"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "The tree: 1 has children 2 and 3; 2 has children 4 and 5; 4 has a left child 8; 3 has children 6 and 7; 6 has a right child 9. In the iterative inorder, what does the stack hold (bottom to top) right after node 5 has been popped and printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Tree { int data; Tree *lo, *hi; };",
+     "std::deque<Tree> pool;  // owns every node",
+     "Tree *mk(int data, Tree *lo, Tree *hi) { pool.push_back({data, lo, hi}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void inorder(Tree *root) {",
+     "    std::vector<Tree *> st;",
+     "    Tree *t = root;",
+     "    while (t || !st.empty()) {",
+     "        while (t) {",
+     "            st.push_back(t);",
+     "            t = t->lo;",
+     "        }",
+     "        t = st.back();",
+     "        st.pop_back();",
+     "        put(t->data);",
+     "        t = t->hi;",
+     "    }",
+     "}",
+     "int main() {",
+     "    Tree *root = mk(1, mk(2, mk(4, mk(8, nullptr, nullptr), nullptr), mk(5, nullptr, nullptr)), mk(3, mk(6, nullptr, mk(9, nullptr, nullptr)), mk(7, nullptr, nullptr)));",
+     "    inorder(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "iterative-inorder-stack"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Tree { int data; Tree *lo, *hi; };",
+     "std::deque<Tree> pool;  // owns every node",
+     "Tree *mk(int data, Tree *lo, Tree *hi) { pool.push_back({data, lo, hi}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void inorder(Tree *root) {",
+     "    std::vector<Tree *> st;",
+     "    Tree *t = root;",
+     "    while (t || !st.empty()) {",
+     "        while (t) {",
+     "            st.push_back(t);",
+     "            t = t->lo;",
+     "        }",
+     "        t = st.back();",
+     "        st.pop_back();",
+     "        put(t->data);",
+     "        if (t->data == 5) { std::string d; for (auto *x : st) d += (d.empty() ? \"\" : \" \") + std::to_string(x->data); std::cout << d << std::endl; }",
+     "        t = t->hi;",
+     "    }",
+     "}",
+     "int main() {",
+     "    Tree *root = mk(1, mk(2, mk(4, mk(8, nullptr, nullptr), nullptr), mk(5, nullptr, nullptr)), mk(3, mk(6, nullptr, mk(9, nullptr, nullptr)), mk(7, nullptr, nullptr)));",
+     "    inorder(root);",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Tree {",
+     "        int data;",
+     "        Tree lo, hi;",
+     "        Tree(int data, Tree lo, Tree hi) { this.data = data; this.lo = lo; this.hi = hi; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void inorder(Tree root) {",
+     "        java.util.ArrayList<Tree> st = new java.util.ArrayList<>();",
+     "        Tree t = root;",
+     "        while (t != null || !st.isEmpty()) {",
+     "            while (t != null) {",
+     "                st.add(t);",
+     "                t = t.lo;",
+     "            }",
+     "            t = st.remove(st.size() - 1);",
+     "            put(t.data);",
+     "            t = t.hi;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Tree root = new Tree(1, new Tree(2, new Tree(4, new Tree(8, null, null), null), new Tree(5, null, null)), new Tree(3, new Tree(6, null, new Tree(9, null, null)), new Tree(7, null, null)));",
+     "        inorder(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "18": "iterative-inorder-stack"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static class Tree {",
+     "        int data;",
+     "        Tree lo, hi;",
+     "        Tree(int data, Tree lo, Tree hi) { this.data = data; this.lo = lo; this.hi = hi; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void inorder(Tree root) {",
+     "        java.util.ArrayList<Tree> st = new java.util.ArrayList<>();",
+     "        Tree t = root;",
+     "        while (t != null || !st.isEmpty()) {",
+     "            while (t != null) {",
+     "                st.add(t);",
+     "                t = t.lo;",
+     "            }",
+     "            t = st.remove(st.size() - 1);",
+     "            put(t.data);",
+     "            if (t.data == 5) { StringBuilder d = new StringBuilder(); for (Tree x : st) d.append(d.length() > 0 ? \" \" : \"\").append(x.data); System.out.println(d); }",
+     "            t = t.hi;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Tree root = new Tree(1, new Tree(2, new Tree(4, new Tree(8, null, null), null), new Tree(5, null, null)), new Tree(3, new Tree(6, null, new Tree(9, null, null)), new Tree(7, null, null)));",
+     "        inorder(root);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class Tree:",
+     "    def __init__(self, data, lo=None, hi=None):",
+     "        self.data, self.lo, self.hi = data, lo, hi",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def inorder(root):",
+     "    st, t = [], root",
+     "    while t is not None or st:",
+     "        while t is not None:",
+     "            st.append(t)",
+     "            t = t.lo",
+     "        t = st.pop()",
+     "        put(t.data)",
+     "        t = t.hi",
+     "",
+     "",
+     "root = Tree(1, Tree(2, Tree(4, Tree(8, None, None), None), Tree(5, None, None)), Tree(3, Tree(6, None, Tree(9, None, None)), Tree(7, None, None)))",
+     "inorder(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "14": "iterative-inorder-stack"
+    },
+    "verifyCode": [
+     "from collections import deque",
+     "",
+     "class Tree:",
+     "    def __init__(self, data, lo=None, hi=None):",
+     "        self.data, self.lo, self.hi = data, lo, hi",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def inorder(root):",
+     "    st, t = [], root",
+     "    while t is not None or st:",
+     "        while t is not None:",
+     "            st.append(t)",
+     "            t = t.lo",
+     "        t = st.pop()",
+     "        put(t.data)",
+     "        if t.data == 5:",
+     "            print(*[x.data for x in st])",
+     "        t = t.hi",
+     "",
+     "",
+     "root = Tree(1, Tree(2, Tree(4, Tree(8, None, None), None), Tree(5, None, None)), Tree(3, Tree(6, None, Tree(9, None, None)), Tree(7, None, None)))",
+     "inorder(root)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "1",
+    "correct": true
+   },
+   {
+    "text": "1 2",
+    "misconception": "preorder-push-order",
+    "whyWrong": "2 was popped (and printed) before the walk moved to its right child 5."
+   },
+   {
+    "text": "1 3",
+    "misconception": "preorder-push-order",
+    "whyWrong": "3 is pushed only after 1 is popped; the right subtree of 1 has not been reached yet."
+   },
+   {
+    "text": "1 2 5",
+    "misconception": "preorder-push-order",
+    "whyWrong": "5 has just been popped, and 2 left the stack earlier."
+   }
+  ],
+  "explanation": "The walk pushes 1, 2, 4, 8; pops 8, 4, 2 (printing them); moves to 2's right child 5, pushes and pops it. Only 1 is left: [1]."
+ },
+ {
+  "id": "itl-018",
+  "subconcepts": [
+   "level-order-queue"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "The tree: 11 has children 12 and 13; 12 has a left child 14; 14 has a left child 17; 13 has children 15 and 16; 16 has a right child 18. What does the queue hold (front to back) right after node 13 has been processed and its children added?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Node { int val; Node *left, *right; };",
+     "std::deque<Node> pool;  // owns every node",
+     "Node *mk(int val, Node *left, Node *right) { pool.push_back({val, left, right}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void level(Node *root) {",
+     "    std::deque<Node *> q{root};",
+     "    while (!q.empty()) {",
+     "        Node *t = q.front();",
+     "        q.pop_front();",
+     "        put(t->val);",
+     "        if (t->left) q.push_back(t->left);",
+     "        if (t->right) q.push_back(t->right);",
+     "    }",
+     "}",
+     "int main() {",
+     "    Node *root = mk(11, mk(12, mk(14, mk(17, nullptr, nullptr), nullptr), nullptr), mk(13, mk(15, nullptr, nullptr), mk(16, nullptr, mk(18, nullptr, nullptr))));",
+     "    level(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "level-order-queue"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Node { int val; Node *left, *right; };",
+     "std::deque<Node> pool;  // owns every node",
+     "Node *mk(int val, Node *left, Node *right) { pool.push_back({val, left, right}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void level(Node *root) {",
+     "    std::deque<Node *> q{root};",
+     "    while (!q.empty()) {",
+     "        Node *t = q.front();",
+     "        q.pop_front();",
+     "        put(t->val);",
+     "        if (t->left) q.push_back(t->left);",
+     "        if (t->right) q.push_back(t->right);",
+     "        if (t->val == 13) { std::string d; for (auto *x : q) d += (d.empty() ? \"\" : \" \") + std::to_string(x->val); std::cout << d << std::endl; }",
+     "    }",
+     "}",
+     "int main() {",
+     "    Node *root = mk(11, mk(12, mk(14, mk(17, nullptr, nullptr), nullptr), nullptr), mk(13, mk(15, nullptr, nullptr), mk(16, nullptr, mk(18, nullptr, nullptr))));",
+     "    level(root);",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Node {",
+     "        int val;",
+     "        Node left, right;",
+     "        Node(int val, Node left, Node right) { this.val = val; this.left = left; this.right = right; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void level(Node root) {",
+     "        java.util.ArrayDeque<Node> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            Node t = q.pollFirst();",
+     "            put(t.val);",
+     "            if (t.left != null) q.addLast(t.left);",
+     "            if (t.right != null) q.addLast(t.right);",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = new Node(11, new Node(12, new Node(14, new Node(17, null, null), null), null), new Node(13, new Node(15, null, null), new Node(16, null, new Node(18, null, null))));",
+     "        level(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "16": "level-order-queue"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static class Node {",
+     "        int val;",
+     "        Node left, right;",
+     "        Node(int val, Node left, Node right) { this.val = val; this.left = left; this.right = right; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void level(Node root) {",
+     "        java.util.ArrayDeque<Node> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            Node t = q.pollFirst();",
+     "            put(t.val);",
+     "            if (t.left != null) q.addLast(t.left);",
+     "            if (t.right != null) q.addLast(t.right);",
+     "            if (t.val == 13) { StringBuilder d = new StringBuilder(); for (Node x : q) d.append(d.length() > 0 ? \" \" : \"\").append(x.val); System.out.println(d); }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = new Node(11, new Node(12, new Node(14, new Node(17, null, null), null), null), new Node(13, new Node(15, null, null), new Node(16, null, new Node(18, null, null))));",
+     "        level(root);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class Node:",
+     "    def __init__(self, val, left=None, right=None):",
+     "        self.val, self.left, self.right = val, left, right",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        t = q.popleft()",
+     "        put(t.val)",
+     "        if t.left is not None:",
+     "            q.append(t.left)",
+     "        if t.right is not None:",
+     "            q.append(t.right)",
+     "",
+     "",
+     "root = Node(11, Node(12, Node(14, Node(17, None, None), None), None), Node(13, Node(15, None, None), Node(16, None, Node(18, None, None))))",
+     "level(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "12": "level-order-queue"
+    },
+    "verifyCode": [
+     "from collections import deque",
+     "",
+     "class Node:",
+     "    def __init__(self, val, left=None, right=None):",
+     "        self.val, self.left, self.right = val, left, right",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        t = q.popleft()",
+     "        put(t.val)",
+     "        if t.left is not None:",
+     "            q.append(t.left)",
+     "        if t.right is not None:",
+     "            q.append(t.right)",
+     "        if t.val == 13:",
+     "            print(*[x.val for x in q])",
+     "",
+     "",
+     "root = Node(11, Node(12, Node(14, Node(17, None, None), None), None), Node(13, Node(15, None, None), Node(16, None, Node(18, None, None))))",
+     "level(root)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "14 15 16",
+    "correct": true
+   },
+   {
+    "text": "15 16",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "14 (12's child) was added before 13 was processed and is still at the front."
+   },
+   {
+    "text": "15 16 14",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "New nodes join the BACK; 14 was already waiting at the front."
+   },
+   {
+    "text": "14 15 16 17",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "17 is added only when 14 is processed, which has not happened yet."
+   }
+  ],
+  "explanation": "[11] → process 11: [12, 13] → process 12: [13, 14] → process 13: [14, 15, 16]."
+ },
+ {
+  "id": "itl-019",
+  "subconcepts": [
+   "level-order-queue"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The level-order traversal should print 4 2 6 1 3 5 7, but prints 4 6 2 7 5 3 1. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Tree { int data; Tree *lo, *hi; };",
+     "std::deque<Tree> pool;  // owns every node",
+     "Tree *mk(int data, Tree *lo, Tree *hi) { pool.push_back({data, lo, hi}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void level(Tree *root) {",
+     "    std::deque<Tree *> q{root};",
+     "    while (!q.empty()) {",
+     "        Tree *t = q.front();",
+     "        q.pop_front();",
+     "        put(t->data);",
+     "        for (Tree *c : {t->hi, t->lo}) if (c) q.push_back(c);",
+     "    }",
+     "}",
+     "int main() {",
+     "    Tree *root = mk(4, mk(2, mk(1, nullptr, nullptr), mk(3, nullptr, nullptr)), mk(6, mk(5, nullptr, nullptr), mk(7, nullptr, nullptr)));",
+     "    level(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "level-order-queue"
+    },
+    "bugLine": 18
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Tree {",
+     "        int data;",
+     "        Tree lo, hi;",
+     "        Tree(int data, Tree lo, Tree hi) { this.data = data; this.lo = lo; this.hi = hi; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void level(Tree root) {",
+     "        java.util.ArrayDeque<Tree> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            Tree t = q.pollFirst();",
+     "            put(t.data);",
+     "            for (Tree c : new Tree[]{t.hi, t.lo}) if (c != null) q.addLast(c);",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Tree root = new Tree(4, new Tree(2, new Tree(1, null, null), new Tree(3, null, null)), new Tree(6, new Tree(5, null, null), new Tree(7, null, null)));",
+     "        level(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "18": "level-order-queue"
+    },
+    "bugLine": 18
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class Tree:",
+     "    def __init__(self, data, lo=None, hi=None):",
+     "        self.data, self.lo, self.hi = data, lo, hi",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        t = q.popleft()",
+     "        put(t.data)",
+     "        for c in (t.hi, t.lo):",
+     "            if c is not None:",
+     "                q.append(c)",
+     "",
+     "",
+     "root = Tree(4, Tree(2, Tree(1, None, None), Tree(3, None, None)), Tree(6, Tree(5, None, None), Tree(7, None, None)))",
+     "level(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "14": "level-order-queue"
+    },
+    "bugLine": 14
+   }
+  },
+  "options": [
+   {
+    "text": "The children are enqueued right first, so every level comes out right to left; enqueue the left child first",
+    "correct": true
+   },
+   {
+    "text": "Nodes must be taken from the back of the container",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "That would turn the queue into a stack and give a depth-first order."
+   },
+   {
+    "text": "The root must be enqueued twice",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each node is enqueued exactly once."
+   },
+   {
+    "text": "The loop should stop when one node is left",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every node must be visited; the loop runs until the queue is empty."
+   }
+  ],
+  "explanation": "The levels are right, but each is reversed because the right child joins the queue first. Listing the left child first restores 4 2 6 1 3 5 7.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "4 2 6 1 3 5 7",
+   "fixed": {
+    "cpp": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Tree { int data; Tree *lo, *hi; };",
+     "std::deque<Tree> pool;  // owns every node",
+     "Tree *mk(int data, Tree *lo, Tree *hi) { pool.push_back({data, lo, hi}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void level(Tree *root) {",
+     "    std::deque<Tree *> q{root};",
+     "    while (!q.empty()) {",
+     "        Tree *t = q.front();",
+     "        q.pop_front();",
+     "        put(t->data);",
+     "        for (Tree *c : {t->lo, t->hi}) if (c) q.push_back(c);",
+     "    }",
+     "}",
+     "int main() {",
+     "    Tree *root = mk(4, mk(2, mk(1, nullptr, nullptr), mk(3, nullptr, nullptr)), mk(6, mk(5, nullptr, nullptr), mk(7, nullptr, nullptr)));",
+     "    level(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static class Tree {",
+     "        int data;",
+     "        Tree lo, hi;",
+     "        Tree(int data, Tree lo, Tree hi) { this.data = data; this.lo = lo; this.hi = hi; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void level(Tree root) {",
+     "        java.util.ArrayDeque<Tree> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            Tree t = q.pollFirst();",
+     "            put(t.data);",
+     "            for (Tree c : new Tree[]{t.lo, t.hi}) if (c != null) q.addLast(c);",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Tree root = new Tree(4, new Tree(2, new Tree(1, null, null), new Tree(3, null, null)), new Tree(6, new Tree(5, null, null), new Tree(7, null, null)));",
+     "        level(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "from collections import deque",
+     "",
+     "class Tree:",
+     "    def __init__(self, data, lo=None, hi=None):",
+     "        self.data, self.lo, self.hi = data, lo, hi",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        t = q.popleft()",
+     "        put(t.data)",
+     "        for c in (t.lo, t.hi):",
+     "            if c is not None:",
+     "                q.append(c)",
+     "",
+     "",
+     "root = Tree(4, Tree(2, Tree(1, None, None), Tree(3, None, None)), Tree(6, Tree(5, None, None), Tree(7, None, None)))",
+     "level(root)",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "itl-020",
+  "subconcepts": [
+   "iterative-inorder-stack"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The iterative inorder should print 1 3 4 6 7 8 10 13 14, but prints 8 3 1 1 3 6 4 4 6 7 7 8 10 10 14 13 13 14. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct T { int key; T *l, *r; };",
+     "std::deque<T> pool;  // owns every node",
+     "T *mk(int key, T *l, T *r) { pool.push_back({key, l, r}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void inorder(T *root) {",
+     "    std::vector<T *> st;",
+     "    T *t = root;",
+     "    while (t || !st.empty()) {",
+     "        while (t) {",
+     "            st.push_back(t); put(t->key);",
+     "            t = t->l;",
+     "        }",
+     "        t = st.back();",
+     "        st.pop_back();",
+     "        put(t->key);",
+     "        t = t->r;",
+     "    }",
+     "}",
+     "int main() {",
+     "    T *root = mk(8, mk(3, mk(1, nullptr, nullptr), mk(6, mk(4, nullptr, nullptr), mk(7, nullptr, nullptr))), mk(10, nullptr, mk(14, mk(13, nullptr, nullptr), nullptr)));",
+     "    inorder(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "iterative-inorder-stack"
+    },
+    "bugLine": 17
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class T {",
+     "        int key;",
+     "        T l, r;",
+     "        T(int key, T l, T r) { this.key = key; this.l = l; this.r = r; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void inorder(T root) {",
+     "        java.util.ArrayList<T> st = new java.util.ArrayList<>();",
+     "        T t = root;",
+     "        while (t != null || !st.isEmpty()) {",
+     "            while (t != null) {",
+     "                st.add(t); put(t.key);",
+     "                t = t.l;",
+     "            }",
+     "            t = st.remove(st.size() - 1);",
+     "            put(t.key);",
+     "            t = t.r;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        T root = new T(8, new T(3, new T(1, null, null), new T(6, new T(4, null, null), new T(7, null, null))), new T(10, null, new T(14, new T(13, null, null), null)));",
+     "        inorder(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "iterative-inorder-stack"
+    },
+    "bugLine": 17
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class T:",
+     "    def __init__(self, key, l=None, r=None):",
+     "        self.key, self.l, self.r = key, l, r",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def inorder(root):",
+     "    st, t = [], root",
+     "    while t is not None or st:",
+     "        while t is not None:",
+     "            st.append(t); put(t.key)",
+     "            t = t.l",
+     "        t = st.pop()",
+     "        put(t.key)",
+     "        t = t.r",
+     "",
+     "",
+     "root = T(8, T(3, T(1, None, None), T(6, T(4, None, None), T(7, None, None))), T(10, None, T(14, T(13, None, None), None)))",
+     "inorder(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "13": "iterative-inorder-stack"
+    },
+    "bugLine": 13
+   }
+  },
+  "options": [
+   {
+    "text": "Each value is also recorded when its node is PUSHED on the way down; it must be recorded only when the node is popped",
+    "correct": true
+   },
+   {
+    "text": "The walk must go to the right child before the left child",
+    "misconception": "preorder-push-order",
+    "whyWrong": "Inorder goes left first; the problem is when the value is recorded."
+   },
+   {
+    "text": "A queue must be used instead of the stack",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "A queue gives level order, not inorder."
+   },
+   {
+    "text": "The outer loop must stop when the stack is empty",
+    "misconception": "concept-confusion",
+    "whyWrong": "It must also continue while t is not null, or right subtrees are skipped."
+   }
+  ],
+  "explanation": "Recording on push visits each node before its left subtree: root, left, right, which is preorder. Inorder records a node when it is popped, after its whole left subtree.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 3 4 6 7 8 10 13 14",
+   "fixed": {
+    "cpp": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct T { int key; T *l, *r; };",
+     "std::deque<T> pool;  // owns every node",
+     "T *mk(int key, T *l, T *r) { pool.push_back({key, l, r}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void inorder(T *root) {",
+     "    std::vector<T *> st;",
+     "    T *t = root;",
+     "    while (t || !st.empty()) {",
+     "        while (t) {",
+     "            st.push_back(t);",
+     "            t = t->l;",
+     "        }",
+     "        t = st.back();",
+     "        st.pop_back();",
+     "        put(t->key);",
+     "        t = t->r;",
+     "    }",
+     "}",
+     "int main() {",
+     "    T *root = mk(8, mk(3, mk(1, nullptr, nullptr), mk(6, mk(4, nullptr, nullptr), mk(7, nullptr, nullptr))), mk(10, nullptr, mk(14, mk(13, nullptr, nullptr), nullptr)));",
+     "    inorder(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static class T {",
+     "        int key;",
+     "        T l, r;",
+     "        T(int key, T l, T r) { this.key = key; this.l = l; this.r = r; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void inorder(T root) {",
+     "        java.util.ArrayList<T> st = new java.util.ArrayList<>();",
+     "        T t = root;",
+     "        while (t != null || !st.isEmpty()) {",
+     "            while (t != null) {",
+     "                st.add(t);",
+     "                t = t.l;",
+     "            }",
+     "            t = st.remove(st.size() - 1);",
+     "            put(t.key);",
+     "            t = t.r;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        T root = new T(8, new T(3, new T(1, null, null), new T(6, new T(4, null, null), new T(7, null, null))), new T(10, null, new T(14, new T(13, null, null), null)));",
+     "        inorder(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "from collections import deque",
+     "",
+     "class T:",
+     "    def __init__(self, key, l=None, r=None):",
+     "        self.key, self.l, self.r = key, l, r",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def inorder(root):",
+     "    st, t = [], root",
+     "    while t is not None or st:",
+     "        while t is not None:",
+     "            st.append(t)",
+     "            t = t.l",
+     "        t = st.pop()",
+     "        put(t.key)",
+     "        t = t.r",
+     "",
+     "",
+     "root = T(8, T(3, T(1, None, None), T(6, T(4, None, None), T(7, None, None))), T(10, None, T(14, T(13, None, None), None)))",
+     "inorder(root)",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "itl-021",
+  "subconcepts": [
+   "zigzag"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "The zigzag traversal should print 1 3 2 4 5 6 7 9 8 (first level left to right), but prints 1 2 3 7 6 5 4 8 9. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Node { int val; Node *left, *right; };",
+     "std::deque<Node> pool;  // owns every node",
+     "Node *mk(int val, Node *left, Node *right) { pool.push_back({val, left, right}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void zigzag(Node *root) {",
+     "    std::deque<Node *> q{root};",
+     "    bool flip = true;",
+     "    while (!q.empty()) {",
+     "        std::vector<int> row;",
+     "        for (int k = (int)q.size(); k > 0; k--) {",
+     "            Node *t = q.front();",
+     "            q.pop_front();",
+     "            row.push_back(t->val);",
+     "            if (t->left) q.push_back(t->left);",
+     "            if (t->right) q.push_back(t->right);",
+     "        }",
+     "        if (flip) std::reverse(row.begin(), row.end());",
+     "        for (int x : row) put(x);",
+     "        flip = !flip;",
+     "    }",
+     "}",
+     "int main() {",
+     "    Node *root = mk(1, mk(2, mk(4, mk(8, nullptr, nullptr), nullptr), mk(5, nullptr, nullptr)), mk(3, mk(6, nullptr, mk(9, nullptr, nullptr)), mk(7, nullptr, nullptr)));",
+     "    zigzag(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "zigzag"
+    },
+    "bugLine": 14
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Node {",
+     "        int val;",
+     "        Node left, right;",
+     "        Node(int val, Node left, Node right) { this.val = val; this.left = left; this.right = right; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void zigzag(Node root) {",
+     "        java.util.ArrayDeque<Node> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        boolean flip = true;",
+     "        while (!q.isEmpty()) {",
+     "            java.util.ArrayList<Integer> row = new java.util.ArrayList<>();",
+     "            for (int k = q.size(); k > 0; k--) {",
+     "                Node t = q.pollFirst();",
+     "                row.add(t.val);",
+     "                if (t.left != null) q.addLast(t.left);",
+     "                if (t.right != null) q.addLast(t.right);",
+     "            }",
+     "            if (flip) java.util.Collections.reverse(row);",
+     "            for (int x : row) put(x);",
+     "            flip = !flip;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = new Node(1, new Node(2, new Node(4, new Node(8, null, null), null), new Node(5, null, null)), new Node(3, new Node(6, null, new Node(9, null, null)), new Node(7, null, null)));",
+     "        zigzag(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "15": "zigzag"
+    },
+    "bugLine": 15
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class Node:",
+     "    def __init__(self, val, left=None, right=None):",
+     "        self.val, self.left, self.right = val, left, right",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def zigzag(root):",
+     "    q, flip = deque([root]), True",
+     "    while q:",
+     "        row = []",
+     "        for _ in range(len(q)):",
+     "            t = q.popleft()",
+     "            row.append(t.val)",
+     "            if t.left is not None:",
+     "                q.append(t.left)",
+     "            if t.right is not None:",
+     "                q.append(t.right)",
+     "        if flip:",
+     "            row.reverse()",
+     "        for x in row:",
+     "            put(x)",
+     "        flip = not flip",
+     "",
+     "",
+     "root = Node(1, Node(2, Node(4, Node(8, None, None), None), Node(5, None, None)), Node(3, Node(6, None, Node(9, None, None)), Node(7, None, None)))",
+     "zigzag(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "10": "zigzag"
+    },
+    "bugLine": 10
+   }
+  },
+  "options": [
+   {
+    "text": "flip starts as true, so the reversed levels are the even ones; it must start as false so the root level is printed left to right",
+    "correct": true
+   },
+   {
+    "text": "The children must be enqueued right first on reversed levels",
+    "misconception": "zigzag-confused",
+    "whyWrong": "Only the printing order of a level is reversed; the queue is filled left to right on every level."
+   },
+   {
+    "text": "row must be reversed before the loop that fills it",
+    "misconception": "zigzag-confused",
+    "whyWrong": "Reversing an empty row does nothing."
+   },
+   {
+    "text": "flip must be toggled before the row is printed",
+    "misconception": "zigzag-confused",
+    "whyWrong": "That has the same effect as starting with true: the wrong levels are reversed."
+   }
+  ],
+  "explanation": "Zigzag prints level 0 left to right, level 1 right to left, and so on. Starting with flip = true reverses levels 1, 3, … the wrong way round.",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 3 2 4 5 6 7 9 8",
+   "fixed": {
+    "cpp": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Node { int val; Node *left, *right; };",
+     "std::deque<Node> pool;  // owns every node",
+     "Node *mk(int val, Node *left, Node *right) { pool.push_back({val, left, right}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void zigzag(Node *root) {",
+     "    std::deque<Node *> q{root};",
+     "    bool flip = false;",
+     "    while (!q.empty()) {",
+     "        std::vector<int> row;",
+     "        for (int k = (int)q.size(); k > 0; k--) {",
+     "            Node *t = q.front();",
+     "            q.pop_front();",
+     "            row.push_back(t->val);",
+     "            if (t->left) q.push_back(t->left);",
+     "            if (t->right) q.push_back(t->right);",
+     "        }",
+     "        if (flip) std::reverse(row.begin(), row.end());",
+     "        for (int x : row) put(x);",
+     "        flip = !flip;",
+     "    }",
+     "}",
+     "int main() {",
+     "    Node *root = mk(1, mk(2, mk(4, mk(8, nullptr, nullptr), nullptr), mk(5, nullptr, nullptr)), mk(3, mk(6, nullptr, mk(9, nullptr, nullptr)), mk(7, nullptr, nullptr)));",
+     "    zigzag(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static class Node {",
+     "        int val;",
+     "        Node left, right;",
+     "        Node(int val, Node left, Node right) { this.val = val; this.left = left; this.right = right; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void zigzag(Node root) {",
+     "        java.util.ArrayDeque<Node> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        boolean flip = false;",
+     "        while (!q.isEmpty()) {",
+     "            java.util.ArrayList<Integer> row = new java.util.ArrayList<>();",
+     "            for (int k = q.size(); k > 0; k--) {",
+     "                Node t = q.pollFirst();",
+     "                row.add(t.val);",
+     "                if (t.left != null) q.addLast(t.left);",
+     "                if (t.right != null) q.addLast(t.right);",
+     "            }",
+     "            if (flip) java.util.Collections.reverse(row);",
+     "            for (int x : row) put(x);",
+     "            flip = !flip;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = new Node(1, new Node(2, new Node(4, new Node(8, null, null), null), new Node(5, null, null)), new Node(3, new Node(6, null, new Node(9, null, null)), new Node(7, null, null)));",
+     "        zigzag(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "from collections import deque",
+     "",
+     "class Node:",
+     "    def __init__(self, val, left=None, right=None):",
+     "        self.val, self.left, self.right = val, left, right",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def zigzag(root):",
+     "    q, flip = deque([root]), False",
+     "    while q:",
+     "        row = []",
+     "        for _ in range(len(q)):",
+     "            t = q.popleft()",
+     "            row.append(t.val)",
+     "            if t.left is not None:",
+     "                q.append(t.left)",
+     "            if t.right is not None:",
+     "                q.append(t.right)",
+     "        if flip:",
+     "            row.reverse()",
+     "        for x in row:",
+     "            put(x)",
+     "        flip = not flip",
+     "",
+     "",
+     "root = Node(1, Node(2, Node(4, Node(8, None, None), None), Node(5, None, None)), Node(3, Node(6, None, Node(9, None, None)), Node(7, None, None)))",
+     "zigzag(root)",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ },
+ {
+  "id": "itl-022",
+  "subconcepts": [
+   "level-order-queue"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which statement takes the next node so that the traversal prints the level order 5 9 7 2 1 3 6?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct T { int key; T *l, *r; };",
+     "std::deque<T> pool;  // owns every node",
+     "T *mk(int key, T *l, T *r) { pool.push_back({key, l, r}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void level(T *root) {",
+     "    std::deque<T *> q{root};",
+     "    while (!q.empty()) {",
+     "        /*__BLANK__*/",
+     "        put(t->key);",
+     "        if (t->l) q.push_back(t->l);",
+     "        if (t->r) q.push_back(t->r);",
+     "    }",
+     "}",
+     "int main() {",
+     "    T *root = mk(5, mk(9, nullptr, mk(2, nullptr, nullptr)), mk(7, mk(1, nullptr, nullptr), mk(3, mk(6, nullptr, nullptr), nullptr)));",
+     "    level(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "level-order-queue"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class T {",
+     "        int key;",
+     "        T l, r;",
+     "        T(int key, T l, T r) { this.key = key; this.l = l; this.r = r; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void level(T root) {",
+     "        java.util.ArrayDeque<T> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            /*__BLANK__*/",
+     "            put(t.key);",
+     "            if (t.l != null) q.addLast(t.l);",
+     "            if (t.r != null) q.addLast(t.r);",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        T root = new T(5, new T(9, null, new T(2, null, null)), new T(7, new T(1, null, null), new T(3, new T(6, null, null), null)));",
+     "        level(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "16": "level-order-queue"
+    }
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class T:",
+     "    def __init__(self, key, l=None, r=None):",
+     "        self.key, self.l, self.r = key, l, r",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        /*__BLANK__*/",
+     "        put(t.key)",
+     "        if t.l is not None:",
+     "            q.append(t.l)",
+     "        if t.r is not None:",
+     "            q.append(t.r)",
+     "",
+     "",
+     "root = T(5, T(9, None, T(2, None, None)), T(7, T(1, None, None), T(3, T(6, None, None), None)))",
+     "level(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "12": "level-order-queue"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "take and remove the node at the FRONT",
+    "correct": true,
+    "code": {
+     "cpp": "T *t = q.front(); q.pop_front();",
+     "java": "T t = q.pollFirst();",
+     "python": "t = q.popleft()"
+    }
+   },
+   {
+    "text": "take and remove the node at the BACK",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "Removing from the back makes the container a stack: the order becomes depth-first.",
+    "code": {
+     "cpp": "T *t = q.back(); q.pop_back();",
+     "java": "T t = q.pollLast();",
+     "python": "t = q.pop()"
+    }
+   },
+   {
+    "text": "read the front node but remove the back one",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "The node that is processed must be the one that is removed, or nodes are visited twice and others lost.",
+    "code": {
+     "cpp": "T *t = q.front(); q.pop_back();",
+     "java": "T t = q.peekFirst(); q.pollLast();",
+     "python": "t = q[0]; q.pop()"
+    }
+   },
+   {
+    "text": "read the back node but remove the front one",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "Again the processed node and the removed node differ, so the order breaks.",
+    "code": {
+     "cpp": "T *t = q.back(); q.pop_front();",
+     "java": "T t = q.peekLast(); q.pollFirst();",
+     "python": "t = q[-1]; q.popleft()"
+    }
+   }
+  ],
+  "explanation": "Level order is first in, first out: the node that waited longest, at the front, is processed next.",
+  "verify": {
+   "kind": "fill_line",
+   "placeholder": "/*__BLANK__*/",
+   "expectedOutput": "5 9 7 2 1 3 6"
+  }
+ },
+ {
+  "id": "itl-023",
+  "subconcepts": [
+   "level-by-level"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "by_level handles one level at a time (k = nodes on the level, i = position in it). Which condition makes it print the LEFT view, 20 10 5 27?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct T { int key; T *l, *r; };",
+     "std::deque<T> pool;  // owns every node",
+     "T *mk(int key, T *l, T *r) { pool.push_back({key, l, r}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void by_level(T *root) {",
+     "    std::deque<T *> q{root};",
+     "    while (!q.empty()) {",
+     "        int k = (int)q.size();",
+     "        for (int i = 0; i < k; i++) {",
+     "            T *t = q.front();",
+     "            q.pop_front();",
+     "            /*__BLANK__*/",
+     "            if (t->l) q.push_back(t->l);",
+     "            if (t->r) q.push_back(t->r);",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    T *root = mk(20, mk(10, mk(5, nullptr, nullptr), nullptr), mk(30, mk(25, nullptr, mk(27, nullptr, nullptr)), mk(40, nullptr, nullptr)));",
+     "    by_level(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "19": "level-by-level"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class T {",
+     "        int key;",
+     "        T l, r;",
+     "        T(int key, T l, T r) { this.key = key; this.l = l; this.r = r; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void byLevel(T root) {",
+     "        java.util.ArrayDeque<T> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            int k = q.size();",
+     "            for (int i = 0; i < k; i++) {",
+     "                T t = q.pollFirst();",
+     "                /*__BLANK__*/",
+     "                if (t.l != null) q.addLast(t.l);",
+     "                if (t.r != null) q.addLast(t.r);",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        T root = new T(20, new T(10, new T(5, null, null), null), new T(30, new T(25, null, new T(27, null, null)), new T(40, null, null)));",
+     "        byLevel(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "19": "level-by-level"
+    }
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class T:",
+     "    def __init__(self, key, l=None, r=None):",
+     "        self.key, self.l, self.r = key, l, r",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def by_level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        k = len(q)",
+     "        for i in range(k):",
+     "            t = q.popleft()",
+     "            /*__BLANK__*/",
+     "                put(t.key)",
+     "            if t.l is not None:",
+     "                q.append(t.l)",
+     "            if t.r is not None:",
+     "                q.append(t.r)",
+     "",
+     "",
+     "root = T(20, T(10, T(5, None, None), None), T(30, T(25, None, T(27, None, None)), T(40, None, None)))",
+     "by_level(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "15": "level-by-level"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "i == 0",
+    "correct": true,
+    "code": {
+     "cpp": "if (i == 0) put(t->key);",
+     "java": "if (i == 0) put(t.key);",
+     "python": "if i == 0:"
+    }
+   },
+   {
+    "text": "i == k − 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is the LAST node of each level: the right view.",
+    "code": {
+     "cpp": "if (i == k - 1) put(t->key);",
+     "java": "if (i == k - 1) put(t.key);",
+     "python": "if i == k - 1:"
+    }
+   },
+   {
+    "text": "i == 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Positions start at 0; i == 1 skips levels that have one node.",
+    "code": {
+     "cpp": "if (i == 1) put(t->key);",
+     "java": "if (i == 1) put(t.key);",
+     "python": "if i == 1:"
+    }
+   },
+   {
+    "text": "i < k",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every i is below k, so every node is printed: plain level order.",
+    "code": {
+     "cpp": "if (i < k) put(t->key);",
+     "java": "if (i < k) put(t.key);",
+     "python": "if i < k:"
+    }
+   }
+  ],
+  "explanation": "The first node taken from the queue on each level is the leftmost one, so i == 0 picks the left view.",
+  "verify": {
+   "kind": "fill_line",
+   "placeholder": "/*__BLANK__*/",
+   "expectedOutput": "20 10 5 27"
+  }
+ },
+ {
+  "id": "itl-024",
+  "subconcepts": [
+   "zigzag"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which condition makes zigzag print 2 5 7 2 6 9 4 11 5 — the root level left to right, the next right to left, and so on?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Tree { int data; Tree *lo, *hi; };",
+     "std::deque<Tree> pool;  // owns every node",
+     "Tree *mk(int data, Tree *lo, Tree *hi) { pool.push_back({data, lo, hi}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void zigzag(Tree *root) {",
+     "    std::deque<Tree *> q{root};",
+     "    bool flip = false;",
+     "    while (!q.empty()) {",
+     "        std::vector<int> row;",
+     "        for (int k = (int)q.size(); k > 0; k--) {",
+     "            Tree *t = q.front();",
+     "            q.pop_front();",
+     "            row.push_back(t->data);",
+     "            if (t->lo) q.push_back(t->lo);",
+     "            if (t->hi) q.push_back(t->hi);",
+     "        }",
+     "        /*__BLANK__*/",
+     "        for (int x : row) put(x);",
+     "        flip = !flip;",
+     "    }",
+     "}",
+     "int main() {",
+     "    Tree *root = mk(2, mk(7, mk(2, nullptr, nullptr), mk(6, mk(5, nullptr, nullptr), mk(11, nullptr, nullptr))), mk(5, nullptr, mk(9, mk(4, nullptr, nullptr), nullptr)));",
+     "    zigzag(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "24": "zigzag"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Tree {",
+     "        int data;",
+     "        Tree lo, hi;",
+     "        Tree(int data, Tree lo, Tree hi) { this.data = data; this.lo = lo; this.hi = hi; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void zigzag(Tree root) {",
+     "        java.util.ArrayDeque<Tree> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        boolean flip = false;",
+     "        while (!q.isEmpty()) {",
+     "            java.util.ArrayList<Integer> row = new java.util.ArrayList<>();",
+     "            for (int k = q.size(); k > 0; k--) {",
+     "                Tree t = q.pollFirst();",
+     "                row.add(t.data);",
+     "                if (t.lo != null) q.addLast(t.lo);",
+     "                if (t.hi != null) q.addLast(t.hi);",
+     "            }",
+     "            /*__BLANK__*/",
+     "            for (int x : row) put(x);",
+     "            flip = !flip;",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Tree root = new Tree(2, new Tree(7, new Tree(2, null, null), new Tree(6, new Tree(5, null, null), new Tree(11, null, null))), new Tree(5, null, new Tree(9, new Tree(4, null, null), null)));",
+     "        zigzag(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "24": "zigzag"
+    }
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class Tree:",
+     "    def __init__(self, data, lo=None, hi=None):",
+     "        self.data, self.lo, self.hi = data, lo, hi",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def zigzag(root):",
+     "    q, flip = deque([root]), False",
+     "    while q:",
+     "        row = []",
+     "        for _ in range(len(q)):",
+     "            t = q.popleft()",
+     "            row.append(t.data)",
+     "            if t.lo is not None:",
+     "                q.append(t.lo)",
+     "            if t.hi is not None:",
+     "                q.append(t.hi)",
+     "        /*__BLANK__*/",
+     "            row.reverse()",
+     "        for x in row:",
+     "            put(x)",
+     "        flip = not flip",
+     "",
+     "",
+     "root = Tree(2, Tree(7, Tree(2, None, None), Tree(6, Tree(5, None, None), Tree(11, None, None))), Tree(5, None, Tree(9, Tree(4, None, None), None)))",
+     "zigzag(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "20": "zigzag"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "reverse when flip is true",
+    "correct": true,
+    "code": {
+     "cpp": "if (flip) std::reverse(row.begin(), row.end());",
+     "java": "if (flip) java.util.Collections.reverse(row);",
+     "python": "if flip:"
+    }
+   },
+   {
+    "text": "reverse when flip is false",
+    "misconception": "zigzag-confused",
+    "whyWrong": "flip is false on the root level, so this reverses the levels that must stay left to right.",
+    "code": {
+     "cpp": "if (!flip) std::reverse(row.begin(), row.end());",
+     "java": "if (!flip) java.util.Collections.reverse(row);",
+     "python": "if not flip:"
+    }
+   },
+   {
+    "text": "reverse when the level has more than one node",
+    "misconception": "zigzag-confused",
+    "whyWrong": "That reverses every level after the root, not every second one.",
+    "code": {
+     "cpp": "if (row.size() > 1) std::reverse(row.begin(), row.end());",
+     "java": "if (row.size() > 1) java.util.Collections.reverse(row);",
+     "python": "if len(row) > 1:"
+    }
+   },
+   {
+    "text": "never reverse",
+    "misconception": "zigzag-confused",
+    "whyWrong": "Without reversing, the result is plain level order.",
+    "code": {
+     "cpp": "if (false) std::reverse(row.begin(), row.end());",
+     "java": "if (false) java.util.Collections.reverse(row);",
+     "python": "if False:"
+    }
+   }
+  ],
+  "explanation": "flip alternates false, true, false, …; reversing when it is true turns every second level around while the queue is still filled left to right.",
+  "verify": {
+   "kind": "fill_line",
+   "placeholder": "/*__BLANK__*/",
+   "expectedOutput": "2 5 7 2 6 9 4 11 5"
+  }
+ },
+ {
+  "id": "itl-025",
+  "subconcepts": [
+   "level-by-level"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "by_level(root) handles the tree one level at a time and prints the node with i == k − 1 on each level. In general, what does it print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "void by_level(Node *root) {",
+     "    std::deque<Node *> q{root};",
+     "    while (!q.empty()) {",
+     "        int k = (int)q.size();",
+     "        for (int i = 0; i < k; i++) {",
+     "            Node *t = q.front();",
+     "            q.pop_front();",
+     "            if (i == k - 1) put(t->val);",
+     "            if (t->left) q.push_back(t->left);",
+     "            if (t->right) q.push_back(t->right);",
+     "        }",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "level-by-level"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Node { int val; Node *left, *right; };",
+     "std::deque<Node> pool;  // owns every node",
+     "Node *mk(int val, Node *left, Node *right) { pool.push_back({val, left, right}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void by_level(Node *root) {",
+     "    std::deque<Node *> q{root};",
+     "    while (!q.empty()) {",
+     "        int k = (int)q.size();",
+     "        for (int i = 0; i < k; i++) {",
+     "            Node *t = q.front();",
+     "            q.pop_front();",
+     "            if (i == k - 1) put(t->val);",
+     "            if (t->left) q.push_back(t->left);",
+     "            if (t->right) q.push_back(t->right);",
+     "        }",
+     "    }",
+     "}",
+     "int main() {",
+     "    out.clear();",
+     "    by_level(mk(8, mk(3, mk(1, nullptr, nullptr), mk(6, mk(4, nullptr, nullptr), mk(7, nullptr, nullptr))), mk(10, nullptr, mk(14, mk(13, nullptr, nullptr), nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    out.clear();",
+     "    by_level(mk(5, mk(9, nullptr, mk(2, nullptr, nullptr)), mk(7, mk(1, nullptr, nullptr), mk(3, mk(6, nullptr, nullptr), nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    out.clear();",
+     "    by_level(mk(1, mk(2, mk(4, mk(8, nullptr, nullptr), nullptr), mk(5, nullptr, nullptr)), mk(3, mk(6, nullptr, mk(9, nullptr, nullptr)), mk(7, nullptr, nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    out.clear();",
+     "    by_level(mk(2, mk(7, mk(2, nullptr, nullptr), mk(6, mk(5, nullptr, nullptr), mk(11, nullptr, nullptr))), mk(5, nullptr, mk(9, mk(4, nullptr, nullptr), nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static void byLevel(Node root) {",
+     "        java.util.ArrayDeque<Node> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            int k = q.size();",
+     "            for (int i = 0; i < k; i++) {",
+     "                Node t = q.pollFirst();",
+     "                if (i == k - 1) put(t.val);",
+     "                if (t.left != null) q.addLast(t.left);",
+     "                if (t.right != null) q.addLast(t.right);",
+     "            }",
+     "        }",
+     "    }"
+    ],
+    "lineTags": {
+     "5": "level-by-level"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static class Node {",
+     "        int val;",
+     "        Node left, right;",
+     "        Node(int val, Node left, Node right) { this.val = val; this.left = left; this.right = right; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void byLevel(Node root) {",
+     "        java.util.ArrayDeque<Node> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            int k = q.size();",
+     "            for (int i = 0; i < k; i++) {",
+     "                Node t = q.pollFirst();",
+     "                if (i == k - 1) put(t.val);",
+     "                if (t.left != null) q.addLast(t.left);",
+     "                if (t.right != null) q.addLast(t.right);",
+     "            }",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        sb.setLength(0);",
+     "        byLevel(new Node(8, new Node(3, new Node(1, null, null), new Node(6, new Node(4, null, null), new Node(7, null, null))), new Node(10, null, new Node(14, new Node(13, null, null), null))));",
+     "        System.out.println(sb);",
+     "        sb.setLength(0);",
+     "        byLevel(new Node(5, new Node(9, null, new Node(2, null, null)), new Node(7, new Node(1, null, null), new Node(3, new Node(6, null, null), null))));",
+     "        System.out.println(sb);",
+     "        sb.setLength(0);",
+     "        byLevel(new Node(1, new Node(2, new Node(4, new Node(8, null, null), null), new Node(5, null, null)), new Node(3, new Node(6, null, new Node(9, null, null)), new Node(7, null, null))));",
+     "        System.out.println(sb);",
+     "        sb.setLength(0);",
+     "        byLevel(new Node(2, new Node(7, new Node(2, null, null), new Node(6, new Node(5, null, null), new Node(11, null, null))), new Node(5, null, new Node(9, new Node(4, null, null), null))));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def by_level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        k = len(q)",
+     "        for i in range(k):",
+     "            t = q.popleft()",
+     "            if i == k - 1:",
+     "                put(t.val)",
+     "            if t.left is not None:",
+     "                q.append(t.left)",
+     "            if t.right is not None:",
+     "                q.append(t.right)",
+     ""
+    ],
+    "lineTags": {
+     "4": "level-by-level"
+    },
+    "verifyCode": [
+     "from collections import deque",
+     "",
+     "class Node:",
+     "    def __init__(self, val, left=None, right=None):",
+     "        self.val, self.left, self.right = val, left, right",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def by_level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        k = len(q)",
+     "        for i in range(k):",
+     "            t = q.popleft()",
+     "            if i == k - 1:",
+     "                put(t.val)",
+     "            if t.left is not None:",
+     "                q.append(t.left)",
+     "            if t.right is not None:",
+     "                q.append(t.right)",
+     "",
+     "",
+     "out.clear()",
+     "by_level(Node(8, Node(3, Node(1, None, None), Node(6, Node(4, None, None), Node(7, None, None))), Node(10, None, Node(14, Node(13, None, None), None))))",
+     "print(\" \".join(out))",
+     "out.clear()",
+     "by_level(Node(5, Node(9, None, Node(2, None, None)), Node(7, Node(1, None, None), Node(3, Node(6, None, None), None))))",
+     "print(\" \".join(out))",
+     "out.clear()",
+     "by_level(Node(1, Node(2, Node(4, Node(8, None, None), None), Node(5, None, None)), Node(3, Node(6, None, Node(9, None, None)), Node(7, None, None))))",
+     "print(\" \".join(out))",
+     "out.clear()",
+     "by_level(Node(2, Node(7, Node(2, None, None), Node(6, Node(5, None, None), Node(11, None, None))), Node(5, None, Node(9, Node(4, None, None), None))))",
+     "print(\" \".join(out))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The last (rightmost) node of every level: the right view",
+    "correct": true,
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    return [r[-1] for r in levels(t)]",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   },
+   {
+    "text": "The first (leftmost) node of every level: the left view",
+    "misconception": "concept-confusion",
+    "whyWrong": "i == 0 would be the first node; k − 1 is the last position.",
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    return [r[0] for r in levels(t)]",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   },
+   {
+    "text": "The nodes reached by following right pointers from the root",
+    "misconception": "concept-confusion",
+    "whyWrong": "When the right path ends early, deeper levels still have a last node, often in the left subtree.",
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    out = []",
+      "    while t:",
+      "        out.append(t[0]); t = t[2]",
+      "    return out",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   },
+   {
+    "text": "The leaves, from left to right",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every level contributes one node, whether or not it is a leaf.",
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    if t is None: return []",
+      "    if t[1] is None and t[2] is None: return [t[0]]",
+      "    return f(t[1]) + f(t[2])",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   }
+  ],
+  "explanation": "k is the number of nodes on the current level and i counts 0 … k − 1 from left to right, so i == k − 1 is the rightmost node of the level.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "itl-026",
+  "subconcepts": [
+   "level-by-level"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "by_level(root) counts the nodes taken in each pass of the outer loop and prints the count. In general, what does it print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "void by_level(T *root) {",
+     "    std::deque<T *> q{root};",
+     "    while (!q.empty()) {",
+     "        int k = (int)q.size();",
+     "        int acc = 0;",
+     "        for (int i = 0; i < k; i++) {",
+     "            T *t = q.front();",
+     "            q.pop_front();",
+     "            acc += 1;",
+     "            if (t->l) q.push_back(t->l);",
+     "            if (t->r) q.push_back(t->r);",
+     "        }",
+     "        put(acc);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "level-by-level"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct T { int key; T *l, *r; };",
+     "std::deque<T> pool;  // owns every node",
+     "T *mk(int key, T *l, T *r) { pool.push_back({key, l, r}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void by_level(T *root) {",
+     "    std::deque<T *> q{root};",
+     "    while (!q.empty()) {",
+     "        int k = (int)q.size();",
+     "        int acc = 0;",
+     "        for (int i = 0; i < k; i++) {",
+     "            T *t = q.front();",
+     "            q.pop_front();",
+     "            acc += 1;",
+     "            if (t->l) q.push_back(t->l);",
+     "            if (t->r) q.push_back(t->r);",
+     "        }",
+     "        put(acc);",
+     "    }",
+     "}",
+     "int main() {",
+     "    out.clear();",
+     "    by_level(mk(8, mk(3, mk(1, nullptr, nullptr), mk(6, mk(4, nullptr, nullptr), mk(7, nullptr, nullptr))), mk(10, nullptr, mk(14, mk(13, nullptr, nullptr), nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    out.clear();",
+     "    by_level(mk(5, mk(9, nullptr, mk(2, nullptr, nullptr)), mk(7, mk(1, nullptr, nullptr), mk(3, mk(6, nullptr, nullptr), nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    out.clear();",
+     "    by_level(mk(1, mk(2, mk(4, mk(8, nullptr, nullptr), nullptr), mk(5, nullptr, nullptr)), mk(3, mk(6, nullptr, mk(9, nullptr, nullptr)), mk(7, nullptr, nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    out.clear();",
+     "    by_level(mk(2, mk(7, mk(2, nullptr, nullptr), mk(6, mk(5, nullptr, nullptr), mk(11, nullptr, nullptr))), mk(5, nullptr, mk(9, mk(4, nullptr, nullptr), nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static void byLevel(T root) {",
+     "        java.util.ArrayDeque<T> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            int k = q.size();",
+     "            int acc = 0;",
+     "            for (int i = 0; i < k; i++) {",
+     "                T t = q.pollFirst();",
+     "                acc += 1;",
+     "                if (t.l != null) q.addLast(t.l);",
+     "                if (t.r != null) q.addLast(t.r);",
+     "            }",
+     "            put(acc);",
+     "        }",
+     "    }"
+    ],
+    "lineTags": {
+     "5": "level-by-level"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static class T {",
+     "        int key;",
+     "        T l, r;",
+     "        T(int key, T l, T r) { this.key = key; this.l = l; this.r = r; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void byLevel(T root) {",
+     "        java.util.ArrayDeque<T> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            int k = q.size();",
+     "            int acc = 0;",
+     "            for (int i = 0; i < k; i++) {",
+     "                T t = q.pollFirst();",
+     "                acc += 1;",
+     "                if (t.l != null) q.addLast(t.l);",
+     "                if (t.r != null) q.addLast(t.r);",
+     "            }",
+     "            put(acc);",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        sb.setLength(0);",
+     "        byLevel(new T(8, new T(3, new T(1, null, null), new T(6, new T(4, null, null), new T(7, null, null))), new T(10, null, new T(14, new T(13, null, null), null))));",
+     "        System.out.println(sb);",
+     "        sb.setLength(0);",
+     "        byLevel(new T(5, new T(9, null, new T(2, null, null)), new T(7, new T(1, null, null), new T(3, new T(6, null, null), null))));",
+     "        System.out.println(sb);",
+     "        sb.setLength(0);",
+     "        byLevel(new T(1, new T(2, new T(4, new T(8, null, null), null), new T(5, null, null)), new T(3, new T(6, null, new T(9, null, null)), new T(7, null, null))));",
+     "        System.out.println(sb);",
+     "        sb.setLength(0);",
+     "        byLevel(new T(2, new T(7, new T(2, null, null), new T(6, new T(5, null, null), new T(11, null, null))), new T(5, null, new T(9, new T(4, null, null), null))));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def by_level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        k = len(q)",
+     "        acc = 0",
+     "        for i in range(k):",
+     "            t = q.popleft()",
+     "            acc += 1",
+     "            if t.l is not None:",
+     "                q.append(t.l)",
+     "            if t.r is not None:",
+     "                q.append(t.r)",
+     "        put(acc)",
+     ""
+    ],
+    "lineTags": {
+     "4": "level-by-level"
+    },
+    "verifyCode": [
+     "from collections import deque",
+     "",
+     "class T:",
+     "    def __init__(self, key, l=None, r=None):",
+     "        self.key, self.l, self.r = key, l, r",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def by_level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        k = len(q)",
+     "        acc = 0",
+     "        for i in range(k):",
+     "            t = q.popleft()",
+     "            acc += 1",
+     "            if t.l is not None:",
+     "                q.append(t.l)",
+     "            if t.r is not None:",
+     "                q.append(t.r)",
+     "        put(acc)",
+     "",
+     "",
+     "out.clear()",
+     "by_level(T(8, T(3, T(1, None, None), T(6, T(4, None, None), T(7, None, None))), T(10, None, T(14, T(13, None, None), None))))",
+     "print(\" \".join(out))",
+     "out.clear()",
+     "by_level(T(5, T(9, None, T(2, None, None)), T(7, T(1, None, None), T(3, T(6, None, None), None))))",
+     "print(\" \".join(out))",
+     "out.clear()",
+     "by_level(T(1, T(2, T(4, T(8, None, None), None), T(5, None, None)), T(3, T(6, None, T(9, None, None)), T(7, None, None))))",
+     "print(\" \".join(out))",
+     "out.clear()",
+     "by_level(T(2, T(7, T(2, None, None), T(6, T(5, None, None), T(11, None, None))), T(5, None, T(9, T(4, None, None), None))))",
+     "print(\" \".join(out))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The number of nodes on each level, from the root down",
+    "correct": true,
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    return [len(r) for r in levels(t)]",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   },
+   {
+    "text": "The depth of every node in level order",
+    "misconception": "concept-confusion",
+    "whyWrong": "One number is printed per level, not per node.",
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    return [d for d, r in enumerate(levels(t)) for _ in r]",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   },
+   {
+    "text": "The number of nodes in each node's subtree, in level order",
+    "misconception": "concept-confusion",
+    "whyWrong": "k counts the nodes waiting on one level, not subtree sizes.",
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def size(t):",
+      "    return 0 if t is None else 1 + size(t[1]) + size(t[2])",
+      "def f(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        x = q.popleft(); out.append(size(x))",
+      "        for c in (x[1], x[2]):",
+      "            if c: q.append(c)",
+      "    return out",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   },
+   {
+    "text": "1, 2, 4, 8, … up to the number of levels",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is only true for a perfect tree; the code counts the nodes actually present.",
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    return [2 ** d for d in range(len(levels(t)))]",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Each pass of the outer loop removes exactly the k nodes of one level (and queues the next level), so the count per pass is the width of that level.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "itl-027",
+  "subconcepts": [
+   "level-by-level"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "by_level(root) prints one number per level: the largest value seen while that level's k nodes are taken. In general, what does it print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "void by_level(Tree *root) {",
+     "    std::deque<Tree *> q{root};",
+     "    while (!q.empty()) {",
+     "        int k = (int)q.size();",
+     "        Tree *t0 = q.front();",
+     "        int acc = t0->data;",
+     "        for (int i = 0; i < k; i++) {",
+     "            Tree *t = q.front();",
+     "            q.pop_front();",
+     "            if (t->data > acc) acc = t->data;",
+     "            if (t->lo) q.push_back(t->lo);",
+     "            if (t->hi) q.push_back(t->hi);",
+     "        }",
+     "        put(acc);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "level-by-level"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Tree { int data; Tree *lo, *hi; };",
+     "std::deque<Tree> pool;  // owns every node",
+     "Tree *mk(int data, Tree *lo, Tree *hi) { pool.push_back({data, lo, hi}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void by_level(Tree *root) {",
+     "    std::deque<Tree *> q{root};",
+     "    while (!q.empty()) {",
+     "        int k = (int)q.size();",
+     "        Tree *t0 = q.front();",
+     "        int acc = t0->data;",
+     "        for (int i = 0; i < k; i++) {",
+     "            Tree *t = q.front();",
+     "            q.pop_front();",
+     "            if (t->data > acc) acc = t->data;",
+     "            if (t->lo) q.push_back(t->lo);",
+     "            if (t->hi) q.push_back(t->hi);",
+     "        }",
+     "        put(acc);",
+     "    }",
+     "}",
+     "int main() {",
+     "    out.clear();",
+     "    by_level(mk(8, mk(3, mk(1, nullptr, nullptr), mk(6, mk(4, nullptr, nullptr), mk(7, nullptr, nullptr))), mk(10, nullptr, mk(14, mk(13, nullptr, nullptr), nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    out.clear();",
+     "    by_level(mk(5, mk(9, nullptr, mk(2, nullptr, nullptr)), mk(7, mk(1, nullptr, nullptr), mk(3, mk(6, nullptr, nullptr), nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    out.clear();",
+     "    by_level(mk(1, mk(2, mk(4, mk(8, nullptr, nullptr), nullptr), mk(5, nullptr, nullptr)), mk(3, mk(6, nullptr, mk(9, nullptr, nullptr)), mk(7, nullptr, nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    out.clear();",
+     "    by_level(mk(2, mk(7, mk(2, nullptr, nullptr), mk(6, mk(5, nullptr, nullptr), mk(11, nullptr, nullptr))), mk(5, nullptr, mk(9, mk(4, nullptr, nullptr), nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static void byLevel(Tree root) {",
+     "        java.util.ArrayDeque<Tree> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            int k = q.size();",
+     "            Tree t0 = q.peekFirst();",
+     "            int acc = t0.data;",
+     "            for (int i = 0; i < k; i++) {",
+     "                Tree t = q.pollFirst();",
+     "                if (t.data > acc) acc = t.data;",
+     "                if (t.lo != null) q.addLast(t.lo);",
+     "                if (t.hi != null) q.addLast(t.hi);",
+     "            }",
+     "            put(acc);",
+     "        }",
+     "    }"
+    ],
+    "lineTags": {
+     "5": "level-by-level"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static class Tree {",
+     "        int data;",
+     "        Tree lo, hi;",
+     "        Tree(int data, Tree lo, Tree hi) { this.data = data; this.lo = lo; this.hi = hi; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void byLevel(Tree root) {",
+     "        java.util.ArrayDeque<Tree> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        while (!q.isEmpty()) {",
+     "            int k = q.size();",
+     "            Tree t0 = q.peekFirst();",
+     "            int acc = t0.data;",
+     "            for (int i = 0; i < k; i++) {",
+     "                Tree t = q.pollFirst();",
+     "                if (t.data > acc) acc = t.data;",
+     "                if (t.lo != null) q.addLast(t.lo);",
+     "                if (t.hi != null) q.addLast(t.hi);",
+     "            }",
+     "            put(acc);",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        sb.setLength(0);",
+     "        byLevel(new Tree(8, new Tree(3, new Tree(1, null, null), new Tree(6, new Tree(4, null, null), new Tree(7, null, null))), new Tree(10, null, new Tree(14, new Tree(13, null, null), null))));",
+     "        System.out.println(sb);",
+     "        sb.setLength(0);",
+     "        byLevel(new Tree(5, new Tree(9, null, new Tree(2, null, null)), new Tree(7, new Tree(1, null, null), new Tree(3, new Tree(6, null, null), null))));",
+     "        System.out.println(sb);",
+     "        sb.setLength(0);",
+     "        byLevel(new Tree(1, new Tree(2, new Tree(4, new Tree(8, null, null), null), new Tree(5, null, null)), new Tree(3, new Tree(6, null, new Tree(9, null, null)), new Tree(7, null, null))));",
+     "        System.out.println(sb);",
+     "        sb.setLength(0);",
+     "        byLevel(new Tree(2, new Tree(7, new Tree(2, null, null), new Tree(6, new Tree(5, null, null), new Tree(11, null, null))), new Tree(5, null, new Tree(9, new Tree(4, null, null), null))));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def by_level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        k = len(q)",
+     "        acc = None",
+     "        for i in range(k):",
+     "            t = q.popleft()",
+     "            acc = t.data if acc is None or t.data > acc else acc",
+     "            if t.lo is not None:",
+     "                q.append(t.lo)",
+     "            if t.hi is not None:",
+     "                q.append(t.hi)",
+     "        put(acc)",
+     ""
+    ],
+    "lineTags": {
+     "4": "level-by-level"
+    },
+    "verifyCode": [
+     "from collections import deque",
+     "",
+     "class Tree:",
+     "    def __init__(self, data, lo=None, hi=None):",
+     "        self.data, self.lo, self.hi = data, lo, hi",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def by_level(root):",
+     "    q = deque([root])",
+     "    while q:",
+     "        k = len(q)",
+     "        acc = None",
+     "        for i in range(k):",
+     "            t = q.popleft()",
+     "            acc = t.data if acc is None or t.data > acc else acc",
+     "            if t.lo is not None:",
+     "                q.append(t.lo)",
+     "            if t.hi is not None:",
+     "                q.append(t.hi)",
+     "        put(acc)",
+     "",
+     "",
+     "out.clear()",
+     "by_level(Tree(8, Tree(3, Tree(1, None, None), Tree(6, Tree(4, None, None), Tree(7, None, None))), Tree(10, None, Tree(14, Tree(13, None, None), None))))",
+     "print(\" \".join(out))",
+     "out.clear()",
+     "by_level(Tree(5, Tree(9, None, Tree(2, None, None)), Tree(7, Tree(1, None, None), Tree(3, Tree(6, None, None), None))))",
+     "print(\" \".join(out))",
+     "out.clear()",
+     "by_level(Tree(1, Tree(2, Tree(4, Tree(8, None, None), None), Tree(5, None, None)), Tree(3, Tree(6, None, Tree(9, None, None)), Tree(7, None, None))))",
+     "print(\" \".join(out))",
+     "out.clear()",
+     "by_level(Tree(2, Tree(7, Tree(2, None, None), Tree(6, Tree(5, None, None), Tree(11, None, None))), Tree(5, None, Tree(9, Tree(4, None, None), None))))",
+     "print(\" \".join(out))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The maximum value on each level",
+    "correct": true,
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    return [max(r) for r in levels(t)]",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   },
+   {
+    "text": "The maximum value on each root-to-leaf path",
+    "misconception": "concept-confusion",
+    "whyWrong": "Values are compared within a level (one pass of the outer loop), not along paths.",
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    out = []",
+      "    def go(x, m):",
+      "        m = max(m, x[0])",
+      "        if x[1] is None and x[2] is None: out.append(m)",
+      "        if x[1]: go(x[1], m)",
+      "        if x[2]: go(x[2], m)",
+      "    go(t, t[0])",
+      "    return out",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   },
+   {
+    "text": "The running maximum after each level (largest value so far)",
+    "misconception": "concept-confusion",
+    "whyWrong": "acc restarts at the first node of every level, so earlier levels do not count.",
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    out, m = [], None",
+      "    for r in levels(t):",
+      "        m = max(r) if m is None else max(m, max(r))",
+      "        out.append(m)",
+      "    return out",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   },
+   {
+    "text": "The value of the last node on each level",
+    "misconception": "concept-confusion",
+    "whyWrong": "acc is updated only when a larger value appears, so it keeps the maximum, not the last value.",
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    return [r[-1] for r in levels(t)]",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   }
+  ],
+  "explanation": "acc starts at the first node of the level and is replaced whenever a larger value is taken, so after k nodes it holds the level's maximum.",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "itl-028",
+  "subconcepts": [
+   "iterative-preorder-stack"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "walk(root) pops a node from a stack, prints it, then pushes its LEFT child and then its RIGHT child. In general, what does it print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "void walk(Node *root) {",
+     "    std::vector<Node *> st{root};",
+     "    while (!st.empty()) {",
+     "        Node *t = st.back();",
+     "        st.pop_back();",
+     "        put(t->val);",
+     "        if (t->left) st.push_back(t->left);",
+     "        if (t->right) st.push_back(t->right);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "iterative-preorder-stack"
+    },
+    "verifyCode": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Node { int val; Node *left, *right; };",
+     "std::deque<Node> pool;  // owns every node",
+     "Node *mk(int val, Node *left, Node *right) { pool.push_back({val, left, right}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void walk(Node *root) {",
+     "    std::vector<Node *> st{root};",
+     "    while (!st.empty()) {",
+     "        Node *t = st.back();",
+     "        st.pop_back();",
+     "        put(t->val);",
+     "        if (t->left) st.push_back(t->left);",
+     "        if (t->right) st.push_back(t->right);",
+     "    }",
+     "}",
+     "int main() {",
+     "    out.clear();",
+     "    walk(mk(8, mk(3, mk(1, nullptr, nullptr), mk(6, mk(4, nullptr, nullptr), mk(7, nullptr, nullptr))), mk(10, nullptr, mk(14, mk(13, nullptr, nullptr), nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    out.clear();",
+     "    walk(mk(5, mk(9, nullptr, mk(2, nullptr, nullptr)), mk(7, mk(1, nullptr, nullptr), mk(3, mk(6, nullptr, nullptr), nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    out.clear();",
+     "    walk(mk(1, mk(2, mk(4, mk(8, nullptr, nullptr), nullptr), mk(5, nullptr, nullptr)), mk(3, mk(6, nullptr, mk(9, nullptr, nullptr)), mk(7, nullptr, nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    out.clear();",
+     "    walk(mk(2, mk(7, mk(2, nullptr, nullptr), mk(6, mk(5, nullptr, nullptr), mk(11, nullptr, nullptr))), mk(5, nullptr, mk(9, mk(4, nullptr, nullptr), nullptr))));",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   },
+   "java": {
+    "code": [
+     "    static void walk(Node root) {",
+     "        java.util.ArrayList<Node> st = new java.util.ArrayList<>();",
+     "        st.add(root);",
+     "        while (!st.isEmpty()) {",
+     "            Node t = st.remove(st.size() - 1);",
+     "            put(t.val);",
+     "            if (t.left != null) st.add(t.left);",
+     "            if (t.right != null) st.add(t.right);",
+     "        }",
+     "    }"
+    ],
+    "lineTags": {
+     "7": "iterative-preorder-stack"
+    },
+    "verifyCode": [
+     "public class Main {",
+     "    static class Node {",
+     "        int val;",
+     "        Node left, right;",
+     "        Node(int val, Node left, Node right) { this.val = val; this.left = left; this.right = right; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void walk(Node root) {",
+     "        java.util.ArrayList<Node> st = new java.util.ArrayList<>();",
+     "        st.add(root);",
+     "        while (!st.isEmpty()) {",
+     "            Node t = st.remove(st.size() - 1);",
+     "            put(t.val);",
+     "            if (t.left != null) st.add(t.left);",
+     "            if (t.right != null) st.add(t.right);",
+     "        }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        sb.setLength(0);",
+     "        walk(new Node(8, new Node(3, new Node(1, null, null), new Node(6, new Node(4, null, null), new Node(7, null, null))), new Node(10, null, new Node(14, new Node(13, null, null), null))));",
+     "        System.out.println(sb);",
+     "        sb.setLength(0);",
+     "        walk(new Node(5, new Node(9, null, new Node(2, null, null)), new Node(7, new Node(1, null, null), new Node(3, new Node(6, null, null), null))));",
+     "        System.out.println(sb);",
+     "        sb.setLength(0);",
+     "        walk(new Node(1, new Node(2, new Node(4, new Node(8, null, null), null), new Node(5, null, null)), new Node(3, new Node(6, null, new Node(9, null, null)), new Node(7, null, null))));",
+     "        System.out.println(sb);",
+     "        sb.setLength(0);",
+     "        walk(new Node(2, new Node(7, new Node(2, null, null), new Node(6, new Node(5, null, null), new Node(11, null, null))), new Node(5, null, new Node(9, new Node(4, null, null), null))));",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ]
+   },
+   "python": {
+    "code": [
+     "def walk(root):",
+     "    st = [root]",
+     "    while st:",
+     "        t = st.pop()",
+     "        put(t.val)",
+     "        if t.left is not None:",
+     "            st.append(t.left)",
+     "        if t.right is not None:",
+     "            st.append(t.right)",
+     ""
+    ],
+    "lineTags": {
+     "7": "iterative-preorder-stack"
+    },
+    "verifyCode": [
+     "from collections import deque",
+     "",
+     "class Node:",
+     "    def __init__(self, val, left=None, right=None):",
+     "        self.val, self.left, self.right = val, left, right",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def walk(root):",
+     "    st = [root]",
+     "    while st:",
+     "        t = st.pop()",
+     "        put(t.val)",
+     "        if t.left is not None:",
+     "            st.append(t.left)",
+     "        if t.right is not None:",
+     "            st.append(t.right)",
+     "",
+     "",
+     "out.clear()",
+     "walk(Node(8, Node(3, Node(1, None, None), Node(6, Node(4, None, None), Node(7, None, None))), Node(10, None, Node(14, Node(13, None, None), None))))",
+     "print(\" \".join(out))",
+     "out.clear()",
+     "walk(Node(5, Node(9, None, Node(2, None, None)), Node(7, Node(1, None, None), Node(3, Node(6, None, None), None))))",
+     "print(\" \".join(out))",
+     "out.clear()",
+     "walk(Node(1, Node(2, Node(4, Node(8, None, None), None), Node(5, None, None)), Node(3, Node(6, None, Node(9, None, None)), Node(7, None, None))))",
+     "print(\" \".join(out))",
+     "out.clear()",
+     "walk(Node(2, Node(7, Node(2, None, None), Node(6, Node(5, None, None), Node(11, None, None))), Node(5, None, Node(9, Node(4, None, None), None))))",
+     "print(\" \".join(out))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Root, then the right subtree, then the left subtree (preorder of the mirror image)",
+    "correct": true,
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    if t is None: return []",
+      "    return [t[0]] + f(t[2]) + f(t[1])",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   },
+   {
+    "text": "Preorder: root, left subtree, right subtree",
+    "misconception": "preorder-push-order",
+    "whyWrong": "The right child is pushed last, so it is popped first.",
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    if t is None: return []",
+      "    return [t[0]] + f(t[1]) + f(t[2])",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   },
+   {
+    "text": "Level order",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "A stack goes deep into one subtree before the other; only a queue gives level order.",
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    return [v for r in levels(t) for v in r]",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   },
+   {
+    "text": "Postorder: left subtree, right subtree, root",
+    "misconception": "preorder-push-order",
+    "whyWrong": "The root is printed as soon as it is popped, before its subtrees.",
+    "code": {
+     "python": [
+      "def n(v, l=None, r=None): return (v, l, r)",
+      "TREES = [n(8, n(3, n(1, None, None), n(6, n(4, None, None), n(7, None, None))), n(10, None, n(14, n(13, None, None), None))), n(5, n(9, None, n(2, None, None)), n(7, n(1, None, None), n(3, n(6, None, None), None))), n(1, n(2, n(4, n(8, None, None), None), n(5, None, None)), n(3, n(6, None, n(9, None, None)), n(7, None, None))), n(2, n(7, n(2, None, None), n(6, n(5, None, None), n(11, None, None))), n(5, None, n(9, n(4, None, None), None)))]",
+      "from collections import deque",
+      "def levels(t):",
+      "    out, q = [], deque([t])",
+      "    while q:",
+      "        row = []",
+      "        for _ in range(len(q)):",
+      "            x = q.popleft(); row.append(x[0])",
+      "            for c in (x[1], x[2]):",
+      "                if c: q.append(c)",
+      "        out.append(row)",
+      "    return out",
+      "def f(t):",
+      "    if t is None: return []",
+      "    return f(t[1]) + f(t[2]) + [t[0]]",
+      "for t in TREES:",
+      "    print(\" \".join(map(str, f(t))))"
+     ]
+    }
+   }
+  ],
+  "explanation": "The node is printed first; its right child, pushed last, is on top, so the right subtree is finished before the left. This is preorder with left and right swapped. (It is also the reverse of postorder.)",
+  "verify": {
+   "kind": "compute"
+  }
+ },
+ {
+  "id": "itl-029",
+  "subconcepts": [
+   "level-order-queue"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "The perfect tree 4 → (2 → 1, 3), (6 → 5, 7) is traversed level by level. The program counts the loop iterations and the largest queue size seen after adding children. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct T { int key; T *l, *r; };",
+     "std::deque<T> pool;  // owns every node",
+     "T *mk(int key, T *l, T *r) { pool.push_back({key, l, r}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void count_steps(T *root) {",
+     "    std::deque<T *> q{root};",
+     "    int steps = 0, most = 1;",
+     "    while (!q.empty()) {",
+     "        T *t = q.front();",
+     "        q.pop_front();",
+     "        steps++;",
+     "        if (t->l) q.push_back(t->l);",
+     "        if (t->r) q.push_back(t->r);",
+     "        most = std::max(most, (int)q.size());",
+     "    }",
+     "    put(steps);",
+     "    put(most);",
+     "}",
+     "int main() {",
+     "    T *root = mk(4, mk(2, mk(1, nullptr, nullptr), mk(3, nullptr, nullptr)), mk(6, mk(5, nullptr, nullptr), mk(7, nullptr, nullptr)));",
+     "    count_steps(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "level-order-queue"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class T {",
+     "        int key;",
+     "        T l, r;",
+     "        T(int key, T l, T r) { this.key = key; this.l = l; this.r = r; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void countSteps(T root) {",
+     "        java.util.ArrayDeque<T> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        int steps = 0, most = 1;",
+     "        while (!q.isEmpty()) {",
+     "            T t = q.pollFirst();",
+     "            steps++;",
+     "            if (t.l != null) q.addLast(t.l);",
+     "            if (t.r != null) q.addLast(t.r);",
+     "            most = Math.max(most, q.size());",
+     "        }",
+     "        put(steps);",
+     "        put(most);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        T root = new T(4, new T(2, new T(1, null, null), new T(3, null, null)), new T(6, new T(5, null, null), new T(7, null, null)));",
+     "        countSteps(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "level-order-queue"
+    }
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class T:",
+     "    def __init__(self, key, l=None, r=None):",
+     "        self.key, self.l, self.r = key, l, r",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def count_steps(root):",
+     "    q, steps, most = deque([root]), 0, 1",
+     "    while q:",
+     "        t = q.popleft()",
+     "        steps += 1",
+     "        if t.l is not None:",
+     "            q.append(t.l)",
+     "        if t.r is not None:",
+     "            q.append(t.r)",
+     "        most = max(most, len(q))",
+     "    put(steps)",
+     "    put(most)",
+     "",
+     "",
+     "root = T(4, T(2, T(1, None, None), T(3, None, None)), T(6, T(5, None, None), T(7, None, None)))",
+     "count_steps(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "12": "level-order-queue"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "7 4",
+    "correct": true
+   },
+   {
+    "text": "7 3",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "After 2 is processed the queue holds 6, 1, 3 — and after 6 it holds 1, 3, 5, 7: four nodes."
+   },
+   {
+    "text": "3 4",
+    "misconception": "concept-confusion",
+    "whyWrong": "The loop runs once per NODE (7), not once per level (3)."
+   },
+   {
+    "text": "7 7",
+    "misconception": "concept-confusion",
+    "whyWrong": "Nodes leave the queue as others join; it never holds the whole tree."
+   }
+  ],
+  "explanation": "Seven nodes means seven iterations. The queue is largest (4) just before the bottom level starts to drain: 1, 3, 5, 7."
+ },
+ {
+  "id": "itl-030",
+  "subconcepts": [
+   "iterative-inorder-stack"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "The tree: 1 has children 2 and 3; 2 has children 4 and 5; 4 has a left child 8; 3 has children 6 and 7; 6 has a right child 9. The program runs the iterative inorder walk, counting pushes and the deepest the stack gets. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Tree { int data; Tree *lo, *hi; };",
+     "std::deque<Tree> pool;  // owns every node",
+     "Tree *mk(int data, Tree *lo, Tree *hi) { pool.push_back({data, lo, hi}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void stack_work(Tree *root) {",
+     "    std::vector<Tree *> st;",
+     "    Tree *t = root;",
+     "    int pushes = 0, deepest = 0;",
+     "    while (t || !st.empty()) {",
+     "        while (t) {",
+     "            st.push_back(t);",
+     "            pushes++;",
+     "            deepest = std::max(deepest, (int)st.size());",
+     "            t = t->lo;",
+     "        }",
+     "        t = st.back();",
+     "        st.pop_back();",
+     "        t = t->hi;",
+     "    }",
+     "    put(pushes);",
+     "    put(deepest);",
+     "}",
+     "int main() {",
+     "    Tree *root = mk(1, mk(2, mk(4, mk(8, nullptr, nullptr), nullptr), mk(5, nullptr, nullptr)), mk(3, mk(6, nullptr, mk(9, nullptr, nullptr)), mk(7, nullptr, nullptr)));",
+     "    stack_work(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "21": "iterative-inorder-stack"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Tree {",
+     "        int data;",
+     "        Tree lo, hi;",
+     "        Tree(int data, Tree lo, Tree hi) { this.data = data; this.lo = lo; this.hi = hi; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void stackWork(Tree root) {",
+     "        java.util.ArrayList<Tree> st = new java.util.ArrayList<>();",
+     "        Tree t = root;",
+     "        int pushes = 0, deepest = 0;",
+     "        while (t != null || !st.isEmpty()) {",
+     "            while (t != null) {",
+     "                st.add(t);",
+     "                pushes++;",
+     "                deepest = Math.max(deepest, st.size());",
+     "                t = t.lo;",
+     "            }",
+     "            t = st.remove(st.size() - 1);",
+     "            t = t.hi;",
+     "        }",
+     "        put(pushes);",
+     "        put(deepest);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Tree root = new Tree(1, new Tree(2, new Tree(4, new Tree(8, null, null), null), new Tree(5, null, null)), new Tree(3, new Tree(6, null, new Tree(9, null, null)), new Tree(7, null, null)));",
+     "        stackWork(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "21": "iterative-inorder-stack"
+    }
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class Tree:",
+     "    def __init__(self, data, lo=None, hi=None):",
+     "        self.data, self.lo, self.hi = data, lo, hi",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def stack_work(root):",
+     "    st, t, pushes, deepest = [], root, 0, 0",
+     "    while t is not None or st:",
+     "        while t is not None:",
+     "            st.append(t)",
+     "            pushes += 1",
+     "            deepest = max(deepest, len(st))",
+     "            t = t.lo",
+     "        t = st.pop()",
+     "        t = t.hi",
+     "    put(pushes)",
+     "    put(deepest)",
+     "",
+     "",
+     "root = Tree(1, Tree(2, Tree(4, Tree(8, None, None), None), Tree(5, None, None)), Tree(3, Tree(6, None, Tree(9, None, None)), Tree(7, None, None)))",
+     "stack_work(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "16": "iterative-inorder-stack"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "9 4",
+    "correct": true
+   },
+   {
+    "text": "9 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "The walk pushes 1, 2, 4, 8 before popping anything: four nodes at once."
+   },
+   {
+    "text": "8 4",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every node is pushed exactly once — including the leaves."
+   },
+   {
+    "text": "9 9",
+    "misconception": "concept-confusion",
+    "whyWrong": "Nodes are popped as the walk climbs back up; the stack never holds all of them."
+   }
+  ],
+  "explanation": "Each of the 9 nodes is pushed once. The deepest moment is the first descent along the left edge 1 → 2 → 4 → 8: 4 nodes."
+ },
+ {
+  "id": "itl-031",
+  "subconcepts": [
+   "level-by-level"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "The tree: 1 has children 2 and 6; 2 has a right child 3; 3 has a left child 4; 4 has a right child 5. The outer loop runs once per level (the inner loop drains exactly the nodes that were waiting). What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Node { int val; Node *left, *right; };",
+     "std::deque<Node> pool;  // owns every node",
+     "Node *mk(int val, Node *left, Node *right) { pool.push_back({val, left, right}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void depth_by_queue(Node *root) {",
+     "    std::deque<Node *> q{root};",
+     "    int rounds = 0;",
+     "    while (!q.empty()) {",
+     "        rounds++;",
+     "        for (int k = (int)q.size(); k > 0; k--) {",
+     "            Node *t = q.front();",
+     "            q.pop_front();",
+     "            if (t->left) q.push_back(t->left);",
+     "            if (t->right) q.push_back(t->right);",
+     "        }",
+     "    }",
+     "    put(rounds);",
+     "}",
+     "int main() {",
+     "    Node *root = mk(1, mk(2, nullptr, mk(3, mk(4, nullptr, mk(5, nullptr, nullptr)), nullptr)), mk(6, nullptr, nullptr));",
+     "    depth_by_queue(root);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "level-by-level"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Node {",
+     "        int val;",
+     "        Node left, right;",
+     "        Node(int val, Node left, Node right) { this.val = val; this.left = left; this.right = right; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void depthByQueue(Node root) {",
+     "        java.util.ArrayDeque<Node> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        int rounds = 0;",
+     "        while (!q.isEmpty()) {",
+     "            rounds++;",
+     "            for (int k = q.size(); k > 0; k--) {",
+     "                Node t = q.pollFirst();",
+     "                if (t.left != null) q.addLast(t.left);",
+     "                if (t.right != null) q.addLast(t.right);",
+     "            }",
+     "        }",
+     "        put(rounds);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node root = new Node(1, new Node(2, null, new Node(3, new Node(4, null, new Node(5, null, null)), null)), new Node(6, null, null));",
+     "        depthByQueue(root);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "level-by-level"
+    }
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class Node:",
+     "    def __init__(self, val, left=None, right=None):",
+     "        self.val, self.left, self.right = val, left, right",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def depth_by_queue(root):",
+     "    q, rounds = deque([root]), 0",
+     "    while q:",
+     "        rounds += 1",
+     "        for _ in range(len(q)):",
+     "            t = q.popleft()",
+     "            if t.left is not None:",
+     "                q.append(t.left)",
+     "            if t.right is not None:",
+     "                q.append(t.right)",
+     "    put(rounds)",
+     "",
+     "",
+     "root = Node(1, Node(2, None, Node(3, Node(4, None, Node(5, None, None)), None)), Node(6, None, None))",
+     "depth_by_queue(root)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "12": "level-by-level"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5",
+    "correct": true
+   },
+   {
+    "text": "6",
+    "misconception": "concept-confusion",
+    "whyWrong": "One round handles a whole level (up to k nodes), so rounds counts levels, not nodes."
+   },
+   {
+    "text": "4",
+    "misconception": "height-convention-mixed",
+    "whyWrong": "Counting edges on the longest path gives 4; the loop counts LEVELS, which is one more."
+   },
+   {
+    "text": "3",
+    "misconception": "concept-confusion",
+    "whyWrong": "The long chain 2 → 3 → 4 → 5 adds a level for every node on it."
+   }
+  ],
+  "explanation": "Levels: [1], [2 6], [3], [4], [5] — five rounds. This is the height counted in nodes."
+ },
+ {
+  "id": "itl-032",
+  "subconcepts": [
+   "level-order-queue",
+   "iterative-inorder-stack"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "count_steps prints (iterations, largest queue size) of a level-order walk; stack_work prints (pushes, deepest stack) of an iterative inorder walk. Both run on a perfect tree of 15 nodes (wide) and on a left chain of 5 nodes (chain). What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct T { int key; T *l, *r; };",
+     "std::deque<T> pool;  // owns every node",
+     "T *mk(int key, T *l, T *r) { pool.push_back({key, l, r}); return &pool.back(); }",
+     "std::string out;",
+     "void put(int a) { out += (out.empty() ? \"\" : \" \") + std::to_string(a); }",
+     "void put(int a, int b) { put(a); out += \":\" + std::to_string(b); }",
+     "void count_steps(T *root) {",
+     "    std::deque<T *> q{root};",
+     "    int steps = 0, most = 1;",
+     "    while (!q.empty()) {",
+     "        T *t = q.front();",
+     "        q.pop_front();",
+     "        steps++;",
+     "        if (t->l) q.push_back(t->l);",
+     "        if (t->r) q.push_back(t->r);",
+     "        most = std::max(most, (int)q.size());",
+     "    }",
+     "    put(steps);",
+     "    put(most);",
+     "}",
+     "void stack_work(T *root) {",
+     "    std::vector<T *> st;",
+     "    T *t = root;",
+     "    int pushes = 0, deepest = 0;",
+     "    while (t || !st.empty()) {",
+     "        while (t) {",
+     "            st.push_back(t);",
+     "            pushes++;",
+     "            deepest = std::max(deepest, (int)st.size());",
+     "            t = t->l;",
+     "        }",
+     "        t = st.back();",
+     "        st.pop_back();",
+     "        t = t->r;",
+     "    }",
+     "    put(pushes);",
+     "    put(deepest);",
+     "}",
+     "int main() {",
+     "    T *wide = mk(1, mk(2, mk(4, mk(8, nullptr, nullptr), mk(9, nullptr, nullptr)), mk(5, mk(10, nullptr, nullptr), mk(11, nullptr, nullptr))), mk(3, mk(6, mk(12, nullptr, nullptr), mk(13, nullptr, nullptr)), mk(7, mk(14, nullptr, nullptr), mk(15, nullptr, nullptr))));",
+     "    T *chain = mk(1, mk(2, mk(3, mk(4, mk(5, nullptr, nullptr), nullptr), nullptr), nullptr), nullptr);",
+     "    count_steps(wide);",
+     "    stack_work(wide);",
+     "    count_steps(chain);",
+     "    stack_work(chain);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "level-order-queue"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class T {",
+     "        int key;",
+     "        T l, r;",
+     "        T(int key, T l, T r) { this.key = key; this.l = l; this.r = r; }",
+     "    }",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void put(int... v) {",
+     "        if (sb.length() > 0) sb.append(' ');",
+     "        for (int i = 0; i < v.length; i++) sb.append(i > 0 ? \":\" : \"\").append(v[i]);",
+     "    }",
+     "    static void countSteps(T root) {",
+     "        java.util.ArrayDeque<T> q = new java.util.ArrayDeque<>();",
+     "        q.addLast(root);",
+     "        int steps = 0, most = 1;",
+     "        while (!q.isEmpty()) {",
+     "            T t = q.pollFirst();",
+     "            steps++;",
+     "            if (t.l != null) q.addLast(t.l);",
+     "            if (t.r != null) q.addLast(t.r);",
+     "            most = Math.max(most, q.size());",
+     "        }",
+     "        put(steps);",
+     "        put(most);",
+     "    }",
+     "    static void stackWork(T root) {",
+     "        java.util.ArrayList<T> st = new java.util.ArrayList<>();",
+     "        T t = root;",
+     "        int pushes = 0, deepest = 0;",
+     "        while (t != null || !st.isEmpty()) {",
+     "            while (t != null) {",
+     "                st.add(t);",
+     "                pushes++;",
+     "                deepest = Math.max(deepest, st.size());",
+     "                t = t.l;",
+     "            }",
+     "            t = st.remove(st.size() - 1);",
+     "            t = t.r;",
+     "        }",
+     "        put(pushes);",
+     "        put(deepest);",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        T wide = new T(1, new T(2, new T(4, new T(8, null, null), new T(9, null, null)), new T(5, new T(10, null, null), new T(11, null, null))), new T(3, new T(6, new T(12, null, null), new T(13, null, null)), new T(7, new T(14, null, null), new T(15, null, null))));",
+     "        T chain = new T(1, new T(2, new T(3, new T(4, new T(5, null, null), null), null), null), null);",
+     "        countSteps(wide);",
+     "        stackWork(wide);",
+     "        countSteps(chain);",
+     "        stackWork(chain);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "17": "level-order-queue"
+    }
+   },
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "class T:",
+     "    def __init__(self, key, l=None, r=None):",
+     "        self.key, self.l, self.r = key, l, r",
+     "out = []",
+     "def put(*vals):",
+     "    out.append(\":\".join(map(str, vals)))",
+     "def count_steps(root):",
+     "    q, steps, most = deque([root]), 0, 1",
+     "    while q:",
+     "        t = q.popleft()",
+     "        steps += 1",
+     "        if t.l is not None:",
+     "            q.append(t.l)",
+     "        if t.r is not None:",
+     "            q.append(t.r)",
+     "        most = max(most, len(q))",
+     "    put(steps)",
+     "    put(most)",
+     "",
+     "def stack_work(root):",
+     "    st, t, pushes, deepest = [], root, 0, 0",
+     "    while t is not None or st:",
+     "        while t is not None:",
+     "            st.append(t)",
+     "            pushes += 1",
+     "            deepest = max(deepest, len(st))",
+     "            t = t.l",
+     "        t = st.pop()",
+     "        t = t.r",
+     "    put(pushes)",
+     "    put(deepest)",
+     "",
+     "",
+     "wide = T(1, T(2, T(4, T(8, None, None), T(9, None, None)), T(5, T(10, None, None), T(11, None, None))), T(3, T(6, T(12, None, None), T(13, None, None)), T(7, T(14, None, None), T(15, None, None))))",
+     "chain = T(1, T(2, T(3, T(4, T(5, None, None), None), None), None), None)",
+     "count_steps(wide)",
+     "stack_work(wide)",
+     "count_steps(chain)",
+     "stack_work(chain)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "12": "level-order-queue"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "15 8 15 4 5 1 5 5",
+    "correct": true
+   },
+   {
+    "text": "15 4 15 8 5 5 5 1",
+    "misconception": "level-order-stack-confused",
+    "whyWrong": "The queue gets wide (a whole level), the stack gets deep (one path): 8 vs 4 on the perfect tree."
+   },
+   {
+    "text": "15 8 15 4 5 1 5 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "On a left chain the inorder walk pushes all 5 nodes before popping any."
+   },
+   {
+    "text": "15 15 15 15 5 5 5 5",
+    "misconception": "concept-confusion",
+    "whyWrong": "Neither structure ever holds the whole tree at once."
+   }
+  ],
+  "explanation": "Level order needs room for the widest level (8 leaves of the perfect tree; 1 for a chain). Inorder needs room for the longest left path (4 levels; all 5 nodes on the chain). Both visit every node once."
+ }
+]
