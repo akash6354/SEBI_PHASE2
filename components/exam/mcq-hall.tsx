@@ -158,8 +158,9 @@ export function McqHall({ id, examName, paperTitle, section, username, questions
         <div className="grid grid-cols-5 gap-2">
           {questions.map((qq, k) => (
             <button key={qq.id} onClick={() => goTo(k)} aria-label={`Question ${k + 1}`} aria-current={k === i ? "true" : undefined}
-              className={cn("rounded-md p-0.5", k === i ? "bg-[var(--ex-head)]" : "bg-transparent")}>
-              <StatusMark status={statusOf(qq)} className="h-9 w-full text-sm">{k + 1}</StatusMark>
+              className="rounded-md">
+              {/* Current question: a thin ring that follows the tile's own shape. */}
+              <StatusMark status={statusOf(qq)} className={cn("h-9 w-full text-sm", k === i && "ring-2 ring-[var(--ex-head)] ring-offset-2 ring-offset-[var(--card)]")}>{k + 1}</StatusMark>
             </button>
           ))}
         </div>
