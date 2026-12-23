@@ -1,10 +1,11 @@
 "use client";
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { switchUserAction, saveSettingsAction, saveExamConfigAction } from "./actions";
 import type { UserSettings } from "@/lib/settings";
-import { saveTheme } from "@/lib/theme";
+import { THEMES, THEME_INFO, saveTheme, type Theme } from "@/lib/theme";
+import { useTheme } from "@/components/theme-toggle";
 
 export function SwitchUserButton() {
   const [pending, start] = useTransition();
@@ -101,17 +102,64 @@ export function ExamConfigEditor({ json }: { json: string }) {
   );
 }
 
+/** What each theme's preview tile looks like (a miniature of the page, independent of the active theme). */
+const PREVIEW: Record<Theme, { page: string; sheet: string; ink: string; accent: string; font: string; pattern?: string; size?: string }> = {
+  dark: { page: "#1a1a1a", sheet: "#282828", ink: "#eff1f6", accent: "#ffa116", font: "var(--font-geist-sans)" },
+  light: { page: "#f7f8fa", sheet: "#ffffff", ink: "#262626", accent: "#ffa116", font: "var(--font-geist-sans)" },
+  notebook: {
+    page: "#fbf7ea", sheet: "#fffdf6", ink: "#1f2a44", accent: "#1f4fbf", font: "var(--font-kalam)",
+    pattern: "linear-gradient(90deg, transparent 13px, rgba(214,69,65,.55) 13px 14px, transparent 14px), repeating-linear-gradient(to bottom, transparent 0 11px, rgba(72,112,196,.25) 11px 12px)",
+  },
+  graph: {
+    page: "#f3f7f1", sheet: "#ffffff", ink: "#2b3236", accent: "#0f6b5c", font: "var(--font-architects)",
+    pattern: "linear-gradient(rgba(15,107,92,.14) 1px, transparent 1px), linear-gradient(90deg, rgba(15,107,92,.14) 1px, transparent 1px)", size: "8px 8px",
+  },
+  typewriter: { page: "#efe5cf", sheet: "#f9f3e3", ink: "#2a2623", accent: "#a32a22", font: "var(--font-special-elite)", pattern: "radial-gradient(ellipse at center, transparent 50%, rgba(110,80,30,.18) 100%)" },
+  blueprint: {
+    page: "#123a6b", sheet: "#174679", ink: "#e9f1ff", accent: "#ffd166", font: "var(--font-architects)",
+    pattern: "linear-gradient(rgba(255,255,255,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.16) 1px, transparent 1px)", size: "8px 8px",
+  },
+  chalkboard: { page: "#22382f", sheet: "#2a4237", ink: "#f2f0e6", accent: "#f6d55c", font: "var(--font-caveat)", pattern: "radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.08), transparent 60%)" },
+  kraft: { page: "#c9a77c", sheet: "#fff3a8", ink: "#3b2a18", accent: "#d2542b", font: "var(--font-patrick-hand)", pattern: "radial-gradient(rgba(80,50,20,.12) 1px, transparent 1px)", size: "5px 5px" },
+  aurora: {
+    page: "#070b1f", sheet: "rgba(255,255,255,.1)", ink: "#eef2ff", accent: "#5eead4", font: "var(--font-space-grotesk)",
+    pattern: "radial-gradient(ellipse at 20% 30%, rgba(45,212,191,.55), transparent 55%), radial-gradient(ellipse at 80% 20%, rgba(168,85,247,.5), transparent 50%), radial-gradient(ellipse at 60% 90%, rgba(59,130,246,.45), transparent 55%)",
+  },
+  terminal: { page: "#040904", sheet: "#071207", ink: "#4dff88", accent: "#4dff88", font: "var(--font-vt323)", pattern: "repeating-linear-gradient(to bottom, rgba(77,255,136,.06) 0 1px, transparent 1px 3px)" },
+  comic: { page: "#ffd93b", sheet: "#ffffff", ink: "#111111", accent: "#ff2e4d", font: "var(--font-bangers)", pattern: "radial-gradient(rgba(255,46,77,.35) 1.4px, transparent 1.6px)", size: "7px 7px" },
+  parchment: { page: "#e7d3a6", sheet: "#f3e6c4", ink: "#3d2814", accent: "#8b1e1e", font: "var(--font-im-fell)", pattern: "radial-gradient(ellipse at center, transparent 45%, rgba(92,52,18,.45) 100%)" },
+};
+
 export function ThemeSetting() {
-  const [dark, setDark] = useState(true);
-  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
-  const set = (d: boolean) => {
-    saveTheme(d);
-    setDark(d);
-  };
+  const theme = useTheme();
   return (
-    <div className="flex gap-2">
-      <Button variant={dark ? "default" : "outline"} onClick={() => set(true)}>Dark</Button>
-      <Button variant={!dark ? "default" : "outline"} onClick={() => set(false)}>Light</Button>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" role="radiogroup" aria-label="Theme">
+      {THEMES.map((t) => {
+        const p = PREVIEW[t];
+        const on = theme === t;
+        return (
+          <button
+            key={t}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => saveTheme(t)}
+            className={`group flex flex-col overflow-hidden rounded-lg border text-left transition-shadow focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none ${on ? "border-primary ring-2 ring-primary" : "hover:border-foreground/30"}`}
+          >
+            <span aria-hidden className="relative block h-20 p-2.5" style={{ backgroundColor: p.page, backgroundImage: p.pattern, backgroundSize: p.size }}>
+              <span className="block rounded-sm px-2 py-1.5 shadow-sm" style={{ background: p.sheet, color: p.ink }}>
+                <span className="block text-[13px] leading-tight" style={{ fontFamily: p.font }}>Stack basics</span>
+                <span className="mt-1 block h-1 w-3/4 rounded-full opacity-30" style={{ background: p.ink }} />
+                <span className="mt-1.5 inline-block rounded-sm px-1.5 text-[9px] leading-4 text-white" style={{ background: p.accent }}>Start</span>
+              </span>
+            </span>
+            <span className="block border-t px-2.5 py-2">
+              <span className="block text-sm font-medium">{THEME_INFO[t].label}</span>
+              <span className="block text-xs text-muted-foreground">{THEME_INFO[t].description}</span>
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }

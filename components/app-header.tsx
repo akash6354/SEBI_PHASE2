@@ -33,7 +33,7 @@ export function AppHeader({ username }: { username: string }) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b bg-card no-print">
+      <header className="app-header sticky top-0 z-30 border-b bg-card no-print">
         <div className="mx-auto flex h-[50px] max-w-6xl items-center gap-4 px-4">
           <Link href="/dashboard" className="flex items-center gap-2 font-semibold tracking-tight" aria-label="DryRun, today">
             <span aria-hidden className="grid size-7 place-items-center rounded-md bg-primary text-primary-foreground">
@@ -66,7 +66,7 @@ export function AppHeader({ username }: { username: string }) {
           </div>
         </div>
       </header>
-      <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden no-print">
+      <nav aria-label="Mobile" className="app-tabbar fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden no-print">
         {NAV.filter((n) => MOBILE.includes(n.href)).map((n) => (
           <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] text-muted-foreground", active(n.href) && "text-brand")}>
             <n.icon className="size-5" aria-hidden />

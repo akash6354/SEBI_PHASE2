@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/identity";
 import Link from "next/link";
 import { getSyllabus } from "@/lib/content/syllabus";
 import { contentStats } from "@/lib/content/stats";
@@ -6,6 +7,7 @@ import { cn } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export default async function ContentStatsPage({ searchParams }: PageProps<"/admin/content">) {
+  await requireAdmin();
   const sp = await searchParams;
   const all = sp.all === "1";
   const s = await contentStats(getSyllabus());

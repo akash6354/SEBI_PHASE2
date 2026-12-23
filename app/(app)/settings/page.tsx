@@ -46,7 +46,7 @@ export default async function SettingsPage() {
         <BackupPanel />
       </Section>
 
-      <p className="text-xs text-muted-foreground">Content admin: <Link href="/admin" className="underline">/admin</Link> (review queue, issue reports, content stats).</p>
+      <p className="text-xs text-muted-foreground">Content admin: <Link href="/admin" className="underline">/admin</Link> (users, review queue, issue reports, content stats; sign in as the admin user).</p>
     </div>
   );
 }

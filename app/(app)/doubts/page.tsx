@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { count, and, desc, eq, inArray } from "drizzle-orm";
 import { requireUser } from "@/lib/identity";
 import { db, schema } from "@/lib/db";
 import { getSyllabus, TRACKS } from "@/lib/content/syllabus";
@@ -21,13 +21,16 @@ export default async function DoubtsPage({ searchParams }: PageProps<"/doubts">)
   const f = { status: get("status") || "open", topic: get("topic"), track: get("track"), reason: get("reason"), misconception: get("misconception"), age: get("age"), open: get("open") };
   const syl = getSyllabus();
 
-  const rows = await db
+  // The doubt list and the open count are independent: fetch them together.
+  const [rows, [{ openCount }]] = await Promise.all([db
     .select({ d: schema.doubts, q: { stem: schema.questions.stem, code: schema.questions.code, options: schema.questions.options, language: schema.questions.language, type: schema.questions.type, explanation: schema.questions.explanation } })
     .from(schema.doubts)
     .innerJoin(schema.questions, eq(schema.doubts.questionId, schema.questions.id))
     .where(and(eq(schema.doubts.userId, user.id), f.status !== "all" ? eq(schema.doubts.status, f.status) : undefined, f.topic ? eq(schema.doubts.nodeId, f.topic) : undefined))
     .orderBy(desc(schema.doubts.createdAt))
-    .limit(500);
+    .limit(500),
+  db.select({ openCount: count() }).from(schema.doubts).where(and(eq(schema.doubts.userId, user.id), eq(schema.doubts.status, "open"))),
+  ]);
 
   const now = Date.now();
   const filtered = rows.filter(({ d }) =>
@@ -38,7 +41,6 @@ export default async function DoubtsPage({ searchParams }: PageProps<"/doubts">)
   );
   const misconceptions = [...new Set(rows.map((r) => r.d.misconceptionTag).filter((x): x is string => !!x))];
   const topics = [...new Set(rows.map((r) => r.d.nodeId))];
-  const openCount = (await db.select({ id: schema.doubts.id }).from(schema.doubts).where(and(eq(schema.doubts.userId, user.id), eq(schema.doubts.status, "open")))).length;
   const cardsDue = await db.select({ id: schema.cards.id }).from(schema.cards).where(and(eq(schema.cards.userId, user.id), eq(schema.cards.cardType, "doubt"), inArray(schema.cards.refId, rows.map((r) => String(r.d.id)).concat(["-"]))));
 
   const link = (patch: Record<string, string>) => {

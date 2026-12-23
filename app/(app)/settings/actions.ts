@@ -2,13 +2,14 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
-import { endSession, requireUser } from "@/lib/identity";
+import { endAdminSession, endSession, requireUser } from "@/lib/identity";
 import { db, schema } from "@/lib/db";
 import { resolveSettings, LANGS, type UserSettings } from "@/lib/settings";
 import { writeExamConfig, resetExamConfig } from "@/lib/exam-config";
 
 export async function switchUserAction() {
   await endSession();
+  await endAdminSession();
   redirect("/start");
 }
 

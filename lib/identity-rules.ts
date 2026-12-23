@@ -7,3 +7,6 @@ export function normalizeUsername(raw: string): string | null {
   const u = raw.trim().toLowerCase();
   return RE.test(u) ? u : null;
 }
+
+/** The one username that needs a password: signing in with it (and ADMIN_PASSWORD) opens /admin. */
+export const ADMIN_USERNAME = "akashpandey";

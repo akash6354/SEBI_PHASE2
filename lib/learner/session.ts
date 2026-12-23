@@ -1,7 +1,7 @@
 /** Practice sessions: gauntlet, mini-gauntlet, review, diagnostic, doubts, custom, check, sprint. */
 import "server-only";
 import crypto from "node:crypto";
-import { and, arrayOverlaps, eq, inArray, or, sql as dsql } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { getSyllabus } from "@/lib/content/syllabus";
 import { TYPE_LABEL, MCQ_TYPES, type QuestionType } from "@/lib/content/schemas";
@@ -10,7 +10,10 @@ import { miniGauntletResult } from "@/lib/engine/weak";
 import type { AttemptMode, QuestionMeta } from "@/lib/engine/types";
 import { highlightLines } from "@/lib/highlight";
 import { ENVIRONMENT_NOTE } from "@/lib/runner/piston";
-import { SERVABLE, toMeta, seenQuestionIds, settingsOf, openDoubts, saveProgress } from "./data";
+import { SERVABLE, seenQuestionIds, settingsOf, openDoubts, saveProgress } from "./data";
+import { questionIndex, invalidateQuestionCache } from "./question-cache";
+
+const MCQ_SET = new Set<string>(MCQ_TYPES);
 import { topicStatus, fireEvent, type TopicChange } from "./topic";
 import type { User } from "@/lib/identity";
 
@@ -86,13 +89,15 @@ async function freshnessFor(user: User, questions: QuestionMeta[], state: Sessio
   return { seen, seenGroups, recentGroups: recent };
 }
 
-/** Candidate pool (metadata) for a session. */
+/** Candidate pool (metadata) for a session, filtered in memory from the servable-question index. */
 async function candidates(user: User, state: SessionState): Promise<QuestionMeta[]> {
-  const mcq = inArray(schema.questions.type, MCQ_TYPES);
-  const base = { id: schema.questions.id, groupId: schema.questions.groupId, nodeIds: schema.questions.nodeIds, type: schema.questions.type, difficulty: schema.questions.difficulty, language: schema.questions.language, subconceptTags: schema.questions.subconceptTags, misconceptionTargets: schema.questions.misconceptionTargets };
-  if (state.ids?.length)
-    return (await db.select(base).from(schema.questions).where(and(SERVABLE, or(inArray(schema.questions.id, state.ids), inArray(schema.questions.groupId, state.ids))))).map(toMeta);
-  if (state.nodeId) return (await db.select(base).from(schema.questions).where(and(SERVABLE, mcq, dsql`${state.nodeId} = ANY(${schema.questions.nodeIds})`))).map(toMeta);
+  const idx = await questionIndex();
+  const isMcq = (q: QuestionMeta) => MCQ_SET.has(q.type);
+  if (state.ids?.length) {
+    const want = new Set(state.ids);
+    return idx.all.filter((q) => want.has(q.id) || want.has(q.groupId));
+  }
+  if (state.nodeId) return (idx.byNode.get(state.nodeId) ?? []).filter(isMcq);
 
   const syl = getSyllabus();
   const settings = settingsOf(user);
@@ -104,13 +109,16 @@ async function candidates(user: User, state: SessionState): Promise<QuestionMeta
     nodeIds = nodeIds.filter((n) => ds.some((d) => d.nodeId === n));
   }
   if (!nodeIds.length) return [];
-  let rows = (await db.select(base).from(schema.questions).where(and(SERVABLE, mcq, arrayOverlaps(schema.questions.nodeIds, nodeIds)))).map(toMeta);
+  // Union of the per-node lists (a question mapped to several nodes appears once).
+  const seen = new Set<string>();
+  let rows: QuestionMeta[] = [];
+  for (const n of nodeIds) for (const q of idx.byNode.get(n) ?? []) if (!seen.has(q.id) && isMcq(q)) { seen.add(q.id); rows.push(q); }
   if (f.types?.length) rows = rows.filter((q) => f.types!.includes(q.type));
   if (f.difficulties?.length) rows = rows.filter((q) => f.difficulties!.includes(q.difficulty));
   if (f.languages?.length) rows = rows.filter((q) => q.language === null || f.languages!.includes(q.language));
   if (f.wrongBefore) {
-    const wrong = await db.selectDistinct({ id: schema.attempts.questionId }).from(schema.attempts).where(and(eq(schema.attempts.userId, user.id), eq(schema.attempts.isCorrect, false)));
-    const groups = new Set(rows.filter((q) => wrong.some((w) => w.id === q.id)).map((q) => q.groupId));
+    const wrong = new Set((await db.selectDistinct({ id: schema.attempts.questionId }).from(schema.attempts).where(and(eq(schema.attempts.userId, user.id), eq(schema.attempts.isCorrect, false)))).map((w) => w.id));
+    const groups = new Set(rows.filter((q) => wrong.has(q.id)).map((q) => q.groupId));
     rows = rows.filter((q) => groups.has(q.groupId));
   }
   return rows;
@@ -193,6 +201,23 @@ export async function nextQuestion(user: User, sessionId: string): Promise<{ que
   }
 
   const settings = settingsOf(user);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const r = await pickNext(user, state, settings);
+    if (!r.picked) break;
+    // Serve only what the database says is servable right now (the in-memory index may lag a seed by seconds).
+    const row = await db.query.questions.findFirst({ where: and(eq(schema.questions.id, r.picked.id), SERVABLE) });
+    if (!row) { invalidateQuestionCache(); continue; }
+    state.current = row.id;
+    state.served.push(row.id);
+    await saveState(sessionId, state);
+    return { question: await serveQuestion(sessionId, state, row, r.reason), state };
+  }
+  await finishSession(user, sessionId, state);
+  return { question: null, state };
+}
+
+/** Chooses the next question's metadata for a session (no writes). */
+async function pickNext(user: User, state: SessionState, settings: ReturnType<typeof settingsOf>): Promise<{ picked: QuestionMeta | null; reason?: string }> {
   let pool = await candidates(user, state);
   const fresh = await freshnessFor(user, pool, state);
   const seed = (Date.now() ^ state.answers.length * 2654435761) >>> 0;
@@ -241,15 +266,7 @@ export async function nextQuestion(user: User, sessionId: string): Promise<{ que
     picked = pickMixed({ questions: pool, fresh, preferred: settings.preferredLanguages, seed, avoidTypes: lastTypes });
   }
 
-  if (!picked) {
-    await finishSession(user, sessionId, state);
-    return { question: null, state };
-  }
-  state.current = picked.id;
-  state.served.push(picked.id);
-  await saveState(sessionId, state);
-  const row = (await db.query.questions.findFirst({ where: eq(schema.questions.id, picked.id) }))!;
-  return { question: await serveQuestion(sessionId, state, row, reason), state };
+  return { picked, reason };
 }
 
 /** Bookkeeping after an answer: progress, gauntlet re-queues, end-of-session events. */

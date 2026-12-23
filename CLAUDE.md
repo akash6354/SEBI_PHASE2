@@ -6,11 +6,11 @@
 - Build milestone by milestone (SPEC §15). After each: `npm test`, `npm run content:verify`, `npm run content:stats`, short summary of done/next, then continue.
 - Ambiguity → choose what best serves one learner preparing for a year who must be able to rely on this app to clear the exam; record it in `docs/DECISIONS.md`.
 - Priorities: correctness of content > syllabus coverage > question volume > learning features > polish.
-- **No security work**: no auth, rate limits, CSRF, captchas. (Before any public deploy: rate-limit the runner and protect `/admin` — not now.)
+- **No security work**: no auth, rate limits, CSRF, captchas. Exception the user asked for: `/admin` needs the admin username + `ADMIN_PASSWORD` (D-027). (Before any public deploy: rate-limit the runner.)
 - Everything is open: prerequisites drive recommendations, never locks.
 
 ## Identity
-- Username only (3–32 chars, `[a-z0-9_-]`, trimmed, stored lowercase). No password/OTP/email/OAuth.
+- Username only (3–32 chars, `[a-z0-9_-]`, trimmed, stored lowercase). No password/OTP/email/OAuth — except the admin username, which also needs `ADMIN_PASSWORD` and opens `/admin` (D-027).
 - Cookie `dryrun_user` with ~10-year expiry + `localStorage` mirror. Never log out automatically.
 - All identity logic in `lib/identity.ts` (pure rules in `lib/identity-rules.ts`). Features call `requireUser()` / `apiUser()`; never read cookies elsewhere.
 - All user data is server-side and keyed by `user_id`. Attempts are append-only and dedupe on `client_id`.

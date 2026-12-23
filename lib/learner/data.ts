@@ -22,17 +22,10 @@ export function toMeta(q: Pick<typeof schema.questions.$inferSelect, "id" | "gro
   };
 }
 
-/** Verified, active questions mapped to a node (metadata only). */
+/** Verified, active questions mapped to a node (metadata only), from the in-memory question index. */
 export async function servableQuestionsForNode(nodeId: string): Promise<QuestionMeta[]> {
-  const rows = await db
-    .select({
-      id: schema.questions.id, groupId: schema.questions.groupId, nodeIds: schema.questions.nodeIds, type: schema.questions.type,
-      difficulty: schema.questions.difficulty, language: schema.questions.language, subconceptTags: schema.questions.subconceptTags,
-      misconceptionTargets: schema.questions.misconceptionTargets,
-    })
-    .from(schema.questions)
-    .where(and(SERVABLE, dsql`${nodeId} = ANY(${schema.questions.nodeIds})`));
-  return rows.map(toMeta);
+  const { servableForNode } = await import("./question-cache");
+  return servableForNode(nodeId);
 }
 
 /** The user's attempts joined with question metadata, optionally restricted to a node. */
@@ -79,11 +72,16 @@ export async function saveProgress(userId: number, nodeId: string, patch: Partia
 }
 
 export async function seenQuestionIds(userId: number, ids?: string[]): Promise<Set<string>> {
+  // A long id list makes a huge IN (...) query; a learner has seen far fewer questions than that, so fetch all of
+  // theirs and filter here instead.
+  const small = !!ids && ids.length > 0 && ids.length <= 500;
   const rows = await db
     .select({ id: schema.seenInstances.questionId })
     .from(schema.seenInstances)
-    .where(and(eq(schema.seenInstances.userId, userId), ids && ids.length ? inArray(schema.seenInstances.questionId, ids) : undefined));
-  return new Set(rows.map((r) => r.id));
+    .where(and(eq(schema.seenInstances.userId, userId), small ? inArray(schema.seenInstances.questionId, ids!) : undefined));
+  if (small || !ids?.length) return new Set(rows.map((r) => r.id));
+  const want = new Set(ids);
+  return new Set(rows.map((r) => r.id).filter((id) => want.has(id)));
 }
 
 export async function openDoubts(userId: number, nodeId?: string) {

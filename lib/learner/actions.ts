@@ -7,6 +7,7 @@ import { onAnswered } from "./session";
 import { fireEvent, evaluateTopic } from "./topic";
 import { getProgress, saveProgress } from "./data";
 import type { User } from "@/lib/identity";
+import { invalidateQuestionCache } from "./question-cache";
 
 export async function submitAttempt(user: User, input: AttemptInput) {
   const result = await recordAttempt(user, input);
@@ -51,5 +52,8 @@ export async function reportIssue(user: User | null, questionId: string, kind: s
   await db.insert(schema.issueReports).values({ questionId, userId: user?.id ?? null, kind, note });
   // Hide every language variant of the question group.
   const q = await db.query.questions.findFirst({ where: eq(schema.questions.id, questionId) });
-  if (q) await db.update(schema.questions).set({ status: "hidden" }).where(and(eq(schema.questions.groupId, q.groupId), dsql`${schema.questions.status} = 'active'`));
+  if (q) {
+    await db.update(schema.questions).set({ status: "hidden" }).where(and(eq(schema.questions.groupId, q.groupId), dsql`${schema.questions.status} = 'active'`));
+    invalidateQuestionCache();
+  }
 }

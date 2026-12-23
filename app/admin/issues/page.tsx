@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/identity";
 import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { resolveIssueAction } from "../actions";
@@ -5,6 +6,7 @@ import { resolveIssueAction } from "../actions";
 export const dynamic = "force-dynamic";
 
 export default async function Issues() {
+  await requireAdmin();
   const rows = await db
     .select({ i: schema.issueReports, q: { stem: schema.questions.stem, code: schema.questions.code, options: schema.questions.options, explanation: schema.questions.explanation, groupId: schema.questions.groupId } })
     .from(schema.issueReports)
