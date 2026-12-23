@@ -1,0 +1,252 @@
+[
+ {
+  "id": "jtr-013",
+  "subconcepts": [
+   "json-path-access"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Python: acct = json.loads('{\"acct\": {\"txns\": [[5, -2], [7]]}}'). What does print(acct['acct']['txns'][0][1], len(acct['acct']['txns'])) show?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "acct = json.loads('{\"acct\": {\"txns\": [[5, -2], [7]]}}')",
+     "print(acct['acct']['txns'][0][1], len(acct['acct']['txns']))"
+    ],
+    "lineTags": {
+     "4": "json-path-access"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "-2 2",
+    "correct": true
+   },
+   {
+    "text": "5 2",
+    "misconception": "json-path-index",
+    "whyWrong": "Index 1 of [5, -2] is the SECOND element, -2."
+   },
+   {
+    "text": "-2 3",
+    "misconception": "json-path-index",
+    "whyWrong": "txns holds two inner lists: [5, -2] and [7]."
+   },
+   {
+    "text": "7 2",
+    "misconception": "json-path-index",
+    "whyWrong": "txns[0] is the first inner list, [5, -2]."
+   }
+  ],
+  "explanation": "txns[0] = [5, -2], so txns[0][1] = -2; txns has 2 lists: -2 2.",
+  "watchedVars": []
+ },
+ {
+  "id": "jtr-014",
+  "subconcepts": [
+   "json-recursive-walk"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Python: paths(x, p, out) records the dotted path of every scalar in '{\"a\": {\"b\": 1, \"c\": [2, {\"d\": 3}]}}' (list positions become path parts). What does print(*out) show?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "def paths(x, p, out):",
+     "    if isinstance(x, dict):",
+     "        for k, v in x.items():",
+     "            paths(v, p + [k], out)",
+     "    elif isinstance(x, list):",
+     "        for i, v in enumerate(x):",
+     "            paths(v, p + [str(i)], out)",
+     "    else:",
+     "        out.append('.'.join(p))",
+     "",
+     "",
+     "out = []",
+     "paths(json.loads('{\"a\": {\"b\": 1, \"c\": [2, {\"d\": 3}]}}'), [], out)",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "9": "json-recursive-walk"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "a.b a.c.0 a.c.1.d",
+    "correct": true
+   },
+   {
+    "text": "a.b a.c a.c.d",
+    "misconception": "json-path-index",
+    "whyWrong": "List positions are part of the path: a.c.0 and a.c.1.d."
+   },
+   {
+    "text": "b c d",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "Each path keeps every level from the root."
+   },
+   {
+    "text": "a.b a.c.1.d",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "The scalar 2 inside the list has its own path a.c.0."
+   }
+  ],
+  "explanation": "Three scalars: 1, 2 and 3: a.b a.c.0 a.c.1.d.",
+  "watchedVars": []
+ },
+ {
+  "id": "jtr-015",
+  "subconcepts": [
+   "json-arrays-of-objects",
+   "json-recursive-walk"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: count(lst) returns the number of objects in a tree stored as nested 'kids' arrays: [{\"n\": \"x\", \"kids\": [{\"n\": \"y\"}, {\"n\": \"z\", \"kids\": [{\"n\": \"w\"}]}]}]. What does print(count(d)) show?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "def count(lst):",
+     "    return sum(1 + count(o.get('kids', [])) for o in lst)",
+     "",
+     "",
+     "d = json.loads('[{\"n\": \"x\", \"kids\": [{\"n\": \"y\"}, {\"n\": \"z\", \"kids\": [{\"n\": \"w\"}]}]}]')",
+     "print(count(d))"
+    ],
+    "lineTags": {
+     "4": "json-arrays-of-objects"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4",
+    "correct": true
+   },
+   {
+    "text": "1",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "The recursion also counts the objects inside each kids array."
+   },
+   {
+    "text": "3",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "w, inside z's kids, is counted too."
+   },
+   {
+    "text": "2",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "x, y, z and w are all objects."
+   }
+  ],
+  "explanation": "x, its kids y and z, and z's kid w: 4.",
+  "watchedVars": []
+ },
+ {
+  "id": "jtr-016",
+  "subconcepts": [
+   "json-arrays-of-objects"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: d = json.loads('[true, 2, false, 3]'). What does print(sum(v for v in d if isinstance(v, int))) show?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = json.loads('[true, 2, false, 3]')",
+     "print(sum(v for v in d if isinstance(v, int)))"
+    ],
+    "lineTags": {
+     "4": "json-arrays-of-objects"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6",
+    "correct": true
+   },
+   {
+    "text": "5",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "In Python bool is a subclass of int, so True (1) and False (0) pass the isinstance test."
+   },
+   {
+    "text": "It raises TypeError",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "Booleans add like 1 and 0."
+   },
+   {
+    "text": "4",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "True counts as 1, giving 2 + 3 + 1."
+   }
+  ],
+  "explanation": "JSON true/false become True/False, which isinstance(v, int) accepts: 1 + 2 + 0 + 3 = 6. Test for bool first.",
+  "watchedVars": []
+ },
+ {
+  "id": "jtr-017",
+  "subconcepts": [
+   "json-depth"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Python: kd(x, d, out) writes each key followed by its depth (top-level keys have depth 1) for '{\"x\": {\"y\": {\"z\": 1}}, \"w\": 2}'. What does print(*out) show?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "def kd(x, d, out):",
+     "    for k, v in x.items():",
+     "        out.append(k + str(d))",
+     "        if isinstance(v, dict):",
+     "            kd(v, d + 1, out)",
+     "",
+     "",
+     "out = []",
+     "kd(json.loads('{\"x\": {\"y\": {\"z\": 1}}, \"w\": 2}'), 1, out)",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "7": "json-depth"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "x1 y2 z3 w1",
+    "correct": true
+   },
+   {
+    "text": "x0 y1 z2 w0",
+    "misconception": "json-depth-off-by-one",
+    "whyWrong": "The first call passes depth 1."
+   },
+   {
+    "text": "x1 w1 y2 z3",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "The walk is depth first: x's subtree is finished before w."
+   },
+   {
+    "text": "x1 y2 z3 w2",
+    "misconception": "json-depth-off-by-one",
+    "whyWrong": "w is a top-level key, depth 1."
+   }
+  ],
+  "explanation": "Depth first, depth + 1 per nested object: x1 y2 z3 w1.",
+  "watchedVars": []
+ }
+]

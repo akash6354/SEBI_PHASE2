@@ -1,0 +1,187 @@
+[
+ {
+  "id": "tsl-015",
+  "subconcepts": [
+   "slicing-by-value-param",
+   "avoid-slicing-reference"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "C++: byVal(Item i) and byRef(const Item& i) both return i.kind(). Book bk; What does byVal(bk) + \" \" + byRef(bk) print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Item {",
+     "    virtual std::string kind() const { return \"Item\"; }",
+     "    virtual ~Item() = default;",
+     "};",
+     "",
+     "struct Book : Item {",
+     "    std::string kind() const override { return \"Book\"; }",
+     "};",
+     "",
+     "std::string byVal(Item i) { return i.kind(); }",
+     "std::string byRef(const Item& i) { return i.kind(); }",
+     "",
+     "int main() {",
+     "    Book bk;",
+     "    std::cout << byVal(bk) + \" \" + byRef(bk) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "slicing-by-value-param"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Item Book",
+    "correct": true
+   },
+   {
+    "text": "Book Book",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "A by-value Item parameter receives a sliced COPY."
+   },
+   {
+    "text": "Item Item",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "A reference keeps the Book's dynamic type."
+   },
+   {
+    "text": "Book Item",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "It is the other way round."
+   }
+  ],
+  "explanation": "Pass polymorphic objects by reference or pointer: Item Book.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsl-016",
+  "subconcepts": [
+   "object-slicing"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "C++: std::vector<Item> v; v.push_back(Book()); What does v[0].kind() print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Item {",
+     "    virtual std::string kind() const { return \"Item\"; }",
+     "    virtual ~Item() = default;",
+     "};",
+     "",
+     "struct Book : Item {",
+     "    std::string kind() const override { return \"Book\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    std::vector<Item> v;",
+     "    v.push_back(Book());",
+     "    std::cout << v[0].kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "object-slicing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Item",
+    "correct": true
+   },
+   {
+    "text": "Book",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "A vector<Item> stores Item objects; the Book is sliced on insertion."
+   },
+   {
+    "text": "It does not compile",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "A Book converts to Item."
+   },
+   {
+    "text": "ItemBook",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "One name is printed."
+   }
+  ],
+  "explanation": "Store pointers (e.g. std::unique_ptr<Item>) to keep polymorphism: Item.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsl-017",
+  "subconcepts": [
+   "object-slicing",
+   "avoid-slicing-reference"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "C++: Book b; Item copy = b; const Item* p = &b; What does copy.kind() + p->kind() print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Item {",
+     "    virtual std::string kind() const { return \"Item\"; }",
+     "    virtual ~Item() = default;",
+     "};",
+     "",
+     "struct Book : Item {",
+     "    std::string kind() const override { return \"Book\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Book b;",
+     "    Item copy = b;",
+     "    const Item* p = &b;",
+     "    std::cout << copy.kind() + p->kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "object-slicing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "ItemBook",
+    "correct": true
+   },
+   {
+    "text": "BookBook",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "copy is a new Item object: only the base part was copied."
+   },
+   {
+    "text": "ItemItem",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "p points at the original Book."
+   },
+   {
+    "text": "BookItem",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "It is the other way round."
+   }
+  ],
+  "explanation": "A copy slices; a pointer does not: ItemBook.",
+  "watchedVars": []
+ }
+]
