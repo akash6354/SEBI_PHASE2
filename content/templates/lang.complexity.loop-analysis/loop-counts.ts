@@ -54,7 +54,7 @@ export const template: Template = {
   id: "tpl-loop-counts",
   version: "1",
   nodeIds: ["lang.complexity.loop-analysis"],
-  type: "output",
+  type: "compute",
   subconcepts: ["nested-loop-product", "log-loop-halving", "dependent-inner-loop", "harmonic-loop", "sqrt-loop"],
   languages: LANGS,
   seeds: 120,
