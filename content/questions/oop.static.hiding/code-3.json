@@ -1,0 +1,230 @@
+[
+ {
+  "id": "shd-011",
+  "subconcepts": [
+   "hiding-uses-declared-type"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Java: A[] arr = {new A(), new B()}. For each element, who() (static, hidden in B) and me() (instance, overridden in B) are appended. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "class A {",
+     "    static String who() { return \"A\"; }",
+     "    String me() { return \"a\"; }",
+     "}",
+     "",
+     "class B extends A {",
+     "    static String who() { return \"B\"; }",
+     "    String me() { return \"b\"; }",
+     "}",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        A[] arr = {new A(), new B()};",
+     "        String s = \"\";",
+     "        for (A x : arr) s += x.who() + x.me() + \" \";",
+     "        System.out.println(s.trim());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "15": "hiding-uses-declared-type"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Aa Ab",
+    "correct": true
+   },
+   {
+    "text": "Aa Bb",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "who() is static: the declared element type A decides, even for the B object."
+   },
+   {
+    "text": "Aa Ba",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "me() IS overridden, so the B object gives b."
+   },
+   {
+    "text": "Ab Bb",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "The first element is an A object."
+   }
+  ],
+  "explanation": "Static calls use the declared type A; instance calls use the object: Aa Ab.",
+  "watchedVars": []
+ },
+ {
+  "id": "shd-012",
+  "subconcepts": [
+   "static-method-hiding",
+   "hiding-uses-declared-type"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Java: B adds String run() { return this.who() + ((A) this).who(); }. What does new B().run() print?",
+  "variants": {
+   "java": {
+    "code": [
+     "class A {",
+     "    static String who() { return \"A\"; }",
+     "    String me() { return \"a\"; }",
+     "}",
+     "",
+     "class B extends A {",
+     "    static String who() { return \"B\"; }",
+     "    String me() { return \"b\"; }",
+     "    String run() { return this.who() + ((A) this).who(); }",
+     "}",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new B().run());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "static-method-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "BA",
+    "correct": true
+   },
+   {
+    "text": "BB",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "The cast changes the declared type to A, so A.who() is chosen."
+   },
+   {
+    "text": "AA",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Inside B, this has the declared type B."
+   },
+   {
+    "text": "AB",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "It is the other way round."
+   }
+  ],
+  "explanation": "Inside B, this.who() is B.who(); after the cast it is A.who(): BA.",
+  "watchedVars": []
+ },
+ {
+  "id": "shd-013",
+  "subconcepts": [
+   "static-method-hiding"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Java: B does NOT redefine who(); its static tag() returns who() + \"!\". What does B.who() + \" \" + B.tag() print?",
+  "variants": {
+   "java": {
+    "code": [
+     "class A {",
+     "    static String who() { return \"A\"; }",
+     "}",
+     "",
+     "class B extends A {",
+     "    static String tag() { return who() + \"!\"; }",
+     "}",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        System.out.println(B.who() + \" \" + B.tag());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "static-method-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "A A!",
+    "correct": true
+   },
+   {
+    "text": "It does not compile",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Static methods are inherited (and can be called through the subclass name)."
+   },
+   {
+    "text": "B B!",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "B has no who() of its own, so A's is used."
+   },
+   {
+    "text": "null A!",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "who() returns the string A."
+   }
+  ],
+  "explanation": "Inherited static members are reachable through the subclass: A A!.",
+  "watchedVars": []
+ },
+ {
+  "id": "shd-014",
+  "subconcepts": [
+   "static-method-hiding"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Java: A has static int count, incremented in A's constructor; B extends A. After new A(); new B(); new B(); what does A.count + \" \" + B.count print?",
+  "variants": {
+   "java": {
+    "code": [
+     "class A {",
+     "    static int count = 0;",
+     "    A() { count++; }",
+     "}",
+     "",
+     "class B extends A {",
+     "}",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        new A();",
+     "        new B();",
+     "        new B();",
+     "        System.out.println(A.count + \" \" + B.count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 3",
+    "correct": true
+   },
+   {
+    "text": "1 2",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "There is ONE static field, shared by A and B; B's constructor runs A's constructor."
+   },
+   {
+    "text": "3 0",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "B.count refers to the same inherited field."
+   },
+   {
+    "text": "1 1",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Every B construction also increments it."
+   }
+  ],
+  "explanation": "A single static field counts all three constructions: 3 3.",
+  "watchedVars": []
+ }
+]

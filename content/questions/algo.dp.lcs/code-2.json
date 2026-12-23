@@ -1,0 +1,725 @@
+[
+ {
+  "id": "lcs-016",
+  "subconcepts": [
+   "lcs-recurrence"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "LCS length of A = AGGTAB and B = GXTXAYB with the standard table. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string A = \"AGGTAB\";",
+     "std::string B = \"GXTXAYB\";",
+     "int L[56];",
+     "std::string out;",
+     "void rec(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int W = 8;",
+     "    int best = 0;",
+     "    for (int i = 1; i <= 6; i++) {",
+     "        for (int j = 1; j <= 7; j++) {",
+     "            if (A[i - 1] == B[j - 1]) {",
+     "                L[i * W + j] = L[(i - 1) * W + j - 1] + 1;",
+     "            } else {",
+     "                int a = L[(i - 1) * W + j], c = L[i * W + j - 1];",
+     "                L[i * W + j] = a;",
+     "                if (c > a) L[i * W + j] = c;",
+     "            }",
+     "            if (L[i * W + j] > best) best = L[i * W + j];",
+     "        }",
+     "    }",
+     "    rec(L[6 * W + 7]);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "lcs-recurrence"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static char[] A = \"AGGTAB\".toCharArray();",
+     "    static char[] B = \"GXTXAYB\".toCharArray();",
+     "    static int[] L = new int[56];",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void rec(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int W = 8;",
+     "        int best = 0;",
+     "        for (int i = 1; i <= 6; i++) {",
+     "            for (int j = 1; j <= 7; j++) {",
+     "                if (A[i - 1] == B[j - 1]) {",
+     "                    L[i * W + j] = L[(i - 1) * W + j - 1] + 1;",
+     "                } else {",
+     "                    int a = L[(i - 1) * W + j], c = L[i * W + j - 1];",
+     "                    L[i * W + j] = a;",
+     "                    if (c > a) L[i * W + j] = c;",
+     "                }",
+     "                if (L[i * W + j] > best) best = L[i * W + j];",
+     "            }",
+     "        }",
+     "        rec(L[6 * W + 7]);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "lcs-recurrence"
+    }
+   },
+   "python": {
+    "code": [
+     "A = 'AGGTAB'",
+     "B = 'GXTXAYB'",
+     "L = [0] * 56",
+     "out = []",
+     "",
+     "",
+     "def rec(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "W = 8",
+     "best = 0",
+     "for i in range(1, 6 + 1):",
+     "    for j in range(1, 7 + 1):",
+     "        if A[i - 1] == B[j - 1]:",
+     "            L[i * W + j] = L[(i - 1) * W + j - 1] + 1",
+     "        else:",
+     "            a = L[(i - 1) * W + j]; c = L[i * W + j - 1]",
+     "            L[i * W + j] = a",
+     "            if c > a: L[i * W + j] = c",
+     "        if L[i * W + j] > best: best = L[i * W + j]",
+     "rec(L[6 * W + 7])",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "16": "lcs-recurrence"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4",
+    "correct": true
+   },
+   {
+    "text": "1",
+    "misconception": "lcs-mismatch-wrong",
+    "whyWrong": "On a mismatch the table must take the max of the left and upper cells."
+   },
+   {
+    "text": "2",
+    "misconception": "lcs-substring-confused",
+    "whyWrong": "A subsequence may skip characters; the longest common SUBSTRING is shorter."
+   },
+   {
+    "text": "5",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "GTAB is a longest common subsequence: 4."
+ },
+ {
+  "id": "lcs-017",
+  "subconcepts": [
+   "subsequence-vs-substring"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "A = ABCXYZAB, B = XYZABC. The same loops, but a mismatch RESETS the cell to 0 and the maximum cell is printed: the longest common SUBSTRING. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string A = \"ABCXYZAB\";",
+     "std::string B = \"XYZABC\";",
+     "int L[63];",
+     "std::string out;",
+     "void pr(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int W = 7;",
+     "    int best = 0;",
+     "    for (int i = 1; i <= 8; i++) {",
+     "        for (int j = 1; j <= 6; j++) {",
+     "            if (A[i - 1] == B[j - 1]) {",
+     "                L[i * W + j] = L[(i - 1) * W + j - 1] + 1;",
+     "            } else {",
+     "                L[i * W + j] = 0;",
+     "            }",
+     "            if (L[i * W + j] > best) best = L[i * W + j];",
+     "        }",
+     "    }",
+     "    pr(best);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "subsequence-vs-substring"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static char[] A = \"ABCXYZAB\".toCharArray();",
+     "    static char[] B = \"XYZABC\".toCharArray();",
+     "    static int[] L = new int[63];",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void pr(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int W = 7;",
+     "        int best = 0;",
+     "        for (int i = 1; i <= 8; i++) {",
+     "            for (int j = 1; j <= 6; j++) {",
+     "                if (A[i - 1] == B[j - 1]) {",
+     "                    L[i * W + j] = L[(i - 1) * W + j - 1] + 1;",
+     "                } else {",
+     "                    L[i * W + j] = 0;",
+     "                }",
+     "                if (L[i * W + j] > best) best = L[i * W + j];",
+     "            }",
+     "        }",
+     "        pr(best);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "15": "subsequence-vs-substring"
+    }
+   },
+   "python": {
+    "code": [
+     "A = 'ABCXYZAB'",
+     "B = 'XYZABC'",
+     "L = [0] * 63",
+     "out = []",
+     "",
+     "",
+     "def pr(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "W = 7",
+     "best = 0",
+     "for i in range(1, 8 + 1):",
+     "    for j in range(1, 6 + 1):",
+     "        if A[i - 1] == B[j - 1]:",
+     "            L[i * W + j] = L[(i - 1) * W + j - 1] + 1",
+     "        else:",
+     "            L[i * W + j] = 0",
+     "        if L[i * W + j] > best: best = L[i * W + j]",
+     "pr(best)",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "18": "subsequence-vs-substring"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5",
+    "correct": true
+   },
+   {
+    "text": "3",
+    "misconception": "lcs-substring-confused",
+    "whyWrong": "XYZAB is 5 characters long and contiguous in both."
+   },
+   {
+    "text": "8",
+    "misconception": "lcs-substring-confused",
+    "whyWrong": "B has only 6 characters."
+   },
+   {
+    "text": "6",
+    "misconception": "concept-confusion",
+    "whyWrong": "Step through the increments again: one value is off by one."
+   }
+  ],
+  "explanation": "XYZAB appears contiguously in both: 5."
+ },
+ {
+  "id": "lcs-018",
+  "subconcepts": [
+   "lcs-table-fill"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "A = ABC, B = AC. After the table is filled, the last row L[3][0 … 2] is printed. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string A = \"ABC\";",
+     "std::string B = \"AC\";",
+     "int L[12];",
+     "std::string out;",
+     "void write(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int W = 3;",
+     "    int best = 0;",
+     "    for (int i = 1; i <= 3; i++) {",
+     "        for (int j = 1; j <= 2; j++) {",
+     "            if (A[i - 1] == B[j - 1]) {",
+     "                L[i * W + j] = L[(i - 1) * W + j - 1] + 1;",
+     "            } else {",
+     "                int a = L[(i - 1) * W + j], c = L[i * W + j - 1];",
+     "                L[i * W + j] = a;",
+     "                if (c > a) L[i * W + j] = c;",
+     "            }",
+     "            if (L[i * W + j] > best) best = L[i * W + j];",
+     "        }",
+     "    }",
+     "    for (int j = 0; j <= 2; j++) write(L[3 * W + j]);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "lcs-table-fill"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static char[] A = \"ABC\".toCharArray();",
+     "    static char[] B = \"AC\".toCharArray();",
+     "    static int[] L = new int[12];",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void write(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int W = 3;",
+     "        int best = 0;",
+     "        for (int i = 1; i <= 3; i++) {",
+     "            for (int j = 1; j <= 2; j++) {",
+     "                if (A[i - 1] == B[j - 1]) {",
+     "                    L[i * W + j] = L[(i - 1) * W + j - 1] + 1;",
+     "                } else {",
+     "                    int a = L[(i - 1) * W + j], c = L[i * W + j - 1];",
+     "                    L[i * W + j] = a;",
+     "                    if (c > a) L[i * W + j] = c;",
+     "                }",
+     "                if (L[i * W + j] > best) best = L[i * W + j];",
+     "            }",
+     "        }",
+     "        for (int j = 0; j <= 2; j++) write(L[3 * W + j]);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "16": "lcs-table-fill"
+    }
+   },
+   "python": {
+    "code": [
+     "A = 'ABC'",
+     "B = 'AC'",
+     "L = [0] * 12",
+     "out = []",
+     "",
+     "",
+     "def write(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "W = 3",
+     "best = 0",
+     "for i in range(1, 3 + 1):",
+     "    for j in range(1, 2 + 1):",
+     "        if A[i - 1] == B[j - 1]:",
+     "            L[i * W + j] = L[(i - 1) * W + j - 1] + 1",
+     "        else:",
+     "            a = L[(i - 1) * W + j]; c = L[i * W + j - 1]",
+     "            L[i * W + j] = a",
+     "            if c > a: L[i * W + j] = c",
+     "        if L[i * W + j] > best: best = L[i * W + j]",
+     "for j in range(0, 2 + 1): write(L[3 * W + j])",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "19": "lcs-table-fill"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0 1 2",
+    "correct": true
+   },
+   {
+    "text": "0 1 1",
+    "misconception": "lcs-mismatch-wrong",
+    "whyWrong": "ABC and AC share A and C: 2."
+   },
+   {
+    "text": "1 1 2",
+    "misconception": "lcs-index-offset",
+    "whyWrong": "Column 0 is the empty prefix of B, so 0."
+   },
+   {
+    "text": "0 2 2",
+    "misconception": "lcs-index-offset",
+    "whyWrong": "Against just A the LCS is 1."
+   }
+  ],
+  "explanation": "Row 3 (all of ABC) against prefixes \"\", A, AC: 0 1 2."
+ },
+ {
+  "id": "lcs-019",
+  "subconcepts": [
+   "lcs-recurrence"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "A = HELLO, B = \"\" is not allowed here; instead B = XYZ (no common letters). What is the LCS length?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string A = \"HELLO\";",
+     "std::string B = \"XYZ\";",
+     "int L[24];",
+     "std::string out;",
+     "void keep(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int W = 4;",
+     "    int best = 0;",
+     "    for (int i = 1; i <= 5; i++) {",
+     "        for (int j = 1; j <= 3; j++) {",
+     "            if (A[i - 1] == B[j - 1]) {",
+     "                L[i * W + j] = L[(i - 1) * W + j - 1] + 1;",
+     "            } else {",
+     "                int a = L[(i - 1) * W + j], c = L[i * W + j - 1];",
+     "                L[i * W + j] = a;",
+     "                if (c > a) L[i * W + j] = c;",
+     "            }",
+     "            if (L[i * W + j] > best) best = L[i * W + j];",
+     "        }",
+     "    }",
+     "    keep(L[5 * W + 3]);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "lcs-recurrence"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static char[] A = \"HELLO\".toCharArray();",
+     "    static char[] B = \"XYZ\".toCharArray();",
+     "    static int[] L = new int[24];",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void keep(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int W = 4;",
+     "        int best = 0;",
+     "        for (int i = 1; i <= 5; i++) {",
+     "            for (int j = 1; j <= 3; j++) {",
+     "                if (A[i - 1] == B[j - 1]) {",
+     "                    L[i * W + j] = L[(i - 1) * W + j - 1] + 1;",
+     "                } else {",
+     "                    int a = L[(i - 1) * W + j], c = L[i * W + j - 1];",
+     "                    L[i * W + j] = a;",
+     "                    if (c > a) L[i * W + j] = c;",
+     "                }",
+     "                if (L[i * W + j] > best) best = L[i * W + j];",
+     "            }",
+     "        }",
+     "        keep(L[5 * W + 3]);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "lcs-recurrence"
+    }
+   },
+   "python": {
+    "code": [
+     "A = 'HELLO'",
+     "B = 'XYZ'",
+     "L = [0] * 24",
+     "out = []",
+     "",
+     "",
+     "def keep(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "W = 4",
+     "best = 0",
+     "for i in range(1, 5 + 1):",
+     "    for j in range(1, 3 + 1):",
+     "        if A[i - 1] == B[j - 1]:",
+     "            L[i * W + j] = L[(i - 1) * W + j - 1] + 1",
+     "        else:",
+     "            a = L[(i - 1) * W + j]; c = L[i * W + j - 1]",
+     "            L[i * W + j] = a",
+     "            if c > a: L[i * W + j] = c",
+     "        if L[i * W + j] > best: best = L[i * W + j]",
+     "keep(L[5 * W + 3])",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "15": "lcs-recurrence"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0",
+    "correct": true
+   },
+   {
+    "text": "3",
+    "misconception": "lcs-substring-confused",
+    "whyWrong": "XYZ shares no letter with HELLO."
+   },
+   {
+    "text": "5",
+    "misconception": "lcs-substring-confused",
+    "whyWrong": "A common subsequence needs equal characters."
+   },
+   {
+    "text": "1",
+    "misconception": "lcs-mismatch-wrong",
+    "whyWrong": "Mismatches never add to the length."
+   }
+  ],
+  "explanation": "No character is shared: 0."
+ },
+ {
+  "id": "lcs-020",
+  "subconcepts": [
+   "lcs-recurrence"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "LCS(AGGTAB, GXTXAYB) should be 4, but the program prints 5. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string A = \"AGGTAB\";",
+     "std::string B = \"GXTXAYB\";",
+     "int L[56];",
+     "std::string out;",
+     "void tell(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int W = 8;",
+     "    int best = 0;",
+     "    for (int i = 1; i <= 6; i++) {",
+     "        for (int j = 1; j <= 7; j++) {",
+     "            if (A[i - 1] == B[j - 1]) {",
+     "                L[i * W + j] = L[(i - 1) * W + j] + 1;",
+     "            } else {",
+     "                int a = L[(i - 1) * W + j], c = L[i * W + j - 1];",
+     "                L[i * W + j] = a;",
+     "                if (c > a) L[i * W + j] = c;",
+     "            }",
+     "            if (L[i * W + j] > best) best = L[i * W + j];",
+     "        }",
+     "    }",
+     "    tell(L[6 * W + 7]);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "lcs-recurrence"
+    },
+    "bugLine": 14
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static char[] A = \"AGGTAB\".toCharArray();",
+     "    static char[] B = \"GXTXAYB\".toCharArray();",
+     "    static int[] L = new int[56];",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void tell(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int W = 8;",
+     "        int best = 0;",
+     "        for (int i = 1; i <= 6; i++) {",
+     "            for (int j = 1; j <= 7; j++) {",
+     "                if (A[i - 1] == B[j - 1]) {",
+     "                    L[i * W + j] = L[(i - 1) * W + j] + 1;",
+     "                } else {",
+     "                    int a = L[(i - 1) * W + j], c = L[i * W + j - 1];",
+     "                    L[i * W + j] = a;",
+     "                    if (c > a) L[i * W + j] = c;",
+     "                }",
+     "                if (L[i * W + j] > best) best = L[i * W + j];",
+     "            }",
+     "        }",
+     "        tell(L[6 * W + 7]);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "lcs-recurrence"
+    },
+    "bugLine": 13
+   },
+   "python": {
+    "code": [
+     "A = 'AGGTAB'",
+     "B = 'GXTXAYB'",
+     "L = [0] * 56",
+     "out = []",
+     "",
+     "",
+     "def tell(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "W = 8",
+     "best = 0",
+     "for i in range(1, 6 + 1):",
+     "    for j in range(1, 7 + 1):",
+     "        if A[i - 1] == B[j - 1]:",
+     "            L[i * W + j] = L[(i - 1) * W + j] + 1",
+     "        else:",
+     "            a = L[(i - 1) * W + j]; c = L[i * W + j - 1]",
+     "            L[i * W + j] = a",
+     "            if c > a: L[i * W + j] = c",
+     "        if L[i * W + j] > best: best = L[i * W + j]",
+     "tell(L[6 * W + 7])",
+     "print(\" \".join(out))"
+    ],
+    "lineTags": {
+     "16": "lcs-recurrence"
+    },
+    "bugLine": 16
+   }
+  },
+  "options": [
+   {
+    "text": "On a match the value must come from the DIAGONAL cell L[i − 1][j − 1]; using L[i − 1][j] can count one character twice",
+    "correct": true
+   },
+   {
+    "text": "The mismatch case must add 1",
+    "misconception": "lcs-mismatch-wrong",
+    "whyWrong": "A mismatch adds nothing."
+   },
+   {
+    "text": "The loops must start at 0",
+    "misconception": "lcs-index-offset",
+    "whyWrong": "Row and column 0 are the empty prefixes."
+   },
+   {
+    "text": "best must be printed instead",
+    "misconception": "lcs-substring-confused",
+    "whyWrong": "The bottom-right cell is the LCS length."
+   }
+  ],
+  "explanation": "Match: diagonal + 1. Mismatch: max(up, left).",
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "4",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string A = \"AGGTAB\";",
+     "std::string B = \"GXTXAYB\";",
+     "int L[56];",
+     "std::string out;",
+     "void tell(int x) { out += (out.empty() ? \"\" : \" \") + std::to_string(x); }",
+     "int main() {",
+     "    int W = 8;",
+     "    int best = 0;",
+     "    for (int i = 1; i <= 6; i++) {",
+     "        for (int j = 1; j <= 7; j++) {",
+     "            if (A[i - 1] == B[j - 1]) {",
+     "                L[i * W + j] = L[(i - 1) * W + j - 1] + 1;",
+     "            } else {",
+     "                int a = L[(i - 1) * W + j], c = L[i * W + j - 1];",
+     "                L[i * W + j] = a;",
+     "                if (c > a) L[i * W + j] = c;",
+     "            }",
+     "            if (L[i * W + j] > best) best = L[i * W + j];",
+     "        }",
+     "    }",
+     "    tell(L[6 * W + 7]);",
+     "    std::cout << out << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "java": [
+     "public class Main {",
+     "    static char[] A = \"AGGTAB\".toCharArray();",
+     "    static char[] B = \"GXTXAYB\".toCharArray();",
+     "    static int[] L = new int[56];",
+     "    static StringBuilder sb = new StringBuilder();",
+     "    static void tell(int x) { sb.append(sb.length() > 0 ? \" \" : \"\").append(x); }",
+     "    public static void main(String[] args) {",
+     "        int W = 8;",
+     "        int best = 0;",
+     "        for (int i = 1; i <= 6; i++) {",
+     "            for (int j = 1; j <= 7; j++) {",
+     "                if (A[i - 1] == B[j - 1]) {",
+     "                    L[i * W + j] = L[(i - 1) * W + j - 1] + 1;",
+     "                } else {",
+     "                    int a = L[(i - 1) * W + j], c = L[i * W + j - 1];",
+     "                    L[i * W + j] = a;",
+     "                    if (c > a) L[i * W + j] = c;",
+     "                }",
+     "                if (L[i * W + j] > best) best = L[i * W + j];",
+     "            }",
+     "        }",
+     "        tell(L[6 * W + 7]);",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "A = 'AGGTAB'",
+     "B = 'GXTXAYB'",
+     "L = [0] * 56",
+     "out = []",
+     "",
+     "",
+     "def tell(x):",
+     "    out.append(str(x))",
+     "",
+     "",
+     "W = 8",
+     "best = 0",
+     "for i in range(1, 6 + 1):",
+     "    for j in range(1, 7 + 1):",
+     "        if A[i - 1] == B[j - 1]:",
+     "            L[i * W + j] = L[(i - 1) * W + j - 1] + 1",
+     "        else:",
+     "            a = L[(i - 1) * W + j]; c = L[i * W + j - 1]",
+     "            L[i * W + j] = a",
+     "            if c > a: L[i * W + j] = c",
+     "        if L[i * W + j] > best: best = L[i * W + j]",
+     "tell(L[6 * W + 7])",
+     "print(\" \".join(out))"
+    ]
+   }
+  }
+ }
+]

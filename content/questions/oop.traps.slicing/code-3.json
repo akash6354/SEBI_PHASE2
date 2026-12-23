@@ -1,0 +1,265 @@
+[
+ {
+  "id": "tsl-011",
+  "subconcepts": [
+   "object-slicing"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "C++: Item make() { Book b; return b; } — the function's return type is Item (by value). What does make().kind() print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Item {",
+     "    int base = 0;",
+     "    virtual std::string kind() const { return \"Item\"; }",
+     "    virtual ~Item() = default;",
+     "};",
+     "",
+     "struct Book : Item {",
+     "    int pages = 0;",
+     "    std::string kind() const override { return \"Book\"; }",
+     "};",
+     "",
+     "Item make() {",
+     "    Book b;",
+     "    return b;",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << make().kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "object-slicing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Item",
+    "correct": true
+   },
+   {
+    "text": "Book",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Returning by value as Item copies only the Item part."
+   },
+   {
+    "text": "ItemBook",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "One name is printed."
+   },
+   {
+    "text": "It does not compile",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "A Book converts to Item."
+   }
+  ],
+  "explanation": "The returned object is an Item: Item.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsl-012",
+  "subconcepts": [
+   "object-slicing",
+   "avoid-slicing-reference"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "C++: Book a, b; a.base = 10; a.pages = 1; b.base = 20; b.pages = 2; Item& ra = a; ra = b; (assignment through a BASE reference). What do a.base and a.pages print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Item {",
+     "    int base = 0;",
+     "    virtual std::string kind() const { return \"Item\"; }",
+     "    virtual ~Item() = default;",
+     "};",
+     "",
+     "struct Book : Item {",
+     "    int pages = 0;",
+     "    std::string kind() const override { return \"Book\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Book a, b;",
+     "    a.base = 10;",
+     "    a.pages = 1;",
+     "    b.base = 20;",
+     "    b.pages = 2;",
+     "    Item& ra = a;",
+     "    ra = b;",
+     "    std::cout << a.base << \" \" << a.pages << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "object-slicing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "20 1",
+    "correct": true
+   },
+   {
+    "text": "20 2",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Item's assignment operator copies only the Item part."
+   },
+   {
+    "text": "10 1",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "a.base IS overwritten through the reference."
+   },
+   {
+    "text": "10 2",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "It is the other way round."
+   }
+  ],
+  "explanation": "Partial assignment: base copied, pages untouched: 20 1.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsl-013",
+  "subconcepts": [
+   "avoid-slicing-reference"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "C++: std::vector<const Item*> v; v.push_back(&book); v.push_back(&item); each v[i]->kind() is printed. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Item {",
+     "    int base = 0;",
+     "    virtual std::string kind() const { return \"Item\"; }",
+     "    virtual ~Item() = default;",
+     "};",
+     "",
+     "struct Book : Item {",
+     "    int pages = 0;",
+     "    std::string kind() const override { return \"Book\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Book book;",
+     "    Item item;",
+     "    std::vector<const Item*> v;",
+     "    v.push_back(&book);",
+     "    v.push_back(&item);",
+     "    std::cout << v[0]->kind() << \" \" << v[1]->kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "19": "avoid-slicing-reference"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Book Item",
+    "correct": true
+   },
+   {
+    "text": "Item Item",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Pointers do not copy the objects, so no slicing happens."
+   },
+   {
+    "text": "Book Book",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "The second pointer refers to a real Item."
+   },
+   {
+    "text": "Item Book",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "The order of push_back is book, item."
+   }
+  ],
+  "explanation": "Containers of pointers keep the dynamic type: Book Item.",
+  "watchedVars": []
+ },
+ {
+  "id": "tsl-014",
+  "subconcepts": [
+   "slicing-by-value-param",
+   "avoid-slicing-reference"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "C++: std::vector<Book> books(2); the elements are visited once with for (Item it : books) and once with for (const Item& it : books), printing it.kind() each time. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Item {",
+     "    int base = 0;",
+     "    virtual std::string kind() const { return \"Item\"; }",
+     "    virtual ~Item() = default;",
+     "};",
+     "",
+     "struct Book : Item {",
+     "    int pages = 0;",
+     "    std::string kind() const override { return \"Book\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    std::vector<Book> books(2);",
+     "    for (Item it : books) std::cout << it.kind();",
+     "    std::cout << \" \";",
+     "    for (const Item& it : books) std::cout << it.kind();",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "slicing-by-value-param"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "ItemItem BookBook",
+    "correct": true
+   },
+   {
+    "text": "BookBook BookBook",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "A loop variable of type Item (by value) receives a sliced COPY of each Book."
+   },
+   {
+    "text": "ItemItem ItemItem",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "A reference loop variable binds to the Book itself."
+   },
+   {
+    "text": "BookBook ItemItem",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "It is the other way round."
+   }
+  ],
+  "explanation": "Loop by reference to keep the dynamic type: ItemItem BookBook.",
+  "watchedVars": []
+ }
+]

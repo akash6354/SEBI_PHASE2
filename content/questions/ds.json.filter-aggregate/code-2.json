@@ -1,0 +1,329 @@
+[
+ {
+  "id": "jf-009",
+  "subconcepts": [
+   "json-filter"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Python: Transactions JSON (id, acct, amt): (1, A, 500), (2, B, 250), (3, A, 750), (4, C, 250), (5, B, 100). What does print(*[t['id'] for t in tx if t['amt'] >= 250]) show?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "tx = json.loads('[{\"id\": 1, \"acct\": \"A\", \"amt\": 500}, {\"id\": 2, \"acct\": \"B\", \"amt\": 250}, {\"id\": 3, \"acct\": \"A\", \"amt\": 750}, {\"id\": 4, \"acct\": \"C\", \"amt\": 250}, {\"id\": 5, \"acct\": \"B\", \"amt\": 100}]')",
+     "print(*[t['id'] for t in tx if t['amt'] >= 250])"
+    ],
+    "lineTags": {
+     "4": "json-filter"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 3 4",
+    "correct": true
+   },
+   {
+    "text": "1 3",
+    "misconception": "json-filter-boundary",
+    "whyWrong": ">= 250 includes the two transactions of exactly 250."
+   },
+   {
+    "text": "1 2 3 4 5",
+    "misconception": "json-filter-boundary",
+    "whyWrong": "Transaction 5 is only 100."
+   },
+   {
+    "text": "500 250 750 250",
+    "misconception": "json-field-confused",
+    "whyWrong": "The ids are printed, not the amounts."
+   }
+  ],
+  "explanation": "Amounts 500, 250, 750, 250 pass: 1 2 3 4.",
+  "watchedVars": []
+ },
+ {
+  "id": "jf-010",
+  "subconcepts": [
+   "json-group-aggregate"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: Transactions JSON (id, acct, amt): (1, A, 500), (2, B, 250), (3, A, 750), (4, C, 250), (5, B, 100). Totals per account are accumulated in a dict (first-seen order) and printed as acct=total. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "tx = json.loads('[{\"id\": 1, \"acct\": \"A\", \"amt\": 500}, {\"id\": 2, \"acct\": \"B\", \"amt\": 250}, {\"id\": 3, \"acct\": \"A\", \"amt\": 750}, {\"id\": 4, \"acct\": \"C\", \"amt\": 250}, {\"id\": 5, \"acct\": \"B\", \"amt\": 100}]')",
+     "tot = {}",
+     "for t in tx:",
+     "    tot[t['acct']] = tot.get(t['acct'], 0) + t['amt']",
+     "print(*[f'{k}={v}' for k, v in tot.items()])"
+    ],
+    "lineTags": {
+     "6": "json-group-aggregate"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "A=1250 B=350 C=250",
+    "correct": true
+   },
+   {
+    "text": "A=750 B=100 C=250",
+    "misconception": "json-overwrite-not-accumulate",
+    "whyWrong": "Each amount is ADDED to the running total, not overwritten."
+   },
+   {
+    "text": "A=2 B=2 C=1",
+    "misconception": "json-sum-vs-count",
+    "whyWrong": "The amounts are summed, not counted."
+   },
+   {
+    "text": "B=350 A=1250 C=250",
+    "misconception": "json-dict-order-wrong",
+    "whyWrong": "Dicts keep the order in which keys were first inserted."
+   }
+  ],
+  "explanation": "A: 500 + 750, B: 250 + 100, C: 250: A=1250 B=350 C=250.",
+  "watchedVars": []
+ },
+ {
+  "id": "jf-011",
+  "subconcepts": [
+   "json-count-distinct"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Python: Login events JSON (u, city): (ravi, Pune), (asha, Agra), (ravi, Pune), (joy, Pune). What does print(len(ev), len({e['u'] for e in ev}), len({e['city'] for e in ev})) show?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "ev = json.loads('[{\"u\": \"ravi\", \"city\": \"Pune\"}, {\"u\": \"asha\", \"city\": \"Agra\"}, {\"u\": \"ravi\", \"city\": \"Pune\"}, {\"u\": \"joy\", \"city\": \"Pune\"}]')",
+     "users = {e['u'] for e in ev}",
+     "cities = {e['city'] for e in ev}",
+     "print(len(ev), len(users), len(cities))"
+    ],
+    "lineTags": {
+     "4": "json-count-distinct"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 3 2",
+    "correct": true
+   },
+   {
+    "text": "4 4 4",
+    "misconception": "json-count-distinct-wrong",
+    "whyWrong": "A set keeps each distinct value once."
+   },
+   {
+    "text": "4 3 3",
+    "misconception": "json-count-distinct-wrong",
+    "whyWrong": "Only Pune and Agra appear as cities."
+   },
+   {
+    "text": "3 3 2",
+    "misconception": "json-count-distinct-wrong",
+    "whyWrong": "There are four events in the list."
+   }
+  ],
+  "explanation": "4 events, 3 distinct users (ravi twice), 2 distinct cities: 4 3 2.",
+  "watchedVars": []
+ },
+ {
+  "id": "jf-012",
+  "subconcepts": [
+   "json-sort-by-key"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: Transactions JSON (id, acct, amt): (1, A, 500), (2, B, 250), (3, A, 750), (4, C, 250), (5, B, 100). sorted by amt DESCENDING (stable sort; ties keep their order), ids printed. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "tx = json.loads('[{\"id\": 1, \"acct\": \"A\", \"amt\": 500}, {\"id\": 2, \"acct\": \"B\", \"amt\": 250}, {\"id\": 3, \"acct\": \"A\", \"amt\": 750}, {\"id\": 4, \"acct\": \"C\", \"amt\": 250}, {\"id\": 5, \"acct\": \"B\", \"amt\": 100}]')",
+     "s = sorted(tx, key=lambda t: t['amt'], reverse=True)",
+     "print(*[t['id'] for t in s])"
+    ],
+    "lineTags": {
+     "4": "json-sort-by-key"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 1 2 4 5",
+    "correct": true
+   },
+   {
+    "text": "5 2 4 1 3",
+    "misconception": "json-sort-direction",
+    "whyWrong": "reverse=True sorts from the largest amount down."
+   },
+   {
+    "text": "3 1 4 2 5",
+    "misconception": "json-sort-tie-order",
+    "whyWrong": "Python's sort is stable, so ids 2 and 4 (both 250) keep their order even with reverse=True."
+   },
+   {
+    "text": "1 2 3 4 5",
+    "misconception": "json-sort-direction",
+    "whyWrong": "The list is reordered by amount."
+   }
+  ],
+  "explanation": "750, 500, 250, 250, 100 with the tie kept in input order: 3 1 2 4 5.",
+  "watchedVars": []
+ },
+ {
+  "id": "jf-013",
+  "subconcepts": [
+   "json-join"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Python: Transactions JSON (id, acct, amt): (1, A, 500), (2, B, 250), (3, A, 750), (4, C, 250), (5, B, 100). Account names come from a second JSON list: A = Asha, B = Bilal (no entry for C). A lookup dict joins them; missing names become '?'. What is printed for the three largest transactions (by amt, descending)?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "tx = json.loads('[{\"id\": 1, \"acct\": \"A\", \"amt\": 500}, {\"id\": 2, \"acct\": \"B\", \"amt\": 250}, {\"id\": 3, \"acct\": \"A\", \"amt\": 750}, {\"id\": 4, \"acct\": \"C\", \"amt\": 250}, {\"id\": 5, \"acct\": \"B\", \"amt\": 100}]')",
+     "names = {n['acct']: n['name'] for n in json.loads('[{\"acct\": \"A\", \"name\": \"Asha\"}, {\"acct\": \"B\", \"name\": \"Bilal\"}]')}",
+     "top = sorted(tx, key=lambda t: t['amt'], reverse=True)[:3]",
+     "print(*[names.get(t['acct'], '?') for t in top])"
+    ],
+    "lineTags": {
+     "4": "json-join"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Asha Asha Bilal",
+    "correct": true
+   },
+   {
+    "text": "Asha Asha ?",
+    "misconception": "json-sort-tie-order",
+    "whyWrong": "The stable sort keeps B's 250 (id 2) before C's 250 (id 4)."
+   },
+   {
+    "text": "A A B",
+    "misconception": "json-join-skipped",
+    "whyWrong": "The join replaces the account by its name."
+   },
+   {
+    "text": "Bilal Asha Asha",
+    "misconception": "json-sort-direction",
+    "whyWrong": "The largest amounts come first."
+   }
+  ],
+  "explanation": "Top three: 750 (A), 500 (A), 250 (B, id 2 before id 4): Asha Asha Bilal.",
+  "watchedVars": []
+ },
+ {
+  "id": "jf-014",
+  "subconcepts": [
+   "json-group-aggregate"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: Transactions JSON (id, acct, amt): (1, A, 500), (2, B, 250), (3, A, 750), (4, C, 250), (5, B, 100). The program prints the number of transactions per account and the average amount of account B (integer division). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "tx = json.loads('[{\"id\": 1, \"acct\": \"A\", \"amt\": 500}, {\"id\": 2, \"acct\": \"B\", \"amt\": 250}, {\"id\": 3, \"acct\": \"A\", \"amt\": 750}, {\"id\": 4, \"acct\": \"C\", \"amt\": 250}, {\"id\": 5, \"acct\": \"B\", \"amt\": 100}]')",
+     "cnt = {}",
+     "for t in tx:",
+     "    cnt[t['acct']] = cnt.get(t['acct'], 0) + 1",
+     "b = [t['amt'] for t in tx if t['acct'] == 'B']",
+     "print(cnt['A'], cnt['B'], cnt['C'], sum(b) // len(b))"
+    ],
+    "lineTags": {
+     "6": "json-group-aggregate"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 2 1 175",
+    "correct": true
+   },
+   {
+    "text": "1250 350 250 175",
+    "misconception": "json-sum-vs-count",
+    "whyWrong": "cnt counts transactions; it does not add amounts."
+   },
+   {
+    "text": "2 2 1 350",
+    "misconception": "json-sum-vs-count",
+    "whyWrong": "The average divides the sum 350 by the count 2."
+   },
+   {
+    "text": "1 1 1 175",
+    "misconception": "json-overwrite-not-accumulate",
+    "whyWrong": "+ 1 accumulates; repeated accounts are counted twice."
+   }
+  ],
+  "explanation": "Counts 2, 2, 1; B's average (250 + 100) // 2: 2 2 1 175.",
+  "watchedVars": []
+ },
+ {
+  "id": "jf-015",
+  "subconcepts": [
+   "json-filter"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: Transactions JSON (id, acct, amt): (1, A, 500), (2, B, 250), (3, A, 750), (4, C, 250), (5, B, 100). Filter with BOTH conditions: acct is A or B, and amt < 500. What does print(*[t['id'] for t in tx if t['acct'] in ('A', 'B') and t['amt'] < 500]) show?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "tx = json.loads('[{\"id\": 1, \"acct\": \"A\", \"amt\": 500}, {\"id\": 2, \"acct\": \"B\", \"amt\": 250}, {\"id\": 3, \"acct\": \"A\", \"amt\": 750}, {\"id\": 4, \"acct\": \"C\", \"amt\": 250}, {\"id\": 5, \"acct\": \"B\", \"amt\": 100}]')",
+     "print(*[t['id'] for t in tx if t['acct'] in ('A', 'B') and t['amt'] < 500])"
+    ],
+    "lineTags": {
+     "4": "json-filter"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 5",
+    "correct": true
+   },
+   {
+    "text": "1 2 5",
+    "misconception": "json-filter-boundary",
+    "whyWrong": "500 is not < 500, so id 1 is excluded."
+   },
+   {
+    "text": "2 4 5",
+    "misconception": "json-field-confused",
+    "whyWrong": "Account C is excluded."
+   },
+   {
+    "text": "2",
+    "misconception": "json-filter-boundary",
+    "whyWrong": "Transaction 5 (B, 100) also qualifies."
+   }
+  ],
+  "explanation": "B's 250 and 100 pass; A's amounts are 500 and 750: 2 5.",
+  "watchedVars": []
+ }
+]
