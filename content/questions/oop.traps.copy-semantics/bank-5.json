@@ -1,0 +1,2103 @@
+[
+ {
+  "id": "tcs-020",
+  "subconcepts": [
+   "shallow-copy-object",
+   "deep-copy-object"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "a = [[1, 2], [3]] is copied shallowly (Python list(a); Java new ArrayList<>(a)) and deeply (Python copy.deepcopy; Java a new list of copied rows). Then a[0] gets 9 appended and a gets a new row [4]. What is printed (shallow, then deep)?",
+  "variants": {
+   "python": {
+    "code": [
+     "import copy",
+     "",
+     "a = [[1, 2], [3]]",
+     "s = list(a)",
+     "d = copy.deepcopy(a)",
+     "a[0].append(9)",
+     "a.append([4])",
+     "print(s, d)"
+    ],
+    "lineTags": {
+     "4": "shallow-copy-object"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) throws Exception {",
+     "        List<List<Integer>> a = new ArrayList<>();",
+     "        a.add(new ArrayList<>(List.of(1, 2)));",
+     "        a.add(new ArrayList<>(List.of(3)));",
+     "        List<List<Integer>> s = new ArrayList<>(a);",
+     "        List<List<Integer>> d = new ArrayList<>();",
+     "        for (List<Integer> row : a) d.add(new ArrayList<>(row));",
+     "        a.get(0).add(9);",
+     "        a.add(new ArrayList<>(List.of(4)));",
+     "        System.out.println(s + \" \" + d);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "shallow-copy-object"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[[1, 2, 9], [3]] [[1, 2], [3]]",
+    "correct": true
+   },
+   {
+    "text": "[[1, 2], [3]] [[1, 2], [3]]",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "A shallow copy shares the inner rows, so the 9 appended to a[0] shows up in s."
+   },
+   {
+    "text": "[[1, 2, 9], [3], [4]] [[1, 2], [3]]",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "The shallow copy is a NEW outer list: appending [4] to a does not change it."
+   },
+   {
+    "text": "[[1, 2, 9], [3]] [[1, 2, 9], [3]]",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "The deep copy has its own rows."
+   }
+  ],
+  "explanation": "Shallow: new outer list, shared inner lists. Deep: everything new: [[1, 2, 9], [3]] [[1, 2], [3]]."
+ },
+ {
+  "id": "tcs-021",
+  "subconcepts": [
+   "shallow-copy-object"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "y is another name for x, while z is a copy (Python x[:], Java x.clone(), C++ std::vector copy). Then y[0] = 9. What is printed (x[0], z[0])?",
+  "variants": {
+   "python": {
+    "code": [
+     "x = [1, 2]",
+     "y = x",
+     "z = x[:]",
+     "y[0] = 9",
+     "print(x[0], z[0])"
+    ],
+    "lineTags": {
+     "2": "shallow-copy-object"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) throws Exception {",
+     "        int[] x = {1, 2};",
+     "        int[] y = x;",
+     "        int[] z = x.clone();",
+     "        y[0] = 9;",
+     "        System.out.println(x[0] + \" \" + z[0]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "shallow-copy-object"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int main() {",
+     "    std::vector<int> x = {1, 2};",
+     "    std::vector<int>& y = x;",
+     "    std::vector<int> z = x;",
+     "    y[0] = 9;",
+     "    std::cout << x[0] << \" \" << z[0] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "shallow-copy-object"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "9 1",
+    "correct": true
+   },
+   {
+    "text": "1 1",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "y is the same list as x, so y[0] = 9 changes x."
+   },
+   {
+    "text": "9 9",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "z is a separate copy taken before the change."
+   },
+   {
+    "text": "1 9",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "It is x (through y) that changes, not z."
+   }
+  ],
+  "explanation": "Alias versus copy: 9 1."
+ },
+ {
+  "id": "tcs-022",
+  "subconcepts": [
+   "python-copy-module",
+   "shallow-copy-object"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Python: copy.copy(a) of an object holding a label and a list. Then the copy's label is reassigned and its list is appended to. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import copy",
+     "",
+     "",
+     "class Box:",
+     "    def __init__(self):",
+     "        self.label = 'a'",
+     "        self.items = [1]",
+     "",
+     "",
+     "a = Box()",
+     "b = copy.copy(a)",
+     "b.label = 'b'",
+     "b.items.append(2)",
+     "print(a.label, a.items, b.items is a.items)"
+    ],
+    "lineTags": {
+     "11": "python-copy-module"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "a [1, 2] True",
+    "correct": true
+   },
+   {
+    "text": "b [1, 2] True",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "b is a NEW object; assigning b.label rebinds only b's attribute."
+   },
+   {
+    "text": "a [1] False",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "copy.copy shares the list, so the append is visible through a."
+   },
+   {
+    "text": "a [1, 2] False",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "The two objects hold the SAME list object."
+   }
+  ],
+  "explanation": "copy.copy: new object, same attribute values (shared list): a [1, 2] True."
+ },
+ {
+  "id": "tcs-023",
+  "subconcepts": [
+   "java-clone-shallow"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Java: Box.clone() just calls super.clone(). The clone's int field and an element of its array field are changed. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class Box implements Cloneable {",
+     "        int n = 1;",
+     "        int[] data = {1, 2};",
+     "        @Override public Box clone() throws CloneNotSupportedException { return (Box) super.clone(); }",
+     "    }",
+     "    public static void main(String[] args) throws Exception {",
+     "        Box a = new Box();",
+     "        Box b = a.clone();",
+     "        b.n = 5;",
+     "        b.data[0] = 9;",
+     "        System.out.println(a.n + \" \" + a.data[0] + \" \" + (a.data == b.data));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "java-clone-shallow"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 9 true",
+    "correct": true
+   },
+   {
+    "text": "5 9 true",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "The int field is copied by value: changing b.n leaves a.n at 1."
+   },
+   {
+    "text": "1 1 false",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "super.clone() copies the array REFERENCE, so both share one array."
+   },
+   {
+    "text": "1 9 false",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "a.data and b.data are the same array object."
+   }
+  ],
+  "explanation": "Object.clone() is shallow: primitives copied, references shared: 1 9 true."
+ },
+ {
+  "id": "tcs-024",
+  "subconcepts": [
+   "default-copy-ctor-pointer"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "C++: S has a pointer member p (pointing at a global int) and a std::vector member v; it uses the compiler-generated copy constructor. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int storage = 1;",
+     "",
+     "struct S {",
+     "    int* p = &storage;",
+     "    std::vector<int> v{1};",
+     "};",
+     "",
+     "int main() {",
+     "    S a;",
+     "    S b = a;",
+     "    *b.p = 7;",
+     "    b.v.push_back(2);",
+     "    std::cout << *a.p << \" \" << a.v.size() << \" \" << (a.p == b.p) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "default-copy-ctor-pointer"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "7 1 1",
+    "correct": true
+   },
+   {
+    "text": "1 2 0",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "The default copy copies the POINTER, so both point at the same int."
+   },
+   {
+    "text": "7 2 1",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "std::vector copies its elements: b.v is separate."
+   },
+   {
+    "text": "1 1 0",
+    "misconception": "concept-confusion",
+    "whyWrong": "Copying a pointer does not copy what it points to."
+   }
+  ],
+  "explanation": "Member-wise copy: pointers alias, containers deep-copy: 7 1 1."
+ },
+ {
+  "id": "tcs-025",
+  "subconcepts": [
+   "shallow-copy-object"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "backup should keep the original order, so the program should print [3, 1, 2] [1, 2, 3], but prints [1, 2, 3] [1, 2, 3]. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "nums = [3, 1, 2]",
+     "backup = nums",
+     "nums.sort()",
+     "print(backup, nums)"
+    ],
+    "lineTags": {
+     "3": "shallow-copy-object"
+    },
+    "bugLine": 2
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) throws Exception {",
+     "        int[] nums = {3, 1, 2};",
+     "        int[] backup = nums;",
+     "        Arrays.sort(nums);",
+     "        System.out.println(Arrays.toString(backup) + \" \" + Arrays.toString(nums));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "shallow-copy-object"
+    },
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "[3, 1, 2] [1, 2, 3]",
+   "fixed": {
+    "python": [
+     "nums = [3, 1, 2]",
+     "backup = list(nums)",
+     "nums.sort()",
+     "print(backup, nums)"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) throws Exception {",
+     "        int[] nums = {3, 1, 2};",
+     "        int[] backup = nums.clone();",
+     "        Arrays.sort(nums);",
+     "        System.out.println(Arrays.toString(backup) + \" \" + Arrays.toString(nums));",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "backup = nums only creates a second name for the same list, so sorting nums sorts 'backup' too; a copy is needed",
+    "correct": true
+   },
+   {
+    "text": "sort must return a new list",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "list.sort() / Arrays.sort sort in place, which is fine once backup is a copy."
+   },
+   {
+    "text": "backup must be created after sorting",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "Then it would hold the sorted order."
+   },
+   {
+    "text": "Lists cannot be copied",
+    "misconception": "concept-confusion",
+    "whyWrong": "list(nums) or nums.clone() copies them."
+   }
+  ],
+  "explanation": "Assignment never copies a list or array."
+ },
+ {
+  "id": "tcs-026",
+  "subconcepts": [
+   "python-copy-module",
+   "deep-copy-object"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "Python: snap should keep the old member list, printing ['ana'], but the program prints ['ana', 'raj']. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import copy",
+     "",
+     "team = {'name': 'A', 'members': ['ana']}",
+     "snap = copy.copy(team)",
+     "team['members'].append('raj')",
+     "print(snap['members'])"
+    ],
+    "lineTags": {
+     "1": "python-copy-module"
+    },
+    "bugLine": 4
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "['ana']",
+   "fixed": {
+    "python": [
+     "import copy",
+     "",
+     "team = {'name': 'A', 'members': ['ana']}",
+     "snap = copy.deepcopy(team)",
+     "team['members'].append('raj')",
+     "print(snap['members'])"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "copy.copy makes a new dict whose 'members' value is the SAME list; the nested list needs copy.deepcopy",
+    "correct": true
+   },
+   {
+    "text": "dict keys cannot be copied",
+    "misconception": "concept-confusion",
+    "whyWrong": "Keys are fine; the nested value is shared."
+   },
+   {
+    "text": "append should be +",
+    "misconception": "concept-confusion",
+    "whyWrong": "+= would also mutate the shared list."
+   },
+   {
+    "text": "copy.copy already copies nested lists",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "It copies only one level."
+   }
+  ],
+  "explanation": "Shallow copies share nested mutable values."
+ },
+ {
+  "id": "tcs-027",
+  "subconcepts": [
+   "deep-copy-object",
+   "java-clone-shallow"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Java: b should be an independent copy of a's builders, so the program should print x x!, but prints x! x!. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) throws Exception {",
+     "        List<StringBuilder> a = new ArrayList<>(List.of(new StringBuilder(\"x\")));",
+     "        List<StringBuilder> b = new ArrayList<>();",
+     "        for (StringBuilder sb : a) b.add(sb);",
+     "        b.get(0).append(\"!\");",
+     "        System.out.println(a.get(0) + \" \" + b.get(0));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "deep-copy-object"
+    },
+    "bugLine": 7
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "x x!",
+   "fixed": {
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) throws Exception {",
+     "        List<StringBuilder> a = new ArrayList<>(List.of(new StringBuilder(\"x\")));",
+     "        List<StringBuilder> b = new ArrayList<>();",
+     "        for (StringBuilder sb : a) b.add(new StringBuilder(sb));",
+     "        b.get(0).append(\"!\");",
+     "        System.out.println(a.get(0) + \" \" + b.get(0));",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The loop adds the SAME StringBuilder objects to b; each element must be copied with new StringBuilder(sb)",
+    "correct": true
+   },
+   {
+    "text": "ArrayList does not support StringBuilder",
+    "misconception": "concept-confusion",
+    "whyWrong": "Any object type works."
+   },
+   {
+    "text": "append returns a new builder",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "StringBuilder.append mutates the builder."
+   },
+   {
+    "text": "b must be created with new ArrayList<>(a)",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "That is also shallow."
+   }
+  ],
+  "explanation": "A deep copy must copy each mutable element, not just the container."
+ },
+ {
+  "id": "tcs-028",
+  "subconcepts": [
+   "default-copy-ctor-pointer",
+   "deep-copy-object"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "C++: Buf's copy constructor should give each copy its own int, so the program should print 1 5, but prints 5 5. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Buf {",
+     "    std::shared_ptr<int> p;",
+     "    explicit Buf(int v) : p(std::make_shared<int>(v)) {}",
+     "    Buf(const Buf& o) : p(o.p) {}",
+     "};",
+     "",
+     "int main() {",
+     "    Buf a(1);",
+     "    Buf b = a;",
+     "    *b.p = 5;",
+     "    std::cout << *a.p << \" \" << *b.p << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "default-copy-ctor-pointer"
+    },
+    "bugLine": 9
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 5",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Buf {",
+     "    std::shared_ptr<int> p;",
+     "    explicit Buf(int v) : p(std::make_shared<int>(v)) {}",
+     "    Buf(const Buf& o) : p(std::make_shared<int>(*o.p)) {}",
+     "};",
+     "",
+     "int main() {",
+     "    Buf a(1);",
+     "    Buf b = a;",
+     "    *b.p = 5;",
+     "    std::cout << *a.p << \" \" << *b.p << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The copy constructor copies the POINTER (p(o.p)), so both Bufs share one int; it must allocate a new int holding *o.p",
+    "correct": true
+   },
+   {
+    "text": "shared_ptr always copies the pointed-to value",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "Copying a shared_ptr shares ownership of the SAME object."
+   },
+   {
+    "text": "*b.p = 5 should be b.p = 5",
+    "misconception": "concept-confusion",
+    "whyWrong": "That would not compile; the copy is the problem."
+   },
+   {
+    "text": "The constructor must be explicit",
+    "misconception": "concept-confusion",
+    "whyWrong": "explicit is unrelated to deep vs shallow."
+   }
+  ],
+  "explanation": "A deep copy constructor copies the pointee, not the pointer."
+ },
+ {
+  "id": "tcs-029",
+  "subconcepts": [
+   "java-clone-shallow"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "Java: Box overrides clone() calling super.clone(), but does NOT implement Cloneable. What happens when this is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class Box {",
+     "        int n = 1;",
+     "        @Override public Box clone() throws CloneNotSupportedException { return (Box) super.clone(); }",
+     "    }",
+     "    public static void main(String[] args) throws Exception {",
+     "        Box b = new Box().clone();",
+     "        System.out.println(b.n);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "java-clone-shallow"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Object.clone() checks for the Cloneable marker interface at run time."
+   },
+   {
+    "text": "Compile error: Box must implement Cloneable",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The compiler does not check the marker interface."
+   },
+   {
+    "text": "Runtime error: CloneNotSupportedException",
+    "correct": true
+   }
+  ],
+  "explanation": "Cloneable is a run-time permission for Object.clone()."
+ },
+ {
+  "id": "tcs-030",
+  "subconcepts": [
+   "python-copy-module"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "Python: copy.deepcopy is applied to a generator. What happens when this runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "import copy",
+     "",
+     "g = (x * x for x in range(3))",
+     "h = copy.deepcopy(g)",
+     "print(list(h))"
+    ],
+    "lineTags": {
+     "4": "python-copy-module"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "runtime_error",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints [0, 1, 4]",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "A running generator has state that deepcopy cannot duplicate; it raises TypeError."
+   },
+   {
+    "text": "TypeError: the generator cannot be copied",
+    "correct": true
+   },
+   {
+    "text": "SyntaxError before anything runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The code is valid; the error appears at the call."
+   }
+  ],
+  "explanation": "Not every object can be deep-copied: generators, open files and locks refuse."
+ },
+ {
+  "id": "tcs-031",
+  "subconcepts": [
+   "default-copy-ctor-pointer"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "C++: U holds a std::unique_ptr<int>; the program copies a U. What happens when this is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct U {",
+     "    std::unique_ptr<int> p;",
+     "};",
+     "",
+     "int main() {",
+     "    U a;",
+     "    a.p = std::make_unique<int>(4);",
+     "    U b = a;",
+     "    std::cout << *b.p << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "default-copy-ctor-pointer"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints 4",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "unique_ptr cannot be copied, so U's implicit copy constructor is deleted."
+   },
+   {
+    "text": "Compile error: use of deleted copy constructor",
+    "correct": true
+   },
+   {
+    "text": "Runtime error: double free",
+    "misconception": "concept-confusion",
+    "whyWrong": "The compiler refuses the copy before anything runs."
+   }
+  ],
+  "explanation": "unique_ptr makes accidental shallow copies impossible; std::move transfers ownership instead."
+ },
+ {
+  "id": "tcs-032",
+  "subconcepts": [
+   "java-clone-shallow"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "Java: an int array is cloned and the clone is changed. What happens when this is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) throws Exception {",
+     "        int[] a = {1, 2, 3};",
+     "        int[] b = a.clone();",
+     "        b[0] = 9;",
+     "        System.out.println(a[0] + \" \" + b[0]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "java-clone-shallow"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints 1 9",
+    "correct": true
+   },
+   {
+    "text": "Compile error: arrays do not implement Cloneable",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every array type supports clone() and need not be cast."
+   },
+   {
+    "text": "Runtime error: CloneNotSupportedException",
+    "misconception": "concept-confusion",
+    "whyWrong": "Arrays are always cloneable."
+   }
+  ],
+  "explanation": "For an array of primitives, clone() is a full copy."
+ },
+ {
+  "id": "tcs-033",
+  "subconcepts": [
+   "python-copy-module"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Python: which line compiles and makes a deep copy, so that the program prints [[1], [2]]?",
+  "variants": {
+   "python": {
+    "code": [
+     "import copy",
+     "",
+     "a = [[1], [2]]",
+     "# copy goes here",
+     "a[0].append(9)",
+     "print(b)"
+    ],
+    "lineTags": {
+     "1": "python-copy-module"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "b = copy.deepcopy(a)",
+    "correct": true,
+    "code": {
+     "python": [
+      "import copy",
+      "",
+      "a = [[1], [2]]",
+      "b = copy.deepcopy(a)",
+      "a[0].append(9)",
+      "print(b)"
+     ]
+    }
+   },
+   {
+    "text": "b = copy.deepcopy a",
+    "misconception": "concept-confusion",
+    "whyWrong": "A call needs parentheses.",
+    "code": {
+     "python": [
+      "import copy",
+      "",
+      "a = [[1], [2]]",
+      "b = copy.deepcopy a",
+      "a[0].append(9)",
+      "print(b)"
+     ]
+    }
+   },
+   {
+    "text": "b = copy..deepcopy(a)",
+    "misconception": "concept-confusion",
+    "whyWrong": "A double dot is a syntax error.",
+    "code": {
+     "python": [
+      "import copy",
+      "",
+      "a = [[1], [2]]",
+      "b = copy..deepcopy(a)",
+      "a[0].append(9)",
+      "print(b)"
+     ]
+    }
+   },
+   {
+    "text": "b = copy.deepcopy(a))",
+    "misconception": "concept-confusion",
+    "whyWrong": "One closing parenthesis too many.",
+    "code": {
+     "python": [
+      "import copy",
+      "",
+      "a = [[1], [2]]",
+      "b = copy.deepcopy(a))",
+      "a[0].append(9)",
+      "print(b)"
+     ]
+    }
+   }
+  ],
+  "explanation": "copy.deepcopy(obj)."
+ },
+ {
+  "id": "tcs-034",
+  "subconcepts": [
+   "java-clone-shallow"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "Java: which line compiles and copies the array, so that the program prints 1 9?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) throws Exception {",
+     "        int[] a = {1, 2};",
+     "        // copy goes here",
+     "        b[0] = 9;",
+     "        System.out.println(a[0] + \" \" + b[0]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "java-clone-shallow"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "int[] b = a.clone();",
+    "correct": true,
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) throws Exception {",
+      "        int[] a = {1, 2};",
+      "        int[] b = a.clone();",
+      "        b[0] = 9;",
+      "        System.out.println(a[0] + \" \" + b[0]);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int[] b = clone(a);",
+    "misconception": "concept-confusion",
+    "whyWrong": "clone is a method of the array, called as a.clone().",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) throws Exception {",
+      "        int[] a = {1, 2};",
+      "        int[] b = clone(a);",
+      "        b[0] = 9;",
+      "        System.out.println(a[0] + \" \" + b[0]);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int[] b = a.clone;",
+    "misconception": "concept-confusion",
+    "whyWrong": "Method calls need parentheses.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) throws Exception {",
+      "        int[] a = {1, 2};",
+      "        int[] b = a.clone;",
+      "        b[0] = 9;",
+      "        System.out.println(a[0] + \" \" + b[0]);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int[] b = a->clone();",
+    "misconception": "concept-confusion",
+    "whyWrong": "-> is not Java.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) throws Exception {",
+      "        int[] a = {1, 2};",
+      "        int[] b = a->clone();",
+      "        b[0] = 9;",
+      "        System.out.println(a[0] + \" \" + b[0]);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "array.clone() returns a copy of the same type."
+ },
+ {
+  "id": "tcs-035",
+  "subconcepts": [
+   "default-copy-ctor-pointer"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "C++: which copy constructor compiles and makes the program print 3?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "struct Box {",
+     "    int v;",
+     "    explicit Box(int x) : v(x) {}",
+     "    // copy constructor goes here",
+     "};",
+     "",
+     "int main() {",
+     "    Box a{3};",
+     "    Box b = a;",
+     "    std::cout << b.v << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "default-copy-ctor-pointer"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "Box(const Box& o) : v(o.v) {}",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "",
+      "struct Box {",
+      "    int v;",
+      "    explicit Box(int x) : v(x) {}",
+      "    Box(const Box& o) : v(o.v) {}",
+      "};",
+      "",
+      "int main() {",
+      "    Box a{3};",
+      "    Box b = a;",
+      "    std::cout << b.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Box(Box o) : v(o.v) {}",
+    "misconception": "concept-confusion",
+    "whyWrong": "A copy constructor taking its argument BY VALUE would need itself to copy the argument: ill-formed.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "",
+      "struct Box {",
+      "    int v;",
+      "    explicit Box(int x) : v(x) {}",
+      "    Box(Box o) : v(o.v) {}",
+      "};",
+      "",
+      "int main() {",
+      "    Box a{3};",
+      "    Box b = a;",
+      "    std::cout << b.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Box(const Box& o) : v(o.v);",
+    "misconception": "concept-confusion",
+    "whyWrong": "A constructor with an initialiser list needs a body.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "",
+      "struct Box {",
+      "    int v;",
+      "    explicit Box(int x) : v(x) {}",
+      "    Box(const Box& o) : v(o.v);",
+      "};",
+      "",
+      "int main() {",
+      "    Box a{3};",
+      "    Box b = a;",
+      "    std::cout << b.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "copy Box(const Box& o) : v(o.v) {}",
+    "misconception": "concept-confusion",
+    "whyWrong": "There is no copy keyword.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "",
+      "struct Box {",
+      "    int v;",
+      "    explicit Box(int x) : v(x) {}",
+      "    copy Box(const Box& o) : v(o.v) {}",
+      "};",
+      "",
+      "int main() {",
+      "    Box a{3};",
+      "    Box b = a;",
+      "    std::cout << b.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "T(const T& other) is the copy constructor's signature."
+ },
+ {
+  "id": "tcs-036",
+  "subconcepts": [
+   "default-copy-ctor-pointer"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "C++: which copy-assignment operator compiles and makes the program print 3?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "struct Box {",
+     "    int v;",
+     "    explicit Box(int x) : v(x) {}",
+     "    // copy assignment goes here",
+     "};",
+     "",
+     "int main() {",
+     "    Box a{3}, b{0};",
+     "    b = a;",
+     "    std::cout << b.v << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "default-copy-ctor-pointer"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "Box& operator=(const Box& o) { v = o.v; return *this; }",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "",
+      "struct Box {",
+      "    int v;",
+      "    explicit Box(int x) : v(x) {}",
+      "    Box& operator=(const Box& o) { v = o.v; return *this; }",
+      "};",
+      "",
+      "int main() {",
+      "    Box a{3}, b{0};",
+      "    b = a;",
+      "    std::cout << b.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Box operator=(const Box& o) { v = o.v; return this; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "this is a pointer; it cannot be returned as a Box.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "",
+      "struct Box {",
+      "    int v;",
+      "    explicit Box(int x) : v(x) {}",
+      "    Box operator=(const Box& o) { v = o.v; return this; }",
+      "};",
+      "",
+      "int main() {",
+      "    Box a{3}, b{0};",
+      "    b = a;",
+      "    std::cout << b.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "void operator=(const Box& o) { v = o.v; return *this; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "A void function cannot return a value.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "",
+      "struct Box {",
+      "    int v;",
+      "    explicit Box(int x) : v(x) {}",
+      "    void operator=(const Box& o) { v = o.v; return *this; }",
+      "};",
+      "",
+      "int main() {",
+      "    Box a{3}, b{0};",
+      "    b = a;",
+      "    std::cout << b.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Box& operator=(const Box o&) { v = o.v; return *this; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "& belongs to the type, before the name.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "",
+      "struct Box {",
+      "    int v;",
+      "    explicit Box(int x) : v(x) {}",
+      "    Box& operator=(const Box o&) { v = o.v; return *this; }",
+      "};",
+      "",
+      "int main() {",
+      "    Box a{3}, b{0};",
+      "    b = a;",
+      "    std::cout << b.v << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "T& operator=(const T&) returning *this."
+ },
+ {
+  "id": "tcs-037",
+  "subconcepts": [
+   "shallow-copy-object"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which statement makes b an independent copy of a, so that the program prints 1 9 2?",
+  "variants": {
+   "python": {
+    "code": [
+     "a = [1, 2]",
+     "/*__BLANK__*/",
+     "b[0] = 9",
+     "print(a[0], b[0], b[1])"
+    ],
+    "lineTags": {
+     "3": "shallow-copy-object"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) throws Exception {",
+     "        int[] a = {1, 2};",
+     "        /*__BLANK__*/",
+     "        b[0] = 9;",
+     "        System.out.println(a[0] + \" \" + b[0] + \" \" + b[1]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "shallow-copy-object"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int main() {",
+     "    std::vector<int> a = {1, 2};",
+     "    /*__BLANK__*/",
+     "    b[0] = 9;",
+     "    std::cout << a[0] << \" \" << b[0] << \" \" << b[1] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "shallow-copy-object"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 9 2"
+  },
+  "options": [
+   {
+    "text": "copy a",
+    "correct": true,
+    "code": {
+     "python": "b = list(a)",
+     "java": "int[] b = a.clone();",
+     "cpp": "std::vector<int> b = a;"
+    }
+   },
+   {
+    "text": "another name for a",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "b would be the same list: 9 9 2.",
+    "code": {
+     "python": "b = a",
+     "java": "int[] b = a;",
+     "cpp": "std::vector<int>& b = a;"
+    }
+   },
+   {
+    "text": "an empty list of the same size",
+    "misconception": "concept-confusion",
+    "whyWrong": "b would not contain a's values: 1 9 0.",
+    "code": {
+     "python": "b = [0] * len(a)",
+     "java": "int[] b = new int[a.length];",
+     "cpp": "std::vector<int> b(a.size());"
+    }
+   },
+   {
+    "text": "a reversed copy",
+    "misconception": "concept-confusion",
+    "whyWrong": "The order changes: 1 9 1.",
+    "code": {
+     "python": "b = a[::-1]",
+     "java": "int[] b = {a[1], a[0]};",
+     "cpp": "std::vector<int> b(a.rbegin(), a.rend());"
+    }
+   }
+  ],
+  "explanation": "Copy explicitly; assignment only aliases."
+ },
+ {
+  "id": "tcs-038",
+  "subconcepts": [
+   "python-copy-module",
+   "deep-copy-object"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Python: which copy keeps b unaffected by changes to a's inner lists, so that the program prints [[1], [2]]?",
+  "variants": {
+   "python": {
+    "code": [
+     "import copy",
+     "",
+     "a = [[1], [2]]",
+     "b = /*__BLANK__*/",
+     "a[0].append(9)",
+     "print(b)"
+    ],
+    "lineTags": {
+     "1": "python-copy-module"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "[[1], [2]]"
+  },
+  "options": [
+   {
+    "text": "copy.deepcopy(a)",
+    "correct": true,
+    "code": {
+     "python": "copy.deepcopy(a)"
+    }
+   },
+   {
+    "text": "copy.copy(a)",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "One level only: the inner lists are shared.",
+    "code": {
+     "python": "copy.copy(a)"
+    }
+   },
+   {
+    "text": "a[:]",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "A slice is a shallow copy.",
+    "code": {
+     "python": "a[:]"
+    }
+   },
+   {
+    "text": "list(a)",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "Shallow as well.",
+    "code": {
+     "python": "list(a)"
+    }
+   }
+  ],
+  "explanation": "Nested mutable data needs a deep copy."
+ },
+ {
+  "id": "tcs-039",
+  "subconcepts": [
+   "deep-copy-object",
+   "java-clone-shallow"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Java: which statement in the loop deep-copies the 2-D array, so that the program prints 1 9?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) throws Exception {",
+     "        int[][] a = {{1, 2}, {3}};",
+     "        int[][] b = new int[a.length][];",
+     "        for (int i = 0; i < a.length; i++) /*__BLANK__*/",
+     "        b[0][0] = 9;",
+     "        System.out.println(a[0][0] + \" \" + b[0][0]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "deep-copy-object"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 9"
+  },
+  "options": [
+   {
+    "text": "copy each row",
+    "correct": true,
+    "code": {
+     "java": "b[i] = a[i].clone();"
+    }
+   },
+   {
+    "text": "share each row",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "The rows would be shared: 9 9.",
+    "code": {
+     "java": "b[i] = a[i];"
+    }
+   },
+   {
+    "text": "clone the whole outer array each time",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "a.clone() copies only the outer array; its rows are still shared.",
+    "code": {
+     "java": "b = a.clone();"
+    }
+   },
+   {
+    "text": "leave the rows empty",
+    "misconception": "concept-confusion",
+    "whyWrong": "b[0][0] then does not exist.",
+    "code": {
+     "java": "b[i] = new int[0];"
+    }
+   }
+  ],
+  "explanation": "Clone each row for a deep copy of a 2-D array."
+ },
+ {
+  "id": "tcs-040",
+  "subconcepts": [
+   "default-copy-ctor-pointer",
+   "deep-copy-object"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "C++: which member initialiser makes Buf's copy constructor deep, so that the program prints 1 5?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Buf {",
+     "    std::shared_ptr<int> p;",
+     "    explicit Buf(int v) : p(std::make_shared<int>(v)) {}",
+     "    Buf(const Buf& o) /*__BLANK__*/ {}",
+     "};",
+     "",
+     "int main() {",
+     "    Buf a(1);",
+     "    Buf b = a;",
+     "    *b.p = 5;",
+     "    std::cout << *a.p << \" \" << *b.p << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "default-copy-ctor-pointer"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 5"
+  },
+  "options": [
+   {
+    "text": "allocate a new int with the same value",
+    "correct": true,
+    "code": {
+     "cpp": ": p(std::make_shared<int>(*o.p))"
+    }
+   },
+   {
+    "text": "share the pointer",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "Both Bufs would point at one int: 5 5.",
+    "code": {
+     "cpp": ": p(o.p)"
+    }
+   },
+   {
+    "text": "alias through a fresh shared_ptr copy",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "Constructing a shared_ptr from another shares the same int.",
+    "code": {
+     "cpp": ": p(std::shared_ptr<int>(o.p))"
+    }
+   },
+   {
+    "text": "copy nothing",
+    "misconception": "concept-confusion",
+    "whyWrong": "*b.p would dereference a null pointer.",
+    "code": {
+     "cpp": ": p(nullptr)"
+    }
+   }
+  ],
+  "explanation": "Deep copy: new storage, same value."
+ },
+ {
+  "id": "tcs-041",
+  "subconcepts": [
+   "shallow-copy-object"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "a = [1, 2]",
+     "b = a[:]",
+     "b.append(3)",
+     "print(a, b)"
+    ],
+    "lineTags": {
+     "2": "shallow-copy-object"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Copy with list(a)",
+    "correct": true,
+    "code": {
+     "python": [
+      "a = [1, 2]",
+      "b = list(a)",
+      "b.append(3)",
+      "print(a, b)"
+     ]
+    }
+   },
+   {
+    "text": "Alias with b = a",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "Then a would gain the 3 too.",
+    "code": {
+     "python": [
+      "a = [1, 2]",
+      "b = a",
+      "b.append(3)",
+      "print(a, b)"
+     ]
+    }
+   },
+   {
+    "text": "Append to a instead",
+    "misconception": "concept-confusion",
+    "whyWrong": "The 3 would be in a, not b.",
+    "code": {
+     "python": [
+      "a = [1, 2]",
+      "b = a[:]",
+      "a.append(3)",
+      "print(a, b)"
+     ]
+    }
+   },
+   {
+    "text": "No copy at all",
+    "misconception": "concept-confusion",
+    "whyWrong": "a keeps [1, 2] in the original.",
+    "code": {
+     "python": [
+      "a = [1, 2]",
+      "b = [1, 2, 3]",
+      "print(b, b)"
+     ]
+    }
+   }
+  ],
+  "explanation": "a[:] and list(a) both make a shallow copy of the outer list."
+ },
+ {
+  "id": "tcs-042",
+  "subconcepts": [
+   "python-copy-module"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "import copy",
+     "",
+     "",
+     "class Box:",
+     "    def __init__(self, items):",
+     "        self.items = items",
+     "",
+     "",
+     "a = Box([1])",
+     "b = copy.copy(a)",
+     "b.items.append(2)",
+     "print(a.items, a is b)"
+    ],
+    "lineTags": {
+     "10": "python-copy-module"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "A new Box sharing a's list",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Box:",
+      "    def __init__(self, items):",
+      "        self.items = items",
+      "",
+      "",
+      "a = Box([1])",
+      "b = Box(a.items)",
+      "b.items.append(2)",
+      "print(a.items, a is b)"
+     ]
+    }
+   },
+   {
+    "text": "A new Box with a copied list",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "copy.copy SHARES the list.",
+    "code": {
+     "python": [
+      "class Box:",
+      "    def __init__(self, items):",
+      "        self.items = items",
+      "",
+      "",
+      "a = Box([1])",
+      "b = Box(list(a.items))",
+      "b.items.append(2)",
+      "print(a.items, a is b)"
+     ]
+    }
+   },
+   {
+    "text": "b = a",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "copy.copy creates a new Box: a is b is False.",
+    "code": {
+     "python": [
+      "class Box:",
+      "    def __init__(self, items):",
+      "        self.items = items",
+      "",
+      "",
+      "a = Box([1])",
+      "b = a",
+      "b.items.append(2)",
+      "print(a.items, a is b)"
+     ]
+    }
+   },
+   {
+    "text": "Deep copy",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "deepcopy would protect a's list.",
+    "code": {
+     "python": [
+      "import copy",
+      "",
+      "",
+      "class Box:",
+      "    def __init__(self, items):",
+      "        self.items = items",
+      "",
+      "",
+      "a = Box([1])",
+      "b = copy.deepcopy(a)",
+      "b.items.append(2)",
+      "print(a.items, a is b)"
+     ]
+    }
+   }
+  ],
+  "explanation": "copy.copy = new object with the same attribute references."
+ },
+ {
+  "id": "tcs-043",
+  "subconcepts": [
+   "java-clone-shallow"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Java: which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) throws Exception {",
+     "        int[] a = {4, 5, 6};",
+     "        int[] b = a.clone();",
+     "        b[2] = 0;",
+     "        System.out.println(Arrays.toString(a) + \" \" + Arrays.toString(b));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "java-clone-shallow"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Arrays.copyOf with the full length",
+    "correct": true,
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) throws Exception {",
+      "        int[] a = {4, 5, 6};",
+      "        int[] b = Arrays.copyOf(a, a.length);",
+      "        b[2] = 0;",
+      "        System.out.println(Arrays.toString(a) + \" \" + Arrays.toString(b));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Plain assignment",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "a would change too.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) throws Exception {",
+      "        int[] a = {4, 5, 6};",
+      "        int[] b = a;",
+      "        b[2] = 0;",
+      "        System.out.println(Arrays.toString(a) + \" \" + Arrays.toString(b));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Arrays.copyOf with length 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "The copy would be shorter.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) throws Exception {",
+      "        int[] a = {4, 5, 6};",
+      "        int[] b = Arrays.copyOf(a, 2);",
+      "        b[1] = 0;",
+      "        System.out.println(Arrays.toString(a) + \" \" + Arrays.toString(b));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Change a instead",
+    "misconception": "concept-confusion",
+    "whyWrong": "The original changes b, not a.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) throws Exception {",
+      "        int[] a = {4, 5, 6};",
+      "        int[] b = a.clone();",
+      "        a[2] = 0;",
+      "        System.out.println(Arrays.toString(a) + \" \" + Arrays.toString(b));",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "For primitive arrays, clone() and Arrays.copyOf(a, a.length) are the same."
+ },
+ {
+  "id": "tcs-044",
+  "subconcepts": [
+   "default-copy-ctor-pointer"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "C++: which program prints the same as this one?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct T {",
+     "    std::vector<int> v;",
+     "    int n = 0;",
+     "};",
+     "",
+     "int main() {",
+     "    T a;",
+     "    a.v = {1, 2};",
+     "    a.n = 3;",
+     "    T b = a;",
+     "    b.v.push_back(9);",
+     "    std::cout << a.v.size() << \" \" << b.v.size() << \" \" << b.n << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "default-copy-ctor-pointer"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Copy the members one by one",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct T {",
+      "    std::vector<int> v;",
+      "    int n = 0;",
+      "};",
+      "",
+      "int main() {",
+      "    T a;",
+      "    a.v = {1, 2};",
+      "    a.n = 3;",
+      "    T b;",
+      "    b.v = a.v;",
+      "    b.n = a.n;",
+      "    b.v.push_back(9);",
+      "    std::cout << a.v.size() << \" \" << b.v.size() << \" \" << b.n << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Bind b as a reference",
+    "misconception": "shallow-copy-is-alias",
+    "whyWrong": "A reference shares a's vector: 3 3 3.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct T {",
+      "    std::vector<int> v;",
+      "    int n = 0;",
+      "};",
+      "",
+      "int main() {",
+      "    T a;",
+      "    a.v = {1, 2};",
+      "    a.n = 3;",
+      "    T& b = a;",
+      "    b.v.push_back(9);",
+      "    std::cout << a.v.size() << \" \" << b.v.size() << \" \" << b.n << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Default-construct b",
+    "misconception": "concept-confusion",
+    "whyWrong": "b would not hold a's values: 2 1 0.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct T {",
+      "    std::vector<int> v;",
+      "    int n = 0;",
+      "};",
+      "",
+      "int main() {",
+      "    T a;",
+      "    a.v = {1, 2};",
+      "    a.n = 3;",
+      "    T b;",
+      "    b.v.push_back(9);",
+      "    std::cout << a.v.size() << \" \" << b.v.size() << \" \" << b.n << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Copy, but push into a",
+    "misconception": "concept-confusion",
+    "whyWrong": "That prints 3 2 3.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct T {",
+      "    std::vector<int> v;",
+      "    int n = 0;",
+      "};",
+      "",
+      "int main() {",
+      "    T a;",
+      "    a.v = {1, 2};",
+      "    a.n = 3;",
+      "    T b = a;",
+      "    a.v.push_back(9);",
+      "    std::cout << a.v.size() << \" \" << b.v.size() << \" \" << b.n << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "The implicit copy constructor copies each member: vectors element-wise."
+ },
+ {
+  "id": "tcs-045",
+  "subconcepts": [
+   "shallow-copy-object",
+   "deep-copy-object"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Which statement about copying an object that holds a list is correct in Python, Java and C++?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Python copy.copy and Java's default clone() are shallow (the list is shared); C++'s implicit copy constructor copies a std::vector member element by element but copies raw pointers as pointers",
+    "correct": true
+   },
+   {
+    "text": "All three copy everything deeply by default",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "Python and Java copy only the references."
+   },
+   {
+    "text": "C++ also shares a std::vector member",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "std::vector has its own deep copy constructor."
+   },
+   {
+    "text": "Python's copy.copy makes the object and its list independent",
+    "misconception": "shallow-is-deep",
+    "whyWrong": "That is deepcopy."
+   }
+  ],
+  "explanation": "Deep copies are opt-in in Python and Java; in C++ they follow each member's own copy semantics."
+ }
+]
