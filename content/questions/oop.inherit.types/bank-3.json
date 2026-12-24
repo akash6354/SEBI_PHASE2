@@ -1,0 +1,875 @@
+[
+ {
+  "id": "oop-in-031",
+  "subconcepts": [
+   "multilevel-inheritance"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Python: each class's __init__ calls super().__init__() first and then appends its own name. What is C().tags right after construction?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def __init__(self):",
+     "        self.tags = ['A']",
+     "",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.tags.append('B')",
+     "",
+     "",
+     "class C(B):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.tags.append('C')",
+     "",
+     "",
+     "print(C().tags)"
+    ],
+    "lineTags": {
+     "8": "multilevel-inheritance"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "['A', 'B', 'C']",
+    "correct": true
+   },
+   {
+    "text": "['C', 'B', 'A']",
+    "misconception": "super-chain-order",
+    "whyWrong": "Each __init__ calls super() FIRST, so the base appends before the derived class."
+   },
+   {
+    "text": "['A', 'C']",
+    "misconception": "multilevel-middle-skipped",
+    "whyWrong": "B's __init__ runs in the middle of the chain; it is not skipped."
+   },
+   {
+    "text": "['C']",
+    "misconception": "inherit-always-base",
+    "whyWrong": "super().__init__() runs the base constructors as well."
+   }
+  ],
+  "explanation": "The chain runs A, then B, then C, because each level calls super() before its own work: ['A', 'B', 'C']."
+ },
+ {
+  "id": "oop-in-032",
+  "subconcepts": [
+   "multiple-inheritance"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "C++: struct Z : Y, X lists Y first. Every constructor and destructor appends its letter (a destructor in lower case). What is trail after z goes out of scope?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string trail;",
+     "struct X { X() { trail += \"X\"; } ~X() { trail += \"x\"; } };",
+     "struct Y { Y() { trail += \"Y\"; } ~Y() { trail += \"y\"; } };",
+     "struct Z : Y, X { Z() { trail += \"Z\"; } ~Z() { trail += \"z\"; } };",
+     "int main() {",
+     "    {",
+     "        Z z;",
+     "    }",
+     "    std::cout << trail << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "multiple-inheritance"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "YXZzxy",
+    "correct": true
+   },
+   {
+    "text": "XYZzyx",
+    "misconception": "super-chain-order",
+    "whyWrong": "Bases are constructed in the order they are LISTED in the class definition: Y first."
+   },
+   {
+    "text": "YXZyxz",
+    "misconception": "super-chain-order",
+    "whyWrong": "Destruction runs in exactly the reverse order of construction."
+   },
+   {
+    "text": "ZYXzyx",
+    "misconception": "inherit-always-base",
+    "whyWrong": "Base parts are constructed before the derived body runs."
+   }
+  ],
+  "explanation": "Construction: bases in declaration order, then the derived class; destruction is the mirror image: YXZzxy."
+ },
+ {
+  "id": "oop-in-033",
+  "subconcepts": [
+   "single-inheritance",
+   "is-a-relationship"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The program should print woof, but prints .... What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal { String speak() { return \"...\"; } }",
+     "    static class Dog extends Animal { String speak() { return \"woof\"; } }",
+     "    public static void main(String[] args) {",
+     "        Animal a = new Animal();",
+     "        System.out.println(a.speak());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "single-inheritance"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "woof",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static class Animal { String speak() { return \"...\"; } }",
+     "    static class Dog extends Animal { String speak() { return \"woof\"; } }",
+     "    public static void main(String[] args) {",
+     "        Animal a = new Dog();",
+     "        System.out.println(a.speak());",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The object is created as a plain Animal; it must be a Dog for Dog's speak() to run",
+    "correct": true
+   },
+   {
+    "text": "Dog must be declared with implements Animal",
+    "misconception": "java-multiple-class-inheritance",
+    "whyWrong": "Animal is a class, so Dog extends it; implements is for interfaces."
+   },
+   {
+    "text": "The variable must be declared Dog for the override to run",
+    "misconception": "inherit-always-base",
+    "whyWrong": "An Animal variable may refer to a Dog and still calls Dog's speak()."
+   },
+   {
+    "text": "speak must be declared static",
+    "misconception": "concept-confusion",
+    "whyWrong": "Static methods are NOT overridden; that would always run Animal's version."
+   }
+  ],
+  "explanation": "Overriding follows the object's class, so the object itself must be a Dog."
+ },
+ {
+  "id": "oop-in-034",
+  "subconcepts": [
+   "multilevel-inheritance"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Python: the program should print Asha 4 12, but it stops with an AttributeError. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Account:",
+     "    def __init__(self, owner):",
+     "        self.owner = owner",
+     "",
+     "",
+     "class Savings(Account):",
+     "    def __init__(self, owner):",
+     "        super().__init__(owner)",
+     "        self.rate = 4",
+     "",
+     "",
+     "class Fixed(Savings):",
+     "    def __init__(self, owner):",
+     "        self.owner = owner",
+     "        self.term = 12",
+     "",
+     "",
+     "f = Fixed('Asha')",
+     "print(f.owner, f.rate, f.term)"
+    ],
+    "lineTags": {
+     "12": "multilevel-inheritance"
+    },
+    "bugLine": 14
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "Asha 4 12",
+   "fixed": {
+    "python": [
+     "class Account:",
+     "    def __init__(self, owner):",
+     "        self.owner = owner",
+     "",
+     "",
+     "class Savings(Account):",
+     "    def __init__(self, owner):",
+     "        super().__init__(owner)",
+     "        self.rate = 4",
+     "",
+     "",
+     "class Fixed(Savings):",
+     "    def __init__(self, owner):",
+     "        super().__init__(owner)",
+     "        self.term = 12",
+     "",
+     "",
+     "f = Fixed('Asha')",
+     "print(f.owner, f.rate, f.term)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Fixed.__init__ sets owner itself instead of calling super().__init__(owner), so Savings.__init__ never runs and rate is never set",
+    "correct": true
+   },
+   {
+    "text": "Savings should call Account.__init__ directly instead of super()",
+    "misconception": "super-chain-order",
+    "whyWrong": "super() in Savings is fine; the chain is broken one level lower."
+   },
+   {
+    "text": "Python runs Account.__init__ automatically, so the bug is in Account",
+    "misconception": "python-super-init-auto",
+    "whyWrong": "Python runs only the most derived __init__; parents run only through super()."
+   },
+   {
+    "text": "rate must be a class attribute",
+    "misconception": "concept-confusion",
+    "whyWrong": "An instance attribute set in Savings.__init__ is correct, once that method runs."
+   }
+  ],
+  "explanation": "In a multilevel chain every __init__ must call super().__init__(...), or the levels above it are skipped."
+ },
+ {
+  "id": "oop-in-035",
+  "subconcepts": [
+   "single-inheritance"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Which declaration of Dog compiles and makes the program print animal woof?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal { String name() { return \"animal\"; } }",
+     "    // Dog declaration goes here String sound() { return \"woof\"; } }",
+     "    public static void main(String[] args) {",
+     "        Dog d = new Dog();",
+     "        System.out.println(d.name() + \" \" + d.sound());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "single-inheritance"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "static class Dog extends Animal {",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal { String name() { return \"animal\"; } }",
+      "    static class Dog extends Animal { String sound() { return \"woof\"; } }",
+      "    public static void main(String[] args) {",
+      "        Dog d = new Dog();",
+      "        System.out.println(d.name() + \" \" + d.sound());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static class Dog : Animal {",
+    "misconception": "concept-confusion",
+    "whyWrong": "The colon form is C++ (and C#); Java uses extends.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal { String name() { return \"animal\"; } }",
+      "    static class Dog : Animal { String sound() { return \"woof\"; } }",
+      "    public static void main(String[] args) {",
+      "        Dog d = new Dog();",
+      "        System.out.println(d.name() + \" \" + d.sound());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static class Dog inherits Animal {",
+    "misconception": "concept-confusion",
+    "whyWrong": "inherits is not a Java keyword.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal { String name() { return \"animal\"; } }",
+      "    static class Dog inherits Animal { String sound() { return \"woof\"; } }",
+      "    public static void main(String[] args) {",
+      "        Dog d = new Dog();",
+      "        System.out.println(d.name() + \" \" + d.sound());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static class Dog(Animal) {",
+    "misconception": "concept-confusion",
+    "whyWrong": "Parentheses after the class name are Python's syntax.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Animal { String name() { return \"animal\"; } }",
+      "    static class Dog(Animal) { String sound() { return \"woof\"; } }",
+      "    public static void main(String[] args) {",
+      "        Dog d = new Dog();",
+      "        System.out.println(d.name() + \" \" + d.sound());",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Java: class Child extends Parent."
+ },
+ {
+  "id": "oop-in-036",
+  "subconcepts": [
+   "multiple-inheritance"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Which declaration of Combo compiles, inherits publicly from both A and B, and makes the program print 5?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A { int a() const { return 2; } };",
+     "struct B { int b() const { return 3; } };",
+     "// struct Combo ... goes here };",
+     "int main() {",
+     "    Combo c;",
+     "    std::cout << c.a() + c.b() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "multiple-inheritance"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "struct Combo : public A, public B {",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A { int a() const { return 2; } };",
+      "struct B { int b() const { return 3; } };",
+      "struct Combo : public A, public B { };",
+      "int main() {",
+      "    Combo c;",
+      "    std::cout << c.a() + c.b() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "struct Combo : public A public B {",
+    "misconception": "concept-confusion",
+    "whyWrong": "Base classes are separated by commas.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A { int a() const { return 2; } };",
+      "struct B { int b() const { return 3; } };",
+      "struct Combo : public A public B { };",
+      "int main() {",
+      "    Combo c;",
+      "    std::cout << c.a() + c.b() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "struct Combo extends A, B {",
+    "misconception": "concept-confusion",
+    "whyWrong": "extends is Java syntax; C++ uses a colon.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A { int a() const { return 2; } };",
+      "struct B { int b() const { return 3; } };",
+      "struct Combo extends A, B { };",
+      "int main() {",
+      "    Combo c;",
+      "    std::cout << c.a() + c.b() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "struct Combo : public (A, B) {",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each base is written separately with its own access specifier.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A { int a() const { return 2; } };",
+      "struct B { int b() const { return 3; } };",
+      "struct Combo : public (A, B) { };",
+      "int main() {",
+      "    Combo c;",
+      "    std::cout << c.a() + c.b() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "C++ allows multiple inheritance: struct D : public B1, public B2 { … };"
+ },
+ {
+  "id": "oop-in-037",
+  "subconcepts": [
+   "single-inheritance"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Python: B inherits who() from A without overriding it. Which program prints exactly the same as the one shown?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def who(self):",
+     "        return 'A'",
+     "",
+     "",
+     "class B(A):",
+     "    pass",
+     "",
+     "",
+     "print(B().who(), isinstance(B(), A))"
+    ],
+    "lineTags": {
+     "6": "single-inheritance"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Printing A.who(B()) and issubclass(B, A)",
+    "correct": true,
+    "code": {
+     "python": [
+      "class A:",
+      "    def who(self):",
+      "        return 'A'",
+      "",
+      "",
+      "class B(A):",
+      "    pass",
+      "",
+      "",
+      "print(A.who(B()), issubclass(B, A))"
+     ]
+    }
+   },
+   {
+    "text": "Printing B().who() and isinstance(A(), B)",
+    "misconception": "is-a-direction",
+    "whyWrong": "A base object is not an instance of the subclass: the direction is reversed.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def who(self):",
+      "        return 'A'",
+      "",
+      "",
+      "class B(A):",
+      "    pass",
+      "",
+      "",
+      "print(B().who(), isinstance(A(), B))"
+     ]
+    }
+   },
+   {
+    "text": "Printing type(B()).__name__ and isinstance(B(), A)",
+    "misconception": "inherited-method-reports-child",
+    "whyWrong": "The inherited who() reports 'A', but the object's type name is 'B'.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def who(self):",
+      "        return 'A'",
+      "",
+      "",
+      "class B(A):",
+      "    pass",
+      "",
+      "",
+      "print(type(B()).__name__, isinstance(B(), A))"
+     ]
+    }
+   },
+   {
+    "text": "Printing B().who() and B is A",
+    "misconception": "concept-confusion",
+    "whyWrong": "B and A are different classes; inheritance does not make them the same object.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def who(self):",
+      "        return 'A'",
+      "",
+      "",
+      "class B(A):",
+      "    pass",
+      "",
+      "",
+      "print(B().who(), B is A)"
+     ]
+    }
+   }
+  ],
+  "explanation": "An inherited method is the base's own function, and a subclass object is an instance of its base: True."
+ },
+ {
+  "id": "oop-in-038",
+  "subconcepts": [
+   "hierarchical-inheritance",
+   "java-no-multiple-class"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Java: Staff implements an interface with a default method; Manager extends Staff and overrides it. Which program prints exactly the same?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    interface Payable { default String pay() { return \"base pay\"; } }",
+     "    static class Staff implements Payable { }",
+     "    static class Manager extends Staff { public String pay() { return \"bonus pay\"; } }",
+     "    public static void main(String[] args) {",
+     "        Payable[] ps = {new Staff(), new Manager()};",
+     "        for (Payable p : ps) System.out.println(p.pay());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "hierarchical-inheritance"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Printing new Staff().pay() and new Manager().pay()",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    interface Payable { default String pay() { return \"base pay\"; } }",
+      "    static class Staff implements Payable { }",
+      "    static class Manager extends Staff { public String pay() { return \"bonus pay\"; } }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Staff().pay());",
+      "        System.out.println(new Manager().pay());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Printing ((Payable) new Manager()).pay() twice",
+    "misconception": "inherit-always-base",
+    "whyWrong": "The first line must come from a Staff object, which uses the default \"base pay\".",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    interface Payable { default String pay() { return \"base pay\"; } }",
+      "    static class Staff implements Payable { }",
+      "    static class Manager extends Staff { public String pay() { return \"bonus pay\"; } }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(((Payable) new Manager()).pay());",
+      "        System.out.println(((Payable) new Manager()).pay());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Printing new Manager().pay() and new Staff().pay()",
+    "misconception": "concept-confusion",
+    "whyWrong": "The lines come out in the opposite order.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    interface Payable { default String pay() { return \"base pay\"; } }",
+      "    static class Staff implements Payable { }",
+      "    static class Manager extends Staff { public String pay() { return \"bonus pay\"; } }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Manager().pay());",
+      "        System.out.println(new Staff().pay());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Printing new Staff().pay() twice",
+    "misconception": "sibling-shares-overrides",
+    "whyWrong": "Manager's override replaces the default only for Manager objects.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    interface Payable { default String pay() { return \"base pay\"; } }",
+      "    static class Staff implements Payable { }",
+      "    static class Manager extends Staff { public String pay() { return \"bonus pay\"; } }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Staff().pay());",
+      "        System.out.println(new Staff().pay());",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "A class picks up an interface's default method unless it (or a superclass) overrides it."
+ },
+ {
+  "id": "oop-in-039",
+  "subconcepts": [
+   "multilevel-inheritance"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Python: C overrides f() and calls super().f(), while B in the middle does not override f. Which program prints exactly the same?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def f(self):",
+     "        return 'A'",
+     "",
+     "",
+     "class B(A):",
+     "    pass",
+     "",
+     "",
+     "class C(B):",
+     "    def f(self):",
+     "        return 'C' + super().f()",
+     "",
+     "",
+     "print(C().f(), B().f())"
+    ],
+    "lineTags": {
+     "12": "multilevel-inheritance"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "B overrides f() as return super().f()",
+    "correct": true,
+    "code": {
+     "python": [
+      "class A:",
+      "    def f(self):",
+      "        return 'A'",
+      "",
+      "",
+      "class B(A):",
+      "    def f(self):",
+      "        return super().f()",
+      "",
+      "",
+      "class C(B):",
+      "    def f(self):",
+      "        return 'C' + super().f()",
+      "",
+      "",
+      "print(C().f(), B().f())"
+     ]
+    }
+   },
+   {
+    "text": "B overrides f() as return 'B'",
+    "misconception": "multilevel-middle-skipped",
+    "whyWrong": "super() in C finds the NEAREST f, which would now be B's own 'B'.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def f(self):",
+      "        return 'A'",
+      "",
+      "",
+      "class B(A):",
+      "    def f(self):",
+      "        return 'B'",
+      "",
+      "",
+      "class C(B):",
+      "    def f(self):",
+      "        return 'C' + super().f()",
+      "",
+      "",
+      "print(C().f(), B().f())"
+     ]
+    }
+   },
+   {
+    "text": "C calls A.f(self) + 'C' instead",
+    "misconception": "super-chain-order",
+    "whyWrong": "The pieces are joined in the opposite order: AC instead of CA.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def f(self):",
+      "        return 'A'",
+      "",
+      "",
+      "class B(A):",
+      "    pass",
+      "",
+      "",
+      "class C(B):",
+      "    def f(self):",
+      "        return A.f(self) + 'C'",
+      "",
+      "",
+      "print(C().f(), B().f())"
+     ]
+    }
+   },
+   {
+    "text": "C overrides f() without calling super()",
+    "misconception": "super-call-forgotten",
+    "whyWrong": "Without super().f() the inherited part 'A' is lost.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def f(self):",
+      "        return 'A'",
+      "",
+      "",
+      "class B(A):",
+      "    pass",
+      "",
+      "",
+      "class C(B):",
+      "    def f(self):",
+      "        return 'C'",
+      "",
+      "",
+      "print(C().f(), B().f())"
+     ]
+    }
+   }
+  ],
+  "explanation": "A middle class that only forwards to super() behaves exactly like not overriding at all."
+ },
+ {
+  "id": "oop-in-040",
+  "subconcepts": [
+   "hierarchical-inheritance"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Java: Circle and Square both extend Shape. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Shape { }",
+     "    static class Circle extends Shape { }",
+     "    static class Square extends Shape { }",
+     "    public static void main(String[] args) {",
+     "        Shape[] all = {new Circle(), new Square(), new Circle()};",
+     "        int circles = 0, shapes = 0;",
+     "        for (Shape s : all) { if (s instanceof Circle) circles++; if (s instanceof Shape) shapes++; }",
+     "        System.out.println(circles + \" \" + shapes + \" \" + (all[1] instanceof Circle));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "hierarchical-inheritance"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 3 false",
+    "correct": true
+   },
+   {
+    "text": "2 2 false",
+    "misconception": "is-a-direction",
+    "whyWrong": "Every Circle and every Square IS-A Shape, so all three count."
+   },
+   {
+    "text": "1 3 false",
+    "misconception": "concept-confusion",
+    "whyWrong": "Two of the three objects are Circles."
+   },
+   {
+    "text": "2 3 true",
+    "misconception": "sibling-shares-overrides",
+    "whyWrong": "Siblings are unrelated: a Square is not a Circle."
+   }
+  ],
+  "explanation": "instanceof follows the IS-A chain upwards only: 2 3 false."
+ }
+]

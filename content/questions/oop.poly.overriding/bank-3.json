@@ -1,0 +1,894 @@
+[
+ {
+  "id": "oop-ov-029",
+  "subconcepts": [
+   "method-overriding"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Which method inside Fee compiles and overrides charge, so that the program prints 102?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Account { int charge(int x) { return x; } }",
+     "    static class Fee extends Account {",
+     "        // override goes here",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Account a = new Fee();",
+     "        System.out.println(a.charge(100));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "method-overriding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "@Override int charge(int x) { return x + 2; }",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Account { int charge(int x) { return x; } }",
+      "    static class Fee extends Account {",
+      "        @Override int charge(int x) { return x + 2; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Account a = new Fee();",
+      "        System.out.println(a.charge(100));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "@Override int charge(long x) { return (int) x + 2; }",
+    "misconception": "overload-vs-override",
+    "whyWrong": "A different parameter type makes this an overload; @Override then fails to compile.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Account { int charge(int x) { return x; } }",
+      "    static class Fee extends Account {",
+      "        @Override int charge(long x) { return (int) x + 2; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Account a = new Fee();",
+      "        System.out.println(a.charge(100));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "@Override void charge(int x) { System.out.println(x + 2); }",
+    "misconception": "overload-vs-override",
+    "whyWrong": "An override must keep a compatible return type; int cannot become void.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Account { int charge(int x) { return x; } }",
+      "    static class Fee extends Account {",
+      "        @Override void charge(int x) { System.out.println(x + 2); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Account a = new Fee();",
+      "        System.out.println(a.charge(100));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "@Override private int charge(int x) { return x + 2; }",
+    "misconception": "override-weaker-access",
+    "whyWrong": "An override cannot reduce the inherited method's visibility.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Account { int charge(int x) { return x; } }",
+      "    static class Fee extends Account {",
+      "        @Override private int charge(int x) { return x + 2; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        Account a = new Fee();",
+      "        System.out.println(a.charge(100));",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "@Override makes the compiler check that the method really overrides one in the superclass."
+ },
+ {
+  "id": "oop-ov-030",
+  "subconcepts": [
+   "virtual-function-cpp",
+   "method-overriding"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Which declaration inside Leaf compiles and overrides id(), so that the program prints 2?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Base { virtual int id() const { return 1; } virtual ~Base() = default; };",
+     "struct Leaf : Base {",
+     "    // override goes here",
+     "};",
+     "int main() {",
+     "    Base* p = new Leaf();",
+     "    std::cout << p->id() << std::endl;",
+     "    delete p;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "virtual-function-cpp"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "int id() const override { return 2; }",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base { virtual int id() const { return 1; } virtual ~Base() = default; };",
+      "struct Leaf : Base {",
+      "    int id() const override { return 2; }",
+      "};",
+      "int main() {",
+      "    Base* p = new Leaf();",
+      "    std::cout << p->id() << std::endl;",
+      "    delete p;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int id() override { return 2; }",
+    "misconception": "static-binding-assumed-dynamic",
+    "whyWrong": "Without const the signature differs, so override reports that nothing is overridden.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base { virtual int id() const { return 1; } virtual ~Base() = default; };",
+      "struct Leaf : Base {",
+      "    int id() override { return 2; }",
+      "};",
+      "int main() {",
+      "    Base* p = new Leaf();",
+      "    std::cout << p->id() << std::endl;",
+      "    delete p;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "override int id() const { return 2; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "override is written AFTER the parameter list (and const), not before the return type.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base { virtual int id() const { return 1; } virtual ~Base() = default; };",
+      "struct Leaf : Base {",
+      "    override int id() const { return 2; }",
+      "};",
+      "int main() {",
+      "    Base* p = new Leaf();",
+      "    std::cout << p->id() << std::endl;",
+      "    delete p;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int id() const final override virtual { return 2; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "virtual is a leading specifier; it cannot follow override.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct Base { virtual int id() const { return 1; } virtual ~Base() = default; };",
+      "struct Leaf : Base {",
+      "    int id() const final override virtual { return 2; }",
+      "};",
+      "int main() {",
+      "    Base* p = new Leaf();",
+      "    std::cout << p->id() << std::endl;",
+      "    delete p;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "override (after const) asks the compiler to confirm that the function overrides a virtual one."
+ },
+ {
+  "id": "oop-ov-031",
+  "subconcepts": [
+   "dynamic-dispatch"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Python: talk() is inherited and calls self.sound(). Which program prints exactly the same as the one shown?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Animal:",
+     "    def sound(self):",
+     "        return '...'",
+     "",
+     "    def talk(self):",
+     "        return self.sound() + '!'",
+     "",
+     "",
+     "class Dog(Animal):",
+     "    def sound(self):",
+     "        return 'woof'",
+     "",
+     "",
+     "print(Dog().talk(), Animal().talk())"
+    ],
+    "lineTags": {
+     "6": "dynamic-dispatch"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Printing Dog().sound() + '!' and Animal().sound() + '!'",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Animal:",
+      "    def sound(self):",
+      "        return '...'",
+      "",
+      "    def talk(self):",
+      "        return self.sound() + '!'",
+      "",
+      "",
+      "class Dog(Animal):",
+      "    def sound(self):",
+      "        return 'woof'",
+      "",
+      "",
+      "print(Dog().sound() + '!', Animal().sound() + '!')"
+     ]
+    }
+   },
+   {
+    "text": "Printing Animal.talk(Animal()) twice",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "self.sound() dispatches on the object; for a Dog it is 'woof'.",
+    "code": {
+     "python": [
+      "class Animal:",
+      "    def sound(self):",
+      "        return '...'",
+      "",
+      "    def talk(self):",
+      "        return self.sound() + '!'",
+      "",
+      "",
+      "class Dog(Animal):",
+      "    def sound(self):",
+      "        return 'woof'",
+      "",
+      "",
+      "print(Animal.talk(Animal()), Animal.talk(Animal()))"
+     ]
+    }
+   },
+   {
+    "text": "Printing Animal.sound(Dog()) + '!' and Animal().talk()",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "Calling Animal.sound directly skips Dog's override.",
+    "code": {
+     "python": [
+      "class Animal:",
+      "    def sound(self):",
+      "        return '...'",
+      "",
+      "    def talk(self):",
+      "        return self.sound() + '!'",
+      "",
+      "",
+      "class Dog(Animal):",
+      "    def sound(self):",
+      "        return 'woof'",
+      "",
+      "",
+      "print(Animal.sound(Dog()) + '!', Animal().talk())"
+     ]
+    }
+   },
+   {
+    "text": "Printing Dog().talk() twice",
+    "misconception": "concept-confusion",
+    "whyWrong": "The second object is a plain Animal.",
+    "code": {
+     "python": [
+      "class Animal:",
+      "    def sound(self):",
+      "        return '...'",
+      "",
+      "    def talk(self):",
+      "        return self.sound() + '!'",
+      "",
+      "",
+      "class Dog(Animal):",
+      "    def sound(self):",
+      "        return 'woof'",
+      "",
+      "",
+      "print(Dog().talk(), Dog().talk())"
+     ]
+    }
+   }
+  ],
+  "explanation": "An inherited method calling self.method() gets the override: woof! ...!."
+ },
+ {
+  "id": "oop-ov-032",
+  "subconcepts": [
+   "dynamic-dispatch",
+   "method-overriding"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Java: show() is defined only in Base and calls who(). Which program prints exactly the same as the one shown?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Base { String who() { return \"base\"; } String show() { return \"[\" + who() + \"]\"; } }",
+     "    static class Sub extends Base { String who() { return \"sub\"; } }",
+     "    public static void main(String[] args) {",
+     "        Base b = new Sub();",
+     "        System.out.println(b.show() + \" \" + new Base().show());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "dynamic-dispatch"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Printing \"[\" + new Sub().who() + \"] [base]\"",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Base { String who() { return \"base\"; } String show() { return \"[\" + who() + \"]\"; } }",
+      "    static class Sub extends Base { String who() { return \"sub\"; } }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(\"[\" + new Sub().who() + \"] [base]\");",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Printing \"[base] [base]\"",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "who() inside show() is a virtual call, so for a Sub it returns \"sub\".",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Base { String who() { return \"base\"; } String show() { return \"[\" + who() + \"]\"; } }",
+      "    static class Sub extends Base { String who() { return \"sub\"; } }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(\"[base] [base]\");",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Printing new Base().show() + \" \" + new Sub().show()",
+    "misconception": "concept-confusion",
+    "whyWrong": "The two parts come out in the opposite order.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Base { String who() { return \"base\"; } String show() { return \"[\" + who() + \"]\"; } }",
+      "    static class Sub extends Base { String who() { return \"sub\"; } }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Base().show() + \" \" + new Sub().show());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Printing ((Base) new Sub()).who() alone",
+    "misconception": "concept-confusion",
+    "whyWrong": "That prints only sub, without the brackets or the second part.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class Base { String who() { return \"base\"; } String show() { return \"[\" + who() + \"]\"; } }",
+      "    static class Sub extends Base { String who() { return \"sub\"; } }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(((Base) new Sub()).who());",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Java instance methods are virtual: a base method calling who() reaches the override."
+ },
+ {
+  "id": "oop-ov-033",
+  "subconcepts": [
+   "non-virtual-static-binding",
+   "virtual-function-cpp"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "C++: a() is virtual but b() is not. What does the program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Base { virtual char a() const { return 'B'; } char b() const { return 'b'; } virtual ~Base() = default; };",
+     "struct Derived : Base { char a() const override { return 'D'; } char b() const { return 'd'; } };",
+     "int main() {",
+     "    Derived d;",
+     "    Base& r = d;",
+     "    std::cout << r.a() << r.b() << d.b() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "non-virtual-static-binding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Dbd",
+    "correct": true
+   },
+   {
+    "text": "DDd",
+    "misconception": "static-binding-assumed-dynamic",
+    "whyWrong": "b() is not virtual, so r.b() uses the declared type Base: 'b'."
+   },
+   {
+    "text": "BbD",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "a() is virtual, so through a Base& it still runs Derived::a."
+   },
+   {
+    "text": "Bbd",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "r refers to a Derived object, and a() is virtual."
+   }
+  ],
+  "explanation": "Virtual calls follow the object; non-virtual calls follow the static type: Dbd."
+ },
+ {
+  "id": "oop-ov-034",
+  "subconcepts": [
+   "method-overriding"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: Premium.fee() extends the parent's result through super(). What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Plan:",
+     "    def fee(self, n):",
+     "        return 10 * n",
+     "",
+     "",
+     "class Premium(Plan):",
+     "    def fee(self, n):",
+     "        return super().fee(n) + 5",
+     "",
+     "",
+     "class Gold(Premium):",
+     "    def fee(self, n):",
+     "        return super().fee(n) * 2",
+     "",
+     "",
+     "print(Plan().fee(3), Premium().fee(3), Gold().fee(3))"
+    ],
+    "lineTags": {
+     "8": "method-overriding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "30 35 70",
+    "correct": true
+   },
+   {
+    "text": "30 35 60",
+    "misconception": "super-call-forgotten",
+    "whyWrong": "Gold's super().fee(n) is Premium's version (35), not Plan's (30)."
+   },
+   {
+    "text": "30 35 65",
+    "misconception": "concept-confusion",
+    "whyWrong": "Gold doubles Premium's result: (30 + 5) · 2."
+   },
+   {
+    "text": "30 5 10",
+    "misconception": "super-call-forgotten",
+    "whyWrong": "super().fee(n) keeps the parent's 10 · n part."
+   }
+  ],
+  "explanation": "Each override builds on the next class up: 30, 30 + 5, (30 + 5) · 2: 30 35 70."
+ },
+ {
+  "id": "oop-ov-035",
+  "subconcepts": [
+   "override-in-constructor"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Java: Base's constructor calls describe(), which Sub overrides and which reads Sub's field. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Base {",
+     "        Base() { System.out.println(\"init \" + describe()); }",
+     "        String describe() { return \"base\"; }",
+     "    }",
+     "    static class Sub extends Base {",
+     "        String tag = \"sub\";",
+     "        Sub() { System.out.println(\"ready \" + describe()); }",
+     "        String describe() { return \"tag=\" + tag; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        new Sub();",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "override-in-constructor"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "init tag=null\nready tag=sub",
+    "correct": true
+   },
+   {
+    "text": "init base\nready tag=sub",
+    "misconception": "ctor-virtual-call",
+    "whyWrong": "In Java the override runs even from the base constructor."
+   },
+   {
+    "text": "init tag=sub\nready tag=sub",
+    "misconception": "ctor-virtual-call",
+    "whyWrong": "Sub's fields are initialised AFTER Base's constructor, so tag is still null then."
+   },
+   {
+    "text": "ready tag=sub",
+    "misconception": "ctor-virtual-call",
+    "whyWrong": "Base's constructor runs first and prints its line."
+   }
+  ],
+  "explanation": "Java dispatches virtually during construction, before the subclass's fields are set: init tag=null\nready tag=sub."
+ },
+ {
+  "id": "oop-ov-036",
+  "subconcepts": [
+   "override-in-constructor",
+   "virtual-function-cpp"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "C++: Base's constructor calls the virtual name(). What does the program print?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "std::string trail;",
+     "struct Base {",
+     "    Base() { trail += name() + \" \"; }",
+     "    virtual std::string name() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Sub : Base {",
+     "    Sub() { trail += name() + \" \"; }",
+     "    std::string name() const override { return \"sub\"; }",
+     "};",
+     "int main() {",
+     "    Sub s;",
+     "    std::cout << trail << s.name() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "override-in-constructor"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "base sub sub",
+    "correct": true
+   },
+   {
+    "text": "sub sub sub",
+    "misconception": "ctor-virtual-call",
+    "whyWrong": "While Base's constructor runs, the object is still a Base: C++ calls Base::name."
+   },
+   {
+    "text": "base base sub",
+    "misconception": "ctor-virtual-call",
+    "whyWrong": "Inside Sub's constructor the object is already a Sub."
+   },
+   {
+    "text": "base sub base",
+    "misconception": "ctor-virtual-call",
+    "whyWrong": "After construction, s.name() dispatches to Sub::name."
+   }
+  ],
+  "explanation": "In C++ a virtual call during construction uses the class currently being constructed: base sub sub."
+ },
+ {
+  "id": "oop-ov-037",
+  "subconcepts": [
+   "dynamic-dispatch",
+   "vtable-concept"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Java: an array of Base references holds a Base, a Mid and a Leaf; Leaf extends Mid without overriding f(). What is out after the loop?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Base { String f() { return \"B\"; } }",
+     "    static class Mid extends Base { String f() { return \"M\"; } }",
+     "    static class Leaf extends Mid { }",
+     "    public static void main(String[] args) {",
+     "        Base[] xs = {new Base(), new Mid(), new Leaf()};",
+     "        String out = \"\";",
+     "        for (Base x : xs) out += x.f();",
+     "        System.out.println(out);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "dynamic-dispatch"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "BMM",
+    "correct": true
+   },
+   {
+    "text": "BBB",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "Each call dispatches on the object's class, not on the Base declaration."
+   },
+   {
+    "text": "BML",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "Leaf has no f() of its own, so it inherits Mid's."
+   },
+   {
+    "text": "BMB",
+    "misconception": "multilevel-middle-skipped",
+    "whyWrong": "Leaf's nearest f() is in Mid, not in Base."
+   }
+  ],
+  "explanation": "The nearest override up the class chain runs: BMM."
+ },
+ {
+  "id": "oop-ov-038",
+  "subconcepts": [
+   "method-overriding"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Python: the program should print 26 and keep the balance updated, but a second withdrawal shows the balance never changed. Which line is the problem?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Account:",
+     "    def __init__(self, bal):",
+     "        self.bal = bal",
+     "",
+     "    def withdraw(self, x):",
+     "        self.bal -= x",
+     "        return self.bal",
+     "",
+     "",
+     "class Fee(Account):",
+     "    def withdraw(self, x):",
+     "        return self.bal - (x + 2)",
+     "",
+     "",
+     "f = Fee(50)",
+     "f.withdraw(10)",
+     "print(f.withdraw(10))"
+    ],
+    "lineTags": {
+     "10": "method-overriding"
+    },
+    "bugLine": 12
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "26",
+   "fixed": {
+    "python": [
+     "class Account:",
+     "    def __init__(self, bal):",
+     "        self.bal = bal",
+     "",
+     "    def withdraw(self, x):",
+     "        self.bal -= x",
+     "        return self.bal",
+     "",
+     "",
+     "class Fee(Account):",
+     "    def withdraw(self, x):",
+     "        return super().withdraw(x + 2)",
+     "",
+     "",
+     "f = Fee(50)",
+     "f.withdraw(10)",
+     "print(f.withdraw(10))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Fee.withdraw computes the new balance but never stores it; it should call super().withdraw(x + 2), which updates self.bal",
+    "correct": true
+   },
+   {
+    "text": "Account.withdraw should return x instead of self.bal",
+    "misconception": "concept-confusion",
+    "whyWrong": "Returning the balance is right; Fee never calls it."
+   },
+   {
+    "text": "Fee must define __init__ to set bal",
+    "misconception": "python-super-init-auto",
+    "whyWrong": "Fee inherits Account.__init__, so bal is set."
+   },
+   {
+    "text": "withdraw cannot be overridden in Python",
+    "misconception": "overload-vs-override",
+    "whyWrong": "Any method can be overridden; the override just has to keep the parent's effect."
+   }
+  ],
+  "explanation": "An override that replaces the parent's work must still update the state, most simply by delegating to super()."
+ },
+ {
+  "id": "oop-ov-039",
+  "subconcepts": [
+   "method-overriding"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "Java: Sub overrides a public method with a package-private one. What happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Base { public int rate() { return 4; } }",
+     "    static class Sub extends Base { int rate() { return 5; } }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Sub().rate());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "method-overriding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints 5",
+    "misconception": "override-weaker-access",
+    "whyWrong": "An override may not narrow access from public to package-private."
+   },
+   {
+    "text": "Compile error: rate() would have weaker access than in Base",
+    "correct": true
+   },
+   {
+    "text": "Runtime error: IllegalAccessError",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The rule is checked by the compiler."
+   }
+  ],
+  "explanation": "Overrides may keep or widen visibility, never reduce it."
+ },
+ {
+  "id": "oop-ov-040",
+  "subconcepts": [
+   "vtable-concept"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "How does C++ usually implement virtual function calls?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Each polymorphic object holds a hidden pointer to its class's table of virtual function addresses (vtable), and a virtual call looks the target up there",
+    "correct": true
+   },
+   {
+    "text": "The compiler copies every override into the base class",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "The base class is compiled once; the lookup happens per object at run time."
+   },
+   {
+    "text": "Virtual calls are resolved by the linker at build time",
+    "misconception": "static-binding-assumed-dynamic",
+    "whyWrong": "The target depends on the object's run-time class, so it cannot be fixed at link time."
+   },
+   {
+    "text": "Every call searches the class hierarchy by name at run time",
+    "misconception": "concept-confusion",
+    "whyWrong": "A vtable lookup is a fixed index, not a name search."
+   }
+  ],
+  "explanation": "One indirection per call: object → vptr → vtable slot → function."
+ }
+]

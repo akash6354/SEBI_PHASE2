@@ -1,0 +1,965 @@
+[
+ {
+  "id": "spool-021",
+  "subconcepts": [
+   "string-pool-literals"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Java: after the three statements, what do t + \" \" + u + \" \" + (u == \"x\") print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String t = \"x\";",
+     "        String u = t;",
+     "        t = t + \"y\";",
+     "        System.out.println(t + \" \" + u + \" \" + (u == \"x\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "string-pool-literals"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "xy x true",
+    "correct": true
+   },
+   {
+    "text": "xy xy false",
+    "misconception": "runtime-concat-pooled",
+    "whyWrong": "u still refers to the original \"x\"; t + \"y\" builds a NEW string and only t is rebound."
+   },
+   {
+    "text": "xy x false",
+    "misconception": "java-eq-compares-content",
+    "whyWrong": "u refers to the pooled literal \"x\", the same object as the \"x\" in the comparison."
+   },
+   {
+    "text": "x x true",
+    "misconception": "runtime-concat-pooled",
+    "whyWrong": "t = t + \"y\" rebinds t to a new string \"xy\"."
+   }
+  ],
+  "explanation": "Strings are immutable: concatenation makes a new object, and u keeps the pooled literal: xy x true."
+ },
+ {
+  "id": "spool-022",
+  "subconcepts": [
+   "string-pool-literals",
+   "compile-time-constant-concat",
+   "new-string-separate-object"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Java: the array holds four strings that all read \"pay\". After the loop, what is count (how many are == \"pay\")?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String p = \"p\";",
+     "        String[] w = {\"pay\", new String(\"pay\"), \"p\" + \"ay\", p + \"ay\"};",
+     "        int count = 0;",
+     "        for (String s : w) if (s == \"pay\") count++;",
+     "        System.out.println(count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "string-pool-literals"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2",
+    "correct": true
+   },
+   {
+    "text": "4",
+    "misconception": "java-eq-compares-content",
+    "whyWrong": "== compares references; new String and the run-time concatenation p + \"ay\" are separate objects."
+   },
+   {
+    "text": "1",
+    "misconception": "constant-concat-not-pooled",
+    "whyWrong": "\"p\" + \"ay\" is a compile-time constant, folded into the pooled literal \"pay\"."
+   },
+   {
+    "text": "3",
+    "misconception": "runtime-concat-pooled",
+    "whyWrong": "p is not final, so p + \"ay\" is built at run time as a new object."
+   }
+  ],
+  "explanation": "The literal and the constant expression \"p\" + \"ay\" are the pooled object; new String and p + \"ay\" are not: 2."
+ },
+ {
+  "id": "spool-023",
+  "subconcepts": [
+   "intern",
+   "new-string-separate-object"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Java: a set that compares by IDENTITY (not equals) receives four strings reading \"key\". What is its size?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.Collections;",
+     "import java.util.IdentityHashMap;",
+     "import java.util.Set;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Set<String> ids = Collections.newSetFromMap(new IdentityHashMap<>());",
+     "        ids.add(\"key\");",
+     "        ids.add(new String(\"key\"));",
+     "        ids.add(new String(\"key\").intern());",
+     "        ids.add(\"ke\" + \"y\");",
+     "        System.out.println(ids.size());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "intern"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2",
+    "correct": true
+   },
+   {
+    "text": "1",
+    "misconception": "java-eq-compares-content",
+    "whyWrong": "An identity set keeps every distinct OBJECT; new String(\"key\") is a separate object."
+   },
+   {
+    "text": "4",
+    "misconception": "intern-ignored",
+    "whyWrong": "intern() returns the pooled object, and \"ke\" + \"y\" is folded into the literal, so both are already in the set."
+   },
+   {
+    "text": "3",
+    "misconception": "intern-ignored",
+    "whyWrong": "Interning gives back the very object the literal refers to."
+   }
+  ],
+  "explanation": "Only two objects exist: the pooled \"key\" (literal, constant concatenation, intern()) and the one built by new String: 2."
+ },
+ {
+  "id": "spool-024",
+  "subconcepts": [
+   "python-string-is"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Python: after s += \"c\", what does print(t, s, t is s) show?",
+  "variants": {
+   "python": {
+    "code": [
+     "s = \"ab\"",
+     "t = s",
+     "s += \"c\"",
+     "print(t, s, t is s)"
+    ],
+    "lineTags": {
+     "3": "python-string-is"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "ab abc False",
+    "correct": true
+   },
+   {
+    "text": "abc abc True",
+    "misconception": "python-is-for-strings",
+    "whyWrong": "Strings are immutable: s += \"c\" builds a new string and rebinds s only."
+   },
+   {
+    "text": "ab abc True",
+    "misconception": "python-is-for-strings",
+    "whyWrong": "After rebinding, s and t refer to different objects."
+   },
+   {
+    "text": "ab ab True",
+    "misconception": "python-is-for-strings",
+    "whyWrong": "s is rebound to the new string \"abc\"."
+   }
+  ],
+  "explanation": "t keeps the old string; s names a new one: ab abc False."
+ },
+ {
+  "id": "spool-025",
+  "subconcepts": [
+   "string-pool-literals"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Java: the program should print bye, but prints again. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String cmd = new StringBuilder(\"tiuq\").reverse().toString();",
+     "        if (cmd == \"quit\") System.out.println(\"bye\");",
+     "        else System.out.println(\"again\");",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "string-pool-literals"
+    },
+    "bugLine": 4
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "bye",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String cmd = new StringBuilder(\"tiuq\").reverse().toString();",
+     "        if (cmd.equals(\"quit\")) System.out.println(\"bye\");",
+     "        else System.out.println(\"again\");",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "cmd is built at run time, so == compares it with a different (pooled) object; compare the text with equals",
+    "correct": true
+   },
+   {
+    "text": "reverse() returns the string unchanged",
+    "misconception": "concept-confusion",
+    "whyWrong": "reverse() does produce \"quit\"; the problem is how it is compared."
+   },
+   {
+    "text": "StringBuilder must be converted with String.valueOf",
+    "misconception": "concept-confusion",
+    "whyWrong": "toString() already gives a String with the right characters."
+   },
+   {
+    "text": "\"quit\" must be written new String(\"quit\")",
+    "misconception": "new-string-pooled",
+    "whyWrong": "That would make == fail in every case."
+   }
+  ],
+  "explanation": "Run-time strings are not in the pool; equals compares characters."
+ },
+ {
+  "id": "spool-026",
+  "subconcepts": [
+   "new-string-separate-object",
+   "compile-time-constant-concat"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Java: every element of codes reads \"SB\", so the program should print 4, but it prints 2. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String[] codes = {\"SB\", \"S\" + \"B\", new String(\"SB\"), \"SBI\".substring(0, 2)};",
+     "        int hits = 0;",
+     "        for (String c : codes) if (c == \"SB\") hits++;",
+     "        System.out.println(hits);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "new-string-separate-object"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "4",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String[] codes = {\"SB\", \"S\" + \"B\", new String(\"SB\"), \"SBI\".substring(0, 2)};",
+     "        int hits = 0;",
+     "        for (String c : codes) if (c.equals(\"SB\")) hits++;",
+     "        System.out.println(hits);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The loop compares references with ==, which is true only for the pooled \"SB\" objects; it must use equals",
+    "correct": true
+   },
+   {
+    "text": "\"S\" + \"B\" is not equal to \"SB\"",
+    "misconception": "constant-concat-not-pooled",
+    "whyWrong": "It is a compile-time constant folded into the pooled literal, so it is even == \"SB\"."
+   },
+   {
+    "text": "substring(0, 2) gives \"SBI\"",
+    "misconception": "concept-confusion",
+    "whyWrong": "The end index is exclusive: it gives \"SB\"."
+   },
+   {
+    "text": "The array should be declared final",
+    "misconception": "concept-confusion",
+    "whyWrong": "final on the array changes nothing about how its elements compare."
+   }
+  ],
+  "explanation": "Only the literal and the constant expression share the pooled object; equals counts all four."
+ },
+ {
+  "id": "spool-027",
+  "subconcepts": [
+   "compile-time-constant-concat",
+   "string-pool-literals"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Java: the program should print match, but prints no match. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String base() { return \"re\"; }",
+     "    public static void main(String[] args) {",
+     "        String head = base();",
+     "        String full = head + \"port\";",
+     "        System.out.println(full == \"report\" ? \"match\" : \"no match\");",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "compile-time-constant-concat"
+    },
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "match",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static String base() { return \"re\"; }",
+     "    public static void main(String[] args) {",
+     "        String head = base();",
+     "        String full = head + \"port\";",
+     "        System.out.println(full.equals(\"report\") ? \"match\" : \"no match\");",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "head comes from a method call, so head + \"port\" is computed at run time into a new String; the comparison must use equals",
+    "correct": true
+   },
+   {
+    "text": "base() must be declared static final",
+    "misconception": "constant-concat-not-pooled",
+    "whyWrong": "A method's result is never a compile-time constant, final or not."
+   },
+   {
+    "text": "\"port\" must be interned first",
+    "misconception": "intern-ignored",
+    "whyWrong": "The literal is already pooled; the run-time result is the new object."
+   },
+   {
+    "text": "String concatenation with + changes the characters",
+    "misconception": "concept-confusion",
+    "whyWrong": "full does contain \"report\"; only its identity differs."
+   }
+  ],
+  "explanation": "Only constant expressions (literals and final constants) are folded at compile time and pooled."
+ },
+ {
+  "id": "spool-028",
+  "subconcepts": [
+   "python-string-is"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "Python: the program should print accepted, but prints rejected. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "target = \"yes\"",
+     "answer = \"\".join([\"y\", \"e\", \"s\"])",
+     "if answer is target:",
+     "    print(\"accepted\")",
+     "else:",
+     "    print(\"rejected\")"
+    ],
+    "lineTags": {
+     "3": "python-string-is"
+    },
+    "bugLine": 3
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "accepted",
+   "fixed": {
+    "python": [
+     "target = \"yes\"",
+     "answer = \"\".join([\"y\", \"e\", \"s\"])",
+     "if answer == target:",
+     "    print(\"accepted\")",
+     "else:",
+     "    print(\"rejected\")"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "is checks whether both names refer to the same object; a joined string is a different object, so compare values with ==",
+    "correct": true
+   },
+   {
+    "text": "join needs a separator such as ' '",
+    "misconception": "concept-confusion",
+    "whyWrong": "\"\".join([...]) builds \"yes\" with no separator, which is what is wanted."
+   },
+   {
+    "text": "target must be built with str()",
+    "misconception": "python-is-for-strings",
+    "whyWrong": "Any way of building it still leaves two separate objects; the comparison is the problem."
+   },
+   {
+    "text": "Strings cannot be compared in an if",
+    "misconception": "concept-confusion",
+    "whyWrong": "They can: == compares their characters."
+   }
+  ],
+  "explanation": "== compares string values; is compares identity, which is not guaranteed even for equal strings."
+ },
+ {
+  "id": "spool-029",
+  "subconcepts": [
+   "python-string-is"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Python: what does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "a = \"data\"",
+     "b = \"\".join([\"da\", \"ta\"])",
+     "print(a == b, len(b), b.upper())"
+    ],
+    "lineTags": {
+     "3": "python-string-is"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "True 4 DATA",
+    "correct": true
+   },
+   {
+    "text": "False 4 DATA",
+    "misconception": "python-is-for-strings",
+    "whyWrong": "== compares values in Python, and both read \"data\"."
+   },
+   {
+    "text": "True 4 data",
+    "misconception": "python-is-for-strings",
+    "whyWrong": "upper() returns a new upper-case string."
+   },
+   {
+    "text": "True 2 DATA",
+    "misconception": "python-is-for-strings",
+    "whyWrong": "The joined string has four characters."
+   }
+  ],
+  "explanation": "== compares the characters: True 4 DATA."
+ },
+ {
+  "id": "spool-030",
+  "subconcepts": [
+   "string-pool-literals"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Java: what does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String a = \"apple\", b = \"apricot\", c = \"apple\";",
+     "        System.out.println(a.compareTo(b) + \" \" + b.compareTo(a) + \" \" + a.compareTo(c));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "string-pool-literals"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "-2 2 0",
+    "correct": true
+   },
+   {
+    "text": "-1 1 0",
+    "misconception": "compareto-sign-only",
+    "whyWrong": "compareTo returns the difference of the first differing characters ('p' − 'r'), not just −1/0/1."
+   },
+   {
+    "text": "2 -2 0",
+    "misconception": "compareto-sign-only",
+    "whyWrong": "\"apple\" comes BEFORE \"apricot\", so a.compareTo(b) is negative."
+   },
+   {
+    "text": "-2 2 1",
+    "misconception": "compareto-sign-only",
+    "whyWrong": "Equal strings compare as 0."
+   }
+  ],
+  "explanation": "compareTo gives 'p' − 'r' = −2 at the first difference: -2 2 0."
+ },
+ {
+  "id": "spool-031",
+  "subconcepts": [
+   "string-pool-literals"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Java: the switch value is built at run time. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String kind = new StringBuilder(\"lo\").append(\"an\").toString();",
+     "        switch (kind) {",
+     "            case \"loan\": System.out.println(\"matched loan\"); break;",
+     "            case \"lease\": System.out.println(\"matched lease\"); break;",
+     "            default: System.out.println(\"no match\");",
+     "        }",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "string-pool-literals"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "matched loan",
+    "correct": true
+   },
+   {
+    "text": "no match",
+    "misconception": "java-eq-compares-content",
+    "whyWrong": "A switch on strings compares with equals (via hashCode), so a run-time \"loan\" still matches."
+   },
+   {
+    "text": "matched lease",
+    "misconception": "concept-confusion",
+    "whyWrong": "The value reads \"loan\"."
+   },
+   {
+    "text": "matched loan\nno match",
+    "misconception": "concept-confusion",
+    "whyWrong": "break ends the switch after the matching case."
+   }
+  ],
+  "explanation": "Java's string switch uses hashCode and equals, not ==: matched loan."
+ },
+ {
+  "id": "spool-032",
+  "subconcepts": [
+   "compile-time-constant-concat"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Java: P is a static final constant, and concat is a method call. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static final String P = \"re\";",
+     "    public static void main(String[] args) {",
+     "        String s = P + \"port\";",
+     "        String q = P.concat(\"port\");",
+     "        System.out.println((s == \"report\") + \" \" + (q == \"report\") + \" \" + q.equals(s));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "compile-time-constant-concat"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "true false true",
+    "correct": true
+   },
+   {
+    "text": "false false true",
+    "misconception": "constant-concat-not-pooled",
+    "whyWrong": "P is a constant variable, so P + \"port\" is folded at compile time into the pooled \"report\"."
+   },
+   {
+    "text": "true true true",
+    "misconception": "runtime-concat-pooled",
+    "whyWrong": "concat is a method call that builds a new String at run time."
+   },
+   {
+    "text": "true false false",
+    "misconception": "java-eq-compares-content",
+    "whyWrong": "equals compares the characters, which are the same."
+   }
+  ],
+  "explanation": "Constant expressions are pooled; method results are new objects: true false true."
+ },
+ {
+  "id": "spool-033",
+  "subconcepts": [
+   "intern"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Java: what does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String a = \"hi\";",
+     "        String b = a.toUpperCase().toLowerCase();",
+     "        System.out.println((a == b) + \" \" + a.equals(b) + \" \" + (a == b.intern()));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "intern"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "false true true",
+    "correct": true
+   },
+   {
+    "text": "true true true",
+    "misconception": "runtime-concat-pooled",
+    "whyWrong": "toUpperCase/toLowerCase create new String objects."
+   },
+   {
+    "text": "false true false",
+    "misconception": "intern-ignored",
+    "whyWrong": "intern() returns the pooled \"hi\", the same object as a."
+   },
+   {
+    "text": "false false true",
+    "misconception": "java-eq-compares-content",
+    "whyWrong": "b reads \"hi\" again, so equals is true."
+   }
+  ],
+  "explanation": "Converting builds a new object; intern() maps it back to the pooled one: false true true."
+ },
+ {
+  "id": "spool-034",
+  "subconcepts": [
+   "string-pool-literals",
+   "new-string-separate-object"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Java: s is not final. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"hi\";",
+     "        String t = \"hi\";",
+     "        String u = s + \"\";",
+     "        System.out.println((s == t) + \" \" + (s == u) + \" \" + s.equals(u));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "string-pool-literals"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "true false true",
+    "correct": true
+   },
+   {
+    "text": "true true true",
+    "misconception": "runtime-concat-pooled",
+    "whyWrong": "s is not a constant variable, so s + \"\" is evaluated at run time into a new object."
+   },
+   {
+    "text": "false false true",
+    "misconception": "java-eq-compares-content",
+    "whyWrong": "Two identical literals share one pooled object, so s == t is true."
+   },
+   {
+    "text": "true false false",
+    "misconception": "java-eq-compares-content",
+    "whyWrong": "equals compares characters: u still reads \"hi\"."
+   }
+  ],
+  "explanation": "Same literal → same pooled object; a run-time concatenation → a new object: true false true."
+ },
+ {
+  "id": "spool-035",
+  "subconcepts": [
+   "python-string-is"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: what does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "names = [\"fee\", \"Fee\", \"fee \"]",
+     "print([n == \"fee\" for n in names], [n.strip().lower() == \"fee\" for n in names])"
+    ],
+    "lineTags": {
+     "2": "python-string-is"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[True, False, False] [True, True, True]",
+    "correct": true
+   },
+   {
+    "text": "[True, True, True] [True, True, True]",
+    "misconception": "python-is-for-strings",
+    "whyWrong": "== is case- and space-sensitive: \"Fee\" and \"fee \" differ from \"fee\"."
+   },
+   {
+    "text": "[True, False, False] [True, False, True]",
+    "misconception": "python-is-for-strings",
+    "whyWrong": "lower() turns \"Fee\" into \"fee\" as well."
+   },
+   {
+    "text": "[False, False, False] [True, True, True]",
+    "misconception": "python-is-for-strings",
+    "whyWrong": "The first name is exactly \"fee\"."
+   }
+  ],
+  "explanation": "== compares exact characters; normalise first when case or spaces should not matter: [True, False, False] [True, True, True]."
+ },
+ {
+  "id": "spool-036",
+  "subconcepts": [
+   "new-string-separate-object",
+   "intern"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Java: what does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String a = new String(\"fund\");",
+     "        String b = new String(\"fund\");",
+     "        System.out.println((a == b) + \" \" + (a.intern() == b.intern()) + \" \" + (a.intern() == \"fund\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "new-string-separate-object"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "false true true",
+    "correct": true
+   },
+   {
+    "text": "true true true",
+    "misconception": "new-string-pooled",
+    "whyWrong": "Each new String creates its own object, so a == b is false."
+   },
+   {
+    "text": "false false true",
+    "misconception": "intern-ignored",
+    "whyWrong": "Both intern() calls return the SAME pooled object."
+   },
+   {
+    "text": "false true false",
+    "misconception": "intern-ignored",
+    "whyWrong": "The pooled object is the one the literal \"fund\" refers to."
+   }
+  ],
+  "explanation": "new always creates; intern() always returns the single pooled copy: false true true."
+ },
+ {
+  "id": "spool-037",
+  "subconcepts": [
+   "compile-time-constant-concat"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Which Java declaration makes x + \"port\" a compile-time constant that is == \"report\"?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "final String x = \"re\";",
+    "correct": true
+   },
+   {
+    "text": "String x = \"re\";",
+    "misconception": "runtime-concat-pooled",
+    "whyWrong": "A non-final variable is not a constant variable, so x + \"port\" is computed at run time."
+   },
+   {
+    "text": "String x = new String(\"re\");",
+    "misconception": "new-string-pooled",
+    "whyWrong": "new String is never a constant expression."
+   },
+   {
+    "text": "static String x = \"re\";",
+    "misconception": "runtime-concat-pooled",
+    "whyWrong": "static alone does not make a constant; it must be final with a constant initialiser."
+   }
+  ],
+  "explanation": "A final String initialised with a constant expression is a constant variable, so concatenations with it are folded and pooled."
+ },
+ {
+  "id": "spool-038",
+  "subconcepts": [
+   "string-pool-literals"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "Which Java statement about the string pool is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "All occurrences of the same string literal refer to one shared String object",
+    "correct": true
+   },
+   {
+    "text": "Every string created at run time is added to the pool automatically",
+    "misconception": "runtime-concat-pooled",
+    "whyWrong": "Only literals and constant expressions are pooled automatically; others must be interned."
+   },
+   {
+    "text": "new String(\"x\") returns the pooled \"x\"",
+    "misconception": "new-string-pooled",
+    "whyWrong": "new always creates a separate object."
+   },
+   {
+    "text": "The pool makes == safe for comparing any two strings",
+    "misconception": "java-eq-compares-content",
+    "whyWrong": "== is reliable only for pooled/interned strings; use equals."
+   }
+  ],
+  "explanation": "Literals are interned when the class is loaded, which is safe because Strings are immutable."
+ },
+ {
+  "id": "spool-039",
+  "subconcepts": [
+   "intern"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "What does s.intern() return in Java?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The pooled String with the same characters as s, adding s to the pool first if none is there",
+    "correct": true
+   },
+   {
+    "text": "A new copy of s",
+    "misconception": "intern-ignored",
+    "whyWrong": "It returns the canonical pooled instance, never a fresh copy."
+   },
+   {
+    "text": "s itself, always",
+    "misconception": "intern-ignored",
+    "whyWrong": "If an equal string is already pooled, that object is returned instead of s."
+   },
+   {
+    "text": "true if s is in the pool",
+    "misconception": "concept-confusion",
+    "whyWrong": "intern() returns a String, not a boolean."
+   }
+  ],
+  "explanation": "After interning, == can compare strings, because equal strings share one object."
+ },
+ {
+  "id": "spool-040",
+  "subconcepts": [
+   "python-string-is"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Python: a == b is True for two strings. What can you say about a is b?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Nothing reliable: it may be True or False depending on how the strings were created and on interpreter details",
+    "correct": true
+   },
+   {
+    "text": "It is always True, because equal strings are always shared",
+    "misconception": "python-is-for-strings",
+    "whyWrong": "Strings built at run time (join, input, slicing) are usually separate objects."
+   },
+   {
+    "text": "It is always False, because is never works on strings",
+    "misconception": "python-is-for-strings",
+    "whyWrong": "is works on any objects; two names for one string give True."
+   },
+   {
+    "text": "It is True exactly when both strings are short",
+    "misconception": "python-is-for-strings",
+    "whyWrong": "Short-string interning is an implementation detail, not a rule to rely on."
+   }
+  ],
+  "explanation": "Use == for string values; reserve is for identity checks such as x is None."
+ }
+]

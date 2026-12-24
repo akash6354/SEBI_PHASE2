@@ -1,0 +1,1678 @@
+[
+ {
+  "id": "rev-024",
+  "subconcepts": [
+   "ll-reverse-iterative",
+   "ll-reverse-pointer-order"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Iterative reversal of 7 → 8 → 9. The program prints prev.v and (cur.v or -) at the END of every loop pass. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "h = build([7, 8, 9])",
+     "prev, cur, log = None, h, []",
+     "while cur:",
+     "    nxt = cur.next",
+     "    cur.next = prev",
+     "    prev = cur",
+     "    cur = nxt",
+     "    log.append(f\"{prev.v}/{cur.v if cur else '-'}\")",
+     "print(*log)"
+    ],
+    "lineTags": {
+     "25": "ll-reverse-iterative"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Node { int v; Node next; Node(int v, Node n) { this.v = v; next = n; } }",
+     "    static Node build(int... vals) { Node h = null; for (int i = vals.length - 1; i >= 0; i--) h = new Node(vals[i], h); return h; }",
+     "    static String show(Node h) { StringBuilder s = new StringBuilder(); for (; h != null; h = h.next) s.append(s.length() > 0 ? \" \" : \"\").append(h.v); return s.toString(); }",
+     "    public static void main(String[] args) {",
+     "        Node prev = null, cur = build(7, 8, 9);",
+     "        StringBuilder log = new StringBuilder();",
+     "        while (cur != null) {",
+     "            Node nxt = cur.next;",
+     "            cur.next = prev;",
+     "            prev = cur;",
+     "            cur = nxt;",
+     "            log.append(log.length() > 0 ? \" \" : \"\").append(prev.v).append(\"/\").append(cur != null ? String.valueOf(cur.v) : \"-\");",
+     "        }",
+     "        System.out.println(log);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "ll-reverse-iterative"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "7/8 8/9 9/-",
+    "correct": true
+   },
+   {
+    "text": "8/9 9/-",
+    "misconception": "ll-reverse-step-order",
+    "whyWrong": "There are three passes, one per node; after the first, prev is 7."
+   },
+   {
+    "text": "7/8 8/9 9/9",
+    "misconception": "ll-reverse-step-order",
+    "whyWrong": "When cur moves past the last node it becomes null (printed as -)."
+   },
+   {
+    "text": "-/7 7/8 8/9",
+    "misconception": "ll-reverse-step-order",
+    "whyWrong": "The log is written after prev = cur, so prev is the node just relinked."
+   }
+  ],
+  "explanation": "After each pass prev is the node just reversed and cur the next one to process: 7/8 8/9 9/-."
+ },
+ {
+  "id": "rev-025",
+  "subconcepts": [
+   "ll-reverse-recursive"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Recursive reversal of 1 → 2 → 3 → 4. Each call logs its node's value BEFORE recursing, and the returned new head's value AFTER. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "log = []",
+     "",
+     "",
+     "def rrev(h):",
+     "    log.append(str(h.v))",
+     "    if h.next is None:",
+     "        log.append('base')",
+     "        return h",
+     "    nh = rrev(h.next)",
+     "    h.next.next = h",
+     "    h.next = None",
+     "    log.append(f'ret{nh.v}')",
+     "    return nh",
+     "",
+     "",
+     "h = rrev(build([1, 2, 3, 4]))",
+     "print(' '.join(log), '|', show(h))"
+    ],
+    "lineTags": {
+     "30": "ll-reverse-recursive"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 3 4 base ret4 ret4 ret4 | 4 3 2 1",
+    "correct": true
+   },
+   {
+    "text": "1 2 3 4 base ret1 ret2 ret3 | 4 3 2 1",
+    "misconception": "ll-reverse-returns-old-head",
+    "whyWrong": "Every level returns the SAME new head: the original last node, 4."
+   },
+   {
+    "text": "1 2 3 4 base ret4 ret4 ret4 | 1 2 3 4",
+    "misconception": "ll-reverse-returns-old-head",
+    "whyWrong": "Each level relinks h.next.next = h, so the list ends up reversed."
+   },
+   {
+    "text": "4 3 2 1 base ret4 ret4 ret4 | 4 3 2 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Calls are made from the head downwards, so they log 1, 2, 3, 4."
+   }
+  ],
+  "explanation": "The recursion descends to the last node, which is returned unchanged by every level while the links are flipped on the way back: 1 2 3 4 base ret4 ret4 ret4 | 4 3 2 1."
+ },
+ {
+  "id": "rev-026",
+  "subconcepts": [
+   "ll-reverse-k-group"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "reverse_k(1 → … → 8, k = 3) reverses each full group of 3 and leaves a shorter final group unchanged. The program logs the first value of every group it processes (before reversing), then prints the list. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "log = []",
+     "",
+     "",
+     "def reverse_k(h, k):",
+     "    node, cnt = h, 0",
+     "    while node and cnt < k:",
+     "        node, cnt = node.next, cnt + 1",
+     "    if cnt < k:",
+     "        return h",
+     "    log.append(str(h.v))",
+     "    prev, cur = reverse_k(node, k), h",
+     "    for _ in range(k):",
+     "        nxt = cur.next",
+     "        cur.next = prev",
+     "        prev, cur = cur, nxt",
+     "    return prev",
+     "",
+     "",
+     "h = reverse_k(build([1, 2, 3, 4, 5, 6, 7, 8]), 3)",
+     "print(' '.join(log), '|', show(h))"
+    ],
+    "lineTags": {
+     "32": "ll-reverse-k-group"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 4 | 3 2 1 6 5 4 7 8",
+    "correct": true
+   },
+   {
+    "text": "1 4 | 3 2 1 6 5 4 8 7",
+    "misconception": "ll-reverse-k-leftover",
+    "whyWrong": "The final group 7 → 8 has fewer than 3 nodes and is left as it is."
+   },
+   {
+    "text": "1 4 7 | 3 2 1 6 5 4 7 8",
+    "misconception": "ll-reverse-k-leftover",
+    "whyWrong": "The short group 7 8 is not processed, so it is not logged."
+   },
+   {
+    "text": "4 1 | 3 2 1 6 5 4 7 8",
+    "misconception": "concept-confusion",
+    "whyWrong": "The log is written before the recursive call, so the first group comes first."
+   }
+  ],
+  "explanation": "Full groups are reversed one by one (logging 1 and 4); 7 → 8 stays unchanged: 1 4 | 3 2 1 6 5 4 7 8."
+ },
+ {
+  "id": "rev-027",
+  "subconcepts": [
+   "ll-reverse-iterative"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "The iterative reversal of 5 → 6 → 7 → 8 is stopped after THREE loop passes. The program prints the list from prev and the list from cur. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "prev, cur = None, build([5, 6, 7, 8])",
+     "for _ in range(3):",
+     "    nxt = cur.next",
+     "    cur.next = prev",
+     "    prev = cur",
+     "    cur = nxt",
+     "print(show(prev), '|', show(cur))"
+    ],
+    "lineTags": {
+     "24": "ll-reverse-iterative"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Node { int v; Node next; Node(int v, Node n) { this.v = v; next = n; } }",
+     "    static Node build(int... vals) { Node h = null; for (int i = vals.length - 1; i >= 0; i--) h = new Node(vals[i], h); return h; }",
+     "    static String show(Node h) { StringBuilder s = new StringBuilder(); for (; h != null; h = h.next) s.append(s.length() > 0 ? \" \" : \"\").append(h.v); return s.toString(); }",
+     "    public static void main(String[] args) {",
+     "        Node prev = null, cur = build(5, 6, 7, 8);",
+     "        for (int i = 0; i < 3; i++) {",
+     "            Node nxt = cur.next;",
+     "            cur.next = prev;",
+     "            prev = cur;",
+     "            cur = nxt;",
+     "        }",
+     "        System.out.println(show(prev) + \" | \" + show(cur));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "ll-reverse-iterative"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "7 6 5 | 8",
+    "correct": true
+   },
+   {
+    "text": "7 6 5 8 | 8",
+    "misconception": "ll-reverse-link-dropped",
+    "whyWrong": "prev's part ends at the old head 5, whose next is now null; 8 is still separate."
+   },
+   {
+    "text": "5 6 7 | 8",
+    "misconception": "ll-reverse-step-order",
+    "whyWrong": "The processed part is already reversed: 7 → 6 → 5."
+   },
+   {
+    "text": "8 7 6 5 | ",
+    "misconception": "ll-reverse-step-order",
+    "whyWrong": "Only three nodes have been processed."
+   }
+  ],
+  "explanation": "Mid-way, the list is split into a reversed prefix (from prev) and the untouched rest (from cur): 7 6 5 | 8."
+ },
+ {
+  "id": "rev-028",
+  "subconcepts": [
+   "ll-reverse-recursive"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "The recursive reversal should print 4 3 2 1. The result contains a cycle, so printing is capped at 6 values and the program prints 4 3 2 1 2 1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "def rrev(h):",
+     "    if h is None or h.next is None:",
+     "        return h",
+     "    nh = rrev(h.next)",
+     "    h.next.next = h",
+     "    h.next = h.next",
+     "    return nh",
+     "",
+     "",
+     "h = rrev(build([1, 2, 3, 4]))",
+     "out, n = [], h",
+     "while n and len(out) < 6:",
+     "    out.append(str(n.v))",
+     "    n = n.next",
+     "print(' '.join(out))"
+    ],
+    "lineTags": {
+     "25": "ll-reverse-recursive"
+    },
+    "bugLine": 26
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "4 3 2 1",
+   "fixed": {
+    "python": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "def rrev(h):",
+     "    if h is None or h.next is None:",
+     "        return h",
+     "    nh = rrev(h.next)",
+     "    h.next.next = h",
+     "    h.next = None",
+     "    return nh",
+     "",
+     "",
+     "h = rrev(build([1, 2, 3, 4]))",
+     "out, n = [], h",
+     "while n and len(out) < 6:",
+     "    out.append(str(n.v))",
+     "    n = n.next",
+     "print(' '.join(out))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "After h.next.next = h the old forward link is never cleared, so the first two nodes point at each other",
+    "correct": true
+   },
+   {
+    "text": "The base case should test h.next.next",
+    "misconception": "concept-confusion",
+    "whyWrong": "The base case is right: an empty or one-node list is already reversed."
+   },
+   {
+    "text": "rrev should return h instead of nh",
+    "misconception": "ll-reverse-returns-old-head",
+    "whyWrong": "Returning h would return the OLD head; the new head nh is correct."
+   },
+   {
+    "text": "h.next.next = h should be h.next = h",
+    "misconception": "ll-reverse-link-dropped",
+    "whyWrong": "That would make h point at itself; the reversal needs the NEXT node to point back."
+   }
+  ],
+  "explanation": "Each level must cut h.next = None after making its successor point back, or the old link forms a 2-cycle."
+ },
+ {
+  "id": "rev-029",
+  "subconcepts": [
+   "ll-reverse-iterative",
+   "ll-reverse-pointer-order"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which statement completes the loop so that the program prints 4 3 2 1?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "def rev(h):",
+     "    prev, cur = None, h",
+     "    while cur:",
+     "        nxt = cur.next",
+     "        /*__BLANK__*/",
+     "        prev = cur",
+     "        cur = nxt",
+     "    return prev",
+     "",
+     "",
+     "print(show(rev(build([1, 2, 3, 4]))))"
+    ],
+    "lineTags": {
+     "24": "ll-reverse-iterative"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Node { int v; Node next; Node(int v, Node n) { this.v = v; next = n; } }",
+     "    static Node build(int... vals) { Node h = null; for (int i = vals.length - 1; i >= 0; i--) h = new Node(vals[i], h); return h; }",
+     "    static String show(Node h) { StringBuilder s = new StringBuilder(); for (; h != null; h = h.next) s.append(s.length() > 0 ? \" \" : \"\").append(h.v); return s.toString(); }",
+     "    static Node rev(Node h) {",
+     "        Node prev = null, cur = h;",
+     "        while (cur != null) {",
+     "            Node nxt = cur.next;",
+     "            /*__BLANK__*/",
+     "            prev = cur;",
+     "            cur = nxt;",
+     "        }",
+     "        return prev;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(rev(build(1, 2, 3, 4))));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "ll-reverse-iterative"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "4 3 2 1"
+  },
+  "options": [
+   {
+    "text": "cur.next = prev",
+    "correct": true,
+    "code": {
+     "python": "cur.next = prev",
+     "java": "cur.next = prev;"
+    }
+   },
+   {
+    "text": "cur.next = None / null",
+    "misconception": "ll-reverse-link-dropped",
+    "whyWrong": "Clearing the link loses the reversed part: only one node is printed.",
+    "code": {
+     "python": "cur.next = None",
+     "java": "cur.next = null;"
+    }
+   },
+   {
+    "text": "prev.next = cur",
+    "misconception": "ll-reverse-step-order",
+    "whyWrong": "The CURRENT node must point back; this points forward again.",
+    "code": {
+     "python": "prev.next = cur if prev else None",
+     "java": "if (prev != null) prev.next = cur;"
+    }
+   },
+   {
+    "text": "cur.next = nxt",
+    "misconception": "ll-reverse-link-dropped",
+    "whyWrong": "This leaves the link unchanged, so the list is not reversed.",
+    "code": {
+     "python": "cur.next = nxt",
+     "java": "cur.next = nxt;"
+    }
+   }
+  ],
+  "explanation": "Each pass turns cur's link around to point at prev."
+ },
+ {
+  "id": "rev-030",
+  "subconcepts": [
+   "ll-reverse-recursive"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Which statement completes the recursive reversal so that the program prints 5 4 3 2 1?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "def rrev(h):",
+     "    if h is None or h.next is None:",
+     "        return h",
+     "    nh = rrev(h.next)",
+     "    /*__BLANK__*/",
+     "    h.next = None",
+     "    return nh",
+     "",
+     "",
+     "print(show(rrev(build([1, 2, 3, 4, 5]))))"
+    ],
+    "lineTags": {
+     "24": "ll-reverse-recursive"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Node { int v; Node next; Node(int v, Node n) { this.v = v; next = n; } }",
+     "    static Node build(int... vals) { Node h = null; for (int i = vals.length - 1; i >= 0; i--) h = new Node(vals[i], h); return h; }",
+     "    static String show(Node h) { StringBuilder s = new StringBuilder(); for (; h != null; h = h.next) s.append(s.length() > 0 ? \" \" : \"\").append(h.v); return s.toString(); }",
+     "    static Node rrev(Node h) {",
+     "        if (h == null || h.next == null) return h;",
+     "        Node nh = rrev(h.next);",
+     "        /*__BLANK__*/",
+     "        h.next = null;",
+     "        return nh;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(show(rrev(build(1, 2, 3, 4, 5))));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "ll-reverse-recursive"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "5 4 3 2 1"
+  },
+  "options": [
+   {
+    "text": "h.next.next = h",
+    "correct": true,
+    "code": {
+     "python": "h.next.next = h",
+     "java": "h.next.next = h;"
+    }
+   },
+   {
+    "text": "nh.next = h",
+    "misconception": "ll-reverse-returns-old-head",
+    "whyWrong": "nh is always the new head (5); linking it to h breaks the chain.",
+    "code": {
+     "python": "nh.next = h",
+     "java": "nh.next = h;"
+    }
+   },
+   {
+    "text": "h.next = nh",
+    "misconception": "ll-reverse-link-dropped",
+    "whyWrong": "h must become the TAIL of the reversed sublist, not point at its head.",
+    "code": {
+     "python": "h.next = nh",
+     "java": "h.next = nh;"
+    }
+   },
+   {
+    "text": "h = h.next",
+    "misconception": "ll-reverse-step-order",
+    "whyWrong": "Moving h loses the node that must be appended.",
+    "code": {
+     "python": "h = h.next",
+     "java": "h = h.next;"
+    }
+   }
+  ],
+  "explanation": "The node after h is now the tail of the reversed rest, so it must point back to h."
+ },
+ {
+  "id": "rev-031",
+  "subconcepts": [
+   "ll-reverse-iterative",
+   "ll-reverse-pointer-order"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "rev_between reverses positions m … n (1-based) in one pass by moving each next node to the front of the sublist. Which statement completes it so that the program prints 1 5 4 3 2 6?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "def rev_between(h, m, n):",
+     "    dummy = Node(0, h)",
+     "    pre = dummy",
+     "    for _ in range(m - 1):",
+     "        pre = pre.next",
+     "    cur = pre.next",
+     "    for _ in range(n - m):",
+     "        nxt = cur.next",
+     "        cur.next = nxt.next",
+     "        /*__BLANK__*/",
+     "        pre.next = nxt",
+     "    return dummy.next",
+     "",
+     "",
+     "print(show(rev_between(build([1, 2, 3, 4, 5, 6]), 2, 5)))"
+    ],
+    "lineTags": {
+     "29": "ll-reverse-pointer-order"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 5 4 3 2 6"
+  },
+  "options": [
+   {
+    "text": "nxt.next = pre.next",
+    "correct": true,
+    "code": {
+     "python": "nxt.next = pre.next"
+    }
+   },
+   {
+    "text": "nxt.next = cur",
+    "misconception": "ll-reverse-step-order",
+    "whyWrong": "cur stays at the END of the reversed part; the moved node must go before the current FRONT (pre.next).",
+    "code": {
+     "python": "nxt.next = cur"
+    }
+   },
+   {
+    "text": "nxt.next = None",
+    "misconception": "ll-reverse-link-dropped",
+    "whyWrong": "Clearing the link cuts the sublist off.",
+    "code": {
+     "python": "nxt.next = None"
+    }
+   },
+   {
+    "text": "pre.next = cur",
+    "misconception": "ll-reverse-step-order",
+    "whyWrong": "pre.next is set on the next line; this one must link the moved node forward.",
+    "code": {
+     "python": "pre.next = cur"
+    }
+   }
+  ],
+  "explanation": "Each step unlinks nxt and inserts it right after pre, in front of the reversed part."
+ },
+ {
+  "id": "rev-032",
+  "subconcepts": [
+   "ll-reverse-iterative"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "h is the head of a singly linked list (Node with v and next). What does f(h) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(h):",
+     "    prev = None",
+     "    while h:",
+     "        h.next, prev, h = prev, h, h.next",
+     "    return prev"
+    ],
+    "lineTags": {
+     "4": "ll-reverse-iterative"
+    },
+    "verifyCode": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "def f(h):",
+     "    prev = None",
+     "    while h:",
+     "        h.next, prev, h = prev, h, h.next",
+     "    return prev",
+     "",
+     "",
+     "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+     "    print(show(f(build(vals))) or '-')"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The head of the same nodes in reverse order",
+    "correct": true,
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+      "    print(' '.join(map(str, vals[::-1])) or '-')"
+     ]
+    }
+   },
+   {
+    "text": "The head of the original list, unchanged",
+    "misconception": "ll-reverse-returns-old-head",
+    "whyWrong": "The tuple assignment flips every link, so the order is reversed.",
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+      "    print(' '.join(map(str, vals)) or '-')"
+     ]
+    }
+   },
+   {
+    "text": "The last node alone",
+    "misconception": "ll-reverse-link-dropped",
+    "whyWrong": "The returned node still links back through all the others.",
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+      "    print(str(vals[-1]) if vals else '-')"
+     ]
+    }
+   },
+   {
+    "text": "The list sorted in ascending order",
+    "misconception": "concept-confusion",
+    "whyWrong": "No values are compared; only links are turned around.",
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+      "    print(' '.join(map(str, sorted(vals))) or '-')"
+     ]
+    }
+   }
+  ],
+  "explanation": "The simultaneous assignment saves h.next, points h back at prev and advances: a full in-place reversal."
+ },
+ {
+  "id": "rev-033",
+  "subconcepts": [
+   "ll-reverse-k-group",
+   "ll-reverse-recursive"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "h is the head of a singly linked list. What does g(h) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def g(h):",
+     "    if h is None or h.next is None:",
+     "        return h",
+     "    a, b = h, h.next",
+     "    a.next = g(b.next)",
+     "    b.next = a",
+     "    return b"
+    ],
+    "lineTags": {
+     "6": "ll-reverse-k-group"
+    },
+    "verifyCode": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "def g(h):",
+     "    if h is None or h.next is None:",
+     "        return h",
+     "    a, b = h, h.next",
+     "    a.next = g(b.next)",
+     "    b.next = a",
+     "    return b",
+     "",
+     "",
+     "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+     "    print(show(g(build(vals))) or '-')"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The list with every adjacent pair of nodes swapped (a final odd node stays)",
+    "correct": true,
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+      "    out = []",
+      "    for i in range(0, len(vals) - 1, 2):",
+      "        out += [vals[i + 1], vals[i]]",
+      "    if len(vals) % 2:",
+      "        out.append(vals[-1])",
+      "    print(' '.join(map(str, out)) or '-')"
+     ]
+    }
+   },
+   {
+    "text": "The whole list reversed",
+    "misconception": "ll-k-group-as-full",
+    "whyWrong": "Only pairs are reversed; the pairs keep their order.",
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+      "    print(' '.join(map(str, vals[::-1])) or '-')"
+     ]
+    }
+   },
+   {
+    "text": "Only the first two nodes swapped",
+    "misconception": "ll-k-group-rest-skipped",
+    "whyWrong": "The recursive call g(b.next) processes the rest of the list too.",
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+      "    print(' '.join(map(str, vals[1::-1] + vals[2:])) or '-')"
+     ]
+    }
+   },
+   {
+    "text": "The list unchanged",
+    "misconception": "concept-confusion",
+    "whyWrong": "b.next = a reverses each pair.",
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+      "    print(' '.join(map(str, vals)) or '-')"
+     ]
+    }
+   }
+  ],
+  "explanation": "g reverses the list in groups of k = 2."
+ },
+ {
+  "id": "rev-034",
+  "subconcepts": [
+   "ll-reverse-iterative",
+   "ll-reverse-pointer-order"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "length_after reverses the list starting at h, then counts nodes starting from the ORIGINAL head h. What does it return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def length_after(h):",
+     "    prev, cur = None, h",
+     "    while cur:",
+     "        nxt = cur.next",
+     "        cur.next = prev",
+     "        prev, cur = cur, nxt",
+     "    n, node = 0, h",
+     "    while node:",
+     "        n += 1",
+     "        node = node.next",
+     "    return n"
+    ],
+    "lineTags": {
+     "7": "ll-reverse-pointer-order"
+    },
+    "verifyCode": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "def length_after(h):",
+     "    prev, cur = None, h",
+     "    while cur:",
+     "        nxt = cur.next",
+     "        cur.next = prev",
+     "        prev, cur = cur, nxt",
+     "    n, node = 0, h",
+     "    while node:",
+     "        n += 1",
+     "        node = node.next",
+     "    return n",
+     "",
+     "",
+     "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+     "    print(length_after(build(vals)))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "1 for any non-empty list, 0 for an empty one",
+    "correct": true,
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+      "    print(1 if vals else 0)"
+     ]
+    }
+   },
+   {
+    "text": "The length of the list",
+    "misconception": "ll-reverse-returns-old-head",
+    "whyWrong": "After reversal the old head is the TAIL, whose next is None.",
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+      "    print(len(vals))"
+     ]
+    }
+   },
+   {
+    "text": "The length minus one",
+    "misconception": "ll-reverse-returns-old-head",
+    "whyWrong": "Counting from the old head reaches only that one node.",
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+      "    print(max(len(vals) - 1, 0))"
+     ]
+    }
+   },
+   {
+    "text": "0 always",
+    "misconception": "ll-reverse-link-dropped",
+    "whyWrong": "The old head node still exists and is counted.",
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3], [5], [], [4, 9, 4, 9], [2, 7, 1, 8]]:",
+      "    print(0)"
+     ]
+    }
+   }
+  ],
+  "explanation": "In-place reversal turns the old head into the tail, so walking from it sees one node."
+ },
+ {
+  "id": "rev-035",
+  "subconcepts": [
+   "ll-reverse-k-group"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Unlike the usual k-group reversal, rev_k_all does not count k nodes before reversing. What does rev_k_all(h, k) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def rev_k_all(h, k):",
+     "    if h is None:",
+     "        return None",
+     "    cur, prev, cnt = h, None, 0",
+     "    while cur and cnt < k:",
+     "        nxt = cur.next",
+     "        cur.next = prev",
+     "        prev, cur, cnt = cur, nxt, cnt + 1",
+     "    h.next = rev_k_all(cur, k)",
+     "    return prev"
+    ],
+    "lineTags": {
+     "9": "ll-reverse-k-group"
+    },
+    "verifyCode": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "def rev_k_all(h, k):",
+     "    if h is None:",
+     "        return None",
+     "    cur, prev, cnt = h, None, 0",
+     "    while cur and cnt < k:",
+     "        nxt = cur.next",
+     "        cur.next = prev",
+     "        prev, cur, cnt = cur, nxt, cnt + 1",
+     "    h.next = rev_k_all(cur, k)",
+     "    return prev",
+     "",
+     "",
+     "for vals, k in [([1, 2, 3, 4, 5, 6, 7], 3), ([1, 2, 3, 4], 2), ([1, 2], 3), ([5, 6, 7], 1)]:",
+     "    print(show(rev_k_all(build(vals), k)))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The list reversed in groups of k, INCLUDING a final group shorter than k",
+    "correct": true,
+    "code": {
+     "python": [
+      "for vals, k in [([1, 2, 3, 4, 5, 6, 7], 3), ([1, 2, 3, 4], 2), ([1, 2], 3), ([5, 6, 7], 1)]:",
+      "    out = []",
+      "    for i in range(0, len(vals), k):",
+      "        out += vals[i:i + k][::-1]",
+      "    print(' '.join(map(str, out)))"
+     ]
+    }
+   },
+   {
+    "text": "The list reversed in groups of k, leaving a short final group unchanged",
+    "misconception": "ll-reverse-k-leftover",
+    "whyWrong": "Without counting first, the last group is reversed whatever its size.",
+    "code": {
+     "python": [
+      "for vals, k in [([1, 2, 3, 4, 5, 6, 7], 3), ([1, 2, 3, 4], 2), ([1, 2], 3), ([5, 6, 7], 1)]:",
+      "    out = []",
+      "    for i in range(0, len(vals), k):",
+      "        g = vals[i:i + k]",
+      "        out += g[::-1] if len(g) == k else g",
+      "    print(' '.join(map(str, out)))"
+     ]
+    }
+   },
+   {
+    "text": "The whole list reversed",
+    "misconception": "ll-k-group-as-full",
+    "whyWrong": "Each block is reversed separately and the blocks keep their order.",
+    "code": {
+     "python": [
+      "for vals, k in [([1, 2, 3, 4, 5, 6, 7], 3), ([1, 2, 3, 4], 2), ([1, 2], 3), ([5, 6, 7], 1)]:",
+      "    print(' '.join(map(str, vals[::-1])))"
+     ]
+    }
+   },
+   {
+    "text": "Only the first k nodes reversed",
+    "misconception": "ll-k-group-rest-skipped",
+    "whyWrong": "The recursive call reverses every later group too.",
+    "code": {
+     "python": [
+      "for vals, k in [([1, 2, 3, 4, 5, 6, 7], 3), ([1, 2, 3, 4], 2), ([1, 2], 3), ([5, 6, 7], 1)]:",
+      "    print(' '.join(map(str, vals[:k][::-1] + vals[k:])))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Each call reverses up to k nodes, then links the old group head to the result for the rest."
+ },
+ {
+  "id": "rev-036",
+  "subconcepts": [
+   "ll-reverse-iterative"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "The program reverses 3 → 1 → 2 twice in a row and prints the list after each reversal. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "def rev(h):",
+     "    prev, cur = None, h",
+     "    while cur:",
+     "        nxt = cur.next",
+     "        cur.next = prev",
+     "        prev = cur",
+     "        cur = nxt",
+     "    return prev",
+     "",
+     "",
+     "h = rev(build([3, 1, 2]))",
+     "a = show(h)",
+     "h = rev(h)",
+     "print(a, '|', show(h))"
+    ],
+    "lineTags": {
+     "25": "ll-reverse-iterative"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Node { int v; Node next; Node(int v, Node n) { this.v = v; next = n; } }",
+     "    static Node build(int... vals) { Node h = null; for (int i = vals.length - 1; i >= 0; i--) h = new Node(vals[i], h); return h; }",
+     "    static String show(Node h) { StringBuilder s = new StringBuilder(); for (; h != null; h = h.next) s.append(s.length() > 0 ? \" \" : \"\").append(h.v); return s.toString(); }",
+     "    static Node rev(Node h) {",
+     "        Node prev = null, cur = h;",
+     "        while (cur != null) {",
+     "            Node nxt = cur.next;",
+     "            cur.next = prev;",
+     "            prev = cur;",
+     "            cur = nxt;",
+     "        }",
+     "        return prev;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node h = rev(build(3, 1, 2));",
+     "        String a = show(h);",
+     "        h = rev(h);",
+     "        System.out.println(a + \" | \" + show(h));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "ll-reverse-iterative"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 1 3 | 3 1 2",
+    "correct": true
+   },
+   {
+    "text": "2 1 3 | 2 1 3",
+    "misconception": "ll-reverse-returns-old-head",
+    "whyWrong": "The second call is given the NEW head and reverses the list back."
+   },
+   {
+    "text": "3 1 2 | 2 1 3",
+    "misconception": "ll-reverse-returns-old-head",
+    "whyWrong": "The first reversal already changes the order."
+   },
+   {
+    "text": "2 1 3 | 3",
+    "misconception": "ll-reverse-link-dropped",
+    "whyWrong": "The second reversal is complete because it starts from the correct head."
+   }
+  ],
+  "explanation": "Reversing twice restores the order: 2 1 3 | 3 1 2."
+ },
+ {
+  "id": "rev-037",
+  "subconcepts": [
+   "ll-reverse-iterative",
+   "ll-reverse-pointer-order"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "The program keeps a reference old to the original head, reverses the list 4 → 5 → 6 in place, and prints the new list, old.v and whether old.next is empty. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "def rev(h):",
+     "    prev, cur = None, h",
+     "    while cur:",
+     "        nxt = cur.next",
+     "        cur.next = prev",
+     "        prev = cur",
+     "        cur = nxt",
+     "    return prev",
+     "",
+     "",
+     "h = build([4, 5, 6])",
+     "old = h",
+     "h = rev(h)",
+     "print(show(h), old.v, str(old.next is None).lower())"
+    ],
+    "lineTags": {
+     "25": "ll-reverse-iterative"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Node { int v; Node next; Node(int v, Node n) { this.v = v; next = n; } }",
+     "    static Node build(int... vals) { Node h = null; for (int i = vals.length - 1; i >= 0; i--) h = new Node(vals[i], h); return h; }",
+     "    static String show(Node h) { StringBuilder s = new StringBuilder(); for (; h != null; h = h.next) s.append(s.length() > 0 ? \" \" : \"\").append(h.v); return s.toString(); }",
+     "    static Node rev(Node h) {",
+     "        Node prev = null, cur = h;",
+     "        while (cur != null) {",
+     "            Node nxt = cur.next;",
+     "            cur.next = prev;",
+     "            prev = cur;",
+     "            cur = nxt;",
+     "        }",
+     "        return prev;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Node h = build(4, 5, 6);",
+     "        Node old = h;",
+     "        h = rev(h);",
+     "        System.out.println(show(h) + \" \" + old.v + \" \" + (old.next == null));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "ll-reverse-iterative"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6 5 4 4 true",
+    "correct": true
+   },
+   {
+    "text": "6 5 4 6 false",
+    "misconception": "ll-reverse-returns-old-head",
+    "whyWrong": "old still refers to the node holding 4; reversal moves links, not values."
+   },
+   {
+    "text": "6 5 4 4 false",
+    "misconception": "ll-reverse-link-dropped",
+    "whyWrong": "The old head is the new tail, so its next is empty."
+   },
+   {
+    "text": "4 5 6 4 true",
+    "misconception": "ll-reverse-returns-old-head",
+    "whyWrong": "h is reassigned to the returned new head."
+   }
+  ],
+  "explanation": "In-place reversal keeps every node; the old head becomes the tail: 6 5 4 4 true."
+ },
+ {
+  "id": "rev-038",
+  "subconcepts": [
+   "ll-reverse-recursive",
+   "ll-reverse-iterative"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "The same list 1 → … → 6 is reversed iteratively and recursively. The program counts loop passes and recursive calls, then prints both counts and whether the results print the same. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "passes = calls = 0",
+     "",
+     "",
+     "def rev(h):",
+     "    global passes",
+     "    prev = None",
+     "    while h:",
+     "        passes += 1",
+     "        h.next, prev, h = prev, h, h.next",
+     "    return prev",
+     "",
+     "",
+     "def rrev(h):",
+     "    global calls",
+     "    calls += 1",
+     "    if h is None or h.next is None:",
+     "        return h",
+     "    nh = rrev(h.next)",
+     "    h.next.next = h",
+     "    h.next = None",
+     "    return nh",
+     "",
+     "",
+     "a = show(rev(build([1, 2, 3, 4, 5, 6])))",
+     "b = show(rrev(build([1, 2, 3, 4, 5, 6])))",
+     "print(passes, calls, a == b)"
+    ],
+    "lineTags": {
+     "39": "ll-reverse-recursive"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6 6 True",
+    "correct": true
+   },
+   {
+    "text": "6 5 True",
+    "misconception": "concept-confusion",
+    "whyWrong": "The recursion also calls itself on the last node (the base case): 6 calls."
+   },
+   {
+    "text": "5 6 True",
+    "misconception": "concept-confusion",
+    "whyWrong": "The loop runs once per node: 6 passes."
+   },
+   {
+    "text": "6 6 False",
+    "misconception": "concept-confusion",
+    "whyWrong": "Both methods produce 6 5 4 3 2 1."
+   }
+  ],
+  "explanation": "One pass per node and one call per node (the last is the base case); both give the same list: 6 6 True."
+ },
+ {
+  "id": "rev-039",
+  "subconcepts": [
+   "ll-reverse-k-group",
+   "ll-reverse-iterative"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "is_pal finds the middle with slow/fast pointers, reverses the second half and compares the halves node by node. The program prints is_pal for three lists. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Node:",
+     "    def __init__(self, v, nxt=None):",
+     "        self.v, self.next = v, nxt",
+     "",
+     "",
+     "def build(vals):",
+     "    h = None",
+     "    for v in reversed(vals):",
+     "        h = Node(v, h)",
+     "    return h",
+     "",
+     "",
+     "def show(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(str(h.v))",
+     "        h = h.next",
+     "    return \" \".join(out)",
+     "",
+     "",
+     "def rev(h):",
+     "    prev, cur = None, h",
+     "    while cur:",
+     "        nxt = cur.next",
+     "        cur.next = prev",
+     "        prev = cur",
+     "        cur = nxt",
+     "    return prev",
+     "",
+     "",
+     "def is_pal(h):",
+     "    slow = fast = h",
+     "    while fast and fast.next:",
+     "        slow, fast = slow.next, fast.next.next",
+     "    a, b = h, rev(slow)",
+     "    while b:",
+     "        if a.v != b.v:",
+     "            return False",
+     "        a, b = a.next, b.next",
+     "    return True",
+     "",
+     "",
+     "print(is_pal(build([1, 2, 2, 1])), is_pal(build([1, 2, 3, 2, 1])), is_pal(build([1, 2, 3, 1])))"
+    ],
+    "lineTags": {
+     "25": "ll-reverse-iterative"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "True True False",
+    "correct": true
+   },
+   {
+    "text": "True True True",
+    "misconception": "concept-confusion",
+    "whyWrong": "1 2 3 1 is not a palindrome: 2 and 3 differ."
+   },
+   {
+    "text": "True False False",
+    "misconception": "concept-confusion",
+    "whyWrong": "For odd length the middle node is shared, so 1 2 3 2 1 compares 1-1 and 2-2 and passes."
+   },
+   {
+    "text": "False True False",
+    "misconception": "concept-confusion",
+    "whyWrong": "1 2 2 1 reads the same backwards."
+   }
+  ],
+  "explanation": "Reversing the second half lets both halves be walked forwards: True True False."
+ },
+ {
+  "id": "rev-040",
+  "subconcepts": [
+   "ll-reverse-recursive"
+  ],
+  "type": "complexity",
+  "difficulty": "hard",
+  "stem": "Python's default recursion limit is about 1,000 frames. What happens when the recursive reversal runs on a 5,000-node list, and why does the iterative version not have this problem?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "It raises RecursionError, because it needs one stack frame per node (O(n) stack); the loop uses O(1) extra space",
+    "correct": true
+   },
+   {
+    "text": "It works but takes O(n²) time",
+    "misconception": "ll-reverse-space-confused",
+    "whyWrong": "Time is O(n) for both; the problem is stack DEPTH, not time."
+   },
+   {
+    "text": "Both versions fail, because reversal needs O(n) extra space anyway",
+    "misconception": "ll-reverse-space-confused",
+    "whyWrong": "The iterative version only keeps prev, cur and nxt."
+   },
+   {
+    "text": "It silently returns the original list",
+    "misconception": "ll-reverse-space-confused",
+    "whyWrong": "Exceeding the recursion limit raises an exception."
+   }
+  ],
+  "explanation": "Recursion depth equals the list length here; long lists need the iterative loop."
+ },
+ {
+  "id": "rev-041",
+  "subconcepts": [
+   "ll-reverse-k-group"
+  ],
+  "type": "complexity",
+  "difficulty": "exam_plus",
+  "stem": "What are the time and extra space of reversing an n-node list in groups of k with the usual recursive reverse_k (one call per group)?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "O(n) time and O(n / k) stack space",
+    "correct": true
+   },
+   {
+    "text": "O(n·k) time",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each node is visited a constant number of times (counted, then relinked)."
+   },
+   {
+    "text": "O(n) time and O(1) space",
+    "misconception": "ll-reverse-space-confused",
+    "whyWrong": "Each GROUP adds a stack frame; an iterative version would be O(1)."
+   },
+   {
+    "text": "O(n log k) time",
+    "misconception": "concept-confusion",
+    "whyWrong": "Nothing is sorted or halved."
+   }
+  ],
+  "explanation": "Counting and relinking each node costs O(1); the recursion depth is the number of groups."
+ }
+]

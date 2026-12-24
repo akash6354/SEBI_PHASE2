@@ -4,7 +4,7 @@
  * mutations: the sum taken as exact, the sum printed as if rounded to one decimal, and the division done in
  * integers before converting.
  */
-import { javaProg, programTemplate } from "@/lib/templates/kit";
+import { cppProg, javaProg, programTemplate } from "@/lib/templates/kit";
 import type { Lang } from "@/lib/content/schemas";
 
 type P = { N: number; a: number; b: number };
@@ -21,6 +21,17 @@ function program(lang: Lang, p: P, mut: string | null): string {
       `print(total == ${p.N} / 10, abs(total - ${p.N} / 10) < 1e-9, shown, ratio)`,
     ].join("\n");
   }
+  if (lang === "cpp") {
+    return cppProg([
+      "double total = 0.0;",
+      `for (int i = 0; i < ${p.N}; i++) total += 0.1;`,
+      ...(mut === "exact" ? [`total = ${p.N} / 10.0;`] : []),
+      "std::ostringstream shown;",
+      mut === "rounded" ? "shown << std::fixed << std::setprecision(1) << total;" : "shown << std::setprecision(17) << total;",
+      `double ratio = ${mut === "intDiv" ? `(double) (${p.a} / ${p.b})` : `(double) ${p.a} / ${p.b}`};`,
+      `std::cout << std::boolalpha << (total == ${p.N} / 10.0) << " " << (std::fabs(total - ${p.N} / 10.0) < 1e-9) << " " << shown.str() << " " << ratio << std::endl;`,
+    ], "", "#include <cmath>\n#include <iomanip>\n#include <iostream>\n#include <sstream>");
+  }
   return javaProg([
     "double total = 0.0;",
     `for (int i = 0; i < ${p.N}; i++) total += 0.1;`,
@@ -36,7 +47,7 @@ export const template = programTemplate<P>({
   nodeIds: ["lang.types.float"],
   type: "output",
   subconcepts: ["float-representation", "float-equality", "int-float-mixing", "float-formatting"],
-  languages: ["java", "python"],
+  languages: ["cpp", "java", "python"],
   salt: 5417,
   build(r) {
     const N = r.pick([3, 8, 9, 10]);
