@@ -167,7 +167,9 @@ export async function verifyQuestion(
       for (const [i, o] of q.options.entries()) {
         const snippet = o.code?.[lang];
         if (snippet === undefined) return { ok: false, log: [`${lang}: REJECT option ${i} has no ${lang} code`] };
-        const program = v.code.replace(ph, snippet);
+        // A function replacement inserts the snippet literally; a string replacement would treat $' $& $$ … in
+        // the snippet as substitution patterns (an option such as p + '$' + t was corrupted that way, D-036).
+        const program = v.code.replace(ph, () => snippet);
         if (o.correct) {
           const r = await runChecked(runner, lang, program, log, { allowWarnings, expectOutcome: "ok", label: `${lang} option ${i} (key)` });
           if (!r) return { ok: false, log };

@@ -114,3 +114,6 @@ During full `content:verify` runs, roughly one Piston request in several thousan
 
 ### D-035 Write verification files through a temporary file, with retries
 Twice during long `content:verify` runs on Windows, writing `content/verification/ledger.json` failed with `UNKNOWN: unknown error, open` (a file briefly locked by another process such as a virus scanner) and the whole run aborted. `lib/verify/ledger.ts` now has `writeFileRobust`: it writes to `<file>.tmp`, renames it into place, and retries up to six times (100–600 ms apart) on UNKNOWN/EBUSY/EPERM/EACCES. The ledger, blind passes, traces and the coding ledger all use it. Results themselves are unchanged; only the write is safer, and a rename never leaves a half-written file.
+
+### D-036 Fill-the-line options are inserted literally
+`content:verify` built each fill-the-line program with `code.replace(placeholder, snippet)`. In JavaScript a string replacement treats `$'`, `$&`, `$$` … in the snippet as substitution patterns, so an option such as `p + '$' + t` was corrupted (a syntax error) and `p + "$$" + t` silently became `p + "$" + t`. The verifier now uses a replacement function, which inserts the snippet exactly; a unit test covers options containing `$` patterns. No served row was affected: the corrupted rows were rejected, not passed.

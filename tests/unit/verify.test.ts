@@ -118,6 +118,21 @@ describe("verification pipeline", () => {
     expect((await verifyQuestion(row(q), bad)).ok).toBe(false);
   });
 
+  it("fill-the-line inserts option code literally, even when it contains $ patterns (D-036)", async () => {
+    const q = {
+      id: "fill-2", subconcepts: ["stack-push-pop-peek"], type: "fill_line", difficulty: "easy", stem: "Build the key.",
+      variants: { python: { code: "A\n/*__BLANK__*/\nB", lineTags: { "2": "stack-push-pop-peek" } } },
+      options: [
+        { text: "p + '$' + t", correct: true, code: { python: "p + '$' + t" } },
+        { text: 'p + "$$" + t', misconception: "stack-fifo-confusion", whyWrong: "w", code: { python: 'p + "$$" + t' } },
+      ],
+      explanation: "Separator.",
+      verify: { kind: "fill_line", expectedOutput: "3" },
+    };
+    const runner = fake({ "A\np + '$' + t\nB": ok("3"), 'A\np + "$$" + t\nB': ok("4") });
+    expect((await verifyQuestion(row(q), runner)).ok).toBe(true);
+  });
+
   it("bug questions: buggy differs, fix matches, and the fix touches exactly bugLine", async () => {
     const q = {
       id: "bug-1", subconcepts: ["stack-top-index"], type: "bug", difficulty: "medium", stem: "Which line is wrong?",
