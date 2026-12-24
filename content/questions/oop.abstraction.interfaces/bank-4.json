@@ -1,0 +1,1377 @@
+[
+ {
+  "id": "ifc-033",
+  "subconcepts": [
+   "multiple-interfaces",
+   "default-methods"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Speaker declares speak(); Mover has a DEFAULT speed() returning 1 (Java default method / Python concrete method in the base). Dog implements both and overrides speed() to return 5; Fish implements Mover only. Through variables of the interface types, what is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    interface Speaker { String speak(); }",
+     "    interface Mover {",
+     "        default int speed() { return 1; }",
+     "    }",
+     "    static class Dog implements Speaker, Mover {",
+     "        public String speak() { return \"woof\"; }",
+     "        public int speed() { return 5; }",
+     "    }",
+     "    static class Fish implements Mover { }",
+     "",
+     "    public static void main(String[] args) {",
+     "        Speaker s = new Dog();",
+     "        Mover[] ms = {new Dog(), new Fish()};",
+     "        System.out.println(s.speak() + \" \" + ms[0].speed() + \" \" + ms[1].speed() + \" \" + (ms[0] instanceof Speaker));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "default-methods"
+    }
+   },
+   "python": {
+    "code": [
+     "from abc import ABC, abstractmethod",
+     "",
+     "",
+     "class Speaker(ABC):",
+     "    @abstractmethod",
+     "    def speak(self):",
+     "        ...",
+     "",
+     "",
+     "class Mover(ABC):",
+     "    def speed(self):",
+     "        return 1",
+     "",
+     "",
+     "class Dog(Speaker, Mover):",
+     "    def speak(self):",
+     "        return 'woof'",
+     "",
+     "    def speed(self):",
+     "        return 5",
+     "",
+     "",
+     "class Fish(Mover):",
+     "    pass",
+     "",
+     "",
+     "s = Dog()",
+     "ms = [Dog(), Fish()]",
+     "print(s.speak(), ms[0].speed(), ms[1].speed(), str(isinstance(ms[0], Speaker)).lower())"
+    ],
+    "lineTags": {
+     "11": "default-methods"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "woof 5 1 true",
+    "correct": true
+   },
+   {
+    "text": "woof 1 1 true",
+    "misconception": "default-beats-override",
+    "whyWrong": "Dog OVERRIDES speed(), so a Dog seen as a Mover still answers 5."
+   },
+   {
+    "text": "woof 5 0 true",
+    "misconception": "interface-not-inherited",
+    "whyWrong": "Fish inherits the default speed(), which returns 1."
+   },
+   {
+    "text": "woof 5 1 false",
+    "misconception": "interface-single-only",
+    "whyWrong": "A Dog implements BOTH interfaces, so it is a Speaker too."
+   }
+  ],
+  "explanation": "Defaults fill in only where a class does not override: woof 5 1 true."
+ },
+ {
+  "id": "ifc-034",
+  "subconcepts": [
+   "multiple-interfaces",
+   "default-methods"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Duck implements two interfaces that both provide hello(). Its own hello() should combine them, printing AB, but the program prints AA. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    interface A { default String hello() { return \"A\"; } }",
+     "    interface B { default String hello() { return \"B\"; } }",
+     "    static class Duck implements A, B {",
+     "        public String hello() { return A.super.hello() + A.super.hello(); }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Duck().hello());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "multiple-interfaces"
+    },
+    "bugLine": 7
+   },
+   "python": {
+    "code": [
+     "class A:",
+     "    def hello(self):",
+     "        return 'A'",
+     "",
+     "",
+     "class B:",
+     "    def hello(self):",
+     "        return 'B'",
+     "",
+     "",
+     "class Duck(A, B):",
+     "    def hello(self):",
+     "        return A.hello(self) + A.hello(self)",
+     "",
+     "",
+     "print(Duck().hello())"
+    ],
+    "lineTags": {
+     "11": "multiple-interfaces"
+    },
+    "bugLine": 13
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "AB",
+   "fixed": {
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    interface A { default String hello() { return \"A\"; } }",
+     "    interface B { default String hello() { return \"B\"; } }",
+     "    static class Duck implements A, B {",
+     "        public String hello() { return A.super.hello() + B.super.hello(); }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Duck().hello());",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "class A:",
+     "    def hello(self):",
+     "        return 'A'",
+     "",
+     "",
+     "class B:",
+     "    def hello(self):",
+     "        return 'B'",
+     "",
+     "",
+     "class Duck(A, B):",
+     "    def hello(self):",
+     "        return A.hello(self) + B.hello(self)",
+     "",
+     "",
+     "print(Duck().hello())"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The second call names the wrong interface (A instead of B), so A's version runs twice; each parent's version must be named explicitly",
+    "correct": true
+   },
+   {
+    "text": "A class cannot implement two interfaces with the same method",
+    "misconception": "interface-single-only",
+    "whyWrong": "It can, as long as it resolves the conflict, which Duck does."
+   },
+   {
+    "text": "A.super calls the superclass of A",
+    "misconception": "interface-super-call-misread",
+    "whyWrong": "X.super.m() calls interface X's default m()."
+   },
+   {
+    "text": "Default methods cannot be called from an override",
+    "misconception": "default-beats-override",
+    "whyWrong": "They can, via X.super.m() or X.m(self)."
+   }
+  ],
+  "explanation": "Resolve a default-method conflict by naming each interface."
+ },
+ {
+  "id": "ifc-035",
+  "subconcepts": [
+   "default-methods",
+   "java-interface"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Java: which declaration inside interface Sized compiles and makes the program print 3?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    interface Sized {",
+     "        // default method goes here",
+     "    }",
+     "    static class Box implements Sized { }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Box().size());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "java-interface"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "default int size() { return 3; }",
+    "correct": true,
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Sized {",
+      "        default int size() { return 3; }",
+      "    }",
+      "    static class Box implements Sized { }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Box().size());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int size() { return 3; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "A method with a body in an interface must be marked default (or static/private).",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Sized {",
+      "        int size() { return 3; }",
+      "    }",
+      "    static class Box implements Sized { }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Box().size());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "default int size();",
+    "misconception": "concept-confusion",
+    "whyWrong": "A default method needs a body.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Sized {",
+      "        default int size();",
+      "    }",
+      "    static class Box implements Sized { }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Box().size());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "virtual int size() { return 3; }",
+    "misconception": "interface-vs-abstract-confused",
+    "whyWrong": "virtual is C++; Java uses default.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Sized {",
+      "        virtual int size() { return 3; }",
+      "    }",
+      "    static class Box implements Sized { }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Box().size());",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "default methods give interfaces bodies (Java 8+)."
+ },
+ {
+  "id": "ifc-036",
+  "subconcepts": [
+   "default-methods",
+   "java-interface"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which member of Big makes the program print 11 10 (its size is one more than the interface's LIMIT)?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    interface Sized {",
+     "        int LIMIT = 10;",
+     "        default int size() { return 1; }",
+     "    }",
+     "    static class Big implements Sized {",
+     "        /*__BLANK__*/",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        Sized s = new Big();",
+     "        System.out.println(s.size() + \" \" + Sized.LIMIT);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "default-methods"
+    }
+   },
+   "python": {
+    "code": [
+     "class Sized:",
+     "    LIMIT = 10",
+     "",
+     "    def size(self):",
+     "        return 1",
+     "",
+     "",
+     "class Big(Sized):",
+     "    /*__BLANK__*/",
+     "",
+     "",
+     "s = Big()",
+     "print(s.size(), Sized.LIMIT)"
+    ],
+    "lineTags": {
+     "4": "default-methods"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "11 10"
+  },
+  "options": [
+   {
+    "text": "override size() as LIMIT + 1",
+    "correct": true,
+    "code": {
+     "java": "public int size() { return LIMIT + 1; }",
+     "python": "def size(self):\n        return self.LIMIT + 1"
+    }
+   },
+   {
+    "text": "change LIMIT to 11",
+    "misconception": "interface-fields-instance",
+    "whyWrong": "That hides the constant in Big; size() still returns 1.",
+    "code": {
+     "java": "int LIMIT = 11;",
+     "python": "LIMIT = 11"
+    }
+   },
+   {
+    "text": "override size() returning LIMIT",
+    "misconception": "default-beats-override",
+    "whyWrong": "That returns 10.",
+    "code": {
+     "java": "public int size() { return LIMIT; }",
+     "python": "def size(self):\n        return self.LIMIT"
+    }
+   },
+   {
+    "text": "call the default twice",
+    "misconception": "interface-super-call-misread",
+    "whyWrong": "That returns 2.",
+    "code": {
+     "java": "public int size() { return Sized.super.size() * 2; }",
+     "python": "def size(self):\n        return super().size() * 2"
+    }
+   }
+  ],
+  "explanation": "Interface constants are shared, static values; behaviour changes through overrides."
+ },
+ {
+  "id": "ifc-037",
+  "subconcepts": [
+   "default-methods"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    interface Speaker { String speak(); }",
+     "    interface Mover {",
+     "        default int speed() { return 1; }",
+     "    }",
+     "    static class Dog implements Speaker, Mover {",
+     "        public String speak() { return \"woof\"; }",
+     "        public int speed() { return 5; }",
+     "    }",
+     "    static class Fish implements Mover { }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Fish().speed());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "default-methods"
+    }
+   },
+   "python": {
+    "code": [
+     "from abc import ABC, abstractmethod",
+     "",
+     "",
+     "class Speaker(ABC):",
+     "    @abstractmethod",
+     "    def speak(self):",
+     "        ...",
+     "",
+     "",
+     "class Mover(ABC):",
+     "    def speed(self):",
+     "        return 1",
+     "",
+     "",
+     "class Dog(Speaker, Mover):",
+     "    def speak(self):",
+     "        return 'woof'",
+     "",
+     "    def speed(self):",
+     "        return 5",
+     "",
+     "",
+     "class Fish(Mover):",
+     "    pass",
+     "",
+     "",
+     "print(Fish().speed())"
+    ],
+    "lineTags": {
+     "11": "default-methods"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Call the default directly through the interface type",
+    "correct": true,
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Speaker { String speak(); }",
+      "    interface Mover {",
+      "        default int speed() { return 1; }",
+      "    }",
+      "    static class Dog implements Speaker, Mover {",
+      "        public String speak() { return \"woof\"; }",
+      "        public int speed() { return 5; }",
+      "    }",
+      "    static class Fish implements Mover { }",
+      "",
+      "    public static void main(String[] args) {",
+      "        Mover m = new Fish();",
+      "        System.out.println(m.speed());",
+      "    }",
+      "}"
+     ],
+     "python": [
+      "from abc import ABC, abstractmethod",
+      "",
+      "",
+      "class Speaker(ABC):",
+      "    @abstractmethod",
+      "    def speak(self):",
+      "        ...",
+      "",
+      "",
+      "class Mover(ABC):",
+      "    def speed(self):",
+      "        return 1",
+      "",
+      "",
+      "class Dog(Speaker, Mover):",
+      "    def speak(self):",
+      "        return 'woof'",
+      "",
+      "    def speed(self):",
+      "        return 5",
+      "",
+      "",
+      "class Fish(Mover):",
+      "    pass",
+      "",
+      "",
+      "m: Mover = Fish()",
+      "print(m.speed())"
+     ]
+    }
+   },
+   {
+    "text": "Use a Dog",
+    "misconception": "default-beats-override",
+    "whyWrong": "Dog overrides speed(): 5.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Speaker { String speak(); }",
+      "    interface Mover {",
+      "        default int speed() { return 1; }",
+      "    }",
+      "    static class Dog implements Speaker, Mover {",
+      "        public String speak() { return \"woof\"; }",
+      "        public int speed() { return 5; }",
+      "    }",
+      "    static class Fish implements Mover { }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Dog().speed());",
+      "    }",
+      "}"
+     ],
+     "python": [
+      "from abc import ABC, abstractmethod",
+      "",
+      "",
+      "class Speaker(ABC):",
+      "    @abstractmethod",
+      "    def speak(self):",
+      "        ...",
+      "",
+      "",
+      "class Mover(ABC):",
+      "    def speed(self):",
+      "        return 1",
+      "",
+      "",
+      "class Dog(Speaker, Mover):",
+      "    def speak(self):",
+      "        return 'woof'",
+      "",
+      "    def speed(self):",
+      "        return 5",
+      "",
+      "",
+      "class Fish(Mover):",
+      "    pass",
+      "",
+      "",
+      "print(Dog().speed())"
+     ]
+    }
+   },
+   {
+    "text": "Print 0",
+    "misconception": "interface-not-inherited",
+    "whyWrong": "Fish inherits the default, 1.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Speaker { String speak(); }",
+      "    interface Mover {",
+      "        default int speed() { return 1; }",
+      "    }",
+      "    static class Dog implements Speaker, Mover {",
+      "        public String speak() { return \"woof\"; }",
+      "        public int speed() { return 5; }",
+      "    }",
+      "    static class Fish implements Mover { }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(0);",
+      "    }",
+      "}"
+     ],
+     "python": [
+      "from abc import ABC, abstractmethod",
+      "",
+      "",
+      "class Speaker(ABC):",
+      "    @abstractmethod",
+      "    def speak(self):",
+      "        ...",
+      "",
+      "",
+      "class Mover(ABC):",
+      "    def speed(self):",
+      "        return 1",
+      "",
+      "",
+      "class Dog(Speaker, Mover):",
+      "    def speak(self):",
+      "        return 'woof'",
+      "",
+      "    def speed(self):",
+      "        return 5",
+      "",
+      "",
+      "class Fish(Mover):",
+      "    pass",
+      "",
+      "",
+      "print(0)"
+     ]
+    }
+   },
+   {
+    "text": "Add the default twice",
+    "misconception": "interface-super-call-misread",
+    "whyWrong": "That prints 2.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Speaker { String speak(); }",
+      "    interface Mover {",
+      "        default int speed() { return 1; }",
+      "    }",
+      "    static class Dog implements Speaker, Mover {",
+      "        public String speak() { return \"woof\"; }",
+      "        public int speed() { return 5; }",
+      "    }",
+      "    static class Fish implements Mover { }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Fish().speed() + new Fish().speed());",
+      "    }",
+      "}"
+     ],
+     "python": [
+      "from abc import ABC, abstractmethod",
+      "",
+      "",
+      "class Speaker(ABC):",
+      "    @abstractmethod",
+      "    def speak(self):",
+      "        ...",
+      "",
+      "",
+      "class Mover(ABC):",
+      "    def speed(self):",
+      "        return 1",
+      "",
+      "",
+      "class Dog(Speaker, Mover):",
+      "    def speak(self):",
+      "        return 'woof'",
+      "",
+      "    def speed(self):",
+      "        return 5",
+      "",
+      "",
+      "class Fish(Mover):",
+      "    pass",
+      "",
+      "",
+      "print(Fish().speed() + Fish().speed())"
+     ]
+    }
+   }
+  ],
+  "explanation": "The declared type does not matter; Fish uses the default."
+ },
+ {
+  "id": "ifc-038",
+  "subconcepts": [
+   "multiple-interfaces"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    interface Speaker { String speak(); }",
+     "    interface Mover {",
+     "        default int speed() { return 1; }",
+     "    }",
+     "    static class Dog implements Speaker, Mover {",
+     "        public String speak() { return \"woof\"; }",
+     "        public int speed() { return 5; }",
+     "    }",
+     "    static class Fish implements Mover { }",
+     "",
+     "    public static void main(String[] args) {",
+     "        Dog d = new Dog();",
+     "        System.out.println(d.speak() + \" \" + d.speed());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "default-methods"
+    }
+   },
+   "python": {
+    "code": [
+     "from abc import ABC, abstractmethod",
+     "",
+     "",
+     "class Speaker(ABC):",
+     "    @abstractmethod",
+     "    def speak(self):",
+     "        ...",
+     "",
+     "",
+     "class Mover(ABC):",
+     "    def speed(self):",
+     "        return 1",
+     "",
+     "",
+     "class Dog(Speaker, Mover):",
+     "    def speak(self):",
+     "        return 'woof'",
+     "",
+     "    def speed(self):",
+     "        return 5",
+     "",
+     "",
+     "class Fish(Mover):",
+     "    pass",
+     "",
+     "",
+     "d = Dog()",
+     "print(d.speak(), d.speed())"
+    ],
+    "lineTags": {
+     "11": "default-methods"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Use the dog through both interface types",
+    "correct": true,
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Speaker { String speak(); }",
+      "    interface Mover {",
+      "        default int speed() { return 1; }",
+      "    }",
+      "    static class Dog implements Speaker, Mover {",
+      "        public String speak() { return \"woof\"; }",
+      "        public int speed() { return 5; }",
+      "    }",
+      "    static class Fish implements Mover { }",
+      "",
+      "    public static void main(String[] args) {",
+      "        Dog d = new Dog();",
+      "        Speaker s = d;",
+      "        Mover m = d;",
+      "        System.out.println(s.speak() + \" \" + m.speed());",
+      "    }",
+      "}"
+     ],
+     "python": [
+      "from abc import ABC, abstractmethod",
+      "",
+      "",
+      "class Speaker(ABC):",
+      "    @abstractmethod",
+      "    def speak(self):",
+      "        ...",
+      "",
+      "",
+      "class Mover(ABC):",
+      "    def speed(self):",
+      "        return 1",
+      "",
+      "",
+      "class Dog(Speaker, Mover):",
+      "    def speak(self):",
+      "        return 'woof'",
+      "",
+      "    def speed(self):",
+      "        return 5",
+      "",
+      "",
+      "class Fish(Mover):",
+      "    pass",
+      "",
+      "",
+      "d = Dog()",
+      "s: Speaker = d",
+      "m: Mover = d",
+      "print(s.speak(), m.speed())"
+     ]
+    }
+   },
+   {
+    "text": "Use a Fish as the Mover",
+    "misconception": "default-beats-override",
+    "whyWrong": "A Fish has speed 1.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Speaker { String speak(); }",
+      "    interface Mover {",
+      "        default int speed() { return 1; }",
+      "    }",
+      "    static class Dog implements Speaker, Mover {",
+      "        public String speak() { return \"woof\"; }",
+      "        public int speed() { return 5; }",
+      "    }",
+      "    static class Fish implements Mover { }",
+      "",
+      "    public static void main(String[] args) {",
+      "        Speaker s = new Dog();",
+      "        Mover m = new Fish();",
+      "        System.out.println(s.speak() + \" \" + m.speed());",
+      "    }",
+      "}"
+     ],
+     "python": [
+      "from abc import ABC, abstractmethod",
+      "",
+      "",
+      "class Speaker(ABC):",
+      "    @abstractmethod",
+      "    def speak(self):",
+      "        ...",
+      "",
+      "",
+      "class Mover(ABC):",
+      "    def speed(self):",
+      "        return 1",
+      "",
+      "",
+      "class Dog(Speaker, Mover):",
+      "    def speak(self):",
+      "        return 'woof'",
+      "",
+      "    def speed(self):",
+      "        return 5",
+      "",
+      "",
+      "class Fish(Mover):",
+      "    pass",
+      "",
+      "",
+      "s = Dog()",
+      "m = Fish()",
+      "print(s.speak(), m.speed())"
+     ]
+    }
+   },
+   {
+    "text": "Print the default speed",
+    "misconception": "default-beats-override",
+    "whyWrong": "Dog's override returns 5.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Speaker { String speak(); }",
+      "    interface Mover {",
+      "        default int speed() { return 1; }",
+      "    }",
+      "    static class Dog implements Speaker, Mover {",
+      "        public String speak() { return \"woof\"; }",
+      "        public int speed() { return 5; }",
+      "    }",
+      "    static class Fish implements Mover { }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(\"woof \" + 1);",
+      "    }",
+      "}"
+     ],
+     "python": [
+      "from abc import ABC, abstractmethod",
+      "",
+      "",
+      "class Speaker(ABC):",
+      "    @abstractmethod",
+      "    def speak(self):",
+      "        ...",
+      "",
+      "",
+      "class Mover(ABC):",
+      "    def speed(self):",
+      "        return 1",
+      "",
+      "",
+      "class Dog(Speaker, Mover):",
+      "    def speak(self):",
+      "        return 'woof'",
+      "",
+      "    def speed(self):",
+      "        return 5",
+      "",
+      "",
+      "class Fish(Mover):",
+      "    pass",
+      "",
+      "",
+      "print('woof', 1)"
+     ]
+    }
+   },
+   {
+    "text": "Print only the speech",
+    "misconception": "interface-single-only",
+    "whyWrong": "Both values are printed.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Speaker { String speak(); }",
+      "    interface Mover {",
+      "        default int speed() { return 1; }",
+      "    }",
+      "    static class Dog implements Speaker, Mover {",
+      "        public String speak() { return \"woof\"; }",
+      "        public int speed() { return 5; }",
+      "    }",
+      "    static class Fish implements Mover { }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Dog().speak());",
+      "    }",
+      "}"
+     ],
+     "python": [
+      "from abc import ABC, abstractmethod",
+      "",
+      "",
+      "class Speaker(ABC):",
+      "    @abstractmethod",
+      "    def speak(self):",
+      "        ...",
+      "",
+      "",
+      "class Mover(ABC):",
+      "    def speed(self):",
+      "        return 1",
+      "",
+      "",
+      "class Dog(Speaker, Mover):",
+      "    def speak(self):",
+      "        return 'woof'",
+      "",
+      "    def speed(self):",
+      "        return 5",
+      "",
+      "",
+      "class Fish(Mover):",
+      "    pass",
+      "",
+      "",
+      "print(Dog().speak())"
+     ]
+    }
+   }
+  ],
+  "explanation": "One object, several interface views, same behaviour."
+ },
+ {
+  "id": "ifc-039",
+  "subconcepts": [
+   "interface-vs-abstract"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Java: which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    interface Shape {",
+     "        int area();",
+     "        default String label() { return \"shape\"; }",
+     "    }",
+     "    static class Sq implements Shape {",
+     "        final int a;",
+     "        Sq(int a) { this.a = a; }",
+     "        public int area() { return a * a; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        Shape s = new Sq(3);",
+     "        System.out.println(s.area() + \" \" + s.label());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "default-methods"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "The same with an abstract class instead",
+    "correct": true,
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    static abstract class Shape {",
+      "        abstract int area();",
+      "        String label() { return \"shape\"; }",
+      "    }",
+      "    static class Sq extends Shape {",
+      "        final int a;",
+      "        Sq(int a) { this.a = a; }",
+      "        int area() { return a * a; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        Shape s = new Sq(3);",
+      "        System.out.println(s.area() + \" \" + s.label());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Sq overrides label",
+    "misconception": "default-beats-override",
+    "whyWrong": "Then the label is sq.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Shape {",
+      "        int area();",
+      "        default String label() { return \"shape\"; }",
+      "    }",
+      "    static class Sq implements Shape {",
+      "        final int a;",
+      "        Sq(int a) { this.a = a; }",
+      "        public int area() { return a * a; }",
+      "        public String label() { return \"sq\"; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        Shape s = new Sq(3);",
+      "        System.out.println(s.area() + \" \" + s.label());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "A different side",
+    "misconception": "interface-vs-abstract-confused",
+    "whyWrong": "Side 4 gives 16.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Shape {",
+      "        int area();",
+      "        default String label() { return \"shape\"; }",
+      "    }",
+      "    static class Sq implements Shape {",
+      "        final int a;",
+      "        Sq(int a) { this.a = a; }",
+      "        public int area() { return a * a; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        Shape s = new Sq(4);",
+      "        System.out.println(s.area() + \" \" + s.label());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Area as a + a",
+    "misconception": "interface-vs-abstract-confused",
+    "whyWrong": "The area is a · a.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    interface Shape {",
+      "        int area();",
+      "        default String label() { return \"shape\"; }",
+      "    }",
+      "    static class Sq implements Shape {",
+      "        final int a;",
+      "        Sq(int a) { this.a = a; }",
+      "        public int area() { return a + a; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        Shape s = new Sq(3);",
+      "        System.out.println(s.area() + \" \" + s.label());",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "For behaviour alone, an interface with a default method and an abstract class with a concrete method can be equivalent."
+ },
+ {
+  "id": "ifc-040",
+  "subconcepts": [
+   "multiple-interfaces"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: a class can inherit from several ABC 'interfaces'. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "from abc import ABC, abstractmethod",
+     "",
+     "",
+     "class Speaker(ABC):",
+     "    @abstractmethod",
+     "    def speak(self):",
+     "        ...",
+     "",
+     "",
+     "class Mover(ABC):",
+     "    def speed(self):",
+     "        return 1",
+     "",
+     "",
+     "class Dog(Speaker, Mover):",
+     "    def speak(self):",
+     "        return 'woof'",
+     "",
+     "    def speed(self):",
+     "        return 5",
+     "",
+     "",
+     "class Fish(Mover):",
+     "    pass",
+     "",
+     "",
+     "d, f = Dog(), Fish()",
+     "print(isinstance(d, Mover), isinstance(f, Speaker), [c.__name__ for c in Dog.__mro__[1:3]])"
+    ],
+    "lineTags": {
+     "15": "multiple-interfaces"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "True False ['Speaker', 'Mover']",
+    "correct": true
+   },
+   {
+    "text": "True True ['Speaker', 'Mover']",
+    "misconception": "interface-single-only",
+    "whyWrong": "Fish does not inherit from Speaker."
+   },
+   {
+    "text": "True False ['Mover', 'Speaker']",
+    "misconception": "concept-confusion",
+    "whyWrong": "The MRO lists the bases in the order written: Speaker, then Mover."
+   },
+   {
+    "text": "False False ['Speaker', 'Mover']",
+    "misconception": "interface-single-only",
+    "whyWrong": "Dog inherits from both, so it is a Mover."
+   }
+  ],
+  "explanation": "Multiple inheritance gives one class several interfaces: True False ['Speaker', 'Mover']."
+ },
+ {
+  "id": "ifc-041",
+  "subconcepts": [
+   "multiple-interfaces",
+   "default-methods"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: Logger and Saver both define describe(); Doc inherits from (Logger, Saver) and does not override it. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Logger:",
+     "    def describe(self):",
+     "        return 'log'",
+     "",
+     "    def log(self):",
+     "        return 'L'",
+     "",
+     "",
+     "class Saver:",
+     "    def describe(self):",
+     "        return 'save'",
+     "",
+     "    def save(self):",
+     "        return 'S'",
+     "",
+     "",
+     "class Doc(Logger, Saver):",
+     "    pass",
+     "",
+     "",
+     "d = Doc()",
+     "print(d.describe(), d.log() + d.save(), Saver.describe(d))"
+    ],
+    "lineTags": {
+     "17": "multiple-interfaces"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "log LS save",
+    "correct": true
+   },
+   {
+    "text": "save LS save",
+    "misconception": "default-method-conflict-ignored",
+    "whyWrong": "The FIRST base in the MRO (Logger) supplies describe()."
+   },
+   {
+    "text": "log LS log",
+    "misconception": "concept-confusion",
+    "whyWrong": "Saver.describe(d) calls Saver's version explicitly."
+   },
+   {
+    "text": "error",
+    "misconception": "default-method-conflict-ignored",
+    "whyWrong": "Python resolves the clash by MRO; Java would require an override."
+   }
+  ],
+  "explanation": "MRO picks the first base's method; an explicit call can choose another: log LS save."
+ },
+ {
+  "id": "ifc-042",
+  "subconcepts": [
+   "java-interface",
+   "interface-vs-abstract"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Python: a Protocol-like interface is checked with a duck-typed helper. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Speaks:",
+     "    def speak(self):",
+     "        raise NotImplementedError",
+     "",
+     "",
+     "class Robot:",
+     "    def speak(self):",
+     "        return 'beep'",
+     "",
+     "",
+     "class Cat(Speaks):",
+     "    def speak(self):",
+     "        return 'meow'",
+     "",
+     "",
+     "def talk(x):",
+     "    return x.speak() if hasattr(x, 'speak') else '-'",
+     "",
+     "",
+     "print(talk(Robot()), talk(Cat()), talk(3), isinstance(Robot(), Speaks))"
+    ],
+    "lineTags": {
+     "16": "java-interface"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "beep meow - False",
+    "correct": true
+   },
+   {
+    "text": "- meow - False",
+    "misconception": "interface-vs-abstract-confused",
+    "whyWrong": "Python calls methods by name: Robot has speak(), so it works without inheriting."
+   },
+   {
+    "text": "beep meow - True",
+    "misconception": "interface-vs-abstract-confused",
+    "whyWrong": "Robot does not inherit from Speaks, so isinstance is False."
+   },
+   {
+    "text": "beep meow error False",
+    "misconception": "concept-confusion",
+    "whyWrong": "hasattr guards the int: it has no speak."
+   }
+  ],
+  "explanation": "Duck typing: behaviour by method name, not by declared interface: beep meow - False."
+ }
+]
