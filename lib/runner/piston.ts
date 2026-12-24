@@ -68,7 +68,22 @@ export function mainFirstJava(code: string): string {
   return [...lines.slice(0, i), ...lines.slice(mainAt), ...lines.slice(i, mainAt)].join("\n");
 }
 
+/**
+ * Runs code in Piston. An `internal_error` (Piston unreachable, HTTP error) says nothing about the code, and under the
+ * load of a full verify run it occasionally happens for one request out of thousands; those are retried twice with a
+ * short back-off. Real outcomes (ok, compile/runtime error, timeout, sanitizer) are never retried (D-034).
+ */
 export async function run(req: RunRequest): Promise<RunResult> {
+  let r = await runOnce(req);
+  for (const waitMs of [500, 2000]) {
+    if (r.outcome !== "internal_error") break;
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+    r = await runOnce(req);
+  }
+  return r;
+}
+
+async function runOnce(req: RunRequest): Promise<RunResult> {
   const rt = RUNTIME[req.lang];
   const source = req.lang === "java" ? mainFirstJava(req.code) : req.code;
   const files: { name: string; content: string }[] = [{ name: rt.file, content: source }, ...(req.extraFiles ?? [])];

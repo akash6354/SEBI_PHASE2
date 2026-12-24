@@ -14,14 +14,19 @@ export async function verifyCoding(opts: { fill: boolean }): Promise<{ ok: numbe
   try { ledger = JSON.parse(fs.readFileSync(LEDGER, "utf8")); } catch { /* new */ }
   let ok = 0;
   for (const p of problems) {
+    let lastFailure = "";
     const exec = async (input: string) => {
       const r = await run({ lang: p.reference.lang, code: p.reference.code, stdin: input, runTimeoutMs: Math.max(5000, p.timeLimitMs * 2) });
+      if (r.outcome !== "ok") lastFailure = `${r.outcome}: ${r.stderr.slice(0, 120)}`;
       return r.outcome === "ok" ? normalizeOutput(r.stdout) : null;
     };
     let bad = "";
     for (const s of p.samples) {
       const got = await exec(s.input);
-      if (got !== normalizeOutput(s.output)) { bad = `sample output differs from the reference (${JSON.stringify(got?.slice(0, 60))})`; break; }
+      if (got !== normalizeOutput(s.output)) {
+        bad = got === null ? `reference did not run cleanly on a sample (${lastFailure})` : `sample output differs from the reference (${JSON.stringify(got.slice(0, 60))})`;
+        break;
+      }
     }
     if (!bad && opts.fill && p.tests.some((t) => t.output === undefined)) {
       const file = path.join(CONTENT_DIR, p.file);

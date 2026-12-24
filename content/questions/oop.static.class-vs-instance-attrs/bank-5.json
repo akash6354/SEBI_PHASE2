@@ -1,0 +1,1789 @@
+[
+ {
+  "id": "cia-020",
+  "subconcepts": [
+   "class-attribute-shared",
+   "instance-attribute-shadows-class"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Python: Bag has a class attribute items = []. Two bags append to it, then one bag assigns its own list. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Bag:",
+     "    items = []",
+     "",
+     "",
+     "a, b = Bag(), Bag()",
+     "a.items.append(1)",
+     "b.items.append(2)",
+     "a.items = [9]",
+     "print(a.items, b.items, Bag.items)"
+    ],
+    "lineTags": {
+     "6": "class-attribute-shared",
+     "8": "instance-attribute-shadows-class"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[9] [1, 2] [1, 2]",
+    "correct": true
+   },
+   {
+    "text": "[1] [2] []",
+    "misconception": "concept-confusion",
+    "whyWrong": "append MUTATES the one shared class list; it does not create per-object lists."
+   },
+   {
+    "text": "[9] [9] [9]",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "Assigning a.items creates an INSTANCE attribute on a only."
+   },
+   {
+    "text": "[9] [1, 2] [9]",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "The class attribute is unchanged by an assignment through an instance."
+   }
+  ],
+  "explanation": "Mutation through an instance changes the shared object; assignment through an instance shadows it: [9] [1, 2] [1, 2]."
+ },
+ {
+  "id": "cia-021",
+  "subconcepts": [
+   "class-attribute-shared"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Python: __init__ increments the class attribute through the class name. The program prints C.n after creating each of three objects. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class C:",
+     "    n = 0",
+     "",
+     "    def __init__(self):",
+     "        C.n += 1",
+     "",
+     "",
+     "log = []",
+     "for _ in range(3):",
+     "    C()",
+     "    log.append(str(C.n))",
+     "print(' '.join(log))"
+    ],
+    "lineTags": {
+     "5": "class-attribute-shared"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 3",
+    "correct": true
+   },
+   {
+    "text": "1 1 1",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "C.n is one shared value; each object adds to it."
+   },
+   {
+    "text": "0 0 0",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "C.n += 1 changes the class attribute itself."
+   },
+   {
+    "text": "0 1 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "The increment happens inside __init__, before n is printed."
+   }
+  ],
+  "explanation": "One counter for the whole class: 1 2 3."
+ },
+ {
+  "id": "cia-022",
+  "subconcepts": [
+   "instance-attribute-shadows-class",
+   "class-attr-via-instance-assignment"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Python: __init__ uses self.n += 1 while n is a class attribute. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class C:",
+     "    n = 0",
+     "",
+     "    def __init__(self):",
+     "        self.n += 1",
+     "",
+     "",
+     "x = C()",
+     "print(x.n, C.n, end=' | ')",
+     "C.n = 5",
+     "y = C()",
+     "print(y.n, x.n, C.n)"
+    ],
+    "lineTags": {
+     "5": "class-attr-via-instance-assignment"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 0 | 6 1 5",
+    "correct": true
+   },
+   {
+    "text": "1 1 | 6 6 6",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "self.n += 1 reads C.n but WRITES an instance attribute; C.n stays 0 until it is set to 5."
+   },
+   {
+    "text": "1 0 | 1 1 5",
+    "misconception": "concept-confusion",
+    "whyWrong": "y is created after C.n = 5, so it reads 5 and stores 6."
+   },
+   {
+    "text": "1 0 | 6 6 5",
+    "misconception": "concept-confusion",
+    "whyWrong": "x already has its own n (1); changing C.n does not affect it."
+   }
+  ],
+  "explanation": "self.n += 1 means self.n = self.n + 1: read through the class, write to the object: 1 0 | 6 1 5."
+ },
+ {
+  "id": "cia-023",
+  "subconcepts": [
+   "class-attribute-shared",
+   "instance-attribute-shadows-class"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Python: Child inherits v from Base until it gets its own. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Base:",
+     "    v = 1",
+     "",
+     "",
+     "class Child(Base):",
+     "    pass",
+     "",
+     "",
+     "out = [Child.v]",
+     "Base.v = 2",
+     "out.append(Child.v)",
+     "Child.v = 3",
+     "Base.v = 4",
+     "out += [Child.v, Base.v]",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "12": "instance-attribute-shadows-class"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 3 4",
+    "correct": true
+   },
+   {
+    "text": "1 1 3 4",
+    "misconception": "concept-confusion",
+    "whyWrong": "Until Child has its own v, reading Child.v finds Base.v, so it sees the change to 2."
+   },
+   {
+    "text": "1 2 4 4",
+    "misconception": "concept-confusion",
+    "whyWrong": "Child.v = 3 gives Child its own v, which Base.v = 4 does not touch."
+   },
+   {
+    "text": "1 2 3 3",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "Setting Child.v does not change Base.v."
+   }
+  ],
+  "explanation": "Lookup falls back to the parent only while the child has no own attribute: 1 2 3 4."
+ },
+ {
+  "id": "cia-024",
+  "subconcepts": [
+   "classmethod-staticmethod",
+   "class-attr-via-instance-assignment"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Python: the classmethod make() does cls.count += 1. It is called on A once and on the subclass B twice. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    count = 0",
+     "",
+     "    @classmethod",
+     "    def make(cls):",
+     "        cls.count += 1",
+     "        return cls()",
+     "",
+     "",
+     "class B(A):",
+     "    pass",
+     "",
+     "",
+     "A.make()",
+     "B.make()",
+     "B.make()",
+     "print(A.count, B.count, 'count' in B.__dict__)"
+    ],
+    "lineTags": {
+     "6": "classmethod-staticmethod"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 3 True",
+    "correct": true
+   },
+   {
+    "text": "3 3 False",
+    "misconception": "classmethod-binding",
+    "whyWrong": "On B, cls is B: cls.count += 1 reads A's 1 but writes a NEW attribute on B."
+   },
+   {
+    "text": "1 2 True",
+    "misconception": "concept-confusion",
+    "whyWrong": "B's first call reads the inherited 1 and stores 2; the second stores 3."
+   },
+   {
+    "text": "1 3 False",
+    "misconception": "concept-confusion",
+    "whyWrong": "After the first B.make(), B has its own count in B.__dict__."
+   }
+  ],
+  "explanation": "cls.count += 1 on a subclass copies the inherited value into the subclass: 1 3 True."
+ },
+ {
+  "id": "cia-025",
+  "subconcepts": [
+   "class-attr-via-instance-assignment"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Python: Ticket.sold should count all tickets and print 3, but prints 0. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Ticket:",
+     "    sold = 0",
+     "",
+     "    def __init__(self):",
+     "        self.sold += 1",
+     "",
+     "",
+     "for _ in range(3):",
+     "    Ticket()",
+     "print(Ticket.sold)"
+    ],
+    "lineTags": {
+     "2": "class-attribute-shared"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "3",
+   "fixed": {
+    "python": [
+     "class Ticket:",
+     "    sold = 0",
+     "",
+     "    def __init__(self):",
+     "        Ticket.sold += 1",
+     "",
+     "",
+     "for _ in range(3):",
+     "    Ticket()",
+     "print(Ticket.sold)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "self.sold += 1 creates an attribute on each new ticket; the class counter must be updated through the class (Ticket.sold or type(self).sold)",
+    "correct": true
+   },
+   {
+    "text": "sold must be defined inside __init__",
+    "misconception": "concept-confusion",
+    "whyWrong": "Then each object would start at 0 and nothing would be shared."
+   },
+   {
+    "text": "Class attributes cannot be changed after the class is created",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "They can, through the class."
+   },
+   {
+    "text": "The loop creates only one ticket",
+    "misconception": "concept-confusion",
+    "whyWrong": "It creates three."
+   }
+  ],
+  "explanation": "Write through the class to change shared state."
+ },
+ {
+  "id": "cia-026",
+  "subconcepts": [
+   "class-attribute-shared"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "Python: each cart should have its own items, printing 1 1, but the program prints 2 2. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Cart:",
+     "    items = []",
+     "",
+     "    def __init__(self):",
+     "        pass",
+     "",
+     "    def add(self, x):",
+     "        self.items.append(x)",
+     "",
+     "",
+     "a, b = Cart(), Cart()",
+     "a.add('pen')",
+     "b.add('ink')",
+     "print(len(a.items), len(b.items))"
+    ],
+    "lineTags": {
+     "8": "class-attribute-shared"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 1",
+   "fixed": {
+    "python": [
+     "class Cart:",
+     "    items = []",
+     "",
+     "    def __init__(self):",
+     "        self.items = []",
+     "",
+     "    def add(self, x):",
+     "        self.items.append(x)",
+     "",
+     "",
+     "a, b = Cart(), Cart()",
+     "a.add('pen')",
+     "b.add('ink')",
+     "print(len(a.items), len(b.items))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Without self.items = [] in __init__, every cart appends to the ONE class-level list",
+    "correct": true
+   },
+   {
+    "text": "append must be replaced by +=",
+    "misconception": "concept-confusion",
+    "whyWrong": "+= on a list also mutates the shared list in place."
+   },
+   {
+    "text": "items must not be a list",
+    "misconception": "concept-confusion",
+    "whyWrong": "A list is fine as long as each object gets its own."
+   },
+   {
+    "text": "The class attribute is copied into each object automatically",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "Python never copies class attributes; instances read them through the class."
+   }
+  ],
+  "explanation": "Mutable per-object state belongs in __init__."
+ },
+ {
+  "id": "cia-027",
+  "subconcepts": [
+   "classmethod-staticmethod"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Python: Square.make() should build a Square, printing Square, but prints Shape. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Shape:",
+     "    @classmethod",
+     "    def make(cls):",
+     "        return Shape()",
+     "",
+     "",
+     "class Square(Shape):",
+     "    pass",
+     "",
+     "",
+     "print(type(Square.make()).__name__)"
+    ],
+    "lineTags": {
+     "2": "classmethod-staticmethod"
+    },
+    "bugLine": 4
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "Square",
+   "fixed": {
+    "python": [
+     "class Shape:",
+     "    @classmethod",
+     "    def make(cls):",
+     "        return cls()",
+     "",
+     "",
+     "class Square(Shape):",
+     "    pass",
+     "",
+     "",
+     "print(type(Square.make()).__name__)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "make() hard-codes Shape(); a classmethod should build cls(), the class it was called on",
+    "correct": true
+   },
+   {
+    "text": "make must be a staticmethod",
+    "misconception": "classmethod-binding",
+    "whyWrong": "A staticmethod receives no class at all, so it could not know about Square."
+   },
+   {
+    "text": "Square must override make",
+    "misconception": "classmethod-binding",
+    "whyWrong": "Not needed: cls() already adapts to the subclass."
+   },
+   {
+    "text": "cls is always the class that DEFINES the method",
+    "misconception": "classmethod-binding",
+    "whyWrong": "cls is the class the method is called ON."
+   }
+  ],
+  "explanation": "Alternative constructors use cls so subclasses get instances of themselves."
+ },
+ {
+  "id": "cia-028",
+  "subconcepts": [
+   "class-attr-via-instance-assignment"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Python: set_rate_for_all should change the rate for every account, printing 0.05 0.05, but prints 0.05 0.02. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Account:",
+     "    rate = 0.02",
+     "",
+     "    def set_rate_for_all(self, r):",
+     "        self.rate = r",
+     "",
+     "",
+     "a, b = Account(), Account()",
+     "a.set_rate_for_all(0.05)",
+     "print(a.rate, b.rate)"
+    ],
+    "lineTags": {
+     "2": "class-attribute-shared"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "0.05 0.05",
+   "fixed": {
+    "python": [
+     "class Account:",
+     "    rate = 0.02",
+     "",
+     "    def set_rate_for_all(self, r):",
+     "        type(self).rate = r",
+     "",
+     "",
+     "a, b = Account(), Account()",
+     "a.set_rate_for_all(0.05)",
+     "print(a.rate, b.rate)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "self.rate = r creates an attribute on a only; the class attribute must be set through the class (type(self).rate or Account.rate)",
+    "correct": true
+   },
+   {
+    "text": "rate must be declared global",
+    "misconception": "concept-confusion",
+    "whyWrong": "Class attributes live on the class, not in globals."
+   },
+   {
+    "text": "b must be created after the call",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "b reads the CLASS value whenever it is created; the class was never changed."
+   },
+   {
+    "text": "Floats cannot be class attributes",
+    "misconception": "concept-confusion",
+    "whyWrong": "Any object can be."
+   }
+  ],
+  "explanation": "Assignment through an instance never changes the class."
+ },
+ {
+  "id": "cia-029",
+  "subconcepts": [
+   "classmethod-staticmethod"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "Python: an ordinary method is called through the class without an object. What happens when this runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Dog:",
+     "    def bark(self):",
+     "        return 'woof'",
+     "",
+     "",
+     "print(Dog.bark())"
+    ],
+    "lineTags": {
+     "2": "classmethod-staticmethod"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "runtime_error",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints woof",
+    "misconception": "classmethod-binding",
+    "whyWrong": "Through the class, bark is a plain function that still needs its self argument."
+   },
+   {
+    "text": "TypeError: bark() is missing the argument self",
+    "correct": true
+   },
+   {
+    "text": "SyntaxError before anything runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The code is valid syntax; the error appears when the call runs."
+   }
+  ],
+  "explanation": "Dog().bark() or Dog.bark(Dog()) work; @staticmethod would remove the self parameter."
+ },
+ {
+  "id": "cia-030",
+  "subconcepts": [
+   "class-attribute-shared"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "Python: a method reads the class attribute limit without any prefix. What happens when this runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Box:",
+     "    limit = 3",
+     "",
+     "    def ok(self, n):",
+     "        return n <= limit",
+     "",
+     "",
+     "print(Box().ok(2))"
+    ],
+    "lineTags": {
+     "2": "class-attribute-shared"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "runtime_error",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints True",
+    "misconception": "concept-confusion",
+    "whyWrong": "Class attributes are NOT in scope inside methods; they must be reached as self.limit or Box.limit."
+   },
+   {
+    "text": "NameError: name 'limit' is not defined, when ok runs",
+    "correct": true
+   },
+   {
+    "text": "SyntaxError before anything runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The name is only looked up when the line runs."
+   }
+  ],
+  "explanation": "The class body is not an enclosing scope for its methods."
+ },
+ {
+  "id": "cia-031",
+  "subconcepts": [
+   "class-attribute-shared"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Python: which line declares the class attribute so that the program prints 2?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Counter:",
+     "    # class attribute goes here",
+     "",
+     "    def __init__(self):",
+     "        Counter.count += 1",
+     "",
+     "",
+     "Counter()",
+     "Counter()",
+     "print(Counter.count)"
+    ],
+    "lineTags": {
+     "5": "class-attribute-shared"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "    count = 0",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Counter:",
+      "    count = 0",
+      "",
+      "    def __init__(self):",
+      "        Counter.count += 1",
+      "",
+      "",
+      "Counter()",
+      "Counter()",
+      "print(Counter.count)"
+     ]
+    }
+   },
+   {
+    "text": "    static count = 0",
+    "misconception": "concept-confusion",
+    "whyWrong": "Python has no static keyword; a name assigned in the class body IS a class attribute.",
+    "code": {
+     "python": [
+      "class Counter:",
+      "    static count = 0",
+      "",
+      "    def __init__(self):",
+      "        Counter.count += 1",
+      "",
+      "",
+      "Counter()",
+      "Counter()",
+      "print(Counter.count)"
+     ]
+    }
+   },
+   {
+    "text": "    int count = 0",
+    "misconception": "concept-confusion",
+    "whyWrong": "Python does not declare types like that.",
+    "code": {
+     "python": [
+      "class Counter:",
+      "    int count = 0",
+      "",
+      "    def __init__(self):",
+      "        Counter.count += 1",
+      "",
+      "",
+      "Counter()",
+      "Counter()",
+      "print(Counter.count)"
+     ]
+    }
+   },
+   {
+    "text": "    count = 0;;",
+    "misconception": "concept-confusion",
+    "whyWrong": "A doubled semicolon is a syntax error.",
+    "code": {
+     "python": [
+      "class Counter:",
+      "    count = 0;;",
+      "",
+      "    def __init__(self):",
+      "        Counter.count += 1",
+      "",
+      "",
+      "Counter()",
+      "Counter()",
+      "print(Counter.count)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Any assignment in the class body creates a class attribute."
+ },
+ {
+  "id": "cia-032",
+  "subconcepts": [
+   "classmethod-staticmethod"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "Python: which definition of the classmethod origin compiles and makes the program print 0?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Point:",
+     "    def __init__(self, x):",
+     "        self.x = x",
+     "",
+     "    @classmethod",
+     "    # factory goes here",
+     "",
+     "",
+     "print(Point.origin().x)"
+    ],
+    "lineTags": {
+     "5": "classmethod-staticmethod"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "    def origin(cls): return cls(0)",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Point:",
+      "    def __init__(self, x):",
+      "        self.x = x",
+      "",
+      "    @classmethod",
+      "    def origin(cls): return cls(0)",
+      "",
+      "",
+      "print(Point.origin().x)"
+     ]
+    }
+   },
+   {
+    "text": "    def origin(cls) return cls(0)",
+    "misconception": "concept-confusion",
+    "whyWrong": "The colon after the parameter list is required.",
+    "code": {
+     "python": [
+      "class Point:",
+      "    def __init__(self, x):",
+      "        self.x = x",
+      "",
+      "    @classmethod",
+      "    def origin(cls) return cls(0)",
+      "",
+      "",
+      "print(Point.origin().x)"
+     ]
+    }
+   },
+   {
+    "text": "    def origin(cls): return cls(0) end",
+    "misconception": "concept-confusion",
+    "whyWrong": "Python has no end keyword.",
+    "code": {
+     "python": [
+      "class Point:",
+      "    def __init__(self, x):",
+      "        self.x = x",
+      "",
+      "    @classmethod",
+      "    def origin(cls): return cls(0) end",
+      "",
+      "",
+      "print(Point.origin().x)"
+     ]
+    }
+   },
+   {
+    "text": "    origin(cls) => cls(0)",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is not Python syntax.",
+    "code": {
+     "python": [
+      "class Point:",
+      "    def __init__(self, x):",
+      "        self.x = x",
+      "",
+      "    @classmethod",
+      "    origin(cls) => cls(0)",
+      "",
+      "",
+      "print(Point.origin().x)"
+     ]
+    }
+   }
+  ],
+  "explanation": "@classmethod, then def name(cls, …):."
+ },
+ {
+  "id": "cia-033",
+  "subconcepts": [
+   "classmethod-staticmethod"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "Python: which decorator line compiles and makes the program print 8?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Tool:",
+     "    # decorator goes here",
+     "    def twice(v):",
+     "        return v * 2",
+     "",
+     "",
+     "print(Tool.twice(4))"
+    ],
+    "lineTags": {
+     "3": "classmethod-staticmethod"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "    @staticmethod",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Tool:",
+      "    @staticmethod",
+      "    def twice(v):",
+      "        return v * 2",
+      "",
+      "",
+      "print(Tool.twice(4))"
+     ]
+    }
+   },
+   {
+    "text": "    @static method",
+    "misconception": "concept-confusion",
+    "whyWrong": "A decorator is one expression; a space splits it into two names.",
+    "code": {
+     "python": [
+      "class Tool:",
+      "    @static method",
+      "    def twice(v):",
+      "        return v * 2",
+      "",
+      "",
+      "print(Tool.twice(4))"
+     ]
+    }
+   },
+   {
+    "text": "    staticmethod:",
+    "misconception": "concept-confusion",
+    "whyWrong": "Decorators start with @.",
+    "code": {
+     "python": [
+      "class Tool:",
+      "    staticmethod:",
+      "    def twice(v):",
+      "        return v * 2",
+      "",
+      "",
+      "print(Tool.twice(4))"
+     ]
+    }
+   },
+   {
+    "text": "    @@staticmethod",
+    "misconception": "concept-confusion",
+    "whyWrong": "Only one @ is allowed.",
+    "code": {
+     "python": [
+      "class Tool:",
+      "    @@staticmethod",
+      "    def twice(v):",
+      "        return v * 2",
+      "",
+      "",
+      "print(Tool.twice(4))"
+     ]
+    }
+   }
+  ],
+  "explanation": "@staticmethod: no self or cls parameter."
+ },
+ {
+  "id": "cia-034",
+  "subconcepts": [
+   "class-attribute-shared"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Python: which line in the class body compiles and makes the program print 4.0?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Loan:",
+     "    rate = 0.04",
+     "    # derived attribute goes here",
+     "",
+     "",
+     "print(Loan.pct)"
+    ],
+    "lineTags": {
+     "2": "class-attribute-shared"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "    pct = rate * 100",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Loan:",
+      "    rate = 0.04",
+      "    pct = rate * 100",
+      "",
+      "",
+      "print(Loan.pct)"
+     ]
+    }
+   },
+   {
+    "text": "    pct := rate * 100",
+    "misconception": "concept-confusion",
+    "whyWrong": "The walrus operator cannot stand alone as a statement.",
+    "code": {
+     "python": [
+      "class Loan:",
+      "    rate = 0.04",
+      "    pct := rate * 100",
+      "",
+      "",
+      "print(Loan.pct)"
+     ]
+    }
+   },
+   {
+    "text": "    let pct = rate * 100",
+    "misconception": "concept-confusion",
+    "whyWrong": "Python has no let.",
+    "code": {
+     "python": [
+      "class Loan:",
+      "    rate = 0.04",
+      "    let pct = rate * 100",
+      "",
+      "",
+      "print(Loan.pct)"
+     ]
+    }
+   },
+   {
+    "text": "    pct = rate * 100 :",
+    "misconception": "concept-confusion",
+    "whyWrong": "A trailing colon is a syntax error.",
+    "code": {
+     "python": [
+      "class Loan:",
+      "    rate = 0.04",
+      "    pct = rate * 100 :",
+      "",
+      "",
+      "print(Loan.pct)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Inside the class BODY, earlier class attributes can be used by name (unlike inside methods)."
+ },
+ {
+  "id": "cia-035",
+  "subconcepts": [
+   "class-attribute-shared",
+   "class-attr-via-instance-assignment"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Python: which statement in __init__ makes the program print 3?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Dog:",
+     "    count = 0",
+     "",
+     "    def __init__(self):",
+     "        /*__BLANK__*/",
+     "",
+     "",
+     "for _ in range(3):",
+     "    Dog()",
+     "print(Dog.count)"
+    ],
+    "lineTags": {
+     "2": "class-attribute-shared"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "3"
+  },
+  "options": [
+   {
+    "text": "Dog.count += 1",
+    "correct": true,
+    "code": {
+     "python": "Dog.count += 1"
+    }
+   },
+   {
+    "text": "self.count += 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "That creates an attribute on each new dog; Dog.count stays 0.",
+    "code": {
+     "python": "self.count += 1"
+    }
+   },
+   {
+    "text": "self.count = Dog.count",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "That copies the counter into the object without increasing it.",
+    "code": {
+     "python": "self.count = Dog.count"
+    }
+   },
+   {
+    "text": "Dog.count = 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every dog would set it to 1.",
+    "code": {
+     "python": "Dog.count = 1"
+    }
+   }
+  ],
+  "explanation": "Update shared counters through the class."
+ },
+ {
+  "id": "cia-036",
+  "subconcepts": [
+   "classmethod-staticmethod"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Python: which expression completes the classmethod so that the program prints Pixel 0?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Point:",
+     "    def __init__(self, x, y):",
+     "        self.x, self.y = x, y",
+     "",
+     "    @classmethod",
+     "    def origin(cls):",
+     "        return /*__BLANK__*/",
+     "",
+     "",
+     "class Pixel(Point):",
+     "    pass",
+     "",
+     "",
+     "p = Pixel.origin()",
+     "print(type(p).__name__, p.x)"
+    ],
+    "lineTags": {
+     "5": "classmethod-staticmethod"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "Pixel 0"
+  },
+  "options": [
+   {
+    "text": "cls(0, 0)",
+    "correct": true,
+    "code": {
+     "python": "cls(0, 0)"
+    }
+   },
+   {
+    "text": "Point(0, 0)",
+    "misconception": "classmethod-binding",
+    "whyWrong": "Hard-coding Point builds a Point even when called on Pixel.",
+    "code": {
+     "python": "Point(0, 0)"
+    }
+   },
+   {
+    "text": "cls",
+    "misconception": "classmethod-binding",
+    "whyWrong": "That returns the class itself, not an instance.",
+    "code": {
+     "python": "cls"
+    }
+   },
+   {
+    "text": "Pixel(0, 0) if cls is Point else Point(0, 0)",
+    "misconception": "classmethod-binding",
+    "whyWrong": "cls is Pixel here, so this builds a Point.",
+    "code": {
+     "python": "Pixel(0, 0) if cls is Point else Point(0, 0)"
+    }
+   }
+  ],
+  "explanation": "cls is the class the method is called on."
+ },
+ {
+  "id": "cia-037",
+  "subconcepts": [
+   "instance-attribute-shadows-class"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Python: s has its own limit = 1, which hides the class value. Which expression makes get() return the CLASS value for s's own class, printing 8?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Base:",
+     "    limit = 5",
+     "",
+     "",
+     "class Sub(Base):",
+     "    limit = 8",
+     "",
+     "    def get(self):",
+     "        return /*__BLANK__*/",
+     "",
+     "",
+     "s = Sub()",
+     "s.limit = 1",
+     "print(s.get())"
+    ],
+    "lineTags": {
+     "13": "instance-attribute-shadows-class"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "8"
+  },
+  "options": [
+   {
+    "text": "type(self).limit",
+    "correct": true,
+    "code": {
+     "python": "type(self).limit"
+    }
+   },
+   {
+    "text": "self.limit",
+    "misconception": "concept-confusion",
+    "whyWrong": "The instance attribute (1) is found first.",
+    "code": {
+     "python": "self.limit"
+    }
+   },
+   {
+    "text": "Base.limit",
+    "misconception": "concept-confusion",
+    "whyWrong": "Sub defines its own limit, 8.",
+    "code": {
+     "python": "Base.limit"
+    }
+   },
+   {
+    "text": "self.__class__.__base__.limit",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is Base's limit, 5.",
+    "code": {
+     "python": "self.__class__.__base__.limit"
+    }
+   }
+  ],
+  "explanation": "type(self) skips the instance's own attributes and starts at its class."
+ },
+ {
+  "id": "cia-038",
+  "subconcepts": [
+   "instance-attribute-shadows-class"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Python: which statement makes a see the class attribute again, so that the program prints 1 1?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    x = 1",
+     "",
+     "",
+     "a = A()",
+     "a.x = 5",
+     "/*__BLANK__*/",
+     "print(a.x, A.x)"
+    ],
+    "lineTags": {
+     "6": "instance-attribute-shadows-class"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 1"
+  },
+  "options": [
+   {
+    "text": "del a.x",
+    "correct": true,
+    "code": {
+     "python": "del a.x"
+    }
+   },
+   {
+    "text": "A.x = 5",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "That changes the class value; a still has its own x = 5.",
+    "code": {
+     "python": "A.x = 5"
+    }
+   },
+   {
+    "text": "a.x = None",
+    "misconception": "concept-confusion",
+    "whyWrong": "The instance attribute still hides the class one.",
+    "code": {
+     "python": "a.x = None"
+    }
+   },
+   {
+    "text": "del A.x\nA.x = 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "The class attribute is fine; a's own x is what hides it.",
+    "code": {
+     "python": "del A.x\nA.x = 1"
+    }
+   }
+  ],
+  "explanation": "Deleting the instance attribute uncovers the class attribute."
+ },
+ {
+  "id": "cia-039",
+  "subconcepts": [
+   "class-attribute-shared"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    x = 1",
+     "",
+     "",
+     "a = A()",
+     "A.x = 3",
+     "print(a.x)"
+    ],
+    "lineTags": {
+     "6": "class-attribute-shared"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Print A.x after setting it to 3",
+    "correct": true,
+    "code": {
+     "python": [
+      "class A:",
+      "    x = 1",
+      "",
+      "",
+      "a = A()",
+      "A.x = 3",
+      "print(A.x)"
+     ]
+    }
+   },
+   {
+    "text": "Set a.x = 3 and print A.x",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "Setting a.x does not touch A.x (still 1).",
+    "code": {
+     "python": [
+      "class A:",
+      "    x = 1",
+      "",
+      "",
+      "a = A()",
+      "a.x = 3",
+      "print(A.x)"
+     ]
+    }
+   },
+   {
+    "text": "Print a.x without changing anything",
+    "misconception": "concept-confusion",
+    "whyWrong": "The original changes the class value to 3, which a sees.",
+    "code": {
+     "python": [
+      "class A:",
+      "    x = 1",
+      "",
+      "",
+      "a = A()",
+      "print(a.x)"
+     ]
+    }
+   },
+   {
+    "text": "Create a after setting a.x on another object",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "b's own x does not affect a.",
+    "code": {
+     "python": [
+      "class A:",
+      "    x = 1",
+      "",
+      "",
+      "b = A()",
+      "b.x = 3",
+      "a = A()",
+      "print(a.x)"
+     ]
+    }
+   }
+  ],
+  "explanation": "An instance without its own x reads the class's current x."
+ },
+ {
+  "id": "cia-040",
+  "subconcepts": [
+   "classmethod-staticmethod"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "class B:",
+     "    @classmethod",
+     "    def who(cls):",
+     "        return cls.__name__",
+     "",
+     "",
+     "class C(B):",
+     "    pass",
+     "",
+     "",
+     "print(C.who(), C().who())"
+    ],
+    "lineTags": {
+     "2": "classmethod-staticmethod"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "A staticmethod given the class explicitly",
+    "correct": true,
+    "code": {
+     "python": [
+      "class B:",
+      "    @staticmethod",
+      "    def who(k):",
+      "        return k.__name__",
+      "",
+      "",
+      "class C(B):",
+      "    pass",
+      "",
+      "",
+      "print(C.who(C), C.who(C))"
+     ]
+    }
+   },
+   {
+    "text": "A staticmethod that names B",
+    "misconception": "classmethod-binding",
+    "whyWrong": "A classmethod receives the class it was called on: C, not B.",
+    "code": {
+     "python": [
+      "class B:",
+      "    @staticmethod",
+      "    def who():",
+      "        return 'B'",
+      "",
+      "",
+      "class C(B):",
+      "    pass",
+      "",
+      "",
+      "print(C.who(), C().who())"
+     ]
+    }
+   },
+   {
+    "text": "An instance method returning type(self).__name__, called on an object and on B()",
+    "misconception": "classmethod-binding",
+    "whyWrong": "The original calls who() through C twice, giving C C.",
+    "code": {
+     "python": [
+      "class B:",
+      "    def who(self):",
+      "        return type(self).__name__",
+      "",
+      "",
+      "class C(B):",
+      "    pass",
+      "",
+      "",
+      "print(C().who(), B().who())"
+     ]
+    }
+   },
+   {
+    "text": "The classmethod called on B and on C()",
+    "misconception": "classmethod-binding",
+    "whyWrong": "Called on B, cls is B.",
+    "code": {
+     "python": [
+      "class B:",
+      "    @classmethod",
+      "    def who(cls):",
+      "        return cls.__name__",
+      "",
+      "",
+      "class C(B):",
+      "    pass",
+      "",
+      "",
+      "print(B.who(), C().who())"
+     ]
+    }
+   }
+  ],
+  "explanation": "Through an instance or the class, a classmethod gets the class: C C."
+ },
+ {
+  "id": "cia-041",
+  "subconcepts": [
+   "class-attr-via-instance-assignment"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Python: o has no attribute n of its own yet. Which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "class K:",
+     "    n = 10",
+     "",
+     "",
+     "o = K()",
+     "o.n += 1",
+     "print(o.n, K.n)"
+    ],
+    "lineTags": {
+     "6": "class-attr-via-instance-assignment"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Instance attribute set from the class value plus 1",
+    "correct": true,
+    "code": {
+     "python": [
+      "class K:",
+      "    n = 10",
+      "",
+      "",
+      "o = K()",
+      "o.n = K.n + 1",
+      "print(o.n, K.n)"
+     ]
+    }
+   },
+   {
+    "text": "The class value incremented",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "o.n += 1 writes to o, not to K: K.n stays 10.",
+    "code": {
+     "python": [
+      "class K:",
+      "    n = 10",
+      "",
+      "",
+      "o = K()",
+      "K.n += 1",
+      "print(o.n, K.n)"
+     ]
+    }
+   },
+   {
+    "text": "Instance attribute set to 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "The READ finds the class value 10, so o.n becomes 11.",
+    "code": {
+     "python": [
+      "class K:",
+      "    n = 10",
+      "",
+      "",
+      "o = K()",
+      "o.n = 1",
+      "print(o.n, K.n)"
+     ]
+    }
+   },
+   {
+    "text": "Both incremented",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "Only the instance changes.",
+    "code": {
+     "python": [
+      "class K:",
+      "    n = 10",
+      "",
+      "",
+      "o = K()",
+      "K.n += 1",
+      "o.n = K.n",
+      "print(o.n, K.n)"
+     ]
+    }
+   }
+  ],
+  "explanation": "x.attr += 1 reads through the class but writes to the instance."
+ },
+ {
+  "id": "cia-042",
+  "subconcepts": [
+   "classmethod-staticmethod"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Tool:",
+     "    @staticmethod",
+     "    def twice(v):",
+     "        return v * 2",
+     "",
+     "",
+     "t = Tool()",
+     "print(t.twice(4), Tool.twice(5))"
+    ],
+    "lineTags": {
+     "2": "classmethod-staticmethod"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "A module-level function",
+    "correct": true,
+    "code": {
+     "python": [
+      "def twice(v):",
+      "    return v * 2",
+      "",
+      "",
+      "print(twice(4), twice(5))"
+     ]
+    }
+   },
+   {
+    "text": "An instance method called through t twice",
+    "misconception": "classmethod-binding",
+    "whyWrong": "The original's second call uses 5.",
+    "code": {
+     "python": [
+      "class Tool:",
+      "    def twice(self, v):",
+      "        return v * 2",
+      "",
+      "",
+      "t = Tool()",
+      "print(t.twice(4), t.twice(4))"
+     ]
+    }
+   },
+   {
+    "text": "A classmethod returning cls",
+    "misconception": "classmethod-binding",
+    "whyWrong": "The original returns v * 2, not the class name.",
+    "code": {
+     "python": [
+      "class Tool:",
+      "    @classmethod",
+      "    def twice(cls, v):",
+      "        return cls.__name__",
+      "",
+      "",
+      "t = Tool()",
+      "print(t.twice(4), Tool.twice(5))"
+     ]
+    }
+   },
+   {
+    "text": "Doubling the arguments 4 and 4",
+    "misconception": "concept-confusion",
+    "whyWrong": "The second call doubles 5.",
+    "code": {
+     "python": [
+      "def twice(v):",
+      "    return v * 2",
+      "",
+      "",
+      "print(twice(4), twice(4))"
+     ]
+    }
+   }
+  ],
+  "explanation": "A staticmethod is a plain function stored in the class; instance or class calls behave the same."
+ },
+ {
+  "id": "cia-043",
+  "subconcepts": [
+   "class-attribute-shared",
+   "instance-attribute-shadows-class"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "In Python, how is obj.attr looked up, and what does obj.attr = value do?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Reading checks the instance's __dict__ first, then the class and its bases; assigning always stores into the instance's __dict__ (unless a property or descriptor intercepts it)",
+    "correct": true
+   },
+   {
+    "text": "Reading checks the class first, then the instance",
+    "misconception": "concept-confusion",
+    "whyWrong": "Instance attributes hide class attributes, so the instance is checked first."
+   },
+   {
+    "text": "Assigning updates the class attribute when one exists",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "Assignment creates or updates an INSTANCE attribute."
+   },
+   {
+    "text": "Instances get a copy of every class attribute at creation",
+    "misconception": "instance-assign-changes-class",
+    "whyWrong": "Nothing is copied; reads fall through to the class."
+   }
+  ],
+  "explanation": "That is why mutation of a shared list affects everyone but assignment does not."
+ },
+ {
+  "id": "cia-044",
+  "subconcepts": [
+   "classmethod-staticmethod"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "When should a method be a @classmethod rather than a @staticmethod?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "When it needs the class it was called on — for example an alternative constructor returning cls(...), or code that reads or updates class attributes so that subclasses are handled correctly",
+    "correct": true
+   },
+   {
+    "text": "When it must not access any class or instance data",
+    "misconception": "classmethod-binding",
+    "whyWrong": "That describes a staticmethod."
+   },
+   {
+    "text": "When it must be called on an instance",
+    "misconception": "classmethod-binding",
+    "whyWrong": "Both can be called on instances or on the class."
+   },
+   {
+    "text": "Never: they are interchangeable",
+    "misconception": "classmethod-binding",
+    "whyWrong": "Only a classmethod receives cls."
+   }
+  ],
+  "explanation": "Use a staticmethod for helpers that need neither self nor cls."
+ }
+]

@@ -1,0 +1,652 @@
+[
+ {
+  "id": "dbi-022",
+  "subconcepts": [
+   "primary-index"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "A data file sorted on its key holds 12,000 records, 20 records per block. A sparse primary index has one entry per data block. How many index entries are there?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "600",
+    "correct": true
+   },
+   {
+    "text": "12,000",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "One entry per RECORD would be a dense index."
+   },
+   {
+    "text": "20",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "20 is the number of records per block."
+   },
+   {
+    "text": "601",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "12,000 / 20 is exactly 600 blocks, one entry each."
+   }
+  ],
+  "explanation": "Sparse primary index: entries = data blocks = ⌈12,000 / 20⌉ = 600."
+ },
+ {
+  "id": "dbi-023",
+  "subconcepts": [
+   "secondary-index"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "The same file (12,000 records, 20 per block) gets a secondary index on a non-ordering field. How many entries does that index have?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "12,000",
+    "correct": true
+   },
+   {
+    "text": "600",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "A secondary index cannot skip records: the file is not ordered by that field."
+   },
+   {
+    "text": "20",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "That is the blocking factor."
+   },
+   {
+    "text": "6,000",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "Every record needs its own entry."
+   }
+  ],
+  "explanation": "Secondary indexes are dense: one entry per record."
+ },
+ {
+  "id": "dbi-024",
+  "subconcepts": [
+   "primary-index"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "A sparse primary index has 600 entries, 50 entries per index block. Binary search on the index blocks, then one data block read: how many block accesses does a lookup need?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "5 (⌈log₂ 12⌉ = 4 index blocks, plus 1 data block)",
+    "correct": true
+   },
+   {
+    "text": "4",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "After finding the index entry the data block must still be read."
+   },
+   {
+    "text": "10",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "There are only 12 index blocks; binary search over them takes 4 reads."
+   },
+   {
+    "text": "13",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "Binary search does not read every index block."
+   }
+  ],
+  "explanation": "600 / 50 = 12 index blocks; ⌈log₂ 12⌉ = 4; + 1 data block = 5."
+ },
+ {
+  "id": "dbi-025",
+  "subconcepts": [
+   "secondary-index"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "A dense index of 30,000 entries is turned into a multi-level index with 100 entries per index block. How many index levels are there, and how many block accesses does a lookup take?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "3 levels (300 → 3 → 1 blocks); 4 accesses including the data block",
+    "correct": true
+   },
+   {
+    "text": "2 levels; 3 accesses",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "300 blocks need a second level of 3 blocks and a top level of 1."
+   },
+   {
+    "text": "3 levels; 3 accesses",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "The data block is read after the 3 index levels."
+   },
+   {
+    "text": "300 levels; 301 accesses",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "Each level shrinks the size 100-fold."
+   }
+  ],
+  "explanation": "Levels = ⌈log₁₀₀ 30,000⌉ = 3."
+ },
+ {
+  "id": "dbi-026",
+  "subconcepts": [
+   "clustered-index",
+   "non-clustered-index"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "A range query returns 500 rows. The B+ tree index has 3 levels and 25 rows fit in a data block. How many block accesses does it take through a CLUSTERED index, and through a NON-clustered one (worst case, one block per row)?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Clustered: 3 + 20 = 23; non-clustered: 3 + 500 = 503",
+    "correct": true
+   },
+   {
+    "text": "Both 23",
+    "misconception": "clustered-rows-scattered",
+    "whyWrong": "Without clustering, matching rows are scattered over different blocks."
+   },
+   {
+    "text": "Both 503",
+    "misconception": "clustered-rows-scattered",
+    "whyWrong": "With clustering, the rows lie together in key order: 500 / 25 = 20 blocks."
+   },
+   {
+    "text": "Clustered 20; non-clustered 500",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "The 3 index levels must be read first."
+   }
+  ],
+  "explanation": "Clustered: x + ⌈k / bf⌉; non-clustered: x + k."
+ },
+ {
+  "id": "dbi-027",
+  "subconcepts": [
+   "non-clustered-index"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "A table has 1,000,000 rows, 50 per block. A query matches 2% of the rows (20,000). Compare a full table scan with a non-clustered index of 3 levels (one block per matching row, worst case).",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Scan: 20,000 blocks; index: 3 + 20,000 = 20,003 — the scan is cheaper",
+    "correct": true
+   },
+   {
+    "text": "The index is always cheaper than a scan",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "For many matching rows, a non-clustered index reads about one block per row."
+   },
+   {
+    "text": "Scan: 1,000,000; index: 20,003",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "A scan reads BLOCKS: 1,000,000 / 50 = 20,000."
+   },
+   {
+    "text": "Scan: 20,000; index: 3 + 400 = 403",
+    "misconception": "clustered-rows-scattered",
+    "whyWrong": "That would be a clustered index; here rows are scattered."
+   }
+  ],
+  "explanation": "Optimisers switch to a full scan when an unclustered index would match a large fraction of rows."
+ },
+ {
+  "id": "dbi-028",
+  "subconcepts": [
+   "clustered-index"
+  ],
+  "type": "data_analysis",
+  "difficulty": "easy",
+  "stem": "A loans table is queried as follows: 'all loans of one member, newest first' — 60% of queries; 'one loan by loan_id' — 35%; 'loans by branch' — 5%. Which clustered index serves this workload best?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "(member_id, loan_date), so each member's loans are stored together and already in date order",
+    "correct": true
+   },
+   {
+    "text": "loan_id, because it is the primary key",
+    "misconception": "index-choice-wrong",
+    "whyWrong": "Point lookups by id are cheap with a secondary index too; the frequent range read needs the clustering."
+   },
+   {
+    "text": "branch",
+    "misconception": "index-choice-wrong",
+    "whyWrong": "Only 5% of queries use it."
+   },
+   {
+    "text": "A clustered index on every column",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "A table can be physically ordered in only one way."
+   }
+  ],
+  "explanation": "Cluster on the access path of the dominant RANGE query; give point lookups a secondary index."
+ },
+ {
+  "id": "dbi-029",
+  "subconcepts": [
+   "secondary-index"
+  ],
+  "type": "data_analysis",
+  "difficulty": "medium",
+  "stem": "A users table has 1,000,000 rows. Distinct values: email 1,000,000; city 500; status 5; gender 2. Queries use equality on one column at a time. Which single secondary index removes the most work for a typical query on its column?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "email: it identifies one row, so a lookup reads only a few blocks",
+    "correct": true
+   },
+   {
+    "text": "gender",
+    "misconception": "index-choice-wrong",
+    "whyWrong": "Each value matches about half the table; a scan is cheaper."
+   },
+   {
+    "text": "status",
+    "misconception": "index-choice-wrong",
+    "whyWrong": "Each value matches about 20% of rows."
+   },
+   {
+    "text": "city",
+    "misconception": "index-choice-wrong",
+    "whyWrong": "City matches about 2,000 rows per value, far more than email."
+   }
+  ],
+  "explanation": "Selectivity: the fewer rows a value matches, the more an index helps."
+ },
+ {
+  "id": "dbi-030",
+  "subconcepts": [
+   "clustered-index",
+   "non-clustered-index"
+  ],
+  "type": "data_analysis",
+  "difficulty": "exam_plus",
+  "stem": "An orders table has 2,000,000 rows, 40 per block (50,000 blocks). It is clustered on id and has a 3-level non-clustered index on order_date. A monthly report reads 10,000 orders of one month. Which is cheapest: (a) the date index as it is, (b) a full scan, (c) re-clustering the table on order_date and using that index?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "(c): 3 + 10,000 / 40 = 253 accesses, versus (a) 3 + 10,000 = 10,003 and (b) 50,000",
+    "correct": true
+   },
+   {
+    "text": "(a), because an index always beats a scan",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "(a) reads about one block per row: 10,003."
+   },
+   {
+    "text": "(b), because 10,000 rows is too many for any index",
+    "misconception": "clustered-rows-scattered",
+    "whyWrong": "Clustered on date, the month's rows sit in 250 consecutive blocks."
+   },
+   {
+    "text": "(a) and (c) cost the same",
+    "misconception": "clustered-rows-scattered",
+    "whyWrong": "Only (c) stores the rows in date order."
+   }
+  ],
+  "explanation": "Clustering turns a scattered range read into a sequential one — but there can be only one clustering order."
+ },
+ {
+  "id": "dbi-031",
+  "subconcepts": [
+   "clustered-index"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "A table is clustered on a randomly generated UUID. What problem does that cause compared with an auto-increment key?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "New rows land at random places in the clustered order, so inserts split pages all over the B+ tree, fragment storage and cache poorly; an increasing key appends at the end",
+    "correct": true
+   },
+   {
+    "text": "UUIDs cannot be indexed",
+    "misconception": "index-choice-wrong",
+    "whyWrong": "They can; the problem is the insert pattern."
+   },
+   {
+    "text": "The table can then have no secondary indexes",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "Secondary indexes are unaffected in number."
+   },
+   {
+    "text": "Lookups by UUID become O(n)",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "Lookups stay logarithmic."
+   }
+  ],
+  "explanation": "In InnoDB, secondary indexes also store the clustered key, so a 16-byte UUID makes every index bigger."
+ },
+ {
+  "id": "dbi-032",
+  "subconcepts": [
+   "primary-index"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "In textbook file organisation, what distinguishes a PRIMARY index from a CLUSTERING index?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Both are on the field the file is ordered by; a primary index is on a KEY (unique) ordering field with one entry per block, a clustering index is on a non-key ordering field with one entry per distinct value",
+    "correct": true
+   },
+   {
+    "text": "Primary is dense, clustering is sparse",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "Both are sparse with respect to records."
+   },
+   {
+    "text": "A clustering index is a secondary index",
+    "misconception": "primary-secondary-confused",
+    "whyWrong": "It is on the ordering field, which makes it a primary-type index."
+   },
+   {
+    "text": "There is no difference",
+    "misconception": "primary-secondary-confused",
+    "whyWrong": "Uniqueness of the ordering field is what differs."
+   }
+  ],
+  "explanation": "A file can have at most one of the two, since it has one physical order."
+ },
+ {
+  "id": "dbi-033",
+  "subconcepts": [
+   "clustered-index",
+   "one-clustered-per-table"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "In MySQL's InnoDB engine, which index is the clustered index of a table that has a primary key?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The primary key itself: the table's rows are stored in the leaves of the primary-key B+ tree",
+    "correct": true
+   },
+   {
+    "text": "The first secondary index created",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "Secondary indexes are always non-clustered in InnoDB."
+   },
+   {
+    "text": "Every index is clustered",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "Rows can be stored in only one order."
+   },
+   {
+    "text": "None; InnoDB keeps rows in insertion order",
+    "misconception": "concept-confusion",
+    "whyWrong": "InnoDB tables are index-organised by the primary key."
+   }
+  ],
+  "explanation": "Without a primary key, InnoDB uses the first unique NOT NULL index, or a hidden row id."
+ },
+ {
+  "id": "dbi-034",
+  "subconcepts": [
+   "secondary-index"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "There is a composite index on (last_name, first_name). Which query can use it as an index seek in an ordinary B+ tree?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "WHERE last_name = 'Rao' (and also last_name = 'Rao' AND first_name = 'Ira')",
+    "correct": true
+   },
+   {
+    "text": "WHERE first_name = 'Ira'",
+    "misconception": "index-choice-wrong",
+    "whyWrong": "The index is ordered by last_name first; first_name alone is scattered across it."
+   },
+   {
+    "text": "Any query mentioning either column",
+    "misconception": "index-choice-wrong",
+    "whyWrong": "Only a leading prefix of the key can be sought."
+   },
+   {
+    "text": "No query: composite indexes only speed up sorting",
+    "misconception": "index-choice-wrong",
+    "whyWrong": "They support seeks on leading columns."
+   }
+  ],
+  "explanation": "Leftmost-prefix rule: (a, b) helps a, and a with b, but not b alone."
+ },
+ {
+  "id": "dbi-035",
+  "subconcepts": [
+   "secondary-index"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "Why do many secondary indexes slow down INSERT, UPDATE and DELETE?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Every index must be updated whenever its indexed columns change, adding extra writes per operation",
+    "correct": true
+   },
+   {
+    "text": "They lock the whole table during reads",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "Locking is not the main cost."
+   },
+   {
+    "text": "They make the table read-only",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "Writes are allowed, just more expensive."
+   },
+   {
+    "text": "Indexes are rebuilt from scratch after every write",
+    "misconception": "index-cost-ignored",
+    "whyWrong": "They are updated incrementally."
+   }
+  ],
+  "explanation": "Index the columns that queries need; every extra index is a write cost."
+ },
+ {
+  "id": "dbi-036",
+  "subconcepts": [
+   "secondary-index",
+   "primary-index"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Why can a secondary index NOT be sparse?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The file is not ordered by the secondary field, so knowing one record's position says nothing about where its neighbours in that field are; every record needs its own entry",
+    "correct": true
+   },
+   {
+    "text": "Because secondary fields are always unique",
+    "misconception": "primary-secondary-confused",
+    "whyWrong": "They often are not."
+   },
+   {
+    "text": "It can; sparse and dense are interchangeable",
+    "misconception": "dense-sparse-confused",
+    "whyWrong": "Sparse only works on the ordering field."
+   },
+   {
+    "text": "Because secondary indexes are stored in the data file",
+    "misconception": "concept-confusion",
+    "whyWrong": "They are separate structures."
+   }
+  ],
+  "explanation": "Sparse indexing relies on the data being in index order."
+ },
+ {
+  "id": "dbi-037",
+  "subconcepts": [
+   "non-clustered-index"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Why can a range query through a non-clustered index read nearly one data block per matching row?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The index entries are in key order, but the rows they point to are stored in another order, so consecutive matches usually live in different blocks",
+    "correct": true
+   },
+   {
+    "text": "Because non-clustered indexes are hash tables",
+    "misconception": "concept-confusion",
+    "whyWrong": "They are usually B+ trees, which support ranges."
+   },
+   {
+    "text": "Because the index must be scanned once per row",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "The leaf entries are read once, in order."
+   },
+   {
+    "text": "It never does; rows are fetched per block anyway",
+    "misconception": "clustered-rows-scattered",
+    "whyWrong": "With scattered rows, each fetch may hit a new block."
+   }
+  ],
+  "explanation": "That is why optimisers often prefer a scan for low-selectivity predicates."
+ },
+ {
+  "id": "dbi-038",
+  "subconcepts": [
+   "secondary-index"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Why does adding levels to an index (a multi-level index) make lookups cheaper?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Each level indexes the one below, so a lookup reads one block per level: about ⌈log_f n⌉ blocks for fan-out f, instead of ⌈log₂ b⌉ for binary search over b index blocks",
+    "correct": true
+   },
+   {
+    "text": "Because more levels store more copies of the data",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "Levels store index entries, not rows."
+   },
+   {
+    "text": "Because every level is kept in memory",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "Often the top is cached, but the bound comes from the fan-out."
+   },
+   {
+    "text": "It does not; more levels always cost more reads",
+    "misconception": "index-block-access-wrong",
+    "whyWrong": "A large fan-out makes the tree very shallow."
+   }
+  ],
+  "explanation": "B+ trees are dynamic multi-level indexes with fan-outs in the hundreds."
+ },
+ {
+  "id": "dbi-039",
+  "subconcepts": [
+   "clustered-index"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "What does it mean for a table to be CLUSTERED on a key?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Its rows are physically stored in that key's order, so rows with nearby key values are in the same or neighbouring blocks",
+    "correct": true
+   },
+   {
+    "text": "The table is copied to several servers",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is replication."
+   },
+   {
+    "text": "The key is unique",
+    "misconception": "primary-secondary-confused",
+    "whyWrong": "Clustering is about storage order, not uniqueness."
+   },
+   {
+    "text": "Every column has an index",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "Only one ordering can be physical."
+   }
+  ],
+  "explanation": "Range scans on the clustered key read consecutive blocks."
+ },
+ {
+  "id": "dbi-040",
+  "subconcepts": [
+   "one-clustered-per-table"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "A designer wants a table clustered on both order_date and customer_id, independently. What is possible?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Only one clustering order: cluster on one of them (or on the composite (order_date, customer_id)), and use a non-clustered index for the other",
+    "correct": true
+   },
+   {
+    "text": "Two clustered indexes, one per column",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "Rows can be stored in only one physical order."
+   },
+   {
+    "text": "Any number of clustered indexes, with copies of the table",
+    "misconception": "clustered-count-wrong",
+    "whyWrong": "A copy would be a separate structure such as a materialised view, not a second clustering of the table."
+   },
+   {
+    "text": "Neither can be clustered because both have duplicates",
+    "misconception": "concept-confusion",
+    "whyWrong": "Clustering keys may have duplicates."
+   }
+  ],
+  "explanation": "Pick the clustering for the most important range access."
+ }
+]
