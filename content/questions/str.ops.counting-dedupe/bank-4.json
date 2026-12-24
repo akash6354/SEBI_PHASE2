@@ -1,0 +1,2188 @@
+[
+ {
+  "id": "cdd-020",
+  "subconcepts": [
+   "compress-runs"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Run-length encoding writes each maximal run as the character followed by its length. The program encodes three strings and joins the results with |. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def rle(s):",
+     "    out, i = [], 0",
+     "    while i < len(s):",
+     "        j = i",
+     "        while j < len(s) and s[j] == s[i]:",
+     "            j += 1",
+     "        out.append(s[i] + str(j - i))",
+     "        i = j",
+     "    return ''.join(out)",
+     "",
+     "",
+     "print('|'.join(rle(x) for x in ['wwwbbw', 'x', '']))"
+    ],
+    "lineTags": {
+     "5": "compress-runs"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String rle(String s) {",
+     "        StringBuilder out = new StringBuilder();",
+     "        int i = 0;",
+     "        while (i < s.length()) {",
+     "            int j = i;",
+     "            while (j < s.length() && s.charAt(j) == s.charAt(i)) j++;",
+     "            out.append(s.charAt(i)).append(j - i);",
+     "            i = j;",
+     "        }",
+     "        return out.toString();",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(rle(\"wwwbbw\") + \"|\" + rle(\"x\") + \"|\" + rle(\"\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "compress-runs"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "std::string rle(const std::string& s) {",
+     "    std::string out;",
+     "    size_t i = 0;",
+     "    while (i < s.size()) {",
+     "        size_t j = i;",
+     "        while (j < s.size() && s[j] == s[i]) j++;",
+     "        out += s[i] + std::to_string(j - i);",
+     "        i = j;",
+     "    }",
+     "    return out;",
+     "}",
+     "int main() {",
+     "    std::cout << rle(\"wwwbbw\") << \"|\" << rle(\"x\") << \"|\" << rle(\"\") << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "compress-runs"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "w3b2w1|x1|",
+    "correct": true
+   },
+   {
+    "text": "w4b2|x1|",
+    "misconception": "rle-order",
+    "whyWrong": "Runs are encoded in order; the last w is a separate run."
+   },
+   {
+    "text": "w3b2w|x|",
+    "misconception": "rle-ones-omitted",
+    "whyWrong": "Every run gets its count, including runs of length 1."
+   },
+   {
+    "text": "w3b2|x1|",
+    "misconception": "rle-last-run",
+    "whyWrong": "The final run (w) must be written too."
+   }
+  ],
+  "explanation": "Each maximal run, in order, with its count: w3b2w1|x1|."
+ },
+ {
+  "id": "cdd-021",
+  "subconcepts": [
+   "remove-adjacent-duplicates",
+   "remove-duplicate-chars"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "For S = \"bookkeeper\" the program prints collapse(S) (adjacent repeats reduced to one), dedup(S) (first occurrences only) and pairs(S) (adjacent equal pairs removed with a stack). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def collapse(s):",
+     "    out = []",
+     "    for c in s:",
+     "        if not out or out[-1] != c:",
+     "            out.append(c)",
+     "    return ''.join(out)",
+     "",
+     "",
+     "def dedup(s):",
+     "    seen, out = set(), []",
+     "    for c in s:",
+     "        if c not in seen:",
+     "            seen.add(c)",
+     "            out.append(c)",
+     "    return ''.join(out)",
+     "",
+     "",
+     "def pairs(s):",
+     "    st = []",
+     "    for c in s:",
+     "        if st and st[-1] == c:",
+     "            st.pop()",
+     "        else:",
+     "            st.append(c)",
+     "    return ''.join(st)",
+     "",
+     "",
+     "s = 'bookkeeper'",
+     "print(collapse(s), dedup(s), pairs(s))"
+    ],
+    "lineTags": {
+     "21": "remove-adjacent-duplicates"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String collapse(String s) {",
+     "        StringBuilder out = new StringBuilder();",
+     "        for (char c : s.toCharArray()) if (out.length() == 0 || out.charAt(out.length() - 1) != c) out.append(c);",
+     "        return out.toString();",
+     "    }",
+     "",
+     "    static String dedup(String s) {",
+     "        boolean[] seen = new boolean[128];",
+     "        StringBuilder out = new StringBuilder();",
+     "        for (char c : s.toCharArray()) if (!seen[c]) { seen[c] = true; out.append(c); }",
+     "        return out.toString();",
+     "    }",
+     "",
+     "    static String pairs(String s) {",
+     "        StringBuilder st = new StringBuilder();",
+     "        for (char c : s.toCharArray()) {",
+     "            if (st.length() > 0 && st.charAt(st.length() - 1) == c) st.deleteCharAt(st.length() - 1);",
+     "            else st.append(c);",
+     "        }",
+     "        return st.toString();",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        String s = \"bookkeeper\";",
+     "        System.out.println(collapse(s) + \" \" + dedup(s) + \" \" + pairs(s));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "18": "remove-adjacent-duplicates"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "std::string collapse(const std::string& s) {",
+     "    std::string out;",
+     "    for (char c : s) if (out.empty() || out.back() != c) out.push_back(c);",
+     "    return out;",
+     "}",
+     "",
+     "std::string dedup(const std::string& s) {",
+     "    bool seen[128] = {false};",
+     "    std::string out;",
+     "    for (char c : s) if (!seen[(int) c]) { seen[(int) c] = true; out.push_back(c); }",
+     "    return out;",
+     "}",
+     "",
+     "std::string pairs(const std::string& s) {",
+     "    std::string st;",
+     "    for (char c : s) {",
+     "        if (!st.empty() && st.back() == c) st.pop_back();",
+     "        else st.push_back(c);",
+     "    }",
+     "    return st;",
+     "}",
+     "int main() {",
+     "    std::string s = \"bookkeeper\";",
+     "    std::cout << collapse(s) << \" \" << dedup(s) << \" \" << pairs(s) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "20": "remove-adjacent-duplicates"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "bokeper bokepr bper",
+    "correct": true
+   },
+   {
+    "text": "bokepr bokeper bper",
+    "misconception": "adjacent-collapse-confused",
+    "whyWrong": "collapse keeps the second e of 'per' (it is not next to another e): bokeper; dedup drops it: bokepr."
+   },
+   {
+    "text": "bokeper bokepr bokeper",
+    "misconception": "adjacent-collapse-confused",
+    "whyWrong": "pairs REMOVES both members of an equal pair (oo, kk, ee), while collapse keeps one."
+   },
+   {
+    "text": "bokeper bkpr bper",
+    "misconception": "dedup-keeps-only-unique",
+    "whyWrong": "dedup keeps the FIRST occurrence of each character, not only the characters that occur once."
+   }
+  ],
+  "explanation": "Three different 'remove duplicates' operations: bokeper bokepr bper."
+ },
+ {
+  "id": "cdd-022",
+  "subconcepts": [
+   "count-vowels"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Vowels are counted ignoring case. For S = \"Idea\" the program prints the running count after each character. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "s, n, log = 'Idea', 0, []",
+     "for c in s:",
+     "    if c.lower() in 'aeiou':",
+     "        n += 1",
+     "    log.append(str(n))",
+     "print(' '.join(log))"
+    ],
+    "lineTags": {
+     "3": "count-vowels"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"Idea\";",
+     "        int n = 0;",
+     "        StringBuilder log = new StringBuilder();",
+     "        for (char c : s.toCharArray()) {",
+     "            if (\"aeiou\".indexOf(Character.toLowerCase(c)) >= 0) n++;",
+     "            log.append(log.length() > 0 ? \" \" : \"\").append(n);",
+     "        }",
+     "        System.out.println(log);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "count-vowels"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "int main() {",
+     "    std::string s = \"Idea\";",
+     "    int n = 0;",
+     "    std::string log;",
+     "    for (char c : s) {",
+     "        if (std::string(\"aeiou\").find((char) std::tolower((unsigned char) c)) != std::string::npos) n++;",
+     "        log += (log.empty() ? \"\" : \" \") + std::to_string(n);",
+     "    }",
+     "    std::cout << log << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "count-vowels"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 1 2 3",
+    "correct": true
+   },
+   {
+    "text": "0 0 1 2",
+    "misconception": "vowel-case-ignored",
+    "whyWrong": "The capital I is lower-cased first, so it counts."
+   },
+   {
+    "text": "1 2 3 4",
+    "misconception": "vowel-miscount",
+    "whyWrong": "d is a consonant, so the count stays at 1 there."
+   },
+   {
+    "text": "1 1 2 2",
+    "misconception": "vowel-miscount",
+    "whyWrong": "a is a vowel too."
+   }
+  ],
+  "explanation": "I, e and a are vowels: 1 1 2 3."
+ },
+ {
+  "id": "cdd-023",
+  "subconcepts": [
+   "remove-adjacent-duplicates"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "pairs pushes each character, but pops instead when it equals the top. For S = \"abccbaab\" the program prints the stack after each character (- when empty). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "s, st, log = 'abccbaab', [], []",
+     "for c in s:",
+     "    if st and st[-1] == c:",
+     "        st.pop()",
+     "    else:",
+     "        st.append(c)",
+     "    log.append(''.join(st) or '-')",
+     "print(' '.join(log))"
+    ],
+    "lineTags": {
+     "3": "remove-adjacent-duplicates"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"abccbaab\";",
+     "        StringBuilder st = new StringBuilder(), log = new StringBuilder();",
+     "        for (char c : s.toCharArray()) {",
+     "            if (st.length() > 0 && st.charAt(st.length() - 1) == c) st.deleteCharAt(st.length() - 1);",
+     "            else st.append(c);",
+     "            log.append(log.length() > 0 ? \" \" : \"\").append(st.length() > 0 ? st.toString() : \"-\");",
+     "        }",
+     "        System.out.println(log);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "remove-adjacent-duplicates"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "int main() {",
+     "    std::string s = \"abccbaab\", st, log;",
+     "    for (char c : s) {",
+     "        if (!st.empty() && st.back() == c) st.pop_back();",
+     "        else st.push_back(c);",
+     "        log += (log.empty() ? \"\" : \" \") + (st.empty() ? std::string(\"-\") : st);",
+     "    }",
+     "    std::cout << log << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "remove-adjacent-duplicates"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "a ab abc ab a - a ab",
+    "correct": true
+   },
+   {
+    "text": "a ab abc abc abcb abcba abcba abcbab",
+    "misconception": "adjacent-collapse-confused",
+    "whyWrong": "An equal top is POPPED (both copies vanish), not just skipped."
+   },
+   {
+    "text": "a ab abc ab a a aa aab",
+    "misconception": "adjacent-once",
+    "whyWrong": "After cc vanishes the top is b, which pairs with the next b, and so on: the stack empties at step 6."
+   },
+   {
+    "text": "a ab abc abcc abccb abccba abccbaa abccbaab",
+    "misconception": "adjacent-collapse-confused",
+    "whyWrong": "Equal neighbours on the stack are removed."
+   }
+  ],
+  "explanation": "Pops cascade: cc, then bb, then aa vanish: a ab abc ab a - a ab."
+ },
+ {
+  "id": "cdd-024",
+  "subconcepts": [
+   "count-vowels"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "vowels(\"Open Area\") should return 5, but returns 3. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def vowels(s):",
+     "    n = 0",
+     "    for c in s:",
+     "        if c in 'aeiou':",
+     "            n += 1",
+     "    return n",
+     "",
+     "",
+     "print(vowels('Open Area'))"
+    ],
+    "lineTags": {
+     "5": "count-vowels"
+    },
+    "bugLine": 4
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int vowels(String s) {",
+     "        int n = 0;",
+     "        for (char c : s.toCharArray()) if (\"aeiou\".indexOf(c) >= 0) n++;",
+     "        return n;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(vowels(\"Open Area\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "count-vowels"
+    },
+    "bugLine": 4
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "int vowels(const std::string& s) {",
+     "    int n = 0;",
+     "    for (char c : s) if (std::string(\"aeiou\").find(c) != std::string::npos) n++;",
+     "    return n;",
+     "}",
+     "int main() {",
+     "    std::cout << vowels(\"Open Area\") << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "count-vowels"
+    },
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "5",
+   "fixed": {
+    "python": [
+     "def vowels(s):",
+     "    n = 0",
+     "    for c in s:",
+     "        if c.lower() in 'aeiou':",
+     "            n += 1",
+     "    return n",
+     "",
+     "",
+     "print(vowels('Open Area'))"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int vowels(String s) {",
+     "        int n = 0;",
+     "        for (char c : s.toCharArray()) if (\"aeiou\".indexOf(Character.toLowerCase(c)) >= 0) n++;",
+     "        return n;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(vowels(\"Open Area\"));",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "int vowels(const std::string& s) {",
+     "    int n = 0;",
+     "    for (char c : s) if (std::string(\"aeiou\").find((char) std::tolower((unsigned char) c)) != std::string::npos) n++;",
+     "    return n;",
+     "}",
+     "int main() {",
+     "    std::cout << vowels(\"Open Area\") << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Characters are compared without lower-casing, so the capitals O and A are not counted",
+    "correct": true
+   },
+   {
+    "text": "The space should be counted as a vowel",
+    "misconception": "vowel-miscount",
+    "whyWrong": "Spaces are not vowels."
+   },
+   {
+    "text": "The vowel list must include y",
+    "misconception": "vowel-miscount",
+    "whyWrong": "Open Area has no y."
+   },
+   {
+    "text": "The loop skips the last character",
+    "misconception": "vowel-miscount",
+    "whyWrong": "The for-each loop visits every character."
+   }
+  ],
+  "explanation": "Normalise case, then test against the lower-case vowels."
+ },
+ {
+  "id": "cdd-025",
+  "subconcepts": [
+   "compress-runs"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "rle(\"aabccc\") should return a2b1c3, but returns a2b1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def rle(s):",
+     "    out, cnt = [], 1",
+     "    for i in range(1, len(s)):",
+     "        if i < len(s) and s[i] == s[i - 1]:",
+     "            cnt += 1",
+     "        else:",
+     "            out.append(s[i - 1] + str(cnt))",
+     "            cnt = 1",
+     "    return ''.join(out)",
+     "",
+     "",
+     "print(rle('aabccc'))"
+    ],
+    "lineTags": {
+     "5": "compress-runs"
+    },
+    "bugLine": 3
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String rle(String s) {",
+     "        StringBuilder out = new StringBuilder();",
+     "        int cnt = 1;",
+     "        for (int i = 1; i < s.length(); i++) {",
+     "            if (i < s.length() && s.charAt(i) == s.charAt(i - 1)) cnt++;",
+     "            else { out.append(s.charAt(i - 1)).append(cnt); cnt = 1; }",
+     "        }",
+     "        return out.toString();",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(rle(\"aabccc\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "compress-runs"
+    },
+    "bugLine": 5
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "std::string rle(const std::string& s) {",
+     "    std::string out;",
+     "    int cnt = 1;",
+     "    for (size_t i = 1; i < s.size(); i++) {",
+     "        if (i < s.size() && s[i] == s[i - 1]) cnt++;",
+     "        else { out += s[i - 1] + std::to_string(cnt); cnt = 1; }",
+     "    }",
+     "    return out;",
+     "}",
+     "int main() {",
+     "    std::cout << rle(\"aabccc\") << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "compress-runs"
+    },
+    "bugLine": 7
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "a2b1c3",
+   "fixed": {
+    "python": [
+     "def rle(s):",
+     "    out, cnt = [], 1",
+     "    for i in range(1, len(s) + 1):",
+     "        if i < len(s) and s[i] == s[i - 1]:",
+     "            cnt += 1",
+     "        else:",
+     "            out.append(s[i - 1] + str(cnt))",
+     "            cnt = 1",
+     "    return ''.join(out)",
+     "",
+     "",
+     "print(rle('aabccc'))"
+    ],
+    "java": [
+     "public class Main {",
+     "    static String rle(String s) {",
+     "        StringBuilder out = new StringBuilder();",
+     "        int cnt = 1;",
+     "        for (int i = 1; i <= s.length(); i++) {",
+     "            if (i < s.length() && s.charAt(i) == s.charAt(i - 1)) cnt++;",
+     "            else { out.append(s.charAt(i - 1)).append(cnt); cnt = 1; }",
+     "        }",
+     "        return out.toString();",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(rle(\"aabccc\"));",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "std::string rle(const std::string& s) {",
+     "    std::string out;",
+     "    int cnt = 1;",
+     "    for (size_t i = 1; i <= s.size(); i++) {",
+     "        if (i < s.size() && s[i] == s[i - 1]) cnt++;",
+     "        else { out += s[i - 1] + std::to_string(cnt); cnt = 1; }",
+     "    }",
+     "    return out;",
+     "}",
+     "int main() {",
+     "    std::cout << rle(\"aabccc\") << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The loop stops at i = len − 1, so the extra step that writes out the final run never happens",
+    "correct": true
+   },
+   {
+    "text": "cnt should start at 0",
+    "misconception": "rle-ones-omitted",
+    "whyWrong": "The first character already forms a run of length 1."
+   },
+   {
+    "text": "The count must be written before the character",
+    "misconception": "rle-order",
+    "whyWrong": "The format is character, then count."
+   },
+   {
+    "text": "Runs of length 1 should be skipped",
+    "misconception": "rle-ones-omitted",
+    "whyWrong": "b1 is written correctly; the last run is the one missing."
+   }
+  ],
+  "explanation": "Run-length loops need one extra step (or a write after the loop) for the final run."
+ },
+ {
+  "id": "cdd-026",
+  "subconcepts": [
+   "count-words"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "The word counter should print 3 2, but prints 2 2. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def words(s):",
+     "    n, prev = 0, 'x'",
+     "    for c in s:",
+     "        if c != ' ' and prev == ' ':",
+     "            n += 1",
+     "        prev = c",
+     "    return n",
+     "",
+     "",
+     "print(words('hi there you'), words('  two  words  '))"
+    ],
+    "lineTags": {
+     "4": "count-words"
+    },
+    "bugLine": 2
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int words(String s) {",
+     "        int n = 0;",
+     "        char prev = 'x';",
+     "        for (char c : s.toCharArray()) {",
+     "            if (c != ' ' && prev == ' ') n++;",
+     "            prev = c;",
+     "        }",
+     "        return n;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(words(\"hi there you\") + \" \" + words(\"  two  words  \"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "count-words"
+    },
+    "bugLine": 4
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "int words(const std::string& s) {",
+     "    int n = 0;",
+     "    char prev = 'x';",
+     "    for (char c : s) {",
+     "        if (c != ' ' && prev == ' ') n++;",
+     "        prev = c;",
+     "    }",
+     "    return n;",
+     "}",
+     "int main() {",
+     "    std::cout << words(\"hi there you\") << \" \" << words(\"  two  words  \") << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "count-words"
+    },
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "3 2",
+   "fixed": {
+    "python": [
+     "def words(s):",
+     "    n, prev = 0, ' '",
+     "    for c in s:",
+     "        if c != ' ' and prev == ' ':",
+     "            n += 1",
+     "        prev = c",
+     "    return n",
+     "",
+     "",
+     "print(words('hi there you'), words('  two  words  '))"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int words(String s) {",
+     "        int n = 0;",
+     "        char prev = ' ';",
+     "        for (char c : s.toCharArray()) {",
+     "            if (c != ' ' && prev == ' ') n++;",
+     "            prev = c;",
+     "        }",
+     "        return n;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(words(\"hi there you\") + \" \" + words(\"  two  words  \"));",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "int words(const std::string& s) {",
+     "    int n = 0;",
+     "    char prev = ' ';",
+     "    for (char c : s) {",
+     "        if (c != ' ' && prev == ' ') n++;",
+     "        prev = c;",
+     "    }",
+     "    return n;",
+     "}",
+     "int main() {",
+     "    std::cout << words(\"hi there you\") << \" \" << words(\"  two  words  \") << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "prev starts as a non-space, so a word starting at index 0 is not counted; prev must start as a space",
+    "correct": true
+   },
+   {
+    "text": "Leading spaces are counted as words",
+    "misconception": "word-count-spaces",
+    "whyWrong": "The second string, which starts with spaces, is counted correctly."
+   },
+   {
+    "text": "The test should be c == ' '",
+    "misconception": "word-count-spaces",
+    "whyWrong": "A word starts at a non-space after a space."
+   },
+   {
+    "text": "prev must be updated only on spaces",
+    "misconception": "word-count-spaces",
+    "whyWrong": "prev must always hold the previous character."
+   }
+  ],
+  "explanation": "Treat the position before the string as a space."
+ },
+ {
+  "id": "cdd-027",
+  "subconcepts": [
+   "count-vowels"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which test counts vowels ignoring case, so that the program prints 5 for S = \"Yay Ice Age\"?",
+  "variants": {
+   "python": {
+    "code": [
+     "s, n = 'Yay Ice Age', 0",
+     "for c in s:",
+     "    if /*__BLANK__*/:",
+     "        n += 1",
+     "print(n)"
+    ],
+    "lineTags": {
+     "5": "count-vowels"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"Yay Ice Age\";",
+     "        int n = 0;",
+     "        for (char c : s.toCharArray()) if (/*__BLANK__*/) n++;",
+     "        System.out.println(n);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "count-vowels"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "int main() {",
+     "    std::string s = \"Yay Ice Age\";",
+     "    int n = 0;",
+     "    for (char c : s) if (/*__BLANK__*/) n++;",
+     "    std::cout << n << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "count-vowels"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "5"
+  },
+  "options": [
+   {
+    "text": "lower-cased c is in aeiou",
+    "correct": true,
+    "code": {
+     "python": "c.lower() in 'aeiou'",
+     "java": "\"aeiou\".indexOf(Character.toLowerCase(c)) >= 0",
+     "cpp": "std::string(\"aeiou\").find((char) std::tolower((unsigned char) c)) != std::string::npos"
+    }
+   },
+   {
+    "text": "c is in aeiou",
+    "misconception": "vowel-case-ignored",
+    "whyWrong": "The capitals I and A would be missed.",
+    "code": {
+     "python": "c in 'aeiou'",
+     "java": "\"aeiou\".indexOf(c) >= 0",
+     "cpp": "std::string(\"aeiou\").find(c) != std::string::npos"
+    }
+   },
+   {
+    "text": "lower-cased c is in aeiouy",
+    "misconception": "vowel-miscount",
+    "whyWrong": "y is not one of the five vowels here.",
+    "code": {
+     "python": "c.lower() in 'aeiouy'",
+     "java": "\"aeiouy\".indexOf(Character.toLowerCase(c)) >= 0",
+     "cpp": "std::string(\"aeiouy\").find((char) std::tolower((unsigned char) c)) != std::string::npos"
+    }
+   },
+   {
+    "text": "lower-cased c is not in aeiou",
+    "misconception": "vowel-miscount",
+    "whyWrong": "That counts consonants AND spaces.",
+    "code": {
+     "python": "c.lower() not in 'aeiou'",
+     "java": "\"aeiou\".indexOf(Character.toLowerCase(c)) < 0",
+     "cpp": "std::string(\"aeiou\").find((char) std::tolower((unsigned char) c)) == std::string::npos"
+    }
+   }
+  ],
+  "explanation": "a, I, e, A, e: five vowels."
+ },
+ {
+  "id": "cdd-028",
+  "subconcepts": [
+   "remove-duplicate-chars"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which condition keeps the first occurrence of each character, so that the program prints ban for S = \"banana\"?",
+  "variants": {
+   "python": {
+    "code": [
+     "s = 'banana'",
+     "seen, out = set(), []",
+     "for c in s:",
+     "    if /*__BLANK__*/:",
+     "        out.append(c)",
+     "    seen.add(c)",
+     "print(''.join(out))"
+    ],
+    "lineTags": {
+     "6": "remove-duplicate-chars"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"banana\";",
+     "        java.util.Set<Character> seen = new java.util.HashSet<>();",
+     "        StringBuilder out = new StringBuilder();",
+     "        for (char c : s.toCharArray()) {",
+     "            if (/*__BLANK__*/) out.append(c);",
+     "            seen.add(c);",
+     "        }",
+     "        System.out.println(out);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "remove-duplicate-chars"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "ban"
+  },
+  "options": [
+   {
+    "text": "c has not been seen",
+    "correct": true,
+    "code": {
+     "python": "c not in seen",
+     "java": "!seen.contains(c)"
+    }
+   },
+   {
+    "text": "c occurs once in s",
+    "misconception": "dedup-keeps-only-unique",
+    "whyWrong": "That keeps only characters that NEVER repeat (b).",
+    "code": {
+     "python": "s.count(c) == 1",
+     "java": "s.indexOf(c) == s.lastIndexOf(c)"
+    }
+   },
+   {
+    "text": "c has been seen",
+    "misconception": "dedup-keeps-only-unique",
+    "whyWrong": "That keeps the repeats and drops the first copies.",
+    "code": {
+     "python": "c in seen",
+     "java": "seen.contains(c)"
+    }
+   },
+   {
+    "text": "c is not a",
+    "misconception": "dedup-keeps-only-unique",
+    "whyWrong": "Duplicates of n would stay.",
+    "code": {
+     "python": "c != 'a'",
+     "java": "c != 'a'"
+    }
+   }
+  ],
+  "explanation": "A set remembers what has already been output."
+ },
+ {
+  "id": "cdd-029",
+  "subconcepts": [
+   "compress-runs"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Which statement writes one run, so that rle(\"aaabcc\") prints a3b1c2?",
+  "variants": {
+   "python": {
+    "code": [
+     "def rle(s):",
+     "    out, i = [], 0",
+     "    while i < len(s):",
+     "        j = i",
+     "        while j < len(s) and s[j] == s[i]:",
+     "            j += 1",
+     "        /*__BLANK__*/",
+     "        i = j",
+     "    return ''.join(out)",
+     "",
+     "",
+     "print(rle('aaabcc'))"
+    ],
+    "lineTags": {
+     "5": "compress-runs"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String rle(String s) {",
+     "        StringBuilder out = new StringBuilder();",
+     "        int i = 0;",
+     "        while (i < s.length()) {",
+     "            int j = i;",
+     "            while (j < s.length() && s.charAt(j) == s.charAt(i)) j++;",
+     "            /*__BLANK__*/",
+     "            i = j;",
+     "        }",
+     "        return out.toString();",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(rle(\"aaabcc\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "compress-runs"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "std::string rle(const std::string& s) {",
+     "    std::string out;",
+     "    size_t i = 0;",
+     "    while (i < s.size()) {",
+     "        size_t j = i;",
+     "        while (j < s.size() && s[j] == s[i]) j++;",
+     "        /*__BLANK__*/",
+     "        i = j;",
+     "    }",
+     "    return out;",
+     "}",
+     "int main() {",
+     "    std::cout << rle(\"aaabcc\") << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "compress-runs"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "a3b1c2"
+  },
+  "options": [
+   {
+    "text": "character, then run length",
+    "correct": true,
+    "code": {
+     "python": "out.append(s[i] + str(j - i))",
+     "java": "out.append(s.charAt(i)).append(j - i);",
+     "cpp": "out += s[i] + std::to_string(j - i);"
+    }
+   },
+   {
+    "text": "run length, then character",
+    "misconception": "rle-order",
+    "whyWrong": "The format is character first.",
+    "code": {
+     "python": "out.append(str(j - i) + s[i])",
+     "java": "out.append(j - i).append(s.charAt(i));",
+     "cpp": "out += std::to_string(j - i) + s[i];"
+    }
+   },
+   {
+    "text": "character only",
+    "misconception": "rle-ones-omitted",
+    "whyWrong": "The count must be written too.",
+    "code": {
+     "python": "out.append(s[i])",
+     "java": "out.append(s.charAt(i));",
+     "cpp": "out += s[i];"
+    }
+   },
+   {
+    "text": "character, then end index",
+    "misconception": "rle-ones-omitted",
+    "whyWrong": "j is where the run ENDS; its length is j − i.",
+    "code": {
+     "python": "out.append(s[i] + str(j))",
+     "java": "out.append(s.charAt(i)).append(j);",
+     "cpp": "out += s[i] + std::to_string(j);"
+    }
+   }
+  ],
+  "explanation": "Run [i, j) has length j − i."
+ },
+ {
+  "id": "cdd-030",
+  "subconcepts": [
+   "remove-adjacent-duplicates"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which condition makes the stack remove adjacent equal pairs, so that pairs(\"abbaca\") prints ca?",
+  "variants": {
+   "python": {
+    "code": [
+     "def pairs(s):",
+     "    st = []",
+     "    for c in s:",
+     "        if /*__BLANK__*/:",
+     "            st.pop()",
+     "        else:",
+     "            st.append(c)",
+     "    return ''.join(st)",
+     "",
+     "",
+     "print(pairs('abbaca'))"
+    ],
+    "lineTags": {
+     "5": "remove-adjacent-duplicates"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "std::string pairs(const std::string& s) {",
+     "    std::string st;",
+     "    for (char c : s) {",
+     "        if (/*__BLANK__*/) st.pop_back();",
+     "        else st.push_back(c);",
+     "    }",
+     "    return st;",
+     "}",
+     "int main() {",
+     "    std::cout << pairs(\"abbaca\") << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "remove-adjacent-duplicates"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "ca"
+  },
+  "options": [
+   {
+    "text": "the stack is not empty and its top equals c",
+    "correct": true,
+    "code": {
+     "python": "st and st[-1] == c",
+     "cpp": "!st.empty() && st.back() == c"
+    }
+   },
+   {
+    "text": "the stack is not empty and its top differs from c",
+    "misconception": "adjacent-collapse-confused",
+    "whyWrong": "That pops on DIFFERENT characters.",
+    "code": {
+     "python": "st and st[-1] != c",
+     "cpp": "!st.empty() && st.back() != c"
+    }
+   },
+   {
+    "text": "the stack holds at least two characters and its top equals c",
+    "misconception": "adjacent-once",
+    "whyWrong": "A pair must also vanish when its first character is alone on the stack (the aa after bb is gone).",
+    "code": {
+     "python": "len(st) > 1 and st[-1] == c",
+     "cpp": "st.size() > 1 && st.back() == c"
+    }
+   },
+   {
+    "text": "the stack is not empty and its bottom equals c",
+    "misconception": "adjacent-once",
+    "whyWrong": "Adjacency is with the top, not the bottom.",
+    "code": {
+     "python": "st and st[0] == c",
+     "cpp": "!st.empty() && st.front() == c"
+    }
+   }
+  ],
+  "explanation": "abbaca: bb vanishes, then aa, leaving ca."
+ },
+ {
+  "id": "cdd-031",
+  "subconcepts": [
+   "count-words"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: what does f(s) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(s):",
+     "    return len(s.split())"
+    ],
+    "lineTags": {
+     "2": "count-words"
+    },
+    "verifyCode": [
+     "def f(s):",
+     "    return len(s.split())",
+     "",
+     "",
+     "for s in ['the quick fox', '  padded  text ', '', 'one']:",
+     "    print(f(s))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of words (runs of non-space characters)",
+    "correct": true,
+    "code": {
+     "python": [
+      "for s in ['the quick fox', '  padded  text ', '', 'one']:",
+      "    print(sum(1 for i, c in enumerate(s) if c != ' ' and (i == 0 or s[i - 1] == ' ')))"
+     ]
+    }
+   },
+   {
+    "text": "The number of spaces plus one",
+    "misconception": "word-count-spaces",
+    "whyWrong": "split() ignores leading, trailing and repeated spaces.",
+    "code": {
+     "python": [
+      "for s in ['the quick fox', '  padded  text ', '', 'one']:",
+      "    print(s.count(' ') + 1)"
+     ]
+    }
+   },
+   {
+    "text": "The number of characters",
+    "misconception": "word-count-spaces",
+    "whyWrong": "len of the LIST of words is taken.",
+    "code": {
+     "python": [
+      "for s in ['the quick fox', '  padded  text ', '', 'one']:",
+      "    print(len(s))"
+     ]
+    }
+   },
+   {
+    "text": "The number of non-space characters",
+    "misconception": "word-count-spaces",
+    "whyWrong": "Each word counts once, whatever its length.",
+    "code": {
+     "python": [
+      "for s in ['the quick fox', '  padded  text ', '', 'one']:",
+      "    print(len(s.replace(' ', '')))"
+     ]
+    }
+   }
+  ],
+  "explanation": "split() with no argument splits on runs of whitespace and drops empty pieces."
+ },
+ {
+  "id": "cdd-032",
+  "subconcepts": [
+   "remove-adjacent-duplicates"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: what does g(s) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def g(s):",
+     "    return ''.join(c for i, c in enumerate(s) if i == 0 or s[i - 1] != c)"
+    ],
+    "lineTags": {
+     "2": "remove-adjacent-duplicates"
+    },
+    "verifyCode": [
+     "def g(s):",
+     "    return ''.join(c for i, c in enumerate(s) if i == 0 or s[i - 1] != c)",
+     "",
+     "",
+     "for s in ['aabbbc', 'abab', 'zz', 'mississippi']:",
+     "    print(g(s))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "s with every run of equal characters reduced to one",
+    "correct": true,
+    "code": {
+     "python": [
+      "import itertools",
+      "for s in ['aabbbc', 'abab', 'zz', 'mississippi']:",
+      "    print(''.join(k for k, _ in itertools.groupby(s)))"
+     ]
+    }
+   },
+   {
+    "text": "s with all repeated characters removed (first occurrences kept)",
+    "misconception": "adjacent-collapse-confused",
+    "whyWrong": "Only ADJACENT repeats are dropped: abab stays abab.",
+    "code": {
+     "python": [
+      "for s in ['aabbbc', 'abab', 'zz', 'mississippi']:",
+      "    print(''.join(dict.fromkeys(s)))"
+     ]
+    }
+   },
+   {
+    "text": "s with adjacent equal pairs removed repeatedly",
+    "misconception": "adjacent-collapse-confused",
+    "whyWrong": "One copy of each run is kept, not removed.",
+    "code": {
+     "python": [
+      "for s in ['aabbbc', 'abab', 'zz', 'mississippi']:",
+      "    st = []",
+      "    for c in s:",
+      "        if st and st[-1] == c:",
+      "            st.pop()",
+      "        else:",
+      "            st.append(c)",
+      "    print(''.join(st))"
+     ]
+    }
+   },
+   {
+    "text": "Only the characters that occur exactly once",
+    "misconception": "dedup-keeps-only-unique",
+    "whyWrong": "Every run keeps one character.",
+    "code": {
+     "python": [
+      "for s in ['aabbbc', 'abab', 'zz', 'mississippi']:",
+      "    print(''.join(c for c in s if s.count(c) == 1))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Compare each character with its left neighbour."
+ },
+ {
+  "id": "cdd-033",
+  "subconcepts": [
+   "compress-runs"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: what does h(s) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def h(s):",
+     "    return sum(1 for i in range(len(s)) if i == 0 or s[i] != s[i - 1])"
+    ],
+    "lineTags": {
+     "2": "compress-runs"
+    },
+    "verifyCode": [
+     "def h(s):",
+     "    return sum(1 for i in range(len(s)) if i == 0 or s[i] != s[i - 1])",
+     "",
+     "",
+     "for s in ['aaabccdddd', 'abc', '', 'xxyxx']:",
+     "    print(h(s))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of maximal runs of equal characters",
+    "correct": true,
+    "code": {
+     "python": [
+      "import itertools",
+      "for s in ['aaabccdddd', 'abc', '', 'xxyxx']:",
+      "    print(sum(1 for _ in itertools.groupby(s)))"
+     ]
+    }
+   },
+   {
+    "text": "The number of distinct characters",
+    "misconception": "adjacent-collapse-confused",
+    "whyWrong": "xxyxx has 2 distinct characters but 3 runs.",
+    "code": {
+     "python": [
+      "for s in ['aaabccdddd', 'abc', '', 'xxyxx']:",
+      "    print(len(set(s)))"
+     ]
+    }
+   },
+   {
+    "text": "The length of the longest run",
+    "misconception": "rle-last-run",
+    "whyWrong": "Each run start adds 1; lengths are not compared.",
+    "code": {
+     "python": [
+      "import itertools",
+      "for s in ['aaabccdddd', 'abc', '', 'xxyxx']:",
+      "    print(max((len(list(g)) for _, g in itertools.groupby(s)), default=0))"
+     ]
+    }
+   },
+   {
+    "text": "The number of positions where a character repeats its neighbour",
+    "misconception": "adjacent-once",
+    "whyWrong": "!= counts run STARTS, not repeats.",
+    "code": {
+     "python": [
+      "for s in ['aaabccdddd', 'abc', '', 'xxyxx']:",
+      "    print(sum(1 for i in range(1, len(s)) if s[i] == s[i - 1]))"
+     ]
+    }
+   }
+  ],
+  "explanation": "A new run starts at index 0 and wherever the character changes."
+ },
+ {
+  "id": "cdd-034",
+  "subconcepts": [
+   "compress-runs"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does k(code) return for a code like the output of run-length encoding (each letter followed by its count, which may have several digits)?",
+  "variants": {
+   "python": {
+    "code": [
+     "def k(code):",
+     "    out, i = [], 0",
+     "    while i < len(code):",
+     "        ch = code[i]",
+     "        j = i + 1",
+     "        while j < len(code) and code[j].isdigit():",
+     "            j += 1",
+     "        out.append(ch * int(code[i + 1:j]))",
+     "        i = j",
+     "    return ''.join(out)"
+    ],
+    "lineTags": {
+     "8": "compress-runs"
+    },
+    "verifyCode": [
+     "def k(code):",
+     "    out, i = [], 0",
+     "    while i < len(code):",
+     "        ch = code[i]",
+     "        j = i + 1",
+     "        while j < len(code) and code[j].isdigit():",
+     "            j += 1",
+     "        out.append(ch * int(code[i + 1:j]))",
+     "        i = j",
+     "    return ''.join(out)",
+     "",
+     "",
+     "for c in ['a3b1c2', 'x10', 'm1n1', 'z2y12']:",
+     "    print(k(c))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The decoded string: each letter repeated its count times",
+    "correct": true,
+    "code": {
+     "python": [
+      "import re",
+      "for c in ['a3b1c2', 'x10', 'm1n1', 'z2y12']:",
+      "    print(''.join(ch * int(n) for ch, n in re.findall(r'([a-z])([0-9]+)', c)))"
+     ]
+    }
+   },
+   {
+    "text": "The run-length encoding of code",
+    "misconception": "rle-order",
+    "whyWrong": "k EXPANDS counts; it does not count runs.",
+    "code": {
+     "python": [
+      "for c in ['a3b1c2', 'x10', 'm1n1', 'z2y12']:",
+      "    out, i = [], 0",
+      "    while i < len(c):",
+      "        j = i",
+      "        while j < len(c) and c[j] == c[i]:",
+      "            j += 1",
+      "        out.append(c[i] + str(j - i))",
+      "        i = j",
+      "    print(''.join(out))"
+     ]
+    }
+   },
+   {
+    "text": "The total of all counts",
+    "misconception": "rle-ones-omitted",
+    "whyWrong": "The letters are repeated, not just the counts added.",
+    "code": {
+     "python": [
+      "import re",
+      "for c in ['a3b1c2', 'x10', 'm1n1', 'z2y12']:",
+      "    print(sum(int(n) for n in re.findall(r'[0-9]+', c)))"
+     ]
+    }
+   },
+   {
+    "text": "Each letter repeated by its first digit only",
+    "misconception": "rle-ones-omitted",
+    "whyWrong": "The inner loop reads ALL digits, so x10 gives ten x's.",
+    "code": {
+     "python": [
+      "import re",
+      "for c in ['a3b1c2', 'x10', 'm1n1', 'z2y12']:",
+      "    print(''.join(ch * int(n[0]) for ch, n in re.findall(r'([a-z])([0-9]+)', c)))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Decoding reads a letter, then the whole number after it."
+ },
+ {
+  "id": "cdd-035",
+  "subconcepts": [
+   "count-vowels"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "For S = \"Hello World\" the program counts vowels (ignoring case) and consonants (letters that are not vowels). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "s = 'Hello World'",
+     "v = sum(1 for c in s if c.lower() in 'aeiou')",
+     "l = sum(1 for c in s if c.isalpha())",
+     "print(v, l - v)"
+    ],
+    "lineTags": {
+     "2": "count-vowels"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"Hello World\";",
+     "        int v = 0, l = 0;",
+     "        for (char c : s.toCharArray()) {",
+     "            if (\"aeiou\".indexOf(Character.toLowerCase(c)) >= 0) v++;",
+     "            if (Character.isLetter(c)) l++;",
+     "        }",
+     "        System.out.println(v + \" \" + (l - v));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "count-vowels"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "int main() {",
+     "    std::string s = \"Hello World\";",
+     "    int v = 0, l = 0;",
+     "    for (char c : s) {",
+     "        if (std::string(\"aeiou\").find((char) std::tolower((unsigned char) c)) != std::string::npos) v++;",
+     "        if (std::isalpha((unsigned char) c)) l++;",
+     "    }",
+     "    std::cout << v << \" \" << (l - v) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "count-vowels"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 7",
+    "correct": true
+   },
+   {
+    "text": "3 8",
+    "misconception": "vowel-miscount",
+    "whyWrong": "The space is not a letter, so it is not a consonant."
+   },
+   {
+    "text": "2 8",
+    "misconception": "vowel-miscount",
+    "whyWrong": "e, o and o are three vowels."
+   },
+   {
+    "text": "3 10",
+    "misconception": "vowel-miscount",
+    "whyWrong": "Consonants are letters MINUS vowels."
+   }
+  ],
+  "explanation": "Letters 10, vowels 3: 3 7."
+ },
+ {
+  "id": "cdd-036",
+  "subconcepts": [
+   "remove-duplicate-chars",
+   "remove-adjacent-duplicates"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "For S = \"aabbaa\" the program prints dedup(S) (first occurrences only) and collapse(S) (adjacent repeats reduced to one). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def dedup(s):",
+     "    seen, out = set(), []",
+     "    for c in s:",
+     "        if c not in seen:",
+     "            seen.add(c)",
+     "            out.append(c)",
+     "    return ''.join(out)",
+     "",
+     "",
+     "def collapse(s):",
+     "    out = []",
+     "    for c in s:",
+     "        if not out or out[-1] != c:",
+     "            out.append(c)",
+     "    return ''.join(out)",
+     "",
+     "",
+     "print(dedup('aabbaa'), collapse('aabbaa'))"
+    ],
+    "lineTags": {
+     "4": "remove-duplicate-chars"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String dedup(String s) {",
+     "        boolean[] seen = new boolean[128];",
+     "        StringBuilder out = new StringBuilder();",
+     "        for (char c : s.toCharArray()) if (!seen[c]) { seen[c] = true; out.append(c); }",
+     "        return out.toString();",
+     "    }",
+     "",
+     "    static String collapse(String s) {",
+     "        StringBuilder out = new StringBuilder();",
+     "        for (char c : s.toCharArray()) if (out.length() == 0 || out.charAt(out.length() - 1) != c) out.append(c);",
+     "        return out.toString();",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(dedup(\"aabbaa\") + \" \" + collapse(\"aabbaa\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "remove-duplicate-chars"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "std::string dedup(const std::string& s) {",
+     "    bool seen[128] = {false};",
+     "    std::string out;",
+     "    for (char c : s) if (!seen[(int) c]) { seen[(int) c] = true; out.push_back(c); }",
+     "    return out;",
+     "}",
+     "",
+     "std::string collapse(const std::string& s) {",
+     "    std::string out;",
+     "    for (char c : s) if (out.empty() || out.back() != c) out.push_back(c);",
+     "    return out;",
+     "}",
+     "int main() {",
+     "    std::cout << dedup(\"aabbaa\") << \" \" << collapse(\"aabbaa\") << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "remove-duplicate-chars"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "ab aba",
+    "correct": true
+   },
+   {
+    "text": "aba ab",
+    "misconception": "adjacent-collapse-confused",
+    "whyWrong": "dedup removes ALL later copies (ab); collapse only merges neighbours (aba)."
+   },
+   {
+    "text": "ab ab",
+    "misconception": "adjacent-collapse-confused",
+    "whyWrong": "The final aa is a new run, so collapse keeps one a there."
+   },
+   {
+    "text": "b aba",
+    "misconception": "dedup-keeps-only-unique",
+    "whyWrong": "dedup keeps the first a; it does not drop every character that repeats."
+   }
+  ],
+  "explanation": "Global vs adjacent duplicate removal: ab aba."
+ },
+ {
+  "id": "cdd-037",
+  "subconcepts": [
+   "remove-adjacent-duplicates"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "pairs removes adjacent equal pairs with a stack (repeatedly, as new neighbours meet). The program prints [pairs(S)] for three strings. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def pairs(s):",
+     "    st = []",
+     "    for c in s:",
+     "        if st and st[-1] == c:",
+     "            st.pop()",
+     "        else:",
+     "            st.append(c)",
+     "    return ''.join(st)",
+     "",
+     "",
+     "print(*[f'[{pairs(x)}]' for x in ['abba', 'aabccb', 'abc']])"
+    ],
+    "lineTags": {
+     "4": "remove-adjacent-duplicates"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String pairs(String s) {",
+     "        StringBuilder st = new StringBuilder();",
+     "        for (char c : s.toCharArray()) {",
+     "            if (st.length() > 0 && st.charAt(st.length() - 1) == c) st.deleteCharAt(st.length() - 1);",
+     "            else st.append(c);",
+     "        }",
+     "        return st.toString();",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(\"[\" + pairs(\"abba\") + \"] [\" + pairs(\"aabccb\") + \"] [\" + pairs(\"abc\") + \"]\");",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "remove-adjacent-duplicates"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "std::string pairs(const std::string& s) {",
+     "    std::string st;",
+     "    for (char c : s) {",
+     "        if (!st.empty() && st.back() == c) st.pop_back();",
+     "        else st.push_back(c);",
+     "    }",
+     "    return st;",
+     "}",
+     "int main() {",
+     "    std::cout << \"[\" << pairs(\"abba\") << \"] [\" << pairs(\"aabccb\") << \"] [\" << pairs(\"abc\") << \"]\" << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "remove-adjacent-duplicates"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[] [] [abc]",
+    "correct": true
+   },
+   {
+    "text": "[aa] [bb] [abc]",
+    "misconception": "adjacent-once",
+    "whyWrong": "After bb vanishes the two a's become neighbours and vanish too."
+   },
+   {
+    "text": "[aba] [abcb] [abc]",
+    "misconception": "adjacent-collapse-confused",
+    "whyWrong": "Equal pairs are REMOVED, not reduced to one character."
+   },
+   {
+    "text": "[] [b] [abc]",
+    "misconception": "adjacent-once",
+    "whyWrong": "After cc vanishes, b meets b and both go."
+   }
+  ],
+  "explanation": "The stack lets removals cascade: [] [] [abc]."
+ },
+ {
+  "id": "cdd-038",
+  "subconcepts": [
+   "compress-runs"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "A string is compressed only when its run-length encoding is STRICTLY shorter; otherwise it is kept. What does the program print for three strings?",
+  "variants": {
+   "python": {
+    "code": [
+     "def rle(s):",
+     "    out, i = [], 0",
+     "    while i < len(s):",
+     "        j = i",
+     "        while j < len(s) and s[j] == s[i]:",
+     "            j += 1",
+     "        out.append(s[i] + str(j - i))",
+     "        i = j",
+     "    return ''.join(out)",
+     "",
+     "",
+     "print(*[(rle(x) if len(rle(x)) < len(x) else x) for x in ['aaaaabb', 'abc', 'aabb']])"
+    ],
+    "lineTags": {
+     "5": "compress-runs"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String rle(String s) {",
+     "        StringBuilder out = new StringBuilder();",
+     "        int i = 0;",
+     "        while (i < s.length()) {",
+     "            int j = i;",
+     "            while (j < s.length() && s.charAt(j) == s.charAt(i)) j++;",
+     "            out.append(s.charAt(i)).append(j - i);",
+     "            i = j;",
+     "        }",
+     "        return out.toString();",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        String[] xs = {\"aaaaabb\", \"abc\", \"aabb\"};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (String x : xs) o.append(o.length() > 0 ? \" \" : \"\").append(rle(x).length() < x.length() ? rle(x) : x);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "compress-runs"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <cctype>",
+     "#include <iostream>",
+     "#include <string>",
+     "std::string rle(const std::string& s) {",
+     "    std::string out;",
+     "    size_t i = 0;",
+     "    while (i < s.size()) {",
+     "        size_t j = i;",
+     "        while (j < s.size() && s[j] == s[i]) j++;",
+     "        out += s[i] + std::to_string(j - i);",
+     "        i = j;",
+     "    }",
+     "    return out;",
+     "}",
+     "int main() {",
+     "    std::string xs[] = {\"aaaaabb\", \"abc\", \"aabb\"};",
+     "    for (int t = 0; t < 3; t++) std::cout << (t ? \" \" : \"\") << (rle(xs[t]).size() < xs[t].size() ? rle(xs[t]) : xs[t]);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "compress-runs"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "a5b2 abc aabb",
+    "correct": true
+   },
+   {
+    "text": "a5b2 a1b1c1 a2b2",
+    "misconception": "rle-ones-omitted",
+    "whyWrong": "abc encodes to a1b1c1, which is LONGER, so abc is kept."
+   },
+   {
+    "text": "a5b2 abc a2b2",
+    "misconception": "rle-last-run",
+    "whyWrong": "a2b2 has the same length as aabb; strictly shorter is required."
+   },
+   {
+    "text": "a5b abc aabb",
+    "misconception": "rle-ones-omitted",
+    "whyWrong": "Every run keeps its count, including b2."
+   }
+  ],
+  "explanation": "Encoding only pays off with long runs: a5b2 abc aabb."
+ },
+ {
+  "id": "cdd-039",
+  "subconcepts": [
+   "remove-duplicate-chars"
+  ],
+  "type": "complexity",
+  "difficulty": "hard",
+  "stem": "Removing duplicate characters (keeping first occurrences) from a string of length n: what does testing 'already output?' against a list cost, compared with a set?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "List membership makes it O(n·k) — up to O(n²) — where k is the number kept; a set (or a boolean array for a fixed alphabet) makes it O(n)",
+    "correct": true
+   },
+   {
+    "text": "Both O(n)",
+    "misconception": "dedup-keeps-only-unique",
+    "whyWrong": "Each list test scans the kept characters."
+   },
+   {
+    "text": "Both O(n²)",
+    "misconception": "concept-confusion",
+    "whyWrong": "Set lookups are O(1) on average."
+   },
+   {
+    "text": "The set version is O(n log n)",
+    "misconception": "concept-confusion",
+    "whyWrong": "Hash sets do not sort."
+   }
+  ],
+  "explanation": "For ASCII text a 128-entry boolean array is the simplest O(1) test."
+ },
+ {
+  "id": "cdd-040",
+  "subconcepts": [
+   "compress-runs"
+  ],
+  "type": "complexity",
+  "difficulty": "exam_plus",
+  "stem": "Run-length encoding uses two nested loops (i over run starts, j scanning each run). What is its running time on a string of length n?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "O(n): j only moves forward, and i jumps to j, so each character is visited a constant number of times",
+    "correct": true
+   },
+   {
+    "text": "O(n²) because the loops are nested",
+    "misconception": "concept-confusion",
+    "whyWrong": "Nested loops are not automatically quadratic; the inner loop never revisits characters."
+   },
+   {
+    "text": "O(n log n)",
+    "misconception": "concept-confusion",
+    "whyWrong": "Nothing is halved or sorted."
+   },
+   {
+    "text": "O(k) where k is the number of runs",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every character is still read once."
+   }
+  ],
+  "explanation": "Count total work, not loop depth."
+ },
+ {
+  "id": "cdd-041",
+  "subconcepts": [
+   "compress-runs"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "With the format 'character, then run length', what is the run-length encoding of aabccc?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "a2b1c3",
+    "correct": true
+   },
+   {
+    "text": "a2bc3",
+    "misconception": "rle-ones-omitted",
+    "whyWrong": "Runs of length 1 also get their count here."
+   },
+   {
+    "text": "2a1b3c",
+    "misconception": "rle-order",
+    "whyWrong": "The character comes first."
+   },
+   {
+    "text": "a2c3",
+    "misconception": "rle-last-run",
+    "whyWrong": "Every run is written, including b."
+   }
+  ],
+  "explanation": "Each maximal run becomes character + length, in order."
+ },
+ {
+  "id": "cdd-042",
+  "subconcepts": [
+   "remove-adjacent-duplicates"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "What is the difference between collapsing adjacent duplicates (aabba → aba) and removing adjacent equal pairs with a stack (aabba → a)?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Collapsing keeps ONE character of each run; pair removal deletes both members of an equal pair and lets new neighbours meet and vanish too",
+    "correct": true
+   },
+   {
+    "text": "They always give the same result",
+    "misconception": "adjacent-collapse-confused",
+    "whyWrong": "aabba gives aba and a."
+   },
+   {
+    "text": "Pair removal keeps one character of each pair",
+    "misconception": "adjacent-collapse-confused",
+    "whyWrong": "Both members of a pair are deleted."
+   },
+   {
+    "text": "Collapsing also cascades",
+    "misconception": "adjacent-once",
+    "whyWrong": "Collapsing looks only at the original neighbours; nothing is deleted to make new ones."
+   }
+  ],
+  "explanation": "Name the operation precisely before writing the loop."
+ },
+ {
+  "id": "cdd-043",
+  "subconcepts": [
+   "compress-runs"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "When does run-length encoding (character + count) make a string LONGER?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "When most runs are short: a string with no repeated neighbours, such as abcd, doubles in length (a1b1c1d1)",
+    "correct": true
+   },
+   {
+    "text": "Never; encoding always compresses",
+    "misconception": "rle-ones-omitted",
+    "whyWrong": "abcd becomes a1b1c1d1."
+   },
+   {
+    "text": "Only when counts reach 10 or more",
+    "misconception": "rle-ones-omitted",
+    "whyWrong": "Even single characters add a digit each."
+   },
+   {
+    "text": "Only for strings with spaces",
+    "misconception": "concept-confusion",
+    "whyWrong": "Spaces are encoded like any character."
+   }
+  ],
+  "explanation": "That is why compressors keep the original when the encoding is not shorter."
+ },
+ {
+  "id": "cdd-044",
+  "subconcepts": [
+   "count-words"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Why does counting words as (number of spaces + 1) fail for \"  two  words \"?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Leading, trailing and repeated spaces are counted, giving 6 instead of 2; a word should be counted where a non-space follows a space (or the start)",
+    "correct": true
+   },
+   {
+    "text": "It works whenever the text has at least one word",
+    "misconception": "word-count-spaces",
+    "whyWrong": "Extra spaces break it even with words present."
+   },
+   {
+    "text": "It fails only for empty strings",
+    "misconception": "word-count-spaces",
+    "whyWrong": "Repeated spaces break it too."
+   },
+   {
+    "text": "It counts letters instead of words",
+    "misconception": "word-count-spaces",
+    "whyWrong": "It counts spaces."
+   }
+  ],
+  "explanation": "Count transitions from space to non-space, or use split()."
+ }
+]

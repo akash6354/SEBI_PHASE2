@@ -1,0 +1,1114 @@
+[
+ {
+  "id": "oc-027",
+  "subconcepts": [
+   "overlapping-count"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "The program records every start index of \"ana\" in \"banana\", restarting the search one position after each match. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "s, p = 'banana', 'ana'",
+     "pos, i = [], 0",
+     "while True:",
+     "    j = s.find(p, i)",
+     "    if j == -1:",
+     "        break",
+     "    pos.append(j)",
+     "    i = j + 1",
+     "print(*pos)"
+    ],
+    "lineTags": {
+     "8": "overlapping-count"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"banana\", p = \"ana\";",
+     "        StringBuilder pos = new StringBuilder();",
+     "        int i = 0;",
+     "        while (true) {",
+     "            int j = s.indexOf(p, i);",
+     "            if (j == -1) break;",
+     "            pos.append(pos.length() > 0 ? \" \" : \"\").append(j);",
+     "            i = j + 1;",
+     "        }",
+     "        System.out.println(pos);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "overlapping-count"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int main() {",
+     "    std::string s = \"banana\", p = \"ana\", pos;",
+     "    size_t i = 0;",
+     "    while (true) {",
+     "        size_t j = s.find(p, i);",
+     "        if (j == std::string::npos) break;",
+     "        pos += (pos.empty() ? \"\" : \" \") + std::to_string(j);",
+     "        i = j + 1;",
+     "    }",
+     "    std::cout << pos << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "overlapping-count"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 3",
+    "correct": true
+   },
+   {
+    "text": "1",
+    "misconception": "count-overlap-assumed",
+    "whyWrong": "Restarting one position after a match finds the overlapping ana at 3 too."
+   },
+   {
+    "text": "3 5",
+    "misconception": "rfind-end-index",
+    "whyWrong": "Indexes are where each match STARTS: 1 and 3."
+   },
+   {
+    "text": "1 3 5",
+    "misconception": "count-overlap-assumed",
+    "whyWrong": "Only two starts spell ana; index 5 is the final a."
+   }
+  ],
+  "explanation": "Stepping by 1 keeps overlapping matches: 1 3."
+ },
+ {
+  "id": "oc-028",
+  "subconcepts": [
+   "non-overlapping-count"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "count should print 2 2 (two non-overlapping ab in each string), but prints 0 2. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def count(s, p, step_over):",
+     "    n, i = 0, 0",
+     "    while True:",
+     "        j = s.find(p, i)",
+     "        if j == 0 or j == -1:",
+     "            break",
+     "        n += 1",
+     "        i = j + (len(p) if step_over else 1)",
+     "    return n",
+     "",
+     "",
+     "print(count('abab', 'ab', True), count('xabab', 'ab', True))"
+    ],
+    "lineTags": {
+     "7": "non-overlapping-count"
+    },
+    "bugLine": 5
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int count(String s, String p) {",
+     "        int n = 0, i = 0;",
+     "        while (true) {",
+     "            int j = s.indexOf(p, i);",
+     "            if (j == 0 || j == -1) break;",
+     "            n++;",
+     "            i = j + p.length();",
+     "        }",
+     "        return n;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(count(\"abab\", \"ab\") + \" \" + count(\"xabab\", \"ab\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "non-overlapping-count"
+    },
+    "bugLine": 6
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int count(const std::string& s, const std::string& p) {",
+     "    int n = 0;",
+     "    size_t i = 0;",
+     "    while (true) {",
+     "        size_t j = s.find(p, i);",
+     "        if (j == 0 || j == std::string::npos) break;",
+     "        n++;",
+     "        i = j + p.size();",
+     "    }",
+     "    return n;",
+     "}",
+     "int main() {",
+     "    std::cout << count(\"abab\", \"ab\") << \" \" << count(\"xabab\", \"ab\") << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "non-overlapping-count"
+    },
+    "bugLine": 8
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "2 2",
+   "fixed": {
+    "python": [
+     "def count(s, p, step_over):",
+     "    n, i = 0, 0",
+     "    while True:",
+     "        j = s.find(p, i)",
+     "        if j == -1:",
+     "            break",
+     "        n += 1",
+     "        i = j + (len(p) if step_over else 1)",
+     "    return n",
+     "",
+     "",
+     "print(count('abab', 'ab', True), count('xabab', 'ab', True))"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int count(String s, String p) {",
+     "        int n = 0, i = 0;",
+     "        while (true) {",
+     "            int j = s.indexOf(p, i);",
+     "            if (j == -1) break;",
+     "            n++;",
+     "            i = j + p.length();",
+     "        }",
+     "        return n;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(count(\"abab\", \"ab\") + \" \" + count(\"xabab\", \"ab\"));",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "int count(const std::string& s, const std::string& p) {",
+     "    int n = 0;",
+     "    size_t i = 0;",
+     "    while (true) {",
+     "        size_t j = s.find(p, i);",
+     "        if (j == std::string::npos) break;",
+     "        n++;",
+     "        i = j + p.size();",
+     "    }",
+     "    return n;",
+     "}",
+     "int main() {",
+     "    std::cout << count(\"abab\", \"ab\") << \" \" << count(\"xabab\", \"ab\") << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The loop also stops when find returns 0, but 0 is a real match at the start of the string; only −1 (npos in C++) means not found",
+    "correct": true
+   },
+   {
+    "text": "The search must restart at j + 1",
+    "misconception": "count-overlap-assumed",
+    "whyWrong": "Non-overlapping counting restarts after the whole match."
+   },
+   {
+    "text": "find returns the index of the match's last character",
+    "misconception": "rfind-end-index",
+    "whyWrong": "find returns where the match STARTS."
+   },
+   {
+    "text": "The first string has no occurrence of ab",
+    "misconception": "first-last-confused",
+    "whyWrong": "abab starts with ab."
+   }
+  ],
+  "explanation": "Index 0 is falsy-looking but valid; test only for the not-found value."
+ },
+ {
+  "id": "oc-029",
+  "subconcepts": [
+   "rfind-lastindexof"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "s = \"abxababab\" has ab at 0, 3, 5 and 7. Which expression gives the LAST occurrence that starts at or before index 4, so that the program prints 3?",
+  "variants": {
+   "python": {
+    "code": [
+     "s, p, k = 'abxababab', 'ab', 4",
+     "print(/*__BLANK__*/)"
+    ],
+    "lineTags": {
+     "2": "rfind-lastindexof"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"abxababab\", p = \"ab\";",
+     "        int k = 4;",
+     "        System.out.println(/*__BLANK__*/);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "rfind-lastindexof"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "3"
+  },
+  "options": [
+   {
+    "text": "the reverse search limited to starts ≤ k",
+    "correct": true,
+    "code": {
+     "python": "s.rfind(p, 0, k + len(p))",
+     "java": "s.lastIndexOf(p, k)"
+    }
+   },
+   {
+    "text": "the reverse search with k as the end of the slice",
+    "misconception": "rfind-end-index",
+    "whyWrong": "The whole match must fit before the end: a start at 3 needs the slice to reach index 5.",
+    "code": {
+     "python": "s.rfind(p, 0, k)",
+     "java": "s.lastIndexOf(p, k - p.length())"
+    }
+   },
+   {
+    "text": "the reverse search from k onwards",
+    "misconception": "rfind-limit-ignored",
+    "whyWrong": "That finds the last occurrence in the whole string (7), ignoring the limit.",
+    "code": {
+     "python": "s.rfind(p, k)",
+     "java": "s.lastIndexOf(p)"
+    }
+   },
+   {
+    "text": "the forward search from k",
+    "misconception": "first-last-confused",
+    "whyWrong": "That is the FIRST occurrence at or after k.",
+    "code": {
+     "python": "s.find(p, k)",
+     "java": "s.indexOf(p, k)"
+    }
+   }
+  ],
+  "explanation": "Java's lastIndexOf(p, k) takes the latest START; Python's rfind takes a slice end, so add len(p)."
+ },
+ {
+  "id": "oc-030",
+  "subconcepts": [
+   "overlapping-count"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Which statement moves the search start so that the program counts OVERLAPPING occurrences of aba in abababa and prints 3?",
+  "variants": {
+   "python": {
+    "code": [
+     "s, p = 'abababa', 'aba'",
+     "n, i = 0, 0",
+     "while True:",
+     "    j = s.find(p, i)",
+     "    if j == -1:",
+     "        break",
+     "    n += 1",
+     "    /*__BLANK__*/",
+     "print(n)"
+    ],
+    "lineTags": {
+     "7": "overlapping-count"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"abababa\", p = \"aba\";",
+     "        int n = 0, i = 0;",
+     "        while (true) {",
+     "            int j = s.indexOf(p, i);",
+     "            if (j == -1) break;",
+     "            n++;",
+     "            /*__BLANK__*/",
+     "        }",
+     "        System.out.println(n);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "overlapping-count"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int main() {",
+     "    std::string s = \"abababa\", p = \"aba\";",
+     "    int n = 0;",
+     "    size_t i = 0;",
+     "    while (true) {",
+     "        size_t j = s.find(p, i);",
+     "        if (j == std::string::npos) break;",
+     "        n++;",
+     "        /*__BLANK__*/",
+     "    }",
+     "    std::cout << n << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "overlapping-count"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "3"
+  },
+  "options": [
+   {
+    "text": "restart one past the match start",
+    "correct": true,
+    "code": {
+     "python": "i = j + 1",
+     "java": "i = j + 1;",
+     "cpp": "i = j + 1;"
+    }
+   },
+   {
+    "text": "restart after the whole match",
+    "misconception": "concept-confusion",
+    "whyWrong": "Skipping the whole match loses the overlapping aba at 2: that counts 2.",
+    "code": {
+     "python": "i = j + len(p)",
+     "java": "i = j + p.length();",
+     "cpp": "i = j + p.size();"
+    }
+   },
+   {
+    "text": "advance the old start by one",
+    "misconception": "count-overlap-assumed",
+    "whyWrong": "find from i + 1 can return the SAME match again, so it is counted several times.",
+    "code": {
+     "python": "i += 1",
+     "java": "i++;",
+     "cpp": "i++;"
+    }
+   },
+   {
+    "text": "stop after the first match",
+    "misconception": "count-overlap-assumed",
+    "whyWrong": "That counts only one occurrence.",
+    "code": {
+     "python": "break",
+     "java": "break;",
+     "cpp": "break;"
+    }
+   }
+  ],
+  "explanation": "Overlapping matches can start inside the previous one, so restart at j + 1."
+ },
+ {
+  "id": "oc-031",
+  "subconcepts": [
+   "count-method-non-overlapping"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: what does f(s, p) return for a non-empty p?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(s, p):",
+     "    return s.count(p)"
+    ],
+    "lineTags": {
+     "2": "count-method-non-overlapping"
+    },
+    "verifyCode": [
+     "def f(s, p):",
+     "    return s.count(p)",
+     "",
+     "",
+     "for s, p in [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('ababab', 'ab')]:",
+     "    print(f(s, p))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of NON-overlapping occurrences, scanning left to right",
+    "correct": true,
+    "code": {
+     "python": [
+      "def count(s, p, step_over):",
+      "    n, i = 0, 0",
+      "    while True:",
+      "        j = s.find(p, i)",
+      "        if j == -1:",
+      "            break",
+      "        n += 1",
+      "        i = j + (len(p) if step_over else 1)",
+      "    return n",
+      "",
+      "",
+      "for s, p in [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('ababab', 'ab')]:",
+      "    print(count(s, p, True))"
+     ]
+    }
+   },
+   {
+    "text": "The number of overlapping occurrences",
+    "misconception": "count-overlap-assumed",
+    "whyWrong": "str.count never counts overlapping matches: 'aaaa'.count('aa') is 2.",
+    "code": {
+     "python": [
+      "def count(s, p, step_over):",
+      "    n, i = 0, 0",
+      "    while True:",
+      "        j = s.find(p, i)",
+      "        if j == -1:",
+      "            break",
+      "        n += 1",
+      "        i = j + (len(p) if step_over else 1)",
+      "    return n",
+      "",
+      "",
+      "for s, p in [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('ababab', 'ab')]:",
+      "    print(count(s, p, False))"
+     ]
+    }
+   },
+   {
+    "text": "Whether p occurs in s",
+    "misconception": "concept-confusion",
+    "whyWrong": "count returns a number, not a bool.",
+    "code": {
+     "python": [
+      "for s, p in [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('ababab', 'ab')]:",
+      "    print(p in s)"
+     ]
+    }
+   },
+   {
+    "text": "The index of the first occurrence",
+    "misconception": "first-last-confused",
+    "whyWrong": "find gives positions; count gives how many.",
+    "code": {
+     "python": [
+      "for s, p in [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('ababab', 'ab')]:",
+      "    print(s.find(p))"
+     ]
+    }
+   }
+  ],
+  "explanation": "str.count, like a replace-all, consumes each match before looking further."
+ },
+ {
+  "id": "oc-032",
+  "subconcepts": [
+   "overlapping-count"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: what does g(s, p) return for a non-empty p?",
+  "variants": {
+   "python": {
+    "code": [
+     "def g(s, p):",
+     "    return [i for i in range(len(s)) if s.startswith(p, i)]"
+    ],
+    "lineTags": {
+     "2": "overlapping-count"
+    },
+    "verifyCode": [
+     "def g(s, p):",
+     "    return [i for i in range(len(s)) if s.startswith(p, i)]",
+     "",
+     "",
+     "for s, p in [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('abcab', 'ab')]:",
+     "    print(g(s, p))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "Every start index of p in s, overlapping ones included",
+    "correct": true,
+    "code": {
+     "python": [
+      "for s, p in [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('abcab', 'ab')]:",
+      "    print([i for i in range(len(s) - len(p) + 1) if s[i:i + len(p)] == p])"
+     ]
+    }
+   },
+   {
+    "text": "The start indexes of non-overlapping occurrences",
+    "misconception": "count-overlap-assumed",
+    "whyWrong": "Every position is tested, so overlapping starts are kept.",
+    "code": {
+     "python": [
+      "for s, p in [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('abcab', 'ab')]:",
+      "    out, i = [], 0",
+      "    while (j := s.find(p, i)) != -1:",
+      "        out.append(j)",
+      "        i = j + len(p)",
+      "    print(out)"
+     ]
+    }
+   },
+   {
+    "text": "The END index of each occurrence",
+    "misconception": "rfind-end-index",
+    "whyWrong": "startswith(p, i) tests a match STARTING at i.",
+    "code": {
+     "python": [
+      "for s, p in [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('abcab', 'ab')]:",
+      "    print([i + len(p) - 1 for i in range(len(s) - len(p) + 1) if s[i:i + len(p)] == p])"
+     ]
+    }
+   },
+   {
+    "text": "The positions of p's first character",
+    "misconception": "concept-confusion",
+    "whyWrong": "The whole of p must match, not only its first character.",
+    "code": {
+     "python": [
+      "for s, p in [('aaaa', 'aa'), ('banana', 'ana'), ('abc', 'd'), ('abcab', 'ab')]:",
+      "    print([i for i, c in enumerate(s) if c == p[0]])"
+     ]
+    }
+   }
+  ],
+  "explanation": "Testing every start position is the simplest overlapping search: O(n·m)."
+ },
+ {
+  "id": "oc-033",
+  "subconcepts": [
+   "rfind-lastindexof"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does h(s, p) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def h(s, p):",
+     "    if p not in s:",
+     "        return -1",
+     "    return s.rfind(p) - s.find(p)"
+    ],
+    "lineTags": {
+     "4": "rfind-lastindexof"
+    },
+    "verifyCode": [
+     "def h(s, p):",
+     "    if p not in s:",
+     "        return -1",
+     "    return s.rfind(p) - s.find(p)",
+     "",
+     "",
+     "for s, p in [('abcabcab', 'ab'), ('banana', 'na'), ('xyz', 'y'), ('aaaa', 'aa'), ('q', 'z')]:",
+     "    print(h(s, p))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "How far the last occurrence starts after the first one (−1 if p is absent)",
+    "correct": true,
+    "code": {
+     "python": [
+      "for s, p in [('abcabcab', 'ab'), ('banana', 'na'), ('xyz', 'y'), ('aaaa', 'aa'), ('q', 'z')]:",
+      "    st = [i for i in range(len(s) - len(p) + 1) if s[i:i + len(p)] == p]",
+      "    print(st[-1] - st[0] if st else -1)"
+     ]
+    }
+   },
+   {
+    "text": "The number of occurrences minus one",
+    "misconception": "first-last-confused",
+    "whyWrong": "It subtracts INDEXES, not counts.",
+    "code": {
+     "python": [
+      "def count(s, p, step_over):",
+      "    n, i = 0, 0",
+      "    while True:",
+      "        j = s.find(p, i)",
+      "        if j == -1:",
+      "            break",
+      "        n += 1",
+      "        i = j + (len(p) if step_over else 1)",
+      "    return n",
+      "",
+      "",
+      "for s, p in [('abcabcab', 'ab'), ('banana', 'na'), ('xyz', 'y'), ('aaaa', 'aa'), ('q', 'z')]:",
+      "    print(count(s, p, False) - 1 if p in s else -1)"
+     ]
+    }
+   },
+   {
+    "text": "The length of the span from the first match's start to the last match's end",
+    "misconception": "rfind-end-index",
+    "whyWrong": "rfind returns where the last match STARTS.",
+    "code": {
+     "python": [
+      "for s, p in [('abcabcab', 'ab'), ('banana', 'na'), ('xyz', 'y'), ('aaaa', 'aa'), ('q', 'z')]:",
+      "    print(s.rfind(p) + len(p) - s.find(p) if p in s else -1)"
+     ]
+    }
+   },
+   {
+    "text": "The index of the last occurrence",
+    "misconception": "first-last-confused",
+    "whyWrong": "The first occurrence's index is subtracted.",
+    "code": {
+     "python": [
+      "for s, p in [('abcabcab', 'ab'), ('banana', 'na'), ('xyz', 'y'), ('aaaa', 'aa'), ('q', 'z')]:",
+      "    print(s.rfind(p))"
+     ]
+    }
+   }
+  ],
+  "explanation": "find gives the first start, rfind the last start."
+ },
+ {
+  "id": "oc-034",
+  "subconcepts": [
+   "rfind-lastindexof"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "What does the program print for the first and last occurrence of \"na\" in \"banana\"?",
+  "variants": {
+   "python": {
+    "code": [
+     "s = 'banana'",
+     "print(s.find('na'), s.rfind('na'))"
+    ],
+    "lineTags": {
+     "2": "rfind-lastindexof"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"banana\";",
+     "        System.out.println(s.indexOf(\"na\") + \" \" + s.lastIndexOf(\"na\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "rfind-lastindexof"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int main() {",
+     "    std::string s = \"banana\";",
+     "    std::cout << s.find(\"na\") << \" \" << s.rfind(\"na\") << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "rfind-lastindexof"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 4",
+    "correct": true
+   },
+   {
+    "text": "4 2",
+    "misconception": "first-last-confused",
+    "whyWrong": "find/indexOf gives the FIRST occurrence, rfind/lastIndexOf the last."
+   },
+   {
+    "text": "2 5",
+    "misconception": "rfind-end-index",
+    "whyWrong": "The last occurrence STARTS at 4; 5 is its last character."
+   },
+   {
+    "text": "2 2",
+    "misconception": "first-last-confused",
+    "whyWrong": "The reverse search finds the later na at 4."
+   }
+  ],
+  "explanation": "2 4: both return start indexes."
+ },
+ {
+  "id": "oc-035",
+  "subconcepts": [
+   "overlapping-count",
+   "non-overlapping-count"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "The program counts \"ana\" in \"bananana\" twice: restarting one past each match start, and restarting after each whole match. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def count(s, p, step_over):",
+     "    n, i = 0, 0",
+     "    while True:",
+     "        j = s.find(p, i)",
+     "        if j == -1:",
+     "            break",
+     "        n += 1",
+     "        i = j + (len(p) if step_over else 1)",
+     "    return n",
+     "",
+     "",
+     "print(count('bananana', 'ana', False), count('bananana', 'ana', True))"
+    ],
+    "lineTags": {
+     "8": "overlapping-count"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int count(String s, String p, boolean over) {",
+     "        int n = 0, i = 0;",
+     "        while (true) {",
+     "            int j = s.indexOf(p, i);",
+     "            if (j == -1) break;",
+     "            n++;",
+     "            i = j + (over ? p.length() : 1);",
+     "        }",
+     "        return n;",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(count(\"bananana\", \"ana\", false) + \" \" + count(\"bananana\", \"ana\", true));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "overlapping-count"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int count(const std::string& s, const std::string& p, bool over) {",
+     "    int n = 0;",
+     "    size_t i = 0;",
+     "    while (true) {",
+     "        size_t j = s.find(p, i);",
+     "        if (j == std::string::npos) break;",
+     "        n++;",
+     "        i = j + (over ? p.size() : 1);",
+     "    }",
+     "    return n;",
+     "}",
+     "int main() {",
+     "    std::cout << count(\"bananana\", \"ana\", false) << \" \" << count(\"bananana\", \"ana\", true) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "overlapping-count"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 2",
+    "correct": true
+   },
+   {
+    "text": "2 3",
+    "misconception": "count-overlap-assumed",
+    "whyWrong": "Stepping by 1 keeps overlaps, so it gives the LARGER count."
+   },
+   {
+    "text": "3 3",
+    "misconception": "count-overlap-assumed",
+    "whyWrong": "After the match at 1, skipping to 4 misses the ana at 3; the next is at 5."
+   },
+   {
+    "text": "2 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "Overlapping starts are 1, 3 and 5."
+   }
+  ],
+  "explanation": "Overlapping 1, 3, 5; non-overlapping 1, 5: 3 2."
+ },
+ {
+  "id": "oc-036",
+  "subconcepts": [
+   "rfind-lastindexof"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "s = \"abxababab\" has ab at 0, 3, 5 and 7. For k = 4, 0 and 7 the program prints the last occurrence starting at or before k. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "s, p = 'abxababab', 'ab'",
+     "print(*[s.rfind(p, 0, k + len(p)) for k in (4, 0, 7)])"
+    ],
+    "lineTags": {
+     "2": "rfind-lastindexof"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"abxababab\", p = \"ab\";",
+     "        System.out.println(s.lastIndexOf(p, 4) + \" \" + s.lastIndexOf(p, 0) + \" \" + s.lastIndexOf(p, 7));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "rfind-lastindexof"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "int main() {",
+     "    std::string s = \"abxababab\", p = \"ab\";",
+     "    std::cout << s.rfind(p, 4) << \" \" << s.rfind(p, 0) << \" \" << s.rfind(p, 7) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "rfind-lastindexof"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 0 7",
+    "correct": true
+   },
+   {
+    "text": "7 7 7",
+    "misconception": "rfind-limit-ignored",
+    "whyWrong": "The limit restricts where the match may START."
+   },
+   {
+    "text": "5 0 7",
+    "misconception": "first-last-confused",
+    "whyWrong": "5 is the first occurrence AFTER 4; the last one at or before 4 is 3."
+   },
+   {
+    "text": "3 -1 7",
+    "misconception": "rfind-end-index",
+    "whyWrong": "A match starting exactly at the limit (0 for k = 0) counts."
+   }
+  ],
+  "explanation": "A limited reverse search returns the latest start ≤ k: 3 0 7."
+ },
+ {
+  "id": "oc-037",
+  "subconcepts": [
+   "count-method-non-overlapping",
+   "overlapping-count"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "For s = \"aaaaa\" and p = \"aa\", the program counts p by deleting every occurrence and dividing the lost length by len(p), then counts overlapping matches by testing every start. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "s, p = 'aaaaa', 'aa'",
+     "by_replace = (len(s) - len(s.replace(p, ''))) // len(p)",
+     "over = sum(1 for i in range(len(s)) if s.startswith(p, i))",
+     "print(by_replace, over)"
+    ],
+    "lineTags": {
+     "2": "count-method-non-overlapping"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"aaaaa\", p = \"aa\";",
+     "        int byReplace = (s.length() - s.replace(p, \"\").length()) / p.length();",
+     "        int over = 0;",
+     "        for (int i = 0; i < s.length(); i++) if (s.startsWith(p, i)) over++;",
+     "        System.out.println(byReplace + \" \" + over);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "count-method-non-overlapping"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 4",
+    "correct": true
+   },
+   {
+    "text": "4 4",
+    "misconception": "count-overlap-assumed",
+    "whyWrong": "replace removes NON-overlapping matches only: aaaaa → a, losing 4 characters = 2 matches."
+   },
+   {
+    "text": "2 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "Testing every start finds aa at 0, 1, 2 and 3."
+   },
+   {
+    "text": "2 5",
+    "misconception": "concept-confusion",
+    "whyWrong": "A start at index 4 leaves only one a, which is not aa."
+   }
+  ],
+  "explanation": "replace-all, like count, is non-overlapping: 2 4."
+ },
+ {
+  "id": "oc-038",
+  "subconcepts": [
+   "overlapping-count"
+  ],
+  "type": "complexity",
+  "difficulty": "easy",
+  "stem": "Counting overlapping occurrences by comparing p (length m) at every start of s (length n) costs how much in the worst case?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "O(n · m)",
+    "correct": true
+   },
+   {
+    "text": "O(n)",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each start may compare up to m characters."
+   },
+   {
+    "text": "O(m)",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every start of the text is tried."
+   },
+   {
+    "text": "O(n²·m)",
+    "misconception": "concept-confusion",
+    "whyWrong": "There are about n starts, each O(m)."
+   }
+  ],
+  "explanation": "About n − m + 1 starts, each up to m comparisons."
+ },
+ {
+  "id": "oc-039",
+  "subconcepts": [
+   "overlapping-count"
+  ],
+  "type": "complexity",
+  "difficulty": "hard",
+  "stem": "Which input makes the naive overlapping count do close to n · m character comparisons?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A text of all a's and a pattern of a's ending in b (for example aaaaaaaa and aaab): every start matches m − 1 characters before failing",
+    "correct": true
+   },
+   {
+    "text": "A text with no a's at all",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each start then fails on the first comparison."
+   },
+   {
+    "text": "A pattern longer than the text",
+    "misconception": "concept-confusion",
+    "whyWrong": "Then there are no starts to test."
+   },
+   {
+    "text": "Any text where p does not occur",
+    "misconception": "concept-confusion",
+    "whyWrong": "Absence alone is cheap if mismatches come early."
+   }
+  ],
+  "explanation": "Long partial matches are what make naive search slow."
+ },
+ {
+  "id": "oc-040",
+  "subconcepts": [
+   "overlapping-count"
+  ],
+  "type": "complexity",
+  "difficulty": "exam_plus",
+  "stem": "Which method counts ALL (overlapping) occurrences of p in s in O(n + m) time?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "KMP (or the Z-algorithm): it precomputes how far the pattern can shift after a partial match, so text characters are never re-read",
+    "correct": true
+   },
+   {
+    "text": "str.count / s.split(p)",
+    "misconception": "count-overlap-assumed",
+    "whyWrong": "Those count non-overlapping matches only."
+   },
+   {
+    "text": "Repeated find(p, j + 1)",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each find can re-read characters, giving O(n·m) in the worst case."
+   },
+   {
+    "text": "Sorting the characters first",
+    "misconception": "concept-confusion",
+    "whyWrong": "Sorting destroys positions."
+   }
+  ],
+  "explanation": "Linear-time matching reuses what earlier comparisons learned."
+ }
+]

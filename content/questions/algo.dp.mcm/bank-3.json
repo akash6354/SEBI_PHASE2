@@ -1,0 +1,2281 @@
+[
+ {
+  "id": "mcm-020",
+  "subconcepts": [
+   "mcm-recurrence",
+   "mcm-table-diagonal-order"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Matrix i has size p[i − 1] × p[i]. For p = 1 2 3 4 the program prints M[1][2], M[2][3] and M[1][3]. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def mcm(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    S = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = float('inf')",
+     "            for k in range(i, j):",
+     "                c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j]",
+     "                if c < M[i][j]:",
+     "                    M[i][j], S[i][j] = c, k",
+     "    return M, S",
+     "",
+     "",
+     "p = [1, 2, 3, 4]",
+     "M, S = mcm(p)",
+     "print(M[1][2], M[2][3], M[1][3])"
+    ],
+    "lineTags": {
+     "10": "mcm-recurrence"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[][] S;",
+     "",
+     "    static int[][] mcm(int[] p) {",
+     "        int n = p.length - 1;",
+     "        int[][] M = new int[n + 1][n + 1];",
+     "        S = new int[n + 1][n + 1];",
+     "        for (int L = 2; L <= n; L++)",
+     "            for (int i = 1; i <= n - L + 1; i++) {",
+     "                int j = i + L - 1;",
+     "                M[i][j] = Integer.MAX_VALUE;",
+     "                for (int k = i; k < j; k++) {",
+     "                    int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                    if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "                }",
+     "            }",
+     "        return M;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] p = {1, 2, 3, 4};",
+     "        int[][] M = mcm(p);",
+     "        System.out.println(M[1][2] + \" \" + M[2][3] + \" \" + M[1][3]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "mcm-recurrence"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <climits>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::vector<int>> S;",
+     "",
+     "std::vector<std::vector<int>> mcm(const std::vector<int>& p) {",
+     "    int n = (int) p.size() - 1;",
+     "    std::vector<std::vector<int>> M(n + 1, std::vector<int>(n + 1, 0));",
+     "    S.assign(n + 1, std::vector<int>(n + 1, 0));",
+     "    for (int L = 2; L <= n; L++)",
+     "        for (int i = 1; i <= n - L + 1; i++) {",
+     "            int j = i + L - 1;",
+     "            M[i][j] = INT_MAX;",
+     "            for (int k = i; k < j; k++) {",
+     "                int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "            }",
+     "        }",
+     "    return M;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> p = {1, 2, 3, 4};",
+     "    std::vector<std::vector<int>> M = mcm(p);",
+     "    std::cout << M[1][2] << \" \" << M[2][3] << \" \" << M[1][3] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "mcm-recurrence"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6 24 18",
+    "correct": true
+   },
+   {
+    "text": "6 24 32",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "Split k = 1 costs 0 + 24 + 1·2·4 = 32, but k = 2 costs 6 + 0 + 1·3·4 = 18, which is smaller."
+   },
+   {
+    "text": "6 24 30",
+    "misconception": "mcm-recurrence-added",
+    "whyWrong": "M[1][3] is not M[1][2] + M[2][3]; it is the best split plus the cost of the final product."
+   },
+   {
+    "text": "24 6 18",
+    "misconception": "mcm-dims-off-by-one",
+    "whyWrong": "M[1][2] = p0·p1·p2 = 1·2·3 = 6 and M[2][3] = 2·3·4 = 24."
+   }
+  ],
+  "explanation": "Length-2 chains first, then the best of the two splits: 6 24 18."
+ },
+ {
+  "id": "mcm-021",
+  "subconcepts": [
+   "mcm-parenthesization"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Matrix i has size p[i − 1] × p[i]. For p = 4 10 3 12 20 7 the program rebuilds the best parenthesisation from the split table S and prints it with the cost. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def mcm(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    S = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = float('inf')",
+     "            for k in range(i, j):",
+     "                c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j]",
+     "                if c < M[i][j]:",
+     "                    M[i][j], S[i][j] = c, k",
+     "    return M, S",
+     "",
+     "",
+     "def paren(S, i, j):",
+     "    if i == j:",
+     "        return f'A{i}'",
+     "    return '(' + paren(S, i, S[i][j]) + paren(S, S[i][j] + 1, j) + ')'",
+     "",
+     "",
+     "p = [4, 10, 3, 12, 20, 7]",
+     "M, S = mcm(p)",
+     "print(paren(S, 1, 5), M[1][5])"
+    ],
+    "lineTags": {
+     "19": "mcm-parenthesization"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[][] S;",
+     "",
+     "    static int[][] mcm(int[] p) {",
+     "        int n = p.length - 1;",
+     "        int[][] M = new int[n + 1][n + 1];",
+     "        S = new int[n + 1][n + 1];",
+     "        for (int L = 2; L <= n; L++)",
+     "            for (int i = 1; i <= n - L + 1; i++) {",
+     "                int j = i + L - 1;",
+     "                M[i][j] = Integer.MAX_VALUE;",
+     "                for (int k = i; k < j; k++) {",
+     "                    int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                    if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "                }",
+     "            }",
+     "        return M;",
+     "    }",
+     "",
+     "    static String paren(int i, int j) {",
+     "        if (i == j) return \"A\" + i;",
+     "        return \"(\" + paren(i, S[i][j]) + paren(S[i][j] + 1, j) + \")\";",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] p = {4, 10, 3, 12, 20, 7};",
+     "        int[][] M = mcm(p);",
+     "        System.out.println(paren(1, 5) + \" \" + M[1][5]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "mcm-parenthesization"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <climits>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::vector<int>> S;",
+     "",
+     "std::vector<std::vector<int>> mcm(const std::vector<int>& p) {",
+     "    int n = (int) p.size() - 1;",
+     "    std::vector<std::vector<int>> M(n + 1, std::vector<int>(n + 1, 0));",
+     "    S.assign(n + 1, std::vector<int>(n + 1, 0));",
+     "    for (int L = 2; L <= n; L++)",
+     "        for (int i = 1; i <= n - L + 1; i++) {",
+     "            int j = i + L - 1;",
+     "            M[i][j] = INT_MAX;",
+     "            for (int k = i; k < j; k++) {",
+     "                int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "            }",
+     "        }",
+     "    return M;",
+     "}",
+     "",
+     "std::string paren(int i, int j) {",
+     "    if (i == j) return \"A\" + std::to_string(i);",
+     "    return \"(\" + paren(i, S[i][j]) + paren(S[i][j] + 1, j) + \")\";",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> p = {4, 10, 3, 12, 20, 7};",
+     "    std::vector<std::vector<int>> M = mcm(p);",
+     "    std::cout << paren(1, 5) << \" \" << M[1][5] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "26": "mcm-parenthesization"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "((A1A2)((A3A4)A5)) 1344",
+    "correct": true
+   },
+   {
+    "text": "((((A1A2)A3)A4)A5) 1784",
+    "misconception": "mcm-left-to-right",
+    "whyWrong": "Multiplying left to right costs 1784; the DP finds a cheaper order."
+   },
+   {
+    "text": "((A1A2)(A3(A4A5))) 1344",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "Inside A3..A5 the best split is after A4: (A3A4) costs 720, then ×A5 adds 3·20·7 = 420."
+   },
+   {
+    "text": "(A1(A2(A3(A4A5)))) 1344",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "S[1][5] = 2, so the top split is after A2."
+   }
+  ],
+  "explanation": "S[i][j] is the best split k, read recursively: ((A1A2)((A3A4)A5)) 1344."
+ },
+ {
+  "id": "mcm-022",
+  "subconcepts": [
+   "mcm-dimensions-array"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Matrix i has size p[i − 1] × p[i]. For p = 6 2 5 3 4 the DP should print 102, but prints 74. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def mcm(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    S = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = float('inf')",
+     "            for k in range(i, j):",
+     "                c = M[i][k] + M[k + 1][j] + p[i] * p[k] * p[j]",
+     "                if c < M[i][j]:",
+     "                    M[i][j], S[i][j] = c, k",
+     "    return M, S",
+     "",
+     "",
+     "p = [6, 2, 5, 3, 4]",
+     "M, S = mcm(p)",
+     "print(M[1][len(p) - 1])"
+    ],
+    "lineTags": {
+     "9": "mcm-recurrence"
+    },
+    "bugLine": 10
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[][] S;",
+     "",
+     "    static int[][] mcm(int[] p) {",
+     "        int n = p.length - 1;",
+     "        int[][] M = new int[n + 1][n + 1];",
+     "        S = new int[n + 1][n + 1];",
+     "        for (int L = 2; L <= n; L++)",
+     "            for (int i = 1; i <= n - L + 1; i++) {",
+     "                int j = i + L - 1;",
+     "                M[i][j] = Integer.MAX_VALUE;",
+     "                for (int k = i; k < j; k++) {",
+     "                    int c = M[i][k] + M[k + 1][j] + p[i] * p[k] * p[j];",
+     "                    if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "                }",
+     "            }",
+     "        return M;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] p = {6, 2, 5, 3, 4};",
+     "        int[][] M = mcm(p);",
+     "        System.out.println(M[1][p.length - 1]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "mcm-recurrence"
+    },
+    "bugLine": 13
+   },
+   "cpp": {
+    "code": [
+     "#include <climits>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::vector<int>> S;",
+     "",
+     "std::vector<std::vector<int>> mcm(const std::vector<int>& p) {",
+     "    int n = (int) p.size() - 1;",
+     "    std::vector<std::vector<int>> M(n + 1, std::vector<int>(n + 1, 0));",
+     "    S.assign(n + 1, std::vector<int>(n + 1, 0));",
+     "    for (int L = 2; L <= n; L++)",
+     "        for (int i = 1; i <= n - L + 1; i++) {",
+     "            int j = i + L - 1;",
+     "            M[i][j] = INT_MAX;",
+     "            for (int k = i; k < j; k++) {",
+     "                int c = M[i][k] + M[k + 1][j] + p[i] * p[k] * p[j];",
+     "                if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "            }",
+     "        }",
+     "    return M;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> p = {6, 2, 5, 3, 4};",
+     "    std::vector<std::vector<int>> M = mcm(p);",
+     "    std::cout << M[1][p.size() - 1] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "mcm-recurrence"
+    },
+    "bugLine": 17
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "102",
+   "fixed": {
+    "python": [
+     "def mcm(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    S = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = float('inf')",
+     "            for k in range(i, j):",
+     "                c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j]",
+     "                if c < M[i][j]:",
+     "                    M[i][j], S[i][j] = c, k",
+     "    return M, S",
+     "",
+     "",
+     "p = [6, 2, 5, 3, 4]",
+     "M, S = mcm(p)",
+     "print(M[1][len(p) - 1])"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int[][] S;",
+     "",
+     "    static int[][] mcm(int[] p) {",
+     "        int n = p.length - 1;",
+     "        int[][] M = new int[n + 1][n + 1];",
+     "        S = new int[n + 1][n + 1];",
+     "        for (int L = 2; L <= n; L++)",
+     "            for (int i = 1; i <= n - L + 1; i++) {",
+     "                int j = i + L - 1;",
+     "                M[i][j] = Integer.MAX_VALUE;",
+     "                for (int k = i; k < j; k++) {",
+     "                    int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                    if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "                }",
+     "            }",
+     "        return M;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] p = {6, 2, 5, 3, 4};",
+     "        int[][] M = mcm(p);",
+     "        System.out.println(M[1][p.length - 1]);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <climits>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::vector<int>> S;",
+     "",
+     "std::vector<std::vector<int>> mcm(const std::vector<int>& p) {",
+     "    int n = (int) p.size() - 1;",
+     "    std::vector<std::vector<int>> M(n + 1, std::vector<int>(n + 1, 0));",
+     "    S.assign(n + 1, std::vector<int>(n + 1, 0));",
+     "    for (int L = 2; L <= n; L++)",
+     "        for (int i = 1; i <= n - L + 1; i++) {",
+     "            int j = i + L - 1;",
+     "            M[i][j] = INT_MAX;",
+     "            for (int k = i; k < j; k++) {",
+     "                int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "            }",
+     "        }",
+     "    return M;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> p = {6, 2, 5, 3, 4};",
+     "    std::vector<std::vector<int>> M = mcm(p);",
+     "    std::cout << M[1][p.size() - 1] << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The cost of the final product uses p[i] instead of p[i − 1]; matrix i has p[i − 1] rows",
+    "correct": true
+   },
+   {
+    "text": "k should run up to j inclusive",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "k = j would leave an empty right part; the split range is right."
+   },
+   {
+    "text": "The table must be filled row by row",
+    "misconception": "mcm-fill-order",
+    "whyWrong": "The length loop already fills shorter chains first."
+   },
+   {
+    "text": "The costs of the two halves should not be added",
+    "misconception": "mcm-recurrence-added",
+    "whyWrong": "They must be added: both halves have to be computed."
+   }
+  ],
+  "explanation": "Chain A_i..A_j is p[i − 1] × p[j]; splitting after A_k costs p[i − 1]·p[k]·p[j] for the last product."
+ },
+ {
+  "id": "mcm-023",
+  "subconcepts": [
+   "mcm-table-diagonal-order"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Matrix i has size p[i − 1] × p[i]. For p = 5 4 6 2 7 the DP should print 158, but prints 70. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def mcm(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    S = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(n, 1, -1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = float('inf')",
+     "            for k in range(i, j):",
+     "                c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j]",
+     "                if c < M[i][j]:",
+     "                    M[i][j], S[i][j] = c, k",
+     "    return M, S",
+     "",
+     "",
+     "p = [5, 4, 6, 2, 7]",
+     "M, S = mcm(p)",
+     "print(M[1][len(p) - 1])"
+    ],
+    "lineTags": {
+     "10": "mcm-recurrence"
+    },
+    "bugLine": 5
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[][] S;",
+     "",
+     "    static int[][] mcm(int[] p) {",
+     "        int n = p.length - 1;",
+     "        int[][] M = new int[n + 1][n + 1];",
+     "        S = new int[n + 1][n + 1];",
+     "        for (int L = n; L >= 2; L--)",
+     "            for (int i = 1; i <= n - L + 1; i++) {",
+     "                int j = i + L - 1;",
+     "                M[i][j] = Integer.MAX_VALUE;",
+     "                for (int k = i; k < j; k++) {",
+     "                    int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                    if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "                }",
+     "            }",
+     "        return M;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] p = {5, 4, 6, 2, 7};",
+     "        int[][] M = mcm(p);",
+     "        System.out.println(M[1][p.length - 1]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "mcm-recurrence"
+    },
+    "bugLine": 8
+   },
+   "cpp": {
+    "code": [
+     "#include <climits>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::vector<int>> S;",
+     "",
+     "std::vector<std::vector<int>> mcm(const std::vector<int>& p) {",
+     "    int n = (int) p.size() - 1;",
+     "    std::vector<std::vector<int>> M(n + 1, std::vector<int>(n + 1, 0));",
+     "    S.assign(n + 1, std::vector<int>(n + 1, 0));",
+     "    for (int L = n; L >= 2; L--)",
+     "        for (int i = 1; i <= n - L + 1; i++) {",
+     "            int j = i + L - 1;",
+     "            M[i][j] = INT_MAX;",
+     "            for (int k = i; k < j; k++) {",
+     "                int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "            }",
+     "        }",
+     "    return M;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> p = {5, 4, 6, 2, 7};",
+     "    std::vector<std::vector<int>> M = mcm(p);",
+     "    std::cout << M[1][p.size() - 1] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "mcm-recurrence"
+    },
+    "bugLine": 12
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "158",
+   "fixed": {
+    "python": [
+     "def mcm(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    S = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = float('inf')",
+     "            for k in range(i, j):",
+     "                c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j]",
+     "                if c < M[i][j]:",
+     "                    M[i][j], S[i][j] = c, k",
+     "    return M, S",
+     "",
+     "",
+     "p = [5, 4, 6, 2, 7]",
+     "M, S = mcm(p)",
+     "print(M[1][len(p) - 1])"
+    ],
+    "java": [
+     "public class Main {",
+     "    static int[][] S;",
+     "",
+     "    static int[][] mcm(int[] p) {",
+     "        int n = p.length - 1;",
+     "        int[][] M = new int[n + 1][n + 1];",
+     "        S = new int[n + 1][n + 1];",
+     "        for (int L = 2; L <= n; L++)",
+     "            for (int i = 1; i <= n - L + 1; i++) {",
+     "                int j = i + L - 1;",
+     "                M[i][j] = Integer.MAX_VALUE;",
+     "                for (int k = i; k < j; k++) {",
+     "                    int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                    if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "                }",
+     "            }",
+     "        return M;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] p = {5, 4, 6, 2, 7};",
+     "        int[][] M = mcm(p);",
+     "        System.out.println(M[1][p.length - 1]);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <climits>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::vector<int>> S;",
+     "",
+     "std::vector<std::vector<int>> mcm(const std::vector<int>& p) {",
+     "    int n = (int) p.size() - 1;",
+     "    std::vector<std::vector<int>> M(n + 1, std::vector<int>(n + 1, 0));",
+     "    S.assign(n + 1, std::vector<int>(n + 1, 0));",
+     "    for (int L = 2; L <= n; L++)",
+     "        for (int i = 1; i <= n - L + 1; i++) {",
+     "            int j = i + L - 1;",
+     "            M[i][j] = INT_MAX;",
+     "            for (int k = i; k < j; k++) {",
+     "                int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "            }",
+     "        }",
+     "    return M;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> p = {5, 4, 6, 2, 7};",
+     "    std::vector<std::vector<int>> M = mcm(p);",
+     "    std::cout << M[1][p.size() - 1] << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The chain lengths are processed from longest to shortest, so the costs of shorter sub-chains are still 0 when the longer chains use them",
+    "correct": true
+   },
+   {
+    "text": "The split k should start at i + 1",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "k = i (A_i alone on the left) is a valid split."
+   },
+   {
+    "text": "M[i][j] should start at 0",
+    "misconception": "mcm-fill-order",
+    "whyWrong": "Starting at 0 would make every minimum 0."
+   },
+   {
+    "text": "The dimensions array is one element too short",
+    "misconception": "mcm-dims-off-by-one",
+    "whyWrong": "Four matrices need five dimensions, which p has."
+   }
+  ],
+  "explanation": "Fill by increasing chain length: every sub-chain a cell needs is shorter, so it must already be done."
+ },
+ {
+  "id": "mcm-024",
+  "subconcepts": [
+   "mcm-recurrence",
+   "mcm-dimensions-array"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Matrix i has size p[i − 1] × p[i]. Which term is the cost of the final product when A_i..A_j is split after A_k, so that the program prints 4500 for p = 10 30 5 60?",
+  "variants": {
+   "python": {
+    "code": [
+     "def mcm(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    S = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = float('inf')",
+     "            for k in range(i, j):",
+     "                c = M[i][k] + M[k + 1][j] + /*__BLANK__*/",
+     "                if c < M[i][j]:",
+     "                    M[i][j], S[i][j] = c, k",
+     "    return M, S",
+     "",
+     "",
+     "p = [10, 30, 5, 60]",
+     "M, S = mcm(p)",
+     "print(M[1][len(p) - 1])"
+    ],
+    "lineTags": {
+     "9": "mcm-recurrence"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[][] S;",
+     "",
+     "    static int[][] mcm(int[] p) {",
+     "        int n = p.length - 1;",
+     "        int[][] M = new int[n + 1][n + 1];",
+     "        S = new int[n + 1][n + 1];",
+     "        for (int L = 2; L <= n; L++)",
+     "            for (int i = 1; i <= n - L + 1; i++) {",
+     "                int j = i + L - 1;",
+     "                M[i][j] = Integer.MAX_VALUE;",
+     "                for (int k = i; k < j; k++) {",
+     "                    int c = M[i][k] + M[k + 1][j] + /*__BLANK__*/;",
+     "                    if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "                }",
+     "            }",
+     "        return M;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] p = {10, 30, 5, 60};",
+     "        System.out.println(mcm(p)[1][p.length - 1]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "mcm-recurrence"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <climits>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::vector<int>> S;",
+     "",
+     "std::vector<std::vector<int>> mcm(const std::vector<int>& p) {",
+     "    int n = (int) p.size() - 1;",
+     "    std::vector<std::vector<int>> M(n + 1, std::vector<int>(n + 1, 0));",
+     "    S.assign(n + 1, std::vector<int>(n + 1, 0));",
+     "    for (int L = 2; L <= n; L++)",
+     "        for (int i = 1; i <= n - L + 1; i++) {",
+     "            int j = i + L - 1;",
+     "            M[i][j] = INT_MAX;",
+     "            for (int k = i; k < j; k++) {",
+     "                int c = M[i][k] + M[k + 1][j] + /*__BLANK__*/;",
+     "                if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "            }",
+     "        }",
+     "    return M;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> p = {10, 30, 5, 60};",
+     "    std::cout << mcm(p)[1][p.size() - 1] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "mcm-recurrence"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "4500"
+  },
+  "options": [
+   {
+    "text": "p[i − 1]·p[k]·p[j]",
+    "correct": true,
+    "code": {
+     "python": "p[i - 1] * p[k] * p[j]",
+     "java": "p[i - 1] * p[k] * p[j]",
+     "cpp": "p[i - 1] * p[k] * p[j]"
+    }
+   },
+   {
+    "text": "p[i]·p[k]·p[j]",
+    "misconception": "mcm-dims-off-by-one",
+    "whyWrong": "A_i has p[i − 1] rows, not p[i].",
+    "code": {
+     "python": "p[i] * p[k] * p[j]",
+     "java": "p[i] * p[k] * p[j]",
+     "cpp": "p[i] * p[k] * p[j]"
+    }
+   },
+   {
+    "text": "p[i − 1]·p[j]",
+    "misconception": "mcm-dims-off-by-one",
+    "whyWrong": "Each of the p[i − 1]·p[j] results needs p[k] multiplications.",
+    "code": {
+     "python": "p[i - 1] * p[j]",
+     "java": "p[i - 1] * p[j]",
+     "cpp": "p[i - 1] * p[j]"
+    }
+   },
+   {
+    "text": "p[i − 1] + p[k] + p[j]",
+    "misconception": "mcm-recurrence-added",
+    "whyWrong": "Multiplying an a × b by a b × c matrix costs a·b·c, a product.",
+    "code": {
+     "python": "p[i - 1] + p[k] + p[j]",
+     "java": "p[i - 1] + p[k] + p[j]",
+     "cpp": "p[i - 1] + p[k] + p[j]"
+    }
+   }
+  ],
+  "explanation": "(10×30)(30×5) costs 1500, then (10×5)(5×60) costs 3000: 4500."
+ },
+ {
+  "id": "mcm-025",
+  "subconcepts": [
+   "mcm-recurrence"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Matrix i has size p[i − 1] × p[i]. Which range of split points k completes the DP, so that the program prints 158 for p = 5 4 6 2 7?",
+  "variants": {
+   "python": {
+    "code": [
+     "def mcm(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    S = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = float('inf')",
+     "            for k in /*__BLANK__*/:",
+     "                c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j]",
+     "                if c < M[i][j]:",
+     "                    M[i][j], S[i][j] = c, k",
+     "    return M, S",
+     "",
+     "",
+     "p = [5, 4, 6, 2, 7]",
+     "M, S = mcm(p)",
+     "print(M[1][4])"
+    ],
+    "lineTags": {
+     "8": "mcm-recurrence"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "158"
+  },
+  "options": [
+   {
+    "text": "range(i, j)",
+    "correct": true,
+    "code": {
+     "python": "range(i, j)"
+    }
+   },
+   {
+    "text": "range(i + 1, j)",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "The split after A_i (A_i alone on the left) is skipped.",
+    "code": {
+     "python": "range(i + 1, j)"
+    }
+   },
+   {
+    "text": "range(i, j - 1)",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "The split before A_j (A_j alone on the right) is skipped.",
+    "code": {
+     "python": "range(i, j - 1) if j - i > 1 else range(i, j)"
+    }
+   },
+   {
+    "text": "range(j - 1, j)",
+    "misconception": "mcm-left-to-right",
+    "whyWrong": "Only splitting off the last matrix is multiplying left to right.",
+    "code": {
+     "python": "range(j - 1, j)"
+    }
+   }
+  ],
+  "explanation": "Every k with i ≤ k < j is a possible last multiplication."
+ },
+ {
+  "id": "mcm-026",
+  "subconcepts": [
+   "mcm-recurrence"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Matrix i has size p[i − 1] × p[i]. Which starting value for M[i][j] makes the minimum search correct, so that the program prints 102 for p = 6 2 5 3 4?",
+  "variants": {
+   "python": {
+    "code": [
+     "def mcm(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    S = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = /*__BLANK__*/",
+     "            for k in range(i, j):",
+     "                c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j]",
+     "                if c < M[i][j]:",
+     "                    M[i][j], S[i][j] = c, k",
+     "    return M, S",
+     "",
+     "",
+     "p = [6, 2, 5, 3, 4]",
+     "M, S = mcm(p)",
+     "print(M[1][len(p) - 1])"
+    ],
+    "lineTags": {
+     "10": "mcm-recurrence"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[][] S;",
+     "",
+     "    static int[][] mcm(int[] p) {",
+     "        int n = p.length - 1;",
+     "        int[][] M = new int[n + 1][n + 1];",
+     "        S = new int[n + 1][n + 1];",
+     "        for (int L = 2; L <= n; L++)",
+     "            for (int i = 1; i <= n - L + 1; i++) {",
+     "                int j = i + L - 1;",
+     "                M[i][j] = /*__BLANK__*/;",
+     "                for (int k = i; k < j; k++) {",
+     "                    int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                    if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "                }",
+     "            }",
+     "        return M;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] p = {6, 2, 5, 3, 4};",
+     "        System.out.println(mcm(p)[1][p.length - 1]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "mcm-recurrence"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <climits>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::vector<int>> S;",
+     "",
+     "std::vector<std::vector<int>> mcm(const std::vector<int>& p) {",
+     "    int n = (int) p.size() - 1;",
+     "    std::vector<std::vector<int>> M(n + 1, std::vector<int>(n + 1, 0));",
+     "    S.assign(n + 1, std::vector<int>(n + 1, 0));",
+     "    for (int L = 2; L <= n; L++)",
+     "        for (int i = 1; i <= n - L + 1; i++) {",
+     "            int j = i + L - 1;",
+     "            M[i][j] = /*__BLANK__*/;",
+     "            for (int k = i; k < j; k++) {",
+     "                int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "            }",
+     "        }",
+     "    return M;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> p = {6, 2, 5, 3, 4};",
+     "    std::cout << mcm(p)[1][p.size() - 1] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "mcm-recurrence"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "102"
+  },
+  "options": [
+   {
+    "text": "the largest possible value",
+    "correct": true,
+    "code": {
+     "python": "float('inf')",
+     "java": "Integer.MAX_VALUE",
+     "cpp": "INT_MAX"
+    }
+   },
+   {
+    "text": "0",
+    "misconception": "mcm-recurrence-added",
+    "whyWrong": "No cost is below 0, so the minimum would stay 0.",
+    "code": {
+     "python": "0",
+     "java": "0",
+     "cpp": "0"
+    }
+   },
+   {
+    "text": "the cost of the shorter chain M[i][j − 1]",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "A shorter chain costs LESS, so real candidates never beat it.",
+    "code": {
+     "python": "M[i][j - 1]",
+     "java": "M[i][j - 1]",
+     "cpp": "M[i][j - 1]"
+    }
+   },
+   {
+    "text": "the left-to-right product cost p[i − 1]·p[j]",
+    "misconception": "mcm-left-to-right",
+    "whyWrong": "That is not an upper bound on the true cost.",
+    "code": {
+     "python": "p[i - 1] * p[j]",
+     "java": "p[i - 1] * p[j]",
+     "cpp": "p[i - 1] * p[j]"
+    }
+   }
+  ],
+  "explanation": "A minimum search starts from a value every candidate beats."
+ },
+ {
+  "id": "mcm-027",
+  "subconcepts": [
+   "mcm-parenthesization"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Matrix i has size p[i − 1] × p[i]. paren rebuilds the best order from the split table S. Which return line completes it, so that the program prints (A1((A2A3)A4)) for p = 6 2 5 3 4?",
+  "variants": {
+   "python": {
+    "code": [
+     "def mcm(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    S = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = float('inf')",
+     "            for k in range(i, j):",
+     "                c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j]",
+     "                if c < M[i][j]:",
+     "                    M[i][j], S[i][j] = c, k",
+     "    return M, S",
+     "",
+     "",
+     "def paren(S, i, j):",
+     "    if i == j:",
+     "        return f'A{i}'",
+     "    return /*__BLANK__*/",
+     "",
+     "",
+     "p = [6, 2, 5, 3, 4]",
+     "M, S = mcm(p)",
+     "print(paren(S, 1, 4))"
+    ],
+    "lineTags": {
+     "17": "mcm-parenthesization"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[][] S;",
+     "",
+     "    static int[][] mcm(int[] p) {",
+     "        int n = p.length - 1;",
+     "        int[][] M = new int[n + 1][n + 1];",
+     "        S = new int[n + 1][n + 1];",
+     "        for (int L = 2; L <= n; L++)",
+     "            for (int i = 1; i <= n - L + 1; i++) {",
+     "                int j = i + L - 1;",
+     "                M[i][j] = Integer.MAX_VALUE;",
+     "                for (int k = i; k < j; k++) {",
+     "                    int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                    if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "                }",
+     "            }",
+     "        return M;",
+     "    }",
+     "",
+     "    static String paren(int i, int j) {",
+     "        if (i == j) return \"A\" + i;",
+     "        return /*__BLANK__*/;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] p = {6, 2, 5, 3, 4};",
+     "        mcm(p);",
+     "        System.out.println(paren(1, 4));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "21": "mcm-parenthesization"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "(A1((A2A3)A4))"
+  },
+  "options": [
+   {
+    "text": "split at S[i][j]",
+    "correct": true,
+    "code": {
+     "python": "'(' + paren(S, i, S[i][j]) + paren(S, S[i][j] + 1, j) + ')'",
+     "java": "\"(\" + paren(i, S[i][j]) + paren(S[i][j] + 1, j) + \")\""
+    }
+   },
+   {
+    "text": "always split off the last matrix",
+    "misconception": "mcm-left-to-right",
+    "whyWrong": "That prints the left-to-right order whatever S says.",
+    "code": {
+     "python": "'(' + paren(S, i, j - 1) + paren(S, j, j) + ')'",
+     "java": "\"(\" + paren(i, j - 1) + paren(j, j) + \")\""
+    }
+   },
+   {
+    "text": "always split off the first matrix",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "The split point must come from S at every level.",
+    "code": {
+     "python": "'(' + paren(S, i, i) + paren(S, i + 1, j) + ')'",
+     "java": "\"(\" + paren(i, i) + paren(i + 1, j) + \")\""
+    }
+   },
+   {
+    "text": "split at S[i][j], halves swapped",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "Matrix multiplication is not commutative: the left part stays on the left.",
+    "code": {
+     "python": "'(' + paren(S, S[i][j] + 1, j) + paren(S, i, S[i][j]) + ')'",
+     "java": "\"(\" + paren(S[i][j] + 1, j) + paren(i, S[i][j]) + \")\""
+    }
+   }
+  ],
+  "explanation": "Recurse on both sides of the stored split."
+ },
+ {
+  "id": "mcm-028",
+  "subconcepts": [
+   "mcm-dimensions-array"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Matrix i has size p[i − 1] × p[i]. Python: what does f(p) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(p):",
+     "    cost, rows = 0, p[0]",
+     "    for k in range(1, len(p) - 1):",
+     "        cost += rows * p[k] * p[k + 1]",
+     "    return cost"
+    ],
+    "lineTags": {
+     "4": "mcm-dimensions-array"
+    },
+    "verifyCode": [
+     "def f(p):",
+     "    cost, rows = 0, p[0]",
+     "    for k in range(1, len(p) - 1):",
+     "        cost += rows * p[k] * p[k + 1]",
+     "    return cost",
+     "",
+     "",
+     "for p in [[10, 1, 10, 1], [4, 10, 3, 12, 20, 7], [2, 3, 4, 5], [5, 4, 6, 2, 7]]:",
+     "    print(f(p))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The cost of multiplying the chain strictly left to right",
+    "correct": true,
+    "code": {
+     "python": [
+      "for p in [[10, 1, 10, 1], [4, 10, 3, 12, 20, 7], [2, 3, 4, 5], [5, 4, 6, 2, 7]]:",
+      "    r, c = p[0], 0",
+      "    for k in range(1, len(p) - 1):",
+      "        c += r * p[k] * p[k + 1]",
+      "    print(c)"
+     ]
+    }
+   },
+   {
+    "text": "The minimum cost over all orders",
+    "misconception": "mcm-left-to-right",
+    "whyWrong": "f follows ONE fixed order, which is not always optimal (10 1 10 1: 200 vs 20).",
+    "code": {
+     "python": [
+      "from functools import lru_cache",
+      "",
+      "",
+      "def opt(p, best=min):",
+      "    @lru_cache(None)",
+      "    def c(i, j):",
+      "        return 0 if i == j else best(c(i, k) + c(k + 1, j) + p[i - 1] * p[k] * p[j] for k in range(i, j))",
+      "    return c(1, len(p) - 1)",
+      "",
+      "",
+      "for p in [[10, 1, 10, 1], [4, 10, 3, 12, 20, 7], [2, 3, 4, 5], [5, 4, 6, 2, 7]]:",
+      "    print(opt(p))"
+     ]
+    }
+   },
+   {
+    "text": "The cost of multiplying right to left",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "The running result keeps p[0] rows and grows to the right.",
+    "code": {
+     "python": [
+      "for p in [[10, 1, 10, 1], [4, 10, 3, 12, 20, 7], [2, 3, 4, 5], [5, 4, 6, 2, 7]]:",
+      "    c = 0",
+      "    for k in range(len(p) - 2, 0, -1):",
+      "        c += p[k - 1] * p[k] * p[-1]",
+      "    print(c)"
+     ]
+    }
+   },
+   {
+    "text": "The maximum cost over all orders",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "Left to right is just one order, not the worst one.",
+    "code": {
+     "python": [
+      "from functools import lru_cache",
+      "",
+      "",
+      "def opt(p, best=min):",
+      "    @lru_cache(None)",
+      "    def c(i, j):",
+      "        return 0 if i == j else best(c(i, k) + c(k + 1, j) + p[i - 1] * p[k] * p[j] for k in range(i, j))",
+      "    return c(1, len(p) - 1)",
+      "",
+      "",
+      "for p in [[10, 1, 10, 1], [4, 10, 3, 12, 20, 7], [2, 3, 4, 5], [5, 4, 6, 2, 7]]:",
+      "    print(opt(p, max))"
+     ]
+    }
+   }
+  ],
+  "explanation": "The running product stays p[0] rows; each step multiplies by the next matrix."
+ },
+ {
+  "id": "mcm-029",
+  "subconcepts": [
+   "mcm-parenthesization"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: what does g(n) return for n ≥ 1?",
+  "variants": {
+   "python": {
+    "code": [
+     "def g(n):",
+     "    if n == 1:",
+     "        return 1",
+     "    return sum(g(k) * g(n - k) for k in range(1, n))"
+    ],
+    "lineTags": {
+     "4": "mcm-parenthesization"
+    },
+    "verifyCode": [
+     "def g(n):",
+     "    if n == 1:",
+     "        return 1",
+     "    return sum(g(k) * g(n - k) for k in range(1, n))",
+     "",
+     "",
+     "for n in range(1, 8):",
+     "    print(g(n))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of ways to fully parenthesise a chain of n matrices",
+    "correct": true,
+    "code": {
+     "python": [
+      "from math import comb",
+      "for n in range(1, 8):",
+      "    print(comb(2 * (n - 1), n - 1) // n)"
+     ]
+    }
+   },
+   {
+    "text": "2^(n − 1)",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "g grows faster: g(5) = 14, not 16 — check g(4) = 5, not 8.",
+    "code": {
+     "python": [
+      "for n in range(1, 8):",
+      "    print(2 ** (n - 1))"
+     ]
+    }
+   },
+   {
+    "text": "(n − 1)!",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "Orders of the final splits are not permutations; g(5) = 14, not 24.",
+    "code": {
+     "python": [
+      "from math import factorial",
+      "for n in range(1, 8):",
+      "    print(factorial(n - 1))"
+     ]
+    }
+   },
+   {
+    "text": "n − 1",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "That is the number of split POSITIONS at the top level only.",
+    "code": {
+     "python": [
+      "for n in range(1, 8):",
+      "    print(n - 1)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Choose the last split k, then parenthesise both sides: the Catalan numbers 1 1 2 5 14 42 132."
+ },
+ {
+  "id": "mcm-030",
+  "subconcepts": [
+   "mcm-recurrence"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Matrix i has size p[i − 1] × p[i]. Python: what does h(p) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def h(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = max(M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j] for k in range(i, j))",
+     "    return M[1][n]"
+    ],
+    "lineTags": {
+     "7": "mcm-recurrence"
+    },
+    "verifyCode": [
+     "def h(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = max(M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j] for k in range(i, j))",
+     "    return M[1][n]",
+     "",
+     "",
+     "for p in [[10, 1, 10, 1], [4, 10, 3, 12, 20, 7], [2, 3, 4, 5], [5, 4, 6, 2, 7]]:",
+     "    print(h(p))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The cost of the MOST expensive way to parenthesise the chain",
+    "correct": true,
+    "code": {
+     "python": [
+      "from functools import lru_cache",
+      "",
+      "",
+      "def opt(p, best=min):",
+      "    @lru_cache(None)",
+      "    def c(i, j):",
+      "        return 0 if i == j else best(c(i, k) + c(k + 1, j) + p[i - 1] * p[k] * p[j] for k in range(i, j))",
+      "    return c(1, len(p) - 1)",
+      "",
+      "",
+      "for p in [[10, 1, 10, 1], [4, 10, 3, 12, 20, 7], [2, 3, 4, 5], [5, 4, 6, 2, 7]]:",
+      "    print(opt(p, max))"
+     ]
+    }
+   },
+   {
+    "text": "The cost of the cheapest way",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "max picks the dearest split at every level.",
+    "code": {
+     "python": [
+      "from functools import lru_cache",
+      "",
+      "",
+      "def opt(p, best=min):",
+      "    @lru_cache(None)",
+      "    def c(i, j):",
+      "        return 0 if i == j else best(c(i, k) + c(k + 1, j) + p[i - 1] * p[k] * p[j] for k in range(i, j))",
+      "    return c(1, len(p) - 1)",
+      "",
+      "",
+      "for p in [[10, 1, 10, 1], [4, 10, 3, 12, 20, 7], [2, 3, 4, 5], [5, 4, 6, 2, 7]]:",
+      "    print(opt(p))"
+     ]
+    }
+   },
+   {
+    "text": "The left-to-right cost",
+    "misconception": "mcm-left-to-right",
+    "whyWrong": "Left to right is one order; h tries them all.",
+    "code": {
+     "python": [
+      "for p in [[10, 1, 10, 1], [4, 10, 3, 12, 20, 7], [2, 3, 4, 5], [5, 4, 6, 2, 7]]:",
+      "    r, c = p[0], 0",
+      "    for k in range(1, len(p) - 1):",
+      "        c += r * p[k] * p[k + 1]",
+      "    print(c)"
+     ]
+    }
+   },
+   {
+    "text": "The sum of the costs of all adjacent pair products",
+    "misconception": "mcm-recurrence-added",
+    "whyWrong": "Only products of the chosen order are added.",
+    "code": {
+     "python": [
+      "for p in [[10, 1, 10, 1], [4, 10, 3, 12, 20, 7], [2, 3, 4, 5], [5, 4, 6, 2, 7]]:",
+      "    print(sum(p[k - 1] * p[k] * p[k + 1] for k in range(1, len(p) - 1)))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Optimal substructure also holds for the maximum: the worst order uses worst sub-orders."
+ },
+ {
+  "id": "mcm-031",
+  "subconcepts": [
+   "mcm-recurrence",
+   "mcm-table-diagonal-order"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Matrix i has size p[i − 1] × p[i]. Python: what does k(p) return for a chain of n = len(p) − 1 matrices?",
+  "variants": {
+   "python": {
+    "code": [
+     "def k(p):",
+     "    memo = {}",
+     "",
+     "    def c(i, j):",
+     "        if i == j:",
+     "            return 0",
+     "        if (i, j) not in memo:",
+     "            memo[(i, j)] = min(c(i, m) + c(m + 1, j) + p[i - 1] * p[m] * p[j] for m in range(i, j))",
+     "        return memo[(i, j)]",
+     "",
+     "    c(1, len(p) - 1)",
+     "    return len(memo)"
+    ],
+    "lineTags": {
+     "7": "mcm-recurrence"
+    },
+    "verifyCode": [
+     "def k(p):",
+     "    memo = {}",
+     "",
+     "    def c(i, j):",
+     "        if i == j:",
+     "            return 0",
+     "        if (i, j) not in memo:",
+     "            memo[(i, j)] = min(c(i, m) + c(m + 1, j) + p[i - 1] * p[m] * p[j] for m in range(i, j))",
+     "        return memo[(i, j)]",
+     "",
+     "    c(1, len(p) - 1)",
+     "    return len(memo)",
+     "",
+     "",
+     "for p in [[2, 3], [2, 3, 4], [1, 2, 3, 4], [5, 4, 6, 2, 7], [4, 10, 3, 12, 20, 7]]:",
+     "    print(k(p))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "n(n − 1)/2, the number of sub-chains of length at least 2",
+    "correct": true,
+    "code": {
+     "python": [
+      "for p in [[2, 3], [2, 3, 4], [1, 2, 3, 4], [5, 4, 6, 2, 7], [4, 10, 3, 12, 20, 7]]:",
+      "    n = len(p) - 1",
+      "    print(n * (n - 1) // 2)"
+     ]
+    }
+   },
+   {
+    "text": "The number of parenthesisations",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "Memoisation solves each (i, j) ONCE, however many orders reuse it.",
+    "code": {
+     "python": [
+      "from math import comb",
+      "for p in [[2, 3], [2, 3, 4], [1, 2, 3, 4], [5, 4, 6, 2, 7], [4, 10, 3, 12, 20, 7]]:",
+      "    n = len(p) - 1",
+      "    print(comb(2 * (n - 1), n - 1) // n)"
+     ]
+    }
+   },
+   {
+    "text": "n²",
+    "misconception": "concept-confusion",
+    "whyWrong": "Only cells with i < j are stored.",
+    "code": {
+     "python": [
+      "for p in [[2, 3], [2, 3, 4], [1, 2, 3, 4], [5, 4, 6, 2, 7], [4, 10, 3, 12, 20, 7]]:",
+      "    print((len(p) - 1) ** 2)"
+     ]
+    }
+   },
+   {
+    "text": "n − 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every sub-chain i < j is solved, not only those ending at n.",
+    "code": {
+     "python": [
+      "for p in [[2, 3], [2, 3, 4], [1, 2, 3, 4], [5, 4, 6, 2, 7], [4, 10, 3, 12, 20, 7]]:",
+      "    print(len(p) - 2)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Memoised recursion visits each sub-problem once: O(n²) sub-problems × O(n) splits = O(n³)."
+ },
+ {
+  "id": "mcm-032",
+  "subconcepts": [
+   "mcm-dimensions-array"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "mul(r1, c1, r2, c2) multiplies an r1 × c1 matrix by an r2 × c2 matrix, printing the result shape and the scalar multiplications, or no when they cannot be multiplied. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def mul(r1, c1, r2, c2):",
+     "    if c1 != r2:",
+     "        return 'no'",
+     "    return f'{r1}x{c2}:{r1 * c1 * c2}'",
+     "",
+     "",
+     "print(mul(2, 3, 3, 4), mul(3, 2, 3, 2), mul(1, 5, 5, 1))"
+    ],
+    "lineTags": {
+     "2": "mcm-dimensions-array"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String mul(int r1, int c1, int r2, int c2) {",
+     "        if (c1 != r2) return \"no\";",
+     "        return r1 + \"x\" + c2 + \":\" + (r1 * c1 * c2);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(mul(2, 3, 3, 4) + \" \" + mul(3, 2, 3, 2) + \" \" + mul(1, 5, 5, 1));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "mcm-dimensions-array"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <climits>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::string mul(int r1, int c1, int r2, int c2) {",
+     "    if (c1 != r2) return \"no\";",
+     "    return std::to_string(r1) + \"x\" + std::to_string(c2) + \":\" + std::to_string(r1 * c1 * c2);",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << mul(2, 3, 3, 4) << \" \" << mul(3, 2, 3, 2) << \" \" << mul(1, 5, 5, 1) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "mcm-dimensions-array"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2x4:24 no 1x1:5",
+    "correct": true
+   },
+   {
+    "text": "2x4:24 3x2:18 1x1:5",
+    "misconception": "mcm-dims-off-by-one",
+    "whyWrong": "A 3 × 2 times a 3 × 2 needs 2 = 3, so they cannot be multiplied."
+   },
+   {
+    "text": "2x4:9 no 1x1:11",
+    "misconception": "mcm-recurrence-added",
+    "whyWrong": "The cost is the PRODUCT r1·c1·c2."
+   },
+   {
+    "text": "3x3:24 no 5x5:5",
+    "misconception": "mcm-dims-off-by-one",
+    "whyWrong": "The result takes the OUTER dimensions: r1 × c2."
+   }
+  ],
+  "explanation": "Inner dimensions must match; the result is r1 × c2 and costs r1·c1·c2: 2x4:24 no 1x1:5."
+ },
+ {
+  "id": "mcm-033",
+  "subconcepts": [
+   "mcm-recurrence"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "Matrix i has size p[i − 1] × p[i]. mcm is run on three dimension arrays. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def mcm(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    S = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = float('inf')",
+     "            for k in range(i, j):",
+     "                c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j]",
+     "                if c < M[i][j]:",
+     "                    M[i][j], S[i][j] = c, k",
+     "    return M, S",
+     "",
+     "",
+     "print(*[mcm(p)[0][1][len(p) - 1] for p in [[10, 1, 10, 1], [2, 3, 4, 5], [7, 3]]])"
+    ],
+    "lineTags": {
+     "10": "mcm-recurrence"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[][] S;",
+     "",
+     "    static int[][] mcm(int[] p) {",
+     "        int n = p.length - 1;",
+     "        int[][] M = new int[n + 1][n + 1];",
+     "        S = new int[n + 1][n + 1];",
+     "        for (int L = 2; L <= n; L++)",
+     "            for (int i = 1; i <= n - L + 1; i++) {",
+     "                int j = i + L - 1;",
+     "                M[i][j] = Integer.MAX_VALUE;",
+     "                for (int k = i; k < j; k++) {",
+     "                    int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                    if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "                }",
+     "            }",
+     "        return M;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] ps = {{10, 1, 10, 1}, {2, 3, 4, 5}, {7, 3}};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int[] p : ps) o.append(o.length() > 0 ? \" \" : \"\").append(mcm(p)[1][p.length - 1]);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "mcm-recurrence"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <climits>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::vector<int>> S;",
+     "",
+     "std::vector<std::vector<int>> mcm(const std::vector<int>& p) {",
+     "    int n = (int) p.size() - 1;",
+     "    std::vector<std::vector<int>> M(n + 1, std::vector<int>(n + 1, 0));",
+     "    S.assign(n + 1, std::vector<int>(n + 1, 0));",
+     "    for (int L = 2; L <= n; L++)",
+     "        for (int i = 1; i <= n - L + 1; i++) {",
+     "            int j = i + L - 1;",
+     "            M[i][j] = INT_MAX;",
+     "            for (int k = i; k < j; k++) {",
+     "                int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "            }",
+     "        }",
+     "    return M;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> ps = {{10, 1, 10, 1}, {2, 3, 4, 5}, {7, 3}};",
+     "    for (size_t t = 0; t < ps.size(); t++) std::cout << (t ? \" \" : \"\") << mcm(ps[t])[1][ps[t].size() - 1];",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "mcm-recurrence"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "20 64 0",
+    "correct": true
+   },
+   {
+    "text": "200 64 0",
+    "misconception": "mcm-left-to-right",
+    "whyWrong": "For 10 1 10 1, A1(A2A3) costs 10 + 10 = 20, far below left to right (200)."
+   },
+   {
+    "text": "20 90 0",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "The DP keeps the MINIMUM; 90 is the dearer order for 2 3 4 5."
+   },
+   {
+    "text": "20 64 21",
+    "misconception": "mcm-recurrence-added",
+    "whyWrong": "A single matrix needs no multiplication, so its cost is 0."
+   }
+  ],
+  "explanation": "Order matters a lot, and one matrix costs nothing: 20 64 0."
+ },
+ {
+  "id": "mcm-034",
+  "subconcepts": [
+   "mcm-recurrence",
+   "mcm-parenthesization"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "Matrix i has size p[i − 1] × p[i]. For p = 5 4 6 2 7 the program prints the left-to-right cost, the optimal cost and the saving. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def mcm(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    S = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = float('inf')",
+     "            for k in range(i, j):",
+     "                c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j]",
+     "                if c < M[i][j]:",
+     "                    M[i][j], S[i][j] = c, k",
+     "    return M, S",
+     "",
+     "",
+     "p = [5, 4, 6, 2, 7]",
+     "r, ltr = p[0], 0",
+     "for k in range(1, len(p) - 1):",
+     "    ltr += r * p[k] * p[k + 1]",
+     "best = mcm(p)[0][1][4]",
+     "print(ltr, best, ltr - best)"
+    ],
+    "lineTags": {
+     "10": "mcm-recurrence"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[][] S;",
+     "",
+     "    static int[][] mcm(int[] p) {",
+     "        int n = p.length - 1;",
+     "        int[][] M = new int[n + 1][n + 1];",
+     "        S = new int[n + 1][n + 1];",
+     "        for (int L = 2; L <= n; L++)",
+     "            for (int i = 1; i <= n - L + 1; i++) {",
+     "                int j = i + L - 1;",
+     "                M[i][j] = Integer.MAX_VALUE;",
+     "                for (int k = i; k < j; k++) {",
+     "                    int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                    if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "                }",
+     "            }",
+     "        return M;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] p = {5, 4, 6, 2, 7};",
+     "        int ltr = 0;",
+     "        for (int k = 1; k < p.length - 1; k++) ltr += p[0] * p[k] * p[k + 1];",
+     "        int best = mcm(p)[1][4];",
+     "        System.out.println(ltr + \" \" + best + \" \" + (ltr - best));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "mcm-recurrence"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <climits>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::vector<int>> S;",
+     "",
+     "std::vector<std::vector<int>> mcm(const std::vector<int>& p) {",
+     "    int n = (int) p.size() - 1;",
+     "    std::vector<std::vector<int>> M(n + 1, std::vector<int>(n + 1, 0));",
+     "    S.assign(n + 1, std::vector<int>(n + 1, 0));",
+     "    for (int L = 2; L <= n; L++)",
+     "        for (int i = 1; i <= n - L + 1; i++) {",
+     "            int j = i + L - 1;",
+     "            M[i][j] = INT_MAX;",
+     "            for (int k = i; k < j; k++) {",
+     "                int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "            }",
+     "        }",
+     "    return M;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> p = {5, 4, 6, 2, 7};",
+     "    int ltr = 0;",
+     "    for (size_t k = 1; k + 1 < p.size(); k++) ltr += p[0] * p[k] * p[k + 1];",
+     "    int best = mcm(p)[1][4];",
+     "    std::cout << ltr << \" \" << best << \" \" << (ltr - best) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "mcm-recurrence"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "250 158 92",
+    "correct": true
+   },
+   {
+    "text": "158 250 -92",
+    "misconception": "mcm-left-to-right",
+    "whyWrong": "Left to right costs 250; the optimum is the smaller 158."
+   },
+   {
+    "text": "250 414 164",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "414 is the MOST expensive order; the DP keeps the minimum."
+   },
+   {
+    "text": "250 158 0",
+    "misconception": "mcm-left-to-right",
+    "whyWrong": "The two orders differ, so the saving is 250 − 158."
+   }
+  ],
+  "explanation": "((A1(A2A3))A4) saves a lot over the left-to-right order: 250 158 92."
+ },
+ {
+  "id": "mcm-035",
+  "subconcepts": [
+   "mcm-table-diagonal-order"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "Matrix i has size p[i − 1] × p[i]. For p = 6 2 5 3 4 the program counts how many table cells are filled for each chain length L (in the order filled) and prints the final cost. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "p = [6, 2, 5, 3, 4]",
+     "n = len(p) - 1",
+     "M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "per = []",
+     "for L in range(2, n + 1):",
+     "    cnt = 0",
+     "    for i in range(1, n - L + 2):",
+     "        j = i + L - 1",
+     "        M[i][j] = min(M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j] for k in range(i, j))",
+     "        cnt += 1",
+     "    per.append(str(cnt))",
+     "print(' '.join(per), '|', M[1][n])"
+    ],
+    "lineTags": {
+     "5": "mcm-table-diagonal-order"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] p = {6, 2, 5, 3, 4};",
+     "        int n = p.length - 1;",
+     "        int[][] M = new int[n + 1][n + 1];",
+     "        StringBuilder per = new StringBuilder();",
+     "        for (int L = 2; L <= n; L++) {",
+     "            int cnt = 0;",
+     "            for (int i = 1; i <= n - L + 1; i++) {",
+     "                int j = i + L - 1;",
+     "                M[i][j] = Integer.MAX_VALUE;",
+     "                for (int k = i; k < j; k++) M[i][j] = Math.min(M[i][j], M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j]);",
+     "                cnt++;",
+     "            }",
+     "            per.append(cnt).append(\" \");",
+     "        }",
+     "        System.out.println(per + \"| \" + M[1][n]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "mcm-table-diagonal-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 2 1 | 102",
+    "correct": true
+   },
+   {
+    "text": "4 3 2 1 | 102",
+    "misconception": "mcm-fill-order",
+    "whyWrong": "Length-1 chains cost 0 and are never filled by the loop, which starts at L = 2."
+   },
+   {
+    "text": "1 2 3 | 102",
+    "misconception": "mcm-fill-order",
+    "whyWrong": "Shorter chains come first and there are more of them: n − L + 1 per length."
+   },
+   {
+    "text": "3 2 1 | 222",
+    "misconception": "mcm-left-to-right",
+    "whyWrong": "222 is the left-to-right cost; the DP finds 102."
+   }
+  ],
+  "explanation": "Diagonal by diagonal: n − 1, n − 2, …, 1 cells: 3 2 1 | 102."
+ },
+ {
+  "id": "mcm-036",
+  "subconcepts": [
+   "mcm-recurrence",
+   "mcm-parenthesization"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Matrix i has size p[i − 1] × p[i]. For p = 4 10 3 12 20 7 the program prints the optimal cost, the top-level split S[1][5] and M[2][4]. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def mcm(p):",
+     "    n = len(p) - 1",
+     "    M = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    S = [[0] * (n + 1) for _ in range(n + 1)]",
+     "    for L in range(2, n + 1):",
+     "        for i in range(1, n - L + 2):",
+     "            j = i + L - 1",
+     "            M[i][j] = float('inf')",
+     "            for k in range(i, j):",
+     "                c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j]",
+     "                if c < M[i][j]:",
+     "                    M[i][j], S[i][j] = c, k",
+     "    return M, S",
+     "",
+     "",
+     "p = [4, 10, 3, 12, 20, 7]",
+     "M, S = mcm(p)",
+     "print(M[1][5], S[1][5], M[2][4])"
+    ],
+    "lineTags": {
+     "10": "mcm-recurrence"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static int[][] S;",
+     "",
+     "    static int[][] mcm(int[] p) {",
+     "        int n = p.length - 1;",
+     "        int[][] M = new int[n + 1][n + 1];",
+     "        S = new int[n + 1][n + 1];",
+     "        for (int L = 2; L <= n; L++)",
+     "            for (int i = 1; i <= n - L + 1; i++) {",
+     "                int j = i + L - 1;",
+     "                M[i][j] = Integer.MAX_VALUE;",
+     "                for (int k = i; k < j; k++) {",
+     "                    int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                    if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "                }",
+     "            }",
+     "        return M;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] p = {4, 10, 3, 12, 20, 7};",
+     "        int[][] M = mcm(p);",
+     "        System.out.println(M[1][5] + \" \" + S[1][5] + \" \" + M[2][4]);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "mcm-recurrence"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <climits>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::vector<int>> S;",
+     "",
+     "std::vector<std::vector<int>> mcm(const std::vector<int>& p) {",
+     "    int n = (int) p.size() - 1;",
+     "    std::vector<std::vector<int>> M(n + 1, std::vector<int>(n + 1, 0));",
+     "    S.assign(n + 1, std::vector<int>(n + 1, 0));",
+     "    for (int L = 2; L <= n; L++)",
+     "        for (int i = 1; i <= n - L + 1; i++) {",
+     "            int j = i + L - 1;",
+     "            M[i][j] = INT_MAX;",
+     "            for (int k = i; k < j; k++) {",
+     "                int c = M[i][k] + M[k + 1][j] + p[i - 1] * p[k] * p[j];",
+     "                if (c < M[i][j]) { M[i][j] = c; S[i][j] = k; }",
+     "            }",
+     "        }",
+     "    return M;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> p = {4, 10, 3, 12, 20, 7};",
+     "    std::vector<std::vector<int>> M = mcm(p);",
+     "    std::cout << M[1][5] << \" \" << S[1][5] << \" \" << M[2][4] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "mcm-recurrence"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1344 2 1320",
+    "correct": true
+   },
+   {
+    "text": "1784 4 1320",
+    "misconception": "mcm-left-to-right",
+    "whyWrong": "1784 is the left-to-right cost; the optimum is lower."
+   },
+   {
+    "text": "1344 3 1320",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "The best top split is after A2: (A1A2)(A3A4A5)."
+   },
+   {
+    "text": "1344 2 2760",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "For A2..A4, A2(A3A4) costs 720 + 600 = 1320, cheaper than (A2A3)A4 = 2760."
+   }
+  ],
+  "explanation": "Read the cost, the stored split and an inner cell: 1344 2 1320."
+ },
+ {
+  "id": "mcm-037",
+  "subconcepts": [
+   "mcm-table-diagonal-order"
+  ],
+  "type": "complexity",
+  "difficulty": "easy",
+  "stem": "How many cells M[i][j] with i ≤ j does the matrix-chain table for n matrices have?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "n(n + 1)/2, which is O(n²)",
+    "correct": true
+   },
+   {
+    "text": "n",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every pair i ≤ j has a cell."
+   },
+   {
+    "text": "n³",
+    "misconception": "concept-confusion",
+    "whyWrong": "n³ is the TIME; the table has O(n²) cells."
+   },
+   {
+    "text": "2ⁿ",
+    "misconception": "concept-confusion",
+    "whyWrong": "That would be the number of subsets, not contiguous sub-chains."
+   }
+  ],
+  "explanation": "Only contiguous sub-chains A_i..A_j are sub-problems."
+ },
+ {
+  "id": "mcm-038",
+  "subconcepts": [
+   "mcm-recurrence"
+  ],
+  "type": "complexity",
+  "difficulty": "hard",
+  "stem": "Why does the bottom-up matrix-chain DP take O(n³) time?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "There are O(n²) cells, and each tries O(n) split points k",
+    "correct": true
+   },
+   {
+    "text": "Each cell needs a matrix multiplication of O(n³)",
+    "misconception": "mcm-recurrence-added",
+    "whyWrong": "Only costs are computed; no matrices are multiplied."
+   },
+   {
+    "text": "It tries all orders, and there are n³ of them",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "The number of orders is exponential (Catalan); the DP avoids trying them."
+   },
+   {
+    "text": "Sorting the dimensions costs n³",
+    "misconception": "concept-confusion",
+    "whyWrong": "Nothing is sorted."
+   }
+  ],
+  "explanation": "O(n²) space for M (and S), O(n³) time."
+ },
+ {
+  "id": "mcm-039",
+  "subconcepts": [
+   "mcm-parenthesization"
+  ],
+  "type": "complexity",
+  "difficulty": "exam_plus",
+  "stem": "Compare trying every parenthesisation of n matrices with the DP.",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Brute force is exponential (the count is the Catalan number C(n−1), about 4ⁿ/n^1.5); the DP is O(n³) because it solves each of the O(n²) sub-chains once",
+    "correct": true
+   },
+   {
+    "text": "Both are O(n³)",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "The number of orders grows exponentially."
+   },
+   {
+    "text": "Brute force is O(n²)",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "Already n = 10 has 4,862 orders."
+   },
+   {
+    "text": "The DP is exponential too",
+    "misconception": "concept-confusion",
+    "whyWrong": "Memoising the O(n²) sub-chains removes the repetition."
+   }
+  ],
+  "explanation": "Overlapping sub-problems are what the table exploits."
+ },
+ {
+  "id": "mcm-040",
+  "subconcepts": [
+   "mcm-recurrence"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "A greedy rule multiplies the cheapest adjacent pair first and repeats. Does it always find the optimal order? Consider p = 1 1 3 2.",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "No: greedy first does A1A2 (cost 3), then pays 6 more for 9 in total, but A1(A2A3) costs 6 + 2 = 8; the DP must compare every split",
+    "correct": true
+   },
+   {
+    "text": "Yes, the cheapest pair first is always optimal",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "p = 1 1 3 2 is a counter-example: greedy 9, optimum 8."
+   },
+   {
+    "text": "Yes, as long as all dimensions differ",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "The counter-example's products 3 and 6 differ, yet greedy loses."
+   },
+   {
+    "text": "No, but only for chains of more than 10 matrices",
+    "misconception": "mcm-split-wrong",
+    "whyWrong": "Three matrices already break it."
+   }
+  ],
+  "explanation": "A cheap step now can force an expensive step later; the DP accounts for the whole chain."
+ }
+]

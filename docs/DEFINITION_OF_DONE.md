@@ -38,15 +38,15 @@ A leaf counts only when `content:stats` prints `✓ done` for it:
 - prerequisites and subconcepts
 - 1–3 coding problems for algorithmic nodes
 
-| Track | Leaves | Done (2026-12-24, before) | Banked < 40 | Empty cells |
+| Track | Leaves | Done (2026-12-24 latest, earlier) | Leaves with banked < 40 | Leaves with empty cells |
 |---|---|---|---|---|
-| ds | 65 | 19 (10) | 36 | 44 |
-| algo | 45 | 21 (13) | 20 | 22 |
-| oop | 25 | 7 (6) | 15 | 15 |
-| str | 15 | 4 (4) | 10 | 11 |
-| lang | 33 | 9 (4) | 5 | 22 |
-| eng (Track E) | 37 | 37 (0) | 0 | 0 |
-| **Total** | **220** | **97 (37)** | | |
+| ds | 65 | 25 (19) | 31 | 30 |
+| algo | 45 | 24 (21) | 17 | 15 |
+| oop | 25 | 10 (7) | 12 | 12 |
+| str | 15 | 10 (4) | 4 | 4 |
+| lang | 33 | 10 (9) | 5 | 4 |
+| eng (Track E) | 37 | 37 (37) | 0 | 0 |
+| **Total** | **220** | **116 (97)** — Paper 2: 79 / 183 | | |
 
 Closed on 2026-12-24: every lesson has ≥3 worked examples (113 executed examples added to 68 Paper 2 lessons; prose examples for Track E, D-029), every core leaf has ≥2 templates (65 added, D-031–D-033), every Track E leaf has ≥40 banked questions with every type × difficulty cell filled (about 1,200 added; the last two re-verify after a near-duplicate fix).
 

@@ -1,0 +1,3030 @@
+[
+ {
+  "id": "shd-017",
+  "subconcepts": [
+   "static-method-hiding",
+   "hiding-uses-declared-type"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "A and B both declare a static who() (\"A\" / \"B\") and B overrides the instance method me() (\"a\" / \"b\"). x is declared as A, y as B, and both refer to a B object. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String me() { return \"a\"; }",
+     "        String call() { return who(); }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        @Override String me() { return \"b\"; }",
+     "        String call2() { return who(); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        A x = new B();",
+     "        B y = new B();",
+     "        System.out.println(x.who() + y.who() + x.me() + ((A) y).who() + A.who() + B.who());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    std::string call() const { return who(); }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static std::string who() { return \"B\"; }",
+     "    std::string me() const override { return \"b\"; }",
+     "    std::string call2() const { return who(); }",
+     "};",
+     "int main() {",
+     "    B obj;",
+     "    A* x = &obj;",
+     "    B* y = &obj;",
+     "    (void) x;",
+     "    (void) y;",
+     "    std::cout << x->who() + y->who() + x->me() + static_cast<A*>(y)->who() + A::who() + B::who() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "ABbAAB",
+    "correct": true
+   },
+   {
+    "text": "BBbBAB",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Static calls are not dispatched on the object: x and the cast are declared A, so they call A's who()."
+   },
+   {
+    "text": "AAbAAA",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "y and B.who() are declared B, so they call B's own who()."
+   },
+   {
+    "text": "ABaAAB",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "me() is an overridden instance method, so x.me() runs B's version: b."
+   }
+  ],
+  "explanation": "Static calls follow the declared type; the overridden instance method follows the object: ABbAAB."
+ },
+ {
+  "id": "shd-018",
+  "subconcepts": [
+   "hiding-uses-declared-type"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "b refers to a B object and a refers to the SAME object through a variable declared as A. Both classes declare a static who(). What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String me() { return \"a\"; }",
+     "        String call() { return who(); }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        @Override String me() { return \"b\"; }",
+     "        String call2() { return who(); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        B b = new B();",
+     "        A a = b;",
+     "        System.out.println(a.who() + \" \" + b.who());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    std::string call() const { return who(); }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static std::string who() { return \"B\"; }",
+     "    std::string me() const override { return \"b\"; }",
+     "    std::string call2() const { return who(); }",
+     "};",
+     "int main() {",
+     "    B obj;",
+     "    B* b = &obj;",
+     "    A* a = b;",
+     "    std::cout << a->who() << \" \" << b->who() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "A B",
+    "correct": true
+   },
+   {
+    "text": "B B",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "a is declared as A, so a.who() is A's static method."
+   },
+   {
+    "text": "A A",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "b is declared as B, so b.who() is B's static method."
+   },
+   {
+    "text": "B A",
+    "misconception": "concept-confusion",
+    "whyWrong": "The declared types are a: A and b: B, not the other way round."
+   }
+  ],
+  "explanation": "Same object, two declared types, two answers: A B."
+ },
+ {
+  "id": "shd-019",
+  "subconcepts": [
+   "static-method-hiding"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "A's instance method call() returns who(); B's instance method call2() also returns who(). Both classes declare a static who(). For a B object, what does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String me() { return \"a\"; }",
+     "        String call() { return who(); }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        @Override String me() { return \"b\"; }",
+     "        String call2() { return who(); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        A x = new B();",
+     "        B y = new B();",
+     "        System.out.println(y.call() + \" \" + y.call2());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    std::string call() const { return who(); }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static std::string who() { return \"B\"; }",
+     "    std::string me() const override { return \"b\"; }",
+     "    std::string call2() const { return who(); }",
+     "};",
+     "int main() {",
+     "    B obj;",
+     "    A* x = &obj;",
+     "    B* y = &obj;",
+     "    (void) x;",
+     "    (void) y;",
+     "    std::cout << y->call() + \" \" + y->call2() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "A B",
+    "correct": true
+   },
+   {
+    "text": "B B",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Inside A's code, who() is bound to A.who() when compiled; it is not looked up on the object."
+   },
+   {
+    "text": "A A",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "Inside B's code, who() means B's who()."
+   },
+   {
+    "text": "B A",
+    "misconception": "concept-confusion",
+    "whyWrong": "call() is A's code and call2() is B's code, so A then B."
+   }
+  ],
+  "explanation": "An unqualified static call inside a class means that class's static method: A B."
+ },
+ {
+  "id": "shd-020",
+  "subconcepts": [
+   "hiding-uses-declared-type"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "f takes an A, g takes a B, and h takes an A but casts it to B before calling who(). All three receive the same B object. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String me() { return \"a\"; }",
+     "        String call() { return who(); }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        @Override String me() { return \"b\"; }",
+     "        String call2() { return who(); }",
+     "    }",
+     "    static String f(A p) { return p.who(); }",
+     "    static String g(B p) { return p.who(); }",
+     "    static String h(A p) { return ((B) p).who(); }",
+     "    public static void main(String[] args) {",
+     "        B obj = new B();",
+     "        System.out.println(f(obj) + \" \" + g(obj) + \" \" + h(obj));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    std::string call() const { return who(); }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static std::string who() { return \"B\"; }",
+     "    std::string me() const override { return \"b\"; }",
+     "    std::string call2() const { return who(); }",
+     "};",
+     "std::string f(A* p) { return p->who(); }",
+     "std::string g(B* p) { return p->who(); }",
+     "std::string h(A* p) { return static_cast<B*>(p)->who(); }",
+     "int main() {",
+     "    B obj;",
+     "    std::cout << f(&obj) << \" \" << g(&obj) << \" \" << h(&obj) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "A B B",
+    "correct": true
+   },
+   {
+    "text": "B B B",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "f's parameter is declared A, so f calls A's who()."
+   },
+   {
+    "text": "A A A",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "g's parameter and h's cast are of type B, so they call B's who()."
+   },
+   {
+    "text": "A B A",
+    "misconception": "concept-confusion",
+    "whyWrong": "The cast in h changes the static type to B."
+   }
+  ],
+  "explanation": "The parameter or cast type decides a static call: A B B."
+ },
+ {
+  "id": "shd-021",
+  "subconcepts": [
+   "static-method-hiding",
+   "hiding-uses-declared-type"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Three levels: A and B declare a static who(); C extends B and declares nothing. One C object is used through variables declared C, B and A. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A { static String who() { return \"A\"; } }",
+     "    static class B extends A { static String who() { return \"B\"; } }",
+     "    static class C extends B { }",
+     "    public static void main(String[] args) {",
+     "        C c = new C();",
+     "        B b = c;",
+     "        A a = c;",
+     "        System.out.println(c.who() + \" \" + b.who() + \" \" + a.who());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A { static std::string who() { return \"A\"; } };",
+     "struct B : A { static std::string who() { return \"B\"; } };",
+     "struct C : B { };",
+     "int main() {",
+     "    C obj;",
+     "    C* c = &obj;",
+     "    B* b = c;",
+     "    A* a = c;",
+     "    std::cout << c->who() << \" \" << b->who() << \" \" << a->who() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-method-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "B B A",
+    "correct": true
+   },
+   {
+    "text": "A A A",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "C inherits the nearest who(), which is B's; and b is declared B."
+   },
+   {
+    "text": "B B B",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "a is declared A, so a.who() is A's, whatever the object is."
+   },
+   {
+    "text": "A B A",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "Looking up who() in C finds B's version first, not A's."
+   }
+  ],
+  "explanation": "Lookup starts at the declared class and walks up to the nearest declaration: B B A."
+ },
+ {
+  "id": "shd-022",
+  "subconcepts": [
+   "static-method-hiding"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "describe() should report the object's own me(), printing I am child, but prints I am base. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Base {",
+     "        private String me() { return \"base\"; }",
+     "        String describe() { return \"I am \" + me(); }",
+     "    }",
+     "    static class Child extends Base {",
+     "        String me() { return \"child\"; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Base r = new Child();",
+     "        System.out.println(r.describe());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    },
+    "bugLine": 3
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Base {",
+     "    std::string me() const { return \"base\"; }",
+     "    std::string describe() const { return \"I am \" + me(); }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Child : Base {",
+     "    std::string me() const { return \"child\"; }",
+     "};",
+     "int main() {",
+     "    Child c;",
+     "    Base* r = &c;",
+     "    std::cout << r->describe() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-method-hiding"
+    },
+    "bugLine": 4
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "I am child",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static class Base {",
+     "        String me() { return \"base\"; }",
+     "        String describe() { return \"I am \" + me(); }",
+     "    }",
+     "    static class Child extends Base {",
+     "        String me() { return \"child\"; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Base r = new Child();",
+     "        System.out.println(r.describe());",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Base {",
+     "    virtual std::string me() const { return \"base\"; }",
+     "    std::string describe() const { return \"I am \" + me(); }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Child : Base {",
+     "    std::string me() const { return \"child\"; }",
+     "};",
+     "int main() {",
+     "    Child c;",
+     "    Base* r = &c;",
+     "    std::cout << r->describe() << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Base's me() cannot be overridden (Java: it is private; C++: it is not virtual), so describe() is bound to Base's version and Child's me() only hides it",
+    "correct": true
+   },
+   {
+    "text": "Child must declare me() static",
+    "misconception": "concept-confusion",
+    "whyWrong": "Static methods are never overridden; that would make things worse."
+   },
+   {
+    "text": "describe() must be repeated in Child",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "With an overridable me(), Base's describe() already reaches Child's me()."
+   },
+   {
+    "text": "r must be declared as Child",
+    "misconception": "concept-confusion",
+    "whyWrong": "Then the code would only work for that declared type; the point is dynamic dispatch through Base."
+   }
+  ],
+  "explanation": "Only overridable instance methods (Java: non-private, non-static; C++: virtual) dispatch on the object."
+ },
+ {
+  "id": "shd-023",
+  "subconcepts": [
+   "hiding-uses-declared-type"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "x refers to a B object. The program should call B's static who() and print B, but prints A. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String me() { return \"a\"; }",
+     "        String call() { return who(); }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        @Override String me() { return \"b\"; }",
+     "        String call2() { return who(); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        A x = new B();",
+     "        B y = new B();",
+     "        System.out.println(x.who());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    },
+    "bugLine": 15
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    std::string call() const { return who(); }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static std::string who() { return \"B\"; }",
+     "    std::string me() const override { return \"b\"; }",
+     "    std::string call2() const { return who(); }",
+     "};",
+     "int main() {",
+     "    B obj;",
+     "    A* x = &obj;",
+     "    B* y = &obj;",
+     "    (void) x;",
+     "    (void) y;",
+     "    std::cout << x->who() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    },
+    "bugLine": 20
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "B",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String me() { return \"a\"; }",
+     "        String call() { return who(); }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        @Override String me() { return \"b\"; }",
+     "        String call2() { return who(); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        A x = new B();",
+     "        B y = new B();",
+     "        System.out.println(((B) x).who());",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    std::string call() const { return who(); }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static std::string who() { return \"B\"; }",
+     "    std::string me() const override { return \"b\"; }",
+     "    std::string call2() const { return who(); }",
+     "};",
+     "int main() {",
+     "    B obj;",
+     "    A* x = &obj;",
+     "    B* y = &obj;",
+     "    (void) x;",
+     "    (void) y;",
+     "    std::cout << static_cast<B*>(x)->who() << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "x is declared as A, so x.who() binds to A's static who(); the call must go through type B (B.who(), or a cast to B)",
+    "correct": true
+   },
+   {
+    "text": "B's who() must be marked @Override / override",
+    "misconception": "concept-confusion",
+    "whyWrong": "Static methods cannot be overridden, so the annotation is an error."
+   },
+   {
+    "text": "x must be created with new A()",
+    "misconception": "concept-confusion",
+    "whyWrong": "The object is irrelevant to a static call."
+   },
+   {
+    "text": "who() must be called twice",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Repeating the call does not change which method is bound."
+   }
+  ],
+  "explanation": "A static call is resolved from the declared type at compile time."
+ },
+ {
+  "id": "shd-024",
+  "subconcepts": [
+   "static-method-hiding"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "C++: Derived adds its own static f(double) but should still offer Base's f(int), printing 1 3. It prints 3 3. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Base {",
+     "    static int f(int) { return 1; }",
+     "    static int f(double) { return 2; }",
+     "};",
+     "struct Derived : Base {",
+     "    static int f(double) { return 3; }",
+     "};",
+     "int main() {",
+     "    std::cout << Derived::f(3) << \" \" << Derived::f(2.5) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "static-method-hiding"
+    },
+    "bugLine": 7
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 3",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Base {",
+     "    static int f(int) { return 1; }",
+     "    static int f(double) { return 2; }",
+     "};",
+     "struct Derived : Base { using Base::f;",
+     "    static int f(double) { return 3; }",
+     "};",
+     "int main() {",
+     "    std::cout << Derived::f(3) << \" \" << Derived::f(2.5) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Declaring any f in Derived hides EVERY Base::f overload; without using Base::f; the call f(3) converts 3 to double and picks Derived::f(double)",
+    "correct": true
+   },
+   {
+    "text": "Base::f(int) must be virtual",
+    "misconception": "concept-confusion",
+    "whyWrong": "Static member functions cannot be virtual."
+   },
+   {
+    "text": "3 must be written 3.0",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "Then f(double) would be chosen on purpose; the int overload would still be hidden."
+   },
+   {
+    "text": "Derived::f must be renamed g",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Renaming avoids the clash but changes the interface; the fix is to bring Base's overloads back into scope."
+   }
+  ],
+  "explanation": "In C++, a name declared in a derived class hides all base-class functions of that name."
+ },
+ {
+  "id": "shd-025",
+  "subconcepts": [
+   "static-method-hiding",
+   "hiding-uses-declared-type"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Each Child should add 1 to Base's static count, so the program should print 2, but prints 0. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Base { static int count = 0; }",
+     "    static class Child extends Base {",
+     "        static int count = 0;",
+     "        Child() { count++; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        new Child();",
+     "        new Child();",
+     "        System.out.println(Base.count);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "hiding-uses-declared-type"
+    },
+    "bugLine": 4
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Base { inline static int count = 0; };",
+     "struct Child : Base {",
+     "    inline static int count = 0;",
+     "    Child() { count++; }",
+     "};",
+     "int main() {",
+     "    Child a, b;",
+     "    std::cout << Base::count << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "6": "hiding-uses-declared-type"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "2",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static class Base { static int count = 0; }",
+     "    static class Child extends Base {",
+     "        // counts in Base.count",
+     "        Child() { count++; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        new Child();",
+     "        new Child();",
+     "        System.out.println(Base.count);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct Base { inline static int count = 0; };",
+     "struct Child : Base {",
+     "    // counts in Base::count",
+     "    Child() { count++; }",
+     "};",
+     "int main() {",
+     "    Child a, b;",
+     "    std::cout << Base::count << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Child declares its own static count, which HIDES Base's; count++ in Child's constructor updates Child.count, and Base.count stays 0",
+    "correct": true
+   },
+   {
+    "text": "Static fields are reset for every object",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "There is one copy per class, shared by all objects."
+   },
+   {
+    "text": "The constructor must call super() first",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "The implicit super() call runs anyway; the hiding field is the problem."
+   },
+   {
+    "text": "count must be read as new Child().count",
+    "misconception": "concept-confusion",
+    "whyWrong": "That would read Child's hidden copy, not fix Base's."
+   }
+  ],
+  "explanation": "Fields, like static methods, are hidden rather than overridden: the name resolves to the nearest declaration."
+ },
+ {
+  "id": "shd-026",
+  "subconcepts": [
+   "cannot-override-static-with-instance"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "Java: B tries to replace A's static who() with an INSTANCE method of the same signature. What happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A { static String who() { return \"A\"; } }",
+     "    static class B extends A { String who() { return \"B\"; } }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new B().who());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "cannot-override-static-with-instance"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints B",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "An instance method cannot override a static one; the compiler rejects it."
+   },
+   {
+    "text": "Compile error: an instance method cannot override a static method",
+    "correct": true
+   },
+   {
+    "text": "Runtime error: IncompatibleClassChangeError",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The rule is enforced by the compiler."
+   }
+  ],
+  "explanation": "Static ↔ instance with the same signature is illegal in either direction in Java."
+ },
+ {
+  "id": "shd-027",
+  "subconcepts": [
+   "static-method-hiding"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "Java: I is an interface with a static method h(); K implements I. What happens when this program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    interface I { static String h() { return \"h\"; } }",
+     "    static class K implements I { }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new K().h());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "static-method-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints h",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "Static methods of an interface are NOT inherited by implementing classes; call I.h() instead."
+   },
+   {
+    "text": "Compile error: h() is not a member of K",
+    "correct": true
+   },
+   {
+    "text": "Runtime error: AbstractMethodError",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The compiler already rejects the call."
+   }
+  ],
+  "explanation": "Unlike class statics, interface static methods are reachable only as InterfaceName.method()."
+ },
+ {
+  "id": "shd-028",
+  "subconcepts": [
+   "cannot-override-static-with-instance"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "C++: main calls a NON-static member function through the class name. What happens when this program is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    std::string me() const { return \"a\"; }",
+     "};",
+     "int main() {",
+     "    std::cout << A::me() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "cannot-override-static-with-instance"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints a",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "A non-static member function needs an object to run on."
+   },
+   {
+    "text": "Compile error: me() cannot be called without an object",
+    "correct": true
+   },
+   {
+    "text": "Runtime error: null this pointer",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The compiler rejects the call before anything runs."
+   }
+  ],
+  "explanation": "A::who() is fine (static); A::me() needs an object, as in A().me()."
+ },
+ {
+  "id": "shd-029",
+  "subconcepts": [
+   "static-method-hiding"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Java: which expression calls B's static who() through the class name, compiling and printing B?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String me() { return \"a\"; }",
+     "        String call() { return who(); }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        @Override String me() { return \"b\"; }",
+     "        String call2() { return who(); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        A x = new B();",
+     "        B y = new B();",
+     "        System.out.println(/* call goes here */ \"\");",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "B.who()",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(B.who());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "B::who()",
+    "misconception": "concept-confusion",
+    "whyWrong": "B::who is a method-reference form; it cannot be called like this. Class-name calls use a dot in Java.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(B::who());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "B->who()",
+    "misconception": "concept-confusion",
+    "whyWrong": "-> is not a member-access operator in Java.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(B->who());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "B.who",
+    "misconception": "concept-confusion",
+    "whyWrong": "Without parentheses this names a field who, which does not exist.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(B.who);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Java: ClassName.staticMethod()."
+ },
+ {
+  "id": "shd-030",
+  "subconcepts": [
+   "static-method-hiding"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "C++: which expression calls B's static who() through the class name, compiling and printing B?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    std::string call() const { return who(); }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static std::string who() { return \"B\"; }",
+     "    std::string me() const override { return \"b\"; }",
+     "    std::string call2() const { return who(); }",
+     "};",
+     "int main() {",
+     "    B obj;",
+     "    A* x = &obj;",
+     "    B* y = &obj;",
+     "    (void) x;",
+     "    (void) y;",
+     "    std::cout << \"\" /* call goes here */ << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "B::who()",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << B::who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "B.who()",
+    "misconception": "concept-confusion",
+    "whyWrong": "A class name is not an object; C++ uses :: for class scope.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << B.who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "B->who()",
+    "misconception": "concept-confusion",
+    "whyWrong": "-> needs a pointer, not a class name.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << B->who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "who<B>()",
+    "misconception": "concept-confusion",
+    "whyWrong": "who is not a template.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << who<B>() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "C++: ClassName::staticMember()."
+ },
+ {
+  "id": "shd-031",
+  "subconcepts": [
+   "static-method-hiding",
+   "cannot-override-static-with-instance"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "Java: which declaration inside B compiles and hides A's static who(), so that the program prints BA?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A { static String who() { return \"A\"; } }",
+     "    static class B extends A {",
+     "        // declaration goes here",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(B.who() + A.who());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "static-method-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "static String who() { return \"B\"; }",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { static String who() { return \"A\"; } }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(B.who() + A.who());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "String who() { return \"B\"; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "An instance method cannot override (or hide) a static method.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { static String who() { return \"A\"; } }",
+      "    static class B extends A {",
+      "        String who() { return \"B\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(B.who() + A.who());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "@Override static String who() { return \"B\"; }",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Static methods are hidden, never overridden, so @Override is an error.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { static String who() { return \"A\"; } }",
+      "    static class B extends A {",
+      "        @Override static String who() { return \"B\"; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(B.who() + A.who());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static int who() { return 1; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "A hiding method must keep a compatible return type.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { static String who() { return \"A\"; } }",
+      "    static class B extends A {",
+      "        static int who() { return 1; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(B.who() + A.who());",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Hiding needs the same signature, static on both sides, and a compatible return type."
+ },
+ {
+  "id": "shd-032",
+  "subconcepts": [
+   "static-method-hiding",
+   "cannot-override-static-with-instance"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "C++: which declaration inside B compiles and hides A's static who(), so that the program prints BA?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A { static std::string who() { return \"A\"; } };",
+     "struct B : A {",
+     "    // declaration goes here",
+     "};",
+     "int main() {",
+     "    std::cout << B::who() << A::who() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "static std::string who() { return \"B\"; }",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A { static std::string who() { return \"A\"; } };",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "};",
+      "int main() {",
+      "    std::cout << B::who() << A::who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static std::string who() override { return \"B\"; }",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "override applies only to virtual functions; static members are never virtual.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A { static std::string who() { return \"A\"; } };",
+      "struct B : A {",
+      "    static std::string who() override { return \"B\"; }",
+      "};",
+      "int main() {",
+      "    std::cout << B::who() << A::who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "virtual static std::string who() { return \"B\"; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "A function cannot be both static and virtual.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A { static std::string who() { return \"A\"; } };",
+      "struct B : A {",
+      "    virtual static std::string who() { return \"B\"; }",
+      "};",
+      "int main() {",
+      "    std::cout << B::who() << A::who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static std::string who() const { return \"B\"; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "A static member function has no object, so it cannot be const.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A { static std::string who() { return \"A\"; } };",
+      "struct B : A {",
+      "    static std::string who() const { return \"B\"; }",
+      "};",
+      "int main() {",
+      "    std::cout << B::who() << A::who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Static members hide by name; virtual, override and const do not apply to them."
+ },
+ {
+  "id": "shd-033",
+  "subconcepts": [
+   "hiding-uses-declared-type"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which expression prints B?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String me() { return \"a\"; }",
+     "        String call() { return who(); }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        @Override String me() { return \"b\"; }",
+     "        String call2() { return who(); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        A x = new B();",
+     "        B y = new B();",
+     "        System.out.println(/*__BLANK__*/);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    std::string call() const { return who(); }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static std::string who() { return \"B\"; }",
+     "    std::string me() const override { return \"b\"; }",
+     "    std::string call2() const { return who(); }",
+     "};",
+     "int main() {",
+     "    B obj;",
+     "    A* x = &obj;",
+     "    B* y = &obj;",
+     "    (void) x;",
+     "    (void) y;",
+     "    std::cout << /*__BLANK__*/ << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "B"
+  },
+  "options": [
+   {
+    "text": "call who() through type B",
+    "correct": true,
+    "code": {
+     "java": "B.who()",
+     "cpp": "B::who()"
+    }
+   },
+   {
+    "text": "call who() through type A",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "That is A's static method.",
+    "code": {
+     "java": "A.who()",
+     "cpp": "A::who()"
+    }
+   },
+   {
+    "text": "call who() through x",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "x is declared A; the B object behind it does not matter.",
+    "code": {
+     "java": "x.who()",
+     "cpp": "x->who()"
+    }
+   },
+   {
+    "text": "call me() through x",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "me() is overridden, so it returns b, not B.",
+    "code": {
+     "java": "x.me()",
+     "cpp": "x->me()"
+    }
+   }
+  ],
+  "explanation": "Static calls are resolved from the type written in the call."
+ },
+ {
+  "id": "shd-034",
+  "subconcepts": [
+   "hiding-uses-declared-type"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which declaration of v makes v.who() print B?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String me() { return \"a\"; }",
+     "        String call() { return who(); }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        @Override String me() { return \"b\"; }",
+     "        String call2() { return who(); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        /*__BLANK__*/",
+     "        System.out.println(v.who());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    std::string call() const { return who(); }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static std::string who() { return \"B\"; }",
+     "    std::string me() const override { return \"b\"; }",
+     "    std::string call2() const { return who(); }",
+     "};",
+     "int main() {",
+     "    B obj;",
+     "    /*__BLANK__*/",
+     "    std::cout << v->who() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "B"
+  },
+  "options": [
+   {
+    "text": "v declared as B",
+    "correct": true,
+    "code": {
+     "java": "B v = new B();",
+     "cpp": "B* v = &obj;"
+    }
+   },
+   {
+    "text": "v declared as A, holding a B",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "The declared type A selects A's who().",
+    "code": {
+     "java": "A v = new B();",
+     "cpp": "A* v = &obj;"
+    }
+   },
+   {
+    "text": "v declared as A, holding an A",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "Declared A gives A's who().",
+    "code": {
+     "java": "A v = new A();",
+     "cpp": "A a; A* v = &a;"
+    }
+   },
+   {
+    "text": "v declared as A, holding a cast B",
+    "misconception": "concept-confusion",
+    "whyWrong": "The cast is lost on assignment: v's declared type is still A.",
+    "code": {
+     "java": "A v = (B) new B();",
+     "cpp": "A* v = static_cast<B*>(&obj);"
+    }
+   }
+  ],
+  "explanation": "Only the declared type of v matters for v.who()."
+ },
+ {
+  "id": "shd-035",
+  "subconcepts": [
+   "cannot-override-static-with-instance",
+   "static-method-hiding"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Which method inside B makes x.me() (x declared as A, holding a B) print b?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A { String me() { return \"a\"; } }",
+     "    static class B extends A {",
+     "        /*__BLANK__*/",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        A x = new B();",
+     "        System.out.println(x.me());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    /*__BLANK__*/",
+     "};",
+     "int main() {",
+     "    B obj;",
+     "    A* x = &obj;",
+     "    std::cout << x->me() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "static-method-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "b"
+  },
+  "options": [
+   {
+    "text": "an override of me()",
+    "correct": true,
+    "code": {
+     "java": "@Override String me() { return \"b\"; }",
+     "cpp": "std::string me() const override { return \"b\"; }"
+    }
+   },
+   {
+    "text": "an overload me(int)",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "A different parameter list is a new method; x.me() still runs A's.",
+    "code": {
+     "java": "String me(int k) { return \"b\"; }",
+     "cpp": "std::string me(int) const { return \"b\"; }"
+    }
+   },
+   {
+    "text": "a static me()",
+    "misconception": "concept-confusion",
+    "whyWrong": "A static method cannot override an instance method.",
+    "code": {
+     "java": "static String me() { return \"b\"; }",
+     "cpp": "static std::string me(int) { return \"b\"; }"
+    }
+   },
+   {
+    "text": "a non-const me() (C++) / me() returning Object (Java)",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "A different signature (C++: missing const) hides instead of overriding.",
+    "code": {
+     "java": "String me(String s) { return \"b\"; }",
+     "cpp": "std::string me() { return \"b\"; }"
+    }
+   }
+  ],
+  "explanation": "Only an instance method with the same signature overrides."
+ },
+ {
+  "id": "shd-036",
+  "subconcepts": [
+   "hiding-uses-declared-type",
+   "static-method-hiding"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "y is declared as B. Which expression prints A B, using y for both calls?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String me() { return \"a\"; }",
+     "        String call() { return who(); }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        @Override String me() { return \"b\"; }",
+     "        String call2() { return who(); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        A x = new B();",
+     "        B y = new B();",
+     "        System.out.println(/*__BLANK__*/);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    std::string call() const { return who(); }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static std::string who() { return \"B\"; }",
+     "    std::string me() const override { return \"b\"; }",
+     "    std::string call2() const { return who(); }",
+     "};",
+     "int main() {",
+     "    B obj;",
+     "    A* x = &obj;",
+     "    B* y = &obj;",
+     "    (void) x;",
+     "    (void) y;",
+     "    std::cout << /*__BLANK__*/ << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "A B"
+  },
+  "options": [
+   {
+    "text": "cast y to A for the first call",
+    "correct": true,
+    "code": {
+     "java": "((A) y).who() + \" \" + y.who()",
+     "cpp": "static_cast<A*>(y)->who() + \" \" + y->who()"
+    }
+   },
+   {
+    "text": "call y.call2() then y.who()",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "call2 is B's code, so its who() is B's.",
+    "code": {
+     "java": "y.call2() + \" \" + y.who()",
+     "cpp": "y->call2() + \" \" + y->who()"
+    }
+   },
+   {
+    "text": "call y.who() twice",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Both calls use declared type B.",
+    "code": {
+     "java": "y.who() + \" \" + y.who()",
+     "cpp": "y->who() + \" \" + y->who()"
+    }
+   },
+   {
+    "text": "call y.me() then y.who()",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "me() returns b.",
+    "code": {
+     "java": "y.me() + \" \" + y.who()",
+     "cpp": "y->me() + \" \" + y->who()"
+    }
+   }
+  ],
+  "explanation": "A cast changes the static type, and with it the hidden method chosen."
+ },
+ {
+  "id": "shd-037",
+  "subconcepts": [
+   "hiding-uses-declared-type"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "x is declared as A and refers to a B object. Which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String me() { return \"a\"; }",
+     "        String call() { return who(); }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        @Override String me() { return \"b\"; }",
+     "        String call2() { return who(); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        A x = new B();",
+     "        B y = new B();",
+     "        System.out.println(x.who());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    std::string call() const { return who(); }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static std::string who() { return \"B\"; }",
+     "    std::string me() const override { return \"b\"; }",
+     "    std::string call2() const { return who(); }",
+     "};",
+     "int main() {",
+     "    B obj;",
+     "    A* x = &obj;",
+     "    B* y = &obj;",
+     "    (void) x;",
+     "    (void) y;",
+     "    std::cout << x->who() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Call A's who() through the class name",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(A.who());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << A::who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Call B's who() through the class name",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "x.who() binds to A's who().",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(B.who());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << B::who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Call me() through x",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "me() is an instance method and prints b.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(x.me());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << x->me() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Call who() through y",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "y is declared B.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(y.who());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << y->who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "x.who() is just A.who() written through a variable."
+ },
+ {
+  "id": "shd-038",
+  "subconcepts": [
+   "static-method-hiding"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String me() { return \"a\"; }",
+     "        String call() { return who(); }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        @Override String me() { return \"b\"; }",
+     "        String call2() { return who(); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        A x = new B();",
+     "        B y = new B();",
+     "        System.out.println(x.me() + y.call());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    std::string call() const { return who(); }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static std::string who() { return \"B\"; }",
+     "    std::string me() const override { return \"b\"; }",
+     "    std::string call2() const { return who(); }",
+     "};",
+     "int main() {",
+     "    B obj;",
+     "    A* x = &obj;",
+     "    B* y = &obj;",
+     "    (void) x;",
+     "    (void) y;",
+     "    std::cout << x->me() + y->call() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "y.me() followed by A's who()",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(y.me() + A.who());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << y->me() + A::who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "x.me() followed by y.call2()",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "call() is A's code, so it returns A's who(), while call2 returns B.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(x.me() + y.call2());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << x->me() + y->call2() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "A's who() followed by x.me()",
+    "misconception": "concept-confusion",
+    "whyWrong": "The order is me() first, then the static part.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(A.who() + x.me());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << A::who() + x->me() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "y.me() followed by B's who()",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "y.call() runs A's call(), which calls A's who().",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(y.me() + B.who());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << y->me() + B::who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "x.me() is b (overridden); y.call() runs A's code and so returns A."
+ },
+ {
+  "id": "shd-039",
+  "subconcepts": [
+   "hiding-uses-declared-type"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Three levels: A and B declare a static who() (\"A\" / \"B\"); C extends B and declares nothing. One C object is used through variables c (declared C), b (declared B) and a (declared A). Which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A { static String who() { return \"A\"; } }",
+     "    static class B extends A { static String who() { return \"B\"; } }",
+     "    static class C extends B { }",
+     "    public static void main(String[] args) {",
+     "        C c = new C();",
+     "        A a = c;",
+     "        B b = c;",
+     "        System.out.println(c.who() + a.who());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A { static std::string who() { return \"A\"; } };",
+     "struct B : A { static std::string who() { return \"B\"; } };",
+     "struct C : B { };",
+     "int main() {",
+     "    C obj;",
+     "    C* c = &obj;",
+     "    A* a = c;",
+     "    B* b = c;",
+     "    (void) a;",
+     "    (void) b;",
+     "    (void) c;",
+     "    std::cout << c->who() + a->who() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "static-method-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "B's who(), then A's who()",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { static String who() { return \"A\"; } }",
+      "    static class B extends A { static String who() { return \"B\"; } }",
+      "    static class C extends B { }",
+      "    public static void main(String[] args) {",
+      "        C c = new C();",
+      "        A a = c;",
+      "        B b = c;",
+      "        System.out.println(B.who() + A.who());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A { static std::string who() { return \"A\"; } };",
+      "struct B : A { static std::string who() { return \"B\"; } };",
+      "struct C : B { };",
+      "int main() {",
+      "    C obj;",
+      "    C* c = &obj;",
+      "    A* a = c;",
+      "    B* b = c;",
+      "    (void) a;",
+      "    (void) b;",
+      "    (void) c;",
+      "    std::cout << B::who() + A::who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "A's who() twice",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "C inherits the nearest who(), which is B's, so c.who() is B.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { static String who() { return \"A\"; } }",
+      "    static class B extends A { static String who() { return \"B\"; } }",
+      "    static class C extends B { }",
+      "    public static void main(String[] args) {",
+      "        C c = new C();",
+      "        A a = c;",
+      "        B b = c;",
+      "        System.out.println(A.who() + A.who());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A { static std::string who() { return \"A\"; } };",
+      "struct B : A { static std::string who() { return \"B\"; } };",
+      "struct C : B { };",
+      "int main() {",
+      "    C obj;",
+      "    C* c = &obj;",
+      "    A* a = c;",
+      "    B* b = c;",
+      "    (void) a;",
+      "    (void) b;",
+      "    (void) c;",
+      "    std::cout << A::who() + A::who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "B's who() twice",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "a is declared A, so a.who() is A's, whatever the object is.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { static String who() { return \"A\"; } }",
+      "    static class B extends A { static String who() { return \"B\"; } }",
+      "    static class C extends B { }",
+      "    public static void main(String[] args) {",
+      "        C c = new C();",
+      "        A a = c;",
+      "        B b = c;",
+      "        System.out.println(B.who() + B.who());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A { static std::string who() { return \"A\"; } };",
+      "struct B : A { static std::string who() { return \"B\"; } };",
+      "struct C : B { };",
+      "int main() {",
+      "    C obj;",
+      "    C* c = &obj;",
+      "    A* a = c;",
+      "    B* b = c;",
+      "    (void) a;",
+      "    (void) b;",
+      "    (void) c;",
+      "    std::cout << B::who() + B::who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "A's who(), then B's who()",
+    "misconception": "concept-confusion",
+    "whyWrong": "The order is c's call first (B), then a's (A).",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { static String who() { return \"A\"; } }",
+      "    static class B extends A { static String who() { return \"B\"; } }",
+      "    static class C extends B { }",
+      "    public static void main(String[] args) {",
+      "        C c = new C();",
+      "        A a = c;",
+      "        B b = c;",
+      "        System.out.println(A.who() + B.who());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A { static std::string who() { return \"A\"; } };",
+      "struct B : A { static std::string who() { return \"B\"; } };",
+      "struct C : B { };",
+      "int main() {",
+      "    C obj;",
+      "    C* c = &obj;",
+      "    A* a = c;",
+      "    B* b = c;",
+      "    (void) a;",
+      "    (void) b;",
+      "    (void) c;",
+      "    std::cout << A::who() + B::who() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "c.who() finds B's who() as the nearest declaration above C; a.who() is A's."
+ },
+ {
+  "id": "shd-040",
+  "subconcepts": [
+   "static-method-hiding",
+   "hiding-uses-declared-type"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        static String who() { return \"A\"; }",
+     "        String me() { return \"a\"; }",
+     "        String call() { return who(); }",
+     "    }",
+     "    static class B extends A {",
+     "        static String who() { return \"B\"; }",
+     "        @Override String me() { return \"b\"; }",
+     "        String call2() { return who(); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        A x = new B();",
+     "        B y = new B();",
+     "        System.out.println(x.call() + y.call2() + x.me());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "static-method-hiding"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "struct A {",
+     "    static std::string who() { return \"A\"; }",
+     "    virtual std::string me() const { return \"a\"; }",
+     "    std::string call() const { return who(); }",
+     "    virtual ~A() = default;",
+     "};",
+     "struct B : A {",
+     "    static std::string who() { return \"B\"; }",
+     "    std::string me() const override { return \"b\"; }",
+     "    std::string call2() const { return who(); }",
+     "};",
+     "int main() {",
+     "    B obj;",
+     "    A* x = &obj;",
+     "    B* y = &obj;",
+     "    (void) x;",
+     "    (void) y;",
+     "    std::cout << x->call() + y->call2() + x->me() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "static-method-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "A's who(), B's who(), then y.me()",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(A.who() + B.who() + y.me());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << A::who() + B::who() + y->me() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "y.call2() twice, then y.me()",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "x.call() runs A's code, which binds who() to A.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(y.call2() + y.call2() + y.me());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << y->call2() + y->call2() + y->me() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "x.call() twice, then x.me()",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "call2 is B's code, so its who() is B's.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(x.call() + x.call() + x.me());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << x->call() + x->call() + x->me() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "A's who(), B's who(), then a fresh A's me()",
+    "misconception": "dynamic-dispatch-ignored",
+    "whyWrong": "x.me() on a B object is b.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        static String who() { return \"A\"; }",
+      "        String me() { return \"a\"; }",
+      "        String call() { return who(); }",
+      "    }",
+      "    static class B extends A {",
+      "        static String who() { return \"B\"; }",
+      "        @Override String me() { return \"b\"; }",
+      "        String call2() { return who(); }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        A x = new B();",
+      "        B y = new B();",
+      "        System.out.println(A.who() + B.who() + new A().me());",
+      "    }",
+      "}"
+     ],
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "struct A {",
+      "    static std::string who() { return \"A\"; }",
+      "    virtual std::string me() const { return \"a\"; }",
+      "    std::string call() const { return who(); }",
+      "    virtual ~A() = default;",
+      "};",
+      "struct B : A {",
+      "    static std::string who() { return \"B\"; }",
+      "    std::string me() const override { return \"b\"; }",
+      "    std::string call2() const { return who(); }",
+      "};",
+      "int main() {",
+      "    B obj;",
+      "    A* x = &obj;",
+      "    B* y = &obj;",
+      "    (void) x;",
+      "    (void) y;",
+      "    std::cout << A::who() + B::who() + A().me() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Each unqualified who() belongs to the class whose code contains it; me() follows the object."
+ },
+ {
+  "id": "shd-041",
+  "subconcepts": [
+   "static-method-hiding"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Why does Java resolve a static method call such as obj.who() at compile time?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Static methods belong to the class, not to objects, so the compiler binds the call to the declared type of obj; the object (even null) is never consulted",
+    "correct": true
+   },
+   {
+    "text": "Because the JVM looks up the runtime class first",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "That is instance-method dispatch."
+   },
+   {
+    "text": "Because static methods are always final",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "Static methods can be hidden in subclasses; they are just not overridden."
+   },
+   {
+    "text": "Because obj must not be null",
+    "misconception": "concept-confusion",
+    "whyWrong": "Calling a static method through a null reference still works."
+   }
+  ],
+  "explanation": "Prefer ClassName.method() for static calls; it shows what is really called."
+ },
+ {
+  "id": "shd-042",
+  "subconcepts": [
+   "static-method-hiding",
+   "cannot-override-static-with-instance"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Which statement about hiding and overriding in Java and C++ is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Static methods (both languages) and C++ non-virtual member functions are HIDDEN: the declared type picks the version; only Java instance methods and C++ virtual functions are OVERRIDDEN and chosen by the object",
+    "correct": true
+   },
+   {
+    "text": "All methods with the same signature are overridden",
+    "misconception": "static-dispatch-dynamic",
+    "whyWrong": "Static methods and C++ non-virtual functions are not."
+   },
+   {
+    "text": "Hiding only happens in C++",
+    "misconception": "static-hiding-all-base",
+    "whyWrong": "Java static methods are hidden too."
+   },
+   {
+    "text": "A static method can override an instance method if the signature matches",
+    "misconception": "concept-confusion",
+    "whyWrong": "Java rejects that at compile time."
+   }
+  ],
+  "explanation": "Override = runtime choice by the object; hide = compile-time choice by the declared type."
+ }
+]
