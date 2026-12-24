@@ -1,0 +1,2243 @@
+[
+ {
+  "id": "sfc-020",
+  "subconcepts": [
+   "final-reference-mutable-object"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "A name that can never be re-bound refers to a list (Java: a final reference; C++: a const pointer, std::vector<int>* const; Python: the list stored inside a tuple). A second name aliases the same list. The list is changed through both names. What is printed (the list, then | and its size)?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        final List<Integer> a = new ArrayList<>(List.of(1, 2));",
+     "        List<Integer> b = a;",
+     "        b.add(3);",
+     "        a.set(0, 9);",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int v : a) o.append(v).append(' ');",
+     "        System.out.println(o + \"| \" + b.size());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "final-reference-mutable-object"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "int main() {",
+     "    std::vector<int> v = {1, 2};",
+     "    std::vector<int>* const a = &v;",
+     "    std::vector<int>* b = a;",
+     "    b->push_back(3);",
+     "    (*a)[0] = 9;",
+     "    for (int x : *a) std::cout << x << ' ';",
+     "    std::cout << \"| \" << b->size() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "final-reference-mutable-object"
+    }
+   },
+   "python": {
+    "code": [
+     "t = ([1, 2],)",
+     "b = t[0]",
+     "b.append(3)",
+     "t[0][0] = 9",
+     "print(*t[0], '|', len(b))"
+    ],
+    "lineTags": {
+     "3": "final-reference-mutable-object"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "9 2 3 | 3",
+    "correct": true
+   },
+   {
+    "text": "1 2 | 2",
+    "misconception": "final-means-immutable",
+    "whyWrong": "final / const pointer / the tuple only fix WHICH list the name refers to; the list itself can still change."
+   },
+   {
+    "text": "9 2 | 2",
+    "misconception": "final-means-immutable",
+    "whyWrong": "b is the same list, so b.add(3) changes it too."
+   },
+   {
+    "text": "1 2 3 | 3",
+    "misconception": "final-blocks-mutator",
+    "whyWrong": "Setting element 0 through the fixed name is allowed: only re-binding the name is blocked."
+   }
+  ],
+  "explanation": "One list, two names, both mutating it: 9 2 3 | 3."
+ },
+ {
+  "id": "sfc-021",
+  "subconcepts": [
+   "final-reference-mutable-object"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "A text buffer is reached through a name that cannot be re-bound (Java final StringBuilder; C++ std::string* const; Python a list inside a tuple). Characters are appended twice. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        final StringBuilder sb = new StringBuilder(\"a\");",
+     "        sb.append(\"b\");",
+     "        sb.append(\"c\");",
+     "        System.out.println(sb);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "final-reference-mutable-object"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "int main() {",
+     "    std::string s = \"a\";",
+     "    std::string* const p = &s;",
+     "    *p += \"b\";",
+     "    *p += \"c\";",
+     "    std::cout << *p << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "final-reference-mutable-object"
+    }
+   },
+   "python": {
+    "code": [
+     "box = (['a'],)",
+     "box[0].append('b')",
+     "box[0].append('c')",
+     "print(''.join(box[0]))"
+    ],
+    "lineTags": {
+     "2": "final-reference-mutable-object"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "abc",
+    "correct": true
+   },
+   {
+    "text": "a",
+    "misconception": "final-means-immutable",
+    "whyWrong": "The fixed name still allows changing the object it refers to."
+   },
+   {
+    "text": "ab",
+    "misconception": "final-means-immutable",
+    "whyWrong": "Both appends happen."
+   },
+   {
+    "text": "cba",
+    "misconception": "concept-confusion",
+    "whyWrong": "Appending adds at the END."
+   }
+  ],
+  "explanation": "A fixed reference to a mutable object: abc."
+ },
+ {
+  "id": "sfc-022",
+  "subconcepts": [
+   "final-reference-mutable-object"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "A Box whose items field cannot be re-bound (Java final field; Python frozen dataclass) is shared by two variables. Items are added through both. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class Box { final List<Integer> items = new ArrayList<>(); }",
+     "    public static void main(String[] args) {",
+     "        Box x = new Box();",
+     "        Box y = x;",
+     "        x.items.add(1);",
+     "        y.items.add(2);",
+     "        System.out.println(x.items + \" \" + (x == y));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "final-reference-mutable-object"
+    }
+   },
+   "python": {
+    "code": [
+     "from dataclasses import dataclass, field",
+     "",
+     "",
+     "@dataclass(frozen=True)",
+     "class Box:",
+     "    items: list = field(default_factory=list)",
+     "",
+     "",
+     "x = Box()",
+     "y = x",
+     "x.items.append(1)",
+     "y.items.append(2)",
+     "print(x.items, str(x is y).lower())"
+    ],
+    "lineTags": {
+     "11": "final-reference-mutable-object"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[1, 2] true",
+    "correct": true
+   },
+   {
+    "text": "[1] true",
+    "misconception": "final-means-immutable",
+    "whyWrong": "y refers to the same Box, so its add goes into the same list."
+   },
+   {
+    "text": "[] true",
+    "misconception": "final-blocks-mutator",
+    "whyWrong": "final / frozen block re-binding the field, not changing the list in it."
+   },
+   {
+    "text": "[1, 2] false",
+    "misconception": "concept-confusion",
+    "whyWrong": "y = x copies the reference: both names refer to one object."
+   }
+  ],
+  "explanation": "One Box, one list: [1, 2] true."
+ },
+ {
+  "id": "sfc-023",
+  "subconcepts": [
+   "cpp-const-member-function"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "C++: get() is a const member function that still counts its calls in a mutable member. What does the program print (value, then reads)?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Meter {",
+     "    int value = 0;",
+     "    mutable int reads = 0;",
+     "    int get() const { reads++; return value; }",
+     "    void add(int d) { value += d; }",
+     "};",
+     "int main() {",
+     "    Meter m;",
+     "    m.add(5);",
+     "    const Meter& r = m;",
+     "    int a = r.get();",
+     "    m.add(2);",
+     "    int b = r.get() + r.get();",
+     "    std::cout << a << \" \" << b << \" \" << m.reads << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "cpp-const-member-function"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 14 3",
+    "correct": true
+   },
+   {
+    "text": "5 10 3",
+    "misconception": "const-method-mutates",
+    "whyWrong": "r is a reference to m, so after m.add(2) r.get() sees 7: b = 14."
+   },
+   {
+    "text": "5 14 0",
+    "misconception": "const-method-mutates",
+    "whyWrong": "mutable members CAN change inside const member functions: reads counts every call."
+   },
+   {
+    "text": "5 14 1",
+    "misconception": "const-method-mutates",
+    "whyWrong": "Each of the three calls increments reads."
+   }
+  ],
+  "explanation": "const promises not to change the observable state; mutable members are exempt: 5 14 3."
+ },
+ {
+  "id": "sfc-024",
+  "subconcepts": [
+   "final-variable"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "A counter that cannot itself be re-bound is captured by a function (Java: a final one-element array captured by a lambda; Python: a list captured by a closure). The function runs three times. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        final int[] box = {0};",
+     "        Runnable inc = () -> box[0]++;",
+     "        inc.run();",
+     "        inc.run();",
+     "        inc.run();",
+     "        System.out.println(box[0] + \" \" + box.length);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "final-variable"
+    }
+   },
+   "python": {
+    "code": [
+     "box = [0]",
+     "",
+     "",
+     "def inc():",
+     "    box[0] += 1",
+     "",
+     "",
+     "inc()",
+     "inc()",
+     "inc()",
+     "print(box[0], len(box))"
+    ],
+    "lineTags": {
+     "5": "final-variable"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 1",
+    "correct": true
+   },
+   {
+    "text": "0 1",
+    "misconception": "final-means-immutable",
+    "whyWrong": "The array (list) is the same object each time; its element CAN change."
+   },
+   {
+    "text": "1 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every call increments the same element."
+   },
+   {
+    "text": "3 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "Incrementing an element does not add elements."
+   }
+  ],
+  "explanation": "Captured names must not be re-bound, but the object they hold can change: 3 1."
+ },
+ {
+  "id": "sfc-025",
+  "subconcepts": [
+   "final-reference-mutable-object"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Account's list is private (Java: also final). Callers must not be able to change it, so the program should print [1, 2], but prints [1, 2, 99]. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class Account {",
+     "        private final List<Integer> data = new ArrayList<>(List.of(1, 2));",
+     "        List<Integer> items() { return data; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Account a = new Account();",
+     "        List<Integer> view = a.items();",
+     "        view.add(99);",
+     "        System.out.println(a.items());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "final-reference-mutable-object"
+    },
+    "bugLine": 6
+   },
+   "python": {
+    "code": [
+     "class Account:",
+     "    def __init__(self):",
+     "        self._data = [1, 2]",
+     "",
+     "    def items(self):",
+     "        return self._data",
+     "",
+     "",
+     "a = Account()",
+     "view = a.items()",
+     "view.append(99)",
+     "print(a.items())"
+    ],
+    "lineTags": {
+     "11": "final-reference-mutable-object"
+    },
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "[1, 2]",
+   "fixed": {
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class Account {",
+     "        private final List<Integer> data = new ArrayList<>(List.of(1, 2));",
+     "        List<Integer> items() { return new ArrayList<>(data); }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Account a = new Account();",
+     "        List<Integer> view = a.items();",
+     "        view.add(99);",
+     "        System.out.println(a.items());",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "class Account:",
+     "    def __init__(self):",
+     "        self._data = [1, 2]",
+     "",
+     "    def items(self):",
+     "        return list(self._data)",
+     "",
+     "",
+     "a = Account()",
+     "view = a.items()",
+     "view.append(99)",
+     "print(a.items())"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "items() hands out the internal list itself, so the caller's view IS the account's data; it must return a copy",
+    "correct": true
+   },
+   {
+    "text": "data must also be declared static",
+    "misconception": "final-means-immutable",
+    "whyWrong": "static would share one list between all accounts, not protect it."
+   },
+   {
+    "text": "final makes the list read-only, so add should have failed",
+    "misconception": "final-means-immutable",
+    "whyWrong": "final only stops data from being re-assigned."
+   },
+   {
+    "text": "view.add must be view.set",
+    "misconception": "final-blocks-mutator",
+    "whyWrong": "Any change through the shared reference leaks into the account."
+   }
+  ],
+  "explanation": "final / private protect the reference, not the object: return copies (or an unmodifiable view)."
+ },
+ {
+  "id": "sfc-026",
+  "subconcepts": [
+   "final-reference-mutable-object"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "snapshot should keep the two items present before \"c\" is added, printing 2 3, but the program prints 3 3. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        List<String> data = new ArrayList<>(List.of(\"a\", \"b\"));",
+     "        final List<String> snapshot = data;",
+     "        data.add(\"c\");",
+     "        System.out.println(snapshot.size() + \" \" + data.size());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "final-reference-mutable-object"
+    },
+    "bugLine": 6
+   },
+   "python": {
+    "code": [
+     "data = ['a', 'b']",
+     "snapshot = data",
+     "data.append('c')",
+     "print(len(snapshot), len(data))"
+    ],
+    "lineTags": {
+     "3": "final-reference-mutable-object"
+    },
+    "bugLine": 2
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "int main() {",
+     "    std::vector<std::string> data = {\"a\", \"b\"};",
+     "    const std::vector<std::string>& snapshot = data;",
+     "    data.push_back(\"c\");",
+     "    std::cout << snapshot.size() << \" \" << data.size() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "final-reference-mutable-object"
+    },
+    "bugLine": 7
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "2 3",
+   "fixed": {
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        List<String> data = new ArrayList<>(List.of(\"a\", \"b\"));",
+     "        final List<String> snapshot = new ArrayList<>(data);",
+     "        data.add(\"c\");",
+     "        System.out.println(snapshot.size() + \" \" + data.size());",
+     "    }",
+     "}"
+    ],
+    "python": [
+     "data = ['a', 'b']",
+     "snapshot = tuple(data)",
+     "data.append('c')",
+     "print(len(snapshot), len(data))"
+    ],
+    "cpp": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "int main() {",
+     "    std::vector<std::string> data = {\"a\", \"b\"};",
+     "    const std::vector<std::string> snapshot = data;",
+     "    data.push_back(\"c\");",
+     "    std::cout << snapshot.size() << \" \" << data.size() << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "snapshot is just another name for data (a final reference / const reference / plain alias), so it sees the later change; a snapshot must be a COPY",
+    "correct": true
+   },
+   {
+    "text": "final / const should have frozen the list",
+    "misconception": "final-means-immutable",
+    "whyWrong": "They only stop the name itself from changing, or (C++ const&) stop changes THROUGH that name."
+   },
+   {
+    "text": "data must be declared final too",
+    "misconception": "final-blocks-mutator",
+    "whyWrong": "That would not stop add from changing the list."
+   },
+   {
+    "text": "size() is computed before the add",
+    "misconception": "concept-confusion",
+    "whyWrong": "Both sizes are printed after the add."
+   }
+  ],
+  "explanation": "Copy to snapshot; alias to share."
+ },
+ {
+  "id": "sfc-027",
+  "subconcepts": [
+   "final-reference-mutable-object"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "sorted_copy must leave the caller's data alone, so the program should print 3 1 2 | 1 2 3, but prints 1 2 3 | 1 2 3. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::vector<int> sortedCopy(std::vector<int>& w) {",
+     "    std::sort(w.begin(), w.end());",
+     "    return w;",
+     "}",
+     "int main() {",
+     "    std::vector<int> v = {3, 1, 2};",
+     "    std::vector<int> s = sortedCopy(v);",
+     "    for (int x : v) std::cout << x << ' ';",
+     "    std::cout << \"| \";",
+     "    for (int x : s) std::cout << x << ' ';",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "final-reference-mutable-object"
+    },
+    "bugLine": 5
+   },
+   "python": {
+    "code": [
+     "def sorted_copy(w):",
+     "    w.sort(); return w",
+     "",
+     "",
+     "v = [3, 1, 2]",
+     "s = sorted_copy(v)",
+     "print(*v, '|', *s)"
+    ],
+    "lineTags": {
+     "5": "final-reference-mutable-object"
+    },
+    "bugLine": 2
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "3 1 2 | 1 2 3",
+   "fixed": {
+    "cpp": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "std::vector<int> sortedCopy(std::vector<int> w) {",
+     "    std::sort(w.begin(), w.end());",
+     "    return w;",
+     "}",
+     "int main() {",
+     "    std::vector<int> v = {3, 1, 2};",
+     "    std::vector<int> s = sortedCopy(v);",
+     "    for (int x : v) std::cout << x << ' ';",
+     "    std::cout << \"| \";",
+     "    for (int x : s) std::cout << x << ' ';",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "python": [
+     "def sorted_copy(w):",
+     "    return sorted(w)",
+     "",
+     "",
+     "v = [3, 1, 2]",
+     "s = sorted_copy(v)",
+     "print(*v, '|', *s)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The function sorts the caller's own list (C++: taken by non-const reference; Python: list.sort() in place) instead of a copy",
+    "correct": true
+   },
+   {
+    "text": "v must be declared const",
+    "misconception": "const-method-mutates",
+    "whyWrong": "Then the C++ call would not even compile with a non-const reference, and Python has no const."
+   },
+   {
+    "text": "The function must return void",
+    "misconception": "concept-confusion",
+    "whyWrong": "Returning the result is fine; sorting in place is the problem."
+   },
+   {
+    "text": "std::sort / sorted is unstable",
+    "misconception": "concept-confusion",
+    "whyWrong": "Stability does not matter for distinct integers."
+   }
+  ],
+  "explanation": "Take a copy (C++: by value; Python: sorted()) when the caller's data must not change."
+ },
+ {
+  "id": "sfc-028",
+  "subconcepts": [
+   "final-variable",
+   "final-reference-mutable-object"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Each cart should have its own items, so the program should print 1 1, but prints 2 2. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class Cart {",
+     "        static final List<String> items = new ArrayList<>();",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Cart a = new Cart(), b = new Cart();",
+     "        a.items.add(\"pen\");",
+     "        b.items.add(\"ink\");",
+     "        System.out.println(a.items.size() + \" \" + b.items.size());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "final-reference-mutable-object"
+    },
+    "bugLine": 5
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Cart {",
+     "    inline static std::vector<std::string> items;",
+     "};",
+     "int main() {",
+     "    Cart a, b;",
+     "    a.items.push_back(\"pen\");",
+     "    b.items.push_back(\"ink\");",
+     "    std::cout << a.items.size() << \" \" << b.items.size() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "final-reference-mutable-object"
+    },
+    "bugLine": 6
+   },
+   "python": {
+    "code": [
+     "class Cart:",
+     "    SHARED = []",
+     "",
+     "    def __init__(self):",
+     "        self.items = Cart.SHARED",
+     "",
+     "",
+     "a, b = Cart(), Cart()",
+     "a.items.append('pen')",
+     "b.items.append('ink')",
+     "print(len(a.items), len(b.items))"
+    ],
+    "lineTags": {
+     "9": "final-reference-mutable-object"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 1",
+   "fixed": {
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class Cart {",
+     "        final List<String> items = new ArrayList<>();",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        Cart a = new Cart(), b = new Cart();",
+     "        a.items.add(\"pen\");",
+     "        b.items.add(\"ink\");",
+     "        System.out.println(a.items.size() + \" \" + b.items.size());",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Cart {",
+     "    std::vector<std::string> items;",
+     "};",
+     "int main() {",
+     "    Cart a, b;",
+     "    a.items.push_back(\"pen\");",
+     "    b.items.push_back(\"ink\");",
+     "    std::cout << a.items.size() << \" \" << b.items.size() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "python": [
+     "class Cart:",
+     "    SHARED = []",
+     "",
+     "    def __init__(self):",
+     "        self.items = []",
+     "",
+     "",
+     "a, b = Cart(), Cart()",
+     "a.items.append('pen')",
+     "b.items.append('ink')",
+     "print(len(a.items), len(b.items))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "items belongs to the CLASS (static / one shared list), so both carts add to the same list; it must be a per-object field",
+    "correct": true
+   },
+   {
+    "text": "final makes the list read-only, so both adds fail",
+    "misconception": "final-means-immutable",
+    "whyWrong": "final only fixes the reference."
+   },
+   {
+    "text": "The two carts are the same object",
+    "misconception": "concept-confusion",
+    "whyWrong": "Two objects are created, but they share one static list."
+   },
+   {
+    "text": "size() counts all carts ever created",
+    "misconception": "concept-confusion",
+    "whyWrong": "size() counts items in the list, which is shared here."
+   }
+  ],
+  "explanation": "static (class-level) state is shared by every instance, final or not."
+ },
+ {
+  "id": "sfc-029",
+  "subconcepts": [
+   "final-class"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "A class is declared final (Java final class, C++ struct … final) and another class tries to extend it. What happens when the program is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static final class Base { String name() { return \"base\"; } }",
+     "    static class Pro extends Base { }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Pro().name());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "final-class"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Base final { std::string name() const { return \"base\"; } };",
+     "struct Pro : Base { };",
+     "int main() {",
+     "    std::cout << Pro().name() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "final-class"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints base",
+    "misconception": "final-blocks-mutator",
+    "whyWrong": "A final class cannot have subclasses; the compiler rejects Pro."
+   },
+   {
+    "text": "Compile error: cannot inherit from a final class",
+    "correct": true
+   },
+   {
+    "text": "Runtime error when Pro is first created",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The rule is checked at compile time."
+   }
+  ],
+  "explanation": "final on a class forbids subclassing in both Java and C++."
+ },
+ {
+  "id": "sfc-030",
+  "subconcepts": [
+   "final-class"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "Python: a class is decorated with typing.final and then subclassed. What happens when this program is run?",
+  "variants": {
+   "python": {
+    "code": [
+     "from typing import final",
+     "",
+     "",
+     "@final",
+     "class Base:",
+     "    def name(self):",
+     "        return 'base'",
+     "",
+     "",
+     "class Pro(Base):",
+     "    pass",
+     "",
+     "",
+     "print(Pro().name())"
+    ],
+    "lineTags": {
+     "4": "final-class"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "runtime_error",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints base",
+    "correct": true
+   },
+   {
+    "text": "TypeError: Base cannot be subclassed",
+    "misconception": "final-blocks-mutator",
+    "whyWrong": "typing.final is only a hint for type checkers such as mypy; Python itself does not enforce it."
+   },
+   {
+    "text": "SyntaxError before anything runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "@final is ordinary decorator syntax."
+   }
+  ],
+  "explanation": "Python has no enforced final: typing.final and Final are checked by static tools only."
+ },
+ {
+  "id": "sfc-031",
+  "subconcepts": [
+   "final-variable"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Java: which declaration of the constant MAX compiles, so that the program prints 20?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    // constant declaration goes here",
+     "    public static void main(String[] args) {",
+     "        System.out.println(MAX * 2);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "final-variable"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "static final int MAX = 10;",
+    "correct": true,
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    static final int MAX = 10;",
+      "    public static void main(String[] args) {",
+      "        System.out.println(MAX * 2);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static const int MAX = 10;",
+    "misconception": "concept-confusion",
+    "whyWrong": "const is reserved in Java but cannot be used; Java uses final.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    static const int MAX = 10;",
+      "    public static void main(String[] args) {",
+      "        System.out.println(MAX * 2);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static final int MAX;",
+    "misconception": "concept-confusion",
+    "whyWrong": "A static final field must be given a value (here or in a static initialiser).",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    static final int MAX;",
+      "    public static void main(String[] args) {",
+      "        System.out.println(MAX * 2);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "static int final MAX = 10;",
+    "misconception": "concept-confusion",
+    "whyWrong": "Modifiers come before the type: static final int.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    static int final MAX = 10;",
+      "    public static void main(String[] args) {",
+      "        System.out.println(MAX * 2);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Java constants: static final, with a value."
+ },
+ {
+  "id": "sfc-032",
+  "subconcepts": [
+   "const-pointer-vs-pointer-to-const"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "C++: the pointer must be re-pointable but must not be used to change what it points to. Which declaration compiles, so that the program prints 2?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "int main() {",
+     "    int x = 1;",
+     "    // pointer declaration goes here",
+     "    int y = 2;",
+     "    p = &y;",
+     "    std::cout << *p << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "const-pointer-vs-pointer-to-const"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "const int* p = &x;",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <algorithm>",
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "int main() {",
+      "    int x = 1;",
+      "    const int* p = &x;",
+      "    int y = 2;",
+      "    p = &y;",
+      "    std::cout << *p << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int* const p = &x;",
+    "misconception": "const-pointer-confused",
+    "whyWrong": "A const pointer cannot be re-pointed: p = &y fails.",
+    "code": {
+     "cpp": [
+      "#include <algorithm>",
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "int main() {",
+      "    int x = 1;",
+      "    int* const p = &x;",
+      "    int y = 2;",
+      "    p = &y;",
+      "    std::cout << *p << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "const int* const p = &x;",
+    "misconception": "const-pointer-confused",
+    "whyWrong": "That pointer can be neither re-pointed nor written through.",
+    "code": {
+     "cpp": [
+      "#include <algorithm>",
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "int main() {",
+      "    int x = 1;",
+      "    const int* const p = &x;",
+      "    int y = 2;",
+      "    p = &y;",
+      "    std::cout << *p << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int& const p = x;",
+    "misconception": "const-pointer-confused",
+    "whyWrong": "References cannot be const-qualified like that, and cannot be re-seated.",
+    "code": {
+     "cpp": [
+      "#include <algorithm>",
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "int main() {",
+      "    int x = 1;",
+      "    int& const p = x;",
+      "    int y = 2;",
+      "    p = &y;",
+      "    std::cout << *p << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Read right to left: const int* p is a pointer to const int."
+ },
+ {
+  "id": "sfc-033",
+  "subconcepts": [
+   "cpp-const-member-function"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "C++: m is a const object. Which member function compiles and makes the program print 7?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Meter {",
+     "    int v;",
+     "    // member function goes here",
+     "};",
+     "int main() {",
+     "    const Meter m{7};",
+     "    std::cout << m.get() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "cpp-const-member-function"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "int get() const { return v; }",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <algorithm>",
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "struct Meter {",
+      "    int v;",
+      "    int get() const { return v; }",
+      "};",
+      "int main() {",
+      "    const Meter m{7};",
+      "    std::cout << m.get() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "const int get() { return v; }",
+    "misconception": "const-method-mutates",
+    "whyWrong": "That returns a const int but is itself NOT a const member function, so a const object cannot call it.",
+    "code": {
+     "cpp": [
+      "#include <algorithm>",
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "struct Meter {",
+      "    int v;",
+      "    const int get() { return v; }",
+      "};",
+      "int main() {",
+      "    const Meter m{7};",
+      "    std::cout << m.get() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int get() { return v; } const",
+    "misconception": "const-method-mutates",
+    "whyWrong": "const goes before the body, after the parameter list.",
+    "code": {
+     "cpp": [
+      "#include <algorithm>",
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "struct Meter {",
+      "    int v;",
+      "    int get() { return v; } const",
+      "};",
+      "int main() {",
+      "    const Meter m{7};",
+      "    std::cout << m.get() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int get() const { return v++; }",
+    "misconception": "const-method-mutates",
+    "whyWrong": "A const member function cannot modify v.",
+    "code": {
+     "cpp": [
+      "#include <algorithm>",
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "struct Meter {",
+      "    int v;",
+      "    int get() const { return v++; }",
+      "};",
+      "int main() {",
+      "    const Meter m{7};",
+      "    std::cout << m.get() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Only const member functions can be called on const objects."
+ },
+ {
+  "id": "sfc-034",
+  "subconcepts": [
+   "final-variable"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Java: which method compiles, keeps its parameter final, and makes the program print 8?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static // method goes here",
+     "    public static void main(String[] args) {",
+     "        System.out.println(twice(4));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "final-variable"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "int twice(final int x) { return x * 2; }",
+    "correct": true,
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    static int twice(final int x) { return x * 2; }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(twice(4));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int twice(final int x) { x *= 2; return x; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "A final parameter cannot be assigned.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    static int twice(final int x) { x *= 2; return x; }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(twice(4));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int twice(int final x) { return x * 2; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "final goes before the type.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    static int twice(int final x) { return x * 2; }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(twice(4));",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int twice(const int x) { return x * 2; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "Java has no const parameters.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    static int twice(const int x) { return x * 2; }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(twice(4));",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "final parameters may be read but not re-assigned."
+ },
+ {
+  "id": "sfc-035",
+  "subconcepts": [
+   "final-reference-mutable-object"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "The name a cannot be re-bound (Java final; C++ const pointer). Which statement makes the program print 3?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        final List<Integer> a = new ArrayList<>(List.of(1, 2));",
+     "        /*__BLANK__*/",
+     "        System.out.println(a.size());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "final-reference-mutable-object"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "int main() {",
+     "    std::vector<int> v = {1, 2};",
+     "    std::vector<int>* const a = &v;",
+     "    /*__BLANK__*/",
+     "    std::cout << a->size() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "final-reference-mutable-object"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "3"
+  },
+  "options": [
+   {
+    "text": "add an element through a",
+    "correct": true,
+    "code": {
+     "java": "a.add(3);",
+     "cpp": "a->push_back(3);"
+    }
+   },
+   {
+    "text": "re-bind a to a new 3-element list",
+    "misconception": "final-blocks-mutator",
+    "whyWrong": "Re-binding a final reference / const pointer does not compile.",
+    "code": {
+     "java": "a = new ArrayList<>(List.of(1, 2, 3));",
+     "cpp": "a = new std::vector<int>{1, 2, 3};"
+    }
+   },
+   {
+    "text": "add to a copy of the list",
+    "misconception": "concept-confusion",
+    "whyWrong": "The copy grows; the original stays at 2.",
+    "code": {
+     "java": "List<Integer> b = new ArrayList<>(a); b.add(3);",
+     "cpp": "std::vector<int> b = *a; b.push_back(3);"
+    }
+   },
+   {
+    "text": "remove an element through a",
+    "misconception": "concept-confusion",
+    "whyWrong": "Removing makes the size 1.",
+    "code": {
+     "java": "a.remove(0);",
+     "cpp": "a->pop_back();"
+    }
+   }
+  ],
+  "explanation": "Fixed reference, mutable object: change it through a."
+ },
+ {
+  "id": "sfc-036",
+  "subconcepts": [
+   "final-variable"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Which value for config makes the attempted change fail, so that the program prints locked [1, 2]?",
+  "variants": {
+   "python": {
+    "code": [
+     "config = /*__BLANK__*/",
+     "try:",
+     "    config[0] = 9",
+     "except TypeError:",
+     "    print('locked', end=' ')",
+     "print(list(config))"
+    ],
+    "lineTags": {
+     "3": "final-variable"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        List<Integer> config = /*__BLANK__*/;",
+     "        try { config.set(0, 9); } catch (UnsupportedOperationException e) { System.out.print(\"locked \"); }",
+     "        System.out.println(config);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "final-variable"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "locked [1, 2]"
+  },
+  "options": [
+   {
+    "text": "an immutable sequence",
+    "correct": true,
+    "code": {
+     "python": "(1, 2)",
+     "java": "List.of(1, 2)"
+    }
+   },
+   {
+    "text": "a mutable list",
+    "misconception": "final-means-immutable",
+    "whyWrong": "A list accepts the change: [9, 2].",
+    "code": {
+     "python": "[1, 2]",
+     "java": "new ArrayList<>(List.of(1, 2))"
+    }
+   },
+   {
+    "text": "a fixed-size list view / a list built from a tuple",
+    "misconception": "final-means-immutable",
+    "whyWrong": "Elements can still be replaced: [9, 2].",
+    "code": {
+     "python": "list((1, 2))",
+     "java": "Arrays.asList(1, 2)"
+    }
+   },
+   {
+    "text": "a linked list",
+    "misconception": "final-means-immutable",
+    "whyWrong": "Mutable again: [9, 2].",
+    "code": {
+     "python": "[1] + [2]",
+     "java": "new LinkedList<>(List.of(1, 2))"
+    }
+   }
+  ],
+  "explanation": "To make the DATA unchangeable you need an immutable object (tuple, List.of), not just a fixed name."
+ },
+ {
+  "id": "sfc-037",
+  "subconcepts": [
+   "cpp-const-member-function"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "C++: get() is const but must count its calls. Which member declaration makes the program print 4 3?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "struct Meter {",
+     "    int value = 4;",
+     "    /*__BLANK__*/",
+     "    int get() const { hits++; return value; }",
+     "};",
+     "int main() {",
+     "    const Meter m{};",
+     "    m.get();",
+     "    m.get();",
+     "    std::cout << m.get() << \" \" << m.hits << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "cpp-const-member-function"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "4 3"
+  },
+  "options": [
+   {
+    "text": "mutable int hits = 0;",
+    "correct": true,
+    "code": {
+     "cpp": "mutable int hits = 0;"
+    }
+   },
+   {
+    "text": "int hits = 0;",
+    "misconception": "const-method-mutates",
+    "whyWrong": "A const member function cannot change an ordinary member.",
+    "code": {
+     "cpp": "int hits = 0;"
+    }
+   },
+   {
+    "text": "const int hits = 0;",
+    "misconception": "const-method-mutates",
+    "whyWrong": "A const member can never change.",
+    "code": {
+     "cpp": "const int hits = 0;"
+    }
+   },
+   {
+    "text": "mutable int hits = 1;",
+    "misconception": "const-method-mutates",
+    "whyWrong": "Starting at 1 gives 4 after three calls.",
+    "code": {
+     "cpp": "mutable int hits = 1;"
+    }
+   }
+  ],
+  "explanation": "mutable exempts a member from const, typically for caches and counters."
+ },
+ {
+  "id": "sfc-038",
+  "subconcepts": [
+   "final-variable"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Python: each function in fs should remember the value of i at the time it was created, so that the program prints 0 1 2. Which lambda completes the loop?",
+  "variants": {
+   "python": {
+    "code": [
+     "fs = []",
+     "for i in range(3):",
+     "    fs.append(/*__BLANK__*/)",
+     "print(*[f() for f in fs])"
+    ],
+    "lineTags": {
+     "2": "final-variable"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "0 1 2"
+  },
+  "options": [
+   {
+    "text": "lambda i=i: i",
+    "correct": true,
+    "code": {
+     "python": "lambda i=i: i"
+    }
+   },
+   {
+    "text": "lambda: i",
+    "misconception": "concept-confusion",
+    "whyWrong": "The lambda reads i when CALLED, after the loop: 2 2 2.",
+    "code": {
+     "python": "lambda: i"
+    }
+   },
+   {
+    "text": "lambda: [i][0]",
+    "misconception": "concept-confusion",
+    "whyWrong": "Still reads the loop variable at call time: 2 2 2.",
+    "code": {
+     "python": "lambda: [i][0]"
+    }
+   },
+   {
+    "text": "lambda: i - 2 + 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "Still late-bound: 2 2 2.",
+    "code": {
+     "python": "lambda: i - 2 + 2"
+    }
+   }
+  ],
+  "explanation": "A default argument fixes the value when the function is created (Java's lambdas require captured variables to be effectively final for the same reason)."
+ },
+ {
+  "id": "sfc-039",
+  "subconcepts": [
+   "final-reference-mutable-object"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        final List<Integer> a = new ArrayList<>(List.of(1, 2));",
+     "        a.add(3);",
+     "        System.out.println(a);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "final-reference-mutable-object"
+    }
+   },
+   "python": {
+    "code": [
+     "from typing import Final",
+     "",
+     "A: Final = [1, 2]",
+     "A.append(3)",
+     "print(A)"
+    ],
+    "lineTags": {
+     "4": "final-reference-mutable-object"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "The same without final",
+    "correct": true,
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        List<Integer> a = new ArrayList<>(List.of(1, 2));",
+      "        a.add(3);",
+      "        System.out.println(a);",
+      "    }",
+      "}"
+     ],
+     "python": [
+      "A = [1, 2]",
+      "A.append(3)",
+      "print(A)"
+     ]
+    }
+   },
+   {
+    "text": "Without the append",
+    "misconception": "final-blocks-mutator",
+    "whyWrong": "final does not stop the append, so the original prints three elements.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        final List<Integer> a = new ArrayList<>(List.of(1, 2));",
+      "        System.out.println(a);",
+      "    }",
+      "}"
+     ],
+     "python": [
+      "A = [1, 2]",
+      "print(A)"
+     ]
+    }
+   },
+   {
+    "text": "Appending to a copy",
+    "misconception": "final-means-immutable",
+    "whyWrong": "The original changes the list itself.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        final List<Integer> a = new ArrayList<>(List.of(1, 2));",
+      "        List<Integer> b = new ArrayList<>(a);",
+      "        b.add(3);",
+      "        System.out.println(a);",
+      "    }",
+      "}"
+     ],
+     "python": [
+      "A = [1, 2]",
+      "B = list(A)",
+      "B.append(3)",
+      "print(A)"
+     ]
+    }
+   },
+   {
+    "text": "Inserting at the front",
+    "misconception": "concept-confusion",
+    "whyWrong": "add / append put 3 at the end.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    public static void main(String[] args) {",
+      "        final List<Integer> a = new ArrayList<>(List.of(1, 2));",
+      "        a.add(0, 3);",
+      "        System.out.println(a);",
+      "    }",
+      "}"
+     ],
+     "python": [
+      "A = [1, 2]",
+      "A.insert(0, 3)",
+      "print(A)"
+     ]
+    }
+   }
+  ],
+  "explanation": "final (and Python's Final hint) change nothing at run time for a list that is only mutated."
+ },
+ {
+  "id": "sfc-040",
+  "subconcepts": [
+   "const-pointer-vs-pointer-to-const"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "C++: which program prints the same as this one?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "int main() {",
+     "    int x = 1, y = 2;",
+     "    const int* p = &x;",
+     "    p = &y;",
+     "    std::cout << *p << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "const-pointer-vs-pointer-to-const"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "int const* p, re-pointed to y",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <algorithm>",
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "int main() {",
+      "    int x = 1, y = 2;",
+      "    int const* p = &x;",
+      "    p = &y;",
+      "    std::cout << *p << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "const int* p, never re-pointed",
+    "misconception": "const-pointer-confused",
+    "whyWrong": "Re-pointing a pointer-to-const is allowed, so the original prints y.",
+    "code": {
+     "cpp": [
+      "#include <algorithm>",
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "int main() {",
+      "    int x = 1, y = 2;",
+      "    const int* p = &x;",
+      "    (void) y;",
+      "    std::cout << *p << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "re-pointed to y, then y changed to 7",
+    "misconception": "const-pointer-confused",
+    "whyWrong": "const int* stops changes THROUGH p; y itself can still change.",
+    "code": {
+     "cpp": [
+      "#include <algorithm>",
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "int main() {",
+      "    int x = 1, y = 2;",
+      "    const int* p = &x;",
+      "    p = &y;",
+      "    y = 7;",
+      "    std::cout << *p << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "pointing at x, then x changed to 4",
+    "misconception": "const-pointer-confused",
+    "whyWrong": "The original points at y.",
+    "code": {
+     "cpp": [
+      "#include <algorithm>",
+      "#include <iostream>",
+      "#include <string>",
+      "#include <vector>",
+      "int main() {",
+      "    int x = 1, y = 2;",
+      "    const int* p = &x;",
+      "    x = 4;",
+      "    (void) y;",
+      "    std::cout << *p << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "const int* and int const* mean the same: a re-pointable pointer to a read-only int."
+ },
+ {
+  "id": "sfc-041",
+  "subconcepts": [
+   "final-method"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Java: Base.fee() is final and Child adds a helper. Which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class Base {",
+     "        final int fee() { return 2; }",
+     "        int total() { return fee() * 10; }",
+     "    }",
+     "    static class Child extends Base {",
+     "        int extra() { return fee() + 1; }",
+     "    }",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Child().total());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "final-method"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "fee() not final, Child unchanged",
+    "correct": true,
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    static class Base {",
+      "        int fee() { return 2; }",
+      "        int total() { return fee() * 10; }",
+      "    }",
+      "    static class Child extends Base {",
+      "        int extra() { return fee() + 1; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Child().total());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "fee() not final, Child overrides it to return 3",
+    "misconception": "final-blocks-mutator",
+    "whyWrong": "With an override, total() uses 3 and prints 30.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    static class Base {",
+      "        int fee() { return 2; }",
+      "        int total() { return fee() * 10; }",
+      "    }",
+      "    static class Child extends Base {",
+      "        @Override int fee() { return 3; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Child().total());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "fee() returns 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "The original fee() is 2, so total() is 20.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    static class Base {",
+      "        final int fee() { return 3; }",
+      "        int total() { return fee() * 10; }",
+      "    }",
+      "    static class Child extends Base {",
+      "        int extra() { return fee() + 1; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Child().total());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "total() uses Child's extra()",
+    "misconception": "concept-confusion",
+    "whyWrong": "Child does not override total() in the original.",
+    "code": {
+     "java": [
+      "import java.util.*;",
+      "",
+      "public class Main {",
+      "    static class Base {",
+      "        final int fee() { return 2; }",
+      "        int total() { return fee() * 10; }",
+      "    }",
+      "    static class Child extends Base {",
+      "        @Override int total() { return (fee() + 1) * 10; }",
+      "    }",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new Child().total());",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "final on a method only forbids overriding; when nobody overrides, behaviour is identical."
+ },
+ {
+  "id": "sfc-042",
+  "subconcepts": [
+   "final-reference-mutable-object"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "t = (1, [2, 3])",
+     "t[1].append(4)",
+     "print(t)"
+    ],
+    "lineTags": {
+     "2": "final-reference-mutable-object"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "A tuple built with the longer list",
+    "correct": true,
+    "code": {
+     "python": [
+      "t = (1, [2, 3, 4])",
+      "print(t)"
+     ]
+    }
+   },
+   {
+    "text": "The tuple printed without the append",
+    "misconception": "final-means-immutable",
+    "whyWrong": "A tuple cannot be re-assigned item by item, but the list inside it can change.",
+    "code": {
+     "python": [
+      "t = (1, [2, 3])",
+      "print(t)"
+     ]
+    }
+   },
+   {
+    "text": "A tuple holding a tuple",
+    "misconception": "final-means-immutable",
+    "whyWrong": "The inner object is a list, and it gains 4.",
+    "code": {
+     "python": [
+      "t = (1, (2, 3))",
+      "print(t)"
+     ]
+    }
+   },
+   {
+    "text": "A list whose second item is replaced",
+    "misconception": "concept-confusion",
+    "whyWrong": "append adds to the inner list; it does not replace it.",
+    "code": {
+     "python": [
+      "t = [1, [2, 3]]",
+      "t[1] = [4]",
+      "print(t)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Immutability is shallow: the tuple's slots are fixed, the objects in them are not."
+ },
+ {
+  "id": "sfc-043",
+  "subconcepts": [
+   "final-reference-mutable-object",
+   "const-pointer-vs-pointer-to-const"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Which statement about Java final references and C++ const correctly compares them?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A Java final reference only stops re-assignment of the variable (the object can still change); C++ const on the pointed-to type (const T*, const T&) stops changes THROUGH that name, while T* const only stops re-pointing",
+    "correct": true
+   },
+   {
+    "text": "Java final makes the object immutable, like C++ const T&",
+    "misconception": "final-means-immutable",
+    "whyWrong": "final does not stop calls like list.add()."
+   },
+   {
+    "text": "C++ T* const stops changes to the object",
+    "misconception": "const-pointer-confused",
+    "whyWrong": "T* const fixes the pointer; *p can still be changed."
+   },
+   {
+    "text": "Both make every alias of the object read-only",
+    "misconception": "final-means-immutable",
+    "whyWrong": "Other non-const names can still change the object."
+   }
+  ],
+  "explanation": "C++ const T& is closest to a read-only view; Java needs immutable objects or unmodifiable views for that."
+ },
+ {
+  "id": "sfc-044",
+  "subconcepts": [
+   "final-method",
+   "final-class"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "What do final methods and final classes buy you in Java, and what is the C++ counterpart?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A final method cannot be overridden and a final class cannot be extended, so their behaviour is fixed (useful for security-sensitive or template-method code and lets the compiler/JIT inline calls); C++11 has the same final specifier on virtual functions and classes",
+    "correct": true
+   },
+   {
+    "text": "They make every field of the class constant",
+    "misconception": "final-means-immutable",
+    "whyWrong": "Fields need their own final."
+   },
+   {
+    "text": "final methods cannot be called by subclasses",
+    "misconception": "final-blocks-mutator",
+    "whyWrong": "They can be called; they just cannot be overridden."
+   },
+   {
+    "text": "C++ has no way to forbid overriding",
+    "misconception": "concept-confusion",
+    "whyWrong": "C++11 added final for virtual functions and classes."
+   }
+  ],
+  "explanation": "final on a class or method is about inheritance, not about the data."
+ }
+]
