@@ -1,0 +1,2067 @@
+[
+ {
+  "id": "pnv-020",
+  "subconcepts": [
+   "naive-comparisons"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "The naive search tries every shift s and compares p with t[s..] left to right, stopping at the first mismatch; comps counts character comparisons. For each pattern the program prints it, its match positions and comps. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def naive(p, t):",
+     "    n, m = len(t), len(p)",
+     "    out, comps = [], 0",
+     "    for s in range(n - m + 1):",
+     "        j = 0",
+     "        while j < m:",
+     "            comps += 1",
+     "            if t[s + j] != p[j]:",
+     "                break",
+     "            j += 1",
+     "        if j == m:",
+     "            out.append(s)",
+     "    return out, comps",
+     "",
+     "",
+     "for p, t in [('aab', 'aaaaab'), ('abc', 'ababc')]:",
+     "    o, c = naive(p, t)",
+     "    print(p, o, c)"
+    ],
+    "lineTags": {
+     "7": "naive-comparisons",
+     "4": "naive-shifts"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int comps;",
+     "",
+     "    static List<Integer> naive(String p, String t) {",
+     "        int n = t.length(), m = p.length();",
+     "        comps = 0;",
+     "        List<Integer> out = new ArrayList<>();",
+     "        for (int s = 0; s <= n - m; s++) {",
+     "            int j = 0;",
+     "            while (j < m) {",
+     "                comps++;",
+     "                if (t.charAt(s + j) != p.charAt(j)) break;",
+     "                j++;",
+     "            }",
+     "            if (j == m) out.add(s);",
+     "        }",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        String[][] cases = {{\"aab\", \"aaaaab\"}, {\"abc\", \"ababc\"}};",
+     "        for (String[] pt : cases) {",
+     "            List<Integer> o = naive(pt[0], pt[1]);",
+     "            System.out.println(pt[0] + \" \" + o + \" \" + comps);",
+     "        }",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "naive-comparisons",
+     "10": "naive-shifts"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int comps = 0;",
+     "",
+     "std::vector<int> naive(const std::string& p, const std::string& t) {",
+     "    int n = (int) t.size(), m = (int) p.size();",
+     "    comps = 0;",
+     "    std::vector<int> out;",
+     "    for (int s = 0; s <= n - m; s++) {",
+     "        int j = 0;",
+     "        while (j < m) {",
+     "            comps++;",
+     "            if (t[s + j] != p[j]) break;",
+     "            j++;",
+     "        }",
+     "        if (j == m) out.push_back(s);",
+     "    }",
+     "    return out;",
+     "}",
+     "",
+     "std::string str(const std::vector<int>& v) {",
+     "    std::string r = \"[\";",
+     "    for (size_t i = 0; i < v.size(); i++) r += (i ? \", \" : \"\") + std::to_string(v[i]);",
+     "    return r + \"]\";",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<std::string>> cases = {{\"aab\", \"aaaaab\"}, {\"abc\", \"ababc\"}};",
+     "    for (auto& pt : cases) {",
+     "        std::vector<int> o = naive(pt[0], pt[1]);",
+     "        std::cout << pt[0] << \" \" << str(o) << \" \" << comps << std::endl;",
+     "    }",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "naive-comparisons",
+     "11": "naive-shifts"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "aab [3] 12\nabc [2] 7",
+    "correct": true
+   },
+   {
+    "text": "aab [3] 4\nabc [2] 3",
+    "misconception": "naive-shift-count",
+    "whyWrong": "comps counts CHARACTER comparisons, not shifts."
+   },
+   {
+    "text": "aab [3] 12\nabc [2] 9",
+    "misconception": "naive-compare-all",
+    "whyWrong": "A shift stops at its first mismatch: ababc needs only 7 comparisons."
+   },
+   {
+    "text": "aab [0, 3] 12\nabc [0, 2] 7",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "aab does not occur at 0 (t[2] is a, not b)."
+   }
+  ],
+  "explanation": "Each shift costs (matched characters + 1), or m on a match: aab [3] 12\nabc [2] 7."
+ },
+ {
+  "id": "pnv-021",
+  "subconcepts": [
+   "naive-shifts",
+   "naive-comparisons"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "first returns the FIRST match position and the comparisons used so far (or −1 and the total). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def first(p, t):",
+     "    comps = 0",
+     "    for s in range(len(t) - len(p) + 1):",
+     "        j = 0",
+     "        while j < len(p):",
+     "            comps += 1",
+     "            if t[s + j] != p[j]:",
+     "                break",
+     "            j += 1",
+     "        if j == len(p):",
+     "            return s, comps",
+     "    return -1, comps",
+     "",
+     "",
+     "print(*first('ab', 'cabab'))",
+     "print(*first('aab', 'aaaaab'))",
+     "print(*first('xy', 'abc'))"
+    ],
+    "lineTags": {
+     "6": "naive-comparisons"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static String first(String p, String t) {",
+     "        int comps = 0;",
+     "        for (int s = 0; s <= t.length() - p.length(); s++) {",
+     "            int j = 0;",
+     "            while (j < p.length()) {",
+     "                comps++;",
+     "                if (t.charAt(s + j) != p.charAt(j)) break;",
+     "                j++;",
+     "            }",
+     "            if (j == p.length()) return s + \" \" + comps;",
+     "        }",
+     "        return -1 + \" \" + comps;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(first(\"ab\", \"cabab\"));",
+     "        System.out.println(first(\"aab\", \"aaaaab\"));",
+     "        System.out.println(first(\"xy\", \"abc\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "naive-comparisons"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 3\n3 12\n-1 2",
+    "correct": true
+   },
+   {
+    "text": "1 6\n3 12\n-1 2",
+    "misconception": "naive-compare-all",
+    "whyWrong": "first returns at the first match, so cabab costs only 1 + 2 = 3."
+   },
+   {
+    "text": "1 3\n3 12\n-1 0",
+    "misconception": "naive-shift-count",
+    "whyWrong": "Two shifts are tried for xy in abc, one comparison each."
+   },
+   {
+    "text": "3 6\n3 12\n-1 2",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "ab first occurs at 1 in cabab."
+   }
+  ],
+  "explanation": "Stopping at the first match saves the remaining shifts: 1 3\n3 12\n-1 2."
+ },
+ {
+  "id": "pnv-022",
+  "subconcepts": [
+   "naive-shifts",
+   "naive-comparisons"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "For p = ab and t = abcab the program prints, for every shift s, s:comparisons made at that shift. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "p, t = 'ab', 'abcab'",
+     "parts = []",
+     "for s in range(len(t) - len(p) + 1):",
+     "    j = c = 0",
+     "    while j < len(p):",
+     "        c += 1",
+     "        if t[s + j] != p[j]:",
+     "            break",
+     "        j += 1",
+     "    parts.append(f'{s}:{c}')",
+     "print(*parts)"
+    ],
+    "lineTags": {
+     "6": "naive-comparisons"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "",
+     "",
+     "    public static void main(String[] args) {",
+     "        String p = \"ab\", t = \"abcab\";",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int s = 0; s <= t.length() - p.length(); s++) {",
+     "            int j = 0, c = 0;",
+     "            while (j < p.length()) {",
+     "                c++;",
+     "                if (t.charAt(s + j) != p.charAt(j)) break;",
+     "                j++;",
+     "            }",
+     "            o.append(o.length() > 0 ? \" \" : \"\").append(s).append(\":\").append(c);",
+     "        }",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "naive-comparisons"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "",
+     "",
+     "int main() {",
+     "    std::string p = \"ab\", t = \"abcab\";",
+     "    for (int s = 0; s <= (int) t.size() - (int) p.size(); s++) {",
+     "        int j = 0, c = 0;",
+     "        while (j < (int) p.size()) {",
+     "            c++;",
+     "            if (t[s + j] != p[j]) break;",
+     "            j++;",
+     "        }",
+     "        std::cout << (s ? \" \" : \"\") << s << \":\" << c;",
+     "    }",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "naive-comparisons"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0:2 1:1 2:1 3:2",
+    "correct": true
+   },
+   {
+    "text": "0:2 1:2 2:2 3:2",
+    "misconception": "naive-compare-all",
+    "whyWrong": "A shift stops at its first mismatch: shifts 1 and 2 need one comparison."
+   },
+   {
+    "text": "0:2 3:2",
+    "misconception": "naive-shift-count",
+    "whyWrong": "Every shift 0..n − m is tried, matching or not."
+   },
+   {
+    "text": "0:2 1:1 2:1",
+    "misconception": "naive-shift-count",
+    "whyWrong": "Shift n − m = 3 is tried too."
+   }
+  ],
+  "explanation": "Shifts run from 0 to n − m: 0:2 1:1 2:1 3:2."
+ },
+ {
+  "id": "pnv-023",
+  "subconcepts": [
+   "naive-shifts"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "Searching ab in abcab should print [0, 3] 6 (matches at 0 and 3), but the program prints [0] 4. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def naive(p, t):",
+     "    n, m = len(t), len(p)",
+     "    out, comps = [], 0",
+     "    for s in range(n - m):",
+     "        j = 0",
+     "        while j < m:",
+     "            comps += 1",
+     "            if t[s + j] != p[j]:",
+     "                break",
+     "            j += 1",
+     "        if j == m:",
+     "            out.append(s)",
+     "    return out, comps",
+     "",
+     "",
+     "o, c = naive('ab', 'abcab')",
+     "print(o, c)"
+    ],
+    "lineTags": {
+     "7": "naive-comparisons"
+    },
+    "bugLine": 4
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int comps;",
+     "",
+     "    static List<Integer> naive(String p, String t) {",
+     "        int n = t.length(), m = p.length();",
+     "        comps = 0;",
+     "        List<Integer> out = new ArrayList<>();",
+     "        for (int s = 0; s < n - m; s++) {",
+     "            int j = 0;",
+     "            while (j < m) {",
+     "                comps++;",
+     "                if (t.charAt(s + j) != p.charAt(j)) break;",
+     "                j++;",
+     "            }",
+     "            if (j == m) out.add(s);",
+     "        }",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        List<Integer> o = naive(\"ab\", \"abcab\");",
+     "        System.out.println(o + \" \" + comps);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "naive-comparisons"
+    },
+    "bugLine": 10
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int comps = 0;",
+     "",
+     "std::vector<int> naive(const std::string& p, const std::string& t) {",
+     "    int n = (int) t.size(), m = (int) p.size();",
+     "    comps = 0;",
+     "    std::vector<int> out;",
+     "    for (int s = 0; s < n - m; s++) {",
+     "        int j = 0;",
+     "        while (j < m) {",
+     "            comps++;",
+     "            if (t[s + j] != p[j]) break;",
+     "            j++;",
+     "        }",
+     "        if (j == m) out.push_back(s);",
+     "    }",
+     "    return out;",
+     "}",
+     "",
+     "std::string str(const std::vector<int>& v) {",
+     "    std::string r = \"[\";",
+     "    for (size_t i = 0; i < v.size(); i++) r += (i ? \", \" : \"\") + std::to_string(v[i]);",
+     "    return r + \"]\";",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> o = naive(\"ab\", \"abcab\");",
+     "    std::cout << str(o) << \" \" << comps << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "naive-comparisons"
+    },
+    "bugLine": 11
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "[0, 3] 6",
+   "fixed": {
+    "python": [
+     "def naive(p, t):",
+     "    n, m = len(t), len(p)",
+     "    out, comps = [], 0",
+     "    for s in range(n - m + 1):",
+     "        j = 0",
+     "        while j < m:",
+     "            comps += 1",
+     "            if t[s + j] != p[j]:",
+     "                break",
+     "            j += 1",
+     "        if j == m:",
+     "            out.append(s)",
+     "    return out, comps",
+     "",
+     "",
+     "o, c = naive('ab', 'abcab')",
+     "print(o, c)"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int comps;",
+     "",
+     "    static List<Integer> naive(String p, String t) {",
+     "        int n = t.length(), m = p.length();",
+     "        comps = 0;",
+     "        List<Integer> out = new ArrayList<>();",
+     "        for (int s = 0; s <= n - m; s++) {",
+     "            int j = 0;",
+     "            while (j < m) {",
+     "                comps++;",
+     "                if (t.charAt(s + j) != p.charAt(j)) break;",
+     "                j++;",
+     "            }",
+     "            if (j == m) out.add(s);",
+     "        }",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        List<Integer> o = naive(\"ab\", \"abcab\");",
+     "        System.out.println(o + \" \" + comps);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int comps = 0;",
+     "",
+     "std::vector<int> naive(const std::string& p, const std::string& t) {",
+     "    int n = (int) t.size(), m = (int) p.size();",
+     "    comps = 0;",
+     "    std::vector<int> out;",
+     "    for (int s = 0; s <= n - m; s++) {",
+     "        int j = 0;",
+     "        while (j < m) {",
+     "            comps++;",
+     "            if (t[s + j] != p[j]) break;",
+     "            j++;",
+     "        }",
+     "        if (j == m) out.push_back(s);",
+     "    }",
+     "    return out;",
+     "}",
+     "",
+     "std::string str(const std::vector<int>& v) {",
+     "    std::string r = \"[\";",
+     "    for (size_t i = 0; i < v.size(); i++) r += (i ? \", \" : \"\") + std::to_string(v[i]);",
+     "    return r + \"]\";",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> o = naive(\"ab\", \"abcab\");",
+     "    std::cout << str(o) << \" \" << comps << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The shift loop stops one early: there are n − m + 1 shifts (0 to n − m), and the last one is skipped",
+    "correct": true
+   },
+   {
+    "text": "The inner loop must compare m + 1 characters",
+    "misconception": "naive-compare-all",
+    "whyWrong": "Exactly m characters make a match."
+   },
+   {
+    "text": "comps must start at 1",
+    "misconception": "naive-shift-count",
+    "whyWrong": "The count is fine; a shift is missing."
+   },
+   {
+    "text": "The break must be removed",
+    "misconception": "naive-compare-all",
+    "whyWrong": "The break only saves work after a mismatch."
+   }
+  ],
+  "explanation": "Last shift: s = n − m."
+ },
+ {
+  "id": "pnv-024",
+  "subconcepts": [
+   "naive-shifts"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "All (possibly overlapping) occurrences should be found, printing [0, 1, 2] [0, 2], but the program prints [0, 2] [0]. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def naive(p, t):",
+     "    n, m = len(t), len(p)",
+     "    out, s = [], 0",
+     "    while s <= n - m:",
+     "        j = 0",
+     "        while j < m and t[s + j] == p[j]:",
+     "            j += 1",
+     "        if j == m:",
+     "            out.append(s)",
+     "        s += m if j == m else 1",
+     "    return out",
+     "",
+     "",
+     "print(naive('aa', 'aaaa'), naive('aba', 'ababa'))"
+    ],
+    "lineTags": {
+     "8": "naive-shifts"
+    },
+    "bugLine": 10
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static List<Integer> naive(String p, String t) {",
+     "        int n = t.length(), m = p.length(), s = 0;",
+     "        List<Integer> out = new ArrayList<>();",
+     "        while (s <= n - m) {",
+     "            int j = 0;",
+     "            while (j < m && t.charAt(s + j) == p.charAt(j)) j++;",
+     "            if (j == m) out.add(s);",
+     "            s += (j == m) ? m : 1;",
+     "        }",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(naive(\"aa\", \"aaaa\") + \" \" + naive(\"aba\", \"ababa\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "naive-shifts"
+    },
+    "bugLine": 11
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> naive(const std::string& p, const std::string& t) {",
+     "    int n = (int) t.size(), m = (int) p.size(), s = 0;",
+     "    std::vector<int> out;",
+     "    while (s <= n - m) {",
+     "        int j = 0;",
+     "        while (j < m && t[s + j] == p[j]) j++;",
+     "        if (j == m) out.push_back(s);",
+     "        s += (j == m) ? m : 1;",
+     "    }",
+     "    return out;",
+     "}",
+     "",
+     "std::string str(const std::vector<int>& v) {",
+     "    std::string r = \"[\";",
+     "    for (size_t i = 0; i < v.size(); i++) r += (i ? \", \" : \"\") + std::to_string(v[i]);",
+     "    return r + \"]\";",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << str(naive(\"aa\", \"aaaa\")) << \" \" << str(naive(\"aba\", \"ababa\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "naive-shifts"
+    },
+    "bugLine": 12
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "[0, 1, 2] [0, 2]",
+   "fixed": {
+    "python": [
+     "def naive(p, t):",
+     "    n, m = len(t), len(p)",
+     "    out, s = [], 0",
+     "    while s <= n - m:",
+     "        j = 0",
+     "        while j < m and t[s + j] == p[j]:",
+     "            j += 1",
+     "        if j == m:",
+     "            out.append(s)",
+     "        s += 1",
+     "    return out",
+     "",
+     "",
+     "print(naive('aa', 'aaaa'), naive('aba', 'ababa'))"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static List<Integer> naive(String p, String t) {",
+     "        int n = t.length(), m = p.length(), s = 0;",
+     "        List<Integer> out = new ArrayList<>();",
+     "        while (s <= n - m) {",
+     "            int j = 0;",
+     "            while (j < m && t.charAt(s + j) == p.charAt(j)) j++;",
+     "            if (j == m) out.add(s);",
+     "            s++;",
+     "        }",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(naive(\"aa\", \"aaaa\") + \" \" + naive(\"aba\", \"ababa\"));",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> naive(const std::string& p, const std::string& t) {",
+     "    int n = (int) t.size(), m = (int) p.size(), s = 0;",
+     "    std::vector<int> out;",
+     "    while (s <= n - m) {",
+     "        int j = 0;",
+     "        while (j < m && t[s + j] == p[j]) j++;",
+     "        if (j == m) out.push_back(s);",
+     "        s++;",
+     "    }",
+     "    return out;",
+     "}",
+     "",
+     "std::string str(const std::vector<int>& v) {",
+     "    std::string r = \"[\";",
+     "    for (size_t i = 0; i < v.size(); i++) r += (i ? \", \" : \"\") + std::to_string(v[i]);",
+     "    return r + \"]\";",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << str(naive(\"aa\", \"aaaa\")) << \" \" << str(naive(\"aba\", \"ababa\")) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "After a match the shift jumps by m instead of 1, so occurrences that overlap the one just found are skipped",
+    "correct": true
+   },
+   {
+    "text": "The loop must run while s < n − m",
+    "misconception": "naive-shift-count",
+    "whyWrong": "That would drop the last shift."
+   },
+   {
+    "text": "The inner loop must also check j <= m",
+    "misconception": "naive-compare-all",
+    "whyWrong": "j < m is the correct bound."
+   },
+   {
+    "text": "aa occurs only twice in aaaa",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "It occurs at 0, 1 and 2."
+   }
+  ],
+  "explanation": "The naive method moves by exactly one position after every attempt."
+ },
+ {
+  "id": "pnv-025",
+  "subconcepts": [
+   "naive-shifts"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which mismatch test makes the search print [0, 3] [0, 1, 2]?",
+  "variants": {
+   "python": {
+    "code": [
+     "def naive(p, t):",
+     "    n, m = len(t), len(p)",
+     "    out, comps = [], 0",
+     "    for s in range(n - m + 1):",
+     "        j = 0",
+     "        while j < m:",
+     "            comps += 1",
+     "            if /*__BLANK__*/:",
+     "                break",
+     "            j += 1",
+     "        if j == m:",
+     "            out.append(s)",
+     "    return out, comps",
+     "",
+     "",
+     "o1, c1 = naive('ab', 'abcab')",
+     "o2, c2 = naive('aa', 'aaaa')",
+     "print(o1, o2)"
+    ],
+    "lineTags": {
+     "7": "naive-comparisons"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int comps;",
+     "",
+     "    static List<Integer> naive(String p, String t) {",
+     "        int n = t.length(), m = p.length();",
+     "        comps = 0;",
+     "        List<Integer> out = new ArrayList<>();",
+     "        for (int s = 0; s <= n - m; s++) {",
+     "            int j = 0;",
+     "            while (j < m) {",
+     "                comps++;",
+     "                if (/*__BLANK__*/) break;",
+     "                j++;",
+     "            }",
+     "            if (j == m) out.add(s);",
+     "        }",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        List<Integer> a = naive(\"ab\", \"abcab\");",
+     "        List<Integer> b = naive(\"aa\", \"aaaa\");",
+     "        System.out.println(a + \" \" + b);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "naive-comparisons"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "[0, 3] [0, 1, 2]"
+  },
+  "options": [
+   {
+    "text": "t[s + j] differs from p[j]",
+    "correct": true,
+    "code": {
+     "python": "t[s + j] != p[j]",
+     "java": "t.charAt(s + j) != p.charAt(j)"
+    }
+   },
+   {
+    "text": "t[j] differs from p[j]",
+    "misconception": "naive-shift-count",
+    "whyWrong": "Every shift would compare the start of t, ignoring s.",
+    "code": {
+     "python": "t[j] != p[j]",
+     "java": "t.charAt(j) != p.charAt(j)"
+    }
+   },
+   {
+    "text": "t[s] differs from p[j]",
+    "misconception": "naive-shift-count",
+    "whyWrong": "Each pattern character must be compared with the matching text position s + j.",
+    "code": {
+     "python": "t[s] != p[j]",
+     "java": "t.charAt(s) != p.charAt(j)"
+    }
+   },
+   {
+    "text": "t[s + j] equals p[j]",
+    "misconception": "naive-compare-all",
+    "whyWrong": "That stops at the first MATCH instead of the first mismatch.",
+    "code": {
+     "python": "t[s + j] == p[j]",
+     "java": "t.charAt(s + j) == p.charAt(j)"
+    }
+   }
+  ],
+  "explanation": "Position j of the pattern lines up with position s + j of the text."
+ },
+ {
+  "id": "pnv-026",
+  "subconcepts": [
+   "naive-shifts"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Which shift range makes the search print [0, 3] [0, 1, 2] without reading past the end of t?",
+  "variants": {
+   "python": {
+    "code": [
+     "def naive(p, t):",
+     "    n, m = len(t), len(p)",
+     "    out, comps = [], 0",
+     "    for s in range(/*__BLANK__*/):",
+     "        j = 0",
+     "        while j < m:",
+     "            comps += 1",
+     "            if t[s + j] != p[j]:",
+     "                break",
+     "            j += 1",
+     "        if j == m:",
+     "            out.append(s)",
+     "    return out, comps",
+     "",
+     "",
+     "o1, c1 = naive('ab', 'abcab')",
+     "o2, c2 = naive('aa', 'aaaa')",
+     "print(o1, o2)"
+    ],
+    "lineTags": {
+     "7": "naive-comparisons"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int comps;",
+     "",
+     "    static List<Integer> naive(String p, String t) {",
+     "        int n = t.length(), m = p.length();",
+     "        comps = 0;",
+     "        List<Integer> out = new ArrayList<>();",
+     "        for (int s = 0; /*__BLANK__*/; s++) {",
+     "            int j = 0;",
+     "            while (j < m) {",
+     "                comps++;",
+     "                if (t.charAt(s + j) != p.charAt(j)) break;",
+     "                j++;",
+     "            }",
+     "            if (j == m) out.add(s);",
+     "        }",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        List<Integer> a = naive(\"ab\", \"abcab\");",
+     "        List<Integer> b = naive(\"aa\", \"aaaa\");",
+     "        System.out.println(a + \" \" + b);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "naive-comparisons"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "[0, 3] [0, 1, 2]"
+  },
+  "options": [
+   {
+    "text": "shifts 0 to n − m",
+    "correct": true,
+    "code": {
+     "python": "n - m + 1",
+     "java": "s <= n - m"
+    }
+   },
+   {
+    "text": "shifts 0 to n − m − 1",
+    "misconception": "naive-shift-count",
+    "whyWrong": "The last possible shift n − m would be skipped.",
+    "code": {
+     "python": "n - m",
+     "java": "s < n - m"
+    }
+   },
+   {
+    "text": "shifts 0 to n − 1",
+    "misconception": "naive-shift-count",
+    "whyWrong": "Shifts past n − m run off the end of t.",
+    "code": {
+     "python": "n",
+     "java": "s < n"
+    }
+   },
+   {
+    "text": "shifts 0 to n − m − 2",
+    "misconception": "naive-shift-count",
+    "whyWrong": "Two shifts would be missing.",
+    "code": {
+     "python": "n - m - 1",
+     "java": "s < n - m - 1"
+    }
+   }
+  ],
+  "explanation": "There are n − m + 1 shifts."
+ },
+ {
+  "id": "pnv-027",
+  "subconcepts": [
+   "naive-shifts",
+   "naive-comparisons"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "After the inner loop, which test records a real match, so that searching aab in aaaaab prints [3]?",
+  "variants": {
+   "python": {
+    "code": [
+     "def naive(p, t):",
+     "    n, m = len(t), len(p)",
+     "    out, comps = [], 0",
+     "    for s in range(n - m + 1):",
+     "        j = 0",
+     "        while j < m:",
+     "            comps += 1",
+     "            if t[s + j] != p[j]:",
+     "                break",
+     "            j += 1",
+     "        if /*__BLANK__*/:",
+     "            out.append(s)",
+     "    return out, comps",
+     "",
+     "",
+     "o, c = naive('aab', 'aaaaab')",
+     "print(o)"
+    ],
+    "lineTags": {
+     "7": "naive-comparisons"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int comps;",
+     "",
+     "    static List<Integer> naive(String p, String t) {",
+     "        int n = t.length(), m = p.length();",
+     "        comps = 0;",
+     "        List<Integer> out = new ArrayList<>();",
+     "        for (int s = 0; s <= n - m; s++) {",
+     "            int j = 0;",
+     "            while (j < m) {",
+     "                comps++;",
+     "                if (t.charAt(s + j) != p.charAt(j)) break;",
+     "                j++;",
+     "            }",
+     "            if (/*__BLANK__*/) out.add(s);",
+     "        }",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(naive(\"aab\", \"aaaaab\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "naive-comparisons"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "[3]"
+  },
+  "options": [
+   {
+    "text": "j reached m",
+    "correct": true,
+    "code": {
+     "python": "j == m",
+     "java": "j == m"
+    }
+   },
+   {
+    "text": "j reached m − 1",
+    "misconception": "naive-compare-all",
+    "whyWrong": "That records shifts that matched all but the last character: [0, 1, 2].",
+    "code": {
+     "python": "j == m - 1",
+     "java": "j == m - 1"
+    }
+   },
+   {
+    "text": "at least one character matched",
+    "misconception": "naive-compare-all",
+    "whyWrong": "A partial match is not an occurrence: [0, 1, 2, 3].",
+    "code": {
+     "python": "j > 0",
+     "java": "j > 0"
+    }
+   },
+   {
+    "text": "no character matched",
+    "misconception": "naive-compare-all",
+    "whyWrong": "That records the shifts that failed at once.",
+    "code": {
+     "python": "j == 0",
+     "java": "j == 0"
+    }
+   }
+  ],
+  "explanation": "Only j = m means every character matched."
+ },
+ {
+  "id": "pnv-028",
+  "subconcepts": [
+   "naive-shifts"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: what does f(p, t) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(p, t):",
+     "    c = 0",
+     "    for s in range(len(t) - len(p) + 1):",
+     "        if t[s:s + len(p)] == p:",
+     "            c += 1",
+     "    return c"
+    ],
+    "lineTags": {
+     "3": "naive-shifts"
+    },
+    "verifyCode": [
+     "def f(p, t):",
+     "    c = 0",
+     "    for s in range(len(t) - len(p) + 1):",
+     "        if t[s:s + len(p)] == p:",
+     "            c += 1",
+     "    return c",
+     "",
+     "",
+     "for p, t in [('aa', 'aaaa'), ('ab', 'abcab'), ('aba', 'ababa'), ('x', 'yyy')]:",
+     "    print(f(p, t))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of occurrences of p in t, overlapping ones included",
+    "correct": true,
+    "code": {
+     "python": [
+      "import re",
+      "for p, t in [('aa', 'aaaa'), ('ab', 'abcab'), ('aba', 'ababa'), ('x', 'yyy')]:",
+      "    print(len(re.findall('(?=' + re.escape(p) + ')', t)))"
+     ]
+    }
+   },
+   {
+    "text": "The number of non-overlapping occurrences (like str.count)",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "Every shift is tested, so aa in aaaa counts 3, not 2.",
+    "code": {
+     "python": [
+      "for p, t in [('aa', 'aaaa'), ('ab', 'abcab'), ('aba', 'ababa'), ('x', 'yyy')]:",
+      "    print(t.count(p))"
+     ]
+    }
+   },
+   {
+    "text": "Whether p occurs in t (1 or 0)",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "It keeps counting after the first match.",
+    "code": {
+     "python": [
+      "for p, t in [('aa', 'aaaa'), ('ab', 'abcab'), ('aba', 'ababa'), ('x', 'yyy')]:",
+      "    print(int(p in t))"
+     ]
+    }
+   },
+   {
+    "text": "The number of shifts tried",
+    "misconception": "naive-shift-count",
+    "whyWrong": "Only matching shifts are counted.",
+    "code": {
+     "python": [
+      "for p, t in [('aa', 'aaaa'), ('ab', 'abcab'), ('aba', 'ababa'), ('x', 'yyy')]:",
+      "    print(len(t) - len(p) + 1)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Overlapping occurrences: {KEY}."
+ },
+ {
+  "id": "pnv-029",
+  "subconcepts": [
+   "naive-comparisons"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: what does f(p, t) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(p, t):",
+     "    n, m = len(t), len(p)",
+     "    comps = 0",
+     "    for s in range(n - m + 1):",
+     "        j = 0",
+     "        while j < m:",
+     "            comps += 1",
+     "            if t[s + j] != p[j]:",
+     "                break",
+     "            j += 1",
+     "    return comps"
+    ],
+    "lineTags": {
+     "7": "naive-comparisons"
+    },
+    "verifyCode": [
+     "def f(p, t):",
+     "    n, m = len(t), len(p)",
+     "    comps = 0",
+     "    for s in range(n - m + 1):",
+     "        j = 0",
+     "        while j < m:",
+     "            comps += 1",
+     "            if t[s + j] != p[j]:",
+     "                break",
+     "            j += 1",
+     "    return comps",
+     "",
+     "",
+     "for p, t in [('aa', 'aaaa'), ('ab', 'abcab'), ('aba', 'ababa'), ('x', 'yyy')]:",
+     "    print(f(p, t))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The total number of character comparisons of the naive search",
+    "correct": true,
+    "code": {
+     "python": [
+      "for p, t in [('aa', 'aaaa'), ('ab', 'abcab'), ('aba', 'ababa'), ('x', 'yyy')]:",
+      "    n, m = len(t), len(p)",
+      "    tot = 0",
+      "    for s in range(n - m + 1):",
+      "        k = 0",
+      "        while k < m and t[s + k] == p[k]:",
+      "            k += 1",
+      "        tot += min(m, k + 1)",
+      "    print(tot)"
+     ]
+    }
+   },
+   {
+    "text": "(n − m + 1)·m, the worst-case count",
+    "misconception": "naive-compare-all",
+    "whyWrong": "A shift stops at its first mismatch.",
+    "code": {
+     "python": [
+      "for p, t in [('aa', 'aaaa'), ('ab', 'abcab'), ('aba', 'ababa'), ('x', 'yyy')]:",
+      "    print((len(t) - len(p) + 1) * len(p))"
+     ]
+    }
+   },
+   {
+    "text": "The number of shifts n − m + 1",
+    "misconception": "naive-shift-count",
+    "whyWrong": "Each shift can cost several comparisons.",
+    "code": {
+     "python": [
+      "for p, t in [('aa', 'aaaa'), ('ab', 'abcab'), ('aba', 'ababa'), ('x', 'yyy')]:",
+      "    print(len(t) - len(p) + 1)"
+     ]
+    }
+   },
+   {
+    "text": "The number of occurrences",
+    "misconception": "naive-compare-all",
+    "whyWrong": "comps counts every comparison, matching or not.",
+    "code": {
+     "python": [
+      "import re",
+      "for p, t in [('aa', 'aaaa'), ('ab', 'abcab'), ('aba', 'ababa'), ('x', 'yyy')]:",
+      "    print(len(re.findall('(?=' + re.escape(p) + ')', t)))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Each shift costs (matched prefix + 1) comparisons, at most m."
+ },
+ {
+  "id": "pnv-030",
+  "subconcepts": [
+   "naive-shifts"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: what does f(p, t) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(p, t):",
+     "    for s in range(len(t) - len(p) + 1):",
+     "        j = 0",
+     "        while j < len(p) and t[s + j] == p[j]:",
+     "            j += 1",
+     "        if j == len(p):",
+     "            return s",
+     "    return -1"
+    ],
+    "lineTags": {
+     "2": "naive-shifts"
+    },
+    "verifyCode": [
+     "def f(p, t):",
+     "    for s in range(len(t) - len(p) + 1):",
+     "        j = 0",
+     "        while j < len(p) and t[s + j] == p[j]:",
+     "            j += 1",
+     "        if j == len(p):",
+     "            return s",
+     "    return -1",
+     "",
+     "",
+     "for p, t in [('ab', 'cabab'), ('aa', 'aaaa'), ('xy', 'abc'), ('ba', 'abab')]:",
+     "    print(f(p, t))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The first position where p occurs in t, or −1",
+    "correct": true,
+    "code": {
+     "python": [
+      "for p, t in [('ab', 'cabab'), ('aa', 'aaaa'), ('xy', 'abc'), ('ba', 'abab')]:",
+      "    print(t.find(p))"
+     ]
+    }
+   },
+   {
+    "text": "The last position where p occurs, or −1",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "The function returns at the FIRST match.",
+    "code": {
+     "python": [
+      "for p, t in [('ab', 'cabab'), ('aa', 'aaaa'), ('xy', 'abc'), ('ba', 'abab')]:",
+      "    print(t.rfind(p))"
+     ]
+    }
+   },
+   {
+    "text": "The number of occurrences",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "It returns a position.",
+    "code": {
+     "python": [
+      "import re",
+      "for p, t in [('ab', 'cabab'), ('aa', 'aaaa'), ('xy', 'abc'), ('ba', 'abab')]:",
+      "    print(len(re.findall('(?=' + re.escape(p) + ')', t)))"
+     ]
+    }
+   },
+   {
+    "text": "The last shift n − m",
+    "misconception": "naive-shift-count",
+    "whyWrong": "It stops at a match.",
+    "code": {
+     "python": [
+      "for p, t in [('ab', 'cabab'), ('aa', 'aaaa'), ('xy', 'abc'), ('ba', 'abab')]:",
+      "    print(len(t) - len(p))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Like str.find, by brute force."
+ },
+ {
+  "id": "pnv-031",
+  "subconcepts": [
+   "naive-shifts",
+   "naive-comparisons"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does f(p, t) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(p, t):",
+     "    best = 0",
+     "    for s in range(len(t) - len(p) + 1):",
+     "        j = 0",
+     "        while j < len(p) and t[s + j] == p[j]:",
+     "            j += 1",
+     "        best = max(best, j)",
+     "    return best"
+    ],
+    "lineTags": {
+     "3": "naive-shifts"
+    },
+    "verifyCode": [
+     "def f(p, t):",
+     "    best = 0",
+     "    for s in range(len(t) - len(p) + 1):",
+     "        j = 0",
+     "        while j < len(p) and t[s + j] == p[j]:",
+     "            j += 1",
+     "        best = max(best, j)",
+     "    return best",
+     "",
+     "",
+     "for p, t in [('abc', 'xxab'), ('aab', 'aaaaab'), ('abd', 'abcabd'), ('ba', 'abab')]:",
+     "    print(f(p, t))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The most leading characters of p matched at any shift s from 0 to n − m",
+    "correct": true,
+    "code": {
+     "python": [
+      "for p, t in [('abc', 'xxab'), ('aab', 'aaaaab'), ('abd', 'abcabd'), ('ba', 'abab')]:",
+      "    print(max([0] + [max(k for k in range(len(p) + 1) if t[s:s + k] == p[:k]) for s in range(len(t) - len(p) + 1)]))"
+     ]
+    }
+   },
+   {
+    "text": "The longest prefix of p that occurs ANYWHERE in t",
+    "misconception": "naive-shift-count",
+    "whyWrong": "Only shifts up to n − m are tried: in xxab, ab starts at 2 > n − m = 1.",
+    "code": {
+     "python": [
+      "for p, t in [('abc', 'xxab'), ('aab', 'aaaaab'), ('abd', 'abcabd'), ('ba', 'abab')]:",
+      "    print(max(k for k in range(len(p) + 1) if p[:k] in t))"
+     ]
+    }
+   },
+   {
+    "text": "The length of p",
+    "misconception": "naive-compare-all",
+    "whyWrong": "Shifts that fail early count fewer characters.",
+    "code": {
+     "python": [
+      "for p, t in [('abc', 'xxab'), ('aab', 'aaaaab'), ('abd', 'abcabd'), ('ba', 'abab')]:",
+      "    print(len(p))"
+     ]
+    }
+   },
+   {
+    "text": "The number of shifts where t[s] equals p[0]",
+    "misconception": "naive-compare-all",
+    "whyWrong": "It measures match LENGTH, not a count.",
+    "code": {
+     "python": [
+      "for p, t in [('abc', 'xxab'), ('aab', 'aaaaab'), ('abd', 'abcabd'), ('ba', 'abab')]:",
+      "    print(sum(1 for s in range(len(t) - len(p) + 1) if t[s] == p[0]))"
+     ]
+    }
+   }
+  ],
+  "explanation": "best is the longest partial match among the shifts tried."
+ },
+ {
+  "id": "pnv-032",
+  "subconcepts": [
+   "naive-shifts"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "find_all tests every shift s with s + m ≤ n. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def find_all(p, t):",
+     "    return [s for s in range(len(t) - len(p) + 1) if t[s:s + len(p)] == p]",
+     "",
+     "",
+     "print(find_all('ab', 'abcab'))",
+     "print(find_all('xy', 'abc'))",
+     "print(find_all('abc', 'ab'))"
+    ],
+    "lineTags": {
+     "2": "naive-shifts"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static List<Integer> findAll(String p, String t) {",
+     "        List<Integer> r = new ArrayList<>();",
+     "        for (int s = 0; s + p.length() <= t.length(); s++)",
+     "            if (t.startsWith(p, s)) r.add(s);",
+     "        return r;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(findAll(\"ab\", \"abcab\"));",
+     "        System.out.println(findAll(\"xy\", \"abc\"));",
+     "        System.out.println(findAll(\"abc\", \"ab\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "naive-shifts"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[0, 3]\n[]\n[]",
+    "correct": true
+   },
+   {
+    "text": "[0, 3]\n[]\n[0]",
+    "misconception": "naive-shift-count",
+    "whyWrong": "A pattern longer than the text has no shifts at all."
+   },
+   {
+    "text": "[0]\n[]\n[]",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "ab also occurs at 3."
+   },
+   {
+    "text": "[0, 3]\n[-1]\n[]",
+    "misconception": "naive-shift-count",
+    "whyWrong": "No match gives an empty list, not −1."
+   }
+  ],
+  "explanation": "With m > n there are no shifts: [0, 3]\n[]\n[]."
+ },
+ {
+  "id": "pnv-033",
+  "subconcepts": [
+   "naive-comparisons"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "The program prints the number of matches and the comparisons for ba in abab, then for aa in aaaa. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def naive(p, t):",
+     "    n, m = len(t), len(p)",
+     "    out, comps = [], 0",
+     "    for s in range(n - m + 1):",
+     "        j = 0",
+     "        while j < m:",
+     "            comps += 1",
+     "            if t[s + j] != p[j]:",
+     "                break",
+     "            j += 1",
+     "        if j == m:",
+     "            out.append(s)",
+     "    return out, comps",
+     "",
+     "",
+     "o1, c1 = naive('ba', 'abab')",
+     "o2, c2 = naive('aa', 'aaaa')",
+     "print(len(o1), c1, '|', len(o2), c2)"
+    ],
+    "lineTags": {
+     "7": "naive-comparisons"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int comps;",
+     "",
+     "    static List<Integer> naive(String p, String t) {",
+     "        int n = t.length(), m = p.length();",
+     "        comps = 0;",
+     "        List<Integer> out = new ArrayList<>();",
+     "        for (int s = 0; s <= n - m; s++) {",
+     "            int j = 0;",
+     "            while (j < m) {",
+     "                comps++;",
+     "                if (t.charAt(s + j) != p.charAt(j)) break;",
+     "                j++;",
+     "            }",
+     "            if (j == m) out.add(s);",
+     "        }",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        List<Integer> a = naive(\"ba\", \"abab\");",
+     "        int c1 = comps;",
+     "        List<Integer> b = naive(\"aa\", \"aaaa\");",
+     "        System.out.println(a.size() + \" \" + c1 + \" | \" + b.size() + \" \" + comps);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "naive-comparisons"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int comps = 0;",
+     "",
+     "std::vector<int> naive(const std::string& p, const std::string& t) {",
+     "    int n = (int) t.size(), m = (int) p.size();",
+     "    comps = 0;",
+     "    std::vector<int> out;",
+     "    for (int s = 0; s <= n - m; s++) {",
+     "        int j = 0;",
+     "        while (j < m) {",
+     "            comps++;",
+     "            if (t[s + j] != p[j]) break;",
+     "            j++;",
+     "        }",
+     "        if (j == m) out.push_back(s);",
+     "    }",
+     "    return out;",
+     "}",
+     "",
+     "std::string str(const std::vector<int>& v) {",
+     "    std::string r = \"[\";",
+     "    for (size_t i = 0; i < v.size(); i++) r += (i ? \", \" : \"\") + std::to_string(v[i]);",
+     "    return r + \"]\";",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> a = naive(\"ba\", \"abab\");",
+     "    int c1 = comps;",
+     "    std::vector<int> b = naive(\"aa\", \"aaaa\");",
+     "    std::cout << a.size() << \" \" << c1 << \" | \" << b.size() << \" \" << comps << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "naive-comparisons"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 4 | 3 6",
+    "correct": true
+   },
+   {
+    "text": "1 6 | 3 6",
+    "misconception": "naive-compare-all",
+    "whyWrong": "Shifts 0 and 2 of abab fail on the first character: 1 + 2 + 1 = 4."
+   },
+   {
+    "text": "2 4 | 2 6",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "ba occurs once in abab; aa occurs 3 times in aaaa (overlapping)."
+   },
+   {
+    "text": "1 3 | 3 3",
+    "misconception": "naive-shift-count",
+    "whyWrong": "comps counts characters, not shifts."
+   }
+  ],
+  "explanation": "1 4 | 3 6: matches cost m comparisons, quick mismatches cost 1."
+ },
+ {
+  "id": "pnv-034",
+  "subconcepts": [
+   "naive-shifts"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "For each case the program prints the overlapping count (every shift) and the non-overlapping count (resume after each match). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def overlap(p, t):",
+     "    return sum(1 for s in range(len(t) - len(p) + 1) if t[s:s + len(p)] == p)",
+     "",
+     "",
+     "for p, t in [('aaa', 'aaaaa'), ('aa', 'aaaa'), ('ab', 'abab')]:",
+     "    print(overlap(p, t), t.count(p))"
+    ],
+    "lineTags": {
+     "2": "naive-shifts"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int overlap(String p, String t) {",
+     "        int k = 0;",
+     "        for (int s = 0; s + p.length() <= t.length(); s++) if (t.startsWith(p, s)) k++;",
+     "        return k;",
+     "    }",
+     "",
+     "    static int plain(String p, String t) {",
+     "        int k = 0, i = t.indexOf(p);",
+     "        while (i >= 0) { k++; i = t.indexOf(p, i + p.length()); }",
+     "        return k;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        String[][] cs = {{\"aaa\", \"aaaaa\"}, {\"aa\", \"aaaa\"}, {\"ab\", \"abab\"}};",
+     "        for (String[] c : cs) System.out.println(overlap(c[0], c[1]) + \" \" + plain(c[0], c[1]));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "naive-shifts"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 1\n3 2\n2 2",
+    "correct": true
+   },
+   {
+    "text": "3 3\n3 3\n2 2",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "The non-overlapping count resumes after each match: aaa in aaaaa only once."
+   },
+   {
+    "text": "1 1\n2 2\n2 2",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "Every shift is tested for the overlapping count: aaa occurs at 0, 1 and 2."
+   },
+   {
+    "text": "3 1\n3 2\n2 1",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "ab and ab in abab do not overlap, so both counts are 2."
+   }
+  ],
+  "explanation": "Overlaps only matter when the pattern can overlap itself: 3 1\n3 2\n2 2."
+ },
+ {
+  "id": "pnv-035",
+  "subconcepts": [
+   "naive-worst-case",
+   "naive-comparisons"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "Both patterns have length 4 and the text is aaaaaaab (n = 8). The program prints the comparisons for aaab, then for baaa. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def naive(p, t):",
+     "    n, m = len(t), len(p)",
+     "    out, comps = [], 0",
+     "    for s in range(n - m + 1):",
+     "        j = 0",
+     "        while j < m:",
+     "            comps += 1",
+     "            if t[s + j] != p[j]:",
+     "                break",
+     "            j += 1",
+     "        if j == m:",
+     "            out.append(s)",
+     "    return out, comps",
+     "",
+     "",
+     "o1, c1 = naive('aaab', 'aaaaaaab')",
+     "o2, c2 = naive('baaa', 'aaaaaaab')",
+     "print(c1, c2)"
+    ],
+    "lineTags": {
+     "7": "naive-comparisons"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int comps;",
+     "",
+     "    static List<Integer> naive(String p, String t) {",
+     "        int n = t.length(), m = p.length();",
+     "        comps = 0;",
+     "        List<Integer> out = new ArrayList<>();",
+     "        for (int s = 0; s <= n - m; s++) {",
+     "            int j = 0;",
+     "            while (j < m) {",
+     "                comps++;",
+     "                if (t.charAt(s + j) != p.charAt(j)) break;",
+     "                j++;",
+     "            }",
+     "            if (j == m) out.add(s);",
+     "        }",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        naive(\"aaab\", \"aaaaaaab\");",
+     "        int c1 = comps;",
+     "        naive(\"baaa\", \"aaaaaaab\");",
+     "        System.out.println(c1 + \" \" + comps);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "naive-comparisons"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int comps = 0;",
+     "",
+     "std::vector<int> naive(const std::string& p, const std::string& t) {",
+     "    int n = (int) t.size(), m = (int) p.size();",
+     "    comps = 0;",
+     "    std::vector<int> out;",
+     "    for (int s = 0; s <= n - m; s++) {",
+     "        int j = 0;",
+     "        while (j < m) {",
+     "            comps++;",
+     "            if (t[s + j] != p[j]) break;",
+     "            j++;",
+     "        }",
+     "        if (j == m) out.push_back(s);",
+     "    }",
+     "    return out;",
+     "}",
+     "",
+     "std::string str(const std::vector<int>& v) {",
+     "    std::string r = \"[\";",
+     "    for (size_t i = 0; i < v.size(); i++) r += (i ? \", \" : \"\") + std::to_string(v[i]);",
+     "    return r + \"]\";",
+     "}",
+     "",
+     "int main() {",
+     "    naive(\"aaab\", \"aaaaaaab\");",
+     "    int c1 = comps;",
+     "    naive(\"baaa\", \"aaaaaaab\");",
+     "    std::cout << c1 << \" \" << comps << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "naive-comparisons"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "20 5",
+    "correct": true
+   },
+   {
+    "text": "20 20",
+    "misconception": "naive-compare-all",
+    "whyWrong": "baaa fails on its FIRST character at every shift: 5 comparisons."
+   },
+   {
+    "text": "5 5",
+    "misconception": "naive-compare-all",
+    "whyWrong": "aaab matches three characters before failing at each shift: 5 × 4 = 20."
+   },
+   {
+    "text": "32 8",
+    "misconception": "naive-shift-count",
+    "whyWrong": "There are n − m + 1 = 5 shifts, not 8."
+   }
+  ],
+  "explanation": "Same sizes, very different costs: 20 5. The worst case is a pattern that matches almost to its end at every shift."
+ },
+ {
+  "id": "pnv-036",
+  "subconcepts": [
+   "naive-worst-case"
+  ],
+  "type": "complexity",
+  "difficulty": "easy",
+  "stem": "Worst-case time of the naive search for a pattern of length m in a text of length n?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "O((n − m + 1)·m), that is O(n·m)",
+    "correct": true
+   },
+   {
+    "text": "O(n + m)",
+    "misconception": "naive-compare-all",
+    "whyWrong": "That is KMP / Z; the naive method can redo up to m comparisons per shift."
+   },
+   {
+    "text": "O(n)",
+    "misconception": "naive-compare-all",
+    "whyWrong": "Only when mismatches come quickly."
+   },
+   {
+    "text": "O(m²)",
+    "misconception": "naive-shift-count",
+    "whyWrong": "There are n − m + 1 shifts."
+   }
+  ],
+  "explanation": "Each of the n − m + 1 shifts may compare up to m characters."
+ },
+ {
+  "id": "pnv-037",
+  "subconcepts": [
+   "naive-worst-case"
+  ],
+  "type": "complexity",
+  "difficulty": "hard",
+  "stem": "Which input makes the naive search do the most comparisons?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Text aaaa…a and pattern aa…ab: every shift matches m − 1 characters before failing on the last, so (n − m + 1)·m comparisons",
+    "correct": true
+   },
+   {
+    "text": "Text and pattern with no characters in common",
+    "misconception": "naive-compare-all",
+    "whyWrong": "Every shift then fails at once: only n − m + 1 comparisons."
+   },
+   {
+    "text": "A pattern equal to the whole text",
+    "misconception": "naive-shift-count",
+    "whyWrong": "There is a single shift: m comparisons."
+   },
+   {
+    "text": "Text abab… and pattern ba",
+    "misconception": "naive-compare-all",
+    "whyWrong": "Shifts fail or match within two comparisons."
+   }
+  ],
+  "explanation": "Worst cases are long near-misses."
+ },
+ {
+  "id": "pnv-038",
+  "subconcepts": [
+   "naive-worst-case",
+   "naive-comparisons"
+  ],
+  "type": "complexity",
+  "difficulty": "exam_plus",
+  "stem": "How many character comparisons does the naive search make for p = aaab (m = 4) in t = aaaaaaab (n = 8)?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "20: five shifts (0 to 4), each comparing 4 characters (three matches and a mismatch, or a full match at shift 4)",
+    "correct": true
+   },
+   {
+    "text": "32 (n·m)",
+    "misconception": "naive-shift-count",
+    "whyWrong": "Only n − m + 1 = 5 shifts exist."
+   },
+   {
+    "text": "5 (one per shift)",
+    "misconception": "naive-compare-all",
+    "whyWrong": "Each shift matches three a's before the decision."
+   },
+   {
+    "text": "8 (n)",
+    "misconception": "naive-compare-all",
+    "whyWrong": "That is the linear KMP bound, not the naive count."
+   }
+  ],
+  "explanation": "(n − m + 1)·m = 5 · 4 = 20."
+ },
+ {
+  "id": "pnv-039",
+  "subconcepts": [
+   "naive-shifts"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Why does the naive search find overlapping occurrences such as aa at 0, 1 and 2 in aaaa?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "It tests every shift s from 0 to n − m independently and always moves on by one position, whether or not s matched",
+    "correct": true
+   },
+   {
+    "text": "Because it jumps m positions after a match",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "Jumping by m is exactly what would miss overlaps."
+   },
+   {
+    "text": "Because it compares from the right",
+    "misconception": "naive-shift-count",
+    "whyWrong": "The direction of comparison does not matter."
+   },
+   {
+    "text": "It does not; it finds only non-overlapping occurrences",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "Every shift is tried."
+   }
+  ],
+  "explanation": "Skipping ahead needs extra knowledge (KMP, Z)."
+ },
+ {
+  "id": "pnv-040",
+  "subconcepts": [
+   "naive-comparisons"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "What does KMP avoid that the naive search does after a partial match fails?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Re-reading text characters: the naive method restarts at shift s + 1 and compares again text characters it already matched, while KMP never moves backwards in the text",
+    "correct": true
+   },
+   {
+    "text": "KMP compares fewer pattern characters per shift but reads the text twice",
+    "misconception": "naive-compare-all",
+    "whyWrong": "KMP reads each text character a bounded number of times."
+   },
+   {
+    "text": "Nothing: both are O(n·m)",
+    "misconception": "naive-compare-all",
+    "whyWrong": "KMP is O(n + m)."
+   },
+   {
+    "text": "KMP skips the text characters that match",
+    "misconception": "naive-shift-count",
+    "whyWrong": "Every text character is still read."
+   }
+  ],
+  "explanation": "That is why KMP is linear."
+ },
+ {
+  "id": "pnv-041",
+  "subconcepts": [
+   "naive-shifts",
+   "naive-worst-case"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "When is the naive search a sensible choice?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "For short patterns and texts, or random text over a large alphabet, where mismatches come after about one comparison and the average cost is close to O(n)",
+    "correct": true
+   },
+   {
+    "text": "Never; it is always slower than KMP",
+    "misconception": "naive-compare-all",
+    "whyWrong": "With little overhead it is often faster on small or random inputs."
+   },
+   {
+    "text": "Only when the pattern repeats a lot",
+    "misconception": "naive-compare-all",
+    "whyWrong": "Repetitive patterns are its WORST case."
+   },
+   {
+    "text": "When matches must not overlap",
+    "misconception": "naive-overlap-missed",
+    "whyWrong": "It finds overlapping matches."
+   }
+  ],
+  "explanation": "Many library find routines start from brute force for short patterns."
+ }
+]
