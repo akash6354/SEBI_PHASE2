@@ -9,7 +9,7 @@ Work order (CLAUDE.md priorities: correctness > coverage > volume > features > p
 | Target | Goal | Status (2026-12-24) |
 |---|---|---|
 | Essay topics with outline hints | 300 | ✅ 300 |
-| Model essays (`modelEssay` on essay tasks) | 30 | ❌ 0 |
+| Model essays (`modelEssay` on essay tasks) | 30 | ✅ 30 (counted by `content:stats`) |
 | Original précis passages (model précis, key points, title) | 200 | ✅ 200 |
 | Original comprehension passages (4–6 questions, model answers, marks) | 200 | ✅ 200 |
 | Grammar & vocabulary drill items | 1,500 | ✅ 1,520 (every Track E leaf ≥ 41) |

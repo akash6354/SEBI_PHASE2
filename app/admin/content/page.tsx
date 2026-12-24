@@ -37,6 +37,7 @@ export default async function ContentStatsPage({ searchParams }: PageProps<"/adm
         <div className="space-y-3 rounded-xl border p-4">
           <p className="font-semibold">Paper 1</p>
           <Bar label="Essay topics" have={p1.essayTopics} want={T.essayTopics} />
+          <Bar label="Model essays" have={p1.modelEssays} want={T.modelEssays} />
           <Bar label="Précis passages" have={p1.precis} want={T.precis} />
           <Bar label="Comprehension passages" have={p1.comprehension} want={T.comprehension} />
           <Bar label="Drill items" have={p1.drills} want={T.drills} />

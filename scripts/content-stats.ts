@@ -34,6 +34,7 @@ async function main() {
   console.log(`  topics with a language behind (below half of the best-covered): ${t.nodesLangBehind}`);
   console.log("\nPaper 1 totals vs targets");
   line("essay topics", p1.essayTopics, T.essayTopics);
+  line("model essays", p1.modelEssays, T.modelEssays);
   line("précis passages", p1.precis, T.precis);
   line("comprehension passages", p1.comprehension, T.comprehension);
   line("grammar & vocabulary drill items", p1.drills, T.drills);

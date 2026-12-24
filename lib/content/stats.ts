@@ -73,6 +73,20 @@ function countFlashcards(): Map<string, number> {
   return m;
 }
 
+/** Essay tasks that carry a model essay (SPEC §9.5: 30 model essays). */
+function countModelEssays(): number {
+  const dir = path.join(CONTENT_DIR, "english/essays");
+  if (!fs.existsSync(dir)) return 0;
+  let n = 0;
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) {
+    try {
+      const j: unknown = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+      if (Array.isArray(j)) n += j.filter((t) => typeof (t as { modelEssay?: unknown }).modelEssay === "string").length;
+    } catch { /* reported by seed */ }
+  }
+  return n;
+}
+
 function countJsonItems(rel: string): number {
   const dir = path.join(CONTENT_DIR, rel);
   if (!fs.existsSync(dir)) return 0;
@@ -169,6 +183,7 @@ export async function contentStats(syl: Syllabus) {
   };
   const paper1 = {
     essayTopics: countJsonItems("english/essays"),
+    modelEssays: countModelEssays(),
     precis: countJsonItems("english/precis"),
     comprehension: countJsonItems("english/comprehension"),
     drills: countJsonItems("english/drills"),
