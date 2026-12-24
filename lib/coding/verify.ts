@@ -4,6 +4,7 @@ import path from "node:path";
 import { CONTENT_DIR } from "@/lib/content/syllabus";
 import { loadCodingFiles, problemHash } from "@/lib/content/coding";
 import { normalizeOutput, run } from "@/lib/runner/piston";
+import { writeFileRobust } from "@/lib/verify/ledger";
 
 const LEDGER = path.join(CONTENT_DIR, "verification", "coding.json");
 
@@ -49,6 +50,6 @@ export async function verifyCoding(opts: { fill: boolean }): Promise<{ ok: numbe
     else { ledger[p.id] = problemHash(p); ok++; }
   }
   fs.mkdirSync(path.dirname(LEDGER), { recursive: true });
-  fs.writeFileSync(LEDGER, JSON.stringify(ledger, null, 1) + "\n");
+  writeFileRobust(LEDGER, JSON.stringify(ledger, null, 1) + "\n");
   return { ok, failed };
 }

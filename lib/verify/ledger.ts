@@ -11,6 +11,26 @@ const DIR = path.join(CONTENT_DIR, "verification");
 const LEDGER = path.join(DIR, "ledger.json");
 const BLIND = path.join(DIR, "blind-passes.json");
 
+/**
+ * Writes a verification file robustly: on Windows a virus scanner or the indexer can briefly lock the file, and
+ * writeFileSync then fails with UNKNOWN/EBUSY/EPERM, which used to abort a whole content:verify run (D-035).
+ * The data goes to a temporary file first and is renamed into place, retrying a few times with a short wait.
+ */
+export function writeFileRobust(file: string, data: string) {
+  const tmp = `${file}.tmp`;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      fs.writeFileSync(tmp, data);
+      fs.renameSync(tmp, file);
+      return;
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code ?? "";
+      if (attempt >= 6 || !["UNKNOWN", "EBUSY", "EPERM", "EACCES"].includes(code)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100 * (attempt + 1));
+    }
+  }
+}
+
 export function readLedger(): Ledger {
   try { return JSON.parse(fs.readFileSync(LEDGER, "utf8")) as Ledger; } catch { return {}; }
 }
@@ -18,7 +38,7 @@ export function readLedger(): Ledger {
 export function writeLedger(l: Ledger) {
   fs.mkdirSync(DIR, { recursive: true });
   const sorted = Object.fromEntries(Object.entries(l).sort(([a], [b]) => a.localeCompare(b)));
-  fs.writeFileSync(LEDGER, JSON.stringify(sorted, null, 1) + "\n");
+  writeFileRobust(LEDGER, JSON.stringify(sorted, null, 1) + "\n");
 }
 
 /** Blind passes keyed by `${groupId}@${hash}` so an edited question needs fresh passes. */
@@ -29,7 +49,7 @@ export function readBlindPasses(): BlindPassFile {
 }
 export function writeBlindPasses(b: BlindPassFile) {
   fs.mkdirSync(DIR, { recursive: true });
-  fs.writeFileSync(BLIND, JSON.stringify(b, null, 1) + "\n");
+  writeFileRobust(BLIND, JSON.stringify(b, null, 1) + "\n");
 }
 
 /** Solvers whose blind passes do not count (content/verification/solver-policy.json, D-018). */
@@ -55,5 +75,5 @@ export function readTraces(): Record<string, unknown> {
 }
 export function writeTraces(t: Record<string, unknown>) {
   fs.mkdirSync(DIR, { recursive: true });
-  fs.writeFileSync(TRACES, JSON.stringify(t) + "\n");
+  writeFileRobust(TRACES, JSON.stringify(t) + "\n");
 }
