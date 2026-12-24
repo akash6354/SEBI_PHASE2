@@ -1,0 +1,2188 @@
+[
+ {
+  "id": "tfh-019",
+  "subconcepts": [
+   "field-hiding",
+   "field-access-declared-type"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Java: A has int x = 1 and getX() returning x; B extends A and declares its own int x = 2. One B object is used through r (declared A) and b (declared B). What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        int x = 1;",
+     "        int getX() { return x; }",
+     "    }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        int getBX() { return x; }",
+     "        int superX() { return super.x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        A r = new B();",
+     "        B b = (B) r;",
+     "        b.x = 5;",
+     "        r.x = 7;",
+     "        System.out.println(r.x + \" \" + b.x + \" \" + ((A) b).x + \" \" + r.getX());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "field-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "7 5 7 7",
+    "correct": true
+   },
+   {
+    "text": "5 5 5 5",
+    "misconception": "field-overridden",
+    "whyWrong": "The object has TWO fields called x; r.x and b.x name different ones."
+   },
+   {
+    "text": "7 7 7 7",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "B's x is a separate field, so b.x = 5 is not overwritten by r.x = 7."
+   },
+   {
+    "text": "7 5 7 5",
+    "misconception": "field-overridden",
+    "whyWrong": "getX() is A's method and reads A's x, which is 7."
+   }
+  ],
+  "explanation": "Fields are chosen by the declared type; A's code always sees A's x: 7 5 7 7."
+ },
+ {
+  "id": "tfh-020",
+  "subconcepts": [
+   "field-access-declared-type"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Java: r is declared A but refers to a B. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        int x = 1;",
+     "        int getX() { return x; }",
+     "    }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        int getBX() { return x; }",
+     "        int superX() { return super.x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        A r = new B();",
+     "        System.out.println(r.x + \" \" + ((B) r).x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "field-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2",
+    "correct": true
+   },
+   {
+    "text": "2 2",
+    "misconception": "field-overridden",
+    "whyWrong": "Fields are not overridden: r is declared A, so r.x is A's field."
+   },
+   {
+    "text": "1 1",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "Cast to B, the same object shows B's own x."
+   },
+   {
+    "text": "2 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "The declared type decides: A first, then B."
+   }
+  ],
+  "explanation": "Same object, two declared types, two fields: 1 2."
+ },
+ {
+  "id": "tfh-021",
+  "subconcepts": [
+   "field-hiding",
+   "super-field-access"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Java: B b = new B(); b.x = 10; then A a = b; a.x = 20. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        int x = 1;",
+     "        int getX() { return x; }",
+     "    }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        int getBX() { return x; }",
+     "        int superX() { return super.x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        B b = new B();",
+     "        b.x = 10;",
+     "        A a = b;",
+     "        a.x = 20;",
+     "        System.out.println(b.x + \" \" + a.x + \" \" + b.superX());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "field-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "10 20 20",
+    "correct": true
+   },
+   {
+    "text": "20 20 20",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "a.x and b.x are different fields of the same object."
+   },
+   {
+    "text": "10 10 1",
+    "misconception": "field-overridden",
+    "whyWrong": "a.x = 20 writes A's field, which superX() then reads."
+   },
+   {
+    "text": "10 20 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "super.x reads A's field, which was just set to 20."
+   }
+  ],
+  "explanation": "Writes through a and b go to different fields: 10 20 20."
+ },
+ {
+  "id": "tfh-022",
+  "subconcepts": [
+   "field-hiding",
+   "field-access-declared-type"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Java: B overrides getX() to return its own x, while A's show() still returns x. r is declared A and refers to a B. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        int x = 1;",
+     "        int getX() { return x; }",
+     "        int show() { return x; }",
+     "    }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        @Override int getX() { return x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        A r = new B();",
+     "        System.out.println(r.x + \" \" + r.getX() + \" \" + r.show());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "field-hiding"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 1",
+    "correct": true
+   },
+   {
+    "text": "1 1 1",
+    "misconception": "field-overridden",
+    "whyWrong": "getX() IS overridden, so r.getX() runs B's version and returns B's x."
+   },
+   {
+    "text": "2 2 2",
+    "misconception": "field-overridden",
+    "whyWrong": "r.x uses the declared type A; show() is A's code and reads A's x."
+   },
+   {
+    "text": "1 2 2",
+    "misconception": "field-overridden",
+    "whyWrong": "show() is not overridden: it is A's code, so x means A's x."
+   }
+  ],
+  "explanation": "Methods dispatch on the object; field names in code bind to that code's class: 1 2 1."
+ },
+ {
+  "id": "tfh-023",
+  "subconcepts": [
+   "super-field-access",
+   "field-access-declared-type"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Java: three levels, each declaring its own x: A.x = 1, B.x = 2, C.x = 3. C.up() returns super.x + ((A) this).x. One C object is used through c, b and a. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A { int x = 1; }",
+     "    static class B extends A { int x = 2; }",
+     "    static class C extends B {",
+     "        int x = 3;",
+     "        int up() { return super.x + ((A) this).x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        C c = new C();",
+     "        B b = c;",
+     "        A a = c;",
+     "        System.out.println(c.x + \" \" + b.x + \" \" + a.x + \" \" + c.up());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "super-field-access"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 2 1 3",
+    "correct": true
+   },
+   {
+    "text": "3 3 3 6",
+    "misconception": "field-overridden",
+    "whyWrong": "Each declared type picks its own field: b.x is 2 and a.x is 1."
+   },
+   {
+    "text": "3 2 1 4",
+    "misconception": "concept-confusion",
+    "whyWrong": "super.x in C is B's x (2), and ((A) this).x is A's x (1): 3."
+   },
+   {
+    "text": "1 2 3 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "c.x is C's own field, 3."
+   }
+  ],
+  "explanation": "super goes one level up; a cast picks any level: 3 2 1 3."
+ },
+ {
+  "id": "tfh-024",
+  "subconcepts": [
+   "field-hiding"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Java: inc() should raise the counter that getCount() reports, printing 2, but prints 0. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Base {",
+     "        int count = 0;",
+     "        int getCount() { return count; }",
+     "    }",
+     "    static class Child extends Base {",
+     "        int count = 0;",
+     "        void inc() { count++; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        Child c = new Child();",
+     "        c.inc();",
+     "        c.inc();",
+     "        System.out.println(c.getCount());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "field-hiding"
+    },
+    "bugLine": 7
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "2",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static class Base {",
+     "        int count = 0;",
+     "        int getCount() { return count; }",
+     "    }",
+     "    static class Child extends Base {",
+     "        // uses Base.count",
+     "        void inc() { count++; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        Child c = new Child();",
+     "        c.inc();",
+     "        c.inc();",
+     "        System.out.println(c.getCount());",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Child declares its own count, which HIDES Base's; inc() raises Child.count while getCount() (Base's code) reads Base.count",
+    "correct": true
+   },
+   {
+    "text": "count must be static",
+    "misconception": "field-overridden",
+    "whyWrong": "Static would share it across objects, not fix the hiding."
+   },
+   {
+    "text": "getCount must be called twice",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "The value read is the wrong field."
+   },
+   {
+    "text": "Fields are overridden like methods, so getCount sees Child's count",
+    "misconception": "field-overridden",
+    "whyWrong": "Fields are never overridden."
+   }
+  ],
+  "explanation": "Never re-declare a superclass field in a subclass."
+ },
+ {
+  "id": "tfh-025",
+  "subconcepts": [
+   "field-hiding"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "Java: new Box(5).w should be 5, but the program prints 0. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Box {",
+     "        int w;",
+     "        Box(int w) { w = w; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Box(5).w);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "field-hiding"
+    },
+    "bugLine": 4
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "5",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static class Box {",
+     "        int w;",
+     "        Box(int w) { this.w = w; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new Box(5).w);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The parameter w hides the field w, so w = w just assigns the parameter to itself; this.w = w sets the field",
+    "correct": true
+   },
+   {
+    "text": "Fields must be initialised where they are declared",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "Assigning in the constructor is fine through this."
+   },
+   {
+    "text": "The constructor must return the object",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "Constructors have no return value."
+   },
+   {
+    "text": "int fields cannot be set in constructors",
+    "misconception": "field-overridden",
+    "whyWrong": "They can."
+   }
+  ],
+  "explanation": "Inside a scope with a same-named local, use this.field."
+ },
+ {
+  "id": "tfh-026",
+  "subconcepts": [
+   "field-access-declared-type"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Java: describe() should report the most specific name, printing dog, but prints animal. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Animal {",
+     "        String name = \"animal\";",
+     "        String describe() { return name; }",
+     "        String name() { return name; }",
+     "    }",
+     "    static class Dog extends Animal {",
+     "        String name = \"dog\";",
+     "        @Override String name() { return name; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        Animal r = new Dog();",
+     "        System.out.println(r.describe());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "field-hiding"
+    },
+    "bugLine": 4
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "dog",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static class Animal {",
+     "        String name = \"animal\";",
+     "        String describe() { return name(); }",
+     "        String name() { return name; }",
+     "    }",
+     "    static class Dog extends Animal {",
+     "        String name = \"dog\";",
+     "        @Override String name() { return name; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        Animal r = new Dog();",
+     "        System.out.println(r.describe());",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "describe() reads the FIELD name, which in Animal's code is always Animal's field; calling the overridden method name() dispatches to Dog",
+    "correct": true
+   },
+   {
+    "text": "Dog must override describe() too",
+    "misconception": "field-overridden",
+    "whyWrong": "Not needed once describe() calls the overridden name()."
+   },
+   {
+    "text": "r must be declared as Dog",
+    "misconception": "concept-confusion",
+    "whyWrong": "That avoids the issue only for this variable; the method must work through Animal too."
+   },
+   {
+    "text": "The name field must be private in Dog",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "Access does not change which field Animal's code reads."
+   }
+  ],
+  "explanation": "Polymorphism comes from methods, never from fields."
+ },
+ {
+  "id": "tfh-027",
+  "subconcepts": [
+   "super-field-access",
+   "field-hiding"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Java: after setLimit(9), ok(5) should be true, but the program prints false. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class Base {",
+     "        int limit = 3;",
+     "        boolean ok(int n) { return n <= limit; }",
+     "    }",
+     "    static class Child extends Base {",
+     "        int limit;",
+     "        void setLimit(int v) { limit = v; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        Child c = new Child();",
+     "        c.setLimit(9);",
+     "        System.out.println(c.ok(5));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "field-hiding"
+    },
+    "bugLine": 8
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "true",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    static class Base {",
+     "        int limit = 3;",
+     "        boolean ok(int n) { return n <= limit; }",
+     "    }",
+     "    static class Child extends Base {",
+     "        int limit;",
+     "        void setLimit(int v) { super.limit = v; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        Child c = new Child();",
+     "        c.setLimit(9);",
+     "        System.out.println(c.ok(5));",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Inside Child, limit means Child's own hiding field; ok() reads Base's limit, which stays 3. The setter must write super.limit (or Child must not declare limit at all)",
+    "correct": true
+   },
+   {
+    "text": "ok() must be overridden in Child",
+    "misconception": "field-overridden",
+    "whyWrong": "Overriding would copy logic instead of fixing the duplicate field."
+   },
+   {
+    "text": "9 is too large for an int field",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "Any int fits."
+   },
+   {
+    "text": "setLimit must be static",
+    "misconception": "field-overridden",
+    "whyWrong": "It sets an instance value."
+   }
+  ],
+  "explanation": "The real fix is to remove the hiding field; super.limit only patches around it."
+ },
+ {
+  "id": "tfh-028",
+  "subconcepts": [
+   "field-hiding"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "Java: B hides A's int x with a String x, and the program adds 1 to b.x into an int. What happens when this is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A { int x = 1; }",
+     "    static class B extends A { String x = \"two\"; }",
+     "",
+     "    public static void main(String[] args) {",
+     "        B b = new B();",
+     "        int y = b.x + 1;",
+     "        System.out.println(y);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "field-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints 2",
+    "misconception": "field-overridden",
+    "whyWrong": "b is declared B, so b.x is the String field; String + 1 is a String, which cannot go into an int."
+   },
+   {
+    "text": "Compile error: a String cannot be converted to int",
+    "correct": true
+   },
+   {
+    "text": "Runtime error: NumberFormatException",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The type mismatch is found by the compiler."
+   }
+  ],
+  "explanation": "A hiding field may even have a different type: another reason to avoid hiding."
+ },
+ {
+  "id": "tfh-029",
+  "subconcepts": [
+   "super-field-access"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "Java: B tries to read super.x from a STATIC method. What happens when this is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A { int x = 1; }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        static int peek() { return super.x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(B.peek());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "super-field-access"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "super refers to the current object's parent part; a static method has no current object."
+   },
+   {
+    "text": "Compile error: super cannot be used in a static context",
+    "correct": true
+   },
+   {
+    "text": "Runtime error: NullPointerException",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The compiler rejects super in static code."
+   }
+  ],
+  "explanation": "super.x and this.x need an object."
+ },
+ {
+  "id": "tfh-030",
+  "subconcepts": [
+   "field-access-declared-type"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "Java: a B object is cast to A to read the hidden field. What happens when this is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        int x = 1;",
+     "        int getX() { return x; }",
+     "    }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        int getBX() { return x; }",
+     "        int superX() { return super.x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        B b = new B();",
+     "        System.out.println(((A) b).x + \" \" + b.x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "field-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints 1 2",
+    "correct": true
+   },
+   {
+    "text": "Compile error: x is ambiguous",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "There is nothing ambiguous: the cast sets the static type to A."
+   },
+   {
+    "text": "Runtime error: ClassCastException",
+    "misconception": "concept-confusion",
+    "whyWrong": "Casting a B to its superclass A always succeeds."
+   }
+  ],
+  "explanation": "Upcasting is always safe and changes which field the name x picks."
+ },
+ {
+  "id": "tfh-031",
+  "subconcepts": [
+   "field-access-declared-type"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "Java: an A object is cast DOWN to B to reach B's x. What happens when this is compiled and run?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        int x = 1;",
+     "        int getX() { return x; }",
+     "    }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        int getBX() { return x; }",
+     "        int superX() { return super.x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        A a = new A();",
+     "        B b = (B) a;",
+     "        System.out.println(b.x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "field-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints 2",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "The object is a plain A; it has no B part at all."
+   },
+   {
+    "text": "Compile error: A cannot be cast to B",
+    "misconception": "concept-confusion",
+    "whyWrong": "The compiler allows the downcast because an A variable might hold a B."
+   },
+   {
+    "text": "Runtime error: ClassCastException",
+    "correct": true
+   }
+  ],
+  "explanation": "Downcasts are checked at run time against the real object."
+ },
+ {
+  "id": "tfh-032",
+  "subconcepts": [
+   "super-field-access"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Java: which expression inside B reads A's hidden x, compiling and printing 1?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A { int x = 1; }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        int peek() { return 0 /* expression */; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new B().peek());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "field-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "super.x",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { int x = 1; }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int peek() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new B().peek());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "base.x",
+    "misconception": "concept-confusion",
+    "whyWrong": "Java has no base keyword (that is C#).",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { int x = 1; }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int peek() { return base.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new B().peek());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "A::x",
+    "misconception": "concept-confusion",
+    "whyWrong": ":: is not field access in Java.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { int x = 1; }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int peek() { return A::x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new B().peek());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "parent.x",
+    "misconception": "concept-confusion",
+    "whyWrong": "There is no parent keyword.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { int x = 1; }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int peek() { return parent.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new B().peek());",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "super.x reads the field of the immediate superclass."
+ },
+ {
+  "id": "tfh-033",
+  "subconcepts": [
+   "field-access-declared-type"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "Java: which expression reads A's x through the B variable b, compiling and printing 1?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        int x = 1;",
+     "        int getX() { return x; }",
+     "    }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        int getBX() { return x; }",
+     "        int superX() { return super.x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        B b = new B();",
+     "        System.out.println(0 /* expression */);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "field-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "((A) b).x",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        B b = new B();",
+      "        System.out.println(((A) b).x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "(A) b.x",
+    "misconception": "concept-confusion",
+    "whyWrong": "Without the extra parentheses, b.x (an int) is cast to A, which does not compile.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        B b = new B();",
+      "        System.out.println((A) b.x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "A(b).x",
+    "misconception": "concept-confusion",
+    "whyWrong": "Java casts use (Type) expr.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        B b = new B();",
+      "        System.out.println(A(b).x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "b.(A)x",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is not Java syntax.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        B b = new B();",
+      "        System.out.println(b.(A)x);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Parenthesise the cast before the dot: ((A) b).x."
+ },
+ {
+  "id": "tfh-034",
+  "subconcepts": [
+   "field-hiding"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "Java: which field declaration in B compiles (hiding A's x), so that the program prints two?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A { int x = 1; }",
+     "    static class B extends A {",
+     "        // field goes here",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new B().x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "2": "field-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "String x = \"two\";",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { int x = 1; }",
+      "    static class B extends A {",
+      "        String x = \"two\";",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new B().x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "int x = \"two\";",
+    "misconception": "concept-confusion",
+    "whyWrong": "A String cannot initialise an int.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { int x = 1; }",
+      "    static class B extends A {",
+      "        int x = \"two\";",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new B().x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "@Override String x = \"two\";",
+    "misconception": "field-overridden",
+    "whyWrong": "@Override applies to methods only; fields cannot be overridden.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { int x = 1; }",
+      "    static class B extends A {",
+      "        @Override String x = \"two\";",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new B().x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "override String x = \"two\";",
+    "misconception": "field-overridden",
+    "whyWrong": "override is not a Java keyword.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { int x = 1; }",
+      "    static class B extends A {",
+      "        override String x = \"two\";",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new B().x);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "A hiding field may have any type, which is legal but confusing."
+ },
+ {
+  "id": "tfh-035",
+  "subconcepts": [
+   "field-hiding"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Java: the constructor parameter x hides the field x. Which statement compiles and sets the field, so that the program prints 4?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class P {",
+     "        int x;",
+     "        P(int x) { /* assignment */ }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new P(4).x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "3": "field-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "this.x = x;",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class P {",
+      "        int x;",
+      "        P(int x) { this.x = x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new P(4).x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "self.x = x;",
+    "misconception": "concept-confusion",
+    "whyWrong": "self is Python; Java uses this.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class P {",
+      "        int x;",
+      "        P(int x) { self.x = x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new P(4).x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "this->x = x;",
+    "misconception": "concept-confusion",
+    "whyWrong": "-> is C++.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class P {",
+      "        int x;",
+      "        P(int x) { this->x = x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new P(4).x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "x.this = x;",
+    "misconception": "concept-confusion",
+    "whyWrong": "this comes first: this.x.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class P {",
+      "        int x;",
+      "        P(int x) { x.this = x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new P(4).x);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "this.x names the field; plain x names the parameter."
+ },
+ {
+  "id": "tfh-036",
+  "subconcepts": [
+   "field-access-declared-type",
+   "super-field-access"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Java: which expression prints 1 (A's x) for the B object b?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        int x = 1;",
+     "        int getX() { return x; }",
+     "    }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        int getBX() { return x; }",
+     "        int superX() { return super.x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        B b = new B();",
+     "        System.out.println(/*__BLANK__*/);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "field-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1"
+  },
+  "options": [
+   {
+    "text": "cast b to A, then read x",
+    "correct": true,
+    "code": {
+     "java": "((A) b).x"
+    }
+   },
+   {
+    "text": "read b.x",
+    "misconception": "concept-confusion",
+    "whyWrong": "b is declared B, so b.x is B's field.",
+    "code": {
+     "java": "b.x"
+    }
+   },
+   {
+    "text": "call b.getBX()",
+    "misconception": "concept-confusion",
+    "whyWrong": "getBX returns B's x.",
+    "code": {
+     "java": "b.getBX()"
+    }
+   },
+   {
+    "text": "read b.x + 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "b.x is 2.",
+    "code": {
+     "java": "b.x + 1"
+    }
+   }
+  ],
+  "explanation": "Cast or super to reach the hidden field."
+ },
+ {
+  "id": "tfh-037",
+  "subconcepts": [
+   "super-field-access"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Java: which return expression in B.both() makes the program print 3?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A { int x = 1; }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        int both() { return /*__BLANK__*/; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(new B().both());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "field-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "3"
+  },
+  "options": [
+   {
+    "text": "x + super.x",
+    "correct": true,
+    "code": {
+     "java": "x + super.x"
+    }
+   },
+   {
+    "text": "x + x",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "Both x refer to B's field: 4.",
+    "code": {
+     "java": "x + x"
+    }
+   },
+   {
+    "text": "this.x + this.x",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "this.x is B's field too: 4.",
+    "code": {
+     "java": "this.x + this.x"
+    }
+   },
+   {
+    "text": "super.x + super.x",
+    "misconception": "concept-confusion",
+    "whyWrong": "That reads A's x twice: 2.",
+    "code": {
+     "java": "super.x + super.x"
+    }
+   }
+  ],
+  "explanation": "x is B's own field; super.x is A's."
+ },
+ {
+  "id": "tfh-038",
+  "subconcepts": [
+   "field-hiding",
+   "field-access-declared-type"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Java: r is declared A but holds a B. Which member of B makes r.getX() print 2?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        int x = 1;",
+     "        int getX() { return x; }",
+     "    }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        /*__BLANK__*/",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        A r = new B();",
+     "        System.out.println(r.getX());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "field-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "2"
+  },
+  "options": [
+   {
+    "text": "an override of getX() returning x",
+    "correct": true,
+    "code": {
+     "java": "@Override int getX() { return x; }"
+    }
+   },
+   {
+    "text": "an overload getX(int)",
+    "misconception": "field-overridden",
+    "whyWrong": "A different parameter list does not override.",
+    "code": {
+     "java": "int getX(int k) { return x; }"
+    }
+   },
+   {
+    "text": "a method getx() (lower-case)",
+    "misconception": "field-overridden",
+    "whyWrong": "Different name: no override.",
+    "code": {
+     "java": "int getx() { return x; }"
+    }
+   },
+   {
+    "text": "a second field int getX = 2",
+    "misconception": "field-overridden",
+    "whyWrong": "Fields never take part in dynamic dispatch.",
+    "code": {
+     "java": "int getX = 2;"
+    }
+   }
+  ],
+  "explanation": "Expose subclass data through overridden methods."
+ },
+ {
+  "id": "tfh-039",
+  "subconcepts": [
+   "field-access-declared-type"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Java: which declaration of r makes r.x print 2?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        int x = 1;",
+     "        int getX() { return x; }",
+     "    }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        int getBX() { return x; }",
+     "        int superX() { return super.x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        /*__BLANK__*/",
+     "        System.out.println(r.x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "field-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "2"
+  },
+  "options": [
+   {
+    "text": "B r = new B();",
+    "correct": true,
+    "code": {
+     "java": "B r = new B();"
+    }
+   },
+   {
+    "text": "A r = new B();",
+    "misconception": "field-overridden",
+    "whyWrong": "Declared A, so r.x is A's field: 1.",
+    "code": {
+     "java": "A r = new B();"
+    }
+   },
+   {
+    "text": "A r = (A) new B();",
+    "misconception": "field-overridden",
+    "whyWrong": "Still declared A.",
+    "code": {
+     "java": "A r = (A) new B();"
+    }
+   },
+   {
+    "text": "Object r = new B();",
+    "misconception": "concept-confusion",
+    "whyWrong": "Object has no field x: compile error.",
+    "code": {
+     "java": "Object r = new B();"
+    }
+   }
+  ],
+  "explanation": "Only the declared type of r matters for r.x."
+ },
+ {
+  "id": "tfh-040",
+  "subconcepts": [
+   "field-access-declared-type"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Java: which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        int x = 1;",
+     "        int getX() { return x; }",
+     "    }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        int getBX() { return x; }",
+     "        int superX() { return super.x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        A r = new B();",
+     "        System.out.println(r.x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "field-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Print a fresh A's x",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new A().x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Print a fresh B's x",
+    "misconception": "field-overridden",
+    "whyWrong": "new B().x is B's field (2); r.x uses A's.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new B().x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Declare r as B",
+    "misconception": "concept-confusion",
+    "whyWrong": "Declared B gives 2.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        B r = new B();",
+      "        System.out.println(r.x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Cast r to B",
+    "misconception": "concept-confusion",
+    "whyWrong": "The cast picks B's field.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        A r = new B();",
+      "        System.out.println(((B) r).x);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "r.x with r declared A is A's x, whatever the object is."
+ },
+ {
+  "id": "tfh-041",
+  "subconcepts": [
+   "super-field-access"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Java: which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        int x = 1;",
+     "        int getX() { return x; }",
+     "    }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        int getBX() { return x; }",
+     "        int superX() { return super.x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        B b = new B();",
+     "        System.out.println(b.superX());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "super-field-access"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Read ((A) b).x",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        B b = new B();",
+      "        System.out.println(((A) b).x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Read b.x",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "b.x is B's field, 2.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        B b = new B();",
+      "        System.out.println(b.x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Call b.getBX()",
+    "misconception": "concept-confusion",
+    "whyWrong": "getBX returns B's x.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        B b = new B();",
+      "        System.out.println(b.getBX());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Print b.x − b.x",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "That is 0.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        B b = new B();",
+      "        System.out.println(b.x - b.x);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "super.x inside B and ((A) b).x outside both name A's field."
+ },
+ {
+  "id": "tfh-042",
+  "subconcepts": [
+   "field-hiding",
+   "field-access-declared-type"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Java: which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A {",
+     "        int x = 1;",
+     "        int getX() { return x; }",
+     "    }",
+     "    static class B extends A {",
+     "        int x = 2;",
+     "        int getBX() { return x; }",
+     "        int superX() { return super.x; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        A r = new B();",
+     "        r.x = 9;",
+     "        System.out.println(((B) r).x + \" \" + r.getX());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "field-hiding"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Set A's x through a cast on a B variable",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        B b = new B();",
+      "        ((A) b).x = 9;",
+      "        System.out.println(b.x + \" \" + b.getX());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Set b.x = 9 directly",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "That changes B's field: 9 1.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        B b = new B();",
+      "        b.x = 9;",
+      "        System.out.println(b.x + \" \" + b.getX());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Set nothing",
+    "misconception": "field-overridden",
+    "whyWrong": "The original changes A's x to 9, which getX() reports.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        B b = new B();",
+      "        System.out.println(b.x + \" \" + b.getX());",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Set both to 9",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "B's own x stays 2 in the original.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A {",
+      "        int x = 1;",
+      "        int getX() { return x; }",
+      "    }",
+      "    static class B extends A {",
+      "        int x = 2;",
+      "        int getBX() { return x; }",
+      "        int superX() { return super.x; }",
+      "    }",
+      "",
+      "    public static void main(String[] args) {",
+      "        B b = new B();",
+      "        b.x = 9;",
+      "        ((A) b).x = 9;",
+      "        System.out.println(b.x + \" \" + b.getX());",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "r.x = 9 through an A reference writes A's field; getX() (A's code) reads it."
+ },
+ {
+  "id": "tfh-043",
+  "subconcepts": [
+   "super-field-access",
+   "field-access-declared-type"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Java: which program prints the same as this one?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class A { int x = 1; }",
+     "    static class B extends A { int x = 2; }",
+     "    static class C extends B { int x = 3; }",
+     "",
+     "    public static void main(String[] args) {",
+     "        C c = new C();",
+     "        System.out.println(c.x + \" \" + ((B) c).x + \" \" + ((A) c).x);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "4": "super-field-access"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Read the three fields through variables of each type",
+    "correct": true,
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { int x = 1; }",
+      "    static class B extends A { int x = 2; }",
+      "    static class C extends B { int x = 3; }",
+      "",
+      "    public static void main(String[] args) {",
+      "        C c = new C();",
+      "        B b = c;",
+      "        A a = c;",
+      "        System.out.println(c.x + \" \" + b.x + \" \" + a.x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Read c.x three times",
+    "misconception": "field-overridden",
+    "whyWrong": "Each cast picks a different field.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { int x = 1; }",
+      "    static class B extends A { int x = 2; }",
+      "    static class C extends B { int x = 3; }",
+      "",
+      "    public static void main(String[] args) {",
+      "        C c = new C();",
+      "        System.out.println(c.x + \" \" + c.x + \" \" + c.x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Read through A first, then B, then C",
+    "misconception": "concept-confusion",
+    "whyWrong": "The order is reversed: 1 2 3.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { int x = 1; }",
+      "    static class B extends A { int x = 2; }",
+      "    static class C extends B { int x = 3; }",
+      "",
+      "    public static void main(String[] args) {",
+      "        C c = new C();",
+      "        System.out.println(((A) c).x + \" \" + ((B) c).x + \" \" + c.x);",
+      "    }",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Fresh objects of each class",
+    "misconception": "concept-confusion",
+    "whyWrong": "The + 1 is string concatenation, printing an extra digit.",
+    "code": {
+     "java": [
+      "public class Main {",
+      "    static class A { int x = 1; }",
+      "    static class B extends A { int x = 2; }",
+      "    static class C extends B { int x = 3; }",
+      "",
+      "    public static void main(String[] args) {",
+      "        System.out.println(new C().x + \" \" + new B().x + \" \" + new A().x + 1);",
+      "    }",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "A C object holds three x fields; the static type of the expression selects one."
+ },
+ {
+  "id": "tfh-044",
+  "subconcepts": [
+   "field-hiding",
+   "field-access-declared-type"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Why does Java resolve r.x from the DECLARED type of r, while r.m() uses the object's type?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Fields are not virtual: field access is bound at compile time to the field named in the declared class, whereas instance methods are dispatched at run time on the object",
+    "correct": true
+   },
+   {
+    "text": "Because fields are always private",
+    "misconception": "field-overridden",
+    "whyWrong": "Accessible fields are still bound statically."
+   },
+   {
+    "text": "It does not; both use the object's type",
+    "misconception": "field-overridden",
+    "whyWrong": "That is exactly the field-hiding trap."
+   },
+   {
+    "text": "Because fields are stored in the class, not the object",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "Instance fields live in the object — a B object has both x fields."
+   }
+  ],
+  "explanation": "Static binding of fields is why hiding is legal but misleading."
+ },
+ {
+  "id": "tfh-045",
+  "subconcepts": [
+   "field-hiding"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "What is the recommended way to avoid field-hiding bugs?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Do not re-declare superclass fields: keep fields private, give each concept one field, and expose behaviour through (overridable) methods",
+    "correct": true
+   },
+   {
+    "text": "Declare the subclass field with @Override",
+    "misconception": "field-overridden",
+    "whyWrong": "@Override does not apply to fields."
+   },
+   {
+    "text": "Make every field public so both are visible",
+    "misconception": "field-hiding-replaces",
+    "whyWrong": "Visibility makes the confusion worse."
+   },
+   {
+    "text": "Always access fields through super",
+    "misconception": "concept-confusion",
+    "whyWrong": "super only helps one level and keeps the duplicate field."
+   }
+  ],
+  "explanation": "Linters and IDEs warn about hidden fields for this reason."
+ }
+]
