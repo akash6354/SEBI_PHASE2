@@ -1,0 +1,1484 @@
+[
+ {
+  "id": "jtr-018",
+  "subconcepts": [
+   "json-recursive-walk",
+   "json-depth",
+   "json-arrays-of-objects"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Python: d = json.loads(DOC), where DOC is {\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}. depth counts objects/arrays on the deepest path (a scalar is 0), nums adds every number. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = json.loads('{\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}')",
+     "def depth(x):",
+     "    if isinstance(x, dict):",
+     "        return 1 + max((depth(v) for v in x.values()), default=0)",
+     "    if isinstance(x, list):",
+     "        return 1 + max((depth(v) for v in x), default=0)",
+     "    return 0",
+     "",
+     "",
+     "def nums(x):",
+     "    if isinstance(x, dict):",
+     "        return sum(nums(v) for v in x.values())",
+     "    if isinstance(x, list):",
+     "        return sum(nums(v) for v in x)",
+     "    return x if isinstance(x, (int, float)) and not isinstance(x, bool) else 0",
+     "",
+     "",
+     "sh = d['store']['shelves']",
+     "print(depth(d), nums(d), sum(1 for s in sh if not s['items']), [i['sku'] for s in sh for i in s['items'] if i['qty'] > 0])"
+    ],
+    "lineTags": {
+     "6": "json-depth",
+     "14": "json-recursive-walk"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6 14 1 ['a', 'c']",
+    "correct": true
+   },
+   {
+    "text": "5 8 1 ['a', 'c']",
+    "misconception": "json-depth-off-by-one",
+    "whyWrong": "Six containers nest: d, store, shelves, a shelf, items, an item. nums also adds the shelf ids (1 + 2 + 3)."
+   },
+   {
+    "text": "6 14 0 ['a', 'c']",
+    "misconception": "concept-confusion",
+    "whyWrong": "Shelf 2 has an empty items list."
+   },
+   {
+    "text": "6 14 1 ['a', 'b', 'c']",
+    "misconception": "concept-confusion",
+    "whyWrong": "Item b has qty 0, which fails qty > 0."
+   }
+  ],
+  "explanation": "Depth 6; numbers 1+2+3 (ids) + 3+0+5 (qty) = 14; one empty shelf; a and c in stock: 6 14 1 ['a', 'c']."
+ },
+ {
+  "id": "jtr-019",
+  "subconcepts": [
+   "json-arrays-of-objects"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: d = json.loads(DOC), where DOC is {\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = json.loads('{\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}')",
+     "sh = d['store']['shelves']",
+     "print(len(sh), sum(len(s['items']) for s in sh), sum(i['qty'] for s in sh for i in s['items']))"
+    ],
+    "lineTags": {
+     "5": "json-arrays-of-objects"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 3 8",
+    "correct": true
+   },
+   {
+    "text": "3 6 8",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "len(s['items']) counts items (2 + 0 + 1), not keys per shelf."
+   },
+   {
+    "text": "3 3 3",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "The qty values are 3, 0 and 5."
+   },
+   {
+    "text": "2 3 8",
+    "misconception": "concept-confusion",
+    "whyWrong": "There are three shelves."
+   }
+  ],
+  "explanation": "Three shelves, three items, total qty 8: 3 3 8."
+ },
+ {
+  "id": "jtr-020",
+  "subconcepts": [
+   "json-path-access"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: d = json.loads(DOC), where DOC is {\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}. Several paths are followed, some with .get() defaults. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = json.loads('{\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}')",
+     "sh = d['store']['shelves']",
+     "print(sh[-1]['items'][0]['sku'], sh[1].get('items', ['?'])[:1], d['store'].get('owner', 'none'), len(d['store']))"
+    ],
+    "lineTags": {
+     "5": "json-path-access"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "c [] none 2",
+    "correct": true
+   },
+   {
+    "text": "c ['?'] none 2",
+    "misconception": "json-path-index",
+    "whyWrong": "Shelf 2 HAS an items key (an empty list), so get returns [] and [:1] is []."
+   },
+   {
+    "text": "a [] none 2",
+    "misconception": "json-path-index",
+    "whyWrong": "sh[-1] is the LAST shelf (id 3), whose first item is c."
+   },
+   {
+    "text": "c [] owner 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "store has no owner key, so get returns the default 'none'."
+   }
+  ],
+  "explanation": ".get() defaults apply only when the KEY is missing: c [] none 2."
+ },
+ {
+  "id": "jtr-021",
+  "subconcepts": [
+   "json-path-access"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Python: d = json.loads(DOC), where DOC is {\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}. The program follows one path step by step and prints the type name of each value reached. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = json.loads('{\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}')",
+     "steps = [d, d['store'], d['store']['shelves'], d['store']['shelves'][2], d['store']['shelves'][2]['items'][0]['sku']]",
+     "print(*[type(s).__name__ for s in steps])"
+    ],
+    "lineTags": {
+     "4": "json-path-access"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "dict dict list dict str",
+    "correct": true
+   },
+   {
+    "text": "dict dict dict dict str",
+    "misconception": "concept-confusion",
+    "whyWrong": "shelves is a JSON array, which becomes a Python list."
+   },
+   {
+    "text": "dict dict list list str",
+    "misconception": "concept-confusion",
+    "whyWrong": "An element of the shelves list is a JSON object: dict."
+   },
+   {
+    "text": "dict list list dict str",
+    "misconception": "concept-confusion",
+    "whyWrong": "d['store'] is a JSON object: dict."
+   }
+  ],
+  "explanation": "JSON objects → dict, arrays → list, strings → str: dict dict list dict str."
+ },
+ {
+  "id": "jtr-022",
+  "subconcepts": [
+   "json-recursive-walk"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Python: d = json.loads(DOC), where DOC is {\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}. keys collects every object key in depth-first order. What does the program print (count, first five keys)?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = json.loads('{\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}')",
+     "def keys(x, out):",
+     "    if isinstance(x, dict):",
+     "        for k, v in x.items():",
+     "            out.append(k)",
+     "            keys(v, out)",
+     "    elif isinstance(x, list):",
+     "        for v in x:",
+     "            keys(v, out)",
+     "    return out",
+     "",
+     "",
+     "k = keys(d, [])",
+     "print(len(k), k[:5])"
+    ],
+    "lineTags": {
+     "7": "json-recursive-walk"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "15 ['store', 'name', 'shelves', 'id', 'items']",
+    "correct": true
+   },
+   {
+    "text": "15 ['store', 'name', 'shelves', 'id', 'id']",
+    "misconception": "concept-confusion",
+    "whyWrong": "Depth first: after the first shelf's id comes its items, before the next shelf."
+   },
+   {
+    "text": "6 ['store', 'name', 'shelves', 'id', 'items']",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "Keys repeat in every object: 15 in total."
+   },
+   {
+    "text": "15 ['name', 'shelves', 'store', 'id', 'items']",
+    "misconception": "concept-confusion",
+    "whyWrong": "A key is recorded before its value is walked: store comes first."
+   }
+  ],
+  "explanation": "Depth-first walks finish one branch before the next: 15 ['store', 'name', 'shelves', 'id', 'items']."
+ },
+ {
+  "id": "jtr-023",
+  "subconcepts": [
+   "json-depth"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Python: depth counts objects/arrays on the deepest path (a scalar is 0). The program prints depth for several documents. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "def depth(x):",
+     "    if isinstance(x, dict):",
+     "        return 1 + max((depth(v) for v in x.values()), default=0)",
+     "    if isinstance(x, list):",
+     "        return 1 + max((depth(v) for v in x), default=0)",
+     "    return 0",
+     "",
+     "",
+     "docs = ['5', '[]', '{\"a\": []}', '[[1], [[2]]]', '{\"a\": {\"b\": {}}}']",
+     "print(*[depth(json.loads(s)) for s in docs])"
+    ],
+    "lineTags": {
+     "8": "json-depth"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0 1 2 3 3",
+    "correct": true
+   },
+   {
+    "text": "0 0 1 3 2",
+    "misconception": "json-depth-off-by-one",
+    "whyWrong": "An empty container still counts as one level."
+   },
+   {
+    "text": "1 1 2 3 3",
+    "misconception": "json-depth-off-by-one",
+    "whyWrong": "A scalar on its own has depth 0."
+   },
+   {
+    "text": "0 1 2 2 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "[[1], [[2]]] nests three arrays deep around 2."
+   }
+  ],
+  "explanation": "Each container adds one; scalars and the end of the walk add none: 0 1 2 3 3."
+ },
+ {
+  "id": "jtr-024",
+  "subconcepts": [
+   "json-recursive-walk",
+   "json-depth"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Python: d = json.loads(DOC), where DOC is {\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}. The walk prints every key together with its depth (top-level keys have depth 1), but only for depths up to 3. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = json.loads('{\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}')",
+     "out = []",
+     "",
+     "",
+     "def kd(x, dep):",
+     "    if isinstance(x, dict):",
+     "        for k, v in x.items():",
+     "            if dep <= 3:",
+     "                out.append(f'{k}{dep}')",
+     "            kd(v, dep + 1)",
+     "    elif isinstance(x, list):",
+     "        for v in x:",
+     "            kd(v, dep)",
+     "",
+     "",
+     "kd(d, 1)",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "15": "json-depth"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "store1 name2 shelves2 id3 items3 id3 items3 id3 items3",
+    "correct": true
+   },
+   {
+    "text": "store1 name2 shelves2 id3 items3 id3 items3 id3 items3 sku4 qty4",
+    "misconception": "concept-confusion",
+    "whyWrong": "Depth-4 keys are skipped by the dep <= 3 test."
+   },
+   {
+    "text": "store1 name2 shelves2",
+    "misconception": "concept-confusion",
+    "whyWrong": "Lists do not add a level here: shelf keys are at depth 3."
+   },
+   {
+    "text": "store1 name2 shelves2 id4 items4 id4 items4 id4 items4",
+    "misconception": "json-depth-off-by-one",
+    "whyWrong": "kd(v, dep) passes the SAME depth into list elements."
+   }
+  ],
+  "explanation": "Only objects deepen the count in this walk: store1 name2 shelves2 id3 items3 id3 items3 id3 items3."
+ },
+ {
+  "id": "jtr-025",
+  "subconcepts": [
+   "json-arrays-of-objects"
+  ],
+  "type": "data_analysis",
+  "difficulty": "medium",
+  "stem": "Python: orders = json.loads(ORD), where ORD is [{\"id\": 1, \"cust\": \"ana\", \"lines\": [{\"p\": \"pen\", \"n\": 2, \"price\": 10}, {\"p\": \"ink\", \"n\": 1, \"price\": 40}]}, {\"id\": 2, \"cust\": \"raj\", \"lines\": [{\"p\": \"pen\", \"n\": 5, \"price\": 10}]}, {\"id\": 3, \"cust\": \"ana\", \"lines\": []}]. The program totals n × price per order and prints id:total. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "orders = json.loads('[{\"id\": 1, \"cust\": \"ana\", \"lines\": [{\"p\": \"pen\", \"n\": 2, \"price\": 10}, {\"p\": \"ink\", \"n\": 1, \"price\": 40}]}, {\"id\": 2, \"cust\": \"raj\", \"lines\": [{\"p\": \"pen\", \"n\": 5, \"price\": 10}]}, {\"id\": 3, \"cust\": \"ana\", \"lines\": []}]')",
+     "print(*[f\"{o['id']}:{sum(l['n'] * l['price'] for l in o['lines'])}\" for o in orders])"
+    ],
+    "lineTags": {
+     "4": "json-arrays-of-objects"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1:60 2:50 3:0",
+    "correct": true
+   },
+   {
+    "text": "1:50 2:50",
+    "misconception": "concept-confusion",
+    "whyWrong": "Order 3 has no lines; its total is 0, and it is still printed."
+   },
+   {
+    "text": "1:3 2:5 3:0",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "Each line contributes n × price, not just n."
+   },
+   {
+    "text": "1:50 2:50 3:0",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "Order 1 is 2 × 10 + 1 × 40 = 60."
+   }
+  ],
+  "explanation": "Nested sums per object: 1:60 2:50 3:0."
+ },
+ {
+  "id": "jtr-026",
+  "subconcepts": [
+   "json-arrays-of-objects"
+  ],
+  "type": "data_analysis",
+  "difficulty": "hard",
+  "stem": "Python: orders = json.loads(ORD), where ORD is [{\"id\": 1, \"cust\": \"ana\", \"lines\": [{\"p\": \"pen\", \"n\": 2, \"price\": 10}, {\"p\": \"ink\", \"n\": 1, \"price\": 40}]}, {\"id\": 2, \"cust\": \"raj\", \"lines\": [{\"p\": \"pen\", \"n\": 5, \"price\": 10}]}, {\"id\": 3, \"cust\": \"ana\", \"lines\": []}]. The program totals spending per customer (first-seen order) and counts how many pens were sold. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "orders = json.loads('[{\"id\": 1, \"cust\": \"ana\", \"lines\": [{\"p\": \"pen\", \"n\": 2, \"price\": 10}, {\"p\": \"ink\", \"n\": 1, \"price\": 40}]}, {\"id\": 2, \"cust\": \"raj\", \"lines\": [{\"p\": \"pen\", \"n\": 5, \"price\": 10}]}, {\"id\": 3, \"cust\": \"ana\", \"lines\": []}]')",
+     "spend = {}",
+     "pens = 0",
+     "for o in orders:",
+     "    for l in o['lines']:",
+     "        spend[o['cust']] = spend.get(o['cust'], 0) + l['n'] * l['price']",
+     "        if l['p'] == 'pen':",
+     "            pens += l['n']",
+     "print(spend, pens)"
+    ],
+    "lineTags": {
+     "8": "json-arrays-of-objects"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "{'ana': 60, 'raj': 50} 7",
+    "correct": true
+   },
+   {
+    "text": "{'ana': 60, 'raj': 50} 2",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "Both pen lines count: 2 + 5 = 7."
+   },
+   {
+    "text": "{'ana': 60, 'raj': 50, 'ana2': 0} 7",
+    "misconception": "concept-confusion",
+    "whyWrong": "Order 3 has no lines, so it adds nothing — and keys are customers, not orders."
+   },
+   {
+    "text": "{'ana': 50, 'raj': 50} 7",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "ana's order 1 is 2 × 10 + 40 = 60."
+   }
+  ],
+  "explanation": "Group by a field of the outer object while iterating the inner array: {'ana': 60, 'raj': 50} 7."
+ },
+ {
+  "id": "jtr-027",
+  "subconcepts": [
+   "json-arrays-of-objects",
+   "json-path-access"
+  ],
+  "type": "data_analysis",
+  "difficulty": "exam_plus",
+  "stem": "Python: orders = json.loads(ORD), where ORD is [{\"id\": 1, \"cust\": \"ana\", \"lines\": [{\"p\": \"pen\", \"n\": 2, \"price\": 10}, {\"p\": \"ink\", \"n\": 1, \"price\": 40}]}, {\"id\": 2, \"cust\": \"raj\", \"lines\": [{\"p\": \"pen\", \"n\": 5, \"price\": 10}]}, {\"id\": 3, \"cust\": \"ana\", \"lines\": []}]. The program finds the product with the most units sold, the customer with the most orders (first on ties), and the ids of orders with no lines. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "orders = json.loads('[{\"id\": 1, \"cust\": \"ana\", \"lines\": [{\"p\": \"pen\", \"n\": 2, \"price\": 10}, {\"p\": \"ink\", \"n\": 1, \"price\": 40}]}, {\"id\": 2, \"cust\": \"raj\", \"lines\": [{\"p\": \"pen\", \"n\": 5, \"price\": 10}]}, {\"id\": 3, \"cust\": \"ana\", \"lines\": []}]')",
+     "units, nord = {}, {}",
+     "for o in orders:",
+     "    nord[o['cust']] = nord.get(o['cust'], 0) + 1",
+     "    for l in o['lines']:",
+     "        units[l['p']] = units.get(l['p'], 0) + l['n']",
+     "print(max(units, key=units.get), max(nord, key=nord.get), [o['id'] for o in orders if not o['lines']])"
+    ],
+    "lineTags": {
+     "8": "json-arrays-of-objects"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "pen ana [3]",
+    "correct": true
+   },
+   {
+    "text": "ink ana [3]",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "pen sells 2 + 5 = 7 units; ink only 1."
+   },
+   {
+    "text": "pen raj [3]",
+    "misconception": "concept-confusion",
+    "whyWrong": "ana has two orders (1 and 3), raj one."
+   },
+   {
+    "text": "pen ana []",
+    "misconception": "concept-confusion",
+    "whyWrong": "Order 3's lines list is empty, so it qualifies."
+   }
+  ],
+  "explanation": "Counts at two levels of nesting: pen ana [3]."
+ },
+ {
+  "id": "jtr-028",
+  "subconcepts": [
+   "json-recursive-walk"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: what does f(x) return for a parsed JSON value x?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(x):",
+     "    if isinstance(x, dict):",
+     "        return sum(f(v) for v in x.values())",
+     "    if isinstance(x, list):",
+     "        return sum(f(v) for v in x)",
+     "    return 1"
+    ],
+    "lineTags": {
+     "6": "json-recursive-walk"
+    },
+    "verifyCode": [
+     "import json",
+     "",
+     "def f(x):",
+     "    if isinstance(x, dict):",
+     "        return sum(f(v) for v in x.values())",
+     "    if isinstance(x, list):",
+     "        return sum(f(v) for v in x)",
+     "    return 1",
+     "",
+     "",
+     "for s in ['5', '[]', '{\"a\": 1}', '[1, [2, [3]]]', '{\"a\": {\"b\": [true, 4.5]}}']:",
+     "    print(f(json.loads(s)))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of scalar values (numbers, strings, booleans, null) anywhere inside x",
+    "correct": true,
+    "code": {
+     "python": [
+      "import json",
+      "",
+      "",
+      "def c(x):",
+      "    return sum(map(c, x.values())) if isinstance(x, dict) else sum(map(c, x)) if isinstance(x, list) else 1",
+      "",
+      "",
+      "for s in ['5', '[]', '{\"a\": 1}', '[1, [2, [3]]]', '{\"a\": {\"b\": [true, 4.5]}}']:",
+      "    print(c(json.loads(s)))"
+     ]
+    }
+   },
+   {
+    "text": "The number of keys",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "Keys are not counted; leaves are.",
+    "code": {
+     "python": [
+      "import json",
+      "",
+      "",
+      "def c(x):",
+      "    return (len(x) + sum(map(c, x.values()))) if isinstance(x, dict) else sum(map(c, x)) if isinstance(x, list) else 0",
+      "",
+      "",
+      "for s in ['5', '[]', '{\"a\": 1}', '[1, [2, [3]]]', '{\"a\": {\"b\": [true, 4.5]}}']:",
+      "    print(c(json.loads(s)))"
+     ]
+    }
+   },
+   {
+    "text": "The number of containers",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "Containers contribute nothing themselves.",
+    "code": {
+     "python": [
+      "import json",
+      "",
+      "",
+      "def c(x):",
+      "    return (1 + sum(map(c, x.values()))) if isinstance(x, dict) else (1 + sum(map(c, x))) if isinstance(x, list) else 0",
+      "",
+      "",
+      "for s in ['5', '[]', '{\"a\": 1}', '[1, [2, [3]]]', '{\"a\": {\"b\": [true, 4.5]}}']:",
+      "    print(c(json.loads(s)))"
+     ]
+    }
+   },
+   {
+    "text": "The top-level length",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "f recurses into every level.",
+    "code": {
+     "python": [
+      "import json",
+      "for s in ['5', '[]', '{\"a\": 1}', '[1, [2, [3]]]', '{\"a\": {\"b\": [true, 4.5]}}']:",
+      "    x = json.loads(s)",
+      "    print(len(x) if isinstance(x, (list, dict)) else 1)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Recursion with a base case of 1 counts leaves."
+ },
+ {
+  "id": "jtr-029",
+  "subconcepts": [
+   "json-path-access",
+   "json-recursive-walk"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: what does g(x) return for a parsed JSON value x?",
+  "variants": {
+   "python": {
+    "code": [
+     "def g(x, path=''):",
+     "    if isinstance(x, dict):",
+     "        return [p for k, v in x.items() for p in g(v, f'{path}.{k}')]",
+     "    if isinstance(x, list):",
+     "        return [p for i, v in enumerate(x) for p in g(v, f'{path}[{i}]')]",
+     "    return [path]"
+    ],
+    "lineTags": {
+     "6": "json-path-access"
+    },
+    "verifyCode": [
+     "import json",
+     "",
+     "def g(x, path=''):",
+     "    if isinstance(x, dict):",
+     "        return [p for k, v in x.items() for p in g(v, f'{path}.{k}')]",
+     "    if isinstance(x, list):",
+     "        return [p for i, v in enumerate(x) for p in g(v, f'{path}[{i}]')]",
+     "    return [path]",
+     "",
+     "",
+     "for s in ['{\"a\": 1}', '{\"a\": [5, {\"b\": 2}]}', '[[7]]', '{}']:",
+     "    print(g(json.loads(s)))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The access path of every scalar, like .a[1].b",
+    "correct": true,
+    "code": {
+     "python": [
+      "import json",
+      "",
+      "",
+      "def ps(x, p, out):",
+      "    if isinstance(x, dict):",
+      "        for k in x:",
+      "            ps(x[k], p + '.' + k, out)",
+      "    elif isinstance(x, list):",
+      "        for i in range(len(x)):",
+      "            ps(x[i], p + '[' + str(i) + ']', out)",
+      "    else:",
+      "        out.append(p)",
+      "    return out",
+      "",
+      "",
+      "for s in ['{\"a\": 1}', '{\"a\": [5, {\"b\": 2}]}', '[[7]]', '{}']:",
+      "    print(ps(json.loads(s), '', []))"
+     ]
+    }
+   },
+   {
+    "text": "The paths of the containers only",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "Only the base case (a scalar) produces a path.",
+    "code": {
+     "python": [
+      "import json",
+      "",
+      "",
+      "def ps(x, p, out):",
+      "    if isinstance(x, dict):",
+      "        out.append(p)",
+      "        for k in x:",
+      "            ps(x[k], p + '.' + k, out)",
+      "    elif isinstance(x, list):",
+      "        out.append(p)",
+      "        for i in range(len(x)):",
+      "            ps(x[i], p + '[' + str(i) + ']', out)",
+      "    return out",
+      "",
+      "",
+      "for s in ['{\"a\": 1}', '{\"a\": [5, {\"b\": 2}]}', '[[7]]', '{}']:",
+      "    print(ps(json.loads(s), '', []))"
+     ]
+    }
+   },
+   {
+    "text": "The scalar values themselves",
+    "misconception": "concept-confusion",
+    "whyWrong": "It returns paths, not values.",
+    "code": {
+     "python": [
+      "import json",
+      "",
+      "",
+      "def vs(x):",
+      "    return [w for v in x.values() for w in vs(v)] if isinstance(x, dict) else [w for v in x for w in vs(v)] if isinstance(x, list) else [x]",
+      "",
+      "",
+      "for s in ['{\"a\": 1}', '{\"a\": [5, {\"b\": 2}]}', '[[7]]', '{}']:",
+      "    print(vs(json.loads(s)))"
+     ]
+    }
+   },
+   {
+    "text": "The keys of the top-level object",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "g descends through every level.",
+    "code": {
+     "python": [
+      "import json",
+      "for s in ['{\"a\": 1}', '{\"a\": [5, {\"b\": 2}]}', '[[7]]', '{}']:",
+      "    x = json.loads(s)",
+      "    print(['.' + k for k in x] if isinstance(x, dict) else [])"
+     ]
+    }
+   }
+  ],
+  "explanation": "Carry the path down the recursion and emit it at each leaf."
+ },
+ {
+  "id": "jtr-030",
+  "subconcepts": [
+   "json-depth"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: what does h(x) return for a parsed JSON value x?",
+  "variants": {
+   "python": {
+    "code": [
+     "def h(x):",
+     "    if isinstance(x, dict):",
+     "        return max((h(v) for v in x.values()), default=0) + 1",
+     "    if isinstance(x, list):",
+     "        return max((h(v) for v in x), default=0)",
+     "    return 0"
+    ],
+    "lineTags": {
+     "5": "json-depth"
+    },
+    "verifyCode": [
+     "import json",
+     "",
+     "def h(x):",
+     "    if isinstance(x, dict):",
+     "        return max((h(v) for v in x.values()), default=0) + 1",
+     "    if isinstance(x, list):",
+     "        return max((h(v) for v in x), default=0)",
+     "    return 0",
+     "",
+     "",
+     "for s in ['{\"a\": {\"b\": 1}}', '[{\"a\": 1}]', '[[[]]]', '{\"a\": [{\"b\": {}}]}', '7', '{\"p\": {\"x\": 1}, \"q\": {\"y\": 2}}']:",
+     "    print(h(json.loads(s)))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The greatest number of OBJECTS nested along any path (arrays do not count)",
+    "correct": true,
+    "code": {
+     "python": [
+      "import json",
+      "",
+      "",
+      "def o(x):",
+      "    if isinstance(x, dict):",
+      "        return 1 + max([o(v) for v in x.values()] + [0])",
+      "    if isinstance(x, list):",
+      "        return max([o(v) for v in x] + [0])",
+      "    return 0",
+      "",
+      "",
+      "for s in ['{\"a\": {\"b\": 1}}', '[{\"a\": 1}]', '[[[]]]', '{\"a\": [{\"b\": {}}]}', '7', '{\"p\": {\"x\": 1}, \"q\": {\"y\": 2}}']:",
+      "    print(o(json.loads(s)))"
+     ]
+    }
+   },
+   {
+    "text": "The nesting depth counting objects and arrays",
+    "misconception": "concept-confusion",
+    "whyWrong": "The list branch adds nothing, so arrays do not count.",
+    "code": {
+     "python": [
+      "import json",
+      "",
+      "",
+      "def o(x):",
+      "    if isinstance(x, (dict, list)):",
+      "        vals = x.values() if isinstance(x, dict) else x",
+      "        return 1 + max([o(v) for v in vals] + [0])",
+      "    return 0",
+      "",
+      "",
+      "for s in ['{\"a\": {\"b\": 1}}', '[{\"a\": 1}]', '[[[]]]', '{\"a\": [{\"b\": {}}]}', '7', '{\"p\": {\"x\": 1}, \"q\": {\"y\": 2}}']:",
+      "    print(o(json.loads(s)))"
+     ]
+    }
+   },
+   {
+    "text": "The number of objects in x",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "max follows ONE path; it does not add up branches.",
+    "code": {
+     "python": [
+      "import json",
+      "",
+      "",
+      "def o(x):",
+      "    if isinstance(x, dict):",
+      "        return 1 + sum(o(v) for v in x.values())",
+      "    if isinstance(x, list):",
+      "        return sum(o(v) for v in x)",
+      "    return 0",
+      "",
+      "",
+      "for s in ['{\"a\": {\"b\": 1}}', '[{\"a\": 1}]', '[[[]]]', '{\"a\": [{\"b\": {}}]}', '7', '{\"p\": {\"x\": 1}, \"q\": {\"y\": 2}}']:",
+      "    print(o(json.loads(s)))"
+     ]
+    }
+   },
+   {
+    "text": "The number of keys at the top level",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "h recurses through every level.",
+    "code": {
+     "python": [
+      "import json",
+      "for s in ['{\"a\": {\"b\": 1}}', '[{\"a\": 1}]', '[[[]]]', '{\"a\": [{\"b\": {}}]}', '7', '{\"p\": {\"x\": 1}, \"q\": {\"y\": 2}}']:",
+      "    x = json.loads(s)",
+      "    print(len(x) if isinstance(x, dict) else 0)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Which containers add 1 decides what 'depth' means."
+ },
+ {
+  "id": "jtr-031",
+  "subconcepts": [
+   "json-recursive-walk"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does k(x, key) return for a parsed JSON value x?",
+  "variants": {
+   "python": {
+    "code": [
+     "def k(x, key):",
+     "    if isinstance(x, dict):",
+     "        here = [x[key]] if key in x else []",
+     "        return here + [v for c in x.values() for v in k(c, key)]",
+     "    if isinstance(x, list):",
+     "        return [v for c in x for v in k(c, key)]",
+     "    return []"
+    ],
+    "lineTags": {
+     "3": "json-recursive-walk"
+    },
+    "verifyCode": [
+     "import json",
+     "",
+     "def k(x, key):",
+     "    if isinstance(x, dict):",
+     "        here = [x[key]] if key in x else []",
+     "        return here + [v for c in x.values() for v in k(c, key)]",
+     "    if isinstance(x, list):",
+     "        return [v for c in x for v in k(c, key)]",
+     "    return []",
+     "",
+     "",
+     "for s, key in [('{\"id\": 1, \"kids\": [{\"id\": 2}, {\"id\": 3, \"kids\": [{\"id\": 4}]}]}', 'id'), ('[{\"x\": 5}, {\"y\": 6}]', 'x'), ('{\"a\": {\"a\": {\"a\": 0}}}', 'a'), ('[]', 'id')]:",
+     "    print(k(json.loads(s), key))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "Every value stored under key, at any depth, in depth-first (pre-order) order",
+    "correct": true,
+    "code": {
+     "python": [
+      "import json",
+      "",
+      "",
+      "def w(x, key, out):",
+      "    if isinstance(x, dict):",
+      "        if key in x:",
+      "            out.append(x[key])",
+      "        for c in x.values():",
+      "            w(c, key, out)",
+      "    elif isinstance(x, list):",
+      "        for c in x:",
+      "            w(c, key, out)",
+      "    return out",
+      "",
+      "",
+      "for s, key in [('{\"id\": 1, \"kids\": [{\"id\": 2}, {\"id\": 3, \"kids\": [{\"id\": 4}]}]}', 'id'), ('[{\"x\": 5}, {\"y\": 6}]', 'x'), ('{\"a\": {\"a\": {\"a\": 0}}}', 'a'), ('[]', 'id')]:",
+      "    print(w(json.loads(s), key, []))"
+     ]
+    }
+   },
+   {
+    "text": "Only the top-level value of key",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "k recurses into every value.",
+    "code": {
+     "python": [
+      "import json",
+      "for s, key in [('{\"id\": 1, \"kids\": [{\"id\": 2}, {\"id\": 3, \"kids\": [{\"id\": 4}]}]}', 'id'), ('[{\"x\": 5}, {\"y\": 6}]', 'x'), ('{\"a\": {\"a\": {\"a\": 0}}}', 'a'), ('[]', 'id')]:",
+      "    x = json.loads(s)",
+      "    print([x[key]] if isinstance(x, dict) and key in x else [])"
+     ]
+    }
+   },
+   {
+    "text": "The number of objects having key",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "It returns the values, not a count.",
+    "code": {
+     "python": [
+      "import json",
+      "",
+      "",
+      "def w(x, key):",
+      "    if isinstance(x, dict):",
+      "        return (key in x) + sum(w(c, key) for c in x.values())",
+      "    if isinstance(x, list):",
+      "        return sum(w(c, key) for c in x)",
+      "    return 0",
+      "",
+      "",
+      "for s, key in [('{\"id\": 1, \"kids\": [{\"id\": 2}, {\"id\": 3, \"kids\": [{\"id\": 4}]}]}', 'id'), ('[{\"x\": 5}, {\"y\": 6}]', 'x'), ('{\"a\": {\"a\": {\"a\": 0}}}', 'a'), ('[]', 'id')]:",
+      "    print(w(json.loads(s), key))"
+     ]
+    }
+   },
+   {
+    "text": "The values in post-order (deepest first)",
+    "misconception": "concept-confusion",
+    "whyWrong": "An object's own value is listed BEFORE its children's.",
+    "code": {
+     "python": [
+      "import json",
+      "",
+      "",
+      "def w(x, key, out):",
+      "    if isinstance(x, dict):",
+      "        for c in x.values():",
+      "            w(c, key, out)",
+      "        if key in x:",
+      "            out.append(x[key])",
+      "    elif isinstance(x, list):",
+      "        for c in x:",
+      "            w(c, key, out)",
+      "    return out",
+      "",
+      "",
+      "for s, key in [('{\"id\": 1, \"kids\": [{\"id\": 2}, {\"id\": 3, \"kids\": [{\"id\": 4}]}]}', 'id'), ('[{\"x\": 5}, {\"y\": 6}]', 'x'), ('{\"a\": {\"a\": {\"a\": 0}}}', 'a'), ('[]', 'id')]:",
+      "    print(w(json.loads(s), key, []))"
+     ]
+    }
+   }
+  ],
+  "explanation": "A recursive find-all over nested JSON."
+ },
+ {
+  "id": "jtr-032",
+  "subconcepts": [
+   "json-arrays-of-objects"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Python: d = json.loads(DOC), where DOC is {\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}. The program should count all items on all shelves, printing 3, but prints 6. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = json.loads('{\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}')",
+     "sh = d['store']['shelves']",
+     "print(sum(len(s) for s in sh))"
+    ],
+    "lineTags": {
+     "5": "json-arrays-of-objects"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "3",
+   "fixed": {
+    "python": [
+     "import json",
+     "",
+     "d = json.loads('{\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}')",
+     "sh = d['store']['shelves']",
+     "print(sum(len(s['items']) for s in sh))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "len(s) counts the KEYS of each shelf object (id and items); it must count the items list: len(s['items'])",
+    "correct": true
+   },
+   {
+    "text": "shelves must be indexed from 1",
+    "misconception": "json-path-index",
+    "whyWrong": "Python lists start at 0, and the loop visits every shelf."
+   },
+   {
+    "text": "Empty lists cannot be counted",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "len([]) is 0."
+   },
+   {
+    "text": "sum cannot add lengths",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "It can add any numbers."
+   }
+  ],
+  "explanation": "Know whether you hold an object (dict) or the array inside it."
+ },
+ {
+  "id": "jtr-033",
+  "subconcepts": [
+   "json-depth"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Python: depth should count objects/arrays along the deepest path (a scalar is 0), printing 3 0, but prints 4 1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "def depth(x):",
+     "    if isinstance(x, dict):",
+     "        return 1 + max((depth(v) for v in x.values()), default=0)",
+     "    if isinstance(x, list):",
+     "        return 1 + max((depth(v) for v in x), default=0)",
+     "    return 1",
+     "",
+     "",
+     "print(depth(json.loads('{\"a\": [1, {\"b\": 2}]}')), depth(json.loads('3')))"
+    ],
+    "lineTags": {
+     "7": "json-depth"
+    },
+    "bugLine": 8
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "3 0",
+   "fixed": {
+    "python": [
+     "import json",
+     "",
+     "def depth(x):",
+     "    if isinstance(x, dict):",
+     "        return 1 + max((depth(v) for v in x.values()), default=0)",
+     "    if isinstance(x, list):",
+     "        return 1 + max((depth(v) for v in x), default=0)",
+     "    return 0",
+     "",
+     "",
+     "print(depth(json.loads('{\"a\": [1, {\"b\": 2}]}')), depth(json.loads('3')))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The base case returns 1 for a scalar, so every path is counted one level too deep",
+    "correct": true
+   },
+   {
+    "text": "default=0 must be default=1",
+    "misconception": "json-depth-off-by-one",
+    "whyWrong": "That only affects empty containers."
+   },
+   {
+    "text": "Lists must not add 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Arrays count as levels here."
+   },
+   {
+    "text": "max must be sum",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "Depth follows the deepest single path."
+   }
+  ],
+  "explanation": "Get the base case right and the recursion follows."
+ },
+ {
+  "id": "jtr-034",
+  "subconcepts": [
+   "json-recursive-walk"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Python: keys should collect every key at any depth, printing ['a', 'b', 'c', 'd'], but prints ['a', 'd']. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "def keys(x, out):",
+     "    if isinstance(x, dict):",
+     "        for k, v in x.items():",
+     "            out.append(k)",
+     "            keys(v, out)",
+     "    elif isinstance(x, list):",
+     "        for v in x:",
+     "            pass",
+     "    return out",
+     "",
+     "",
+     "print(keys(json.loads('{\"a\": [{\"b\": 1}, {\"c\": 2}], \"d\": 3}'), []))"
+    ],
+    "lineTags": {
+     "6": "json-recursive-walk"
+    },
+    "bugLine": 10
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "['a', 'b', 'c', 'd']",
+   "fixed": {
+    "python": [
+     "import json",
+     "",
+     "def keys(x, out):",
+     "    if isinstance(x, dict):",
+     "        for k, v in x.items():",
+     "            out.append(k)",
+     "            keys(v, out)",
+     "    elif isinstance(x, list):",
+     "        for v in x:",
+     "            keys(v, out)",
+     "    return out",
+     "",
+     "",
+     "print(keys(json.loads('{\"a\": [{\"b\": 1}, {\"c\": 2}], \"d\": 3}'), []))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The list branch does not recurse, so objects inside arrays (with keys b and c) are never visited",
+    "correct": true
+   },
+   {
+    "text": "Keys must be collected after the recursive call",
+    "misconception": "concept-confusion",
+    "whyWrong": "Order is not the issue; whole branches are missing."
+   },
+   {
+    "text": "dicts do not keep insertion order",
+    "misconception": "json-shallow-walk",
+    "whyWrong": "They do since Python 3.7."
+   },
+   {
+    "text": "out must be a set",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "A set would lose order but still miss b and c."
+   }
+  ],
+  "explanation": "A full walk must descend into both objects and arrays."
+ },
+ {
+  "id": "jtr-035",
+  "subconcepts": [
+   "json-path-access"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Python: d = json.loads(DOC), where DOC is {\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}. What does the program print?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = json.loads('{\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}')",
+     "sh = d['store']['shelves']",
+     "print(d['store']['name'], len(sh), sh[0]['id'])"
+    ],
+    "lineTags": {
+     "5": "json-path-access"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "Hub 3 1",
+    "correct": true
+   },
+   {
+    "text": "store 3 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "d['store']['name'] is the VALUE under name: Hub."
+   },
+   {
+    "text": "Hub 2 1",
+    "misconception": "json-path-index",
+    "whyWrong": "There are three shelves."
+   },
+   {
+    "text": "Hub 3 0",
+    "misconception": "json-path-index",
+    "whyWrong": "sh[0] is the first shelf, whose id is 1."
+   }
+  ],
+  "explanation": "Follow keys for objects and indexes for arrays: Hub 3 1."
+ },
+ {
+  "id": "jtr-036",
+  "subconcepts": [
+   "json-arrays-of-objects"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: orders = json.loads(ORD), where ORD is [{\"id\": 1, \"cust\": \"ana\", \"lines\": [{\"p\": \"pen\", \"n\": 2, \"price\": 10}, {\"p\": \"ink\", \"n\": 1, \"price\": 40}]}, {\"id\": 2, \"cust\": \"raj\", \"lines\": [{\"p\": \"pen\", \"n\": 5, \"price\": 10}]}, {\"id\": 3, \"cust\": \"ana\", \"lines\": []}]. Order ids with at least one line are listed, then the number of lines of every order. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "orders = json.loads('[{\"id\": 1, \"cust\": \"ana\", \"lines\": [{\"p\": \"pen\", \"n\": 2, \"price\": 10}, {\"p\": \"ink\", \"n\": 1, \"price\": 40}]}, {\"id\": 2, \"cust\": \"raj\", \"lines\": [{\"p\": \"pen\", \"n\": 5, \"price\": 10}]}, {\"id\": 3, \"cust\": \"ana\", \"lines\": []}]')",
+     "with_lines = [o['id'] for o in orders if o['lines']]",
+     "print(with_lines, [len(o['lines']) for o in orders])"
+    ],
+    "lineTags": {
+     "4": "json-arrays-of-objects"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[1, 2] [2, 1, 0]",
+    "correct": true
+   },
+   {
+    "text": "[1, 2, 3] [2, 1, 0]",
+    "misconception": "concept-confusion",
+    "whyWrong": "An empty list is falsy, so order 3 is skipped."
+   },
+   {
+    "text": "[1, 2] [2, 1]",
+    "misconception": "concept-confusion",
+    "whyWrong": "The second list keeps one length per order, including 0."
+   },
+   {
+    "text": "[3] [2, 1, 0]",
+    "misconception": "concept-confusion",
+    "whyWrong": "The filter keeps orders WITH lines."
+   }
+  ],
+  "explanation": "Empty arrays are falsy: [1, 2] [2, 1, 0]."
+ },
+ {
+  "id": "jtr-037",
+  "subconcepts": [
+   "json-arrays-of-objects"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Python: d = json.loads(DOC), where DOC is {\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}. The program prints each shelf's total qty in shelf order. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = json.loads('{\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}')",
+     "sh = d['store']['shelves']",
+     "print(*[sum(i['qty'] for i in s['items']) for s in sh])"
+    ],
+    "lineTags": {
+     "5": "json-arrays-of-objects"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 0 5",
+    "correct": true
+   },
+   {
+    "text": "3 5",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "Shelf 2 sums an empty list, which is 0, and is still printed."
+   },
+   {
+    "text": "2 0 1",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "That counts items; the program adds qty."
+   },
+   {
+    "text": "8",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "One total per shelf, not one overall."
+   }
+  ],
+  "explanation": "Per-object sums over an inner array: 3 0 5."
+ },
+ {
+  "id": "jtr-038",
+  "subconcepts": [
+   "json-arrays-of-objects"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: d = json.loads(DOC), where DOC is {\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}. Items from all shelves are sorted by qty, highest first. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "d = json.loads('{\"store\": {\"name\": \"Hub\", \"shelves\": [{\"id\": 1, \"items\": [{\"sku\": \"a\", \"qty\": 3}, {\"sku\": \"b\", \"qty\": 0}]}, {\"id\": 2, \"items\": []}, {\"id\": 3, \"items\": [{\"sku\": \"c\", \"qty\": 5}]}]}}')",
+     "sh = d['store']['shelves']",
+     "items = [i for s in sh for i in s['items']]",
+     "print([i['sku'] for i in sorted(items, key=lambda i: -i['qty'])])"
+    ],
+    "lineTags": {
+     "5": "json-arrays-of-objects"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "['c', 'a', 'b']",
+    "correct": true
+   },
+   {
+    "text": "['a', 'b', 'c']",
+    "misconception": "concept-confusion",
+    "whyWrong": "Sorted by qty descending: c (5), a (3), b (0)."
+   },
+   {
+    "text": "['b', 'a', 'c']",
+    "misconception": "concept-confusion",
+    "whyWrong": "The key −qty puts the LARGEST qty first."
+   },
+   {
+    "text": "['c', 'a']",
+    "misconception": "concept-confusion",
+    "whyWrong": "b has qty 0 but is still an item."
+   }
+  ],
+  "explanation": "Flatten, then sort: ['c', 'a', 'b']."
+ },
+ {
+  "id": "jtr-039",
+  "subconcepts": [
+   "json-arrays-of-objects"
+  ],
+  "type": "data_analysis",
+  "difficulty": "medium",
+  "stem": "Python: orders = json.loads(ORD), where ORD is [{\"id\": 1, \"cust\": \"ana\", \"lines\": [{\"p\": \"pen\", \"n\": 2, \"price\": 10}, {\"p\": \"ink\", \"n\": 1, \"price\": 40}]}, {\"id\": 2, \"cust\": \"raj\", \"lines\": [{\"p\": \"pen\", \"n\": 5, \"price\": 10}]}, {\"id\": 3, \"cust\": \"ana\", \"lines\": []}]. The program counts order lines per customer. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "orders = json.loads('[{\"id\": 1, \"cust\": \"ana\", \"lines\": [{\"p\": \"pen\", \"n\": 2, \"price\": 10}, {\"p\": \"ink\", \"n\": 1, \"price\": 40}]}, {\"id\": 2, \"cust\": \"raj\", \"lines\": [{\"p\": \"pen\", \"n\": 5, \"price\": 10}]}, {\"id\": 3, \"cust\": \"ana\", \"lines\": []}]')",
+     "cnt = {}",
+     "for o in orders:",
+     "    cnt[o['cust']] = cnt.get(o['cust'], 0) + len(o['lines'])",
+     "print(cnt)"
+    ],
+    "lineTags": {
+     "6": "json-arrays-of-objects"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "{'ana': 2, 'raj': 1}",
+    "correct": true
+   },
+   {
+    "text": "{'ana': 3, 'raj': 1}",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "Order 3 has no lines, so ana has 2 + 0."
+   },
+   {
+    "text": "{'ana': 2, 'raj': 5}",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "raj's order has ONE line (n = 5 is a quantity)."
+   },
+   {
+    "text": "{'ana': 1, 'raj': 1}",
+    "misconception": "concept-confusion",
+    "whyWrong": "That counts orders with lines, not lines."
+   }
+  ],
+  "explanation": "len() of the inner array per outer object: {'ana': 2, 'raj': 1}."
+ },
+ {
+  "id": "jtr-040",
+  "subconcepts": [
+   "json-path-access",
+   "json-arrays-of-objects"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Python: orders = json.loads(ORD), where ORD is [{\"id\": 1, \"cust\": \"ana\", \"lines\": [{\"p\": \"pen\", \"n\": 2, \"price\": 10}, {\"p\": \"ink\", \"n\": 1, \"price\": 40}]}, {\"id\": 2, \"cust\": \"raj\", \"lines\": [{\"p\": \"pen\", \"n\": 5, \"price\": 10}]}, {\"id\": 3, \"cust\": \"ana\", \"lines\": []}]. The program prints (product, n) for every line of every order of customer ana. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "orders = json.loads('[{\"id\": 1, \"cust\": \"ana\", \"lines\": [{\"p\": \"pen\", \"n\": 2, \"price\": 10}, {\"p\": \"ink\", \"n\": 1, \"price\": 40}]}, {\"id\": 2, \"cust\": \"raj\", \"lines\": [{\"p\": \"pen\", \"n\": 5, \"price\": 10}]}, {\"id\": 3, \"cust\": \"ana\", \"lines\": []}]')",
+     "print([(l['p'], l['n']) for o in orders if o['cust'] == 'ana' for l in o['lines']])"
+    ],
+    "lineTags": {
+     "4": "json-arrays-of-objects"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[('pen', 2), ('ink', 1)]",
+    "correct": true
+   },
+   {
+    "text": "[('pen', 2), ('ink', 1), ('pen', 5)]",
+    "misconception": "concept-confusion",
+    "whyWrong": "The filter keeps only ana's orders; raj's pen line is excluded."
+   },
+   {
+    "text": "[('pen', 2)]",
+    "misconception": "concept-confusion",
+    "whyWrong": "Both of order 1's lines are listed."
+   },
+   {
+    "text": "[('pen', 2), ('ink', 1), ()]",
+    "misconception": "json-sum-miscount",
+    "whyWrong": "Order 3 has no lines, so it contributes nothing."
+   }
+  ],
+  "explanation": "Nested comprehension: outer filter, inner flatten: [('pen', 2), ('ink', 1)]."
+ }
+]

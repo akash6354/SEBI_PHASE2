@@ -40,13 +40,13 @@ A leaf counts only when `content:stats` prints `✓ done` for it:
 
 | Track | Leaves | Done (2026-12-24 latest, earlier) | Leaves with banked < 40 | Leaves with empty cells |
 |---|---|---|---|---|
-| ds | 65 | 28 (19) | 28 | 27 |
+| ds | 65 | 29 (19) | 27 | 26 |
 | algo | 45 | 28 (21) | 13 | 11 |
 | oop | 25 | 15 (7) | 7 | 7 |
 | str | 15 | 10 (4) | 4 | 4 |
 | lang | 33 | 10 (9) | 5 | 4 |
 | eng (Track E) | 37 | 37 (37) | 0 | 0 |
-| **Total** | **220** | **128 (97)** — Paper 2: 91 / 183 | | |
+| **Total** | **220** | **129 (97)** — Paper 2: 92 / 183 | | |
 
 Closed on 2026-12-24: every lesson has ≥3 worked examples (113 executed examples added to 68 Paper 2 lessons; prose examples for Track E, D-029), every core leaf has ≥2 templates (65 added, D-031–D-033), every Track E leaf has ≥40 banked questions with every type × difficulty cell filled (about 1,200 added; the last two re-verify after a near-duplicate fix).
 
