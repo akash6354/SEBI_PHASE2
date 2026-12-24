@@ -1,0 +1,2109 @@
+[
+ {
+  "id": "lisq-023",
+  "subconcepts": [
+   "lis-n2",
+   "lis-patience-nlogn",
+   "lis-table-values"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "L[i] is the length of the longest strictly increasing subsequence that ENDS at a[i]. For a = 2 5 3 7 11 8 10 13 6 the program prints max(L), L[n − 1], and the patience tails array (first tails entry ≥ x is replaced, else x is appended). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def table(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] < a[i] and L[j] + 1 > L[i]:",
+     "                L[i] = L[j] + 1",
+     "    return L",
+     "",
+     "",
+     "import bisect",
+     "",
+     "",
+     "def tails(a):",
+     "    t = []",
+     "    for x in a:",
+     "        k = bisect.bisect_left(t, x)",
+     "        if k == len(t):",
+     "            t.append(x)",
+     "        else:",
+     "            t[k] = x",
+     "    return t",
+     "",
+     "",
+     "a = [2, 5, 3, 7, 11, 8, 10, 13, 6]",
+     "L = table(a)",
+     "print(max(L), L[-1], '|', *tails(a))"
+    ],
+    "lineTags": {
+     "5": "lis-n2",
+     "16": "lis-patience-nlogn"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int[] table(int[] a) {",
+     "        int[] L = new int[a.length];",
+     "        for (int i = 0; i < a.length; i++) {",
+     "            L[i] = 1;",
+     "            for (int j = 0; j < i; j++)",
+     "                if (a[j] < a[i] && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "        }",
+     "        return L;",
+     "    }",
+     "",
+     "    static List<Integer> tails(int[] a) {",
+     "        List<Integer> t = new ArrayList<>();",
+     "        for (int x : a) {",
+     "            int lo = 0, hi = t.size();",
+     "            while (lo < hi) {",
+     "                int mid = (lo + hi) / 2;",
+     "                if (t.get(mid) < x) lo = mid + 1;",
+     "                else hi = mid;",
+     "            }",
+     "            if (lo == t.size()) t.add(x);",
+     "            else t.set(lo, x);",
+     "        }",
+     "        return t;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] a = {2, 5, 3, 7, 11, 8, 10, 13, 6};",
+     "        int[] L = table(a);",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int v : tails(a)) o.append(\" \").append(v);",
+     "        System.out.println(Arrays.stream(L).max().getAsInt() + \" \" + L[a.length - 1] + \" |\" + o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "lis-n2",
+     "20": "lis-patience-nlogn"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> table(const std::vector<int>& a) {",
+     "    std::vector<int> L(a.size(), 1);",
+     "    for (size_t i = 0; i < a.size(); i++)",
+     "        for (size_t j = 0; j < i; j++)",
+     "            if (a[j] < a[i] && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "    return L;",
+     "}",
+     "",
+     "std::vector<int> tails(const std::vector<int>& a) {",
+     "    std::vector<int> t;",
+     "    for (int x : a) {",
+     "        auto it = std::lower_bound(t.begin(), t.end(), x);",
+     "        if (it == t.end()) t.push_back(x);",
+     "        else *it = x;",
+     "    }",
+     "    return t;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> a = {2, 5, 3, 7, 11, 8, 10, 13, 6};",
+     "    std::vector<int> L = table(a);",
+     "    std::cout << *std::max_element(L.begin(), L.end()) << \" \" << L.back() << \" |\";",
+     "    for (int v : tails(a)) std::cout << \" \" << v;",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "lis-n2",
+     "17": "lis-patience-nlogn"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6 3 | 2 3 6 8 10 13",
+    "correct": true
+   },
+   {
+    "text": "6 6 | 2 3 6 8 10 13",
+    "misconception": "lis-answer-last",
+    "whyWrong": "L[n − 1] is the best ending at the LAST element (6), which is only 3."
+   },
+   {
+    "text": "6 3 | 2 3 7 8 10 13",
+    "misconception": "lis-tails-is-lis",
+    "whyWrong": "The final 6 replaces 7 in tails; tails is not itself an increasing subsequence of a."
+   },
+   {
+    "text": "5 3 | 2 3 6 8 10 13",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "2 3 7 8 10 13 is an increasing subsequence of length 6."
+   }
+  ],
+  "explanation": "The answer is max(L) (= len(tails)); tails holds the smallest possible ends, not one subsequence: 6 3 | 2 3 6 8 10 13."
+ },
+ {
+  "id": "lisq-024",
+  "subconcepts": [
+   "lis-n2",
+   "lis-table-values"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "L[i] is the length of the longest strictly increasing subsequence that ENDS at a[i]. For a = 1 3 2 4 the program prints the L table. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def table(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] < a[i] and L[j] + 1 > L[i]:",
+     "                L[i] = L[j] + 1",
+     "    return L",
+     "",
+     "",
+     "print(*table([1, 3, 2, 4]))"
+    ],
+    "lineTags": {
+     "5": "lis-n2"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int[] table(int[] a) {",
+     "        int[] L = new int[a.length];",
+     "        for (int i = 0; i < a.length; i++) {",
+     "            L[i] = 1;",
+     "            for (int j = 0; j < i; j++)",
+     "                if (a[j] < a[i] && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "        }",
+     "        return L;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int v : table(new int[] {1, 3, 2, 4})) o.append(o.length() > 0 ? \" \" : \"\").append(v);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "lis-n2"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> table(const std::vector<int>& a) {",
+     "    std::vector<int> L(a.size(), 1);",
+     "    for (size_t i = 0; i < a.size(); i++)",
+     "        for (size_t j = 0; j < i; j++)",
+     "            if (a[j] < a[i] && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "    return L;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> L = table({1, 3, 2, 4});",
+     "    for (size_t k = 0; k < L.size(); k++) std::cout << (k ? \" \" : \"\") << L[k];",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "lis-n2"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 2 3",
+    "correct": true
+   },
+   {
+    "text": "1 2 3 4",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "2 cannot follow 3, so L[2] = 2 (1, 2)."
+   },
+   {
+    "text": "1 2 2 4",
+    "misconception": "lis-count-smaller",
+    "whyWrong": "L[3] is 1 + the best earlier L with a smaller value: 1 + 2 = 3."
+   },
+   {
+    "text": "1 1 1 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each value can extend an earlier smaller one."
+   }
+  ],
+  "explanation": "1; 1→3; 1→2; then 4 extends a length-2 chain: 1 2 2 3."
+ },
+ {
+  "id": "lisq-025",
+  "subconcepts": [
+   "lis-n2"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "L[i] is the length of the longest strictly increasing subsequence that ENDS at a[i]. The LIS lengths should be 3 3, but the program prints 1 1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def table(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] < a[i] and L[j] + 1 > L[i]:",
+     "                L[i] = L[j] + 1",
+     "    return L",
+     "",
+     "",
+     "for a in [[3, 4, 5, 1], [5, 1, 4, 2, 3, 0]]:",
+     "    print(table(a)[-1], end=' ')",
+     "print()"
+    ],
+    "lineTags": {
+     "5": "lis-n2"
+    },
+    "bugLine": 11
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int[] table(int[] a) {",
+     "        int[] L = new int[a.length];",
+     "        for (int i = 0; i < a.length; i++) {",
+     "            L[i] = 1;",
+     "            for (int j = 0; j < i; j++)",
+     "                if (a[j] < a[i] && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "        }",
+     "        return L;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] as = {{3, 4, 5, 1}, {5, 1, 4, 2, 3, 0}};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int[] a : as) o.append(o.length() > 0 ? \" \" : \"\").append(table(a)[a.length - 1]);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "lis-n2"
+    },
+    "bugLine": 17
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> table(const std::vector<int>& a) {",
+     "    std::vector<int> L(a.size(), 1);",
+     "    for (size_t i = 0; i < a.size(); i++)",
+     "        for (size_t j = 0; j < i; j++)",
+     "            if (a[j] < a[i] && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "    return L;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> as = {{3, 4, 5, 1}, {5, 1, 4, 2, 3, 0}};",
+     "    for (size_t k = 0; k < as.size(); k++) {",
+     "        std::vector<int> L = table(as[k]);",
+     "        std::cout << (k ? \" \" : \"\") << L.back();",
+     "    }",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "lis-n2"
+    },
+    "bugLine": 18
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "3 3",
+   "fixed": {
+    "python": [
+     "def table(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] < a[i] and L[j] + 1 > L[i]:",
+     "                L[i] = L[j] + 1",
+     "    return L",
+     "",
+     "",
+     "for a in [[3, 4, 5, 1], [5, 1, 4, 2, 3, 0]]:",
+     "    print(max(table(a)), end=' ')",
+     "print()"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int[] table(int[] a) {",
+     "        int[] L = new int[a.length];",
+     "        for (int i = 0; i < a.length; i++) {",
+     "            L[i] = 1;",
+     "            for (int j = 0; j < i; j++)",
+     "                if (a[j] < a[i] && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "        }",
+     "        return L;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] as = {{3, 4, 5, 1}, {5, 1, 4, 2, 3, 0}};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int[] a : as) o.append(o.length() > 0 ? \" \" : \"\").append(Arrays.stream(table(a)).max().getAsInt());",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> table(const std::vector<int>& a) {",
+     "    std::vector<int> L(a.size(), 1);",
+     "    for (size_t i = 0; i < a.size(); i++)",
+     "        for (size_t j = 0; j < i; j++)",
+     "            if (a[j] < a[i] && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "    return L;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> as = {{3, 4, 5, 1}, {5, 1, 4, 2, 3, 0}};",
+     "    for (size_t k = 0; k < as.size(); k++) {",
+     "        std::vector<int> L = table(as[k]);",
+     "        std::cout << (k ? \" \" : \"\") << *std::max_element(L.begin(), L.end());",
+     "    }",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "It reports L of the LAST element; the longest subsequence may end anywhere, so the answer is the maximum of L",
+    "correct": true
+   },
+   {
+    "text": "The comparison must be <=",
+    "misconception": "lis-strict-ignored",
+    "whyWrong": "Strictly increasing needs <."
+   },
+   {
+    "text": "L must start at 0",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every element alone is a subsequence of length 1."
+   },
+   {
+    "text": "j must run up to n",
+    "misconception": "concept-confusion",
+    "whyWrong": "Only EARLIER elements can come before a[i]."
+   }
+  ],
+  "explanation": "Answer = max over all L[i]."
+ },
+ {
+  "id": "lisq-026",
+  "subconcepts": [
+   "lis-patience-nlogn",
+   "lis-strict-vs-nondecreasing"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "The patience method should give the STRICTLY increasing LIS lengths 3 1, but prints 4 3. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import bisect",
+     "",
+     "",
+     "def tails(a):",
+     "    t = []",
+     "    for x in a:",
+     "        k = bisect.bisect_right(t, x)",
+     "        if k == len(t):",
+     "            t.append(x)",
+     "        else:",
+     "            t[k] = x",
+     "    return t",
+     "",
+     "",
+     "print(*[len(tails(a)) for a in [[1, 3, 3, 5], [2, 2, 2]]])"
+    ],
+    "lineTags": {
+     "9": "lis-patience-nlogn"
+    },
+    "bugLine": 7
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static List<Integer> tails(int[] a) {",
+     "        List<Integer> t = new ArrayList<>();",
+     "        for (int x : a) {",
+     "            int lo = 0, hi = t.size();",
+     "            while (lo < hi) {",
+     "                int mid = (lo + hi) / 2;",
+     "                if (t.get(mid) <= x) lo = mid + 1;",
+     "                else hi = mid;",
+     "            }",
+     "            if (lo == t.size()) t.add(x);",
+     "            else t.set(lo, x);",
+     "        }",
+     "        return t;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] as = {{1, 3, 3, 5}, {2, 2, 2}};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int[] a : as) o.append(o.length() > 0 ? \" \" : \"\").append(tails(a).size());",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "lis-patience-nlogn"
+    },
+    "bugLine": 10
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> tails(const std::vector<int>& a) {",
+     "    std::vector<int> t;",
+     "    for (int x : a) {",
+     "        auto it = std::upper_bound(t.begin(), t.end(), x);",
+     "        if (it == t.end()) t.push_back(x);",
+     "        else *it = x;",
+     "    }",
+     "    return t;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> as = {{1, 3, 3, 5}, {2, 2, 2}};",
+     "    for (size_t k = 0; k < as.size(); k++) std::cout << (k ? \" \" : \"\") << tails(as[k]).size();",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "lis-patience-nlogn"
+    },
+    "bugLine": 9
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "3 1",
+   "fixed": {
+    "python": [
+     "import bisect",
+     "",
+     "",
+     "def tails(a):",
+     "    t = []",
+     "    for x in a:",
+     "        k = bisect.bisect_left(t, x)",
+     "        if k == len(t):",
+     "            t.append(x)",
+     "        else:",
+     "            t[k] = x",
+     "    return t",
+     "",
+     "",
+     "print(*[len(tails(a)) for a in [[1, 3, 3, 5], [2, 2, 2]]])"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static List<Integer> tails(int[] a) {",
+     "        List<Integer> t = new ArrayList<>();",
+     "        for (int x : a) {",
+     "            int lo = 0, hi = t.size();",
+     "            while (lo < hi) {",
+     "                int mid = (lo + hi) / 2;",
+     "                if (t.get(mid) < x) lo = mid + 1;",
+     "                else hi = mid;",
+     "            }",
+     "            if (lo == t.size()) t.add(x);",
+     "            else t.set(lo, x);",
+     "        }",
+     "        return t;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] as = {{1, 3, 3, 5}, {2, 2, 2}};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int[] a : as) o.append(o.length() > 0 ? \" \" : \"\").append(tails(a).size());",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> tails(const std::vector<int>& a) {",
+     "    std::vector<int> t;",
+     "    for (int x : a) {",
+     "        auto it = std::lower_bound(t.begin(), t.end(), x);",
+     "        if (it == t.end()) t.push_back(x);",
+     "        else *it = x;",
+     "    }",
+     "    return t;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> as = {{1, 3, 3, 5}, {2, 2, 2}};",
+     "    for (size_t k = 0; k < as.size(); k++) std::cout << (k ? \" \" : \"\") << tails(as[k]).size();",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The search finds the first entry GREATER than x (upper bound) instead of the first entry ≥ x, so equal values are appended and counted as increasing",
+    "correct": true
+   },
+   {
+    "text": "tails must be sorted after every step",
+    "misconception": "lis-tails-is-lis",
+    "whyWrong": "tails stays sorted automatically."
+   },
+   {
+    "text": "x should always be appended",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "Appending everything gives n."
+   },
+   {
+    "text": "The answer is the last tails entry",
+    "misconception": "lis-answer-last",
+    "whyWrong": "The LENGTH of tails is the answer."
+   }
+  ],
+  "explanation": "Strict: lower bound (first ≥ x). Non-decreasing: upper bound (first > x)."
+ },
+ {
+  "id": "lisq-027",
+  "subconcepts": [
+   "lis-n2"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "L[i] is the length of the longest strictly increasing subsequence that ENDS at a[i]. For a = 2 4 6 1 8 the program should print 4, but prints 3. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def table(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] < a[i]:",
+     "                L[i] = L[j] + 1",
+     "    return L",
+     "",
+     "",
+     "print(max(table([2, 4, 6, 1, 8])))"
+    ],
+    "lineTags": {
+     "2": "lis-n2"
+    },
+    "bugLine": 5
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int[] table(int[] a) {",
+     "        int[] L = new int[a.length];",
+     "        for (int i = 0; i < a.length; i++) {",
+     "            L[i] = 1;",
+     "            for (int j = 0; j < i; j++)",
+     "                if (a[j] < a[i]) L[i] = L[j] + 1;",
+     "        }",
+     "        return L;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(Arrays.stream(table(new int[] {2, 4, 6, 1, 8})).max().getAsInt());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "lis-n2"
+    },
+    "bugLine": 9
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> table(const std::vector<int>& a) {",
+     "    std::vector<int> L(a.size(), 1);",
+     "    for (size_t i = 0; i < a.size(); i++)",
+     "        for (size_t j = 0; j < i; j++)",
+     "            if (a[j] < a[i]) L[i] = L[j] + 1;",
+     "    return L;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> L = table({2, 4, 6, 1, 8});",
+     "    std::cout << *std::max_element(L.begin(), L.end()) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "lis-n2"
+    },
+    "bugLine": 10
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "4",
+   "fixed": {
+    "python": [
+     "def table(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] < a[i] and L[j] + 1 > L[i]:",
+     "                L[i] = L[j] + 1",
+     "    return L",
+     "",
+     "",
+     "print(max(table([2, 4, 6, 1, 8])))"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int[] table(int[] a) {",
+     "        int[] L = new int[a.length];",
+     "        for (int i = 0; i < a.length; i++) {",
+     "            L[i] = 1;",
+     "            for (int j = 0; j < i; j++)",
+     "                if (a[j] < a[i] && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "        }",
+     "        return L;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(Arrays.stream(table(new int[] {2, 4, 6, 1, 8})).max().getAsInt());",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> table(const std::vector<int>& a) {",
+     "    std::vector<int> L(a.size(), 1);",
+     "    for (size_t i = 0; i < a.size(); i++)",
+     "        for (size_t j = 0; j < i; j++)",
+     "            if (a[j] < a[i] && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "    return L;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> L = table({2, 4, 6, 1, 8});",
+     "    std::cout << *std::max_element(L.begin(), L.end()) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "L[i] is overwritten by EVERY smaller earlier value; the last one (1, with L = 1) wins, so 8 gets 2 instead of 1 + 3 = 4. It must keep the maximum",
+    "correct": true
+   },
+   {
+    "text": "The answer should be L[n − 1]",
+    "misconception": "lis-answer-last",
+    "whyWrong": "Here L[n − 1] is also wrong; the update rule is the bug."
+   },
+   {
+    "text": "< should be <=",
+    "misconception": "lis-strict-ignored",
+    "whyWrong": "The values are distinct; strictness is not the issue."
+   },
+   {
+    "text": "The outer loop must run backwards",
+    "misconception": "concept-confusion",
+    "whyWrong": "Forward order is correct: earlier L values are final."
+   }
+  ],
+  "explanation": "Take the best earlier chain, not the latest one."
+ },
+ {
+  "id": "lisq-028",
+  "subconcepts": [
+   "lis-n2",
+   "lis-strict-vs-nondecreasing"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "L[i] is the length of the longest strictly increasing subsequence that ENDS at a[i]. Which comparison makes the program print 3, the strictly increasing LIS length of 3 1 2 2 5?",
+  "variants": {
+   "python": {
+    "code": [
+     "def table(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if /*__BLANK__*/ and L[j] + 1 > L[i]:",
+     "                L[i] = L[j] + 1",
+     "    return L",
+     "",
+     "",
+     "print(max(table([3, 1, 2, 2, 5])))"
+    ],
+    "lineTags": {
+     "6": "lis-n2"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int[] table(int[] a) {",
+     "        int[] L = new int[a.length];",
+     "        for (int i = 0; i < a.length; i++) {",
+     "            L[i] = 1;",
+     "            for (int j = 0; j < i; j++)",
+     "                if (/*__BLANK__*/ && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "        }",
+     "        return L;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(Arrays.stream(table(new int[] {3, 1, 2, 2, 5})).max().getAsInt());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "lis-n2"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> table(const std::vector<int>& a) {",
+     "    std::vector<int> L(a.size(), 1);",
+     "    for (size_t i = 0; i < a.size(); i++)",
+     "        for (size_t j = 0; j < i; j++)",
+     "            if (/*__BLANK__*/ && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "    return L;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> L = table({3, 1, 2, 2, 5});",
+     "    std::cout << *std::max_element(L.begin(), L.end()) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "lis-n2"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "3"
+  },
+  "options": [
+   {
+    "text": "a[j] < a[i]",
+    "correct": true,
+    "code": {
+     "python": "a[j] < a[i]",
+     "java": "a[j] < a[i]",
+     "cpp": "a[j] < a[i]"
+    }
+   },
+   {
+    "text": "a[j] <= a[i]",
+    "misconception": "lis-strict-ignored",
+    "whyWrong": "That allows equal neighbours (1 2 2 5), giving 4.",
+    "code": {
+     "python": "a[j] <= a[i]",
+     "java": "a[j] <= a[i]",
+     "cpp": "a[j] <= a[i]"
+    }
+   },
+   {
+    "text": "a[j] > a[i]",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "That finds a DECREASING subsequence.",
+    "code": {
+     "python": "a[j] > a[i]",
+     "java": "a[j] > a[i]",
+     "cpp": "a[j] > a[i]"
+    }
+   },
+   {
+    "text": "j < i",
+    "misconception": "lis-count-smaller",
+    "whyWrong": "Every earlier element would count, giving n.",
+    "code": {
+     "python": "j < i",
+     "java": "j < i",
+     "cpp": "j < i"
+    }
+   }
+  ],
+  "explanation": "Strict increase: an earlier value must be strictly smaller."
+ },
+ {
+  "id": "lisq-029",
+  "subconcepts": [
+   "lis-patience-nlogn"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Patience method. Which statement handles an x that does NOT go at the end, so that the program prints 3 for 5 6 1 2 3?",
+  "variants": {
+   "python": {
+    "code": [
+     "import bisect",
+     "",
+     "",
+     "def tails(a):",
+     "    t = []",
+     "    for x in a:",
+     "        k = bisect.bisect_left(t, x)",
+     "        if k == len(t):",
+     "            t.append(x)",
+     "        else:",
+     "            /*__BLANK__*/",
+     "    return t",
+     "",
+     "",
+     "print(len(tails([5, 6, 1, 2, 3])))"
+    ],
+    "lineTags": {
+     "7": "lis-patience-nlogn"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> tails(const std::vector<int>& a) {",
+     "    std::vector<int> t;",
+     "    for (int x : a) {",
+     "        auto it = std::lower_bound(t.begin(), t.end(), x);",
+     "        if (it == t.end()) t.push_back(x);",
+     "        else /*__BLANK__*/",
+     "    }",
+     "    return t;",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << tails({5, 6, 1, 2, 3}).size() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "lis-patience-nlogn"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "3"
+  },
+  "options": [
+   {
+    "text": "overwrite the found entry with x",
+    "correct": true,
+    "code": {
+     "python": "t[k] = x",
+     "cpp": "*it = x;"
+    }
+   },
+   {
+    "text": "append x anyway",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "Then every element is appended: length n.",
+    "code": {
+     "python": "t.append(x)",
+     "cpp": "t.push_back(x);"
+    }
+   },
+   {
+    "text": "insert x before the found entry",
+    "misconception": "lis-tails-is-lis",
+    "whyWrong": "Inserting grows tails without a longer subsequence existing.",
+    "code": {
+     "python": "t.insert(k, x)",
+     "cpp": "t.insert(it, x);"
+    }
+   },
+   {
+    "text": "do nothing",
+    "misconception": "concept-confusion",
+    "whyWrong": "Without lowering the ends, later values cannot extend shorter chains (1 2 3 is missed).",
+    "code": {
+     "python": "pass",
+     "cpp": ";"
+    }
+   }
+  ],
+  "explanation": "Replacing keeps the smallest possible end for each length."
+ },
+ {
+  "id": "lisq-030",
+  "subconcepts": [
+   "lis-n2",
+   "lis-table-values"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "pv[i] should remember which earlier index gave L[i], so the LIS can be rebuilt from the end. Which statement completes the update, so that the program prints 3 4 6 7?",
+  "variants": {
+   "python": {
+    "code": [
+     "def lis_seq(a):",
+     "    L, pv = [1] * len(a), [-1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] < a[i] and L[j] + 1 > L[i]:",
+     "                L[i] = L[j] + 1",
+     "                /*__BLANK__*/",
+     "    k = L.index(max(L))",
+     "    out = []",
+     "    while k != -1:",
+     "        out.append(a[k])",
+     "        k = pv[k]",
+     "    return out[::-1]",
+     "",
+     "",
+     "print(*lis_seq([3, 10, 2, 1, 20, 4, 6, 7]))"
+    ],
+    "lineTags": {
+     "5": "lis-n2"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] a = {3, 10, 2, 1, 20, 4, 6, 7};",
+     "        int n = a.length;",
+     "        int[] L = new int[n], pv = new int[n];",
+     "        for (int i = 0; i < n; i++) {",
+     "            L[i] = 1;",
+     "            pv[i] = -1;",
+     "            for (int j = 0; j < i; j++)",
+     "                if (a[j] < a[i] && L[j] + 1 > L[i]) { L[i] = L[j] + 1; /*__BLANK__*/ }",
+     "        }",
+     "        int k = 0;",
+     "        for (int i = 1; i < n; i++) if (L[i] > L[k]) k = i;",
+     "        Deque<Integer> out = new ArrayDeque<>();",
+     "        while (k != -1) { out.addFirst(a[k]); k = pv[k]; }",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int v : out) o.append(o.length() > 0 ? \" \" : \"\").append(v);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "14": "lis-n2"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "3 4 6 7"
+  },
+  "options": [
+   {
+    "text": "remember j",
+    "correct": true,
+    "code": {
+     "python": "pv[i] = j",
+     "java": "pv[i] = j;"
+    }
+   },
+   {
+    "text": "remember i",
+    "misconception": "concept-confusion",
+    "whyWrong": "pv[i] = i would point the element at itself; the walk would never stop.",
+    "code": {
+     "python": "pv[i] = i",
+     "java": "pv[i] = i;"
+    }
+   },
+   {
+    "text": "store i at position j",
+    "misconception": "concept-confusion",
+    "whyWrong": "The link must go from the later element back to the earlier one.",
+    "code": {
+     "python": "pv[j] = i",
+     "java": "pv[j] = i;"
+    }
+   },
+   {
+    "text": "remember the length",
+    "misconception": "concept-confusion",
+    "whyWrong": "pv must hold an INDEX, not a length.",
+    "code": {
+     "python": "pv[i] = L[j] - 1",
+     "java": "pv[i] = L[j] - 1;"
+    }
+   }
+  ],
+  "explanation": "Predecessor links turn the length table into an actual subsequence."
+ },
+ {
+  "id": "lisq-031",
+  "subconcepts": [
+   "lis-n2"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: what does f(a) return for a non-empty list (table is the O(n²) DP above)?",
+  "variants": {
+   "python": {
+    "code": [
+     "def table(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] < a[i] and L[j] + 1 > L[i]:",
+     "                L[i] = L[j] + 1",
+     "    return L",
+     "",
+     "",
+     "def f(a):",
+     "    return max(table(a))"
+    ],
+    "lineTags": {
+     "5": "lis-n2"
+    },
+    "verifyCode": [
+     "def table(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] < a[i] and L[j] + 1 > L[i]:",
+     "                L[i] = L[j] + 1",
+     "    return L",
+     "",
+     "",
+     "def f(a):",
+     "    return max(table(a))",
+     "",
+     "",
+     "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+     "    print(f(a))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The length of the longest strictly increasing subsequence",
+    "correct": true,
+    "code": {
+     "python": [
+      "from itertools import combinations",
+      "",
+      "",
+      "def best(a, ok):",
+      "    for r in range(len(a), 0, -1):",
+      "        if any(ok(c) for c in combinations(a, r)):",
+      "            return r",
+      "    return 0",
+      "",
+      "",
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+      "    print(best(a, lambda c: all(c[k] < c[k + 1] for k in range(len(c) - 1))))"
+     ]
+    }
+   },
+   {
+    "text": "The length of the longest strictly increasing contiguous run",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "A subsequence may skip elements: 2 3 4 7 in 2 9 3 8 4 7.",
+    "code": {
+     "python": [
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+      "    b = c = 1",
+      "    for k in range(1, len(a)):",
+      "        c = c + 1 if a[k] > a[k - 1] else 1",
+      "        b = max(b, c)",
+      "    print(b)"
+     ]
+    }
+   },
+   {
+    "text": "The length of the longest non-decreasing subsequence",
+    "misconception": "lis-strict-ignored",
+    "whyWrong": "The DP uses <, so equal values do not extend a chain.",
+    "code": {
+     "python": [
+      "from itertools import combinations",
+      "",
+      "",
+      "def best(a, ok):",
+      "    for r in range(len(a), 0, -1):",
+      "        if any(ok(c) for c in combinations(a, r)):",
+      "            return r",
+      "    return 0",
+      "",
+      "",
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+      "    print(best(a, lambda c: all(c[k] <= c[k + 1] for k in range(len(c) - 1))))"
+     ]
+    }
+   },
+   {
+    "text": "How many elements are larger than the first",
+    "misconception": "lis-count-smaller",
+    "whyWrong": "Order matters, not just values bigger than the first.",
+    "code": {
+     "python": [
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+      "    print(sum(1 for x in a if x > a[0]) + 1)"
+     ]
+    }
+   }
+  ],
+  "explanation": "max(L) is the LIS length."
+ },
+ {
+  "id": "lisq-032",
+  "subconcepts": [
+   "lis-patience-nlogn",
+   "lis-strict-vs-nondecreasing"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: what does g(a) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "import bisect",
+     "",
+     "",
+     "def g(a):",
+     "    t = []",
+     "    for x in a:",
+     "        k = bisect.bisect_right(t, x)",
+     "        if k == len(t):",
+     "            t.append(x)",
+     "        else:",
+     "            t[k] = x",
+     "    return len(t)"
+    ],
+    "lineTags": {
+     "7": "lis-patience-nlogn"
+    },
+    "verifyCode": [
+     "import bisect",
+     "",
+     "",
+     "def g(a):",
+     "    t = []",
+     "    for x in a:",
+     "        k = bisect.bisect_right(t, x)",
+     "        if k == len(t):",
+     "            t.append(x)",
+     "        else:",
+     "            t[k] = x",
+     "    return len(t)",
+     "",
+     "",
+     "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+     "    print(g(a))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The length of the longest NON-DECREASING subsequence",
+    "correct": true,
+    "code": {
+     "python": [
+      "from itertools import combinations",
+      "",
+      "",
+      "def best(a, ok):",
+      "    for r in range(len(a), 0, -1):",
+      "        if any(ok(c) for c in combinations(a, r)):",
+      "            return r",
+      "    return 0",
+      "",
+      "",
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+      "    print(best(a, lambda c: all(c[k] <= c[k + 1] for k in range(len(c) - 1))))"
+     ]
+    }
+   },
+   {
+    "text": "The length of the longest strictly increasing subsequence",
+    "misconception": "lis-strict-ignored",
+    "whyWrong": "bisect_right lets equal values extend a chain: 1 1 1 gives 3.",
+    "code": {
+     "python": [
+      "from itertools import combinations",
+      "",
+      "",
+      "def best(a, ok):",
+      "    for r in range(len(a), 0, -1):",
+      "        if any(ok(c) for c in combinations(a, r)):",
+      "            return r",
+      "    return 0",
+      "",
+      "",
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+      "    print(best(a, lambda c: all(c[k] < c[k + 1] for k in range(len(c) - 1))))"
+     ]
+    }
+   },
+   {
+    "text": "The number of distinct values",
+    "misconception": "lis-count-smaller",
+    "whyWrong": "Order matters: 5 4 3 has 3 distinct values but answer 1.",
+    "code": {
+     "python": [
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+      "    print(len(set(a)))"
+     ]
+    }
+   },
+   {
+    "text": "The longest increasing contiguous run",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "Subsequences may skip elements.",
+    "code": {
+     "python": [
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+      "    b = c = 1",
+      "    for k in range(1, len(a)):",
+      "        c = c + 1 if a[k] > a[k - 1] else 1",
+      "        b = max(b, c)",
+      "    print(b)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Upper bound (first > x) turns the strict LIS into the non-decreasing one."
+ },
+ {
+  "id": "lisq-033",
+  "subconcepts": [
+   "lis-n2"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: what does h(a) return for a non-empty list?",
+  "variants": {
+   "python": {
+    "code": [
+     "def h(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] > a[i]:",
+     "                L[i] = max(L[i], L[j] + 1)",
+     "    return max(L)"
+    ],
+    "lineTags": {
+     "6": "lis-n2"
+    },
+    "verifyCode": [
+     "def h(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] > a[i]:",
+     "                L[i] = max(L[i], L[j] + 1)",
+     "    return max(L)",
+     "",
+     "",
+     "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+     "    print(h(a))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The length of the longest strictly DECREASING subsequence",
+    "correct": true,
+    "code": {
+     "python": [
+      "from itertools import combinations",
+      "",
+      "",
+      "def best(a, ok):",
+      "    for r in range(len(a), 0, -1):",
+      "        if any(ok(c) for c in combinations(a, r)):",
+      "            return r",
+      "    return 0",
+      "",
+      "",
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+      "    print(best(a, lambda c: all(c[k] > c[k + 1] for k in range(len(c) - 1))))"
+     ]
+    }
+   },
+   {
+    "text": "The length of the longest strictly increasing subsequence",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "The comparison a[j] > a[i] looks for LARGER earlier values.",
+    "code": {
+     "python": [
+      "from itertools import combinations",
+      "",
+      "",
+      "def best(a, ok):",
+      "    for r in range(len(a), 0, -1):",
+      "        if any(ok(c) for c in combinations(a, r)):",
+      "            return r",
+      "    return 0",
+      "",
+      "",
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+      "    print(best(a, lambda c: all(c[k] < c[k + 1] for k in range(len(c) - 1))))"
+     ]
+    }
+   },
+   {
+    "text": "The number of inversions",
+    "misconception": "lis-count-smaller",
+    "whyWrong": "Pairs are not counted; chains are measured.",
+    "code": {
+     "python": [
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+      "    print(sum(1 for i in range(len(a)) for j in range(i) if a[j] > a[i]))"
+     ]
+    }
+   },
+   {
+    "text": "The longest strictly decreasing contiguous run",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "Elements may be skipped.",
+    "code": {
+     "python": [
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7]]:",
+      "    b = c = 1",
+      "    for k in range(1, len(a)):",
+      "        c = c + 1 if a[k] < a[k - 1] else 1",
+      "        b = max(b, c)",
+      "    print(b)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Flip the comparison and the same DP finds decreasing subsequences."
+ },
+ {
+  "id": "lisq-034",
+  "subconcepts": [
+   "lis-n2"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does k(a) return for a non-empty list?",
+  "variants": {
+   "python": {
+    "code": [
+     "def table(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] < a[i] and L[j] + 1 > L[i]:",
+     "                L[i] = L[j] + 1",
+     "    return L",
+     "",
+     "",
+     "def k(a):",
+     "    return len(a) - max(table(a))"
+    ],
+    "lineTags": {
+     "5": "lis-n2"
+    },
+    "verifyCode": [
+     "def table(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] < a[i] and L[j] + 1 > L[i]:",
+     "                L[i] = L[j] + 1",
+     "    return L",
+     "",
+     "",
+     "def k(a):",
+     "    return len(a) - max(table(a))",
+     "",
+     "",
+     "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7], [3, 1, 2, 1, 2]]:",
+     "    print(k(a))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The fewest elements to DELETE so that the rest is strictly increasing",
+    "correct": true,
+    "code": {
+     "python": [
+      "from itertools import combinations",
+      "",
+      "",
+      "def best(a, ok):",
+      "    for r in range(len(a), 0, -1):",
+      "        if any(ok(c) for c in combinations(a, r)):",
+      "            return r",
+      "    return 0",
+      "",
+      "",
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7], [3, 1, 2, 1, 2]]:",
+      "    print(len(a) - best(a, lambda c: all(c[k] < c[k + 1] for k in range(len(c) - 1))))"
+     ]
+    }
+   },
+   {
+    "text": "The number of adjacent descents",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "Deleting one element can fix several descents, or one descent may need several deletions.",
+    "code": {
+     "python": [
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7], [3, 1, 2, 1, 2]]:",
+      "    print(sum(1 for i in range(1, len(a)) if a[i] <= a[i - 1]))"
+     ]
+    }
+   },
+   {
+    "text": "The number of inversions",
+    "misconception": "lis-count-smaller",
+    "whyWrong": "Inversions count pairs, not deletions.",
+    "code": {
+     "python": [
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7], [3, 1, 2, 1, 2]]:",
+      "    print(sum(1 for i in range(len(a)) for j in range(i) if a[j] > a[i]))"
+     ]
+    }
+   },
+   {
+    "text": "n minus the longest increasing run",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "The kept elements need not be contiguous.",
+    "code": {
+     "python": [
+      "for a in [[3, 1, 2, 2, 5], [5, 4, 3], [1, 1, 1], [2, 9, 3, 8, 4, 7], [3, 1, 2, 1, 2]]:",
+      "    b = c = 1",
+      "    for k in range(1, len(a)):",
+      "        c = c + 1 if a[k] > a[k - 1] else 1",
+      "        b = max(b, c)",
+      "    print(len(a) - b)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Keep a longest increasing subsequence; delete everything else."
+ },
+ {
+  "id": "lisq-035",
+  "subconcepts": [
+   "lis-strict-vs-nondecreasing"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "L[i] is the length of the longest strictly increasing subsequence that ENDS at a[i]. What does the program print for three arrays?",
+  "variants": {
+   "python": {
+    "code": [
+     "def table(a):",
+     "    L = [1] * len(a)",
+     "    for i in range(len(a)):",
+     "        for j in range(i):",
+     "            if a[j] < a[i] and L[j] + 1 > L[i]:",
+     "                L[i] = L[j] + 1",
+     "    return L",
+     "",
+     "",
+     "for a in [[1, 2, 3], [3, 2, 1], [2, 2, 2]]:",
+     "    print(max(table(a)), end=' ')",
+     "print()"
+    ],
+    "lineTags": {
+     "5": "lis-n2"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int[] table(int[] a) {",
+     "        int[] L = new int[a.length];",
+     "        for (int i = 0; i < a.length; i++) {",
+     "            L[i] = 1;",
+     "            for (int j = 0; j < i; j++)",
+     "                if (a[j] < a[i] && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "        }",
+     "        return L;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] as = {{1, 2, 3}, {3, 2, 1}, {2, 2, 2}};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int[] a : as) o.append(o.length() > 0 ? \" \" : \"\").append(Arrays.stream(table(a)).max().getAsInt());",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "lis-n2"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> table(const std::vector<int>& a) {",
+     "    std::vector<int> L(a.size(), 1);",
+     "    for (size_t i = 0; i < a.size(); i++)",
+     "        for (size_t j = 0; j < i; j++)",
+     "            if (a[j] < a[i] && L[j] + 1 > L[i]) L[i] = L[j] + 1;",
+     "    return L;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> as = {{1, 2, 3}, {3, 2, 1}, {2, 2, 2}};",
+     "    for (size_t k = 0; k < as.size(); k++) {",
+     "        std::vector<int> L = table(as[k]);",
+     "        std::cout << (k ? \" \" : \"\") << *std::max_element(L.begin(), L.end());",
+     "    }",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "lis-n2"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 1 1",
+    "correct": true
+   },
+   {
+    "text": "3 1 3",
+    "misconception": "lis-strict-ignored",
+    "whyWrong": "Equal values are not strictly increasing: 2 2 2 gives 1."
+   },
+   {
+    "text": "3 3 3",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "3 2 1 has no two increasing elements."
+   },
+   {
+    "text": "3 0 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Any single element is an increasing subsequence of length 1."
+   }
+  ],
+  "explanation": "Sorted gives n, reversed or constant gives 1: 3 1 1."
+ },
+ {
+  "id": "lisq-036",
+  "subconcepts": [
+   "lis-patience-nlogn"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "Patience method (replace the first tails entry ≥ x, else append) on 10 9 2 5 3 7 101 18. What does the program print (length, then tails)?",
+  "variants": {
+   "python": {
+    "code": [
+     "import bisect",
+     "",
+     "",
+     "def tails(a):",
+     "    t = []",
+     "    for x in a:",
+     "        k = bisect.bisect_left(t, x)",
+     "        if k == len(t):",
+     "            t.append(x)",
+     "        else:",
+     "            t[k] = x",
+     "    return t",
+     "",
+     "",
+     "t = tails([10, 9, 2, 5, 3, 7, 101, 18])",
+     "print(len(t), '|', *t)"
+    ],
+    "lineTags": {
+     "7": "lis-patience-nlogn"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static List<Integer> tails(int[] a) {",
+     "        List<Integer> t = new ArrayList<>();",
+     "        for (int x : a) {",
+     "            int lo = 0, hi = t.size();",
+     "            while (lo < hi) {",
+     "                int mid = (lo + hi) / 2;",
+     "                if (t.get(mid) < x) lo = mid + 1;",
+     "                else hi = mid;",
+     "            }",
+     "            if (lo == t.size()) t.add(x);",
+     "            else t.set(lo, x);",
+     "        }",
+     "        return t;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        List<Integer> t = tails(new int[] {10, 9, 2, 5, 3, 7, 101, 18});",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int v : t) o.append(\" \").append(v);",
+     "        System.out.println(t.size() + \" |\" + o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "lis-patience-nlogn"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<int> tails(const std::vector<int>& a) {",
+     "    std::vector<int> t;",
+     "    for (int x : a) {",
+     "        auto it = std::lower_bound(t.begin(), t.end(), x);",
+     "        if (it == t.end()) t.push_back(x);",
+     "        else *it = x;",
+     "    }",
+     "    return t;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> t = tails({10, 9, 2, 5, 3, 7, 101, 18});",
+     "    std::cout << t.size() << \" |\";",
+     "    for (int v : t) std::cout << \" \" << v;",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "lis-patience-nlogn"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 | 2 3 7 18",
+    "correct": true
+   },
+   {
+    "text": "4 | 2 5 7 101",
+    "misconception": "lis-tails-is-lis",
+    "whyWrong": "2 5 7 101 is ONE longest subsequence, but tails keeps the smallest ends: 3 replaces 5 and 18 replaces 101."
+   },
+   {
+    "text": "3 | 2 3 7",
+    "misconception": "concept-confusion",
+    "whyWrong": "101 is appended (length 4), then 18 replaces it."
+   },
+   {
+    "text": "8 | 10 9 2 5 3 7 101 18",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "Only values larger than every tail are appended."
+   }
+  ],
+  "explanation": "tails[k] = the smallest end of an increasing subsequence of length k + 1: 4 | 2 3 7 18."
+ },
+ {
+  "id": "lisq-037",
+  "subconcepts": [
+   "lis-n2"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "For a = 3 8 4 1 9 5 2 7 6 the program prints the longest strictly increasing and strictly decreasing subsequence lengths. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "a = [3, 8, 4, 1, 9, 5, 2, 7, 6]",
+     "U, D = [1] * len(a), [1] * len(a)",
+     "for i in range(len(a)):",
+     "    for j in range(i):",
+     "        if a[j] < a[i]:",
+     "            U[i] = max(U[i], U[j] + 1)",
+     "        if a[j] > a[i]:",
+     "            D[i] = max(D[i], D[j] + 1)",
+     "print(max(U), max(D))"
+    ],
+    "lineTags": {
+     "6": "lis-n2"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[] a = {3, 8, 4, 1, 9, 5, 2, 7, 6};",
+     "        int n = a.length;",
+     "        int[] U = new int[n], D = new int[n];",
+     "        int bu = 0, bd = 0;",
+     "        for (int i = 0; i < n; i++) {",
+     "            U[i] = D[i] = 1;",
+     "            for (int j = 0; j < i; j++) {",
+     "                if (a[j] < a[i]) U[i] = Math.max(U[i], U[j] + 1);",
+     "                if (a[j] > a[i]) D[i] = Math.max(D[i], D[j] + 1);",
+     "            }",
+     "            bu = Math.max(bu, U[i]);",
+     "            bd = Math.max(bd, D[i]);",
+     "        }",
+     "        System.out.println(bu + \" \" + bd);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "14": "lis-n2"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "",
+     "",
+     "int main() {",
+     "    std::vector<int> a = {3, 8, 4, 1, 9, 5, 2, 7, 6};",
+     "    size_t n = a.size();",
+     "    std::vector<int> U(n, 1), D(n, 1);",
+     "    for (size_t i = 0; i < n; i++)",
+     "        for (size_t j = 0; j < i; j++) {",
+     "            if (a[j] < a[i]) U[i] = std::max(U[i], U[j] + 1);",
+     "            if (a[j] > a[i]) D[i] = std::max(D[i], D[j] + 1);",
+     "        }",
+     "    std::cout << *std::max_element(U.begin(), U.end()) << \" \" << *std::max_element(D.begin(), D.end()) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "lis-n2"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 3",
+    "correct": true
+   },
+   {
+    "text": "3 4",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "3 4 5 7 is increasing (length 4); 8 5 2 is decreasing (length 3)."
+   },
+   {
+    "text": "4 4",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "No decreasing subsequence of length 4 exists here."
+   },
+   {
+    "text": "2 2",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "Subsequences may skip elements: 3 4 5 7."
+   }
+  ],
+  "explanation": "Two DPs side by side, with < and >: 4 3."
+ },
+ {
+  "id": "lisq-038",
+  "subconcepts": [
+   "lis-patience-nlogn",
+   "lis-strict-vs-nondecreasing"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "Boxes (w, h) can nest when BOTH w and h are strictly smaller. The program sorts by w ascending and, for equal w, by h DESCENDING, then runs the strict patience LIS on the h values. What is printed for (5,4) (6,4) (6,7) (2,3) and for (1,1) (1,2) (1,3)?",
+  "variants": {
+   "python": {
+    "code": [
+     "import bisect",
+     "",
+     "",
+     "def tails(a):",
+     "    t = []",
+     "    for x in a:",
+     "        k = bisect.bisect_left(t, x)",
+     "        if k == len(t):",
+     "            t.append(x)",
+     "        else:",
+     "            t[k] = x",
+     "    return t",
+     "",
+     "",
+     "def nest(boxes):",
+     "    boxes = sorted(boxes, key=lambda b: (b[0], -b[1]))",
+     "    return len(tails([h for _, h in boxes]))",
+     "",
+     "",
+     "print(nest([(5, 4), (6, 4), (6, 7), (2, 3)]), nest([(1, 1), (1, 2), (1, 3)]))"
+    ],
+    "lineTags": {
+     "7": "lis-patience-nlogn"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static List<Integer> tails(int[] a) {",
+     "        List<Integer> t = new ArrayList<>();",
+     "        for (int x : a) {",
+     "            int lo = 0, hi = t.size();",
+     "            while (lo < hi) {",
+     "                int mid = (lo + hi) / 2;",
+     "                if (t.get(mid) < x) lo = mid + 1;",
+     "                else hi = mid;",
+     "            }",
+     "            if (lo == t.size()) t.add(x);",
+     "            else t.set(lo, x);",
+     "        }",
+     "        return t;",
+     "    }",
+     "",
+     "    static int nest(int[][] boxes) {",
+     "        Arrays.sort(boxes, (p, q) -> p[0] != q[0] ? p[0] - q[0] : q[1] - p[1]);",
+     "        int[] h = new int[boxes.length];",
+     "        for (int k = 0; k < h.length; k++) h[k] = boxes[k][1];",
+     "        return tails(h).size();",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(nest(new int[][] {{5, 4}, {6, 4}, {6, 7}, {2, 3}}) + \" \" + nest(new int[][] {{1, 1}, {1, 2}, {1, 3}}));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "lis-patience-nlogn"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 1",
+    "correct": true
+   },
+   {
+    "text": "4 3",
+    "misconception": "lis-strict-ignored",
+    "whyWrong": "(6,4) and (5,4) share h = 4, and equal widths cannot nest; strict LIS on the sorted heights handles both."
+   },
+   {
+    "text": "2 1",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "(2,3) → (5,4) → (6,7) nests three deep."
+   },
+   {
+    "text": "3 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "Three boxes of the same width cannot nest; sorting their heights DESCENDING stops the LIS from chaining them."
+   }
+  ],
+  "explanation": "Sorting equal widths by height descending makes the 1-D strict LIS exactly the nesting depth: 3 1."
+ },
+ {
+  "id": "lisq-039",
+  "subconcepts": [
+   "lis-n2",
+   "lis-patience-nlogn"
+  ],
+  "type": "complexity",
+  "difficulty": "hard",
+  "stem": "Compare the O(n²) LIS DP and the patience method in time and extra space.",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "DP: O(n²) time, O(n) space for L; patience: O(n log n) time (a binary search per element), O(n) space for tails",
+    "correct": true
+   },
+   {
+    "text": "Both O(n log n)",
+    "misconception": "concept-confusion",
+    "whyWrong": "The DP compares every pair j < i."
+   },
+   {
+    "text": "The DP needs O(n²) space",
+    "misconception": "concept-confusion",
+    "whyWrong": "L has n entries; only the time is quadratic."
+   },
+   {
+    "text": "Patience is O(n) because each element is handled once",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each element costs a binary search, O(log n)."
+   }
+  ],
+  "explanation": "Both can rebuild a subsequence with predecessor indices."
+ },
+ {
+  "id": "lisq-040",
+  "subconcepts": [
+   "lis-patience-nlogn"
+  ],
+  "type": "complexity",
+  "difficulty": "exam_plus",
+  "stem": "How can the patience method also output an actual LIS while staying O(n log n)?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Store, for each tails position, the INDEX of the element there, and for every element the index of the element in the previous position when it was placed; then follow these links back from the last position",
+    "correct": true
+   },
+   {
+    "text": "Read the final tails array",
+    "misconception": "lis-tails-is-lis",
+    "whyWrong": "tails is generally not a subsequence of a."
+   },
+   {
+    "text": "Sort the input and take the first k values",
+    "misconception": "lis-subarray-confused",
+    "whyWrong": "Sorting loses the order constraint."
+   },
+   {
+    "text": "It cannot; only the O(n²) DP can rebuild one",
+    "misconception": "concept-confusion",
+    "whyWrong": "Predecessor links work for the patience method too."
+   }
+  ],
+  "explanation": "Same idea as pv[] in the O(n²) DP, applied to positions in tails."
+ },
+ {
+  "id": "lisq-041",
+  "subconcepts": [
+   "lis-patience-nlogn",
+   "lis-table-values"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "After the patience method processes 3 5 1, tails is 1 5. Why is that not a contradiction?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "tails[k] stores the smallest END of any increasing subsequence of length k + 1 seen so far — 1 ends a length-1 subsequence and 5 ends 3 5 — so tails need not be one subsequence of a",
+    "correct": true
+   },
+   {
+    "text": "tails always equals an LIS of the input",
+    "misconception": "lis-tails-is-lis",
+    "whyWrong": "1 5 is not a subsequence of 3 5 1."
+   },
+   {
+    "text": "tails should be 3 5 because 1 is smaller than both",
+    "misconception": "concept-confusion",
+    "whyWrong": "Replacing 3 by 1 keeps the length and lowers the smallest end, which helps later elements."
+   },
+   {
+    "text": "The method is wrong for inputs that decrease at the end",
+    "misconception": "concept-confusion",
+    "whyWrong": "Its LENGTH (2) is still correct."
+   }
+  ],
+  "explanation": "Only len(tails) is guaranteed to be the LIS length."
+ }
+]
