@@ -1,0 +1,1860 @@
+[
+ {
+  "id": "pin-020",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Python: T.__new__ prints new and T.__init__ prints init. Two objects are created. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class T:",
+     "    def __new__(cls):",
+     "        print('new', end=' ')",
+     "        return super().__new__(cls)",
+     "",
+     "    def __init__(self):",
+     "        print('init', end=' ')",
+     "",
+     "",
+     "T()",
+     "T()",
+     "print()"
+    ],
+    "lineTags": {
+     "4": "init-vs-new"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "new init new init",
+    "correct": true
+   },
+   {
+    "text": "new new init init",
+    "misconception": "new-init-order",
+    "whyWrong": "Each call runs __new__ and then __init__ before the next call starts."
+   },
+   {
+    "text": "init new init new",
+    "misconception": "new-init-order",
+    "whyWrong": "__new__ creates the object first; __init__ then initialises it."
+   },
+   {
+    "text": "new init init",
+    "misconception": "new-runs-once-per-class",
+    "whyWrong": "__new__ runs for EVERY object, not once per class."
+   }
+  ],
+  "explanation": "Every T() call: __new__ creates, then __init__ initialises: new init new init."
+ },
+ {
+  "id": "pin-021",
+  "subconcepts": [
+   "super-init-not-automatic"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Python: C(B), B(A). C.__init__ prints C then calls super().__init__(); B.__init__ calls super().__init__() first and prints B after; A.__init__ prints A. What does C() print?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def __init__(self):",
+     "        print('A', end=' ')",
+     "",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        print('B', end=' ')",
+     "",
+     "",
+     "class C(B):",
+     "    def __init__(self):",
+     "        print('C', end=' ')",
+     "        super().__init__()",
+     "",
+     "",
+     "C()",
+     "print()"
+    ],
+    "lineTags": {
+     "8": "super-init-not-automatic"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "C A B",
+    "correct": true
+   },
+   {
+    "text": "C B A",
+    "misconception": "init-chain-order",
+    "whyWrong": "B calls super() BEFORE printing, so A comes out before B."
+   },
+   {
+    "text": "A B C",
+    "misconception": "init-chain-order",
+    "whyWrong": "C prints first, before it calls super()."
+   },
+   {
+    "text": "C",
+    "misconception": "python-super-init-auto",
+    "whyWrong": "super().__init__() calls do run the parent initialisers."
+   }
+  ],
+  "explanation": "The print position relative to super() decides the order: C A B."
+ },
+ {
+  "id": "pin-022",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Python: S.__new__ hands out one shared instance; __init__ still runs on every call. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class S:",
+     "    _one = None",
+     "    calls = 0",
+     "",
+     "    def __new__(cls, v):",
+     "        if cls._one is None:",
+     "            cls._one = super().__new__(cls)",
+     "        return cls._one",
+     "",
+     "    def __init__(self, v):",
+     "        S.calls += 1",
+     "        self.v = v",
+     "",
+     "",
+     "a = S(1)",
+     "b = S(2)",
+     "print(a is b, a.v, S.calls)"
+    ],
+    "lineTags": {
+     "7": "init-vs-new"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "True 2 2",
+    "correct": true
+   },
+   {
+    "text": "True 1 1",
+    "misconception": "new-runs-once-per-class",
+    "whyWrong": "__init__ runs on every S(...) call, even when __new__ returns the existing object."
+   },
+   {
+    "text": "False 1 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "__new__ returns the same object both times."
+   },
+   {
+    "text": "True 1 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "The second __init__ overwrites v with 2."
+   }
+  ],
+  "explanation": "A singleton __new__ does not stop __init__ from re-running: True 2 2."
+ },
+ {
+  "id": "pin-023",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Python: A.__new__ creates an instance of its SUBCLASS B. A() is called. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def __new__(cls):",
+     "        print('new', cls.__name__, end=' ')",
+     "        return super().__new__(B)",
+     "",
+     "    def __init__(self):",
+     "        print('A-init', end=' ')",
+     "",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        print('B-init', end=' ')",
+     "",
+     "",
+     "x = A()",
+     "print(type(x).__name__)"
+    ],
+    "lineTags": {
+     "4": "init-vs-new"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "new A B-init B",
+    "correct": true
+   },
+   {
+    "text": "new A A-init A",
+    "misconception": "new-init-order",
+    "whyWrong": "__init__ is looked up on the object's real class, B."
+   },
+   {
+    "text": "new A B",
+    "misconception": "new-init-order",
+    "whyWrong": "The returned object IS an instance of A (B is a subclass), so __init__ runs."
+   },
+   {
+    "text": "new B B-init B",
+    "misconception": "concept-confusion",
+    "whyWrong": "__new__ was called on A: cls.__name__ is A."
+   }
+  ],
+  "explanation": "If __new__ returns an instance of cls (or a subclass), type(obj).__init__ runs: new A B-init B."
+ },
+ {
+  "id": "pin-024",
+  "subconcepts": [
+   "super-init-not-automatic"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Python: Child() should have the tags ['base', 'child'], but the program prints ['child']. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Base:",
+     "    def __init__(self):",
+     "        self.tags = ['base']",
+     "",
+     "",
+     "class Child(Base):",
+     "    def __init__(self):",
+     "        self.tags = []",
+     "        self.tags.append('child')",
+     "",
+     "",
+     "print(Child().tags)"
+    ],
+    "lineTags": {
+     "9": "super-init-not-automatic"
+    },
+    "bugLine": 8
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "['base', 'child']",
+   "fixed": {
+    "python": [
+     "class Base:",
+     "    def __init__(self):",
+     "        self.tags = ['base']",
+     "",
+     "",
+     "class Child(Base):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        self.tags.append('child')",
+     "",
+     "",
+     "print(Child().tags)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Child.__init__ never calls super().__init__(), so Base's initialisation (tags = ['base']) is skipped and replaced",
+    "correct": true
+   },
+   {
+    "text": "Python calls Base.__init__ automatically after Child.__init__",
+    "misconception": "python-super-init-auto",
+    "whyWrong": "It does not; only the most derived __init__ runs."
+   },
+   {
+    "text": "append must be extend",
+    "misconception": "concept-confusion",
+    "whyWrong": "append adds one item; the missing base tag is the problem."
+   },
+   {
+    "text": "tags must be a class attribute",
+    "misconception": "concept-confusion",
+    "whyWrong": "Instance state belongs in __init__; the base __init__ must run."
+   }
+  ],
+  "explanation": "Overriding __init__ replaces the parent's: call super().__init__() explicitly."
+ },
+ {
+  "id": "pin-025",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "Python: each cart should start empty, printing 1 1, but prints 2 2. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Cart:",
+     "    def __init__(self, items=[]):",
+     "        self.items = items",
+     "",
+     "",
+     "a, b = Cart(), Cart()",
+     "a.items.append('pen')",
+     "b.items.append('ink')",
+     "print(len(a.items), len(b.items))"
+    ],
+    "lineTags": {
+     "2": "init-vs-new"
+    },
+    "bugLine": 3
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 1",
+   "fixed": {
+    "python": [
+     "class Cart:",
+     "    def __init__(self, items=[]):",
+     "        self.items = list(items)",
+     "",
+     "",
+     "a, b = Cart(), Cart()",
+     "a.items.append('pen')",
+     "b.items.append('ink')",
+     "print(len(a.items), len(b.items))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The default [] is created ONCE when the function is defined; storing it directly makes every cart share that one list (list(items) makes a fresh copy)",
+    "correct": true
+   },
+   {
+    "text": "__init__ runs only for the first cart",
+    "misconception": "new-runs-once-per-class",
+    "whyWrong": "__init__ runs for every object."
+   },
+   {
+    "text": "append on an instance attribute changes the class",
+    "misconception": "concept-confusion",
+    "whyWrong": "The sharing comes from the default argument."
+   },
+   {
+    "text": "items must be declared global",
+    "misconception": "concept-confusion",
+    "whyWrong": "Globals are unrelated."
+   }
+  ],
+  "explanation": "Use items=None and create the list inside, or copy the argument."
+ },
+ {
+  "id": "pin-026",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Python: A(3) should be an A, printing A, but the program prints NoneType. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def __new__(cls, v):",
+     "        obj = super().__new__(cls)",
+     "        pass",
+     "",
+     "    def __init__(self, v):",
+     "        self.v = v",
+     "",
+     "",
+     "print(type(A(3)).__name__)"
+    ],
+    "lineTags": {
+     "3": "init-vs-new"
+    },
+    "bugLine": 4
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "A",
+   "fixed": {
+    "python": [
+     "class A:",
+     "    def __new__(cls, v):",
+     "        obj = super().__new__(cls)",
+     "        return obj",
+     "",
+     "    def __init__(self, v):",
+     "        self.v = v",
+     "",
+     "",
+     "print(type(A(3)).__name__)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "__new__ must RETURN the new object; without the return it returns None, so A(3) is None and __init__ never runs",
+    "correct": true
+   },
+   {
+    "text": "__init__ must return self",
+    "misconception": "init-return-allowed",
+    "whyWrong": "__init__ must return None; __new__ is the one that returns the object."
+   },
+   {
+    "text": "super().__new__ must receive v",
+    "misconception": "concept-confusion",
+    "whyWrong": "object.__new__ takes only cls when __new__ is overridden."
+   },
+   {
+    "text": "__new__ must be a staticmethod decorator",
+    "misconception": "concept-confusion",
+    "whyWrong": "Python makes __new__ static automatically."
+   }
+  ],
+  "explanation": "__new__ builds and returns; __init__ only fills in."
+ },
+ {
+  "id": "pin-027",
+  "subconcepts": [
+   "super-init-not-automatic"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Python: in the diamond D(B, C), B(A), C(A), every initialiser should run once, printing A C B D, but the program prints A B D. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def __init__(self):",
+     "        print('A', end=' ')",
+     "",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        A.__init__(self)",
+     "        print('B', end=' ')",
+     "",
+     "",
+     "class C(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        print('C', end=' ')",
+     "",
+     "",
+     "class D(B, C):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        print('D', end=' ')",
+     "",
+     "",
+     "D()",
+     "print()"
+    ],
+    "lineTags": {
+     "18": "super-init-not-automatic"
+    },
+    "bugLine": 8
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "A C B D",
+   "fixed": {
+    "python": [
+     "class A:",
+     "    def __init__(self):",
+     "        print('A', end=' ')",
+     "",
+     "",
+     "class B(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        print('B', end=' ')",
+     "",
+     "",
+     "class C(A):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        print('C', end=' ')",
+     "",
+     "",
+     "class D(B, C):",
+     "    def __init__(self):",
+     "        super().__init__()",
+     "        print('D', end=' ')",
+     "",
+     "",
+     "D()",
+     "print()"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "B calls A.__init__ directly instead of super().__init__(), which cuts the MRO chain D → B → C → A, so C.__init__ never runs",
+    "correct": true
+   },
+   {
+    "text": "D must call B.__init__ and C.__init__ itself",
+    "misconception": "init-chain-order",
+    "whyWrong": "That would run A twice; cooperative super() calls are the fix."
+   },
+   {
+    "text": "Python runs each parent's __init__ automatically",
+    "misconception": "python-super-init-auto",
+    "whyWrong": "It does not."
+   },
+   {
+    "text": "A.__init__ must call super().__init__() too",
+    "misconception": "init-chain-order",
+    "whyWrong": "A's super() reaches object, which is fine either way."
+   }
+  ],
+  "explanation": "With multiple inheritance, every class must call super().__init__() for the MRO chain to work."
+ },
+ {
+  "id": "pin-028",
+  "subconcepts": [
+   "init-returns-none"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "Python: __init__ returns a value. What happens when this runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Box:",
+     "    def __init__(self, v):",
+     "        self.v = v",
+     "        return v",
+     "",
+     "",
+     "print(Box(4).v)"
+    ],
+    "lineTags": {
+     "4": "init-returns-none"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "runtime_error",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints 4",
+    "misconception": "init-return-allowed",
+    "whyWrong": "__init__ must return None; returning anything else is an error when the object is created."
+   },
+   {
+    "text": "TypeError: __init__() should return None",
+    "correct": true
+   },
+   {
+    "text": "SyntaxError before anything runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "return v is valid syntax; the check happens when Box(4) runs."
+   }
+  ],
+  "explanation": "To customise what the constructor returns, override __new__."
+ },
+ {
+  "id": "pin-029",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "Python: an overridden __new__ passes the constructor argument on to object.__new__. What happens when this runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class P:",
+     "    def __new__(cls, x):",
+     "        return super().__new__(cls, x)",
+     "",
+     "    def __init__(self, x):",
+     "        self.x = x",
+     "",
+     "",
+     "print(P(5).x)"
+    ],
+    "lineTags": {
+     "3": "init-vs-new"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "runtime_error",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints 5",
+    "misconception": "concept-confusion",
+    "whyWrong": "object.__new__ takes only the class when __new__ is overridden; extra arguments raise TypeError."
+   },
+   {
+    "text": "TypeError: object.__new__() takes exactly one argument",
+    "correct": true
+   },
+   {
+    "text": "SyntaxError before anything runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The call is valid syntax."
+   }
+  ],
+  "explanation": "Call super().__new__(cls) and let __init__ handle the arguments."
+ },
+ {
+  "id": "pin-030",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Python: which __init__ header compiles and makes the program print 3?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Dog:",
+     "    # __init__ header goes here",
+     "        self.n = n",
+     "",
+     "",
+     "print(Dog(3).n)"
+    ],
+    "lineTags": {
+     "3": "init-vs-new",
+     "6": "init-vs-new"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "    def __init__(self, n):",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Dog:",
+      "    def __init__(self, n):",
+      "        self.n = n",
+      "",
+      "",
+      "print(Dog(3).n)"
+     ]
+    }
+   },
+   {
+    "text": "    def __init__(self, n)",
+    "misconception": "concept-confusion",
+    "whyWrong": "The header needs a colon.",
+    "code": {
+     "python": [
+      "class Dog:",
+      "    def __init__(self, n)",
+      "        self.n = n",
+      "",
+      "",
+      "print(Dog(3).n)"
+     ]
+    }
+   },
+   {
+    "text": "    def __init__(self n):",
+    "misconception": "concept-confusion",
+    "whyWrong": "Parameters are separated by commas.",
+    "code": {
+     "python": [
+      "class Dog:",
+      "    def __init__(self n):",
+      "        self.n = n",
+      "",
+      "",
+      "print(Dog(3).n)"
+     ]
+    }
+   },
+   {
+    "text": "    def __init__(self, n): -> None",
+    "misconception": "concept-confusion",
+    "whyWrong": "A return annotation goes before the colon.",
+    "code": {
+     "python": [
+      "class Dog:",
+      "    def __init__(self, n): -> None",
+      "        self.n = n",
+      "",
+      "",
+      "print(Dog(3).n)"
+     ]
+    }
+   }
+  ],
+  "explanation": "def __init__(self, …):"
+ },
+ {
+  "id": "pin-031",
+  "subconcepts": [
+   "super-init-not-automatic"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "Python: which line compiles and runs the parent initialiser, so that the program prints Rex 4?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Base:",
+     "    def __init__(self, name):",
+     "        self.name = name",
+     "",
+     "",
+     "class Pet(Base):",
+     "    def __init__(self, name):",
+     "        # call goes here",
+     "        self.legs = 4",
+     "",
+     "",
+     "p = Pet('Rex')",
+     "print(p.name, p.legs)"
+    ],
+    "lineTags": {
+     "9": "super-init-not-automatic"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "        super().__init__(name)",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Base:",
+      "    def __init__(self, name):",
+      "        self.name = name",
+      "",
+      "",
+      "class Pet(Base):",
+      "    def __init__(self, name):",
+      "        super().__init__(name)",
+      "        self.legs = 4",
+      "",
+      "",
+      "p = Pet('Rex')",
+      "print(p.name, p.legs)"
+     ]
+    }
+   },
+   {
+    "text": "        super().__init__(name",
+    "misconception": "concept-confusion",
+    "whyWrong": "A closing parenthesis is missing.",
+    "code": {
+     "python": [
+      "class Base:",
+      "    def __init__(self, name):",
+      "        self.name = name",
+      "",
+      "",
+      "class Pet(Base):",
+      "    def __init__(self, name):",
+      "        super().__init__(name",
+      "        self.legs = 4",
+      "",
+      "",
+      "p = Pet('Rex')",
+      "print(p.name, p.legs)"
+     ]
+    }
+   },
+   {
+    "text": "        super()->__init__(name)",
+    "misconception": "concept-confusion",
+    "whyWrong": "-> is not an attribute operator in Python.",
+    "code": {
+     "python": [
+      "class Base:",
+      "    def __init__(self, name):",
+      "        self.name = name",
+      "",
+      "",
+      "class Pet(Base):",
+      "    def __init__(self, name):",
+      "        super()->__init__(name)",
+      "        self.legs = 4",
+      "",
+      "",
+      "p = Pet('Rex')",
+      "print(p.name, p.legs)"
+     ]
+    }
+   },
+   {
+    "text": "        super().__init__(name);;",
+    "misconception": "concept-confusion",
+    "whyWrong": "An empty statement between semicolons is a syntax error.",
+    "code": {
+     "python": [
+      "class Base:",
+      "    def __init__(self, name):",
+      "        self.name = name",
+      "",
+      "",
+      "class Pet(Base):",
+      "    def __init__(self, name):",
+      "        super().__init__(name);;",
+      "        self.legs = 4",
+      "",
+      "",
+      "p = Pet('Rex')",
+      "print(p.name, p.legs)"
+     ]
+    }
+   }
+  ],
+  "explanation": "super().__init__(args) calls the next initialiser in the MRO."
+ },
+ {
+  "id": "pin-032",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "Python: which __new__ header compiles and makes the program print new?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Tag:",
+     "    # __new__ header goes here",
+     "        print('new', end=' ')",
+     "        return super().__new__(cls)",
+     "",
+     "",
+     "Tag()",
+     "print()"
+    ],
+    "lineTags": {
+     "4": "init-vs-new"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "    def __new__(cls, *args):",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Tag:",
+      "    def __new__(cls, *args):",
+      "        print('new', end=' ')",
+      "        return super().__new__(cls)",
+      "",
+      "",
+      "Tag()",
+      "print()"
+     ]
+    }
+   },
+   {
+    "text": "    def __new__(cls, *args)",
+    "misconception": "concept-confusion",
+    "whyWrong": "The colon is missing.",
+    "code": {
+     "python": [
+      "class Tag:",
+      "    def __new__(cls, *args)",
+      "        print('new', end=' ')",
+      "        return super().__new__(cls)",
+      "",
+      "",
+      "Tag()",
+      "print()"
+     ]
+    }
+   },
+   {
+    "text": "    def __new__(cls, **):",
+    "misconception": "concept-confusion",
+    "whyWrong": "** must be followed by a parameter name.",
+    "code": {
+     "python": [
+      "class Tag:",
+      "    def __new__(cls, **):",
+      "        print('new', end=' ')",
+      "        return super().__new__(cls)",
+      "",
+      "",
+      "Tag()",
+      "print()"
+     ]
+    }
+   },
+   {
+    "text": "    static def __new__(cls, *args):",
+    "misconception": "concept-confusion",
+    "whyWrong": "Python has no static keyword; __new__ is a static method automatically.",
+    "code": {
+     "python": [
+      "class Tag:",
+      "    static def __new__(cls, *args):",
+      "        print('new', end=' ')",
+      "        return super().__new__(cls)",
+      "",
+      "",
+      "Tag()",
+      "print()"
+     ]
+    }
+   }
+  ],
+  "explanation": "__new__ takes the class as its first parameter."
+ },
+ {
+  "id": "pin-033",
+  "subconcepts": [
+   "del-method"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Python: which finaliser definition compiles, so that the program prints bye and then end (CPython frees r at del r)?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Res:",
+     "    # __del__ goes here",
+     "",
+     "",
+     "r = Res()",
+     "del r",
+     "print('end')"
+    ],
+    "lineTags": {
+     "6": "del-method"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "    def __del__(self): print('bye')",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Res:",
+      "    def __del__(self): print('bye')",
+      "",
+      "",
+      "r = Res()",
+      "del r",
+      "print('end')"
+     ]
+    }
+   },
+   {
+    "text": "    def ~__del__(self): print('bye')",
+    "misconception": "concept-confusion",
+    "whyWrong": "~ is C++ destructor syntax.",
+    "code": {
+     "python": [
+      "class Res:",
+      "    def ~__del__(self): print('bye')",
+      "",
+      "",
+      "r = Res()",
+      "del r",
+      "print('end')"
+     ]
+    }
+   },
+   {
+    "text": "    def __del__(self) print('bye')",
+    "misconception": "concept-confusion",
+    "whyWrong": "The colon is missing.",
+    "code": {
+     "python": [
+      "class Res:",
+      "    def __del__(self) print('bye')",
+      "",
+      "",
+      "r = Res()",
+      "del r",
+      "print('end')"
+     ]
+    }
+   },
+   {
+    "text": "    del __del__(self): print('bye')",
+    "misconception": "concept-confusion",
+    "whyWrong": "Methods are defined with def.",
+    "code": {
+     "python": [
+      "class Res:",
+      "    del __del__(self): print('bye')",
+      "",
+      "",
+      "r = Res()",
+      "del r",
+      "print('end')"
+     ]
+    }
+   }
+  ],
+  "explanation": "__del__ runs when the object is reclaimed; in CPython that is when its reference count drops to zero."
+ },
+ {
+  "id": "pin-034",
+  "subconcepts": [
+   "super-init-not-automatic"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Python: which statement makes the program print Rex 4?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Base:",
+     "    def __init__(self, name):",
+     "        self.name = name",
+     "",
+     "",
+     "class Pet(Base):",
+     "    def __init__(self, name):",
+     "        /*__BLANK__*/",
+     "        self.legs = 4",
+     "",
+     "",
+     "p = Pet('Rex')",
+     "print(p.name, p.legs)"
+    ],
+    "lineTags": {
+     "9": "super-init-not-automatic"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "Rex 4"
+  },
+  "options": [
+   {
+    "text": "super().__init__(name)",
+    "correct": true,
+    "code": {
+     "python": "super().__init__(name)"
+    }
+   },
+   {
+    "text": "Base(name)",
+    "misconception": "concept-confusion",
+    "whyWrong": "That builds a separate Base object; p.name is never set.",
+    "code": {
+     "python": "Base(name)"
+    }
+   },
+   {
+    "text": "pass",
+    "misconception": "python-super-init-auto",
+    "whyWrong": "Base.__init__ does not run by itself, so p has no name.",
+    "code": {
+     "python": "pass"
+    }
+   },
+   {
+    "text": "self.name = Base",
+    "misconception": "concept-confusion",
+    "whyWrong": "That stores the class, not the name.",
+    "code": {
+     "python": "self.name = Base"
+    }
+   }
+  ],
+  "explanation": "Call the parent's initialiser on the same object."
+ },
+ {
+  "id": "pin-035",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Python: which statement makes Config a singleton, so that the program prints True Config?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Config:",
+     "    _inst = None",
+     "",
+     "    def __new__(cls):",
+     "        if cls._inst is None:",
+     "            /*__BLANK__*/",
+     "        return cls._inst",
+     "",
+     "",
+     "a, b = Config(), Config()",
+     "print(a is b, type(a).__name__)"
+    ],
+    "lineTags": {
+     "7": "init-vs-new"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "True Config"
+  },
+  "options": [
+   {
+    "text": "cls._inst = super().__new__(cls)",
+    "correct": true,
+    "code": {
+     "python": "cls._inst = super().__new__(cls)"
+    }
+   },
+   {
+    "text": "cls._inst = cls",
+    "misconception": "concept-confusion",
+    "whyWrong": "That stores the CLASS, so Config() returns the class itself.",
+    "code": {
+     "python": "cls._inst = cls"
+    }
+   },
+   {
+    "text": "cls._inst = object()",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is not a Config instance.",
+    "code": {
+     "python": "cls._inst = object()"
+    }
+   },
+   {
+    "text": "return super().__new__(cls)",
+    "misconception": "new-runs-once-per-class",
+    "whyWrong": "Returning early creates a NEW object every time.",
+    "code": {
+     "python": "return super().__new__(cls)"
+    }
+   }
+  ],
+  "explanation": "Create once in __new__, then always return the stored instance."
+ },
+ {
+  "id": "pin-036",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Python: __init__ re-runs on every Conn(...) call. Which guard keeps the FIRST url, so that the program prints db1?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Conn:",
+     "    _inst = None",
+     "",
+     "    def __new__(cls, url):",
+     "        if cls._inst is None:",
+     "            cls._inst = super().__new__(cls)",
+     "        return cls._inst",
+     "",
+     "    def __init__(self, url):",
+     "        /*__BLANK__*/",
+     "        self.url = url",
+     "",
+     "",
+     "Conn('db1')",
+     "print(Conn('db2').url)"
+    ],
+    "lineTags": {
+     "6": "init-vs-new"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "db1"
+  },
+  "options": [
+   {
+    "text": "return early if already set up",
+    "correct": true,
+    "code": {
+     "python": "if hasattr(self, 'url'):\n            return"
+    }
+   },
+   {
+    "text": "do nothing",
+    "misconception": "new-runs-once-per-class",
+    "whyWrong": "__init__ runs again and overwrites url with db2.",
+    "code": {
+     "python": "pass"
+    }
+   },
+   {
+    "text": "reset the stored instance",
+    "misconception": "new-runs-once-per-class",
+    "whyWrong": "That does not stop this call from overwriting url.",
+    "code": {
+     "python": "Conn._inst = None"
+    }
+   },
+   {
+    "text": "delete url first",
+    "misconception": "new-runs-once-per-class",
+    "whyWrong": "The new url is still stored afterwards.",
+    "code": {
+     "python": "self.__dict__.pop('url', None)"
+    }
+   }
+  ],
+  "explanation": "Singletons with __init__ need an explicit 'already initialised' check."
+ },
+ {
+  "id": "pin-037",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Python: str is immutable, so its value must be set in __new__. Which statement makes the program print AB Upper?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Upper(str):",
+     "    def __new__(cls, s):",
+     "        /*__BLANK__*/",
+     "",
+     "",
+     "u = Upper('ab')",
+     "print(u, type(u).__name__)"
+    ],
+    "lineTags": {
+     "1": "init-vs-new"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "AB Upper"
+  },
+  "options": [
+   {
+    "text": "return super().__new__(cls, s.upper())",
+    "correct": true,
+    "code": {
+     "python": "return super().__new__(cls, s.upper())"
+    }
+   },
+   {
+    "text": "return s.upper()",
+    "misconception": "concept-confusion",
+    "whyWrong": "That returns a plain str, not an Upper: AB str.",
+    "code": {
+     "python": "return s.upper()"
+    }
+   },
+   {
+    "text": "return super().__new__(cls, s)",
+    "misconception": "concept-confusion",
+    "whyWrong": "The value is not converted: ab Upper.",
+    "code": {
+     "python": "return super().__new__(cls, s)"
+    }
+   },
+   {
+    "text": "return super().__new__(cls)",
+    "misconception": "concept-confusion",
+    "whyWrong": "Without a value the string is empty.",
+    "code": {
+     "python": "return super().__new__(cls)"
+    }
+   }
+  ],
+  "explanation": "Immutable values (str, int, tuple) are fixed in __new__; __init__ is too late to change them."
+ },
+ {
+  "id": "pin-038",
+  "subconcepts": [
+   "super-init-not-automatic"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def __init__(self):",
+     "        print('A')",
+     "",
+     "",
+     "class B(A):",
+     "    pass",
+     "",
+     "",
+     "B()"
+    ],
+    "lineTags": {
+     "6": "super-init-not-automatic"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Create an A directly",
+    "correct": true,
+    "code": {
+     "python": [
+      "class A:",
+      "    def __init__(self):",
+      "        print('A')",
+      "",
+      "",
+      "A()"
+     ]
+    }
+   },
+   {
+    "text": "B with its own __init__ printing B",
+    "misconception": "python-super-init-auto",
+    "whyWrong": "Then only B's __init__ runs: B.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def __init__(self):",
+      "        print('A')",
+      "",
+      "",
+      "class B(A):",
+      "    def __init__(self):",
+      "        print('B')",
+      "",
+      "",
+      "B()"
+     ]
+    }
+   },
+   {
+    "text": "B with __init__ printing B, then super()",
+    "misconception": "init-chain-order",
+    "whyWrong": "That prints B and A.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def __init__(self):",
+      "        print('A')",
+      "",
+      "",
+      "class B(A):",
+      "    def __init__(self):",
+      "        print('B')",
+      "        super().__init__()",
+      "",
+      "",
+      "B()"
+     ]
+    }
+   },
+   {
+    "text": "Nothing created",
+    "misconception": "concept-confusion",
+    "whyWrong": "The original creates a B, which inherits A's __init__.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def __init__(self):",
+      "        print('A')",
+      "",
+      "",
+      "class B(A):",
+      "    pass"
+     ]
+    }
+   }
+  ],
+  "explanation": "A subclass without __init__ inherits the parent's."
+ },
+ {
+  "id": "pin-039",
+  "subconcepts": [
+   "super-init-not-automatic"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "class A:",
+     "    def __init__(self, n):",
+     "        self.n = n",
+     "",
+     "",
+     "class B(A):",
+     "    def __init__(self, n):",
+     "        super().__init__(n * 2)",
+     "",
+     "",
+     "print(B(3).n)"
+    ],
+    "lineTags": {
+     "8": "super-init-not-automatic"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Call A.__init__ explicitly",
+    "correct": true,
+    "code": {
+     "python": [
+      "class A:",
+      "    def __init__(self, n):",
+      "        self.n = n",
+      "",
+      "",
+      "class B(A):",
+      "    def __init__(self, n):",
+      "        A.__init__(self, n * 2)",
+      "",
+      "",
+      "print(B(3).n)"
+     ]
+    }
+   },
+   {
+    "text": "Pass n unchanged",
+    "misconception": "concept-confusion",
+    "whyWrong": "The original doubles n: 6.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def __init__(self, n):",
+      "        self.n = n",
+      "",
+      "",
+      "class B(A):",
+      "    def __init__(self, n):",
+      "        super().__init__(n)",
+      "",
+      "",
+      "print(B(3).n)"
+     ]
+    }
+   },
+   {
+    "text": "No call to the parent",
+    "misconception": "python-super-init-auto",
+    "whyWrong": "Without the call, n is never set.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def __init__(self, n):",
+      "        self.n = n",
+      "",
+      "",
+      "class B(A):",
+      "    def __init__(self, n):",
+      "        self.m = n * 2",
+      "",
+      "",
+      "print(getattr(B(3), 'n', 0))"
+     ]
+    }
+   },
+   {
+    "text": "Create an A with 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "B passes 6 up.",
+    "code": {
+     "python": [
+      "class A:",
+      "    def __init__(self, n):",
+      "        self.n = n",
+      "",
+      "",
+      "print(A(3).n)"
+     ]
+    }
+   }
+  ],
+  "explanation": "With single inheritance, super().__init__(…) and A.__init__(self, …) do the same."
+ },
+ {
+  "id": "pin-040",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "class T:",
+     "    def __init__(self, v):",
+     "        self.v = v * 10",
+     "",
+     "",
+     "print(T(5).v)"
+    ],
+    "lineTags": {
+     "3": "init-vs-new"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Call __new__ and __init__ by hand",
+    "correct": true,
+    "code": {
+     "python": [
+      "class T:",
+      "    def __init__(self, v):",
+      "        self.v = v * 10",
+      "",
+      "",
+      "obj = T.__new__(T)",
+      "T.__init__(obj, 5)",
+      "print(obj.v)"
+     ]
+    }
+   },
+   {
+    "text": "Only __new__ by hand",
+    "misconception": "new-init-order",
+    "whyWrong": "__init__ never runs, so v is missing.",
+    "code": {
+     "python": [
+      "class T:",
+      "    def __init__(self, v):",
+      "        self.v = v * 10",
+      "",
+      "",
+      "obj = T.__new__(T)",
+      "print(getattr(obj, 'v', 0))"
+     ]
+    }
+   },
+   {
+    "text": "__init__ run twice",
+    "misconception": "new-runs-once-per-class",
+    "whyWrong": "Re-running __init__ with 50 gives 500.",
+    "code": {
+     "python": [
+      "class T:",
+      "    def __init__(self, v):",
+      "        self.v = v * 10",
+      "",
+      "",
+      "obj = T(5)",
+      "obj.__init__(obj.v)",
+      "print(obj.v)"
+     ]
+    }
+   },
+   {
+    "text": "Set v without the factor",
+    "misconception": "concept-confusion",
+    "whyWrong": "The original multiplies by 10.",
+    "code": {
+     "python": [
+      "class T:",
+      "    def __init__(self, v):",
+      "        self.v = v",
+      "",
+      "",
+      "print(T(5).v)"
+     ]
+    }
+   }
+  ],
+  "explanation": "T(5) is T.__new__(T) followed by T.__init__(obj, 5)."
+ },
+ {
+  "id": "pin-041",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "class S:",
+     "    _one = None",
+     "",
+     "    def __new__(cls):",
+     "        if cls._one is None:",
+     "            cls._one = super().__new__(cls)",
+     "        return cls._one",
+     "",
+     "",
+     "print(S() is S(), len({id(S()) for _ in range(3)}))"
+    ],
+    "lineTags": {
+     "6": "init-vs-new"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "A module-level shared object",
+    "correct": true,
+    "code": {
+     "python": [
+      "class S:",
+      "    pass",
+      "",
+      "",
+      "ONE = S()",
+      "",
+      "",
+      "def get():",
+      "    return ONE",
+      "",
+      "",
+      "print(get() is get(), len({id(get()) for _ in range(3)}))"
+     ]
+    }
+   },
+   {
+    "text": "Plain objects",
+    "misconception": "new-runs-once-per-class",
+    "whyWrong": "Each S() makes a new object: False 3.",
+    "code": {
+     "python": [
+      "class S:",
+      "    pass",
+      "",
+      "",
+      "keep = [S() for _ in range(3)]",
+      "print(S() is S(), len({id(x) for x in keep}))"
+     ]
+    }
+   },
+   {
+    "text": "Shared object but compared with ==",
+    "misconception": "concept-confusion",
+    "whyWrong": "A new S() is a different object.",
+    "code": {
+     "python": [
+      "class S:",
+      "    pass",
+      "",
+      "",
+      "ONE = S()",
+      "print(ONE == S(), 1)"
+     ]
+    }
+   },
+   {
+    "text": "A singleton that returns a new object the first time only",
+    "misconception": "new-runs-once-per-class",
+    "whyWrong": "Without the None check, a new object is stored on every call.",
+    "code": {
+     "python": [
+      "class S:",
+      "    _one = None",
+      "",
+      "    def __new__(cls):",
+      "        cls._one = super().__new__(cls)",
+      "        return cls._one",
+      "",
+      "",
+      "keep = [S() for _ in range(3)]",
+      "print(S() is S(), len({id(x) for x in keep}))"
+     ]
+    }
+   }
+  ],
+  "explanation": "A __new__-based singleton behaves like one shared module-level object."
+ },
+ {
+  "id": "pin-042",
+  "subconcepts": [
+   "init-vs-new"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "In Python, which method creates a new object and which one initialises it?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "__new__ creates (and returns) the object; __init__ then initialises it and returns None",
+    "correct": true
+   },
+   {
+    "text": "__init__ creates it; __new__ initialises it",
+    "misconception": "new-init-order",
+    "whyWrong": "The order is __new__, then __init__."
+   },
+   {
+    "text": "Both create the object",
+    "misconception": "concept-confusion",
+    "whyWrong": "Only __new__ allocates it."
+   },
+   {
+    "text": "__init__ creates it and returns it",
+    "misconception": "init-return-allowed",
+    "whyWrong": "__init__ must return None."
+   }
+  ],
+  "explanation": "Most classes only need __init__; __new__ is for immutables, singletons and caches."
+ },
+ {
+  "id": "pin-043",
+  "subconcepts": [
+   "del-method"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Why should cleanup such as closing files not depend on __del__?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "When __del__ runs is not guaranteed: reference cycles, other Python implementations, or interpreter shutdown can delay or skip it; with statements (context managers) give deterministic cleanup",
+    "correct": true
+   },
+   {
+    "text": "__del__ never runs in Python 3",
+    "misconception": "del-timing",
+    "whyWrong": "It does run, but at times you cannot rely on."
+   },
+   {
+    "text": "__del__ runs as soon as the variable goes out of scope in every Python",
+    "misconception": "del-timing",
+    "whyWrong": "That is a CPython reference-counting detail, and even there cycles delay it."
+   },
+   {
+    "text": "__del__ can only print, not close files",
+    "misconception": "concept-confusion",
+    "whyWrong": "It can run any code; the timing is the problem."
+   }
+  ],
+  "explanation": "Use try/finally or with blocks for resources."
+ },
+ {
+  "id": "pin-044",
+  "subconcepts": [
+   "super-init-not-automatic"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Child overrides __init__ but never calls super().__init__(). What happens to the attributes set in the parent's __init__?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "They are never set: Python runs only the most specific __init__, so the parent's initialisation is skipped unless called explicitly",
+    "correct": true
+   },
+   {
+    "text": "Python runs the parent's __init__ first automatically",
+    "misconception": "python-super-init-auto",
+    "whyWrong": "Unlike Java or C++ constructors, Python does not chain initialisers for you."
+   },
+   {
+    "text": "They are copied from the class",
+    "misconception": "super-init-auto",
+    "whyWrong": "Instance attributes are not copied from anywhere."
+   },
+   {
+    "text": "They are set to None",
+    "misconception": "python-super-init-auto",
+    "whyWrong": "They simply do not exist; reading one raises AttributeError."
+   }
+  ],
+  "explanation": "Always call super().__init__(...) when overriding __init__."
+ },
+ {
+  "id": "pin-045",
+  "subconcepts": [
+   "init-returns-none"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "What must __init__ return?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "None (usually by not having a return statement); returning anything else raises TypeError when the object is created",
+    "correct": true
+   },
+   {
+    "text": "self",
+    "misconception": "init-return-allowed",
+    "whyWrong": "Returning self raises TypeError."
+   },
+   {
+    "text": "The new object, like a factory",
+    "misconception": "init-return-allowed",
+    "whyWrong": "That is __new__'s job."
+   },
+   {
+    "text": "Any value, which becomes the result of the call",
+    "misconception": "init-return-allowed",
+    "whyWrong": "The call's result comes from __new__."
+   }
+  ],
+  "explanation": "If you need a different result, override __new__ or use a classmethod factory."
+ }
+]
