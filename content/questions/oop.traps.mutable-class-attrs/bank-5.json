@@ -1,0 +1,1762 @@
+[
+ {
+  "id": "tmc-020",
+  "subconcepts": [
+   "mutable-class-attr-shared",
+   "append-vs-assign-class-attr"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Python: Bag has a class-level list items = []. a appends, b assigns b.items = b.items + ['y'], c uses c.items += ['z']. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Bag:",
+     "    items = []",
+     "",
+     "",
+     "a, b, c = Bag(), Bag(), Bag()",
+     "a.items.append('x')",
+     "b.items = b.items + ['y']",
+     "c.items += ['z']",
+     "print(Bag.items, b.items, 'items' in vars(c))"
+    ],
+    "lineTags": {
+     "8": "append-vs-assign-class-attr"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "['x', 'z'] ['x', 'y'] True",
+    "correct": true
+   },
+   {
+    "text": "['x'] ['x', 'y'] False",
+    "misconception": "iadd-rebinds-list",
+    "whyWrong": "+= on a list extends it IN PLACE (the shared class list) and then binds c.items to it."
+   },
+   {
+    "text": "['x', 'y', 'z'] ['x', 'y', 'z'] False",
+    "misconception": "assign-plus-mutates-class",
+    "whyWrong": "b.items + ['y'] builds a NEW list, stored on b only."
+   },
+   {
+    "text": "['x', 'z'] ['x', 'y'] False",
+    "misconception": "iadd-rebinds-list",
+    "whyWrong": "c.items += ... also creates an instance attribute on c (bound to the shared list)."
+   }
+  ],
+  "explanation": "append and += mutate the shared list; x = x + [...] rebinds: ['x', 'z'] ['x', 'y'] True."
+ },
+ {
+  "id": "tmc-021",
+  "subconcepts": [
+   "mutable-class-attr-shared"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "Python: Cart has a class-level list items = []; add() appends to self.items. Two carts each add one item. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Cart:",
+     "    items = []",
+     "",
+     "    def add(self, x):",
+     "        self.items.append(x)",
+     "",
+     "",
+     "a, b = Cart(), Cart()",
+     "a.add('pen')",
+     "b.add('ink')",
+     "print(a.items, len(b.items))"
+    ],
+    "lineTags": {
+     "5": "mutable-class-attr-shared"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "['pen', 'ink'] 2",
+    "correct": true
+   },
+   {
+    "text": "['pen'] 1",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "There is ONE list in the class; both carts append to it."
+   },
+   {
+    "text": "['pen', 'ink'] 1",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "b.items is the same list: length 2."
+   },
+   {
+    "text": "[] 0",
+    "misconception": "concept-confusion",
+    "whyWrong": "append changes the shared list."
+   }
+  ],
+  "explanation": "A class-level list is shared by every instance: ['pen', 'ink'] 2."
+ },
+ {
+  "id": "tmc-022",
+  "subconcepts": [
+   "append-vs-assign-class-attr"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "Python: one instance ASSIGNS its own list, the others keep the class list. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Bag:",
+     "    items = []",
+     "",
+     "",
+     "a, b = Bag(), Bag()",
+     "a.items = ['own']",
+     "b.items.append('shared')",
+     "c = Bag()",
+     "print(a.items, c.items, Bag.items is c.items)"
+    ],
+    "lineTags": {
+     "6": "append-vs-assign-class-attr"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "['own'] ['shared'] True",
+    "correct": true
+   },
+   {
+    "text": "['own', 'shared'] ['shared'] True",
+    "misconception": "assign-plus-mutates-class",
+    "whyWrong": "Assigning a.items gives a its OWN list, untouched by b's append."
+   },
+   {
+    "text": "['own'] [] True",
+    "misconception": "concept-confusion",
+    "whyWrong": "b appended to the shared class list, which c also sees."
+   },
+   {
+    "text": "['own'] ['shared'] False",
+    "misconception": "concept-confusion",
+    "whyWrong": "c has no own attribute, so c.items IS the class list."
+   }
+  ],
+  "explanation": "Assignment creates an instance attribute; append mutates whatever list is found: ['own'] ['shared'] True."
+ },
+ {
+  "id": "tmc-023",
+  "subconcepts": [
+   "mutable-class-attr-shared"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Python: the class list is shared through inheritance as well. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Parent:",
+     "    log = []",
+     "",
+     "",
+     "class Child(Parent):",
+     "    pass",
+     "",
+     "",
+     "Child().log.append('c')",
+     "Parent().log.append('p')",
+     "Child.log = ['new']",
+     "Child().log.append('c2')",
+     "print(Parent.log, Child.log)"
+    ],
+    "lineTags": {
+     "11": "mutable-class-attr-shared"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "['c', 'p'] ['new', 'c2']",
+    "correct": true
+   },
+   {
+    "text": "['c', 'p', 'c2'] ['new', 'c2']",
+    "misconception": "concept-confusion",
+    "whyWrong": "After Child.log = ['new'], Child has its own list; later appends through Child go there."
+   },
+   {
+    "text": "['p'] ['c', 'new', 'c2']",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "Before the assignment, Child had no own log: its append went to Parent.log."
+   },
+   {
+    "text": "['c', 'p'] ['c', 'p', 'c2']",
+    "misconception": "concept-confusion",
+    "whyWrong": "Child.log = ['new'] replaced Child's view with a new list."
+   }
+  ],
+  "explanation": "Subclasses share the parent's mutable attribute until they get their own: ['c', 'p'] ['new', 'c2']."
+ },
+ {
+  "id": "tmc-024",
+  "subconcepts": [
+   "mutable-class-attr-shared",
+   "append-vs-assign-class-attr"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Python: a class-level dict counts calls. Instances update it in different ways. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Stats:",
+     "    seen = {}",
+     "",
+     "    def hit(self, k):",
+     "        self.seen[k] = self.seen.get(k, 0) + 1",
+     "",
+     "",
+     "a, b = Stats(), Stats()",
+     "a.hit('x')",
+     "b.hit('x')",
+     "b.seen = {'y': 1}",
+     "a.hit('y')",
+     "print(Stats.seen, b.seen)"
+    ],
+    "lineTags": {
+     "5": "mutable-class-attr-shared"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "{'x': 2, 'y': 1} {'y': 1}",
+    "correct": true
+   },
+   {
+    "text": "{'x': 1} {'y': 1}",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "a and b both update the SAME class dict before b gets its own."
+   },
+   {
+    "text": "{'x': 2} {'y': 2}",
+    "misconception": "concept-confusion",
+    "whyWrong": "b.seen = {...} gives b a separate dict; a.hit('y') changes the class dict."
+   },
+   {
+    "text": "{'x': 2, 'y': 1} {'y': 2}",
+    "misconception": "concept-confusion",
+    "whyWrong": "a's hit goes to the class dict, not to b's own dict."
+   }
+  ],
+  "explanation": "Item assignment mutates the shared dict; attribute assignment rebinds: {'x': 2, 'y': 1} {'y': 1}."
+ },
+ {
+  "id": "tmc-025",
+  "subconcepts": [
+   "fix-init-instance-attr"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Python: each team should have its own members list, printing 1 0, but the program prints 1 1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Team:",
+     "    members = []",
+     "",
+     "    def __init__(self):",
+     "        pass",
+     "",
+     "    def add(self, n):",
+     "        self.members.append(n)",
+     "",
+     "",
+     "a, b = Team(), Team()",
+     "a.add('ana')",
+     "print(len(a.members), len(b.members))"
+    ],
+    "lineTags": {
+     "8": "mutable-class-attr-shared"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 0",
+   "fixed": {
+    "python": [
+     "class Team:",
+     "    members = []",
+     "",
+     "    def __init__(self):",
+     "        self.members = []",
+     "",
+     "    def add(self, n):",
+     "        self.members.append(n)",
+     "",
+     "",
+     "a, b = Team(), Team()",
+     "a.add('ana')",
+     "print(len(a.members), len(b.members))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "__init__ no longer creates self.members, so every team appends to the one class-level list",
+    "correct": true
+   },
+   {
+    "text": "append must be replaced by +",
+    "misconception": "concept-confusion",
+    "whyWrong": "+ would rebind, but the real fix is a per-instance list in __init__."
+   },
+   {
+    "text": "members must be declared global",
+    "misconception": "concept-confusion",
+    "whyWrong": "Globals are unrelated."
+   },
+   {
+    "text": "Python copies class lists into each instance",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "It never copies; instances read through to the class."
+   }
+  ],
+  "explanation": "Create mutable per-object state in __init__."
+ },
+ {
+  "id": "tmc-026",
+  "subconcepts": [
+   "append-vs-assign-class-attr"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Python: each Hist should record only its own events, printing ('x',) ('y',) (), but the program prints ('x', 'y') ('x', 'y') ('x', 'y'). What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Hist:",
+     "    events = ()",
+     "",
+     "    def log(self, e):",
+     "        type(self).events = self.events + (e,)",
+     "",
+     "",
+     "a, b = Hist(), Hist()",
+     "a.log('x')",
+     "b.log('y')",
+     "print(a.events, b.events, Hist.events)"
+    ],
+    "lineTags": {
+     "2": "append-vs-assign-class-attr"
+    },
+    "bugLine": 5
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "('x',) ('y',) ()",
+   "fixed": {
+    "python": [
+     "class Hist:",
+     "    events = ()",
+     "",
+     "    def log(self, e):",
+     "        self.events = self.events + (e,)",
+     "",
+     "",
+     "a, b = Hist(), Hist()",
+     "a.log('x')",
+     "b.log('y')",
+     "print(a.events, b.events, Hist.events)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "log() assigns to type(self).events, the CLASS attribute, so every instance sees all events; assigning self.events gives each object its own tuple",
+    "correct": true
+   },
+   {
+    "text": "Tuples are mutable, so they are shared",
+    "misconception": "assign-plus-mutates-class",
+    "whyWrong": "Tuples are immutable; the problem is WHERE the new tuple is stored."
+   },
+   {
+    "text": "events must start as a list",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "A list would make sharing worse, not better."
+   },
+   {
+    "text": "+ mutates the tuple in place",
+    "misconception": "iadd-rebinds-list",
+    "whyWrong": "+ builds a new tuple."
+   }
+  ],
+  "explanation": "Store per-object results on self, not on the class."
+ },
+ {
+  "id": "tmc-027",
+  "subconcepts": [
+   "fix-init-instance-attr"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Python: a new Order should start with no lines, so the program should print 1 0, but prints 1 1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Order:",
+     "    def __init__(self, lines=[]):",
+     "        self.lines = [] if lines is None else lines",
+     "",
+     "",
+     "a, b = Order(), Order()",
+     "a.lines.append('pen')",
+     "print(len(a.lines), len(b.lines))"
+    ],
+    "lineTags": {
+     "3": "fix-init-instance-attr"
+    },
+    "bugLine": 2
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 0",
+   "fixed": {
+    "python": [
+     "class Order:",
+     "    def __init__(self, lines=None):",
+     "        self.lines = [] if lines is None else lines",
+     "",
+     "",
+     "a, b = Order(), Order()",
+     "a.lines.append('pen')",
+     "print(len(a.lines), len(b.lines))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The default [] is created ONCE when the function is defined and stored as self.lines for every Order created without an argument, so all such orders share one list",
+    "correct": true
+   },
+   {
+    "text": "lines must be a class attribute",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "That would share it too."
+   },
+   {
+    "text": "append should be lines = lines + [...]",
+    "misconception": "concept-confusion",
+    "whyWrong": "Rebinding would hide the bug for this line only."
+   },
+   {
+    "text": "None cannot be a default",
+    "misconception": "concept-confusion",
+    "whyWrong": "None is the standard sentinel."
+   }
+  ],
+  "explanation": "Use None as the default and create the list inside __init__."
+ },
+ {
+  "id": "tmc-028",
+  "subconcepts": [
+   "fix-init-instance-attr"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "Python: a dataclass gives a list field the default []. What happens when this runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "from dataclasses import dataclass",
+     "",
+     "",
+     "@dataclass",
+     "class Cart:",
+     "    items: list = []",
+     "",
+     "",
+     "print(Cart().items)"
+    ],
+    "lineTags": {
+     "6": "fix-init-instance-attr"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "runtime_error",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints []",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "dataclass refuses mutable defaults like [] because every instance would share them."
+   },
+   {
+    "text": "ValueError: mutable default for field items",
+    "correct": true
+   },
+   {
+    "text": "SyntaxError before anything runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The annotation is valid syntax; the check runs when the class is built."
+   }
+  ],
+  "explanation": "Use field(default_factory=list)."
+ },
+ {
+  "id": "tmc-029",
+  "subconcepts": [
+   "mutable-class-attr-shared"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "Python: a class lists 'items' in __slots__ and also defines a class attribute items = []. What happens when this runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Box:",
+     "    __slots__ = ('items',)",
+     "    items = []",
+     "",
+     "",
+     "print(Box().items)"
+    ],
+    "lineTags": {
+     "2": "mutable-class-attr-shared"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "runtime_error",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints []",
+    "misconception": "concept-confusion",
+    "whyWrong": "A slot and a class attribute of the same name conflict; Python rejects the class."
+   },
+   {
+    "text": "ValueError: 'items' in __slots__ conflicts with class variable",
+    "correct": true
+   },
+   {
+    "text": "SyntaxError before anything runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "It is valid syntax; the error is raised when the class statement runs."
+   }
+  ],
+  "explanation": "__slots__ reserves per-instance storage, so the name cannot also be a class attribute."
+ },
+ {
+  "id": "tmc-030",
+  "subconcepts": [
+   "append-vs-assign-class-attr"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "Python: P has a class-level TUPLE tags = ('a',); an instance does p.tags += ('b',). What happens when this runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class P:",
+     "    tags = ('a',)",
+     "",
+     "",
+     "p = P()",
+     "p.tags += ('b',)",
+     "print(p.tags, P.tags)"
+    ],
+    "lineTags": {
+     "6": "append-vs-assign-class-attr"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "runtime_error",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints ('a', 'b') ('a',)",
+    "correct": true
+   },
+   {
+    "text": "TypeError: tuples are immutable",
+    "misconception": "assign-plus-mutates-class",
+    "whyWrong": "+= on a tuple builds a NEW tuple and binds it to p.tags; nothing is mutated."
+   },
+   {
+    "text": "SyntaxError before anything runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "+= is valid on tuples."
+   }
+  ],
+  "explanation": "For immutables, += is rebinding, so the class value stays as it was."
+ },
+ {
+  "id": "tmc-031",
+  "subconcepts": [
+   "fix-init-instance-attr"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "Python: a class body tries to build a per-instance list with self. What happens when this runs?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Cart:",
+     "    self.items = []",
+     "",
+     "",
+     "print(Cart().items)"
+    ],
+    "lineTags": {
+     "2": "fix-init-instance-attr"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "runtime_error",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints []",
+    "misconception": "concept-confusion",
+    "whyWrong": "The class body runs once, when the class is created; there is no self there."
+   },
+   {
+    "text": "NameError: name 'self' is not defined, when the class is created",
+    "correct": true
+   },
+   {
+    "text": "SyntaxError before anything runs",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "self.items = [] is valid syntax; the name lookup fails at run time."
+   }
+  ],
+  "explanation": "Per-instance attributes belong in __init__, where self exists."
+ },
+ {
+  "id": "tmc-032",
+  "subconcepts": [
+   "mutable-class-attr-shared"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "Python: which class-body line compiles and makes the program print [] []?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Cart:",
+     "    # class attribute goes here",
+     "",
+     "",
+     "print(Cart.items, Cart().items)"
+    ],
+    "lineTags": {
+     "5": "mutable-class-attr-shared"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "    items = []",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Cart:",
+      "    items = []",
+      "",
+      "",
+      "print(Cart.items, Cart().items)"
+     ]
+    }
+   },
+   {
+    "text": "    items[] = []",
+    "misconception": "concept-confusion",
+    "whyWrong": "Python does not declare lists with [].",
+    "code": {
+     "python": [
+      "class Cart:",
+      "    items[] = []",
+      "",
+      "",
+      "print(Cart.items, Cart().items)"
+     ]
+    }
+   },
+   {
+    "text": "    items = [",
+    "misconception": "concept-confusion",
+    "whyWrong": "The list is never closed.",
+    "code": {
+     "python": [
+      "class Cart:",
+      "    items = [",
+      "",
+      "",
+      "print(Cart.items, Cart().items)"
+     ]
+    }
+   },
+   {
+    "text": "    items = [];;",
+    "misconception": "concept-confusion",
+    "whyWrong": "An empty statement between semicolons is a syntax error.",
+    "code": {
+     "python": [
+      "class Cart:",
+      "    items = [];;",
+      "",
+      "",
+      "print(Cart.items, Cart().items)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Any assignment in the class body defines a class attribute."
+ },
+ {
+  "id": "tmc-033",
+  "subconcepts": [
+   "fix-init-instance-attr"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "Python: which line in __init__ compiles and gives each Cart its own list, so that the program prints [1] []?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Cart:",
+     "    def __init__(self):",
+     "        # per-instance list goes here",
+     "",
+     "",
+     "a, b = Cart(), Cart()",
+     "a.items.append(1)",
+     "print(a.items, b.items)"
+    ],
+    "lineTags": {
+     "7": "fix-init-instance-attr"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "        self.items = []",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Cart:",
+      "    def __init__(self):",
+      "        self.items = []",
+      "",
+      "",
+      "a, b = Cart(), Cart()",
+      "a.items.append(1)",
+      "print(a.items, b.items)"
+     ]
+    }
+   },
+   {
+    "text": "        self.items = [)",
+    "misconception": "concept-confusion",
+    "whyWrong": "Brackets must match.",
+    "code": {
+     "python": [
+      "class Cart:",
+      "    def __init__(self):",
+      "        self.items = [)",
+      "",
+      "",
+      "a, b = Cart(), Cart()",
+      "a.items.append(1)",
+      "print(a.items, b.items)"
+     ]
+    }
+   },
+   {
+    "text": "        self..items = []",
+    "misconception": "concept-confusion",
+    "whyWrong": "A double dot is a syntax error.",
+    "code": {
+     "python": [
+      "class Cart:",
+      "    def __init__(self):",
+      "        self..items = []",
+      "",
+      "",
+      "a, b = Cart(), Cart()",
+      "a.items.append(1)",
+      "print(a.items, b.items)"
+     ]
+    }
+   },
+   {
+    "text": "        self.items := []",
+    "misconception": "concept-confusion",
+    "whyWrong": "The walrus operator cannot assign to an attribute.",
+    "code": {
+     "python": [
+      "class Cart:",
+      "    def __init__(self):",
+      "        self.items := []",
+      "",
+      "",
+      "a, b = Cart(), Cart()",
+      "a.items.append(1)",
+      "print(a.items, b.items)"
+     ]
+    }
+   }
+  ],
+  "explanation": "self.attr = value inside __init__."
+ },
+ {
+  "id": "tmc-034",
+  "subconcepts": [
+   "fix-init-instance-attr"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "Python: which dataclass field declaration compiles and gives every Cart its own list, so that the program prints [1] []?",
+  "variants": {
+   "python": {
+    "code": [
+     "from dataclasses import dataclass, field",
+     "",
+     "",
+     "@dataclass",
+     "class Cart:",
+     "    # field goes here",
+     "",
+     "",
+     "a, b = Cart(), Cart()",
+     "a.items.append(1)",
+     "print(a.items, b.items)"
+    ],
+    "lineTags": {
+     "10": "fix-init-instance-attr"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "    items: list = field(default_factory=list)",
+    "correct": true,
+    "code": {
+     "python": [
+      "from dataclasses import dataclass, field",
+      "",
+      "",
+      "@dataclass",
+      "class Cart:",
+      "    items: list = field(default_factory=list)",
+      "",
+      "",
+      "a, b = Cart(), Cart()",
+      "a.items.append(1)",
+      "print(a.items, b.items)"
+     ]
+    }
+   },
+   {
+    "text": "    items: list = field(default_factory=list",
+    "misconception": "concept-confusion",
+    "whyWrong": "The call is never closed.",
+    "code": {
+     "python": [
+      "from dataclasses import dataclass, field",
+      "",
+      "",
+      "@dataclass",
+      "class Cart:",
+      "    items: list = field(default_factory=list",
+      "",
+      "",
+      "a, b = Cart(), Cart()",
+      "a.items.append(1)",
+      "print(a.items, b.items)"
+     ]
+    }
+   },
+   {
+    "text": "    items: list = field(default_factory=list))",
+    "misconception": "concept-confusion",
+    "whyWrong": "One parenthesis too many.",
+    "code": {
+     "python": [
+      "from dataclasses import dataclass, field",
+      "",
+      "",
+      "@dataclass",
+      "class Cart:",
+      "    items: list = field(default_factory=list))",
+      "",
+      "",
+      "a, b = Cart(), Cart()",
+      "a.items.append(1)",
+      "print(a.items, b.items)"
+     ]
+    }
+   },
+   {
+    "text": "    items list = field(default_factory=list)",
+    "misconception": "concept-confusion",
+    "whyWrong": "The annotation needs a colon.",
+    "code": {
+     "python": [
+      "from dataclasses import dataclass, field",
+      "",
+      "",
+      "@dataclass",
+      "class Cart:",
+      "    items list = field(default_factory=list)",
+      "",
+      "",
+      "a, b = Cart(), Cart()",
+      "a.items.append(1)",
+      "print(a.items, b.items)"
+     ]
+    }
+   }
+  ],
+  "explanation": "default_factory builds a fresh default for each instance."
+ },
+ {
+  "id": "tmc-035",
+  "subconcepts": [
+   "fix-init-instance-attr"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "Python: which __init__ header compiles and uses the None-default idiom, so that the program prints ['x'] []?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Order:",
+     "    # __init__ header goes here",
+     "        self.lines = [] if lines is None else lines",
+     "",
+     "",
+     "a, b = Order(), Order()",
+     "a.lines.append('x')",
+     "print(a.lines, b.lines)"
+    ],
+    "lineTags": {
+     "3": "fix-init-instance-attr"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "    def __init__(self, lines=None):",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Order:",
+      "    def __init__(self, lines=None):",
+      "        self.lines = [] if lines is None else lines",
+      "",
+      "",
+      "a, b = Order(), Order()",
+      "a.lines.append('x')",
+      "print(a.lines, b.lines)"
+     ]
+    }
+   },
+   {
+    "text": "    def __init__(self, lines=None)",
+    "misconception": "concept-confusion",
+    "whyWrong": "The colon is missing.",
+    "code": {
+     "python": [
+      "class Order:",
+      "    def __init__(self, lines=None)",
+      "        self.lines = [] if lines is None else lines",
+      "",
+      "",
+      "a, b = Order(), Order()",
+      "a.lines.append('x')",
+      "print(a.lines, b.lines)"
+     ]
+    }
+   },
+   {
+    "text": "    def __init__(self, lines=None,, ):",
+    "misconception": "concept-confusion",
+    "whyWrong": "Two commas in a row are a syntax error.",
+    "code": {
+     "python": [
+      "class Order:",
+      "    def __init__(self, lines=None,, ):",
+      "        self.lines = [] if lines is None else lines",
+      "",
+      "",
+      "a, b = Order(), Order()",
+      "a.lines.append('x')",
+      "print(a.lines, b.lines)"
+     ]
+    }
+   },
+   {
+    "text": "    def __init__(self, lines = None) ->:",
+    "misconception": "concept-confusion",
+    "whyWrong": "An empty return annotation is invalid.",
+    "code": {
+     "python": [
+      "class Order:",
+      "    def __init__(self, lines = None) ->:",
+      "        self.lines = [] if lines is None else lines",
+      "",
+      "",
+      "a, b = Order(), Order()",
+      "a.lines.append('x')",
+      "print(a.lines, b.lines)"
+     ]
+    }
+   }
+  ],
+  "explanation": "lines=None, then create the list inside."
+ },
+ {
+  "id": "tmc-036",
+  "subconcepts": [
+   "fix-init-instance-attr"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Python: which statement in __init__ makes the program print [1] [] []?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Cart:",
+     "    items = []",
+     "",
+     "    def __init__(self):",
+     "        /*__BLANK__*/",
+     "",
+     "",
+     "a, b = Cart(), Cart()",
+     "a.items.append(1)",
+     "print(a.items, b.items, Cart.items)"
+    ],
+    "lineTags": {
+     "9": "fix-init-instance-attr"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "[1] [] []"
+  },
+  "options": [
+   {
+    "text": "self.items = []",
+    "correct": true,
+    "code": {
+     "python": "self.items = []"
+    }
+   },
+   {
+    "text": "pass",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "Then both carts append to the class list: [1] [1] [1].",
+    "code": {
+     "python": "pass"
+    }
+   },
+   {
+    "text": "self.items = Cart.items",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "That stores a reference to the shared list.",
+    "code": {
+     "python": "self.items = Cart.items"
+    }
+   },
+   {
+    "text": "Cart.items = []",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "That resets the shared list, which both carts still use.",
+    "code": {
+     "python": "Cart.items = []"
+    }
+   }
+  ],
+  "explanation": "A new list per instance."
+ },
+ {
+  "id": "tmc-037",
+  "subconcepts": [
+   "fix-init-instance-attr",
+   "mutable-class-attr-shared"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Python: each Bag should start with a COPY of the class seed list, so that the program prints ['s', 'x'] ['s']. Which statement completes __init__?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Bag:",
+     "    seed = ['s']",
+     "",
+     "    def __init__(self):",
+     "        /*__BLANK__*/",
+     "",
+     "",
+     "a = Bag()",
+     "a.items.append('x')",
+     "print(a.items, Bag.seed)"
+    ],
+    "lineTags": {
+     "9": "fix-init-instance-attr"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "['s', 'x'] ['s']"
+  },
+  "options": [
+   {
+    "text": "copy the seed list",
+    "correct": true,
+    "code": {
+     "python": "self.items = list(Bag.seed)"
+    }
+   },
+   {
+    "text": "refer to the seed list",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "Appending would change Bag.seed too.",
+    "code": {
+     "python": "self.items = Bag.seed"
+    }
+   },
+   {
+    "text": "an empty list",
+    "misconception": "concept-confusion",
+    "whyWrong": "The seed value would be missing.",
+    "code": {
+     "python": "self.items = []"
+    }
+   },
+   {
+    "text": "a list holding the seed list",
+    "misconception": "concept-confusion",
+    "whyWrong": "That nests the list.",
+    "code": {
+     "python": "self.items = [Bag.seed]"
+    }
+   }
+  ],
+  "explanation": "Copy class-level defaults before mutating them per instance."
+ },
+ {
+  "id": "tmc-038",
+  "subconcepts": [
+   "append-vs-assign-class-attr"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "Python: there is no __init__. Which statement in add() leaves the class list untouched, so that the program prints [1] []?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Cart:",
+     "    items = []",
+     "",
+     "    def add(self, x):",
+     "        /*__BLANK__*/",
+     "",
+     "",
+     "a, b = Cart(), Cart()",
+     "a.add(1)",
+     "print(a.items, b.items)"
+    ],
+    "lineTags": {
+     "9": "append-vs-assign-class-attr"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "[1] []"
+  },
+  "options": [
+   {
+    "text": "rebind self.items to a new list",
+    "correct": true,
+    "code": {
+     "python": "self.items = self.items + [x]"
+    }
+   },
+   {
+    "text": "append to self.items",
+    "misconception": "concept-confusion",
+    "whyWrong": "That mutates the shared class list: [1] [1].",
+    "code": {
+     "python": "self.items.append(x)"
+    }
+   },
+   {
+    "text": "use += on self.items",
+    "misconception": "iadd-rebinds-list",
+    "whyWrong": "+= on a list extends the shared list in place.",
+    "code": {
+     "python": "self.items += [x]"
+    }
+   },
+   {
+    "text": "extend self.items",
+    "misconception": "concept-confusion",
+    "whyWrong": "extend mutates the shared list too.",
+    "code": {
+     "python": "self.items.extend([x])"
+    }
+   }
+  ],
+  "explanation": "x = x + [...] creates a new list; append, extend and += mutate."
+ },
+ {
+  "id": "tmc-039",
+  "subconcepts": [
+   "fix-init-instance-attr"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Python: which field declaration makes the program print ['ana'] []?",
+  "variants": {
+   "python": {
+    "code": [
+     "from dataclasses import dataclass, field",
+     "",
+     "",
+     "@dataclass",
+     "class Team:",
+     "    name: str",
+     "    /*__BLANK__*/",
+     "",
+     "",
+     "a, b = Team('A'), Team('B')",
+     "a.members.append('ana')",
+     "print(a.members, b.members)"
+    ],
+    "lineTags": {
+     "11": "fix-init-instance-attr"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "['ana'] []"
+  },
+  "options": [
+   {
+    "text": "a default_factory field",
+    "correct": true,
+    "code": {
+     "python": "members: list = field(default_factory=list)"
+    }
+   },
+   {
+    "text": "a class-level list shared through a ClassVar",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "Without an annotation it is a plain class attribute shared by both teams.",
+    "code": {
+     "python": "members = []"
+    }
+   },
+   {
+    "text": "a default of None",
+    "misconception": "concept-confusion",
+    "whyWrong": "a.members is None, which has no append.",
+    "code": {
+     "python": "members: list = None"
+    }
+   },
+   {
+    "text": "a default tuple",
+    "misconception": "concept-confusion",
+    "whyWrong": "Tuples have no append.",
+    "code": {
+     "python": "members: tuple = ()"
+    }
+   }
+  ],
+  "explanation": "dataclasses need default_factory for mutable defaults."
+ },
+ {
+  "id": "tmc-040",
+  "subconcepts": [
+   "mutable-class-attr-shared"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Bag:",
+     "    items = []",
+     "",
+     "",
+     "a, b = Bag(), Bag()",
+     "a.items.append(1)",
+     "print(b.items)"
+    ],
+    "lineTags": {
+     "6": "mutable-class-attr-shared"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Append through the class",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Bag:",
+      "    items = []",
+      "",
+      "",
+      "a, b = Bag(), Bag()",
+      "Bag.items.append(1)",
+      "print(b.items)"
+     ]
+    }
+   },
+   {
+    "text": "Give a its own list first",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "b would then see the untouched class list [].",
+    "code": {
+     "python": [
+      "class Bag:",
+      "    items = []",
+      "",
+      "",
+      "a, b = Bag(), Bag()",
+      "a.items = []",
+      "a.items.append(1)",
+      "print(b.items)"
+     ]
+    }
+   },
+   {
+    "text": "Rebind a.items",
+    "misconception": "assign-plus-mutates-class",
+    "whyWrong": "+ creates a new list on a; b sees [].",
+    "code": {
+     "python": [
+      "class Bag:",
+      "    items = []",
+      "",
+      "",
+      "a, b = Bag(), Bag()",
+      "a.items = a.items + [1]",
+      "print(b.items)"
+     ]
+    }
+   },
+   {
+    "text": "Print a fresh list",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "b sees the shared list, which holds 1.",
+    "code": {
+     "python": [
+      "print([])"
+     ]
+    }
+   }
+  ],
+  "explanation": "a.items.append mutates the one class list, the same as Bag.items.append."
+ },
+ {
+  "id": "tmc-041",
+  "subconcepts": [
+   "append-vs-assign-class-attr"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Bag:",
+     "    items = []",
+     "",
+     "",
+     "a = Bag()",
+     "a.items += [1]",
+     "print(Bag.items, 'items' in vars(a))"
+    ],
+    "lineTags": {
+     "6": "append-vs-assign-class-attr"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Extend the class list, then bind a.items to it",
+    "correct": true,
+    "code": {
+     "python": [
+      "class Bag:",
+      "    items = []",
+      "",
+      "",
+      "a = Bag()",
+      "Bag.items.extend([1])",
+      "a.items = Bag.items",
+      "print(Bag.items, 'items' in vars(a))"
+     ]
+    }
+   },
+   {
+    "text": "Rebind with +",
+    "misconception": "iadd-rebinds-list",
+    "whyWrong": "+ leaves the class list empty: [] True.",
+    "code": {
+     "python": [
+      "class Bag:",
+      "    items = []",
+      "",
+      "",
+      "a = Bag()",
+      "a.items = a.items + [1]",
+      "print(Bag.items, 'items' in vars(a))"
+     ]
+    }
+   },
+   {
+    "text": "Append through the class only",
+    "misconception": "iadd-rebinds-list",
+    "whyWrong": "+= also creates the instance attribute: True.",
+    "code": {
+     "python": [
+      "class Bag:",
+      "    items = []",
+      "",
+      "",
+      "a = Bag()",
+      "Bag.items.append(1)",
+      "print(Bag.items, 'items' in vars(a))"
+     ]
+    }
+   },
+   {
+    "text": "Nothing",
+    "misconception": "assign-plus-mutates-class",
+    "whyWrong": "+= changes the shared list.",
+    "code": {
+     "python": [
+      "class Bag:",
+      "    items = []",
+      "",
+      "",
+      "a = Bag()",
+      "print(Bag.items, 'items' in vars(a))"
+     ]
+    }
+   }
+  ],
+  "explanation": "x.items += y means x.items = x.items.__iadd__(y): mutate, then assign."
+ },
+ {
+  "id": "tmc-042",
+  "subconcepts": [
+   "fix-init-instance-attr"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "class C:",
+     "    def __init__(self):",
+     "        self.v = []",
+     "",
+     "",
+     "a, b = C(), C()",
+     "a.v.append(1)",
+     "print(a.v, b.v)"
+    ],
+    "lineTags": {
+     "3": "fix-init-instance-attr"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "A None default creating a fresh list",
+    "correct": true,
+    "code": {
+     "python": [
+      "class C:",
+      "    def __init__(self, v=None):",
+      "        self.v = [] if v is None else v",
+      "",
+      "",
+      "a, b = C(), C()",
+      "a.v.append(1)",
+      "print(a.v, b.v)"
+     ]
+    }
+   },
+   {
+    "text": "A [] default argument stored directly",
+    "misconception": "concept-confusion",
+    "whyWrong": "The single default list is shared: [1] [1].",
+    "code": {
+     "python": [
+      "class C:",
+      "    def __init__(self, v=[]):",
+      "        self.v = v",
+      "",
+      "",
+      "a, b = C(), C()",
+      "a.v.append(1)",
+      "print(a.v, b.v)"
+     ]
+    }
+   },
+   {
+    "text": "A class-level list",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "Shared again: [1] [1].",
+    "code": {
+     "python": [
+      "class C:",
+      "    v = []",
+      "",
+      "",
+      "a, b = C(), C()",
+      "a.v.append(1)",
+      "print(a.v, b.v)"
+     ]
+    }
+   },
+   {
+    "text": "Append to both",
+    "misconception": "concept-confusion",
+    "whyWrong": "b gets a 1 too.",
+    "code": {
+     "python": [
+      "class C:",
+      "    def __init__(self):",
+      "        self.v = []",
+      "",
+      "",
+      "a, b = C(), C()",
+      "a.v.append(1)",
+      "b.v.append(1)",
+      "print(a.v, b.v)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Fresh list per instance, however it is created."
+ },
+ {
+  "id": "tmc-043",
+  "subconcepts": [
+   "mutable-class-attr-shared"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "Python: which program prints the same as this one?",
+  "variants": {
+   "python": {
+    "code": [
+     "class Reg:",
+     "    data = {}",
+     "",
+     "    def add(self, k):",
+     "        self.data[k] = len(self.data)",
+     "",
+     "",
+     "r1, r2 = Reg(), Reg()",
+     "r1.add('a')",
+     "r2.add('b')",
+     "print(Reg.data, r1.data is r2.data)"
+    ],
+    "lineTags": {
+     "5": "mutable-class-attr-shared"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "A module-level shared dict",
+    "correct": true,
+    "code": {
+     "python": [
+      "data = {}",
+      "",
+      "",
+      "def add(k):",
+      "    data[k] = len(data)",
+      "",
+      "",
+      "add('a')",
+      "add('b')",
+      "print(data, True)"
+     ]
+    }
+   },
+   {
+    "text": "A dict per instance",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "Then r1 has only 'a': {'a': 0} False.",
+    "code": {
+     "python": [
+      "class Reg:",
+      "    def __init__(self):",
+      "        self.data = {}",
+      "",
+      "    def add(self, k):",
+      "        self.data[k] = len(self.data)",
+      "",
+      "",
+      "r1, r2 = Reg(), Reg()",
+      "r1.add('a')",
+      "r2.add('b')",
+      "print(r1.data, r1.data is r2.data)"
+     ]
+    }
+   },
+   {
+    "text": "Assigning a new dict in add()",
+    "misconception": "assign-plus-mutates-class",
+    "whyWrong": "Assignment would leave Reg.data empty.",
+    "code": {
+     "python": [
+      "class Reg:",
+      "    data = {}",
+      "",
+      "    def add(self, k):",
+      "        self.data = {k: len(self.data)}",
+      "",
+      "",
+      "r1, r2 = Reg(), Reg()",
+      "r1.add('a')",
+      "r2.add('b')",
+      "print(Reg.data, r1.data is r2.data)"
+     ]
+    }
+   },
+   {
+    "text": "Only r1 adds",
+    "misconception": "concept-confusion",
+    "whyWrong": "The original adds two keys.",
+    "code": {
+     "python": [
+      "class Reg:",
+      "    data = {}",
+      "",
+      "    def add(self, k):",
+      "        self.data[k] = len(self.data)",
+      "",
+      "",
+      "r1, r2 = Reg(), Reg()",
+      "r1.add('a')",
+      "print(Reg.data, r1.data is r2.data)"
+     ]
+    }
+   }
+  ],
+  "explanation": "A class-level dict behaves like one global dict shared by all instances."
+ },
+ {
+  "id": "tmc-044",
+  "subconcepts": [
+   "mutable-class-attr-shared",
+   "append-vs-assign-class-attr"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Why does self.items.append(x) on a class-level list affect every instance, while self.count += 1 on a class-level int does not?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "append MUTATES the one list object found on the class; ints are immutable, so self.count += 1 computes a new int and assigns it as an INSTANCE attribute",
+    "correct": true
+   },
+   {
+    "text": "Lists are copied into each instance, ints are not",
+    "misconception": "class-list-per-instance",
+    "whyWrong": "Nothing is copied; reads go through to the class."
+   },
+   {
+    "text": "+= always mutates in place",
+    "misconception": "iadd-rebinds-list",
+    "whyWrong": "For immutable types += rebinds."
+   },
+   {
+    "text": "Both affect every instance",
+    "misconception": "assign-plus-mutates-class",
+    "whyWrong": "The int case creates a per-instance attribute."
+   }
+  ],
+  "explanation": "Mutation versus rebinding is the whole story."
+ }
+]
