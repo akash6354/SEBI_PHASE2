@@ -12,7 +12,7 @@ Work order (CLAUDE.md priorities: correctness > coverage > volume > features > p
 | Model essays (`modelEssay` on essay tasks) | 30 | ❌ 0 |
 | Original précis passages (model précis, key points, title) | 200 | ✅ 200 |
 | Original comprehension passages (4–6 questions, model answers, marks) | 200 | ✅ 200 |
-| Grammar & vocabulary drill items | 1,500 | 🟡 788 |
+| Grammar & vocabulary drill items | 1,500 | ✅ 1,520 (every Track E leaf ≥ 41) |
 | Knowledge cards (figures sourced) | 150 | ✅ 150, 0 needs review |
 | Calibration answers per task type (essay / précis / comprehension) | 10 each | ✅ 10 / 10 / 10 |
 
