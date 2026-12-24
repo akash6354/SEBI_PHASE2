@@ -1,0 +1,3331 @@
+[
+ {
+  "id": "bms-017",
+  "subconcepts": [
+   "maze-direction-order"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Rat in a 2 × 2 maze with every cell open; moves are tried Down, then Right. The program prints the number of paths and the first one found. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def paths(g, order='DR'):",
+     "    n = len(g)",
+     "    out = []",
+     "    step = {'D': (1, 0), 'R': (0, 1)}",
+     "",
+     "    def go(r, c, p):",
+     "        if r == n - 1 and c == n - 1:",
+     "            out.append(p)",
+     "            return",
+     "        for ch in order:",
+     "            nr, nc = r + step[ch][0], c + step[ch][1]",
+     "            if nr < n and nc < n and g[nr][nc]:",
+     "                go(nr, nc, p + ch)",
+     "",
+     "    if g[0][0]:",
+     "        go(0, 0, '')",
+     "    return out",
+     "",
+     "",
+     "p = paths([[1, 1], [1, 1]], 'DR')",
+     "print(len(p), p[0] if p else '-')"
+    ],
+    "lineTags": {
+     "7": "maze-direction-order"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static List<String> out;",
+     "    static int[][] g;",
+     "",
+     "    static void go(int r, int c, String p, String order) {",
+     "        int n = g.length;",
+     "        if (r == n - 1 && c == n - 1) { out.add(p); return; }",
+     "        for (char ch : order.toCharArray()) {",
+     "            int nr = r + (ch == 'D' ? 1 : 0), nc = c + (ch == 'R' ? 1 : 0);",
+     "            if (nr < n && nc < n && g[nr][nc] == 1) go(nr, nc, p + ch, order);",
+     "        }",
+     "    }",
+     "",
+     "    static List<String> paths(int[][] grid, String order) {",
+     "        g = grid;",
+     "        out = new ArrayList<>();",
+     "        if (g[0][0] == 1) go(0, 0, \"\", order);",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        List<String> p = paths(new int[][] {{1, 1}, {1, 1}}, \"DR\");",
+     "        System.out.println(p.size() + \" \" + (p.isEmpty() ? \"-\" : p.get(0)));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "maze-direction-order"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::string> out;",
+     "std::vector<std::vector<int>> g;",
+     "",
+     "void go(int r, int c, const std::string& p, const std::string& order) {",
+     "    int n = (int) g.size();",
+     "    if (r == n - 1 && c == n - 1) { out.push_back(p); return; }",
+     "    for (char ch : order) {",
+     "        int nr = r + (ch == 'D' ? 1 : 0), nc = c + (ch == 'R' ? 1 : 0);",
+     "        if (nr < n && nc < n && g[nr][nc] == 1) go(nr, nc, p + ch, order);",
+     "    }",
+     "}",
+     "",
+     "std::vector<std::string> paths(const std::vector<std::vector<int>>& grid, const std::string& order) {",
+     "    g = grid;",
+     "    out.clear();",
+     "    if (g[0][0] == 1) go(0, 0, \"\", order);",
+     "    return out;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::string> p = paths({{1, 1}, {1, 1}}, \"DR\");",
+     "    std::cout << p.size() << \" \" << (p.empty() ? std::string(\"-\") : p[0]) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "maze-direction-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 DR",
+    "correct": true
+   },
+   {
+    "text": "2 RD",
+    "misconception": "maze-order-ignored",
+    "whyWrong": "Down is tried first, so DR is found first."
+   },
+   {
+    "text": "1 DR",
+    "misconception": "backtrack-stops-at-first",
+    "whyWrong": "Every path is collected, not just the first."
+   },
+   {
+    "text": "4 DR",
+    "misconception": "concept-confusion",
+    "whyWrong": "With only D and R moves there are 2 paths in a 2 × 2 grid."
+   }
+  ],
+  "explanation": "Two monotone paths; order decides which comes first: 2 DR."
+ },
+ {
+  "id": "bms-018",
+  "subconcepts": [
+   "sudoku-backtrack"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "4 × 4 Sudoku (2 × 2 boxes, 0 = empty). Puzzle rows 1000 / 0030 / 0400 / 0002. The solver fills cells left to right, top to bottom, tries digits 1 … 4 and undoes failed choices. It prints whether it succeeded, the first and last rows, and how many placements it made. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "b = [[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]]",
+     "print(solve(b), ''.join(map(str, b[0])), ''.join(map(str, b[3])), placed)"
+    ],
+    "lineTags": {
+     "6": "sudoku-validity"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int placed = 0;",
+     "",
+     "    static boolean ok(int[][] b, int r, int c, int d) {",
+     "        for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "        for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "        int br = r / 2 * 2, bc = c / 2 * 2;",
+     "        for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "        return true;",
+     "    }",
+     "",
+     "    static boolean solve(int[][] b) {",
+     "        for (int r = 0; r < 4; r++)",
+     "            for (int c = 0; c < 4; c++)",
+     "                if (b[r][c] == 0) {",
+     "                    for (int d = 1; d <= 4; d++)",
+     "                        if (ok(b, r, c, d)) {",
+     "                            b[r][c] = d;",
+     "                            placed++;",
+     "                            if (solve(b)) return true;",
+     "                            b[r][c] = 0;",
+     "                        }",
+     "                    return false;",
+     "                }",
+     "        return true;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] b = {{1, 0, 0, 0}, {0, 0, 3, 0}, {0, 4, 0, 0}, {0, 0, 0, 2}};",
+     "        boolean s = solve(b);",
+     "        StringBuilder r0 = new StringBuilder(), r3 = new StringBuilder();",
+     "        for (int j = 0; j < 4; j++) { r0.append(b[0][j]); r3.append(b[3][j]); }",
+     "        System.out.println((s ? \"True\" : \"False\") + \" \" + r0 + \" \" + r3 + \" \" + placed);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "sudoku-validity"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int placed = 0;",
+     "",
+     "bool ok(const std::vector<std::vector<int>>& b, int r, int c, int d) {",
+     "    for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "    for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "    int br = r / 2 * 2, bc = c / 2 * 2;",
+     "    for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "    return true;",
+     "}",
+     "",
+     "bool solve(std::vector<std::vector<int>>& b) {",
+     "    for (int r = 0; r < 4; r++)",
+     "        for (int c = 0; c < 4; c++)",
+     "            if (b[r][c] == 0) {",
+     "                for (int d = 1; d <= 4; d++)",
+     "                    if (ok(b, r, c, d)) {",
+     "                        b[r][c] = d;",
+     "                        placed++;",
+     "                        if (solve(b)) return true;",
+     "                        b[r][c] = 0;",
+     "                    }",
+     "                return false;",
+     "            }",
+     "    return true;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> b = {{1, 0, 0, 0}, {0, 0, 3, 0}, {0, 4, 0, 0}, {0, 0, 0, 2}};",
+     "    bool s = solve(b);",
+     "    std::string r0, r3;",
+     "    for (int j = 0; j < 4; j++) { r0 += std::to_string(b[0][j]); r3 += std::to_string(b[3][j]); }",
+     "    std::cout << (s ? \"True\" : \"False\") << \" \" << r0 << \" \" << r3 << \" \" << placed << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "sudoku-validity"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "True 1324 3142 15",
+    "correct": true
+   },
+   {
+    "text": "True 1234 3412 15",
+    "misconception": "sudoku-backtrack-misread",
+    "whyWrong": "Row 0 cannot be 1234: column 2 already has 3 in row 1, forcing 1 3 2 4."
+   },
+   {
+    "text": "True 1324 3142 12",
+    "misconception": "sudoku-backtrack-misread",
+    "whyWrong": "Wrong turns are undone and retried, so placements include the failed attempts: 15."
+   },
+   {
+    "text": "False 1000 0002 15",
+    "misconception": "backtrack-stops-at-first",
+    "whyWrong": "The puzzle has a solution, which the search finds."
+   }
+  ],
+  "explanation": "Backtracking counts every tentative placement: True 1324 3142 15."
+ },
+ {
+  "id": "bms-019",
+  "subconcepts": [
+   "maze-direction-order"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Rat in a 3 × 3 maze, all open except the centre. The search is run twice, with direction order DR and with RD; each time it prints the number of paths and the first path. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def paths(g, order='DR'):",
+     "    n = len(g)",
+     "    out = []",
+     "    step = {'D': (1, 0), 'R': (0, 1)}",
+     "",
+     "    def go(r, c, p):",
+     "        if r == n - 1 and c == n - 1:",
+     "            out.append(p)",
+     "            return",
+     "        for ch in order:",
+     "            nr, nc = r + step[ch][0], c + step[ch][1]",
+     "            if nr < n and nc < n and g[nr][nc]:",
+     "                go(nr, nc, p + ch)",
+     "",
+     "    if g[0][0]:",
+     "        go(0, 0, '')",
+     "    return out",
+     "",
+     "",
+     "g = [[1, 1, 1], [1, 0, 1], [1, 1, 1]]",
+     "for order in ('DR', 'RD'):",
+     "    p = paths(g, order)",
+     "    print(len(p), p[0])"
+    ],
+    "lineTags": {
+     "7": "maze-direction-order"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static List<String> out;",
+     "    static int[][] g;",
+     "",
+     "    static void go(int r, int c, String p, String order) {",
+     "        int n = g.length;",
+     "        if (r == n - 1 && c == n - 1) { out.add(p); return; }",
+     "        for (char ch : order.toCharArray()) {",
+     "            int nr = r + (ch == 'D' ? 1 : 0), nc = c + (ch == 'R' ? 1 : 0);",
+     "            if (nr < n && nc < n && g[nr][nc] == 1) go(nr, nc, p + ch, order);",
+     "        }",
+     "    }",
+     "",
+     "    static List<String> paths(int[][] grid, String order) {",
+     "        g = grid;",
+     "        out = new ArrayList<>();",
+     "        if (g[0][0] == 1) go(0, 0, \"\", order);",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] grid = {{1, 1, 1}, {1, 0, 1}, {1, 1, 1}};",
+     "        for (String order : new String[] {\"DR\", \"RD\"}) {",
+     "            List<String> p = paths(grid, order);",
+     "            System.out.println(p.size() + \" \" + p.get(0));",
+     "        }",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "maze-direction-order"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::string> out;",
+     "std::vector<std::vector<int>> g;",
+     "",
+     "void go(int r, int c, const std::string& p, const std::string& order) {",
+     "    int n = (int) g.size();",
+     "    if (r == n - 1 && c == n - 1) { out.push_back(p); return; }",
+     "    for (char ch : order) {",
+     "        int nr = r + (ch == 'D' ? 1 : 0), nc = c + (ch == 'R' ? 1 : 0);",
+     "        if (nr < n && nc < n && g[nr][nc] == 1) go(nr, nc, p + ch, order);",
+     "    }",
+     "}",
+     "",
+     "std::vector<std::string> paths(const std::vector<std::vector<int>>& grid, const std::string& order) {",
+     "    g = grid;",
+     "    out.clear();",
+     "    if (g[0][0] == 1) go(0, 0, \"\", order);",
+     "    return out;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> grid = {{1, 1, 1}, {1, 0, 1}, {1, 1, 1}};",
+     "    for (std::string order : {\"DR\", \"RD\"}) {",
+     "        std::vector<std::string> p = paths(grid, order);",
+     "        std::cout << p.size() << \" \" << p[0] << std::endl;",
+     "    }",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "maze-direction-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 DDRR\n2 RRDD",
+    "correct": true
+   },
+   {
+    "text": "2 DDRR\n2 DDRR",
+    "misconception": "maze-order-ignored",
+    "whyWrong": "With order RD, Right is tried first, so RRDD is found first."
+   },
+   {
+    "text": "1 DDRR\n1 RRDD",
+    "misconception": "backtrack-stops-at-first",
+    "whyWrong": "Both paths are counted each time."
+   },
+   {
+    "text": "6 DDRR\n6 RRDD",
+    "misconception": "concept-confusion",
+    "whyWrong": "The blocked centre leaves only the two border paths."
+   }
+  ],
+  "explanation": "Direction order changes which path comes first, not how many exist: 2 DDRR\n2 RRDD."
+ },
+ {
+  "id": "bms-020",
+  "subconcepts": [
+   "sudoku-validity"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "4 × 4 Sudoku (2 × 2 boxes, 0 = empty). Board rows 1200 / 0010 / 0142 / 0000. Putting 2 at (0, 2) clashes only with row 0, so ok should print 0 1 for the two checks, but prints 1 1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def ok(b, r, c, d):",
+     "    if False:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "b = [[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]]",
+     "print(*[int(ok(b, r, c, d)) for r, c, d in [(0, 2, 2), (1, 0, 3)]])"
+    ],
+    "lineTags": {
+     "6": "sudoku-validity"
+    },
+    "bugLine": 2
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int placed = 0;",
+     "",
+     "    static boolean ok(int[][] b, int r, int c, int d) {",
+     "        for (int j = 0; j < 0; j++) if (b[r][j] == d) return false;",
+     "        for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "        int br = r / 2 * 2, bc = c / 2 * 2;",
+     "        for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "        return true;",
+     "    }",
+     "",
+     "    static boolean solve(int[][] b) {",
+     "        for (int r = 0; r < 4; r++)",
+     "            for (int c = 0; c < 4; c++)",
+     "                if (b[r][c] == 0) {",
+     "                    for (int d = 1; d <= 4; d++)",
+     "                        if (ok(b, r, c, d)) {",
+     "                            b[r][c] = d;",
+     "                            placed++;",
+     "                            if (solve(b)) return true;",
+     "                            b[r][c] = 0;",
+     "                        }",
+     "                    return false;",
+     "                }",
+     "        return true;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] b = {{1, 2, 0, 0}, {0, 0, 1, 0}, {0, 1, 4, 2}, {0, 0, 0, 0}};",
+     "        StringBuilder o = new StringBuilder();",
+     "        o.append(o.length() > 0 ? \" \" : \"\").append(ok(b, 0, 2, 2) ? 1 : 0);",
+     "        o.append(o.length() > 0 ? \" \" : \"\").append(ok(b, 1, 0, 3) ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "sudoku-validity"
+    },
+    "bugLine": 7
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int placed = 0;",
+     "",
+     "bool ok(const std::vector<std::vector<int>>& b, int r, int c, int d) {",
+     "    for (int j = 0; j < 0; j++) if (b[r][j] == d) return false;",
+     "    for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "    int br = r / 2 * 2, bc = c / 2 * 2;",
+     "    for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "    return true;",
+     "}",
+     "",
+     "bool solve(std::vector<std::vector<int>>& b) {",
+     "    for (int r = 0; r < 4; r++)",
+     "        for (int c = 0; c < 4; c++)",
+     "            if (b[r][c] == 0) {",
+     "                for (int d = 1; d <= 4; d++)",
+     "                    if (ok(b, r, c, d)) {",
+     "                        b[r][c] = d;",
+     "                        placed++;",
+     "                        if (solve(b)) return true;",
+     "                        b[r][c] = 0;",
+     "                    }",
+     "                return false;",
+     "            }",
+     "    return true;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> b = {{1, 2, 0, 0}, {0, 0, 1, 0}, {0, 1, 4, 2}, {0, 0, 0, 0}};",
+     "    std::cout << ok(b, 0, 2, 2);",
+     "    std::cout << \" \" << ok(b, 1, 0, 3);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "sudoku-validity"
+    },
+    "bugLine": 8
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "0 1",
+   "fixed": {
+    "python": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "b = [[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]]",
+     "print(*[int(ok(b, r, c, d)) for r, c, d in [(0, 2, 2), (1, 0, 3)]])"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int placed = 0;",
+     "",
+     "    static boolean ok(int[][] b, int r, int c, int d) {",
+     "        for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "        for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "        int br = r / 2 * 2, bc = c / 2 * 2;",
+     "        for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "        return true;",
+     "    }",
+     "",
+     "    static boolean solve(int[][] b) {",
+     "        for (int r = 0; r < 4; r++)",
+     "            for (int c = 0; c < 4; c++)",
+     "                if (b[r][c] == 0) {",
+     "                    for (int d = 1; d <= 4; d++)",
+     "                        if (ok(b, r, c, d)) {",
+     "                            b[r][c] = d;",
+     "                            placed++;",
+     "                            if (solve(b)) return true;",
+     "                            b[r][c] = 0;",
+     "                        }",
+     "                    return false;",
+     "                }",
+     "        return true;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] b = {{1, 2, 0, 0}, {0, 0, 1, 0}, {0, 1, 4, 2}, {0, 0, 0, 0}};",
+     "        StringBuilder o = new StringBuilder();",
+     "        o.append(o.length() > 0 ? \" \" : \"\").append(ok(b, 0, 2, 2) ? 1 : 0);",
+     "        o.append(o.length() > 0 ? \" \" : \"\").append(ok(b, 1, 0, 3) ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int placed = 0;",
+     "",
+     "bool ok(const std::vector<std::vector<int>>& b, int r, int c, int d) {",
+     "    for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "    for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "    int br = r / 2 * 2, bc = c / 2 * 2;",
+     "    for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "    return true;",
+     "}",
+     "",
+     "bool solve(std::vector<std::vector<int>>& b) {",
+     "    for (int r = 0; r < 4; r++)",
+     "        for (int c = 0; c < 4; c++)",
+     "            if (b[r][c] == 0) {",
+     "                for (int d = 1; d <= 4; d++)",
+     "                    if (ok(b, r, c, d)) {",
+     "                        b[r][c] = d;",
+     "                        placed++;",
+     "                        if (solve(b)) return true;",
+     "                        b[r][c] = 0;",
+     "                    }",
+     "                return false;",
+     "            }",
+     "    return true;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> b = {{1, 2, 0, 0}, {0, 0, 1, 0}, {0, 1, 4, 2}, {0, 0, 0, 0}};",
+     "    std::cout << ok(b, 0, 2, 2);",
+     "    std::cout << \" \" << ok(b, 1, 0, 3);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The ROW check is disabled, so a digit already present in the same row is accepted",
+    "correct": true
+   },
+   {
+    "text": "The box start must be r // 2",
+    "misconception": "sudoku-box-index-wrong",
+    "whyWrong": "r // 2 * 2 is right for 2 × 2 boxes."
+   },
+   {
+    "text": "Digits must be tried from 4 down to 1",
+    "misconception": "sudoku-backtrack-misread",
+    "whyWrong": "Order does not affect ok()."
+   },
+   {
+    "text": "The column check is missing",
+    "misconception": "concept-confusion",
+    "whyWrong": "The column check is present; the row loop never runs."
+   }
+  ],
+  "explanation": "All three constraints (row, column, box) must be checked."
+ },
+ {
+  "id": "bms-021",
+  "subconcepts": [
+   "sudoku-validity"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "4 × 4 Sudoku (2 × 2 boxes, 0 = empty). Board rows 1200 / 0010 / 0142 / 0000. Putting 2 at (3, 2) clashes only with the bottom-right box (it holds 2), so ok should print 0 1, but prints 1 1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2, c // 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "b = [[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]]",
+     "print(*[int(ok(b, r, c, d)) for r, c, d in [(3, 2, 2), (1, 0, 3)]])"
+    ],
+    "lineTags": {
+     "4": "sudoku-validity"
+    },
+    "bugLine": 6
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int placed = 0;",
+     "",
+     "    static boolean ok(int[][] b, int r, int c, int d) {",
+     "        for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "        for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "        int br = r / 2, bc = c / 2;",
+     "        for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "        return true;",
+     "    }",
+     "",
+     "    static boolean solve(int[][] b) {",
+     "        for (int r = 0; r < 4; r++)",
+     "            for (int c = 0; c < 4; c++)",
+     "                if (b[r][c] == 0) {",
+     "                    for (int d = 1; d <= 4; d++)",
+     "                        if (ok(b, r, c, d)) {",
+     "                            b[r][c] = d;",
+     "                            placed++;",
+     "                            if (solve(b)) return true;",
+     "                            b[r][c] = 0;",
+     "                        }",
+     "                    return false;",
+     "                }",
+     "        return true;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] b = {{1, 2, 0, 0}, {0, 0, 1, 0}, {0, 1, 4, 2}, {0, 0, 0, 0}};",
+     "        StringBuilder o = new StringBuilder();",
+     "        o.append(o.length() > 0 ? \" \" : \"\").append(ok(b, 3, 2, 2) ? 1 : 0);",
+     "        o.append(o.length() > 0 ? \" \" : \"\").append(ok(b, 1, 0, 3) ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "sudoku-validity"
+    },
+    "bugLine": 9
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int placed = 0;",
+     "",
+     "bool ok(const std::vector<std::vector<int>>& b, int r, int c, int d) {",
+     "    for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "    for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "    int br = r / 2, bc = c / 2;",
+     "    for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "    return true;",
+     "}",
+     "",
+     "bool solve(std::vector<std::vector<int>>& b) {",
+     "    for (int r = 0; r < 4; r++)",
+     "        for (int c = 0; c < 4; c++)",
+     "            if (b[r][c] == 0) {",
+     "                for (int d = 1; d <= 4; d++)",
+     "                    if (ok(b, r, c, d)) {",
+     "                        b[r][c] = d;",
+     "                        placed++;",
+     "                        if (solve(b)) return true;",
+     "                        b[r][c] = 0;",
+     "                    }",
+     "                return false;",
+     "            }",
+     "    return true;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> b = {{1, 2, 0, 0}, {0, 0, 1, 0}, {0, 1, 4, 2}, {0, 0, 0, 0}};",
+     "    std::cout << ok(b, 3, 2, 2);",
+     "    std::cout << \" \" << ok(b, 1, 0, 3);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "9": "sudoku-validity"
+    },
+    "bugLine": 10
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "0 1",
+   "fixed": {
+    "python": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "b = [[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]]",
+     "print(*[int(ok(b, r, c, d)) for r, c, d in [(3, 2, 2), (1, 0, 3)]])"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int placed = 0;",
+     "",
+     "    static boolean ok(int[][] b, int r, int c, int d) {",
+     "        for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "        for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "        int br = r / 2 * 2, bc = c / 2 * 2;",
+     "        for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "        return true;",
+     "    }",
+     "",
+     "    static boolean solve(int[][] b) {",
+     "        for (int r = 0; r < 4; r++)",
+     "            for (int c = 0; c < 4; c++)",
+     "                if (b[r][c] == 0) {",
+     "                    for (int d = 1; d <= 4; d++)",
+     "                        if (ok(b, r, c, d)) {",
+     "                            b[r][c] = d;",
+     "                            placed++;",
+     "                            if (solve(b)) return true;",
+     "                            b[r][c] = 0;",
+     "                        }",
+     "                    return false;",
+     "                }",
+     "        return true;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] b = {{1, 2, 0, 0}, {0, 0, 1, 0}, {0, 1, 4, 2}, {0, 0, 0, 0}};",
+     "        StringBuilder o = new StringBuilder();",
+     "        o.append(o.length() > 0 ? \" \" : \"\").append(ok(b, 3, 2, 2) ? 1 : 0);",
+     "        o.append(o.length() > 0 ? \" \" : \"\").append(ok(b, 1, 0, 3) ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int placed = 0;",
+     "",
+     "bool ok(const std::vector<std::vector<int>>& b, int r, int c, int d) {",
+     "    for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "    for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "    int br = r / 2 * 2, bc = c / 2 * 2;",
+     "    for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "    return true;",
+     "}",
+     "",
+     "bool solve(std::vector<std::vector<int>>& b) {",
+     "    for (int r = 0; r < 4; r++)",
+     "        for (int c = 0; c < 4; c++)",
+     "            if (b[r][c] == 0) {",
+     "                for (int d = 1; d <= 4; d++)",
+     "                    if (ok(b, r, c, d)) {",
+     "                        b[r][c] = d;",
+     "                        placed++;",
+     "                        if (solve(b)) return true;",
+     "                        b[r][c] = 0;",
+     "                    }",
+     "                return false;",
+     "            }",
+     "    return true;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> b = {{1, 2, 0, 0}, {0, 0, 1, 0}, {0, 1, 4, 2}, {0, 0, 0, 0}};",
+     "    std::cout << ok(b, 3, 2, 2);",
+     "    std::cout << \" \" << ok(b, 1, 0, 3);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The box's first row/column is computed as r // 2 instead of r // 2 · 2, so the wrong 2 × 2 box is checked for rows/columns 2 and 3",
+    "correct": true
+   },
+   {
+    "text": "Boxes must be 3 × 3",
+    "misconception": "sudoku-box-skipped",
+    "whyWrong": "A 4 × 4 Sudoku has 2 × 2 boxes."
+   },
+   {
+    "text": "The row check must come last",
+    "misconception": "concept-confusion",
+    "whyWrong": "Order of checks does not matter."
+   },
+   {
+    "text": "ok must also check the diagonal",
+    "misconception": "concept-confusion",
+    "whyWrong": "Standard Sudoku has no diagonal rule."
+   }
+  ],
+  "explanation": "Box start = (r // size) · size."
+ },
+ {
+  "id": "bms-022",
+  "subconcepts": [
+   "sudoku-backtrack"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "4 × 4 Sudoku (2 × 2 boxes, 0 = empty). Puzzle 1000 / 0030 / 0400 / 0002. The solver should print True 1324 3142 15, but prints False 1340 0002 3. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        pass",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "b = [[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]]",
+     "print(solve(b), ''.join(map(str, b[0])), ''.join(map(str, b[3])), placed)"
+    ],
+    "lineTags": {
+     "6": "sudoku-validity"
+    },
+    "bugLine": 24
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int placed = 0;",
+     "",
+     "    static boolean ok(int[][] b, int r, int c, int d) {",
+     "        for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "        for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "        int br = r / 2 * 2, bc = c / 2 * 2;",
+     "        for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "        return true;",
+     "    }",
+     "",
+     "    static boolean solve(int[][] b) {",
+     "        for (int r = 0; r < 4; r++)",
+     "            for (int c = 0; c < 4; c++)",
+     "                if (b[r][c] == 0) {",
+     "                    for (int d = 1; d <= 4; d++)",
+     "                        if (ok(b, r, c, d)) {",
+     "                            b[r][c] = d;",
+     "                            placed++;",
+     "                            if (solve(b)) return true;",
+     "                            ;",
+     "                        }",
+     "                    return false;",
+     "                }",
+     "        return true;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] b = {{1, 0, 0, 0}, {0, 0, 3, 0}, {0, 4, 0, 0}, {0, 0, 0, 2}};",
+     "        boolean s = solve(b);",
+     "        StringBuilder r0 = new StringBuilder(), r3 = new StringBuilder();",
+     "        for (int j = 0; j < 4; j++) { r0.append(b[0][j]); r3.append(b[3][j]); }",
+     "        System.out.println((s ? \"True\" : \"False\") + \" \" + r0 + \" \" + r3 + \" \" + placed);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "sudoku-validity"
+    },
+    "bugLine": 23
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int placed = 0;",
+     "",
+     "bool ok(const std::vector<std::vector<int>>& b, int r, int c, int d) {",
+     "    for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "    for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "    int br = r / 2 * 2, bc = c / 2 * 2;",
+     "    for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "    return true;",
+     "}",
+     "",
+     "bool solve(std::vector<std::vector<int>>& b) {",
+     "    for (int r = 0; r < 4; r++)",
+     "        for (int c = 0; c < 4; c++)",
+     "            if (b[r][c] == 0) {",
+     "                for (int d = 1; d <= 4; d++)",
+     "                    if (ok(b, r, c, d)) {",
+     "                        b[r][c] = d;",
+     "                        placed++;",
+     "                        if (solve(b)) return true;",
+     "                        ;",
+     "                    }",
+     "                return false;",
+     "            }",
+     "    return true;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> b = {{1, 0, 0, 0}, {0, 0, 3, 0}, {0, 4, 0, 0}, {0, 0, 0, 2}};",
+     "    bool s = solve(b);",
+     "    std::string r0, r3;",
+     "    for (int j = 0; j < 4; j++) { r0 += std::to_string(b[0][j]); r3 += std::to_string(b[3][j]); }",
+     "    std::cout << (s ? \"True\" : \"False\") << \" \" << r0 << \" \" << r3 << \" \" << placed << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "sudoku-validity"
+    },
+    "bugLine": 24
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "True 1324 3142 15",
+   "fixed": {
+    "python": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "b = [[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]]",
+     "print(solve(b), ''.join(map(str, b[0])), ''.join(map(str, b[3])), placed)"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int placed = 0;",
+     "",
+     "    static boolean ok(int[][] b, int r, int c, int d) {",
+     "        for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "        for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "        int br = r / 2 * 2, bc = c / 2 * 2;",
+     "        for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "        return true;",
+     "    }",
+     "",
+     "    static boolean solve(int[][] b) {",
+     "        for (int r = 0; r < 4; r++)",
+     "            for (int c = 0; c < 4; c++)",
+     "                if (b[r][c] == 0) {",
+     "                    for (int d = 1; d <= 4; d++)",
+     "                        if (ok(b, r, c, d)) {",
+     "                            b[r][c] = d;",
+     "                            placed++;",
+     "                            if (solve(b)) return true;",
+     "                            b[r][c] = 0;",
+     "                        }",
+     "                    return false;",
+     "                }",
+     "        return true;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] b = {{1, 0, 0, 0}, {0, 0, 3, 0}, {0, 4, 0, 0}, {0, 0, 0, 2}};",
+     "        boolean s = solve(b);",
+     "        StringBuilder r0 = new StringBuilder(), r3 = new StringBuilder();",
+     "        for (int j = 0; j < 4; j++) { r0.append(b[0][j]); r3.append(b[3][j]); }",
+     "        System.out.println((s ? \"True\" : \"False\") + \" \" + r0 + \" \" + r3 + \" \" + placed);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int placed = 0;",
+     "",
+     "bool ok(const std::vector<std::vector<int>>& b, int r, int c, int d) {",
+     "    for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "    for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "    int br = r / 2 * 2, bc = c / 2 * 2;",
+     "    for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "    return true;",
+     "}",
+     "",
+     "bool solve(std::vector<std::vector<int>>& b) {",
+     "    for (int r = 0; r < 4; r++)",
+     "        for (int c = 0; c < 4; c++)",
+     "            if (b[r][c] == 0) {",
+     "                for (int d = 1; d <= 4; d++)",
+     "                    if (ok(b, r, c, d)) {",
+     "                        b[r][c] = d;",
+     "                        placed++;",
+     "                        if (solve(b)) return true;",
+     "                        b[r][c] = 0;",
+     "                    }",
+     "                return false;",
+     "            }",
+     "    return true;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> b = {{1, 0, 0, 0}, {0, 0, 3, 0}, {0, 4, 0, 0}, {0, 0, 0, 2}};",
+     "    bool s = solve(b);",
+     "    std::string r0, r3;",
+     "    for (int j = 0; j < 4; j++) { r0 += std::to_string(b[0][j]); r3 += std::to_string(b[3][j]); }",
+     "    std::cout << (s ? \"True\" : \"False\") << \" \" << r0 << \" \" << r3 << \" \" << placed << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "After a failed attempt the cell is not reset to 0, so the next digit is tested against a board that still holds the wrong guess (and later cells see a non-empty cell)",
+    "correct": true
+   },
+   {
+    "text": "The solver must try digits in random order",
+    "misconception": "sudoku-backtrack-misread",
+    "whyWrong": "Order changes speed, not correctness."
+   },
+   {
+    "text": "placed must be decremented on failure",
+    "misconception": "sudoku-backtrack-misread",
+    "whyWrong": "placed only counts attempts; the board must be undone."
+   },
+   {
+    "text": "The search must stop at the first empty cell",
+    "misconception": "backtrack-stops-at-first",
+    "whyWrong": "It does; the missing undo is the problem."
+   }
+  ],
+  "explanation": "Backtracking = choose, recurse, UNDO."
+ },
+ {
+  "id": "bms-023",
+  "subconcepts": [
+   "maze-visited"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Simple paths (no cell twice) from corner to corner of an open 3 × 3 grid, moving in four directions, should number 12, but the program prints 2. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def count(n):",
+     "    vis = [[False] * n for _ in range(n)]",
+     "",
+     "    def go(r, c):",
+     "        if r == n - 1 and c == n - 1:",
+     "            return 1",
+     "        vis[r][c] = True",
+     "        t = 0",
+     "        for dr, dc in ((1, 0), (0, 1), (-1, 0), (0, -1)):",
+     "            nr, nc = r + dr, c + dc",
+     "            if 0 <= nr < n and 0 <= nc < n and not vis[nr][nc]:",
+     "                t += go(nr, nc)",
+     "        pass",
+     "        return t",
+     "",
+     "    return go(0, 0)",
+     "",
+     "",
+     "print(count(3))"
+    ],
+    "lineTags": {
+     "7": "maze-visited"
+    },
+    "bugLine": 13
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static boolean[][] vis;",
+     "    static int n;",
+     "",
+     "    static int go(int r, int c) {",
+     "        if (r == n - 1 && c == n - 1) return 1;",
+     "        vis[r][c] = true;",
+     "        int t = 0;",
+     "        int[][] d = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};",
+     "        for (int[] s : d) {",
+     "            int nr = r + s[0], nc = c + s[1];",
+     "            if (nr >= 0 && nr < n && nc >= 0 && nc < n && !vis[nr][nc]) t += go(nr, nc);",
+     "        }",
+     "        ;",
+     "        return t;",
+     "    }",
+     "",
+     "    static int count(int size) {",
+     "        n = size;",
+     "        vis = new boolean[n][n];",
+     "        return go(0, 0);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(count(3));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "maze-visited"
+    },
+    "bugLine": 16
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "12",
+   "fixed": {
+    "python": [
+     "def count(n):",
+     "    vis = [[False] * n for _ in range(n)]",
+     "",
+     "    def go(r, c):",
+     "        if r == n - 1 and c == n - 1:",
+     "            return 1",
+     "        vis[r][c] = True",
+     "        t = 0",
+     "        for dr, dc in ((1, 0), (0, 1), (-1, 0), (0, -1)):",
+     "            nr, nc = r + dr, c + dc",
+     "            if 0 <= nr < n and 0 <= nc < n and not vis[nr][nc]:",
+     "                t += go(nr, nc)",
+     "        vis[r][c] = False",
+     "        return t",
+     "",
+     "    return go(0, 0)",
+     "",
+     "",
+     "print(count(3))"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static boolean[][] vis;",
+     "    static int n;",
+     "",
+     "    static int go(int r, int c) {",
+     "        if (r == n - 1 && c == n - 1) return 1;",
+     "        vis[r][c] = true;",
+     "        int t = 0;",
+     "        int[][] d = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};",
+     "        for (int[] s : d) {",
+     "            int nr = r + s[0], nc = c + s[1];",
+     "            if (nr >= 0 && nr < n && nc >= 0 && nc < n && !vis[nr][nc]) t += go(nr, nc);",
+     "        }",
+     "        vis[r][c] = false;",
+     "        return t;",
+     "    }",
+     "",
+     "    static int count(int size) {",
+     "        n = size;",
+     "        vis = new boolean[n][n];",
+     "        return go(0, 0);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(count(3));",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The cell is never unmarked when the recursion returns, so cells used by one path stay blocked for all later paths",
+    "correct": true
+   },
+   {
+    "text": "Cells must not be marked at all",
+    "misconception": "maze-visited-skipped",
+    "whyWrong": "Without marking, the search would loop forever between neighbours."
+   },
+   {
+    "text": "Four directions always give infinitely many paths",
+    "misconception": "concept-confusion",
+    "whyWrong": "Simple paths are finite."
+   },
+   {
+    "text": "The goal check must come after marking",
+    "misconception": "concept-confusion",
+    "whyWrong": "The order is fine; the missing unmark is the bug."
+   }
+  ],
+  "explanation": "Mark on the way in, unmark on the way out."
+ },
+ {
+  "id": "bms-024",
+  "subconcepts": [
+   "maze-direction-order"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which goal test makes the D/R search of an open 3 × 3 maze count its 6 paths?",
+  "variants": {
+   "python": {
+    "code": [
+     "def paths(g, order='DR'):",
+     "    n = len(g)",
+     "    out = []",
+     "    step = {'D': (1, 0), 'R': (0, 1)}",
+     "",
+     "    def go(r, c, p):",
+     "        if /*__BLANK__*/:",
+     "            out.append(p)",
+     "            return",
+     "        for ch in order:",
+     "            nr, nc = r + step[ch][0], c + step[ch][1]",
+     "            if nr < n and nc < n and g[nr][nc]:",
+     "                go(nr, nc, p + ch)",
+     "",
+     "    if g[0][0]:",
+     "        go(0, 0, '')",
+     "    return out",
+     "",
+     "",
+     "print(len(paths([[1, 1, 1], [1, 1, 1], [1, 1, 1]], 'DR')))"
+    ],
+    "lineTags": {
+     "10": "maze-direction-order"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static List<String> out;",
+     "    static int[][] g;",
+     "",
+     "    static void go(int r, int c, String p, String order) {",
+     "        int n = g.length;",
+     "        if (/*__BLANK__*/) { out.add(p); return; }",
+     "        for (char ch : order.toCharArray()) {",
+     "            int nr = r + (ch == 'D' ? 1 : 0), nc = c + (ch == 'R' ? 1 : 0);",
+     "            if (nr < n && nc < n && g[nr][nc] == 1) go(nr, nc, p + ch, order);",
+     "        }",
+     "    }",
+     "",
+     "    static List<String> paths(int[][] grid, String order) {",
+     "        g = grid;",
+     "        out = new ArrayList<>();",
+     "        if (g[0][0] == 1) go(0, 0, \"\", order);",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(paths(new int[][] {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}}, \"DR\").size());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "maze-direction-order"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::string> out;",
+     "std::vector<std::vector<int>> g;",
+     "",
+     "void go(int r, int c, const std::string& p, const std::string& order) {",
+     "    int n = (int) g.size();",
+     "    if (/*__BLANK__*/) { out.push_back(p); return; }",
+     "    for (char ch : order) {",
+     "        int nr = r + (ch == 'D' ? 1 : 0), nc = c + (ch == 'R' ? 1 : 0);",
+     "        if (nr < n && nc < n && g[nr][nc] == 1) go(nr, nc, p + ch, order);",
+     "    }",
+     "}",
+     "",
+     "std::vector<std::string> paths(const std::vector<std::vector<int>>& grid, const std::string& order) {",
+     "    g = grid;",
+     "    out.clear();",
+     "    if (g[0][0] == 1) go(0, 0, \"\", order);",
+     "    return out;",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << paths({{1, 1, 1}, {1, 1, 1}, {1, 1, 1}}, \"DR\").size() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "maze-direction-order"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "6"
+  },
+  "options": [
+   {
+    "text": "at the bottom-right cell",
+    "correct": true,
+    "code": {
+     "python": "r == n - 1 and c == n - 1",
+     "java": "r == n - 1 && c == n - 1",
+     "cpp": "r == n - 1 && c == n - 1"
+    }
+   },
+   {
+    "text": "at the bottom-left cell",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is the wrong corner: only one D/R path reaches it.",
+    "code": {
+     "python": "r == n - 1 and c == 0",
+     "java": "r == n - 1 && c == 0",
+     "cpp": "r == n - 1 && c == 0"
+    }
+   },
+   {
+    "text": "at the last cell of the first row",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is the top-right corner.",
+    "code": {
+     "python": "r == 0 and c == n - 1",
+     "java": "r == 0 && c == n - 1",
+     "cpp": "r == 0 && c == n - 1"
+    }
+   },
+   {
+    "text": "when r + c reaches 2n − 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Inside the grid r + c is at most 2n − 2, so no path ever ends.",
+    "code": {
+     "python": "r + c == 2 * n - 1",
+     "java": "r + c == 2 * n - 1",
+     "cpp": "r + c == 2 * n - 1"
+    }
+   }
+  ],
+  "explanation": "The goal is the bottom-right cell."
+ },
+ {
+  "id": "bms-025",
+  "subconcepts": [
+   "sudoku-validity"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "4 × 4 Sudoku (2 × 2 boxes, 0 = empty). Board rows 1200 / 0010 / 0142 / 0000. Which ROW test makes ok print 0 1 1 for the checks (0, 2, 2), (0, 2, 3) and (1, 0, 3)?",
+  "variants": {
+   "python": {
+    "code": [
+     "def ok(b, r, c, d):",
+     "    if /*__BLANK__*/:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "b = [[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]]",
+     "print(*[int(ok(b, r, c, d)) for r, c, d in [(0, 2, 2), (0, 2, 3), (1, 0, 3)]])"
+    ],
+    "lineTags": {
+     "6": "sudoku-validity"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "0 1 1"
+  },
+  "options": [
+   {
+    "text": "d already in row r",
+    "correct": true,
+    "code": {
+     "python": "d in b[r]"
+    }
+   },
+   {
+    "text": "d already in column r",
+    "misconception": "concept-confusion",
+    "whyWrong": "Rows and columns are swapped.",
+    "code": {
+     "python": "d in [b[i][r] for i in range(4)]"
+    }
+   },
+   {
+    "text": "d in the last row",
+    "misconception": "concept-confusion",
+    "whyWrong": "It must look at row r, not always row 3.",
+    "code": {
+     "python": "d in b[3]"
+    }
+   },
+   {
+    "text": "never",
+    "misconception": "concept-confusion",
+    "whyWrong": "1 at (0, 2) would pass the row test.",
+    "code": {
+     "python": "False"
+    }
+   }
+  ],
+  "explanation": "The row check looks at b[r]."
+ },
+ {
+  "id": "bms-026",
+  "subconcepts": [
+   "sudoku-validity"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "4 × 4 Sudoku (2 × 2 boxes, 0 = empty). Same board. Which statement computes the top-left cell of (r, c)'s 2 × 2 box, so that ok prints 0 1 0 for (3, 2, 2), (1, 0, 3) and (2, 0, 4)?",
+  "variants": {
+   "python": {
+    "code": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = /*__BLANK__*/",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "b = [[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]]",
+     "print(*[int(ok(b, r, c, d)) for r, c, d in [(3, 2, 2), (1, 0, 3), (2, 0, 4)]])"
+    ],
+    "lineTags": {
+     "4": "sudoku-validity"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int placed = 0;",
+     "",
+     "    static boolean ok(int[][] b, int r, int c, int d) {",
+     "        for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "        for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "        int br, bc; /*__BLANK__*/",
+     "        for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "        return true;",
+     "    }",
+     "",
+     "    static boolean solve(int[][] b) {",
+     "        for (int r = 0; r < 4; r++)",
+     "            for (int c = 0; c < 4; c++)",
+     "                if (b[r][c] == 0) {",
+     "                    for (int d = 1; d <= 4; d++)",
+     "                        if (ok(b, r, c, d)) {",
+     "                            b[r][c] = d;",
+     "                            placed++;",
+     "                            if (solve(b)) return true;",
+     "                            b[r][c] = 0;",
+     "                        }",
+     "                    return false;",
+     "                }",
+     "        return true;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] b = {{1, 2, 0, 0}, {0, 0, 1, 0}, {0, 1, 4, 2}, {0, 0, 0, 0}};",
+     "        System.out.println((ok(b, 3, 2, 2) ? 1 : 0) + \" \" + (ok(b, 1, 0, 3) ? 1 : 0) + \" \" + (ok(b, 2, 0, 4) ? 1 : 0));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "sudoku-validity"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "0 1 0"
+  },
+  "options": [
+   {
+    "text": "r // 2 · 2 and c // 2 · 2",
+    "correct": true,
+    "code": {
+     "python": "r // 2 * 2, c // 2 * 2",
+     "java": "br = r / 2 * 2; bc = c / 2 * 2;"
+    }
+   },
+   {
+    "text": "r // 2 and c // 2",
+    "misconception": "sudoku-box-index-wrong",
+    "whyWrong": "That is the box NUMBER, not its first row.",
+    "code": {
+     "python": "r // 2, c // 2",
+     "java": "br = r / 2; bc = c / 2;"
+    }
+   },
+   {
+    "text": "r and c",
+    "misconception": "sudoku-box-index-wrong",
+    "whyWrong": "The box would start at the cell itself and run past the board.",
+    "code": {
+     "python": "r, c",
+     "java": "br = r; bc = c;"
+    }
+   },
+   {
+    "text": "0 and 2",
+    "misconception": "sudoku-box-skipped",
+    "whyWrong": "Every cell would be checked against the top-right box only.",
+    "code": {
+     "python": "0, 2",
+     "java": "br = 0; bc = 2;"
+    }
+   }
+  ],
+  "explanation": "Box start = (index // size) · size."
+ },
+ {
+  "id": "bms-027",
+  "subconcepts": [
+   "sudoku-backtrack"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "4 × 4 Sudoku (2 × 2 boxes, 0 = empty). Which statement after a failed recursive call makes the solver print True 1324 15 for puzzle 1000 / 0030 / 0400 / 0002?",
+  "variants": {
+   "python": {
+    "code": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        /*__BLANK__*/",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "b = [[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]]",
+     "print(solve(b), ''.join(map(str, b[0])), placed)"
+    ],
+    "lineTags": {
+     "6": "sudoku-validity"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int placed = 0;",
+     "",
+     "    static boolean ok(int[][] b, int r, int c, int d) {",
+     "        for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "        for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "        int br = r / 2 * 2, bc = c / 2 * 2;",
+     "        for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "        return true;",
+     "    }",
+     "",
+     "    static boolean solve(int[][] b) {",
+     "        for (int r = 0; r < 4; r++)",
+     "            for (int c = 0; c < 4; c++)",
+     "                if (b[r][c] == 0) {",
+     "                    for (int d = 1; d <= 4; d++)",
+     "                        if (ok(b, r, c, d)) {",
+     "                            b[r][c] = d;",
+     "                            placed++;",
+     "                            if (solve(b)) return true;",
+     "                            /*__BLANK__*/",
+     "                        }",
+     "                    return false;",
+     "                }",
+     "        return true;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] b = {{1, 0, 0, 0}, {0, 0, 3, 0}, {0, 4, 0, 0}, {0, 0, 0, 2}};",
+     "        boolean s = solve(b);",
+     "        StringBuilder r0 = new StringBuilder();",
+     "        for (int j = 0; j < 4; j++) r0.append(b[0][j]);",
+     "        System.out.println((s ? \"True\" : \"False\") + \" \" + r0 + \" \" + placed);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "sudoku-validity"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "True 1324 15"
+  },
+  "options": [
+   {
+    "text": "reset the cell to 0",
+    "correct": true,
+    "code": {
+     "python": "b[r][c] = 0",
+     "java": "b[r][c] = 0;"
+    }
+   },
+   {
+    "text": "keep the digit",
+    "misconception": "sudoku-backtrack-misread",
+    "whyWrong": "The failed guess would stay on the board.",
+    "code": {
+     "python": "pass",
+     "java": ";"
+    }
+   },
+   {
+    "text": "stop the whole search",
+    "misconception": "backtrack-stops-at-first",
+    "whyWrong": "The next digit in THIS cell must still be tried.",
+    "code": {
+     "python": "return False",
+     "java": "return false;"
+    }
+   },
+   {
+    "text": "put the next digit",
+    "misconception": "sudoku-backtrack-misread",
+    "whyWrong": "That writes an unchecked digit.",
+    "code": {
+     "python": "b[r][c] = d + 1",
+     "java": "b[r][c] = d + 1;"
+    }
+   }
+  ],
+  "explanation": "Undo, then let the loop try the next digit."
+ },
+ {
+  "id": "bms-028",
+  "subconcepts": [
+   "maze-direction-order"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: what does f(n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(n):",
+     "    def go(r, c):",
+     "        if r == n - 1 and c == n - 1:",
+     "            return 1",
+     "        t = 0",
+     "        if r + 1 < n:",
+     "            t += go(r + 1, c)",
+     "        if c + 1 < n:",
+     "            t += go(r, c + 1)",
+     "        return t",
+     "    return go(0, 0)"
+    ],
+    "lineTags": {
+     "7": "maze-direction-order"
+    },
+    "verifyCode": [
+     "def f(n):",
+     "    def go(r, c):",
+     "        if r == n - 1 and c == n - 1:",
+     "            return 1",
+     "        t = 0",
+     "        if r + 1 < n:",
+     "            t += go(r + 1, c)",
+     "        if c + 1 < n:",
+     "            t += go(r, c + 1)",
+     "        return t",
+     "    return go(0, 0)",
+     "",
+     "",
+     "for n in range(1, 6):",
+     "    print(f(n))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of Down/Right paths across an open n × n grid",
+    "correct": true,
+    "code": {
+     "python": [
+      "from math import comb",
+      "for n in range(1, 6):",
+      "    print(comb(2 * n - 2, n - 1))"
+     ]
+    }
+   },
+   {
+    "text": "2^(n − 1)",
+    "misconception": "concept-confusion",
+    "whyWrong": "f(3) = 6, not 4.",
+    "code": {
+     "python": [
+      "for n in range(1, 6):",
+      "    print(2 ** (n - 1))"
+     ]
+    }
+   },
+   {
+    "text": "n²",
+    "misconception": "concept-confusion",
+    "whyWrong": "It counts paths, not cells.",
+    "code": {
+     "python": [
+      "for n in range(1, 6):",
+      "    print(n * n)"
+     ]
+    }
+   },
+   {
+    "text": "The number of moves on one path",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each path has 2n − 2 moves; f counts paths.",
+    "code": {
+     "python": [
+      "for n in range(1, 6):",
+      "    print(2 * n - 2)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Choose where the n − 1 Down moves go among 2n − 2 moves: C(2n − 2, n − 1)."
+ },
+ {
+  "id": "bms-029",
+  "subconcepts": [
+   "sudoku-validity"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: what does g(b) return for a 4 × 4 board (ok is the usual row/column/box check)?",
+  "variants": {
+   "python": {
+    "code": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "def g(b):",
+     "    return sum(1 for d in range(1, 5) for r in range(4) for c in range(4) if b[r][c] == 0 and ok(b, r, c, d))"
+    ],
+    "lineTags": {
+     "6": "sudoku-validity"
+    },
+    "verifyCode": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "def g(b):",
+     "    return sum(1 for d in range(1, 5) for r in range(4) for c in range(4) if b[r][c] == 0 and ok(b, r, c, d))",
+     "",
+     "",
+     "for b in [[[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]], [[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]], [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]]]:",
+     "    print(g(b))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The total number of (empty cell, digit) choices that are currently legal",
+    "correct": true,
+    "code": {
+     "python": [
+      "def ok(b, r, c, d):",
+      "    if d in b[r]:",
+      "        return False",
+      "    if any(b[i][c] == d for i in range(4)):",
+      "        return False",
+      "    br, bc = r // 2 * 2, c // 2 * 2",
+      "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+      "",
+      "",
+      "placed = 0",
+      "",
+      "",
+      "def solve(b):",
+      "    global placed",
+      "    for r in range(4):",
+      "        for c in range(4):",
+      "            if b[r][c] == 0:",
+      "                for d in range(1, 5):",
+      "                    if ok(b, r, c, d):",
+      "                        b[r][c] = d",
+      "                        placed += 1",
+      "                        if solve(b):",
+      "                            return True",
+      "                        b[r][c] = 0",
+      "                return False",
+      "    return True",
+      "",
+      "",
+      "for b in [[[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]], [[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]], [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]]]:",
+      "    print(sum(len([d for d in range(1, 5) if ok(b, r, c, d)]) for r in range(4) for c in range(4) if b[r][c] == 0))"
+     ]
+    }
+   },
+   {
+    "text": "The number of empty cells",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each empty cell is counted once per legal digit.",
+    "code": {
+     "python": [
+      "for b in [[[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]], [[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]], [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]]]:",
+      "    print(sum(row.count(0) for row in b))"
+     ]
+    }
+   },
+   {
+    "text": "The number of empty cells with exactly one legal digit",
+    "misconception": "concept-confusion",
+    "whyWrong": "All legal digits are counted.",
+    "code": {
+     "python": [
+      "def ok(b, r, c, d):",
+      "    if d in b[r]:",
+      "        return False",
+      "    if any(b[i][c] == d for i in range(4)):",
+      "        return False",
+      "    br, bc = r // 2 * 2, c // 2 * 2",
+      "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+      "",
+      "",
+      "placed = 0",
+      "",
+      "",
+      "def solve(b):",
+      "    global placed",
+      "    for r in range(4):",
+      "        for c in range(4):",
+      "            if b[r][c] == 0:",
+      "                for d in range(1, 5):",
+      "                    if ok(b, r, c, d):",
+      "                        b[r][c] = d",
+      "                        placed += 1",
+      "                        if solve(b):",
+      "                            return True",
+      "                        b[r][c] = 0",
+      "                return False",
+      "    return True",
+      "",
+      "",
+      "for b in [[[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]], [[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]], [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]]]:",
+      "    print(sum(1 for r in range(4) for c in range(4) if b[r][c] == 0 and len([d for d in range(1, 5) if ok(b, r, c, d)]) == 1))"
+     ]
+    }
+   },
+   {
+    "text": "The number of solutions",
+    "misconception": "concept-confusion",
+    "whyWrong": "It counts candidates; it does not search.",
+    "code": {
+     "python": [
+      "def cnt(b):",
+      "    return 0",
+      "",
+      "",
+      "for b in [[[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]], [[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]], [[1, 2, 3, 4], [3, 4, 1, 2], [2, 1, 4, 3], [4, 3, 2, 1]]]:",
+      "    print(sum(row.count(0) for row in b) * 4)"
+     ]
+    }
+   }
+  ],
+  "explanation": "A candidate count is the starting point for smarter Sudoku solvers."
+ },
+ {
+  "id": "bms-030",
+  "subconcepts": [
+   "maze-visited"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: what does h(g) return for an n × n maze (1 = open)?",
+  "variants": {
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "",
+     "def h(g):",
+     "    n = len(g)",
+     "    dist = {(0, 0): 0}",
+     "    q = deque([(0, 0)])",
+     "    while q:",
+     "        r, c = q.popleft()",
+     "        for dr, dc in ((1, 0), (0, 1), (-1, 0), (0, -1)):",
+     "            nr, nc = r + dr, c + dc",
+     "            if 0 <= nr < n and 0 <= nc < n and g[nr][nc] and (nr, nc) not in dist:",
+     "                dist[(nr, nc)] = dist[(r, c)] + 1",
+     "                q.append((nr, nc))",
+     "    return dist.get((n - 1, n - 1), -1)"
+    ],
+    "lineTags": {
+     "12": "maze-visited"
+    },
+    "verifyCode": [
+     "from collections import deque",
+     "",
+     "",
+     "def h(g):",
+     "    n = len(g)",
+     "    dist = {(0, 0): 0}",
+     "    q = deque([(0, 0)])",
+     "    while q:",
+     "        r, c = q.popleft()",
+     "        for dr, dc in ((1, 0), (0, 1), (-1, 0), (0, -1)):",
+     "            nr, nc = r + dr, c + dc",
+     "            if 0 <= nr < n and 0 <= nc < n and g[nr][nc] and (nr, nc) not in dist:",
+     "                dist[(nr, nc)] = dist[(r, c)] + 1",
+     "                q.append((nr, nc))",
+     "    return dist.get((n - 1, n - 1), -1)",
+     "",
+     "",
+     "for g in [[[1, 1], [1, 1]], [[1, 0, 1], [1, 0, 1], [1, 1, 1]], [[1, 1, 1], [0, 0, 1], [1, 1, 1]], [[1, 0], [0, 1]]]:",
+     "    print(h(g))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The fewest moves (4 directions) from the top-left to the bottom-right, or −1 if unreachable",
+    "correct": true,
+    "code": {
+     "python": [
+      "import itertools",
+      "",
+      "",
+      "def bf(g):",
+      "    n = len(g)",
+      "    best = -1",
+      "",
+      "    def go(r, c, seen):",
+      "        nonlocal best",
+      "        if (r, c) == (n - 1, n - 1):",
+      "            best = len(seen) - 1 if best < 0 else min(best, len(seen) - 1)",
+      "            return",
+      "        for dr, dc in ((1, 0), (0, 1), (-1, 0), (0, -1)):",
+      "            nr, nc = r + dr, c + dc",
+      "            if 0 <= nr < n and 0 <= nc < n and g[nr][nc] and (nr, nc) not in seen:",
+      "                go(nr, nc, seen | {(nr, nc)})",
+      "",
+      "    go(0, 0, {(0, 0)})",
+      "    return best",
+      "",
+      "",
+      "for g in [[[1, 1], [1, 1]], [[1, 0, 1], [1, 0, 1], [1, 1, 1]], [[1, 1, 1], [0, 0, 1], [1, 1, 1]], [[1, 0], [0, 1]]]:",
+      "    print(bf(g))"
+     ]
+    }
+   },
+   {
+    "text": "The number of open cells",
+    "misconception": "concept-confusion",
+    "whyWrong": "It returns a distance, not a cell count.",
+    "code": {
+     "python": [
+      "for g in [[[1, 1], [1, 1]], [[1, 0, 1], [1, 0, 1], [1, 1, 1]], [[1, 1, 1], [0, 0, 1], [1, 1, 1]], [[1, 0], [0, 1]]]:",
+      "    print(sum(map(sum, g)))"
+     ]
+    }
+   },
+   {
+    "text": "2(n − 1), the Down/Right path length",
+    "misconception": "concept-confusion",
+    "whyWrong": "Walls can force a longer route, and some mazes have no route (−1).",
+    "code": {
+     "python": [
+      "for g in [[[1, 1], [1, 1]], [[1, 0, 1], [1, 0, 1], [1, 1, 1]], [[1, 1, 1], [0, 0, 1], [1, 1, 1]], [[1, 0], [0, 1]]]:",
+      "    print(2 * (len(g) - 1))"
+     ]
+    }
+   },
+   {
+    "text": "The number of paths",
+    "misconception": "backtrack-stops-at-first",
+    "whyWrong": "BFS measures distance; it does not count paths.",
+    "code": {
+     "python": [
+      "for g in [[[1, 1], [1, 1]], [[1, 0, 1], [1, 0, 1], [1, 1, 1]], [[1, 1, 1], [0, 0, 1], [1, 1, 1]], [[1, 0], [0, 1]]]:",
+      "    print(1)"
+     ]
+    }
+   }
+  ],
+  "explanation": "BFS finds shortest paths; backtracking enumerates paths."
+ },
+ {
+  "id": "bms-031",
+  "subconcepts": [
+   "sudoku-backtrack"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does k(b) return for a 4 × 4 board?",
+  "variants": {
+   "python": {
+    "code": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "def k(b):",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                t = 0",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        t += k(b)",
+     "                        b[r][c] = 0",
+     "                return t",
+     "    return 1"
+    ],
+    "lineTags": {
+     "6": "sudoku-validity"
+    },
+    "verifyCode": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "def k(b):",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                t = 0",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        t += k(b)",
+     "                        b[r][c] = 0",
+     "                return t",
+     "    return 1",
+     "",
+     "",
+     "for b in [[[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]], [[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]], [[1, 2, 3, 4], [3, 4, 1, 2], [0, 0, 0, 0], [0, 0, 0, 0]]]:",
+     "    print(k(b))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of complete solutions of the puzzle",
+    "correct": true,
+    "code": {
+     "python": [
+      "import itertools",
+      "",
+      "",
+      "def all_sol(g):",
+      "    rows = [[p for p in itertools.permutations(range(1, 5)) if all(g[r][c] in (0, p[c]) for c in range(4))] for r in range(4)]",
+      "    n = 0",
+      "    for a in rows[0]:",
+      "        for b1 in rows[1]:",
+      "            if any(a[c] == b1[c] for c in range(4)) or {a[0], a[1], b1[0], b1[1]} != {1, 2, 3, 4} or {a[2], a[3], b1[2], b1[3]} != {1, 2, 3, 4}:",
+      "                continue",
+      "            for c2 in rows[2]:",
+      "                if any(c2[c] in (a[c], b1[c]) for c in range(4)):",
+      "                    continue",
+      "                for d in rows[3]:",
+      "                    if any(d[c] in (a[c], b1[c], c2[c]) for c in range(4)):",
+      "                        continue",
+      "                    if {c2[0], c2[1], d[0], d[1]} == {1, 2, 3, 4} and {c2[2], c2[3], d[2], d[3]} == {1, 2, 3, 4}:",
+      "                        n += 1",
+      "    return n",
+      "",
+      "",
+      "for b in [[[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]], [[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]], [[1, 2, 3, 4], [3, 4, 1, 2], [0, 0, 0, 0], [0, 0, 0, 0]]]:",
+      "    print(all_sol(b))"
+     ]
+    }
+   },
+   {
+    "text": "1 if the puzzle has a solution, else 0",
+    "misconception": "backtrack-stops-at-first",
+    "whyWrong": "The search does not stop at the first solution; it adds them up.",
+    "code": {
+     "python": [
+      "def ok(b, r, c, d):",
+      "    if d in b[r]:",
+      "        return False",
+      "    if any(b[i][c] == d for i in range(4)):",
+      "        return False",
+      "    br, bc = r // 2 * 2, c // 2 * 2",
+      "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+      "",
+      "",
+      "placed = 0",
+      "",
+      "",
+      "def solve(b):",
+      "    global placed",
+      "    for r in range(4):",
+      "        for c in range(4):",
+      "            if b[r][c] == 0:",
+      "                for d in range(1, 5):",
+      "                    if ok(b, r, c, d):",
+      "                        b[r][c] = d",
+      "                        placed += 1",
+      "                        if solve(b):",
+      "                            return True",
+      "                        b[r][c] = 0",
+      "                return False",
+      "    return True",
+      "",
+      "",
+      "def has(b):",
+      "    return int(solve([row[:] for row in b]))",
+      "",
+      "",
+      "for b in [[[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]], [[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]], [[1, 2, 3, 4], [3, 4, 1, 2], [0, 0, 0, 0], [0, 0, 0, 0]]]:",
+      "    print(has(b))"
+     ]
+    }
+   },
+   {
+    "text": "The number of empty cells",
+    "misconception": "concept-confusion",
+    "whyWrong": "It counts completed boards.",
+    "code": {
+     "python": [
+      "for b in [[[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]], [[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]], [[1, 2, 3, 4], [3, 4, 1, 2], [0, 0, 0, 0], [0, 0, 0, 0]]]:",
+      "    print(sum(row.count(0) for row in b))"
+     ]
+    }
+   },
+   {
+    "text": "The number of placements tried",
+    "misconception": "sudoku-backtrack-misread",
+    "whyWrong": "Only completed boards add 1.",
+    "code": {
+     "python": [
+      "def ok(b, r, c, d):",
+      "    if d in b[r]:",
+      "        return False",
+      "    if any(b[i][c] == d for i in range(4)):",
+      "        return False",
+      "    br, bc = r // 2 * 2, c // 2 * 2",
+      "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+      "",
+      "",
+      "placed = 0",
+      "",
+      "",
+      "def solve(b):",
+      "    global placed",
+      "    for r in range(4):",
+      "        for c in range(4):",
+      "            if b[r][c] == 0:",
+      "                for d in range(1, 5):",
+      "                    if ok(b, r, c, d):",
+      "                        b[r][c] = d",
+      "                        placed += 1",
+      "                        if solve(b):",
+      "                            return True",
+      "                        b[r][c] = 0",
+      "                return False",
+      "    return True",
+      "",
+      "",
+      "def tries(b):",
+      "    n = 0",
+      "    for r in range(4):",
+      "        for c in range(4):",
+      "            if b[r][c] == 0:",
+      "                for d in range(1, 5):",
+      "                    if ok(b, r, c, d):",
+      "                        b[r][c] = d",
+      "                        n += 1 + tries(b)",
+      "                        b[r][c] = 0",
+      "                return n",
+      "    return 0",
+      "",
+      "",
+      "for b in [[[1, 0, 0, 0], [0, 0, 3, 0], [0, 4, 0, 0], [0, 0, 0, 2]], [[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]], [[1, 2, 3, 4], [3, 4, 1, 2], [0, 0, 0, 0], [0, 0, 0, 0]]]:",
+      "    print(tries([row[:] for row in b]))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Remove the early return and backtracking counts every solution."
+ },
+ {
+  "id": "bms-032",
+  "subconcepts": [
+   "sudoku-validity"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "4 × 4 Sudoku (2 × 2 boxes, 0 = empty). Board rows 1200 / 0010 / 0142 / 0000. ok(r, c, d) is checked for (0, 2, 3), (0, 2, 4), (0, 2, 1) and (1, 0, 3). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "b = [[1, 2, 0, 0], [0, 0, 1, 0], [0, 1, 4, 2], [0, 0, 0, 0]]",
+     "print(*[int(ok(b, r, c, d)) for r, c, d in [(0, 2, 3), (0, 2, 4), (0, 2, 1), (1, 0, 3)]])"
+    ],
+    "lineTags": {
+     "6": "sudoku-validity"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int placed = 0;",
+     "",
+     "    static boolean ok(int[][] b, int r, int c, int d) {",
+     "        for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "        for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "        int br = r / 2 * 2, bc = c / 2 * 2;",
+     "        for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "        return true;",
+     "    }",
+     "",
+     "    static boolean solve(int[][] b) {",
+     "        for (int r = 0; r < 4; r++)",
+     "            for (int c = 0; c < 4; c++)",
+     "                if (b[r][c] == 0) {",
+     "                    for (int d = 1; d <= 4; d++)",
+     "                        if (ok(b, r, c, d)) {",
+     "                            b[r][c] = d;",
+     "                            placed++;",
+     "                            if (solve(b)) return true;",
+     "                            b[r][c] = 0;",
+     "                        }",
+     "                    return false;",
+     "                }",
+     "        return true;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] b = {{1, 2, 0, 0}, {0, 0, 1, 0}, {0, 1, 4, 2}, {0, 0, 0, 0}};",
+     "        StringBuilder o = new StringBuilder();",
+     "        o.append(o.length() > 0 ? \" \" : \"\").append(ok(b, 0, 2, 3) ? 1 : 0);",
+     "        o.append(o.length() > 0 ? \" \" : \"\").append(ok(b, 0, 2, 4) ? 1 : 0);",
+     "        o.append(o.length() > 0 ? \" \" : \"\").append(ok(b, 0, 2, 1) ? 1 : 0);",
+     "        o.append(o.length() > 0 ? \" \" : \"\").append(ok(b, 1, 0, 3) ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "sudoku-validity"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int placed = 0;",
+     "",
+     "bool ok(const std::vector<std::vector<int>>& b, int r, int c, int d) {",
+     "    for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "    for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "    int br = r / 2 * 2, bc = c / 2 * 2;",
+     "    for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "    return true;",
+     "}",
+     "",
+     "bool solve(std::vector<std::vector<int>>& b) {",
+     "    for (int r = 0; r < 4; r++)",
+     "        for (int c = 0; c < 4; c++)",
+     "            if (b[r][c] == 0) {",
+     "                for (int d = 1; d <= 4; d++)",
+     "                    if (ok(b, r, c, d)) {",
+     "                        b[r][c] = d;",
+     "                        placed++;",
+     "                        if (solve(b)) return true;",
+     "                        b[r][c] = 0;",
+     "                    }",
+     "                return false;",
+     "            }",
+     "    return true;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> b = {{1, 2, 0, 0}, {0, 0, 1, 0}, {0, 1, 4, 2}, {0, 0, 0, 0}};",
+     "    std::cout << ok(b, 0, 2, 3);",
+     "    std::cout << \" \" << ok(b, 0, 2, 4);",
+     "    std::cout << \" \" << ok(b, 0, 2, 1);",
+     "    std::cout << \" \" << ok(b, 1, 0, 3);",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "sudoku-validity"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 0 0 1",
+    "correct": true
+   },
+   {
+    "text": "1 1 0 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "4 is already in column 2 (row 2), so (0, 2, 4) fails."
+   },
+   {
+    "text": "1 0 1 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "1 is already in row 0."
+   },
+   {
+    "text": "0 0 0 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "3 appears nowhere in row 0, column 2 or the top-right box."
+   }
+  ],
+  "explanation": "Row, column and box must all be free: 1 0 0 1."
+ },
+ {
+  "id": "bms-033",
+  "subconcepts": [
+   "maze-direction-order"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "Rat in the 3 × 3 maze 110 / 111 / 011 (1 = open), moves Down then Right. The program prints the number of paths and the first one. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def paths(g, order='DR'):",
+     "    n = len(g)",
+     "    out = []",
+     "    step = {'D': (1, 0), 'R': (0, 1)}",
+     "",
+     "    def go(r, c, p):",
+     "        if r == n - 1 and c == n - 1:",
+     "            out.append(p)",
+     "            return",
+     "        for ch in order:",
+     "            nr, nc = r + step[ch][0], c + step[ch][1]",
+     "            if nr < n and nc < n and g[nr][nc]:",
+     "                go(nr, nc, p + ch)",
+     "",
+     "    if g[0][0]:",
+     "        go(0, 0, '')",
+     "    return out",
+     "",
+     "",
+     "p = paths([[1, 1, 0], [1, 1, 1], [0, 1, 1]], 'DR')",
+     "print(len(p), p[0] if p else '-')"
+    ],
+    "lineTags": {
+     "7": "maze-direction-order"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static List<String> out;",
+     "    static int[][] g;",
+     "",
+     "    static void go(int r, int c, String p, String order) {",
+     "        int n = g.length;",
+     "        if (r == n - 1 && c == n - 1) { out.add(p); return; }",
+     "        for (char ch : order.toCharArray()) {",
+     "            int nr = r + (ch == 'D' ? 1 : 0), nc = c + (ch == 'R' ? 1 : 0);",
+     "            if (nr < n && nc < n && g[nr][nc] == 1) go(nr, nc, p + ch, order);",
+     "        }",
+     "    }",
+     "",
+     "    static List<String> paths(int[][] grid, String order) {",
+     "        g = grid;",
+     "        out = new ArrayList<>();",
+     "        if (g[0][0] == 1) go(0, 0, \"\", order);",
+     "        return out;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        List<String> p = paths(new int[][] {{1, 1, 0}, {1, 1, 1}, {0, 1, 1}}, \"DR\");",
+     "        System.out.println(p.size() + \" \" + (p.isEmpty() ? \"-\" : p.get(0)));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "maze-direction-order"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::vector<std::string> out;",
+     "std::vector<std::vector<int>> g;",
+     "",
+     "void go(int r, int c, const std::string& p, const std::string& order) {",
+     "    int n = (int) g.size();",
+     "    if (r == n - 1 && c == n - 1) { out.push_back(p); return; }",
+     "    for (char ch : order) {",
+     "        int nr = r + (ch == 'D' ? 1 : 0), nc = c + (ch == 'R' ? 1 : 0);",
+     "        if (nr < n && nc < n && g[nr][nc] == 1) go(nr, nc, p + ch, order);",
+     "    }",
+     "}",
+     "",
+     "std::vector<std::string> paths(const std::vector<std::vector<int>>& grid, const std::string& order) {",
+     "    g = grid;",
+     "    out.clear();",
+     "    if (g[0][0] == 1) go(0, 0, \"\", order);",
+     "    return out;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::string> p = paths({{1, 1, 0}, {1, 1, 1}, {0, 1, 1}}, \"DR\");",
+     "    std::cout << p.size() << \" \" << (p.empty() ? std::string(\"-\") : p[0]) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "maze-direction-order"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 DRDR",
+    "correct": true
+   },
+   {
+    "text": "4 RDDR",
+    "misconception": "maze-order-ignored",
+    "whyWrong": "Down is tried first: DRDR comes first."
+   },
+   {
+    "text": "6 DRDR",
+    "misconception": "concept-confusion",
+    "whyWrong": "Two cells are walls, removing two of the six open-grid paths."
+   },
+   {
+    "text": "2 DRDR",
+    "misconception": "backtrack-stops-at-first",
+    "whyWrong": "All four remaining paths are counted."
+   }
+  ],
+  "explanation": "Walls prune paths; order picks the first: 4 DRDR."
+ },
+ {
+  "id": "bms-034",
+  "subconcepts": [
+   "sudoku-backtrack"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "4 × 4 Sudoku (2 × 2 boxes, 0 = empty). Puzzle 0040 / 1000 / 0200 / 0003 is solved by backtracking. The program prints success, the first and last rows and the number of placements. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def ok(b, r, c, d):",
+     "    if d in b[r]:",
+     "        return False",
+     "    if any(b[i][c] == d for i in range(4)):",
+     "        return False",
+     "    br, bc = r // 2 * 2, c // 2 * 2",
+     "    return all(b[i][j] != d for i in range(br, br + 2) for j in range(bc, bc + 2))",
+     "",
+     "",
+     "placed = 0",
+     "",
+     "",
+     "def solve(b):",
+     "    global placed",
+     "    for r in range(4):",
+     "        for c in range(4):",
+     "            if b[r][c] == 0:",
+     "                for d in range(1, 5):",
+     "                    if ok(b, r, c, d):",
+     "                        b[r][c] = d",
+     "                        placed += 1",
+     "                        if solve(b):",
+     "                            return True",
+     "                        b[r][c] = 0",
+     "                return False",
+     "    return True",
+     "",
+     "",
+     "b = [[0, 0, 4, 0], [1, 0, 0, 0], [0, 2, 0, 0], [0, 0, 0, 3]]",
+     "print(solve(b), ''.join(map(str, b[0])), ''.join(map(str, b[3])), placed)"
+    ],
+    "lineTags": {
+     "6": "sudoku-validity"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int placed = 0;",
+     "",
+     "    static boolean ok(int[][] b, int r, int c, int d) {",
+     "        for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "        for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "        int br = r / 2 * 2, bc = c / 2 * 2;",
+     "        for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "        return true;",
+     "    }",
+     "",
+     "    static boolean solve(int[][] b) {",
+     "        for (int r = 0; r < 4; r++)",
+     "            for (int c = 0; c < 4; c++)",
+     "                if (b[r][c] == 0) {",
+     "                    for (int d = 1; d <= 4; d++)",
+     "                        if (ok(b, r, c, d)) {",
+     "                            b[r][c] = d;",
+     "                            placed++;",
+     "                            if (solve(b)) return true;",
+     "                            b[r][c] = 0;",
+     "                        }",
+     "                    return false;",
+     "                }",
+     "        return true;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int[][] b = {{0, 0, 4, 0}, {1, 0, 0, 0}, {0, 2, 0, 0}, {0, 0, 0, 3}};",
+     "        boolean s = solve(b);",
+     "        StringBuilder r0 = new StringBuilder(), r3 = new StringBuilder();",
+     "        for (int j = 0; j < 4; j++) { r0.append(b[0][j]); r3.append(b[3][j]); }",
+     "        System.out.println((s ? \"True\" : \"False\") + \" \" + r0 + \" \" + r3 + \" \" + placed);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "sudoku-validity"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int placed = 0;",
+     "",
+     "bool ok(const std::vector<std::vector<int>>& b, int r, int c, int d) {",
+     "    for (int j = 0; j < 4; j++) if (b[r][j] == d) return false;",
+     "    for (int i = 0; i < 4; i++) if (b[i][c] == d) return false;",
+     "    int br = r / 2 * 2, bc = c / 2 * 2;",
+     "    for (int i = br; i < br + 2; i++) for (int j = bc; j < bc + 2; j++) if (b[i][j] == d) return false;",
+     "    return true;",
+     "}",
+     "",
+     "bool solve(std::vector<std::vector<int>>& b) {",
+     "    for (int r = 0; r < 4; r++)",
+     "        for (int c = 0; c < 4; c++)",
+     "            if (b[r][c] == 0) {",
+     "                for (int d = 1; d <= 4; d++)",
+     "                    if (ok(b, r, c, d)) {",
+     "                        b[r][c] = d;",
+     "                        placed++;",
+     "                        if (solve(b)) return true;",
+     "                        b[r][c] = 0;",
+     "                    }",
+     "                return false;",
+     "            }",
+     "    return true;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<std::vector<int>> b = {{0, 0, 4, 0}, {1, 0, 0, 0}, {0, 2, 0, 0}, {0, 0, 0, 3}};",
+     "    bool s = solve(b);",
+     "    std::string r0, r3;",
+     "    for (int j = 0; j < 4; j++) { r0 += std::to_string(b[0][j]); r3 += std::to_string(b[3][j]); }",
+     "    std::cout << (s ? \"True\" : \"False\") << \" \" << r0 << \" \" << r3 << \" \" << placed << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "sudoku-validity"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "True 2341 4123 13",
+    "correct": true
+   },
+   {
+    "text": "True 2341 4123 9",
+    "misconception": "sudoku-backtrack-misread",
+    "whyWrong": "Placements include the guesses that were later undone: 13."
+   },
+   {
+    "text": "True 1234 4123 13",
+    "misconception": "sudoku-backtrack-misread",
+    "whyWrong": "Row 0 must keep its given 4 in column 2."
+   },
+   {
+    "text": "False 0040 0003 13",
+    "misconception": "backtrack-stops-at-first",
+    "whyWrong": "The puzzle is solvable."
+   }
+  ],
+  "explanation": "True 2341 4123 13."
+ },
+ {
+  "id": "bms-035",
+  "subconcepts": [
+   "maze-visited"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "Simple paths (no cell twice) from corner to corner, moving in four directions, are counted for open 2 × 2 and 3 × 3 grids. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def count(n):",
+     "    vis = [[False] * n for _ in range(n)]",
+     "",
+     "    def go(r, c):",
+     "        if r == n - 1 and c == n - 1:",
+     "            return 1",
+     "        vis[r][c] = True",
+     "        t = 0",
+     "        for dr, dc in ((1, 0), (0, 1), (-1, 0), (0, -1)):",
+     "            nr, nc = r + dr, c + dc",
+     "            if 0 <= nr < n and 0 <= nc < n and not vis[nr][nc]:",
+     "                t += go(nr, nc)",
+     "        vis[r][c] = False",
+     "        return t",
+     "",
+     "    return go(0, 0)",
+     "",
+     "",
+     "print(count(2), count(3))"
+    ],
+    "lineTags": {
+     "7": "maze-visited"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static boolean[][] vis;",
+     "    static int n;",
+     "",
+     "    static int go(int r, int c) {",
+     "        if (r == n - 1 && c == n - 1) return 1;",
+     "        vis[r][c] = true;",
+     "        int t = 0;",
+     "        int[][] d = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};",
+     "        for (int[] s : d) {",
+     "            int nr = r + s[0], nc = c + s[1];",
+     "            if (nr >= 0 && nr < n && nc >= 0 && nc < n && !vis[nr][nc]) t += go(nr, nc);",
+     "        }",
+     "        vis[r][c] = false;",
+     "        return t;",
+     "    }",
+     "",
+     "    static int count(int size) {",
+     "        n = size;",
+     "        vis = new boolean[n][n];",
+     "        return go(0, 0);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(count(2) + \" \" + count(3));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "maze-visited"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 12",
+    "correct": true
+   },
+   {
+    "text": "2 6",
+    "misconception": "concept-confusion",
+    "whyWrong": "Four directions allow detours: the 3 × 3 grid has 12 simple paths."
+   },
+   {
+    "text": "2 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "Unmarking lets later paths reuse cells, finding all 12."
+   },
+   {
+    "text": "4 24",
+    "misconception": "concept-confusion",
+    "whyWrong": "A 2 × 2 grid has only two simple paths from corner to corner."
+   }
+  ],
+  "explanation": "Detours multiply paths once Up and Left are allowed: 2 12."
+ },
+ {
+  "id": "bms-036",
+  "subconcepts": [
+   "maze-direction-order"
+  ],
+  "type": "complexity",
+  "difficulty": "easy",
+  "stem": "How many Down/Right paths cross an open n × n grid, and how long does enumerating them by backtracking take?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "C(2n − 2, n − 1) paths, so enumeration takes time proportional to that number (exponential in n)",
+    "correct": true
+   },
+   {
+    "text": "n² paths, O(n²) time",
+    "misconception": "concept-confusion",
+    "whyWrong": "That counts cells."
+   },
+   {
+    "text": "2n − 2 paths",
+    "misconception": "concept-confusion",
+    "whyWrong": "That is the length of one path."
+   },
+   {
+    "text": "n! paths",
+    "misconception": "concept-confusion",
+    "whyWrong": "The count is a binomial coefficient."
+   }
+  ],
+  "explanation": "Counting alone can be done by DP in O(n²)."
+ },
+ {
+  "id": "bms-037",
+  "subconcepts": [
+   "sudoku-backtrack"
+  ],
+  "type": "complexity",
+  "difficulty": "medium",
+  "stem": "Why is a plain Sudoku backtracking solver exponential in the worst case?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Each empty cell can branch into up to 9 digits, so e empty cells give up to 9^e branches; pruning with ok() cuts most of them in practice",
+    "correct": true
+   },
+   {
+    "text": "Because ok() is exponential",
+    "misconception": "concept-confusion",
+    "whyWrong": "ok() checks a row, column and box: O(1) for a fixed board size."
+   },
+   {
+    "text": "It is polynomial: each cell is filled once",
+    "misconception": "sudoku-backtrack-misread",
+    "whyWrong": "Cells are filled and undone many times."
+   },
+   {
+    "text": "Because recursion uses a stack",
+    "misconception": "concept-confusion",
+    "whyWrong": "Stack depth is at most e."
+   }
+  ],
+  "explanation": "Choosing the cell with the fewest candidates first prunes much more."
+ },
+ {
+  "id": "bms-038",
+  "subconcepts": [
+   "maze-visited"
+  ],
+  "type": "complexity",
+  "difficulty": "exam_plus",
+  "stem": "To find the SHORTEST route through a maze of n cells, which method is better than backtracking, and what does it cost?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Breadth-first search, O(n) time (each cell enqueued once), versus backtracking that may explore exponentially many paths",
+    "correct": true
+   },
+   {
+    "text": "Backtracking, because it tries everything",
+    "misconception": "backtrack-stops-at-first",
+    "whyWrong": "Trying everything is exactly what makes it slow."
+   },
+   {
+    "text": "Depth-first search with a visited set gives shortest paths",
+    "misconception": "maze-visited-skipped",
+    "whyWrong": "DFS finds A path, not necessarily the shortest."
+   },
+   {
+    "text": "Sorting the cells",
+    "misconception": "concept-confusion",
+    "whyWrong": "Sorting does not find routes."
+   }
+  ],
+  "explanation": "Backtracking suits enumeration; BFS suits shortest distance."
+ },
+ {
+  "id": "bms-039",
+  "subconcepts": [
+   "sudoku-backtrack"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "In backtracking, what are the three steps at each choice point?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Choose an option that is still valid, recurse to solve the rest, and undo the choice if the recursion fails (or after it, when enumerating)",
+    "correct": true
+   },
+   {
+    "text": "Choose, recurse, stop",
+    "misconception": "backtrack-stops-at-first",
+    "whyWrong": "Stopping at the first failure gives up too soon."
+   },
+   {
+    "text": "Try every option without checking validity",
+    "misconception": "concept-confusion",
+    "whyWrong": "Validity checks are what prune the search."
+   },
+   {
+    "text": "Choose and keep the choice forever",
+    "misconception": "sudoku-backtrack-misread",
+    "whyWrong": "Without undoing, later options see a corrupted state."
+   }
+  ],
+  "explanation": "Choose · explore · unchoose."
+ },
+ {
+  "id": "bms-040",
+  "subconcepts": [
+   "maze-visited",
+   "maze-direction-order"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "A rat may move in all four directions. Which statement is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Without marking visited cells the search can loop forever; with marking (and unmarking on return) it enumerates simple paths, and direction order only changes which path is found first",
+    "correct": true
+   },
+   {
+    "text": "Marking is unnecessary with four directions",
+    "misconception": "maze-visited-skipped",
+    "whyWrong": "A rat could step back and forth forever."
+   },
+   {
+    "text": "Direction order changes how many paths exist",
+    "misconception": "maze-order-ignored",
+    "whyWrong": "It only changes the order of discovery."
+   },
+   {
+    "text": "Marked cells must stay marked after returning",
+    "misconception": "concept-confusion",
+    "whyWrong": "Then later paths could not reuse those cells."
+   }
+  ],
+  "explanation": "Only monotone (Down/Right) mazes are cycle-free without marks."
+ },
+ {
+  "id": "bms-041",
+  "subconcepts": [
+   "sudoku-validity"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "In a 9 × 9 Sudoku, which cells must be checked before placing d at (r, c)?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Row r, column c, and the 3 × 3 box starting at (r // 3 · 3, c // 3 · 3)",
+    "correct": true
+   },
+   {
+    "text": "Only row r and column c",
+    "misconception": "sudoku-box-skipped",
+    "whyWrong": "The box rule is part of Sudoku."
+   },
+   {
+    "text": "The box starting at (r // 3, c // 3)",
+    "misconception": "sudoku-box-index-wrong",
+    "whyWrong": "That is the box NUMBER; multiply by 3 for its first cell."
+   },
+   {
+    "text": "The whole board",
+    "misconception": "concept-confusion",
+    "whyWrong": "Only cells sharing a row, column or box matter."
+   }
+  ],
+  "explanation": "20 other cells constrain each cell (8 + 8 + 4)."
+ }
+]
