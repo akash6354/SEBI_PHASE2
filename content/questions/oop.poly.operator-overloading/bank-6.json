@@ -1,0 +1,386 @@
+[
+ {
+  "id": "opo-045",
+  "subconcepts": [
+   "cpp-operator-overload",
+   "java-no-operator-overload"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "V supports scaling (C++ operator*(int), Java times(int)) and addition. The program prints a * 2 + b and a + b * 3 for a = (1, 2), b = (3, 1). What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <map>",
+     "#include <set>",
+     "#include <string>",
+     "",
+     "struct V {",
+     "    int x, y;",
+     "    V operator+(const V& o) const { return {x + o.x, y + o.y}; }",
+     "    V operator*(int k) const { return {x * k, y * k}; }",
+     "    bool operator==(const V& o) const { return x == o.x && y == o.y; }",
+     "};",
+     "std::ostream& operator<<(std::ostream& os, const V& v) { return os << \"(\" << v.x << \", \" << v.y << \")\"; }",
+     "",
+     "int main() {",
+     "    V a{1, 2}, b{3, 1};",
+     "    std::cout << a * 2 + b << \" \" << a + b * 3 << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "cpp-operator-overload"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class V {",
+     "        final int x, y;",
+     "        V(int x, int y) { this.x = x; this.y = y; }",
+     "        V plus(V o) { return new V(x + o.x, y + o.y); }",
+     "        V times(int k) { return new V(x * k, y * k); }",
+     "        @Override public boolean equals(Object o) { return o instanceof V && ((V) o).x == x && ((V) o).y == y; }",
+     "        @Override public int hashCode() { return 31 * x + y; }",
+     "        @Override public String toString() { return \"(\" + x + \", \" + y + \")\"; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        V a = new V(1, 2), b = new V(3, 1);",
+     "        System.out.println(a.times(2).plus(b) + \" \" + a.plus(b.times(3)));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "java-no-operator-overload"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "(5, 5) (10, 5)",
+    "correct": true
+   },
+   {
+    "text": "(8, 6) (12, 9)",
+    "misconception": "operator-not-called",
+    "whyWrong": "* binds tighter than +, so a * 2 + b is (a * 2) + b, not (a + b) * 2."
+   },
+   {
+    "text": "(2, 4) (9, 3)",
+    "misconception": "operator-not-called",
+    "whyWrong": "The additions must be applied as well."
+   },
+   {
+    "text": "(5, 5) (12, 9)",
+    "misconception": "operator-not-called",
+    "whyWrong": "a + b * 3 multiplies b first: (1 + 9, 2 + 3)."
+   }
+  ],
+  "explanation": "Overloaded operators keep the built-in precedence: (5, 5) (10, 5)."
+ },
+ {
+  "id": "opo-046",
+  "subconcepts": [
+   "cpp-operator-overload",
+   "java-no-operator-overload"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "V objects are stored in a set (C++ std::set needs operator<; Java HashSet uses equals and hashCode). Three adds include a duplicate value. What is the size and is (1, 2) found?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <map>",
+     "#include <set>",
+     "#include <string>",
+     "",
+     "struct V {",
+     "    int x, y;",
+     "    V operator+(const V& o) const { return {x + o.x, y + o.y}; }",
+     "    V operator*(int k) const { return {x * k, y * k}; }",
+     "    bool operator==(const V& o) const { return x == o.x && y == o.y; }",
+     "    bool operator<(const V& o) const { return x != o.x ? x < o.x : y < o.y; }",
+     "};",
+     "std::ostream& operator<<(std::ostream& os, const V& v) { return os << \"(\" << v.x << \", \" << v.y << \")\"; }",
+     "",
+     "int main() {",
+     "    std::set<V> s;",
+     "    s.insert({1, 2});",
+     "    s.insert({3, 4});",
+     "    s.insert({1, 2});",
+     "    std::cout << s.size() << \" \" << s.count({1, 2}) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "cpp-operator-overload"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class V {",
+     "        final int x, y;",
+     "        V(int x, int y) { this.x = x; this.y = y; }",
+     "        V plus(V o) { return new V(x + o.x, y + o.y); }",
+     "        V times(int k) { return new V(x * k, y * k); }",
+     "        @Override public boolean equals(Object o) { return o instanceof V && ((V) o).x == x && ((V) o).y == y; }",
+     "        @Override public int hashCode() { return 31 * x + y; }",
+     "        @Override public String toString() { return \"(\" + x + \", \" + y + \")\"; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        Set<V> s = new HashSet<>();",
+     "        s.add(new V(1, 2));",
+     "        s.add(new V(3, 4));",
+     "        s.add(new V(1, 2));",
+     "        System.out.println(s.size() + \" \" + (s.contains(new V(1, 2)) ? 1 : 0));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "java-no-operator-overload"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 1",
+    "correct": true
+   },
+   {
+    "text": "3 1",
+    "misconception": "eq-identity-default",
+    "whyWrong": "The containers use VALUE comparison (operator< / equals + hashCode), so the second (1, 2) is a duplicate."
+   },
+   {
+    "text": "2 0",
+    "misconception": "eq-identity-default",
+    "whyWrong": "A different object with the same value is found by value."
+   },
+   {
+    "text": "3 0",
+    "misconception": "eq-identity-default",
+    "whyWrong": "Both the size and the lookup use value comparison."
+   }
+  ],
+  "explanation": "Containers rely on the overloaded comparison, not identity: 2 1."
+ },
+ {
+  "id": "opo-047",
+  "subconcepts": [
+   "java-no-operator-overload"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Java: + is built in only for numbers and String. What does the program print?",
+  "variants": {
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class V {",
+     "        final int x, y;",
+     "        V(int x, int y) { this.x = x; this.y = y; }",
+     "        V plus(V o) { return new V(x + o.x, y + o.y); }",
+     "        V times(int k) { return new V(x * k, y * k); }",
+     "        @Override public boolean equals(Object o) { return o instanceof V && ((V) o).x == x && ((V) o).y == y; }",
+     "        @Override public int hashCode() { return 31 * x + y; }",
+     "        @Override public String toString() { return \"(\" + x + \", \" + y + \")\"; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        V a = new V(1, 2);",
+     "        System.out.println(\"v=\" + a + \" \" + (1 + 2) + \"\" + 1 + 2);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "16": "java-no-operator-overload"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "v=(1, 2) 312",
+    "correct": true
+   },
+   {
+    "text": "v=(1, 2) 33",
+    "misconception": "java-operator-overload",
+    "whyWrong": "(1 + 2) is computed as 3 inside the parentheses, but the 1 and 2 after the empty string are appended as text: 312."
+   },
+   {
+    "text": "v=V@1 312",
+    "misconception": "java-operator-overload",
+    "whyWrong": "String + object calls toString(), which V overrides."
+   },
+   {
+    "text": "v=(1, 2) 6",
+    "misconception": "java-operator-overload",
+    "whyWrong": "Left to right, the string is built first, so 1 and 2 are appended as text."
+   }
+  ],
+  "explanation": "String + calls toString(); evaluation is left to right: v=(1, 2) 312."
+ },
+ {
+  "id": "opo-048",
+  "subconcepts": [
+   "cpp-operator-overload"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "C++: V has a member operator[] returning a reference to x (index 0) or y (index 1), and a const version. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <map>",
+     "#include <set>",
+     "#include <string>",
+     "",
+     "struct V {",
+     "    int x, y;",
+     "    int& operator[](int i) { return i == 0 ? x : y; }",
+     "    int operator[](int i) const { return i == 0 ? x : y; }",
+     "};",
+     "std::ostream& operator<<(std::ostream& os, const V& v) { return os << \"(\" << v.x << \", \" << v.y << \")\"; }",
+     "",
+     "int main() {",
+     "    V v{1, 2};",
+     "    v[0] = 7;",
+     "    v[1] += v[0];",
+     "    const V& c = v;",
+     "    std::cout << c[0] << \" \" << c[1] << \" \" << v << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "cpp-operator-overload"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "7 9 (7, 9)",
+    "correct": true
+   },
+   {
+    "text": "1 2 (1, 2)",
+    "misconception": "operator-not-called",
+    "whyWrong": "operator[] returns a REFERENCE, so v[0] = 7 writes into x."
+   },
+   {
+    "text": "7 2 (7, 2)",
+    "misconception": "operator-not-called",
+    "whyWrong": "v[1] += v[0] adds 7 to y: 9."
+   },
+   {
+    "text": "7 9 (1, 2)",
+    "misconception": "operator-not-called",
+    "whyWrong": "The stream shows the same changed object."
+   }
+  ],
+  "explanation": "Returning T& from operator[] makes it assignable: 7 9 (7, 9)."
+ },
+ {
+  "id": "opo-049",
+  "subconcepts": [
+   "java-no-operator-overload",
+   "cpp-operator-overload"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Equal V objects are used as map keys (C++ std::map with operator<; Java HashMap with equals/hashCode). A second put with an equal key replaces the value. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <map>",
+     "#include <set>",
+     "#include <string>",
+     "",
+     "struct V {",
+     "    int x, y;",
+     "    V operator+(const V& o) const { return {x + o.x, y + o.y}; }",
+     "    V operator*(int k) const { return {x * k, y * k}; }",
+     "    bool operator==(const V& o) const { return x == o.x && y == o.y; }",
+     "    bool operator<(const V& o) const { return x != o.x ? x < o.x : y < o.y; }",
+     "};",
+     "std::ostream& operator<<(std::ostream& os, const V& v) { return os << \"(\" << v.x << \", \" << v.y << \")\"; }",
+     "",
+     "int main() {",
+     "    std::map<V, std::string> m;",
+     "    m[V{1, 2}] = \"a\";",
+     "    m[V{1, 2}] = \"b\";",
+     "    m[V{2, 1}] = \"c\";",
+     "    std::cout << m.size() << \" \" << m[V{1, 2}] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "cpp-operator-overload"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class V {",
+     "        final int x, y;",
+     "        V(int x, int y) { this.x = x; this.y = y; }",
+     "        V plus(V o) { return new V(x + o.x, y + o.y); }",
+     "        V times(int k) { return new V(x * k, y * k); }",
+     "        @Override public boolean equals(Object o) { return o instanceof V && ((V) o).x == x && ((V) o).y == y; }",
+     "        @Override public int hashCode() { return 31 * x + y; }",
+     "        @Override public String toString() { return \"(\" + x + \", \" + y + \")\"; }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        Map<V, String> m = new HashMap<>();",
+     "        m.put(new V(1, 2), \"a\");",
+     "        m.put(new V(1, 2), \"b\");",
+     "        m.put(new V(2, 1), \"c\");",
+     "        System.out.println(m.size() + \" \" + m.get(new V(1, 2)));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "java-no-operator-overload"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 b",
+    "correct": true
+   },
+   {
+    "text": "3 b",
+    "misconception": "eq-identity-default",
+    "whyWrong": "The second (1, 2) is the SAME key by value, so it replaces a."
+   },
+   {
+    "text": "2 a",
+    "misconception": "eq-identity-default",
+    "whyWrong": "The later put replaces the value."
+   },
+   {
+    "text": "1 c",
+    "misconception": "eq-identity-default",
+    "whyWrong": "(2, 1) differs from (1, 2)."
+   }
+  ],
+  "explanation": "Value-equal keys collapse into one entry: 2 b."
+ }
+]
