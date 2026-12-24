@@ -1,0 +1,2666 @@
+[
+ {
+  "id": "tsl-018",
+  "subconcepts": [
+   "object-slicing",
+   "avoid-slicing-reference"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "C++: one Derived object d is reached four ways: copied into a Base, bound to a const Base&, pointed to by a Base*, and copied again from *p. kind() is virtual. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    Base b = d;",
+     "    const Base& r = d;",
+     "    Base* p = &d;",
+     "    Base c = *p;",
+     "    std::cout << b.kind() << \" \" << r.kind() << \" \" << p->kind() << \" \" << c.kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "object-slicing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "base derived derived base",
+    "correct": true
+   },
+   {
+    "text": "derived derived derived derived",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Copying into a Base object keeps only the Base part, so b and c are real Base objects."
+   },
+   {
+    "text": "base base base base",
+    "misconception": "reference-slices",
+    "whyWrong": "References and pointers do not copy: r and p still reach the Derived object."
+   },
+   {
+    "text": "base derived derived derived",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Base c = *p also copies, so it slices too."
+   }
+  ],
+  "explanation": "Copies slice; references and pointers do not: base derived derived base."
+ },
+ {
+  "id": "tsl-019",
+  "subconcepts": [
+   "slicing-by-value-param"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "C++: show() takes its parameter BY VALUE and is called with a Derived. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "void show(Base x) { std::cout << x.kind() << \" \"; }",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    show(d);",
+     "    std::cout << d.kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "slicing-by-value-param"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "base derived",
+    "correct": true
+   },
+   {
+    "text": "derived derived",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "The parameter x is a NEW Base object copied from d's Base part."
+   },
+   {
+    "text": "base base",
+    "misconception": "concept-confusion",
+    "whyWrong": "d itself is untouched and still a Derived."
+   },
+   {
+    "text": "derived base",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "The sliced copy answers base; d answers derived."
+   }
+  ],
+  "explanation": "A by-value Base parameter slices: base derived."
+ },
+ {
+  "id": "tsl-020",
+  "subconcepts": [
+   "object-slicing"
+  ],
+  "type": "trace",
+  "difficulty": "medium",
+  "stem": "C++: a and b are Derived objects; ra is a Base& bound to a; then ra = b is executed. What does the program print (a.b, a.d)?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Derived a, b;",
+     "    a.b = 1;",
+     "    a.d = 1;",
+     "    b.b = 2;",
+     "    b.d = 5;",
+     "    Base& ra = a;",
+     "    ra = b;",
+     "    std::cout << a.b << \" \" << a.d << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "object-slicing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 1",
+    "correct": true
+   },
+   {
+    "text": "2 2",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "ra = b calls Base's assignment operator, which copies only the Base part."
+   },
+   {
+    "text": "1 1",
+    "misconception": "reference-slices",
+    "whyWrong": "ra refers to a, so a's Base part IS overwritten."
+   },
+   {
+    "text": "1 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "Only the inherited member b changes."
+   }
+  ],
+  "explanation": "Assignment through a base reference is a partial (sliced) assignment: 2 1."
+ },
+ {
+  "id": "tsl-021",
+  "subconcepts": [
+   "object-slicing"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "C++: a Derived is stored in a std::vector<Base>, then the stored element is changed. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    std::vector<Base> v;",
+     "    v.push_back(d);",
+     "    v[0].b = 9;",
+     "    std::cout << d.b << \" \" << v[0].b << \" \" << v[0].kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "19": "object-slicing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 9 base",
+    "correct": true
+   },
+   {
+    "text": "9 9 derived",
+    "misconception": "container-keeps-derived",
+    "whyWrong": "The vector holds its own sliced COPY: changing it does not touch d, and it is a Base."
+   },
+   {
+    "text": "1 9 derived",
+    "misconception": "container-keeps-derived",
+    "whyWrong": "A vector<Base> stores Base objects; the Derived part is gone."
+   },
+   {
+    "text": "9 9 base",
+    "misconception": "reference-slices",
+    "whyWrong": "d is a separate object from v[0]."
+   }
+  ],
+  "explanation": "Containers of base objects store sliced copies: 1 9 base."
+ },
+ {
+  "id": "tsl-022",
+  "subconcepts": [
+   "object-slicing",
+   "avoid-slicing-reference"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "C++: copyOut returns a Base BY VALUE, viewOut returns a const Base&; both are given the same Derived. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "Base copyOut(const Derived& d) { return d; }",
+     "const Base& viewOut(const Derived& d) { return d; }",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    std::cout << copyOut(d).kind() << \" \" << viewOut(d).kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "object-slicing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "base derived",
+    "correct": true
+   },
+   {
+    "text": "derived derived",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Returning a Base by value copies the Base part into a new object: it is sliced."
+   },
+   {
+    "text": "base base",
+    "misconception": "reference-slices",
+    "whyWrong": "viewOut returns a reference to the caller's d, which is still a Derived."
+   },
+   {
+    "text": "derived base",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "It is the by-value return that slices."
+   }
+  ],
+  "explanation": "Return types slice just like parameters: base derived."
+ },
+ {
+  "id": "tsl-023",
+  "subconcepts": [
+   "slicing-by-value-param",
+   "avoid-slicing-reference"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "C++: show(d) should report the real type, printing derived, but prints base. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "void show(Base x) { std::cout << x.kind() << std::endl; }",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    show(d);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "object-slicing"
+    },
+    "bugLine": 15
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "derived",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "void show(const Base& x) { std::cout << x.kind() << std::endl; }",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    show(d);",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "show takes its parameter by value, so the Derived argument is sliced into a Base copy; it must take const Base&",
+    "correct": true
+   },
+   {
+    "text": "kind() must also be virtual in Derived",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "It is already an override; the copy is the problem."
+   },
+   {
+    "text": "d must be declared as Base",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "That would slice too."
+   },
+   {
+    "text": "show must be a member of Derived",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "A free function with a reference parameter works fine."
+   }
+  ],
+  "explanation": "Pass polymorphic objects by reference or pointer."
+ },
+ {
+  "id": "tsl-024",
+  "subconcepts": [
+   "avoid-slicing-reference"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "C++: pick(d) should hand back d itself, so the program should print derived, but prints base. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "Base pick(const Derived& d) { return d; }",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    std::cout << pick(d).kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "object-slicing"
+    },
+    "bugLine": 15
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "derived",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "const Base& pick(const Derived& d) { return d; }",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    std::cout << pick(d).kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "pick returns a Base BY VALUE, so the returned object is a sliced copy; return const Base& to hand back the original",
+    "correct": true
+   },
+   {
+    "text": "d must be passed by value",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "That would make a copy too."
+   },
+   {
+    "text": "kind() must be called on d directly",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "The point is to use the returned object."
+   },
+   {
+    "text": "Base needs a virtual copy constructor",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "C++ has no virtual constructors; the return type is the problem."
+   }
+  ],
+  "explanation": "Returning a base type by value slices, exactly like passing one."
+ },
+ {
+  "id": "tsl-025",
+  "subconcepts": [
+   "object-slicing",
+   "avoid-slicing-reference"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "C++: describe(p) should report the object's dynamic type, printing derived, but prints base. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "std::string describe(const Base* p) {",
+     "    Base view = *p;",
+     "    return view.kind();",
+     "}",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    Base* p = &d;",
+     "    std::cout << describe(p) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "avoid-slicing-reference"
+    },
+    "bugLine": 16
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "derived",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "std::string describe(const Base* p) {",
+     "    const Base& view = *p;",
+     "    return view.kind();",
+     "}",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    Base* p = &d;",
+     "    std::cout << describe(p) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Base view = *p makes a Base COPY of the pointed-to object (slicing it); a reference const Base& view = *p keeps the original",
+    "correct": true
+   },
+   {
+    "text": "p must be a Derived*",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "A Base* can point to a Derived; the copy is the problem."
+   },
+   {
+    "text": "kind() must not be const",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Constness does not affect dispatch here."
+   },
+   {
+    "text": "*p must be dereferenced twice",
+    "misconception": "reference-slices",
+    "whyWrong": "One dereference is right; the result must not be copied."
+   }
+  ],
+  "explanation": "Dereferencing is fine; copying the result is what slices."
+ },
+ {
+  "id": "tsl-026",
+  "subconcepts": [
+   "object-slicing",
+   "avoid-slicing-reference"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "C++: the loop over a vector of Derived should print derived derived, but prints base base. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    std::vector<Derived> items(2);",
+     "    for (Base s : items) std::cout << s.kind() << \" \";",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "17": "object-slicing"
+    },
+    "bugLine": 18
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "derived derived",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    std::vector<Derived> items(2);",
+     "    for (const Base& s : items) std::cout << s.kind() << \" \";",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The loop variable is a Base by value, so each element is copied and sliced; it should be const Base& (or const auto&)",
+    "correct": true
+   },
+   {
+    "text": "The vector must hold Base objects",
+    "misconception": "container-keeps-derived",
+    "whyWrong": "That would slice already at insertion."
+   },
+   {
+    "text": "Range-for cannot be used with class types",
+    "misconception": "concept-confusion",
+    "whyWrong": "It can; only the variable's type matters."
+   },
+   {
+    "text": "kind() is not virtual",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "It is, but a Base copy always answers base."
+   }
+  ],
+  "explanation": "for (const auto& x : v) is the default for class types."
+ },
+ {
+  "id": "tsl-027",
+  "subconcepts": [
+   "object-slicing"
+  ],
+  "type": "error_class",
+  "difficulty": "easy",
+  "stem": "C++: a Derived is copied into a Base variable and kind() (virtual) is called. What happens when this program is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    Base b = d;",
+     "    std::cout << b.kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "object-slicing"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints base",
+    "correct": true
+   },
+   {
+    "text": "Compile error: a Derived cannot be converted to Base",
+    "misconception": "concept-confusion",
+    "whyWrong": "Copying a derived object into a base object is legal C++; it silently slices."
+   },
+   {
+    "text": "Runtime error: the virtual call has no Derived part to use",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "b is a complete, valid Base object."
+   }
+  ],
+  "explanation": "Slicing is legal and silent, which is exactly why it is a trap."
+ },
+ {
+  "id": "tsl-028",
+  "subconcepts": [
+   "object-slicing"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "C++: a Base object is assigned to a Derived variable. What happens when this program is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Base b;",
+     "    Derived d = b;",
+     "    std::cout << d.kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "object-slicing"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints derived",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "There is no conversion from a Base to a Derived: the missing Derived part could not be filled in."
+   },
+   {
+    "text": "Compile error: no conversion from Base to Derived",
+    "correct": true
+   },
+   {
+    "text": "Runtime error: d is incomplete",
+    "misconception": "compile-vs-runtime-confusion",
+    "whyWrong": "The compiler rejects the conversion."
+   }
+  ],
+  "explanation": "Base → Derived needs an explicit constructor or a cast of pointers/references, never an implicit copy."
+ },
+ {
+  "id": "tsl-029",
+  "subconcepts": [
+   "slicing-by-value-param"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "C++: Shape is ABSTRACT (pure virtual area()). A function takes a Shape BY VALUE. What happens when this program is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Shape {",
+     "    virtual int area() const = 0;",
+     "    virtual ~Shape() = default;",
+     "};",
+     "struct Circle : Shape {",
+     "    int area() const override { return 3; }",
+     "};",
+     "int area(Shape s) { return s.area(); }",
+     "",
+     "int main() {",
+     "    Circle c;",
+     "    std::cout << area(c) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "slicing-by-value-param"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints 3",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "A Shape parameter would be a sliced Shape object, but Shape is abstract and cannot exist on its own."
+   },
+   {
+    "text": "Compile error: a parameter cannot have abstract type Shape",
+    "correct": true
+   },
+   {
+    "text": "Runtime error: pure virtual function called",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "The compiler rejects the by-value parameter first."
+   }
+  ],
+  "explanation": "Making a base class abstract turns accidental slicing into a compile error."
+ },
+ {
+  "id": "tsl-030",
+  "subconcepts": [
+   "object-slicing"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "C++: a sliced copy is handed to check(), which tests it with dynamic_cast. What happens when this program is compiled and run?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "std::string check(Base* p) { return dynamic_cast<Derived*>(p) ? \"derived\" : \"null\"; }",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    Base b = d;",
+     "    std::cout << check(&b) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "19": "object-slicing"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "ok",
+    "1": "compile_error",
+    "2": "runtime_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It prints null, because b is a genuine Base object",
+    "correct": true
+   },
+   {
+    "text": "Compile error: dynamic_cast needs a reference",
+    "misconception": "concept-confusion",
+    "whyWrong": "dynamic_cast works with pointers to polymorphic classes."
+   },
+   {
+    "text": "Runtime error: std::bad_cast",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "A failed POINTER cast returns nullptr; only reference casts throw."
+   }
+  ],
+  "explanation": "The slice is permanent: the copy has no Derived part to cast back to."
+ },
+ {
+  "id": "tsl-031",
+  "subconcepts": [
+   "avoid-slicing-reference"
+  ],
+  "type": "syntax",
+  "difficulty": "easy",
+  "stem": "C++: which declaration of show() compiles and avoids slicing, so that the program prints derived?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "// show() declaration goes here { std::cout << x.kind() << std::endl; }",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    show(d);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "avoid-slicing-reference"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "void show(const Base& x)",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "void show(const Base& x) { std::cout << x.kind() << std::endl; }",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    show(d);",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "void show(Base& const x)",
+    "misconception": "reference-slices",
+    "whyWrong": "A reference itself cannot be const-qualified; const goes on the type: const Base&.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "void show(Base& const x) { std::cout << x.kind() << std::endl; }",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    show(d);",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "void show(ref Base x)",
+    "misconception": "concept-confusion",
+    "whyWrong": "C++ has no ref keyword.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "void show(ref Base x) { std::cout << x.kind() << std::endl; }",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    show(d);",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "void show(Base x&)",
+    "misconception": "concept-confusion",
+    "whyWrong": "& belongs to the type, before the name.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "void show(Base x&) { std::cout << x.kind() << std::endl; }",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    show(d);",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "const T& is the usual parameter for polymorphic objects."
+ },
+ {
+  "id": "tsl-032",
+  "subconcepts": [
+   "avoid-slicing-reference"
+  ],
+  "type": "syntax",
+  "difficulty": "medium",
+  "stem": "C++: which declaration of v compiles and keeps whole Derived objects, so that the program prints derived?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    // vector declaration goes here",
+     "    v.push_back(std::make_unique<Derived>());",
+     "    std::cout << v[0]->kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "avoid-slicing-reference"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "std::vector<std::unique_ptr<Base>> v;",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    std::vector<std::unique_ptr<Base>> v;",
+      "    v.push_back(std::make_unique<Derived>());",
+      "    std::cout << v[0]->kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "std::vector<std::unique_ptr<Base>>> v;",
+    "misconception": "concept-confusion",
+    "whyWrong": "One closing > too many.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    std::vector<std::unique_ptr<Base>>> v;",
+      "    v.push_back(std::make_unique<Derived>());",
+      "    std::cout << v[0]->kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "std::vector<Base&> v;",
+    "misconception": "reference-slices",
+    "whyWrong": "A vector cannot hold references.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    std::vector<Base&> v;",
+      "    v.push_back(std::make_unique<Derived>());",
+      "    std::cout << v[0]->kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "std::vector<std::unique_ptr Base> v;",
+    "misconception": "concept-confusion",
+    "whyWrong": "Template arguments go inside < >.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    std::vector<std::unique_ptr Base> v;",
+      "    v.push_back(std::make_unique<Derived>());",
+      "    std::cout << v[0]->kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Own polymorphic objects through smart pointers."
+ },
+ {
+  "id": "tsl-033",
+  "subconcepts": [
+   "object-slicing"
+  ],
+  "type": "syntax",
+  "difficulty": "hard",
+  "stem": "C++: Base forbids copying so that slicing cannot happen by accident. Which declaration compiles, so that the program prints derived?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    Base() = default;",
+     "    // copy control goes here",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    const Base& r = d;",
+     "    std::cout << r.kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "avoid-slicing-reference"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "Base(const Base&) = delete;",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    Base() = default;",
+      "    Base(const Base&) = delete;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    const Base& r = d;",
+      "    std::cout << r.kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Base(const Base&) = delete();",
+    "misconception": "concept-confusion",
+    "whyWrong": "= delete takes no parentheses.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    Base() = default;",
+      "    Base(const Base&) = delete();",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    const Base& r = d;",
+      "    std::cout << r.kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "delete Base(const Base&);",
+    "misconception": "concept-confusion",
+    "whyWrong": "The syntax is the declaration followed by = delete.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    Base() = default;",
+      "    delete Base(const Base&);",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    const Base& r = d;",
+      "    std::cout << r.kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Base(const Base&) = 0;",
+    "misconception": "concept-confusion",
+    "whyWrong": "= 0 is only for pure virtual functions.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    Base() = default;",
+      "    Base(const Base&) = 0;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    const Base& r = d;",
+      "    std::cout << r.kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Deleting the copy constructor turns Base b = d into a compile error."
+ },
+ {
+  "id": "tsl-034",
+  "subconcepts": [
+   "avoid-slicing-reference"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "C++: which catch clause compiles and catches without slicing, so that the program prints derived?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    try {",
+     "        throw Derived();",
+     "    } /* catch clause goes here */ {",
+     "        std::cout << e.kind() << std::endl;",
+     "    }",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "object-slicing"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "catch (const Base& e)",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    try {",
+      "        throw Derived();",
+      "    } catch (const Base& e) {",
+      "        std::cout << e.kind() << std::endl;",
+      "    }",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "catch (Base& const e)",
+    "misconception": "reference-slices",
+    "whyWrong": "const cannot be applied to the reference itself.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    try {",
+      "        throw Derived();",
+      "    } catch (Base& const e) {",
+      "        std::cout << e.kind() << std::endl;",
+      "    }",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "catch (const Base e&)",
+    "misconception": "concept-confusion",
+    "whyWrong": "& goes before the name.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    try {",
+      "        throw Derived();",
+      "    } catch (const Base e&) {",
+      "        std::cout << e.kind() << std::endl;",
+      "    }",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "catch const Base& e",
+    "misconception": "concept-confusion",
+    "whyWrong": "The catch parameter must be in parentheses.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    try {",
+      "        throw Derived();",
+      "    } catch const Base& e {",
+      "        std::cout << e.kind() << std::endl;",
+      "    }",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "catch (const T& e) is the idiom."
+ },
+ {
+  "id": "tsl-035",
+  "subconcepts": [
+   "slicing-by-value-param",
+   "avoid-slicing-reference"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "C++: which parameter type makes show(d) print derived?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "void show(/*__BLANK__*/ x) { std::cout << x.kind() << std::endl; }",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    show(d);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "object-slicing"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "derived"
+  },
+  "options": [
+   {
+    "text": "const Base&",
+    "correct": true,
+    "code": {
+     "cpp": "const Base&"
+    }
+   },
+   {
+    "text": "Base",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "By value slices: base.",
+    "code": {
+     "cpp": "Base"
+    }
+   },
+   {
+    "text": "const Base",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "A const copy is still a sliced copy.",
+    "code": {
+     "cpp": "const Base"
+    }
+   },
+   {
+    "text": "Base&&",
+    "misconception": "reference-slices",
+    "whyWrong": "An rvalue reference cannot bind to the named object d.",
+    "code": {
+     "cpp": "Base&&"
+    }
+   }
+  ],
+  "explanation": "References keep the dynamic type."
+ },
+ {
+  "id": "tsl-036",
+  "subconcepts": [
+   "object-slicing",
+   "avoid-slicing-reference"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "C++: which statement stores d so that the program prints derived?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    std::vector<const Base*> v;",
+     "    /*__BLANK__*/",
+     "    std::cout << v[0]->kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "avoid-slicing-reference"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "derived"
+  },
+  "options": [
+   {
+    "text": "store d's address",
+    "correct": true,
+    "code": {
+     "cpp": "v.push_back(&d);"
+    }
+   },
+   {
+    "text": "store the address of a Base copy",
+    "misconception": "container-keeps-derived",
+    "whyWrong": "The copy is a sliced Base.",
+    "code": {
+     "cpp": "Base copy = d; v.push_back(&copy);"
+    }
+   },
+   {
+    "text": "store the address of a static Base copy",
+    "misconception": "container-keeps-derived",
+    "whyWrong": "Still a sliced copy.",
+    "code": {
+     "cpp": "static Base keep = d; v.push_back(&keep);"
+    }
+   },
+   {
+    "text": "store a pointer to a new Base",
+    "misconception": "container-keeps-derived",
+    "whyWrong": "A Base object answers base.",
+    "code": {
+     "cpp": "static Base fresh; v.push_back(&fresh);"
+    }
+   }
+  ],
+  "explanation": "Store pointers to the original objects, not to copies."
+ },
+ {
+  "id": "tsl-037",
+  "subconcepts": [
+   "avoid-slicing-reference"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "C++: make() should return a Derived owned through a unique_ptr<Base>. Which return statement makes the program print derived?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "std::unique_ptr<Base> make() {",
+     "    /*__BLANK__*/",
+     "}",
+     "",
+     "int main() {",
+     "    std::unique_ptr<Base> p = make();",
+     "    std::cout << p->kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "avoid-slicing-reference"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "derived"
+  },
+  "options": [
+   {
+    "text": "return std::make_unique<Derived>();",
+    "correct": true,
+    "code": {
+     "cpp": "return std::make_unique<Derived>();"
+    }
+   },
+   {
+    "text": "return std::make_unique<Base>(Derived());",
+    "misconception": "concept-confusion",
+    "whyWrong": "make_unique<Base> creates a Base, copied (sliced) from the temporary Derived.",
+    "code": {
+     "cpp": "return std::make_unique<Base>(Derived());"
+    }
+   },
+   {
+    "text": "return std::make_unique<Base>();",
+    "misconception": "concept-confusion",
+    "whyWrong": "That creates a plain Base.",
+    "code": {
+     "cpp": "return std::make_unique<Base>();"
+    }
+   },
+   {
+    "text": "Derived d; return std::make_unique<Base>(d);",
+    "misconception": "concept-confusion",
+    "whyWrong": "Copy-constructing a Base from d slices it.",
+    "code": {
+     "cpp": "Derived d; return std::make_unique<Base>(d);"
+    }
+   }
+  ],
+  "explanation": "Create the derived object itself on the heap; then convert the pointer."
+ },
+ {
+  "id": "tsl-038",
+  "subconcepts": [
+   "avoid-slicing-reference"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "C++: copying through a base reference would slice, so Base offers a virtual clone(). Which member of Derived makes the program print derived?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    virtual std::unique_ptr<Base> clone() const { return std::make_unique<Base>(*this); }",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    /*__BLANK__*/",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    const Base& r = d;",
+     "    std::unique_ptr<Base> c = r.clone();",
+     "    std::cout << c->kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "avoid-slicing-reference"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "derived"
+  },
+  "options": [
+   {
+    "text": "an override returning make_unique<Derived>(*this)",
+    "correct": true,
+    "code": {
+     "cpp": "std::unique_ptr<Base> clone() const override { return std::make_unique<Derived>(*this); }"
+    }
+   },
+   {
+    "text": "an override returning make_unique<Base>(*this)",
+    "misconception": "concept-confusion",
+    "whyWrong": "make_unique<Base>(*this) builds a sliced Base copy.",
+    "code": {
+     "cpp": "std::unique_ptr<Base> clone() const override { return std::make_unique<Base>(*this); }"
+    }
+   },
+   {
+    "text": "a non-const clone() returning make_unique<Derived>(*this)",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Without const it does not override; r.clone() calls Base's version.",
+    "code": {
+     "cpp": "std::unique_ptr<Base> clone() { return std::make_unique<Derived>(*this); }"
+    }
+   },
+   {
+    "text": "no clone() at all",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Base::clone() copies only the Base part.",
+    "code": {
+     "cpp": "// no clone"
+    }
+   }
+  ],
+  "explanation": "The virtual clone idiom copies an object WITH its dynamic type."
+ },
+ {
+  "id": "tsl-039",
+  "subconcepts": [
+   "object-slicing"
+  ],
+  "type": "equivalence",
+  "difficulty": "easy",
+  "stem": "C++: which program prints the same as this one?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    Base b = d;",
+     "    std::cout << b.kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "object-slicing"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "A default-constructed Base",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Base b;",
+      "    std::cout << b.kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "A const Base& bound to d",
+    "misconception": "reference-slices",
+    "whyWrong": "A reference does not slice: derived.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    const Base& b = d;",
+      "    std::cout << b.kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "A Base* pointing at d",
+    "misconception": "reference-slices",
+    "whyWrong": "A pointer keeps the dynamic type.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    Base* b = &d;",
+      "    std::cout << b->kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Calling kind() on d directly",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "d itself is a Derived.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    std::cout << d.kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "The sliced copy behaves exactly like a plain Base."
+ },
+ {
+  "id": "tsl-040",
+  "subconcepts": [
+   "slicing-by-value-param"
+  ],
+  "type": "equivalence",
+  "difficulty": "medium",
+  "stem": "C++: which program prints the same as this one?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "void f(Base x) { std::cout << x.kind() << \" \" << x.b << std::endl; }",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    f(d);",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "slicing-by-value-param"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Copy d into a Base and print it",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    Base x = d;",
+      "    std::cout << x.kind() << \" \" << x.b << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Bind a const Base& to d and print it",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "No copy: derived 1.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    const Base& x = d;",
+      "    std::cout << x.kind() << \" \" << x.b << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Print d's own kind and d.d",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "The parameter keeps only the Base part.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    std::cout << d.kind() << \" \" << d.d << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Copy d into a Base after setting d.b = 5",
+    "misconception": "concept-confusion",
+    "whyWrong": "The original never changes b, so it prints 1.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    d.b = 5;",
+      "    Base x = d;",
+      "    std::cout << x.kind() << \" \" << x.b << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Passing by value is a copy-initialisation of the parameter: the same slice as Base x = d."
+ },
+ {
+  "id": "tsl-041",
+  "subconcepts": [
+   "object-slicing"
+  ],
+  "type": "equivalence",
+  "difficulty": "hard",
+  "stem": "C++: which program prints the same as this one?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "",
+     "int main() {",
+     "    Derived a, b;",
+     "    b.b = 2;",
+     "    b.d = 5;",
+     "    Base& ra = a;",
+     "    ra = b;",
+     "    std::cout << a.b << \" \" << a.d << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "21": "object-slicing"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Assign through static_cast<Base&>(a)",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived a, b;",
+      "    b.b = 2;",
+      "    b.d = 5;",
+      "    static_cast<Base&>(a) = b;",
+      "    std::cout << a.b << \" \" << a.d << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Assign a = b directly",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Derived's assignment copies both parts: 2 5.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived a, b;",
+      "    b.b = 2;",
+      "    b.d = 5;",
+      "    a = b;",
+      "    std::cout << a.b << \" \" << a.d << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Copy b into a Base temporary only",
+    "misconception": "reference-slices",
+    "whyWrong": "The original assigns INTO a's Base part: a.b becomes 2.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived a, b;",
+      "    b.b = 2;",
+      "    b.d = 5;",
+      "    Base tmp = b;",
+      "    (void) tmp;",
+      "    std::cout << a.b << \" \" << a.d << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Copy only the derived member",
+    "misconception": "concept-confusion",
+    "whyWrong": "Base's assignment copies b, not d.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived a, b;",
+      "    b.b = 2;",
+      "    b.d = 5;",
+      "    a.d = b.d;",
+      "    std::cout << a.b << \" \" << a.d << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Through Base&, operator= is Base::operator=: only the Base part is copied."
+ },
+ {
+  "id": "tsl-042",
+  "subconcepts": [
+   "avoid-slicing-reference"
+  ],
+  "type": "equivalence",
+  "difficulty": "exam_plus",
+  "stem": "C++: which program prints the same as this one?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <memory>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct Base {",
+     "    int b = 1;",
+     "    virtual std::string kind() const { return \"base\"; }",
+     "    virtual ~Base() = default;",
+     "};",
+     "struct Derived : Base {",
+     "    int d = 2;",
+     "    std::string kind() const override { return \"derived\"; }",
+     "};",
+     "Base make(const Derived& d) { return d; }",
+     "",
+     "int main() {",
+     "    Derived d;",
+     "    std::cout << make(d).kind() << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "15": "object-slicing"
+    }
+   }
+  },
+  "verify": {
+   "kind": "equivalence"
+  },
+  "options": [
+   {
+    "text": "Copy d into a Base and print it",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    Base e = d;",
+      "    std::cout << e.kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Return a const Base& instead",
+    "misconception": "reference-slices",
+    "whyWrong": "A reference return keeps the Derived: derived.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "const Base& make(const Derived& d) { return d; }",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    std::cout << make(d).kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Return a Derived by value",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "A Derived copy is still a Derived.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "Derived make(const Derived& d) { return d; }",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    std::cout << make(d).kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "Bind a const Base& to d",
+    "misconception": "reference-slices",
+    "whyWrong": "References keep the dynamic type.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <memory>",
+      "#include <string>",
+      "#include <vector>",
+      "",
+      "struct Base {",
+      "    int b = 1;",
+      "    virtual std::string kind() const { return \"base\"; }",
+      "    virtual ~Base() = default;",
+      "};",
+      "struct Derived : Base {",
+      "    int d = 2;",
+      "    std::string kind() const override { return \"derived\"; }",
+      "};",
+      "",
+      "int main() {",
+      "    Derived d;",
+      "    const Base& e = d;",
+      "    std::cout << e.kind() << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "Returning Base by value copy-initialises a Base from d, slicing it."
+ },
+ {
+  "id": "tsl-043",
+  "subconcepts": [
+   "object-slicing",
+   "avoid-slicing-reference"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Why does slicing make a virtual call on the copy run the BASE version?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The copy is a genuine Base object whose vtable pointer is Base's; the Derived part was never copied, so there is nothing derived left to dispatch to",
+    "correct": true
+   },
+   {
+    "text": "Because virtual functions are disabled for copies",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Virtual dispatch works; it just finds a Base."
+   },
+   {
+    "text": "Because the compiler warns and falls back to Base",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "No such fallback exists; the object really is a Base."
+   },
+   {
+    "text": "It does not: the copy remembers it came from a Derived",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Copies keep no history."
+   }
+  ],
+  "explanation": "Dispatch follows the object's dynamic type, and a Base object's dynamic type is Base."
+ },
+ {
+  "id": "tsl-044",
+  "subconcepts": [
+   "avoid-slicing-reference"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Which design choices prevent slicing bugs in a C++ class hierarchy?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Pass and catch by (const) reference or pointer, store owning smart pointers in containers, make base classes abstract or delete their copy operations, and offer a virtual clone() for copies",
+    "correct": true
+   },
+   {
+    "text": "Declare every member function virtual",
+    "misconception": "virtual-survives-copy",
+    "whyWrong": "Slicing removes data and dynamic type regardless of virtual."
+   },
+   {
+    "text": "Always use std::vector<Base>",
+    "misconception": "container-keeps-derived",
+    "whyWrong": "That is exactly what slices."
+   },
+   {
+    "text": "Pass objects by value so that copies are safe",
+    "misconception": "param-copy-keeps-derived",
+    "whyWrong": "By-value copies of a base type slice."
+   }
+  ],
+  "explanation": "Java and Python do not have this problem: their variables always hold references."
+ }
+]
