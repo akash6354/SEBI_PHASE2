@@ -1,0 +1,1394 @@
+[
+ {
+  "id": "rag-021",
+  "subconcepts": [
+   "capture-groups"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Nested groups: the program searches ((\\d+)-(\\d+))-(\\w+) in id 12-34-ok and prints groups 1 to 4. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "m = re.search(r'((\\d+)-(\\d+))-(\\w+)', 'id 12-34-ok')",
+     "print(m.group(1), m.group(2), m.group(3), m.group(4))"
+    ],
+    "lineTags": {
+     "4": "capture-groups"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Matcher m = Pattern.compile(\"((\\\\d+)-(\\\\d+))-(\\\\w+)\").matcher(\"id 12-34-ok\");",
+     "        m.find();",
+     "        System.out.println(m.group(1) + \" \" + m.group(2) + \" \" + m.group(3) + \" \" + m.group(4));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "capture-groups"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "12-34 12 34 ok",
+    "correct": true
+   },
+   {
+    "text": "12 34 ok 12-34",
+    "misconception": "group-numbering",
+    "whyWrong": "Groups are numbered by their OPENING parenthesis from the left, so the outer group is group 1."
+   },
+   {
+    "text": "12-34-ok 12 34 ok",
+    "misconception": "group-numbering",
+    "whyWrong": "group(0) would be the whole match; group(1) is the first opening parenthesis: 12-34."
+   },
+   {
+    "text": "12 34 ok id",
+    "misconception": "group-numbering",
+    "whyWrong": "id is not inside any group and is not part of the match."
+   }
+  ],
+  "explanation": "Count opening parentheses left to right: group 1 is (12-34), then 12, 34 and ok: 12-34 12 34 ok."
+ },
+ {
+  "id": "rag-022",
+  "subconcepts": [
+   "anchors-caret-dollar"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "s holds three lines: 1a, 2b and c3. The program counts the matches of ^\\d and of \\d$, each without and with the MULTILINE flag. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "s = '1a\\n2b\\nc3'",
+     "print(len(re.findall(r'^\\d', s)), len(re.findall(r'^\\d', s, re.M)), len(re.findall(r'\\d$', s)), len(re.findall(r'\\d$', s, re.M)))"
+    ],
+    "lineTags": {
+     "3": "anchors-caret-dollar"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    static int count(String re, int flags, String s) {",
+     "        Matcher m = Pattern.compile(re, flags).matcher(s);",
+     "        int c = 0;",
+     "        while (m.find()) c++;",
+     "        return c;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        String s = \"1a\\n2b\\nc3\";",
+     "        System.out.println(count(\"^\\\\d\", 0, s) + \" \" + count(\"^\\\\d\", Pattern.MULTILINE, s) + \" \" + count(\"\\\\d$\", 0, s) + \" \" + count(\"\\\\d$\", Pattern.MULTILINE, s));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "anchors-caret-dollar"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 1 1",
+    "correct": true
+   },
+   {
+    "text": "2 2 1 3",
+    "misconception": "anchor-per-line",
+    "whyWrong": "Without MULTILINE, ^ and $ match only at the start and end of the WHOLE string."
+   },
+   {
+    "text": "1 1 1 1",
+    "misconception": "anchor-ignored",
+    "whyWrong": "With MULTILINE, ^ also matches after every newline: 1a and 2b start with digits."
+   },
+   {
+    "text": "1 2 1 3",
+    "misconception": "anchor-per-line",
+    "whyWrong": "Only c3 ends a line with a digit; 1a and 2b end with letters."
+   }
+  ],
+  "explanation": "MULTILINE makes ^ and $ work per line: ^\\d finds 1 and 2, but only c3 ends with a digit, so 1 2 1 1."
+ },
+ {
+  "id": "rag-023",
+  "subconcepts": [
+   "backreference"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "\\1 must repeat exactly the text group 1 matched. The program prints the matches of (\\w)\\1 in aabbcd eef, then the matches of \\b(\\w+) \\1\\b in the the cat cat dog. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "print(*[m.group(0) for m in re.finditer(r'(\\w)\\1', 'aabbcd eef')])",
+     "print('|'.join(m.group(0) for m in re.finditer(r'\\b(\\w+) \\1\\b', 'the the cat cat dog')))"
+    ],
+    "lineTags": {
+     "3": "backreference"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    static String all(String re, String s, String sep) {",
+     "        Matcher m = Pattern.compile(re).matcher(s);",
+     "        List<String> out = new ArrayList<>();",
+     "        while (m.find()) out.add(m.group());",
+     "        return String.join(sep, out);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(all(\"(\\\\w)\\\\1\", \"aabbcd eef\", \" \"));",
+     "        System.out.println(all(\"\\\\b(\\\\w+) \\\\1\\\\b\", \"the the cat cat dog\", \"|\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "backreference"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "aa bb ee\nthe the|cat cat",
+    "correct": true
+   },
+   {
+    "text": "aa bb cd ee\nthe the|cat cat",
+    "misconception": "backref-misread",
+    "whyWrong": "\\1 repeats the same LETTER; c then d are different."
+   },
+   {
+    "text": "aa bb ee\nthe the|the cat|cat cat",
+    "misconception": "backref-misread",
+    "whyWrong": "\\1 must equal the word just captured, and matches do not overlap."
+   },
+   {
+    "text": "aabb ee\nthe the|cat cat",
+    "misconception": "backref-misread",
+    "whyWrong": "Each match is one letter followed by the same letter: aa and bb are separate matches."
+   }
+  ],
+  "explanation": "A backreference matches the captured TEXT again: aa, bb, ee, then the doubled words the the and cat cat."
+ },
+ {
+  "id": "rag-024",
+  "subconcepts": [
+   "word-boundary"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "s = this is his island is. The program counts the matches of \\bis\\b, of is, and of \\Bis\\b. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "s = 'this is his island is'",
+     "print(len(re.findall(r'\\bis\\b', s)), len(re.findall(r'is', s)), len(re.findall(r'\\Bis\\b', s)))"
+    ],
+    "lineTags": {
+     "3": "word-boundary"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    static int count(String re, int flags, String s) {",
+     "        Matcher m = Pattern.compile(re, flags).matcher(s);",
+     "        int c = 0;",
+     "        while (m.find()) c++;",
+     "        return c;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        String s = \"this is his island is\";",
+     "        System.out.println(count(\"\\\\bis\\\\b\", 0, s) + \" \" + count(\"is\", 0, s) + \" \" + count(\"\\\\Bis\\\\b\", 0, s));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "word-boundary"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 5 2",
+    "correct": true
+   },
+   {
+    "text": "3 5 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "In island, is is followed by the word character l, so the boundary after it fails."
+   },
+   {
+    "text": "2 5 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "\\B before is needs a word character in front: only this and his qualify."
+   },
+   {
+    "text": "2 4 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "is occurs five times as plain text: this, is, his, island, is."
+   }
+  ],
+  "explanation": "\\b needs a word/non-word change: is stands alone twice, appears five times as text, and ends a longer word twice (this, his): 2 5 2."
+ },
+ {
+  "id": "rag-025",
+  "subconcepts": [
+   "capture-groups"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Pattern (\\d+)(px)? on 12px 7 30px: for every match the program prints group 1, a colon, and group 2 (or - when group 2 did not take part). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "out = []",
+     "for m in re.finditer(r'(\\d+)(px)?', '12px 7 30px'):",
+     "    out.append(m.group(1) + ':' + (m.group(2) or '-'))",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "5": "capture-groups"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Matcher m = Pattern.compile(\"(\\\\d+)(px)?\").matcher(\"12px 7 30px\");",
+     "        List<String> out = new ArrayList<>();",
+     "        while (m.find()) out.add(m.group(1) + \":\" + (m.group(2) == null ? \"-\" : m.group(2)));",
+     "        System.out.println(String.join(\" \", out));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "capture-groups"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "12:px 7:- 30:px",
+    "correct": true
+   },
+   {
+    "text": "12:px 30:px",
+    "misconception": "concept-confusion",
+    "whyWrong": "The ? makes only the GROUP optional; 7 still matches \\d+."
+   },
+   {
+    "text": "12px:px 7:- 30px:px",
+    "misconception": "group-numbering",
+    "whyWrong": "Group 1 is just the digits."
+   },
+   {
+    "text": "12:px 7: 30:px",
+    "misconception": "concept-confusion",
+    "whyWrong": "A group that did not take part gives None/null, printed here as -."
+   }
+  ],
+  "explanation": "An optional group that did not participate is None (Python) or null (Java): 12:px 7:- 30:px."
+ },
+ {
+  "id": "rag-026",
+  "subconcepts": [
+   "anchors-caret-dollar"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "The check should accept only strings made entirely of digits, printing 1 0 0 for 123, 12a and x9, but it prints 1 1 1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "p = re.compile(r'\\d+')",
+     "print(*[int(bool(p.search(s))) for s in ['123', '12a', 'x9']])"
+    ],
+    "lineTags": {
+     "4": "anchors-caret-dollar"
+    },
+    "bugLine": 3
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Pattern p = Pattern.compile(\"\\\\d+\");",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (String s : new String[] {\"123\", \"12a\", \"x9\"}) o.append(o.length() > 0 ? \" \" : \"\").append(p.matcher(s).find() ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "anchors-caret-dollar"
+    },
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 0 0",
+   "fixed": {
+    "python": [
+     "import re",
+     "",
+     "p = re.compile(r'^\\d+$')",
+     "print(*[int(bool(p.search(s))) for s in ['123', '12a', 'x9']])"
+    ],
+    "java": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Pattern p = Pattern.compile(\"^\\\\d+$\");",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (String s : new String[] {\"123\", \"12a\", \"x9\"}) o.append(o.length() > 0 ? \" \" : \"\").append(p.matcher(s).find() ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The pattern has no anchors, so search/find accepts any string that merely CONTAINS digits; it must be ^\\d+$ (or a full match)",
+    "correct": true
+   },
+   {
+    "text": "\\d+ must be [0-9]*",
+    "misconception": "concept-confusion",
+    "whyWrong": "* would also accept the empty string, and the missing anchors remain."
+   },
+   {
+    "text": "search must be replaced by findall",
+    "misconception": "concept-confusion",
+    "whyWrong": "findall would still find the digits inside 12a."
+   },
+   {
+    "text": "The + must be removed",
+    "misconception": "concept-confusion",
+    "whyWrong": "Then only one digit would be needed, still anywhere."
+   }
+  ],
+  "explanation": "Validation needs anchors at both ends."
+ },
+ {
+  "id": "rag-027",
+  "subconcepts": [
+   "capture-groups"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The program should print the year of 15/03/2024 as year 2024, but prints year 15. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "m = re.search(r'(\\d+)/(\\d+)/(\\d+)', 'due 15/03/2024')",
+     "print('year', m.group(1))"
+    ],
+    "lineTags": {
+     "3": "capture-groups"
+    },
+    "bugLine": 4
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Matcher m = Pattern.compile(\"(\\\\d+)/(\\\\d+)/(\\\\d+)\").matcher(\"due 15/03/2024\");",
+     "        m.find();",
+     "        System.out.println(\"year \" + m.group(1));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "capture-groups"
+    },
+    "bugLine": 8
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "year 2024",
+   "fixed": {
+    "python": [
+     "import re",
+     "",
+     "m = re.search(r'(\\d+)/(\\d+)/(\\d+)', 'due 15/03/2024')",
+     "print('year', m.group(3))"
+    ],
+    "java": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Matcher m = Pattern.compile(\"(\\\\d+)/(\\\\d+)/(\\\\d+)\").matcher(\"due 15/03/2024\");",
+     "        m.find();",
+     "        System.out.println(\"year \" + m.group(3));",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "It prints group 1, which holds the day; the year is captured by the THIRD group, so it must print group(3)",
+    "correct": true
+   },
+   {
+    "text": "Groups are numbered from 0, so the year is group 2",
+    "misconception": "group-numbering",
+    "whyWrong": "group(0) is the whole match; the groups are 1, 2 and 3."
+   },
+   {
+    "text": "The pattern must be anchored with ^",
+    "misconception": "anchor-ignored",
+    "whyWrong": "The text starts with due; the group number is the problem."
+   },
+   {
+    "text": "\\d+ is greedy and swallows the slashes",
+    "misconception": "concept-confusion",
+    "whyWrong": "\\d matches digits only."
+   }
+  ],
+  "explanation": "Number groups by their opening parenthesis: day 1, month 2, year 3."
+ },
+ {
+  "id": "rag-028",
+  "subconcepts": [
+   "alternation-precedence"
+  ],
+  "type": "bug",
+  "difficulty": "medium",
+  "stem": "The check should accept names ending in .jpg or .png, printing 1 1 0 0 for a.jpg, b.png, c.jpgx and dpng, but prints 1 1 1 1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "p = re.compile(r'\\.jpg|png$')",
+     "print(*[int(bool(p.search(s))) for s in ['a.jpg', 'b.png', 'c.jpgx', 'dpng']])"
+    ],
+    "lineTags": {
+     "4": "anchors-caret-dollar"
+    },
+    "bugLine": 3
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Pattern p = Pattern.compile(\"\\\\.jpg|png$\");",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (String s : new String[] {\"a.jpg\", \"b.png\", \"c.jpgx\", \"dpng\"}) o.append(o.length() > 0 ? \" \" : \"\").append(p.matcher(s).find() ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "anchors-caret-dollar"
+    },
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 1 0 0",
+   "fixed": {
+    "python": [
+     "import re",
+     "",
+     "p = re.compile(r'\\.(jpg|png)$')",
+     "print(*[int(bool(p.search(s))) for s in ['a.jpg', 'b.png', 'c.jpgx', 'dpng']])"
+    ],
+    "java": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Pattern p = Pattern.compile(\"\\\\.(jpg|png)$\");",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (String s : new String[] {\"a.jpg\", \"b.png\", \"c.jpgx\", \"dpng\"}) o.append(o.length() > 0 ? \" \" : \"\").append(p.matcher(s).find() ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "Alternation has the lowest precedence, so \\.jpg|png$ means (\\.jpg) OR (png$): c.jpgx and dpng both pass. The alternatives must be grouped: \\.(jpg|png)$",
+    "correct": true
+   },
+   {
+    "text": "The dot must not be escaped",
+    "misconception": "concept-confusion",
+    "whyWrong": "An unescaped dot matches any character, which is even looser."
+   },
+   {
+    "text": "$ must be replaced by \\b",
+    "misconception": "anchor-ignored",
+    "whyWrong": "\\b would accept names such as a.jpg.txt."
+   },
+   {
+    "text": "The pattern needs a leading ^",
+    "misconception": "anchor-ignored",
+    "whyWrong": "The grouping, not the start, is wrong."
+   }
+  ],
+  "explanation": "Group alternatives whenever something must apply to all of them."
+ },
+ {
+  "id": "rag-029",
+  "subconcepts": [
+   "capture-groups"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Python: the program should list the weights in 5kg and 20g as ['5kg', '20g'], but prints ['kg', 'g']. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "print(re.findall(r'\\d+(kg|g)', '5kg and 20g'))"
+    ],
+    "lineTags": {
+     "3": "capture-groups"
+    },
+    "bugLine": 3
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "['5kg', '20g']",
+   "fixed": {
+    "python": [
+     "import re",
+     "",
+     "print(re.findall(r'\\d+(?:kg|g)', '5kg and 20g'))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "With a capturing group in the pattern, findall returns what the GROUP matched, not the whole match; the alternation must be a non-capturing group (?:kg|g)",
+    "correct": true
+   },
+   {
+    "text": "findall stops at the first match",
+    "misconception": "findall-group-return",
+    "whyWrong": "It finds both matches; it returns their group text."
+   },
+   {
+    "text": "The pattern must start with ^",
+    "misconception": "anchor-ignored",
+    "whyWrong": "Then only a weight at the very start of the text could match, and findall would still return the group."
+   },
+   {
+    "text": "kg|g must be written g|kg",
+    "misconception": "alternation-scope",
+    "whyWrong": "Order does not change what findall returns."
+   }
+  ],
+  "explanation": "Use (?:…) for grouping that should not be captured."
+ },
+ {
+  "id": "rag-030",
+  "subconcepts": [
+   "backreference",
+   "word-boundary"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "The program should find doubled words in the theory is is fine, printing is is, but prints the the|is is. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "print('|'.join(m.group(0) for m in re.finditer(r'\\b(\\w+) \\1', 'the theory is is fine')))"
+    ],
+    "lineTags": {
+     "3": "backreference"
+    },
+    "bugLine": 3
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    static String all(String re, String s, String sep) {",
+     "        Matcher m = Pattern.compile(re).matcher(s);",
+     "        List<String> out = new ArrayList<>();",
+     "        while (m.find()) out.add(m.group());",
+     "        return String.join(sep, out);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(all(\"\\\\b(\\\\w+) \\\\1\", \"the theory is is fine\", \"|\"));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "8": "backreference"
+    },
+    "bugLine": 13
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "is is",
+   "fixed": {
+    "python": [
+     "import re",
+     "",
+     "print('|'.join(m.group(0) for m in re.finditer(r'\\b(\\w+) \\1\\b', 'the theory is is fine')))"
+    ],
+    "java": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    static String all(String re, String s, String sep) {",
+     "        Matcher m = Pattern.compile(re).matcher(s);",
+     "        List<String> out = new ArrayList<>();",
+     "        while (m.find()) out.add(m.group());",
+     "        return String.join(sep, out);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(all(\"\\\\b(\\\\w+) \\\\1\\\\b\", \"the theory is is fine\", \"|\"));",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The pattern lacks a word boundary after \\1, so the the matches as the start of the theory; it must end with \\b",
+    "correct": true
+   },
+   {
+    "text": "\\1 must be \\2",
+    "misconception": "backref-misread",
+    "whyWrong": "There is only one group; \\1 is right."
+   },
+   {
+    "text": "\\w+ must be lazy (\\w+?)",
+    "misconception": "backref-misread",
+    "whyWrong": "Laziness does not stop the match inside theory."
+   },
+   {
+    "text": "The leading \\b must be removed",
+    "misconception": "concept-confusion",
+    "whyWrong": "It is the TRAILING boundary that is missing."
+   }
+  ],
+  "explanation": "Doubled WORDS need boundaries on both sides."
+ },
+ {
+  "id": "rag-031",
+  "subconcepts": [
+   "anchors-caret-dollar"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "s has three lines: #a, b and #c. The program should list the names after every line-starting # as a|c, but prints a. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "s = '#a\\nb\\n#c'",
+     "print('|'.join(re.findall(r'^#(\\w+)', s)))"
+    ],
+    "lineTags": {
+     "3": "anchors-caret-dollar"
+    },
+    "bugLine": 4
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"#a\\nb\\n#c\";",
+     "        Matcher m = Pattern.compile(\"^#(\\\\w+)\").matcher(s);",
+     "        List<String> out = new ArrayList<>();",
+     "        while (m.find()) out.add(m.group(1));",
+     "        System.out.println(String.join(\"|\", out));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "anchors-caret-dollar"
+    },
+    "bugLine": 7
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "a|c",
+   "fixed": {
+    "python": [
+     "import re",
+     "",
+     "s = '#a\\nb\\n#c'",
+     "print('|'.join(re.findall(r'^#(\\w+)', s, re.M)))"
+    ],
+    "java": [
+     "import java.util.*;",
+     "import java.util.regex.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"#a\\nb\\n#c\";",
+     "        Matcher m = Pattern.compile(\"^#(\\\\w+)\", Pattern.MULTILINE).matcher(s);",
+     "        List<String> out = new ArrayList<>();",
+     "        while (m.find()) out.add(m.group(1));",
+     "        System.out.println(String.join(\"|\", out));",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The MULTILINE flag is missing, so ^ matches only at the start of the whole string and #c on the third line is never found",
+    "correct": true
+   },
+   {
+    "text": "^ must be replaced by \\b",
+    "misconception": "anchor-ignored",
+    "whyWrong": "\\b before # does not hold at a line start (# is not a word character)."
+   },
+   {
+    "text": "(\\w+) must be outside the #",
+    "misconception": "group-numbering",
+    "whyWrong": "The group is right; the anchor is the problem."
+   },
+   {
+    "text": "The string must end with a newline",
+    "misconception": "anchor-per-line",
+    "whyWrong": "A trailing newline would not let ^ match inside the string."
+   }
+  ],
+  "explanation": "^ is per line only with MULTILINE."
+ },
+ {
+  "id": "rag-032",
+  "subconcepts": [
+   "anchors-caret-dollar"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: what does f(s) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "def f(s):",
+     "    return re.search(r'^\\s*$', s) is not None"
+    ],
+    "lineTags": {
+     "4": "anchors-caret-dollar"
+    },
+    "verifyCode": [
+     "import re",
+     "",
+     "def f(s):",
+     "    return re.search(r'^\\s*$', s) is not None",
+     "",
+     "",
+     "for s in ['', '   ', 'a ', ' b c', 'x']:",
+     "    print(f(s))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "Whether s is empty or contains only whitespace",
+    "correct": true,
+    "code": {
+     "python": [
+      "for s in ['', '   ', 'a ', ' b c', 'x']:",
+      "    print(s.strip() == '')"
+     ]
+    }
+   },
+   {
+    "text": "Whether s is empty",
+    "misconception": "anchor-ignored",
+    "whyWrong": "\\s* also accepts spaces.",
+    "code": {
+     "python": [
+      "for s in ['', '   ', 'a ', ' b c', 'x']:",
+      "    print(s == '')"
+     ]
+    }
+   },
+   {
+    "text": "Whether s contains a space",
+    "misconception": "anchor-ignored",
+    "whyWrong": "^ and $ force the WHOLE string to be whitespace.",
+    "code": {
+     "python": [
+      "for s in ['', '   ', 'a ', ' b c', 'x']:",
+      "    print(' ' in s)"
+     ]
+    }
+   },
+   {
+    "text": "Whether s starts with whitespace",
+    "misconception": "anchor-ignored",
+    "whyWrong": "The $ anchor makes the end matter too.",
+    "code": {
+     "python": [
+      "for s in ['', '   ', 'a ', ' b c', 'x']:",
+      "    print(s[:1].isspace())"
+     ]
+    }
+   }
+  ],
+  "explanation": "Anchors at both ends turn search into a whole-string test."
+ },
+ {
+  "id": "rag-033",
+  "subconcepts": [
+   "word-boundary"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: what does f(s) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "def f(s):",
+     "    return re.sub(r'\\b(\\w)', lambda m: m.group(1).upper(), s)"
+    ],
+    "lineTags": {
+     "4": "word-boundary"
+    },
+    "verifyCode": [
+     "import re",
+     "",
+     "def f(s):",
+     "    return re.sub(r'\\b(\\w)', lambda m: m.group(1).upper(), s)",
+     "",
+     "",
+     "for s in ['hello world', 'hELLO x', 'a-b c_d', '9lives now']:",
+     "    print(f(s))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "s with the first character of every word (a run of letters, digits or _) upper-cased, the rest unchanged",
+    "correct": true,
+    "code": {
+     "python": [
+      "for s in ['hello world', 'hELLO x', 'a-b c_d', '9lives now']:",
+      "    out, prev = [], False",
+      "    for ch in s:",
+      "        w = ch.isalnum() or ch == '_'",
+      "        out.append(ch.upper() if w and not prev else ch)",
+      "        prev = w",
+      "    print(''.join(out))"
+     ]
+    }
+   },
+   {
+    "text": "s.title()",
+    "misconception": "concept-confusion",
+    "whyWrong": "title() also LOWER-cases the other letters and treats _ as a separator.",
+    "code": {
+     "python": [
+      "for s in ['hello world', 'hELLO x', 'a-b c_d', '9lives now']:",
+      "    print(s.title())"
+     ]
+    }
+   },
+   {
+    "text": "s.capitalize()",
+    "misconception": "concept-confusion",
+    "whyWrong": "Every word start is a boundary, not only the first.",
+    "code": {
+     "python": [
+      "for s in ['hello world', 'hELLO x', 'a-b c_d', '9lives now']:",
+      "    print(s.capitalize())"
+     ]
+    }
+   },
+   {
+    "text": "s.upper()",
+    "misconception": "concept-confusion",
+    "whyWrong": "Only the character right after a boundary is changed.",
+    "code": {
+     "python": [
+      "for s in ['hello world', 'hELLO x', 'a-b c_d', '9lives now']:",
+      "    print(s.upper())"
+     ]
+    }
+   }
+  ],
+  "explanation": "\\b(\\w) is the first word character of each word."
+ },
+ {
+  "id": "rag-034",
+  "subconcepts": [
+   "capture-groups"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: what does f(s) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "def f(s):",
+     "    return re.sub(r'(\\w+)@(\\w+)', r'\\2@\\1', s)"
+    ],
+    "lineTags": {
+     "4": "capture-groups"
+    },
+    "verifyCode": [
+     "import re",
+     "",
+     "def f(s):",
+     "    return re.sub(r'(\\w+)@(\\w+)', r'\\2@\\1', s)",
+     "",
+     "",
+     "for s in ['a@b c@d', 'x@y', 'no at', 'p@q@r']:",
+     "    print(f(s))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "s with each word@word pair swapped to word2@word1, scanning left to right without overlaps",
+    "correct": true,
+    "code": {
+     "python": [
+      "import re",
+      "for s in ['a@b c@d', 'x@y', 'no at', 'p@q@r']:",
+      "    print(re.sub(r'(\\w+)@(\\w+)', lambda m: m.group(2) + '@' + m.group(1), s))"
+     ]
+    }
+   },
+   {
+    "text": "s unchanged",
+    "misconception": "group-numbering",
+    "whyWrong": "\\2@\\1 writes the groups back in the opposite order.",
+    "code": {
+     "python": [
+      "for s in ['a@b c@d', 'x@y', 'no at', 'p@q@r']:",
+      "    print(s)"
+     ]
+    }
+   },
+   {
+    "text": "s with only the first pair swapped",
+    "misconception": "concept-confusion",
+    "whyWrong": "re.sub replaces every match unless count is given.",
+    "code": {
+     "python": [
+      "import re",
+      "for s in ['a@b c@d', 'x@y', 'no at', 'p@q@r']:",
+      "    print(re.sub(r'(\\w+)@(\\w+)', r'\\2@\\1', s, count=1))"
+     ]
+    }
+   },
+   {
+    "text": "s with every @ removed",
+    "misconception": "group-numbering",
+    "whyWrong": "The replacement keeps the @.",
+    "code": {
+     "python": [
+      "for s in ['a@b c@d', 'x@y', 'no at', 'p@q@r']:",
+      "    print(s.replace('@', ''))"
+     ]
+    }
+   }
+  ],
+  "explanation": "In the replacement, \\1 and \\2 refer to the captured groups."
+ },
+ {
+  "id": "rag-035",
+  "subconcepts": [
+   "backreference"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does f(s) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "def f(s):",
+     "    return len(re.findall(r'(\\w)\\1', s))"
+    ],
+    "lineTags": {
+     "4": "backreference"
+    },
+    "verifyCode": [
+     "import re",
+     "",
+     "def f(s):",
+     "    return len(re.findall(r'(\\w)\\1', s))",
+     "",
+     "",
+     "for s in ['aaa', 'aabb', 'abc', 'aaaa', 'xxyxx']:",
+     "    print(f(s))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of non-overlapping pairs of equal adjacent characters, scanning left to right",
+    "correct": true,
+    "code": {
+     "python": [
+      "for s in ['aaa', 'aabb', 'abc', 'aaaa', 'xxyxx']:",
+      "    i = n = 0",
+      "    while i + 1 < len(s):",
+      "        if s[i] == s[i + 1]:",
+      "            n += 1",
+      "            i += 2",
+      "        else:",
+      "            i += 1",
+      "    print(n)"
+     ]
+    }
+   },
+   {
+    "text": "The number of positions i with s[i] == s[i + 1]",
+    "misconception": "backref-misread",
+    "whyWrong": "Matches do not overlap: aaa gives one pair.",
+    "code": {
+     "python": [
+      "for s in ['aaa', 'aabb', 'abc', 'aaaa', 'xxyxx']:",
+      "    print(sum(1 for i in range(len(s) - 1) if s[i] == s[i + 1]))"
+     ]
+    }
+   },
+   {
+    "text": "The number of distinct characters that appear doubled",
+    "misconception": "backref-misread",
+    "whyWrong": "xxyxx has two separate xx pairs.",
+    "code": {
+     "python": [
+      "for s in ['aaa', 'aabb', 'abc', 'aaaa', 'xxyxx']:",
+      "    print(len({s[i] for i in range(len(s) - 1) if s[i] == s[i + 1]}))"
+     ]
+    }
+   },
+   {
+    "text": "The number of runs of two or more equal characters",
+    "misconception": "backref-misread",
+    "whyWrong": "aaaa is one run but holds two pairs.",
+    "code": {
+     "python": [
+      "import itertools",
+      "for s in ['aaa', 'aabb', 'abc', 'aaaa', 'xxyxx']:",
+      "    print(sum(1 for _, g in itertools.groupby(s) if len(list(g)) >= 2))"
+     ]
+    }
+   }
+  ],
+  "explanation": "findall returns the group (one letter) per match; counting them counts the matches."
+ },
+ {
+  "id": "rag-036",
+  "subconcepts": [
+   "anchors-caret-dollar",
+   "capture-groups"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does f(s) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "import re",
+     "",
+     "def f(s):",
+     "    return re.findall(r'^(\\w+)', s, re.M)"
+    ],
+    "lineTags": {
+     "4": "anchors-caret-dollar"
+    },
+    "verifyCode": [
+     "import re",
+     "",
+     "def f(s):",
+     "    return re.findall(r'^(\\w+)', s, re.M)",
+     "",
+     "",
+     "for s in ['a b\\nc d', 'one', 'x\\n\\ny z', '  lead\\nok']:",
+     "    print(f(s))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The word at the very start of each line (a line that starts with a space, or is empty, gives nothing)",
+    "correct": true,
+    "code": {
+     "python": [
+      "for s in ['a b\\nc d', 'one', 'x\\n\\ny z', '  lead\\nok']:",
+      "    print([ln.split(' ')[0] for ln in s.split('\\n') if ln and (ln[0].isalnum() or ln[0] == '_')])"
+     ]
+    }
+   },
+   {
+    "text": "The first word of s only",
+    "misconception": "anchor-per-line",
+    "whyWrong": "re.M makes ^ match at every line start.",
+    "code": {
+     "python": [
+      "import re",
+      "for s in ['a b\\nc d', 'one', 'x\\n\\ny z', '  lead\\nok']:",
+      "    print(re.findall(r'^(\\w+)', s))"
+     ]
+    }
+   },
+   {
+    "text": "The first word of each line, skipping leading spaces",
+    "misconception": "anchor-ignored",
+    "whyWrong": "^ is followed directly by \\w+, so a leading space blocks the match.",
+    "code": {
+     "python": [
+      "for s in ['a b\\nc d', 'one', 'x\\n\\ny z', '  lead\\nok']:",
+      "    print([ln.split()[0] for ln in s.split('\\n') if ln.split()])"
+     ]
+    }
+   },
+   {
+    "text": "Every word of s",
+    "misconception": "anchor-per-line",
+    "whyWrong": "Each match must start at a line start.",
+    "code": {
+     "python": [
+      "for s in ['a b\\nc d', 'one', 'x\\n\\ny z', '  lead\\nok']:",
+      "    print(s.split())"
+     ]
+    }
+   }
+  ],
+  "explanation": "With one group, findall returns that group for every match."
+ },
+ {
+  "id": "rag-037",
+  "subconcepts": [
+   "capture-groups"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Python: what does re.findall(r'(a)(b)', 'abab') return?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "[('a', 'b'), ('a', 'b')]: with two or more groups, findall returns a tuple of the groups for each match",
+    "correct": true
+   },
+   {
+    "text": "['ab', 'ab']",
+    "misconception": "findall-group-return",
+    "whyWrong": "That is what findall returns with NO groups."
+   },
+   {
+    "text": "['a', 'b', 'a', 'b']",
+    "misconception": "findall-group-return",
+    "whyWrong": "The groups of one match stay together in a tuple."
+   },
+   {
+    "text": "[('ab', 'ab')]",
+    "misconception": "findall-group-return",
+    "whyWrong": "There is one tuple per match, holding that match's groups."
+   }
+  ],
+  "explanation": "No groups → strings; one group → that group's strings; several → tuples."
+ },
+ {
+  "id": "rag-038",
+  "subconcepts": [
+   "word-boundary"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "What does \\b match?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A zero-width position where a word character (letter, digit, _) is next to a non-word character or the start/end of the string",
+    "correct": true
+   },
+   {
+    "text": "A space character",
+    "misconception": "concept-confusion",
+    "whyWrong": "It consumes no character at all."
+   },
+   {
+    "text": "Any punctuation mark",
+    "misconception": "concept-confusion",
+    "whyWrong": "It is a position, not a character."
+   },
+   {
+    "text": "The start of a line, like ^ with MULTILINE",
+    "misconception": "anchor-per-line",
+    "whyWrong": "It is about word characters, not lines."
+   }
+  ],
+  "explanation": "\\B is the opposite: a position NOT at a word boundary."
+ },
+ {
+  "id": "rag-039",
+  "subconcepts": [
+   "backreference"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Which statement about (\\d)\\1 and (\\d){2} is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "(\\d)\\1 needs the SAME digit twice (11 matches, 12 does not); (\\d){2} matches any two digits (both 11 and 12)",
+    "correct": true
+   },
+   {
+    "text": "They are equivalent",
+    "misconception": "backref-misread",
+    "whyWrong": "\\1 repeats the captured text, not the subpattern."
+   },
+   {
+    "text": "(\\d)\\1 matches 12 but not 11",
+    "misconception": "backref-misread",
+    "whyWrong": "It is the other way round."
+   },
+   {
+    "text": "(\\d){2} needs two equal digits",
+    "misconception": "backref-misread",
+    "whyWrong": "{2} repeats the PATTERN \\d, so any two digits match."
+   }
+  ],
+  "explanation": "A backreference repeats text; a quantifier repeats the pattern."
+ },
+ {
+  "id": "rag-040",
+  "subconcepts": [
+   "capture-groups",
+   "alternation-precedence"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "In (?:Mr|Ms) (\\w+) (\\w+), which group holds the last word?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Group 2: (?:…) groups the alternation without capturing, so only the two (\\w+) groups are numbered, 1 and 2",
+    "correct": true
+   },
+   {
+    "text": "Group 3",
+    "misconception": "group-numbering",
+    "whyWrong": "Non-capturing groups get no number."
+   },
+   {
+    "text": "Group 1",
+    "misconception": "group-numbering",
+    "whyWrong": "Group 1 is the FIRST (\\w+), the given name."
+   },
+   {
+    "text": "Group 0",
+    "misconception": "group-numbering",
+    "whyWrong": "Group 0 is the whole match."
+   }
+  ],
+  "explanation": "Use (?:…) to group alternatives without shifting group numbers."
+ }
+]
