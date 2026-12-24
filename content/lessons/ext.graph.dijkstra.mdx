@@ -60,6 +60,58 @@ print(*out)`}
     { line: 19, note: "Program output.", vars: {}, out: "0 3 1 4 7" }
   ]} />
 
+<WorkedExample id="we2" title="Relaxation order with a priority queue (Python)" lang="python" subconcepts="dijkstra-pq,relaxation"
+  code={`import heapq
+
+g = {"A": [("B", 4), ("C", 1)], "C": [("B", 2), ("D", 5)], "B": [("D", 1)], "D": []}
+dist = {v: float("inf") for v in g}
+dist["A"] = 0
+pq, order = [(0, "A")], []
+while pq:
+    d, u = heapq.heappop(pq)
+    if d > dist[u]:
+        continue
+    order.append(u)
+    for v, w in g[u]:
+        if d + w < dist[v]:
+            dist[v] = d + w
+            heapq.heappush(pq, (dist[v], v))
+print(order, dist)`}
+  output="['A', 'C', 'B', 'D'] {'A': 0, 'C': 1, 'B': 3, 'D': 4}"
+  steps={[
+    { line: 9, note: "A stale entry (an older, larger distance) is skipped.", vars: {} },
+    { line: 13, note: "Relax: a shorter route through u replaces the old distance.", vars: {} },
+    { line: 16, note: "B is improved from 4 to 3 via C, which then gives D = 4.", vars: {}, out: "['A', 'C', 'B', 'D'] {'A': 0, 'C': 1, 'B': 3, 'D': 4}" }
+  ]} />
+
+<WorkedExample id="we3" title="A negative edge breaks Dijkstra (Python)" lang="python" subconcepts="negative-edges-fail"
+  code={`import heapq
+
+g = {"S": [("A", 2), ("B", 5)], "A": [("C", 2)], "B": [("A", -4)], "C": []}
+
+def dijkstra(src):
+    dist = {v: float("inf") for v in g}
+    dist[src] = 0
+    done, pq = set(), [(0, src)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if u in done:
+            continue
+        done.add(u)
+        for v, w in g[u]:
+            if v not in done and d + w < dist[v]:
+                dist[v] = d + w
+                heapq.heappush(pq, (dist[v], v))
+    return dist
+
+print(dijkstra("S")["A"], dijkstra("S")["C"], 5 - 4)`}
+  output="2 4 1"
+  steps={[
+    { line: 13, note: "Once A is finalised with 2 it is never revisited...", vars: {} },
+    { line: 15, note: "...so the cheaper path S→B→A (5 − 4 = 1) is ignored.", vars: {} },
+    { line: 20, note: "Dijkstra reports A = 2 although the true distance is 1.", vars: {}, out: "2 4 1" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="relaxation,dijkstra-pq,negative-edges-fail">

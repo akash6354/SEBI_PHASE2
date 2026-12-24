@@ -68,6 +68,61 @@ print(*out)`}
     { line: 26, note: "Program output.", vars: {}, out: "4 4" }
   ]} />
 
+<WorkedExample id="we2" title="Bad-character shifts (Python)" lang="python" subconcepts="bad-character-rule,right-to-left-compare"
+  code={`def bm(text, pat):
+    last = {c: i for i, c in enumerate(pat)}
+    m, n, s, shifts = len(pat), len(text), 0, []
+    while s <= n - m:
+        j = m - 1
+        while j >= 0 and pat[j] == text[s + j]:
+            j -= 1
+        if j < 0:
+            return s, shifts
+        shift = max(1, j - last.get(text[s + j], -1))
+        shifts.append(shift)
+        s += shift
+    return -1, shifts
+
+print(*bm("HERE IS A SIMPLE EXAMPLE", "EXAMPLE"))`}
+  output="17 [7, 2, 3, 5]"
+  steps={[
+    { line: 6, note: "Compare the pattern right to left.", vars: {} },
+    { line: 10, note: "Align the mismatched text character with its last occurrence in the pattern (or jump past it).", vars: {} },
+    { line: 15, note: "Program output: match position and the shifts taken.", vars: {}, out: "17 [7, 2, 3, 5]" }
+  ]} />
+
+<WorkedExample id="we3" title="Comparisons: naive vs Boyer-Moore (Python)" lang="python" subconcepts="pattern-algo-comparison"
+  code={`def naive(text, pat):
+    c = 0
+    for s in range(len(text) - len(pat) + 1):
+        for j in range(len(pat)):
+            c += 1
+            if text[s + j] != pat[j]:
+                break
+    return c
+
+def bm(text, pat):
+    last = {ch: i for i, ch in enumerate(pat)}
+    m, s, c = len(pat), 0, 0
+    while s <= len(text) - m:
+        j = m - 1
+        while j >= 0:
+            c += 1
+            if pat[j] != text[s + j]:
+                break
+            j -= 1
+        s += m if j < 0 else max(1, j - last.get(text[s + j], -1))
+    return c
+
+t = "abcdefghijklmnopqrstuvwxyz" * 2
+print(naive(t, "xyz!"), bm(t, "xyz!"))`}
+  output="52 13"
+  steps={[
+    { line: 6, note: "Naive slides by one and compares from the left.", vars: {} },
+    { line: 20, note: "Boyer-Moore can skip a whole pattern length when the text character is absent from the pattern.", vars: {} },
+    { line: 24, note: "Program output: comparisons made by each.", vars: {}, out: "52 13" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="bad-character-rule,right-to-left-compare,pattern-algo-comparison">

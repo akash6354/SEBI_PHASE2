@@ -176,7 +176,10 @@ export async function contentStats(syl: Syllabus) {
     templates: templates.length,
     pool: nodes.reduce((s, n) => s + n.poolInstances, 0),
     flashcards: [...flash.values()].reduce((a, b) => a + b, 0),
-    leavesDone: nodes.filter((n) => n.gaps.length === 0).length,
+    // Paper 2 leaves only, to match paper2Leaves; Track E is reported separately.
+    leavesDone: p2.filter((n) => n.gaps.length === 0).length,
+    trackELeaves: nodes.length - p2.length,
+    trackEDone: nodes.filter((n) => n.track === "eng" && n.gaps.length === 0).length,
     codingProblems: loadCodingFiles().problems.length,
     codeByLanguage: Object.fromEntries(CODE_LANGS.map((l) => [l, nodes.reduce((s, n) => s + (n.codeLangs[l] ?? 0), 0)])) as Record<string, number>,
     nodesLangBehind: nodes.filter((n) => n.langsBehind.length > 0).length,

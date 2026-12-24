@@ -68,12 +68,52 @@ type Runner = (req: RunRequest) => Promise<RunResult>;
 const ok = (r: RunResult) => r.outcome === "ok" && r.warnings.length === 0;
 
 /**
+ * Option text for the outcome of one run (error_class templates). The label is derived from the execution, never
+ * written by hand: a compile or syntax error, a run that prints and then fails, or a clean run with its output.
+ * Sanitizer reports, timeouts, warnings and runner errors give null (not a plausible, verified option).
+ */
+export function outcomeLabel(lang: Lang, r: RunResult): string | null {
+  const syntax = lang === "python" && r.outcome === "runtime_error" && /^(SyntaxError|IndentationError)\b/m.test(r.stderr);
+  if (r.outcome === "compile_error" || syntax) return lang === "python" ? "SyntaxError before anything runs" : "Compile error";
+  const out = normalizeOutput(r.stdout).split("\n").filter(Boolean).join(" / ");
+  if (r.outcome === "runtime_error") return out ? `It prints ${out}, then stops with a runtime error` : "Runtime error before printing anything";
+  if (r.outcome === "ok" && r.warnings.length === 0 && out) return `It prints ${out}`;
+  return null;
+}
+
+async function verifyClassified(inst: TemplateInstance, lang: Lang, run: Runner): Promise<{ answer: string; wrong: { tag: string; text: string }[] } | { reject: string }> {
+  const code = inst.code[lang];
+  if (!code) return { reject: "no code" };
+  const labels: string[] = [];
+  for (let i = 0; i < 3; i++) {
+    const r = await run({ lang, code, strict: true, runTimeoutMs: 2000 });
+    const label = outcomeLabel(lang, r);
+    if (!label) return { reject: `answer program: ${r.outcome}${r.warnings.length ? " (warnings)" : ""}` };
+    labels.push(label);
+  }
+  if (new Set(labels).size > 1) return { reject: "nondeterministic outcome" };
+  const answer = labels[0];
+  const wrong: { tag: string; text: string }[] = [];
+  for (const m of inst.mutations) {
+    const mc = m.code[lang];
+    if (!mc) continue;
+    const text = outcomeLabel(lang, await run({ lang, code: mc, strict: true, runTimeoutMs: 2000 }));
+    if (!text || text === answer || wrong.some((w) => w.text === text)) continue;
+    wrong.push({ tag: m.tag, text });
+    if (wrong.length === 3) break;
+  }
+  if (wrong.length < 3) return { reject: `only ${wrong.length} distinct wrong outcomes` };
+  return { answer, wrong };
+}
+
+/**
  * Verifies one instance in one language. Returns null (rejected) unless:
  *  - the answer program runs cleanly 3 times with identical output (no UB, no warnings, deterministic),
  *  - the shown program (if different) also runs cleanly,
  *  - at least 3 mutations run cleanly and give DISTINCT outputs that differ from the answer.
  */
 export async function verifyInstance(inst: TemplateInstance, lang: Lang, run: Runner): Promise<{ answer: string; wrong: { tag: string; text: string }[] } | { reject: string }> {
+  if (inst.classifyOutcome) return verifyClassified(inst, lang, run);
   const answerCode = inst.answerCode?.[lang] ?? inst.code[lang];
   if (!answerCode) return { reject: "no code" };
   const outs: string[] = [];

@@ -67,6 +67,62 @@ print(*out)`}
     { line: 29, note: "Program output.", vars: {}, out: "8 3 0" }
   ]} />
 
+<WorkedExample id="we2" title="Counting words with a prefix (Python)" lang="python" subconcepts="trie-prefix-count,trie-insert"
+  code={`root = {"#": 0}
+
+def insert(word):
+    node = root
+    for ch in word:
+        node = node.setdefault(ch, {"#": 0})
+        node["#"] += 1
+
+def count_prefix(p):
+    node = root
+    for ch in p:
+        if ch not in node:
+            return 0
+        node = node[ch]
+    return node["#"]
+
+for w in ["car", "card", "care", "cat", "dog"]:
+    insert(w)
+print(count_prefix("car"), count_prefix("ca"), count_prefix("d"), count_prefix("cow"))`}
+  output="3 4 1 0"
+  steps={[
+    { line: 7, note: "Each node counts how many inserted words pass through it.", vars: {} },
+    { line: 13, note: "A missing child means no word has this prefix.", vars: {} },
+    { line: 19, note: "Program output.", vars: {}, out: "3 4 1 0" }
+  ]} />
+
+<WorkedExample id="we3" title="Word vs prefix search (Java)" lang="java" subconcepts="trie-search"
+  code={`import java.util.*;
+
+public class Main {
+    static class Node { Map<Character, Node> kids = new HashMap<>(); boolean end; }
+    static Node root = new Node();
+    static void insert(String w) {
+        Node n = root;
+        for (char c : w.toCharArray()) n = n.kids.computeIfAbsent(c, k -> new Node());
+        n.end = true;
+    }
+    static Node walk(String s) {
+        Node n = root;
+        for (char c : s.toCharArray()) { n = n.kids.get(c); if (n == null) return null; }
+        return n;
+    }
+    public static void main(String[] args) {
+        insert("tea"); insert("ten"); insert("inn");
+        Node te = walk("te"), tea = walk("tea");
+        System.out.println((te != null && te.end) + " " + (te != null) + " " + (tea != null && tea.end));
+    }
+}`}
+  output="false true true"
+  steps={[
+    { line: 9, note: "Only the last node of an inserted word is marked as a word end.", vars: {} },
+    { line: 18, note: "'te' exists as a path (a prefix) but is not itself a word.", vars: {} },
+    { line: 19, note: "Program output.", vars: {}, out: "false true true" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="trie-insert,trie-search,trie-prefix-count">

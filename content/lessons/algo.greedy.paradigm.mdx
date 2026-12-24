@@ -32,6 +32,65 @@ Greedy makes the locally best choice and never reconsiders. It is optimal when t
 
 **Example 3.** Earliest-finish activity selection is provably optimal.
 
+<WorkedExample id="we1" title="Coin change: greedy works for 1, 2, 5, 10 (Python)" lang="python" subconcepts="greedy-choice-property"
+  code={`def greedy(amount, coins):
+    used = []
+    for c in sorted(coins, reverse=True):
+        while amount >= c:
+            amount -= c
+            used.append(c)
+    return used
+
+print(greedy(28, [1, 2, 5, 10]), len(greedy(28, [1, 2, 5, 10])))`}
+  output="[10, 10, 5, 2, 1] 5"
+  steps={[
+    { line: 4, note: "Always take the largest coin that still fits.", vars: {} },
+    { line: 9, note: "For this coin system the greedy choice is always part of an optimal answer.", vars: {}, out: "[10, 10, 5, 2, 1] 5" }
+  ]} />
+
+<WorkedExample id="we2" title="A counterexample: coins 1, 3, 4 (Python)" lang="python" subconcepts="greedy-counterexample"
+  code={`def greedy(amount, coins):
+    n = 0
+    for c in sorted(coins, reverse=True):
+        n += amount // c
+        amount %= c
+    return n
+
+def optimal(amount, coins):
+    best = [0] + [10 ** 9] * amount
+    for a in range(1, amount + 1):
+        best[a] = min(best[a - c] + 1 for c in coins if c <= a)
+    return best[amount]
+
+print(greedy(6, [1, 3, 4]), optimal(6, [1, 3, 4]))`}
+  output="3 2"
+  steps={[
+    { line: 4, note: "Greedy takes a 4, then two 1s: three coins.", vars: {} },
+    { line: 11, note: "The DP tries every last coin and finds 3 + 3.", vars: {} },
+    { line: 14, note: "One counterexample is enough to show greedy is not safe here.", vars: {}, out: "3 2" }
+  ]} />
+
+<WorkedExample id="we3" title="Optimal substructure: the rest of a greedy answer is optimal too (Python)" lang="python" subconcepts="optimal-substructure-greedy"
+  code={`acts = sorted([(1, 4), (3, 5), (0, 6), (5, 7), (3, 9), (5, 9), (6, 10), (8, 11), (8, 12), (2, 14), (12, 16)], key=lambda a: a[1])
+
+def select(lst):
+    out, end = [], -1
+    for s, f in lst:
+        if s >= end:
+            out.append((s, f)); end = f
+    return out
+
+whole = select(acts)
+first = whole[0]
+rest = select([a for a in acts if a[0] >= first[1]])
+print(len(whole), whole[1:] == rest)`}
+  output="4 True"
+  steps={[
+    { line: 11, note: "Take the greedy first choice (earliest finish).", vars: {} },
+    { line: 12, note: "Solve the smaller problem of activities that start after it.", vars: {} },
+    { line: 13, note: "That sub-answer is exactly the rest of the full greedy answer.", vars: {}, out: "4 True" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="greedy-choice-property,optimal-substructure-greedy,greedy-counterexample">

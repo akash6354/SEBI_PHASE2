@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadTemplates } from "@/lib/templates/pool";
+import { loadTemplates, outcomeLabel } from "@/lib/templates/pool";
 import { loadSyllabus } from "@/lib/content/syllabus";
 import { literal, q } from "@/lib/templates/kit";
 
@@ -11,6 +11,25 @@ describe("template kit", () => {
     expect(literal("python", "x=1\ny")).toBe('print("x=1")\nprint("y")');
     expect(literal("java", "z")).toContain('System.out.println("z");');
     expect(literal("cpp", "z")).toContain('std::cout << "z" << std::endl;');
+  });
+});
+
+describe("outcomeLabel (error_class templates)", () => {
+  const run = (o: Partial<{ outcome: string; stdout: string; stderr: string; warnings: string[] }>) =>
+    ({ outcome: "ok", stdout: "", stderr: "", compileOutput: "", exitCode: 0, signal: null, warnings: [], wallMs: 1, ...o }) as Parameters<typeof outcomeLabel>[1];
+  it("labels clean runs with their output", () => expect(outcomeLabel("java", run({ stdout: "3\n4\n" }))).toBe("It prints 3 / 4"));
+  it("labels compile errors per language", () => {
+    expect(outcomeLabel("java", run({ outcome: "compile_error" }))).toBe("Compile error");
+    expect(outcomeLabel("python", run({ outcome: "runtime_error", stderr: "SyntaxError: invalid syntax" }))).toBe("SyntaxError before anything runs");
+  });
+  it("labels runtime errors with any output printed first", () => {
+    expect(outcomeLabel("python", run({ outcome: "runtime_error", stdout: "8\n", stderr: "NameError" }))).toBe("It prints 8, then stops with a runtime error");
+    expect(outcomeLabel("java", run({ outcome: "runtime_error" }))).toBe("Runtime error before printing anything");
+  });
+  it("rejects unverifiable outcomes", () => {
+    expect(outcomeLabel("cpp", run({ outcome: "sanitizer" }))).toBeNull();
+    expect(outcomeLabel("cpp", run({ stdout: "1", warnings: ["w: warning: x"] }))).toBeNull();
+    expect(outcomeLabel("python", run({ outcome: "infinite_loop" }))).toBeNull();
   });
 });
 

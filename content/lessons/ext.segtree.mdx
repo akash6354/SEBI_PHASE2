@@ -82,6 +82,58 @@ print(*out)`}
     { line: 42, note: "Program output.", vars: {}, out: "15 9 20" }
   ]} />
 
+<WorkedExample id="we2" title="Point update then range sum (Python)" lang="python" subconcepts="segtree-update,segtree-query"
+  code={`a = [2, 1, 5, 3, 4, 6, 1, 2]
+n = len(a)
+t = [0] * (2 * n)
+t[n:] = a
+for i in range(n - 1, 0, -1):
+    t[i] = t[2 * i] + t[2 * i + 1]
+
+def update(i, val):
+    i += n
+    t[i] = val
+    while i > 1:
+        i //= 2
+        t[i] = t[2 * i] + t[2 * i + 1]
+
+def query(l, r):
+    s, l, r = 0, l + n, r + n
+    while l < r:
+        if l & 1: s += t[l]; l += 1
+        if r & 1: r -= 1; s += t[r]
+        l //= 2; r //= 2
+    return s
+
+before = query(2, 6)
+update(3, 10)
+print(before, query(2, 6), t[1])`}
+  output="18 25 31"
+  steps={[
+    { line: 6, note: "Each internal node stores the sum of its two children.", vars: {} },
+    { line: 13, note: "An update fixes one leaf and the log n ancestors above it.", vars: {} },
+    { line: 18, note: "A query [l, r) combines O(log n) nodes.", vars: {} },
+    { line: 25, note: "Sum of a[2..5] before and after a[3] becomes 10, and the new total.", vars: {}, out: "18 25 31" }
+  ]} />
+
+<WorkedExample id="we3" title="Range minimum tree size (Python)" lang="python" subconcepts="segtree-build"
+  code={`a = [7, 3, 9, 1, 8]
+size = 1
+while size < len(a):
+    size *= 2
+t = [float("inf")] * (2 * size)
+for i, x in enumerate(a):
+    t[size + i] = x
+for i in range(size - 1, 0, -1):
+    t[i] = min(t[2 * i], t[2 * i + 1])
+print(size, len(t), t[1], t[2], t[3])`}
+  output="8 16 1 1 8"
+  steps={[
+    { line: 4, note: "Round the leaf count up to a power of two.", vars: {} },
+    { line: 9, note: "Unused leaves hold +infinity so they never win a minimum.", vars: {} },
+    { line: 10, note: "Program output: leaves, array size, overall min, min of each half.", vars: {}, out: "8 16 1 1 8" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="segtree-build,segtree-query,segtree-update">

@@ -41,6 +41,9 @@ async function nearDuplicates(rows: QuestionRow[]): Promise<Map<string, string>>
     const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
     const data = rows.filter((r) => r.source === "authored").map((r) => ({ id: r.id, grp: r.groupId, lang: r.language ?? "", txt: norm(`${r.stem} ${r.code ?? ""} ${r.options.map((o) => o.text).join(" ")}`) }));
     for (let i = 0; i < data.length; i += 500) await sql`INSERT INTO dupcheck ${sql(data.slice(i, i + 500))}`;
+    // A trigram GIN index lets the % join use index lookups instead of comparing every pair of rows.
+    await sql`CREATE INDEX IF NOT EXISTS dupcheck_trgm ON dupcheck USING gin (txt gin_trgm_ops)`;
+    await sql`ANALYZE dupcheck`;
     await sql`SET pg_trgm.similarity_threshold = 0.92`;
     const hits = await sql<{ a: string; b: string; s: number }[]>`
       SELECT a.id AS a, b.id AS b, similarity(a.txt, b.txt) AS s

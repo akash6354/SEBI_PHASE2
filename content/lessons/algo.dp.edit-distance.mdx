@@ -97,6 +97,35 @@ public class Main {
     { line: 25, note: "Program output.", vars: {}, out: "3 5" }
   ]} />
 
+<WorkedExample id="we3" title="Recovering the operations from the table (Python)" lang="python" subconcepts="edit-operations,edit-table-fill"
+  code={`def edit(a, b):
+    n, m = len(a), len(b)
+    d = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n + 1): d[i][0] = i
+    for j in range(m + 1): d[0][j] = j
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            cost = 0 if a[i - 1] == b[j - 1] else 1
+            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost)
+    ops, i, j = [], n, m
+    while i > 0 or j > 0:
+        if i > 0 and j > 0 and d[i][j] == d[i - 1][j - 1] + (a[i - 1] != b[j - 1]):
+            ops.append("keep" if a[i - 1] == b[j - 1] else "sub")
+            i, j = i - 1, j - 1
+        elif i > 0 and d[i][j] == d[i - 1][j] + 1:
+            ops.append("del"); i -= 1
+        else:
+            ops.append("ins"); j -= 1
+    return d[n][m], ops[::-1]
+
+print(*edit("sunday", "saturday"))`}
+  output="3 ['keep', 'ins', 'ins', 'keep', 'sub', 'keep', 'keep', 'keep']"
+  steps={[
+    { line: 9, note: "Each cell takes the cheapest of delete, insert and substitute/keep.", vars: {} },
+    { line: 12, note: "Walk back from the corner, following the move that produced each value.", vars: {} },
+    { line: 21, note: "Program output: distance 3 and one optimal sequence of operations.", vars: {}, out: "3 ['keep', 'ins', 'ins', 'keep', 'sub', 'keep', 'keep', 'keep']" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="edit-base-cases,edit-operations,edit-distance-recurrence">

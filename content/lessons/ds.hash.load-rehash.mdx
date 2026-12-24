@@ -53,6 +53,37 @@ print(*out)`}
     { line: 16, note: "Program output.", vars: {}, out: "2 64" }
   ]} />
 
+<WorkedExample id="we2" title="Load factor and the rehash threshold (Python)" lang="python" subconcepts="load-factor,rehash-threshold"
+  code={`cap, size, threshold = 4, 0, 0.75
+events = []
+for key in range(7):
+    size += 1
+    if size / cap > threshold:
+        cap *= 2
+        events.append(f"{size}->{cap}")
+print(" ".join(events), round(size / cap, 3))`}
+  output="4->8 7->16 0.438"
+  steps={[
+    { line: 5, note: "Load factor = entries / buckets; crossing 0.75 triggers a resize.", vars: {} },
+    { line: 6, note: "The table doubles its bucket count.", vars: {} },
+    { line: 8, note: "Program output: when each resize happened, and the final load factor.", vars: {}, out: "4->8 7->16 0.438" }
+  ]} />
+
+<WorkedExample id="we3" title="Counting rehash moves: amortised O(1) (Python)" lang="python" subconcepts="rehash-cost-amortized,table-resize"
+  code={`cap, size, moved = 1, 0, 0
+for i in range(16):
+    if size == cap:
+        moved += size
+        cap *= 2
+    size += 1
+print(cap, moved, moved / size)`}
+  output="16 15 0.9375"
+  steps={[
+    { line: 4, note: "Each resize re-inserts every existing entry.", vars: {} },
+    { line: 5, note: "Doubling makes the total moves 1 + 2 + 4 + 8 < n.", vars: {} },
+    { line: 7, note: "Moves per insertion stay below 1: amortised O(1).", vars: {}, out: "16 15 0.9375" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="load-factor,rehash-threshold,rehash-cost-amortized,table-resize">

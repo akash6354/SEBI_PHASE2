@@ -59,6 +59,49 @@ public class Main {
     { line: 17, note: "Program output.", vars: {}, out: "A b B" }
   ]} />
 
+<WorkedExample id="we2" title="Static methods use the declared type (Java)" lang="java" subconcepts="static-method-hiding,hiding-uses-declared-type"
+  code={`class Base {
+    static String who() { return "Base"; }
+    String me() { return "Base"; }
+}
+class Child extends Base {
+    static String who() { return "Child"; }
+    String me() { return "Child"; }
+}
+public class Main {
+    public static void main(String[] args) {
+        Base b = new Child();
+        System.out.println(Base.who() + " " + Child.who() + " " + b.me());
+    }
+}`}
+  output="Base Child Child"
+  steps={[
+    { line: 6, note: "Child.who hides Base.who; it does not override it.", vars: {} },
+    { line: 7, note: "me is an instance method, so it is overridden.", vars: {} },
+    { line: 12, note: "Instance calls follow the object (Child); static calls follow the type named.", vars: {}, out: "Base Child Child" }
+  ]} />
+
+<WorkedExample id="we3" title="Hiding through a variable of the base type (Java)" lang="java" subconcepts="hiding-uses-declared-type,cannot-override-static-with-instance"
+  code={`class Base {
+    static String tag() { return "B"; }
+}
+class Child extends Base {
+    static String tag() { return "C"; }
+}
+public class Main {
+    static String viaBase(Base x) { return Base.tag(); }
+    public static void main(String[] args) {
+        Child c = new Child();
+        System.out.println(viaBase(c) + " " + Child.tag() + " " + Base.tag());
+    }
+}`}
+  output="B C B"
+  steps={[
+    { line: 5, note: "Both methods are static: Child's version hides Base's (making one an instance method would not compile).", vars: {} },
+    { line: 8, note: "The call is bound by the type named in the code, not by the object passed.", vars: {} },
+    { line: 11, note: "Program output.", vars: {}, out: "B C B" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="static-method-hiding,hiding-uses-declared-type,cannot-override-static-with-instance">

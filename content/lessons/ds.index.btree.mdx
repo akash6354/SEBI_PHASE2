@@ -38,6 +38,59 @@ A **B-tree of order m** is a balanced multiway search tree:
 
 **Example 3 (height).** Fan-out 100, 10⁶ records → about 3 levels.
 
+<WorkedExample id="we1" title="Key limits for a B-tree of order m (Python)" lang="python" subconcepts="btree-order-keys"
+  code={`import math
+
+def limits(m):
+    max_keys = m - 1
+    min_children = math.ceil(m / 2)
+    min_keys = min_children - 1
+    return max_keys, min_keys, min_children
+
+print(limits(5), limits(4))`}
+  output="(4, 2, 3) (3, 1, 2)"
+  steps={[
+    { line: 4, note: "A node of order m has at most m children, so at most m - 1 keys.", vars: {} },
+    { line: 5, note: "Every non-root node keeps at least ceil(m/2) children.", vars: {} },
+    { line: 9, note: "Program output: (max keys, min keys, min children).", vars: {}, out: "(4, 2, 3) (3, 1, 2)" }
+  ]} />
+
+<WorkedExample id="we2" title="Minimum height for n keys (Python)" lang="python" subconcepts="btree-height"
+  code={`def min_levels(n_keys, m):
+    levels, capacity, nodes = 0, 0, 1
+    while capacity < n_keys:
+        capacity += nodes * (m - 1)
+        nodes *= m
+        levels += 1
+    return levels
+
+print(min_levels(4, 5), min_levels(24, 5), min_levels(25, 5), min_levels(1000, 101))`}
+  output="1 2 3 2"
+  steps={[
+    { line: 4, note: "Each full level adds nodes * (m - 1) keys.", vars: {} },
+    { line: 5, note: "The next level has m times as many nodes.", vars: {} },
+    { line: 9, note: "Wide nodes keep the tree very shallow.", vars: {}, out: "1 2 3 2" }
+  ]} />
+
+<WorkedExample id="we3" title="Searching inside one node and choosing a child (Python)" lang="python" subconcepts="btree-search"
+  code={`import bisect
+
+node = [10, 20, 30, 40]
+
+def step(key):
+    i = bisect.bisect_left(node, key)
+    if i < len(node) and node[i] == key:
+        return f"found@{i}"
+    return f"child{i}"
+
+print(step(30), step(5), step(25), step(45))`}
+  output="found@2 child0 child2 child4"
+  steps={[
+    { line: 6, note: "The position where key would be inserted is also the child to descend into.", vars: {} },
+    { line: 7, note: "An exact match ends the search at this node.", vars: {} },
+    { line: 11, note: "Program output.", vars: {}, out: "found@2 child0 child2 child4" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="btree-order-keys,btree-split,bplus-vs-btree,btree-height">

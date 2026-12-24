@@ -25,7 +25,8 @@ export default async function ContentStatsPage({ searchParams }: PageProps<"/adm
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-3 rounded-xl border p-4">
           <p className="font-semibold">Paper 2</p>
-          <Bar label="Leaves meeting Definition of Done" have={t.leavesDone} want={t.paper2Leaves} />
+          <Bar label="Paper 2 leaves meeting Definition of Done" have={t.leavesDone} want={t.paper2Leaves} />
+          <Bar label="Track E leaves meeting Definition of Done" have={t.trackEDone} want={t.trackELeaves} />
           <Bar label="Lessons complete" have={t.lessons} want={s.nodes.length} />
           <Bar label="Verified banked questions" have={t.banked} want={T.bankedPerLeaf * T.paper2Leaves} />
           <Bar label="Templates" have={t.templates} want={T.templatesPerLeaf * T.paper2Leaves} />

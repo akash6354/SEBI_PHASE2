@@ -62,6 +62,57 @@ print(*out)`}
     { line: 23, note: "Program output.", vars: {}, out: "4 5 0 2 3 1" }
   ]} />
 
+<WorkedExample id="we2" title="DFS finish order gives a topological order (Python)" lang="python" subconcepts="dfs-finish-order"
+  code={`g = {"shirt": ["tie", "belt"], "tie": ["jacket"], "pants": ["shoes", "belt"], "belt": ["jacket"], "shoes": [], "jacket": []}
+seen, finished = set(), []
+
+def dfs(u):
+    seen.add(u)
+    for v in g[u]:
+        if v not in seen:
+            dfs(v)
+    finished.append(u)
+
+for u in g:
+    if u not in seen:
+        dfs(u)
+print(finished[::-1])`}
+  output="['pants', 'shoes', 'shirt', 'belt', 'tie', 'jacket']"
+  steps={[
+    { line: 9, note: "A vertex finishes only after everything it points to has finished.", vars: {} },
+    { line: 14, note: "Reversing the finish order puts every edge's tail before its head.", vars: {}, out: "['pants', 'shoes', 'shirt', 'belt', 'tie', 'jacket']" }
+  ]} />
+
+<WorkedExample id="we3" title="More than one valid order (Python)" lang="python" subconcepts="topo-not-unique,kahn-indegree"
+  code={`import heapq
+
+g = {1: [3], 2: [3], 3: [4], 4: []}
+
+def kahn(pick_largest):
+    indeg = {v: 0 for v in g}
+    for u in g:
+        for v in g[u]:
+            indeg[v] += 1
+    ready = [(-v if pick_largest else v) for v in g if indeg[v] == 0]
+    heapq.heapify(ready)
+    order = []
+    while ready:
+        u = abs(heapq.heappop(ready))
+        order.append(u)
+        for v in g[u]:
+            indeg[v] -= 1
+            if indeg[v] == 0:
+                heapq.heappush(ready, -v if pick_largest else v)
+    return order
+
+print(kahn(False), kahn(True))`}
+  output="[1, 2, 3, 4] [2, 1, 3, 4]"
+  steps={[
+    { line: 10, note: "Vertices with in-degree 0 are ready; here both 1 and 2 are.", vars: {} },
+    { line: 14, note: "Which ready vertex goes first is a free choice...", vars: {} },
+    { line: 22, note: "...so both orders are valid topological sorts.", vars: {}, out: "[1, 2, 3, 4] [2, 1, 3, 4]" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="kahn-indegree,dfs-finish-order,topo-not-unique">

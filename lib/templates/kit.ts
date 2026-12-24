@@ -100,6 +100,8 @@ export type FormulaSpec = {
   subconcepts: string[];
   salt: number;
   seeds?: number;
+  /** Subset of C++/Java/Python to emit (default all three), e.g. ["cpp"] for a C/C++-only node. */
+  languages?: Lang[];
   build: (r: ReturnType<typeof prng>, difficulty: Difficulty) => null | {
     params: Record<string, unknown>;
     vars: [string, number][];
@@ -119,14 +121,15 @@ export function formulaTemplate(spec: FormulaSpec): Template {
     nodeIds: spec.nodeIds,
     type: spec.type,
     subconcepts: spec.subconcepts,
-    languages: LANGS3,
+    languages: spec.languages ?? LANGS3,
     seeds: spec.seeds ?? MEDIUM_SEEDS,
     generate(seed) {
       const difficulty = difficultyOf(seed);
       const b = spec.build(prng(seed + spec.salt), difficulty);
       if (!b) return null;
-      const code = perLang(LANGS3, (l) => formulaProgram(l, b.vars, b.outs));
-      const lineTags = perLang(LANGS3, (l) => tagLines(code[l]!, b.lineTags ?? []));
+      const langs = spec.languages ?? LANGS3;
+      const code = perLang(langs, (l) => formulaProgram(l, b.vars, b.outs));
+      const lineTags = perLang(langs, (l) => tagLines(code[l]!, b.lineTags ?? []));
       return {
         params: b.params,
         stem: b.stem,
@@ -134,7 +137,7 @@ export function formulaTemplate(spec: FormulaSpec): Template {
         watchedVars: b.vars.map(([n]) => n),
         code,
         lineTags,
-        mutations: b.mutations.map((m) => ({ tag: m.tag, whyWrong: m.whyWrong, code: perLang(LANGS3, (l) => formulaProgram(l, b.vars, m.outs)) })),
+        mutations: b.mutations.map((m) => ({ tag: m.tag, whyWrong: m.whyWrong, code: perLang(langs, (l) => formulaProgram(l, b.vars, m.outs)) })),
         explain: (answer) => b.explain(answer),
       };
     },
@@ -143,3 +146,58 @@ export function formulaTemplate(spec: FormulaSpec): Template {
 
 /** Python / Java / C++ boolean spelling. */
 export const boolText = (lang: Lang, b: boolean) => (lang === "python" ? (b ? "True" : "False") : b ? "true" : "false");
+
+/**
+ * A template whose instances are hand-written programs: `program(lang, p, null)` is shown to the learner and its
+ * Piston output is the answer; `program(lang, p, mut)` for each mutation key is the mutated program whose output
+ * becomes that wrong option. Each mutation carries its own misconception tag (one tag per instance).
+ */
+export type ProgramSpec<P> = {
+  id: string;
+  version?: string;
+  nodeIds: string[];
+  type: Template["type"];
+  subconcepts: string[];
+  languages: Lang[];
+  salt: number;
+  seeds?: number;
+  build: (r: ReturnType<typeof prng>, difficulty: Difficulty) => P | null;
+  program: (lang: Lang, p: P, mut: string | null) => string;
+  stem: (p: P) => string;
+  watchedVars: string[];
+  lineTags?: [string, string][];
+  mutations: (p: P) => { mut: string; tag: string; whyWrong: string }[];
+  explain: (p: P, answer: string) => string;
+  /** error_class: options are outcome labels of the runs (see outcomeLabel in lib/templates/pool.ts). */
+  classifyOutcome?: boolean;
+};
+
+export function programTemplate<P extends Record<string, unknown>>(spec: ProgramSpec<P>): Template {
+  return {
+    id: spec.id,
+    version: spec.version ?? "1",
+    nodeIds: spec.nodeIds,
+    type: spec.type,
+    subconcepts: spec.subconcepts,
+    languages: spec.languages,
+    seeds: spec.seeds ?? MEDIUM_SEEDS,
+    generate(seed) {
+      const difficulty = difficultyOf(seed);
+      const p = spec.build(prng(seed + spec.salt), difficulty);
+      if (!p) return null;
+      const code = perLang(spec.languages, (l) => spec.program(l, p, null));
+      const lineTags = perLang(spec.languages, (l) => tagLines(code[l]!, spec.lineTags ?? []));
+      return {
+        params: p,
+        stem: spec.stem(p),
+        difficulty,
+        watchedVars: spec.watchedVars,
+        code,
+        lineTags,
+        mutations: spec.mutations(p).map((m) => ({ tag: m.tag, whyWrong: m.whyWrong, code: perLang(spec.languages, (l) => spec.program(l, p, m.mut)) })),
+        explain: (answer) => spec.explain(p, answer),
+        ...(spec.classifyOutcome ? { classifyOutcome: true } : {}),
+      };
+    },
+  };
+}

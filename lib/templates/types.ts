@@ -28,6 +28,11 @@ export type TemplateInstance = {
   mutations: Mutation[];
   /** Explanation, given the verified correct answer text. */
   explain: (answer: string, lang: Lang) => string;
+  /**
+   * error_class templates: the answer and every wrong option are the OUTCOME labels of running the programs
+   * ("Compile error", "It prints …", "Runtime error") rather than their stdout (see outcomeLabel in pool.ts).
+   */
+  classifyOutcome?: boolean;
 };
 
 export type Template = {

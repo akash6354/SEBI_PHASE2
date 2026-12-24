@@ -22,8 +22,8 @@ Work order (CLAUDE.md priorities: correctness > coverage > volume > features > p
 |---|---|---|
 | Leaf nodes | ≥150 | ✅ 183 |
 | Verified banked questions | ≥6,000 | ✅ 6,014 |
-| Parametric templates | ≥300 | ✅ 301 |
-| Verified pool instances | ≥20,000 | ✅ 51,799 |
+| Parametric templates | ≥300 | ✅ 367 |
+| Verified pool instances | ≥20,000 | ✅ 54,452+ |
 | Coding problems (≥10 hidden tests) | ≥150 | ✅ 150 |
 | Flashcards | ≥10 per leaf | ✅ 2,320 |
 
@@ -38,17 +38,19 @@ A leaf counts only when `content:stats` prints `✓ done` for it:
 - prerequisites and subconcepts
 - 1–3 coding problems for algorithmic nodes
 
-| Track | Leaves | Done |
-|---|---|---|
-| ds | 65 | 10 |
-| algo | 45 | 13 |
-| oop | 25 | 6 |
-| str | 15 | 4 |
-| lang | 33 | 4 |
-| eng (Track E) | 37 | 0 |
-| **Total** | **220** | **37** |
+| Track | Leaves | Done (2026-12-24, before) | Banked < 40 | Empty cells |
+|---|---|---|---|---|
+| ds | 65 | 20 (10) | 36 | 44 |
+| algo | 45 | 18 (13) | 23 | 25 |
+| oop | 25 | 6 (6) | 16 | 16 |
+| str | 15 | 4 (4) | 10 | 11 |
+| lang | 33 | 10 (4) | 5 | 22 |
+| eng (Track E) | 37 | 35 (0) | 2 | 0 |
+| **Total** | **220** | **93 (37)** | | |
 
-Most common gaps: empty type×difficulty cells (139 leaves), banked < 40 (127), worked examples < 3 (98), templates < 2 (65).
+Closed on 2026-12-24: every lesson has ≥3 worked examples (113 executed examples added to 68 Paper 2 lessons; prose examples for Track E, D-029), every core leaf has ≥2 templates (65 added, D-031–D-033), every Track E leaf has ≥40 banked questions with every type × difficulty cell filled (about 1,200 added; the last two re-verify after a near-duplicate fix).
+
+What is left for Paper 2 is authored banked questions: leaves under 40 verified groups, and empty type × difficulty cells (a template's type also fills its cell). `content:stats` "Fill next" orders them by gap × weightage. (Until 2026-12-24 the stats line "leaves meeting the Definition of Done" also counted Track E leaves against the Paper 2 total; it now counts Paper 2 only and Track E has its own line.)
 
 ## D. Features and quality (§15 milestones, open items from AUDIT.md)
 

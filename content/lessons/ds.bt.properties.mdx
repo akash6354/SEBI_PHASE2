@@ -57,6 +57,79 @@ version: "1"
 
 **Example 3 — minimum height for 100 nodes.** Height 5 holds at most 2⁶ − 1 = 63 nodes; height 6 holds 127 ≥ 100, so the minimum height is **6** (7 levels).
 
+<WorkedExample id="we1" title="Maximum nodes per level and in a tree of height h (Python)" lang="python" subconcepts="max-nodes-level,nodes-vs-height"
+  code={`def max_at_level(level):
+    return 2 ** level
+
+def max_nodes(h):
+    return 2 ** (h + 1) - 1
+
+def min_height(n):
+    h = 0
+    while max_nodes(h) < n:
+        h += 1
+    return h
+
+print(max_at_level(3), max_nodes(3), min_height(15), min_height(16))`}
+  output="8 15 3 4"
+  steps={[
+    { line: 2, note: "Level L (root at level 0) holds at most 2^L nodes.", vars: {} },
+    { line: 5, note: "Summing levels 0..h gives 2^(h+1) - 1.", vars: {} },
+    { line: 9, note: "The smallest h whose capacity reaches n is the minimum height.", vars: {} },
+    { line: 13, note: "Height 3 holds 15 nodes, so 16 nodes need height 4.", vars: {}, out: "8 15 3 4" }
+  ]} />
+
+<WorkedExample id="we2" title="Counting leaves, internal nodes and null links (Python)" lang="python" subconcepts="leaves-vs-internal,null-pointers-count"
+  code={`class Node:
+    def __init__(self, left=None, right=None):
+        self.left, self.right = left, right
+
+def count(n):
+    if n is None:
+        return 0, 0, 1
+    l = count(n.left)
+    r = count(n.right)
+    leaf = 1 if n.left is None and n.right is None else 0
+    return l[0] + r[0] + leaf, l[1] + r[1] + (1 - leaf), l[2] + r[2]
+
+t = Node(Node(Node(), Node()), Node(None, Node()))
+leaves, internal, nulls = count(t)
+print(leaves, internal, nulls, leaves + internal + 1 == nulls)`}
+  output="3 3 7 True"
+  steps={[
+    { line: 7, note: "Every empty child slot is one null link.", vars: {} },
+    { line: 10, note: "A node with no children is a leaf; any other node is internal.", vars: {} },
+    { line: 15, note: "With n nodes there are always n + 1 null links.", vars: {}, out: "3 3 7 True" }
+  ]} />
+
+<WorkedExample id="we3" title="Height and depth by recursion (Java)" lang="java" subconcepts="tree-terminology"
+  code={`public class Main {
+    static class Node {
+        Node left, right;
+        Node(Node l, Node r) { left = l; right = r; }
+    }
+    static int height(Node n) {
+        if (n == null) return -1;
+        return 1 + Math.max(height(n.left), height(n.right));
+    }
+    static int depthOfDeepestLeftChain(Node n) {
+        int d = 0;
+        while (n.left != null) { n = n.left; d++; }
+        return d;
+    }
+    public static void main(String[] args) {
+        Node t = new Node(new Node(new Node(null, null), null), new Node(null, null));
+        System.out.println(height(t) + " " + depthOfDeepestLeftChain(t) + " " + height(null));
+    }
+}`}
+  output="2 2 -1"
+  steps={[
+    { line: 7, note: "An empty tree has height -1, so a single node has height 0.", vars: {} },
+    { line: 8, note: "Height is one more than the taller subtree.", vars: {} },
+    { line: 12, note: "Depth counts the edges from the root down to a node.", vars: {} },
+    { line: 17, note: "Program output.", vars: {}, out: "2 2 -1" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="max-nodes-level,nodes-vs-height,tree-terminology">

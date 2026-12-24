@@ -40,6 +40,56 @@ version: "1"
 
 **Example 3.** Recursion tree for 2T(n − 1) + 1: 1 + 2 + 4 + … + 2ⁿ.
 
+<WorkedExample id="we1" title="T(n) = 2T(n/2) + n by direct evaluation (Python)" lang="python" subconcepts="write-recurrence,common-recurrences"
+  code={`from functools import lru_cache
+
+@lru_cache(None)
+def T(n):
+    if n == 1:
+        return 1
+    return 2 * T(n // 2) + n
+
+print(T(8), T(16), T(1024), 1024 * 10 + 1024)`}
+  output="32 80 11264 11264"
+  steps={[
+    { line: 7, note: "Merge sort's recurrence: two halves plus linear work.", vars: {} },
+    { line: 9, note: "For n = 2^k it equals n log2 n + n.", vars: {}, out: "32 80 11264 11264" }
+  ]} />
+
+<WorkedExample id="we2" title="Classifying recurrences by the Master theorem (Python)" lang="python" subconcepts="master-theorem-cases"
+  code={`import math
+
+def master(a, b, k):
+    c = math.log(a, b)
+    if abs(c - k) < 1e-9:
+        return f"n^{k} log n"
+    return f"n^{round(c, 2)}" if c > k else f"n^{k}"
+
+print(master(2, 2, 1), master(4, 2, 1), master(1, 2, 0), master(2, 2, 2))`}
+  output="n^1 log n n^2.0 n^0 log n n^2"
+  steps={[
+    { line: 4, note: "Compare log_b a with k, the exponent of f(n) = n^k.", vars: {} },
+    { line: 6, note: "Equal: an extra log factor (case 2).", vars: {} },
+    { line: 7, note: "Larger log_b a: the leaves dominate (case 1); smaller: the root work does (case 3).", vars: {} },
+    { line: 9, note: "Merge sort, 4T(n/2)+n, binary search, 2T(n/2)+n^2.", vars: {}, out: "n^1 log n n^2.0 n^0 log n n^2" }
+  ]} />
+
+<WorkedExample id="we3" title="Recursion tree: work per level (Python)" lang="python" subconcepts="recursion-tree-method"
+  code={`n = 16
+level, size, nodes = 0, n, 1
+rows = []
+while size >= 1:
+    rows.append(nodes * size)
+    level += 1
+    size //= 2
+    nodes *= 2
+print(rows, sum(rows))`}
+  output="[16, 16, 16, 16, 16] 80"
+  steps={[
+    { line: 5, note: "Each level of T(n) = 2T(n/2) + n does nodes * size = n work.", vars: {} },
+    { line: 9, note: "log2(16) + 1 = 5 levels of 16 each.", vars: {}, out: "[16, 16, 16, 16, 16] 80" }
+  ]} />
+
 </Section>
 
 <Section id="traps" kind="traps" title="Traps" subconcepts="write-recurrence,master-theorem-cases,recursion-tree-method,common-recurrences">

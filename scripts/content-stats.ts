@@ -20,6 +20,7 @@ async function main() {
   console.log("\nPaper 2 totals vs targets");
   line("leaf nodes (core + supporting)", t.paper2Leaves, T.paper2Leaves);
   line("leaves meeting the Definition of Done", t.leavesDone, t.paper2Leaves);
+  line("Track E leaves meeting the DoD", t.trackEDone, t.trackELeaves);
   line("lessons complete", t.lessons, s.nodes.length);
   line("verified banked questions (groups)", t.banked, T.bankedPerLeaf * T.paper2Leaves);
   line("templates", t.templates, T.templatesPerLeaf * T.paper2Leaves);
