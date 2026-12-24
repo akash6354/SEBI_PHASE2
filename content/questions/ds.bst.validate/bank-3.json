@@ -1,0 +1,2155 @@
+[
+ {
+  "id": "bsv-027",
+  "subconcepts": [
+   "validate-min-max-bounds",
+   "validate-local-check-bug"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "All keys lie strictly between −100 and 100, and keys are distinct in a valid BST. ok passes (lo, hi) bounds down; local only compares each node with its own children. For the trees 8(4(2,6),12(10,14)), 8(4(2,9),12) and 8(4,12(7,14)) the program prints ok and local. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "def ok(t, lo, hi):",
+     "    if t is None:",
+     "        return True",
+     "    if not (lo < t.v < hi):",
+     "        return False",
+     "    return ok(t.l, lo, t.v) and ok(t.r, t.v, hi)",
+     "",
+     "",
+     "def local(t):",
+     "    if t is None:",
+     "        return True",
+     "    if t.l is not None and t.l.v >= t.v:",
+     "        return False",
+     "    if t.r is not None and t.r.v <= t.v:",
+     "        return False",
+     "    return local(t.l) and local(t.r)",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14)))]",
+     "for t in ts:",
+     "    print(int(ok(t, -100, 100)), int(local(t)))"
+    ],
+    "lineTags": {
+     "11": "validate-min-max-bounds",
+     "17": "validate-local-check-bug"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N l, r;",
+     "        N(int v, N l, N r) { this.v = v; this.l = l; this.r = r; }",
+     "    }",
+     "",
+     "    static boolean ok(N t, int lo, int hi) {",
+     "        if (t == null) return true;",
+     "        if (t.v <= lo || t.v >= hi) return false;",
+     "        return ok(t.l, lo, t.v) && ok(t.r, t.v, hi);",
+     "    }",
+     "",
+     "    static boolean local(N t) {",
+     "        if (t == null) return true;",
+     "        if (t.l != null && t.l.v >= t.v) return false;",
+     "        if (t.r != null && t.r.v <= t.v) return false;",
+     "        return local(t.l) && local(t.r);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ts = {new N(8, new N(4, new N(2, null, null), new N(6, null, null)), new N(12, new N(10, null, null), new N(14, null, null))), new N(8, new N(4, new N(2, null, null), new N(9, null, null)), new N(12, null, null)), new N(8, new N(4, null, null), new N(12, new N(7, null, null), new N(14, null, null)))};",
+     "        for (N t : ts) System.out.println((ok(t, -100, 100) ? 1 : 0) + \" \" + (local(t) ? 1 : 0));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "validate-min-max-bounds",
+     "18": "validate-local-check-bug"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* l; N* r; };",
+     "std::deque<N> pool;",
+     "N* mk(int v, N* l = nullptr, N* r = nullptr) { pool.push_back({v, l, r}); return &pool.back(); }",
+     "",
+     "bool ok(N* t, int lo, int hi) {",
+     "    if (t == nullptr) return true;",
+     "    if (t->v <= lo || t->v >= hi) return false;",
+     "    return ok(t->l, lo, t->v) && ok(t->r, t->v, hi);",
+     "}",
+     "",
+     "bool local(N* t) {",
+     "    if (t == nullptr) return true;",
+     "    if (t->l != nullptr && t->l->v >= t->v) return false;",
+     "    if (t->r != nullptr && t->r->v <= t->v) return false;",
+     "    return local(t->l) && local(t->r);",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<N*> ts = {mk(8, mk(4, mk(2), mk(6)), mk(12, mk(10), mk(14))), mk(8, mk(4, mk(2), mk(9)), mk(12)), mk(8, mk(4), mk(12, mk(7), mk(14)))};",
+     "    for (N* t : ts) std::cout << (ok(t, -100, 100) ? 1 : 0) << \" \" << (local(t) ? 1 : 0) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "validate-min-max-bounds",
+     "18": "validate-local-check-bug"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 1\n0 1\n0 1",
+    "correct": true
+   },
+   {
+    "text": "1 1\n1 1\n1 1",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "9 sits in the LEFT subtree of 8, and 7 in the RIGHT subtree of 8; bounds catch both."
+   },
+   {
+    "text": "1 1\n0 0\n0 0",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "local only looks at parent–child pairs, which are all fine here."
+   },
+   {
+    "text": "1 0\n0 1\n0 1",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "The first tree is a valid BST, so both checks accept it."
+   }
+  ],
+  "explanation": "A local check misses violations deeper than one level: 1 1\n0 1\n0 1."
+ },
+ {
+  "id": "bsv-028",
+  "subconcepts": [
+   "validate-inorder-increasing"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "In-order visits left subtree, node, right subtree. The program prints the in-order keys of 8(4(2,9),12), then 1 if they are strictly increasing, else 0. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "def inorder(t, out):",
+     "    if t is not None:",
+     "        inorder(t.l, out)",
+     "        out.append(t.v)",
+     "        inorder(t.r, out)",
+     "    return out",
+     "",
+     "",
+     "s = inorder(N(8, N(4, N(2), N(9)), N(12)), [])",
+     "print(*s, int(all(s[i] < s[i + 1] for i in range(len(s) - 1))))"
+    ],
+    "lineTags": {
+     "9": "validate-inorder-increasing"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N l, r;",
+     "        N(int v, N l, N r) { this.v = v; this.l = l; this.r = r; }",
+     "    }",
+     "",
+     "    static void inorder(N t, List<Integer> out) {",
+     "        if (t == null) return;",
+     "        inorder(t.l, out);",
+     "        out.add(t.v);",
+     "        inorder(t.r, out);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        List<Integer> s = new ArrayList<>();",
+     "        inorder(new N(8, new N(4, new N(2, null, null), new N(9, null, null)), new N(12, null, null)), s);",
+     "        boolean inc = true;",
+     "        for (int i = 0; i + 1 < s.size(); i++) if (s.get(i) >= s.get(i + 1)) inc = false;",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int v : s) o.append(v).append(\" \");",
+     "        System.out.println(o.toString() + (inc ? 1 : 0));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "validate-inorder-increasing"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* l; N* r; };",
+     "std::deque<N> pool;",
+     "N* mk(int v, N* l = nullptr, N* r = nullptr) { pool.push_back({v, l, r}); return &pool.back(); }",
+     "",
+     "void inorder(N* t, std::vector<int>& out) {",
+     "    if (t == nullptr) return;",
+     "    inorder(t->l, out);",
+     "    out.push_back(t->v);",
+     "    inorder(t->r, out);",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<int> s;",
+     "    inorder(mk(8, mk(4, mk(2), mk(9)), mk(12)), s);",
+     "    bool inc = true;",
+     "    for (size_t i = 0; i + 1 < s.size(); i++) if (s[i] >= s[i + 1]) inc = false;",
+     "    for (int v : s) std::cout << v << \" \";",
+     "    std::cout << (inc ? 1 : 0) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "validate-inorder-increasing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 4 9 8 12 0",
+    "correct": true
+   },
+   {
+    "text": "2 4 8 9 12 1",
+    "misconception": "bst-inorder-sorted-assumed",
+    "whyWrong": "In-order does not sort the keys; it lists them as the tree holds them."
+   },
+   {
+    "text": "8 4 2 9 12 0",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "That is PRE-order (node first)."
+   },
+   {
+    "text": "2 4 9 8 12 1",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "9 is followed by the smaller 8, so the sequence is not increasing."
+   }
+  ],
+  "explanation": "A tree is a BST exactly when its in-order sequence is strictly increasing: 2 4 9 8 12 0."
+ },
+ {
+  "id": "bsv-029",
+  "subconcepts": [
+   "validate-min-max-bounds"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "All keys lie strictly between −100 and 100, and keys are distinct in a valid BST. For 8(4(2,6),12(10,14)), 8(4(2,9),12) and 8(4,12(7,14)) the validator should print 1 0 0, but prints 1 1 1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "def ok(t, lo, hi):",
+     "    if t is None:",
+     "        return True",
+     "    if not (lo < t.v < hi):",
+     "        return False",
+     "    return ok(t.l, lo, hi) and ok(t.r, lo, hi)",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14)))]",
+     "print(*[int(ok(t, -100, 100)) for t in ts])"
+    ],
+    "lineTags": {
+     "9": "validate-min-max-bounds"
+    },
+    "bugLine": 11
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N l, r;",
+     "        N(int v, N l, N r) { this.v = v; this.l = l; this.r = r; }",
+     "    }",
+     "",
+     "    static boolean ok(N t, int lo, int hi) {",
+     "        if (t == null) return true;",
+     "        if (t.v <= lo || t.v >= hi) return false;",
+     "        return ok(t.l, lo, hi) && ok(t.r, lo, hi);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ts = {new N(8, new N(4, new N(2, null, null), new N(6, null, null)), new N(12, new N(10, null, null), new N(14, null, null))), new N(8, new N(4, new N(2, null, null), new N(9, null, null)), new N(12, null, null)), new N(8, new N(4, null, null), new N(12, new N(7, null, null), new N(14, null, null)))};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (N t : ts) o.append(o.length() > 0 ? \" \" : \"\").append(ok(t, -100, 100) ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "validate-min-max-bounds"
+    },
+    "bugLine": 13
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* l; N* r; };",
+     "std::deque<N> pool;",
+     "N* mk(int v, N* l = nullptr, N* r = nullptr) { pool.push_back({v, l, r}); return &pool.back(); }",
+     "",
+     "bool ok(N* t, int lo, int hi) {",
+     "    if (t == nullptr) return true;",
+     "    if (t->v <= lo || t->v >= hi) return false;",
+     "    return ok(t->l, lo, hi) && ok(t->r, lo, hi);",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<N*> ts = {mk(8, mk(4, mk(2), mk(6)), mk(12, mk(10), mk(14))), mk(8, mk(4, mk(2), mk(9)), mk(12)), mk(8, mk(4), mk(12, mk(7), mk(14)))};",
+     "    std::string o;",
+     "    for (N* t : ts) o += std::string(o.empty() ? \"\" : \" \") + (ok(t, -100, 100) ? \"1\" : \"0\");",
+     "    std::cout << o << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "validate-min-max-bounds"
+    },
+    "bugLine": 13
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 0 0",
+   "fixed": {
+    "python": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "def ok(t, lo, hi):",
+     "    if t is None:",
+     "        return True",
+     "    if not (lo < t.v < hi):",
+     "        return False",
+     "    return ok(t.l, lo, t.v) and ok(t.r, t.v, hi)",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14)))]",
+     "print(*[int(ok(t, -100, 100)) for t in ts])"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N l, r;",
+     "        N(int v, N l, N r) { this.v = v; this.l = l; this.r = r; }",
+     "    }",
+     "",
+     "    static boolean ok(N t, int lo, int hi) {",
+     "        if (t == null) return true;",
+     "        if (t.v <= lo || t.v >= hi) return false;",
+     "        return ok(t.l, lo, t.v) && ok(t.r, t.v, hi);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ts = {new N(8, new N(4, new N(2, null, null), new N(6, null, null)), new N(12, new N(10, null, null), new N(14, null, null))), new N(8, new N(4, new N(2, null, null), new N(9, null, null)), new N(12, null, null)), new N(8, new N(4, null, null), new N(12, new N(7, null, null), new N(14, null, null)))};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (N t : ts) o.append(o.length() > 0 ? \" \" : \"\").append(ok(t, -100, 100) ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* l; N* r; };",
+     "std::deque<N> pool;",
+     "N* mk(int v, N* l = nullptr, N* r = nullptr) { pool.push_back({v, l, r}); return &pool.back(); }",
+     "",
+     "bool ok(N* t, int lo, int hi) {",
+     "    if (t == nullptr) return true;",
+     "    if (t->v <= lo || t->v >= hi) return false;",
+     "    return ok(t->l, lo, t->v) && ok(t->r, t->v, hi);",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<N*> ts = {mk(8, mk(4, mk(2), mk(6)), mk(12, mk(10), mk(14))), mk(8, mk(4, mk(2), mk(9)), mk(12)), mk(8, mk(4), mk(12, mk(7), mk(14)))};",
+     "    std::string o;",
+     "    for (N* t : ts) o += std::string(o.empty() ? \"\" : \" \") + (ok(t, -100, 100) ? \"1\" : \"0\");",
+     "    std::cout << o << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The recursive calls pass the same (lo, hi) down instead of narrowing them: the left child must get (lo, t.v) and the right child (t.v, hi)",
+    "correct": true
+   },
+   {
+    "text": "The comparison must be lo <= t.v <= hi",
+    "misconception": "bst-bounds-swapped",
+    "whyWrong": "Keys are distinct; the bounds are never narrowed."
+   },
+   {
+    "text": "The bounds must be swapped for the right child",
+    "misconception": "bst-bounds-swapped",
+    "whyWrong": "Right children need (t.v, hi): larger than the node."
+   },
+   {
+    "text": "It must also call local on every node",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "Narrowed bounds alone are enough."
+   }
+  ],
+  "explanation": "Every key below a node inherits that node's key as a new bound."
+ },
+ {
+  "id": "bsv-030",
+  "subconcepts": [
+   "validate-min-max-bounds"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "All keys lie strictly between −100 and 100, and keys are distinct in a valid BST. For 8(4(2,6),12(10,14)), 8(4(2,9),12), 8(4,12(7,14)) and 5(5,7) the validator should print 1 0 0 0, but prints 1 0 0 1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "def ok(t, lo, hi):",
+     "    if t is None:",
+     "        return True",
+     "    if not (lo <= t.v <= hi):",
+     "        return False",
+     "    return ok(t.l, lo, t.v) and ok(t.r, t.v, hi)",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7))]",
+     "print(*[int(ok(t, -100, 100)) for t in ts])"
+    ],
+    "lineTags": {
+     "11": "validate-min-max-bounds"
+    },
+    "bugLine": 9
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N l, r;",
+     "        N(int v, N l, N r) { this.v = v; this.l = l; this.r = r; }",
+     "    }",
+     "",
+     "    static boolean ok(N t, int lo, int hi) {",
+     "        if (t == null) return true;",
+     "        if (t.v < lo || t.v > hi) return false;",
+     "        return ok(t.l, lo, t.v) && ok(t.r, t.v, hi);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ts = {new N(8, new N(4, new N(2, null, null), new N(6, null, null)), new N(12, new N(10, null, null), new N(14, null, null))), new N(8, new N(4, new N(2, null, null), new N(9, null, null)), new N(12, null, null)), new N(8, new N(4, null, null), new N(12, new N(7, null, null), new N(14, null, null))), new N(5, new N(5, null, null), new N(7, null, null))};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (N t : ts) o.append(o.length() > 0 ? \" \" : \"\").append(ok(t, -100, 100) ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "validate-min-max-bounds"
+    },
+    "bugLine": 12
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* l; N* r; };",
+     "std::deque<N> pool;",
+     "N* mk(int v, N* l = nullptr, N* r = nullptr) { pool.push_back({v, l, r}); return &pool.back(); }",
+     "",
+     "bool ok(N* t, int lo, int hi) {",
+     "    if (t == nullptr) return true;",
+     "    if (t->v < lo || t->v > hi) return false;",
+     "    return ok(t->l, lo, t->v) && ok(t->r, t->v, hi);",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<N*> ts = {mk(8, mk(4, mk(2), mk(6)), mk(12, mk(10), mk(14))), mk(8, mk(4, mk(2), mk(9)), mk(12)), mk(8, mk(4), mk(12, mk(7), mk(14))), mk(5, mk(5), mk(7))};",
+     "    std::string o;",
+     "    for (N* t : ts) o += std::string(o.empty() ? \"\" : \" \") + (ok(t, -100, 100) ? \"1\" : \"0\");",
+     "    std::cout << o << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "validate-min-max-bounds"
+    },
+    "bugLine": 12
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 0 0 0",
+   "fixed": {
+    "python": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "def ok(t, lo, hi):",
+     "    if t is None:",
+     "        return True",
+     "    if not (lo < t.v < hi):",
+     "        return False",
+     "    return ok(t.l, lo, t.v) and ok(t.r, t.v, hi)",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7))]",
+     "print(*[int(ok(t, -100, 100)) for t in ts])"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N l, r;",
+     "        N(int v, N l, N r) { this.v = v; this.l = l; this.r = r; }",
+     "    }",
+     "",
+     "    static boolean ok(N t, int lo, int hi) {",
+     "        if (t == null) return true;",
+     "        if (t.v <= lo || t.v >= hi) return false;",
+     "        return ok(t.l, lo, t.v) && ok(t.r, t.v, hi);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ts = {new N(8, new N(4, new N(2, null, null), new N(6, null, null)), new N(12, new N(10, null, null), new N(14, null, null))), new N(8, new N(4, new N(2, null, null), new N(9, null, null)), new N(12, null, null)), new N(8, new N(4, null, null), new N(12, new N(7, null, null), new N(14, null, null))), new N(5, new N(5, null, null), new N(7, null, null))};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (N t : ts) o.append(o.length() > 0 ? \" \" : \"\").append(ok(t, -100, 100) ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* l; N* r; };",
+     "std::deque<N> pool;",
+     "N* mk(int v, N* l = nullptr, N* r = nullptr) { pool.push_back({v, l, r}); return &pool.back(); }",
+     "",
+     "bool ok(N* t, int lo, int hi) {",
+     "    if (t == nullptr) return true;",
+     "    if (t->v <= lo || t->v >= hi) return false;",
+     "    return ok(t->l, lo, t->v) && ok(t->r, t->v, hi);",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<N*> ts = {mk(8, mk(4, mk(2), mk(6)), mk(12, mk(10), mk(14))), mk(8, mk(4, mk(2), mk(9)), mk(12)), mk(8, mk(4), mk(12, mk(7), mk(14))), mk(5, mk(5), mk(7))};",
+     "    std::string o;",
+     "    for (N* t : ts) o += std::string(o.empty() ? \"\" : \" \") + (ok(t, -100, 100) ? \"1\" : \"0\");",
+     "    std::cout << o << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The range test is inclusive, so a key EQUAL to a bound passes: 5(5,7) has a duplicate key and must be rejected; the test must be strict (lo < v < hi)",
+    "correct": true
+   },
+   {
+    "text": "The bounds are not narrowed",
+    "misconception": "bst-bounds-not-narrowed",
+    "whyWrong": "They are; equal keys slip through the inclusive test."
+   },
+   {
+    "text": "The left call must get (t.v, hi)",
+    "misconception": "bst-bounds-swapped",
+    "whyWrong": "Left keys must be SMALLER than t.v."
+   },
+   {
+    "text": "5(5,7) is a valid BST",
+    "misconception": "bst-inorder-sorted-assumed",
+    "whyWrong": "With distinct keys required, the duplicate 5 is not allowed."
+   }
+  ],
+  "explanation": "Strict bounds forbid duplicates."
+ },
+ {
+  "id": "bsv-031",
+  "subconcepts": [
+   "validate-min-max-bounds"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "All keys lie strictly between −100 and 100, and keys are distinct in a valid BST. Which recursive step makes the validator print 1 0 0 1 for 8(4(2,6),12(10,14)), 8(4(2,9),12), 8(4,12(7,14)) and 8(4(2),12)?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "def ok(t, lo, hi):",
+     "    if t is None:",
+     "        return True",
+     "    if not (lo < t.v < hi):",
+     "        return False",
+     "    return /*__BLANK__*/",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(8, N(4, N(2), None), N(12))]",
+     "print(*[int(ok(t, -100, 100)) for t in ts])"
+    ],
+    "lineTags": {
+     "9": "validate-min-max-bounds"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N l, r;",
+     "        N(int v, N l, N r) { this.v = v; this.l = l; this.r = r; }",
+     "    }",
+     "",
+     "    static boolean ok(N t, int lo, int hi) {",
+     "        if (t == null) return true;",
+     "        if (t.v <= lo || t.v >= hi) return false;",
+     "        return /*__BLANK__*/;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ts = {new N(8, new N(4, new N(2, null, null), new N(6, null, null)), new N(12, new N(10, null, null), new N(14, null, null))), new N(8, new N(4, new N(2, null, null), new N(9, null, null)), new N(12, null, null)), new N(8, new N(4, null, null), new N(12, new N(7, null, null), new N(14, null, null))), new N(8, new N(4, new N(2, null, null), null), new N(12, null, null))};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (N t : ts) o.append(o.length() > 0 ? \" \" : \"\").append(ok(t, -100, 100) ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "validate-min-max-bounds"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 0 0 1"
+  },
+  "options": [
+   {
+    "text": "left gets (lo, v), right gets (v, hi), both must pass",
+    "correct": true,
+    "code": {
+     "python": "ok(t.l, lo, t.v) and ok(t.r, t.v, hi)",
+     "java": "ok(t.l, lo, t.v) && ok(t.r, t.v, hi)"
+    }
+   },
+   {
+    "text": "both children keep (lo, hi)",
+    "misconception": "bst-bounds-not-narrowed",
+    "whyWrong": "Without narrowing, every tree here passes: 1 1 1 1.",
+    "code": {
+     "python": "ok(t.l, lo, hi) and ok(t.r, lo, hi)",
+     "java": "ok(t.l, lo, hi) && ok(t.r, lo, hi)"
+    }
+   },
+   {
+    "text": "left gets (v, hi), right gets (lo, v)",
+    "misconception": "bst-bounds-swapped",
+    "whyWrong": "Left keys must be SMALLER than v.",
+    "code": {
+     "python": "ok(t.l, t.v, hi) and ok(t.r, lo, t.v)",
+     "java": "ok(t.l, t.v, hi) && ok(t.r, lo, t.v)"
+    }
+   },
+   {
+    "text": "either child may pass",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "Both subtrees must be valid.",
+    "code": {
+     "python": "ok(t.l, lo, t.v) or ok(t.r, t.v, hi)",
+     "java": "ok(t.l, lo, t.v) || ok(t.r, t.v, hi)"
+    }
+   }
+  ],
+  "explanation": "Bounds narrow on the way down."
+ },
+ {
+  "id": "bsv-032",
+  "subconcepts": [
+   "validate-inorder-increasing"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "The check walks the tree in order and compares each key with the previous one. Which test rejects the tree, so that it prints 1 0 0 0 for 8(4(2,6),12(10,14)), 8(4(2,9),12), 8(4,12(7,14)) and 5(5,7)?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "def inc(t):",
+     "    prev = [None]",
+     "",
+     "    def go(n):",
+     "        if n is None:",
+     "            return True",
+     "        if not go(n.l):",
+     "            return False",
+     "        if prev[0] is not None and /*__BLANK__*/:",
+     "            return False",
+     "        prev[0] = n.v",
+     "        return go(n.r)",
+     "",
+     "    return go(t)",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7))]",
+     "print(*[int(inc(t)) for t in ts])"
+    ],
+    "lineTags": {
+     "16": "validate-inorder-increasing"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N l, r;",
+     "        N(int v, N l, N r) { this.v = v; this.l = l; this.r = r; }",
+     "    }",
+     "",
+     "    static Integer prev;",
+     "",
+     "    static boolean go(N n) {",
+     "        if (n == null) return true;",
+     "        if (!go(n.l)) return false;",
+     "        if (prev != null && /*__BLANK__*/) return false;",
+     "        prev = n.v;",
+     "        return go(n.r);",
+     "    }",
+     "",
+     "    static boolean inc(N t) {",
+     "        prev = null;",
+     "        return go(t);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ts = {new N(8, new N(4, new N(2, null, null), new N(6, null, null)), new N(12, new N(10, null, null), new N(14, null, null))), new N(8, new N(4, new N(2, null, null), new N(9, null, null)), new N(12, null, null)), new N(8, new N(4, null, null), new N(12, new N(7, null, null), new N(14, null, null))), new N(5, new N(5, null, null), new N(7, null, null))};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (N t : ts) o.append(o.length() > 0 ? \" \" : \"\").append(inc(t) ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "16": "validate-inorder-increasing"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 0 0 0"
+  },
+  "options": [
+   {
+    "text": "key ≤ previous key",
+    "correct": true,
+    "code": {
+     "python": "n.v <= prev[0]",
+     "java": "n.v <= prev"
+    }
+   },
+   {
+    "text": "key < previous key",
+    "misconception": "bst-inorder-sorted-assumed",
+    "whyWrong": "An equal key would pass: 5(5,7) gives 1.",
+    "code": {
+     "python": "n.v < prev[0]",
+     "java": "n.v < prev"
+    }
+   },
+   {
+    "text": "key ≥ previous key",
+    "misconception": "bst-bounds-swapped",
+    "whyWrong": "That rejects every increasing pair.",
+    "code": {
+     "python": "n.v >= prev[0]",
+     "java": "n.v >= prev"
+    }
+   },
+   {
+    "text": "key equals previous key",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "A decrease such as 9 then 8 would pass.",
+    "code": {
+     "python": "n.v == prev[0]",
+     "java": "n.v == prev"
+    }
+   }
+  ],
+  "explanation": "In-order keys of a BST rise strictly."
+ },
+ {
+  "id": "bsv-033",
+  "subconcepts": [
+   "validate-min-max-bounds"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "All keys lie strictly between −100 and 100, and keys are distinct in a valid BST. Which starting bounds make the validator accept both valid BSTs 8(4(2,6),12(10,14)) and 0(−5,3), printing 1 1?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "def ok(t, lo, hi):",
+     "    if t is None:",
+     "        return True",
+     "    if not (lo < t.v < hi):",
+     "        return False",
+     "    return ok(t.l, lo, t.v) and ok(t.r, t.v, hi)",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(0, N(-5), N(3))]",
+     "print(*[int(ok(t, /*__BLANK__*/)) for t in ts])"
+    ],
+    "lineTags": {
+     "11": "validate-min-max-bounds"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N l, r;",
+     "        N(int v, N l, N r) { this.v = v; this.l = l; this.r = r; }",
+     "    }",
+     "",
+     "    static boolean ok(N t, int lo, int hi) {",
+     "        if (t == null) return true;",
+     "        if (t.v <= lo || t.v >= hi) return false;",
+     "        return ok(t.l, lo, t.v) && ok(t.r, t.v, hi);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ts = {new N(8, new N(4, new N(2, null, null), new N(6, null, null)), new N(12, new N(10, null, null), new N(14, null, null))), new N(0, new N(-5, null, null), new N(3, null, null))};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (N t : ts) o.append(o.length() > 0 ? \" \" : \"\").append(ok(t, /*__BLANK__*/) ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "validate-min-max-bounds"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 1"
+  },
+  "options": [
+   {
+    "text": "−100 and 100",
+    "correct": true,
+    "code": {
+     "python": "-100, 100",
+     "java": "-100, 100"
+    }
+   },
+   {
+    "text": "0 and 100",
+    "misconception": "bst-bounds-swapped",
+    "whyWrong": "Keys may be negative: 0(−5, 3) would be rejected.",
+    "code": {
+     "python": "0, 100",
+     "java": "0, 100"
+    }
+   },
+   {
+    "text": "the root's key and 100",
+    "misconception": "bst-bounds-not-narrowed",
+    "whyWrong": "The root itself must lie strictly inside the bounds.",
+    "code": {
+     "python": "t.v if t else 0, 100",
+     "java": "t.v, 100"
+    }
+   },
+   {
+    "text": "−100 and the root's key",
+    "misconception": "bst-bounds-not-narrowed",
+    "whyWrong": "The root would fail its own test.",
+    "code": {
+     "python": "-100, t.v if t else 0",
+     "java": "-100, t.v"
+    }
+   }
+  ],
+  "explanation": "Start with bounds that every key fits in."
+ },
+ {
+  "id": "bsv-034",
+  "subconcepts": [
+   "validate-inorder-increasing"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: what does f(t) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(t):",
+     "    if t is None:",
+     "        return []",
+     "    return f(t.l) + [t.v] + f(t.r)"
+    ],
+    "lineTags": {
+     "4": "validate-inorder-increasing"
+    },
+    "verifyCode": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(8, N(4, N(2), None), N(12)), N(8, N(9), N(12))]",
+     "",
+     "",
+     "def f(t):",
+     "    if t is None:",
+     "        return []",
+     "    return f(t.l) + [t.v] + f(t.r)",
+     "",
+     "",
+     "for t in ts:",
+     "    print(f(t))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The keys in in-order (left subtree, node, right subtree)",
+    "correct": true,
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(8, N(4, N(2), None), N(12)), N(8, N(9), N(12))]",
+      "",
+      "",
+      "def walk(t, o):",
+      "    if t:",
+      "        walk(t.l, o)",
+      "        o.append(t.v)",
+      "        walk(t.r, o)",
+      "    return o",
+      "",
+      "",
+      "for t in ts:",
+      "    print(walk(t, []))"
+     ]
+    }
+   },
+   {
+    "text": "The keys in sorted order",
+    "misconception": "bst-inorder-sorted-assumed",
+    "whyWrong": "Only for a valid BST: 8(4(2,9),12) gives 2 4 9 8 12.",
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(8, N(4, N(2), None), N(12)), N(8, N(9), N(12))]",
+      "",
+      "",
+      "def keys(t):",
+      "    return [] if t is None else keys(t.l) + keys(t.r) + [t.v]",
+      "",
+      "",
+      "for t in ts:",
+      "    print(sorted(keys(t)))"
+     ]
+    }
+   },
+   {
+    "text": "The keys in pre-order",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "The node comes between its subtrees.",
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(8, N(4, N(2), None), N(12)), N(8, N(9), N(12))]",
+      "",
+      "",
+      "def pre(t):",
+      "    return [] if t is None else [t.v] + pre(t.l) + pre(t.r)",
+      "",
+      "",
+      "for t in ts:",
+      "    print(pre(t))"
+     ]
+    }
+   },
+   {
+    "text": "The keys in post-order",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "The node comes between its subtrees.",
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(8, N(4, N(2), None), N(12)), N(8, N(9), N(12))]",
+      "",
+      "",
+      "def post(t):",
+      "    return [] if t is None else post(t.l) + post(t.r) + [t.v]",
+      "",
+      "",
+      "for t in ts:",
+      "    print(post(t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "In-order is sorted exactly when the tree is a BST."
+ },
+ {
+  "id": "bsv-035",
+  "subconcepts": [
+   "validate-local-check-bug"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: what does f(t) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(t):",
+     "    if t is None:",
+     "        return True",
+     "    if t.l is not None and t.l.v >= t.v:",
+     "        return False",
+     "    if t.r is not None and t.r.v <= t.v:",
+     "        return False",
+     "    return f(t.l) and f(t.r)"
+    ],
+    "lineTags": {
+     "4": "validate-local-check-bug"
+    },
+    "verifyCode": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(8, N(4, N(2), None), N(12)), N(8, N(9), N(12))]",
+     "",
+     "",
+     "def f(t):",
+     "    if t is None:",
+     "        return True",
+     "    if t.l is not None and t.l.v >= t.v:",
+     "        return False",
+     "    if t.r is not None and t.r.v <= t.v:",
+     "        return False",
+     "    return f(t.l) and f(t.r)",
+     "",
+     "",
+     "for t in ts:",
+     "    print(int(f(t)))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "Whether every node's left child is smaller and right child larger than the node itself",
+    "correct": true,
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(8, N(4, N(2), None), N(12)), N(8, N(9), N(12))]",
+      "",
+      "",
+      "def ch(t):",
+      "    if t is None:",
+      "        return 1",
+      "    a = t.l is None or t.l.v < t.v",
+      "    b = t.r is None or t.r.v > t.v",
+      "    return int(a and b and ch(t.l) and ch(t.r))",
+      "",
+      "",
+      "for t in ts:",
+      "    print(ch(t))"
+     ]
+    }
+   },
+   {
+    "text": "Whether t is a valid BST",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "8(4(2,9),12) passes the child test but 9 > 8 sits on the left.",
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(8, N(4, N(2), None), N(12)), N(8, N(9), N(12))]",
+      "",
+      "",
+      "def keys(t):",
+      "    return [] if t is None else keys(t.l) + [t.v] + keys(t.r)",
+      "",
+      "",
+      "for t in ts:",
+      "    k = keys(t)",
+      "    print(int(all(k[i] < k[i + 1] for i in range(len(k) - 1))))"
+     ]
+    }
+   },
+   {
+    "text": "Whether every node has 0 or 2 children",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "Keys are compared, not the shape.",
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(8, N(4, N(2), None), N(12)), N(8, N(9), N(12))]",
+      "",
+      "",
+      "def full(t):",
+      "    if t is None:",
+      "        return 1",
+      "    if (t.l is None) != (t.r is None):",
+      "        return 0",
+      "    return int(full(t.l) and full(t.r))",
+      "",
+      "",
+      "for t in ts:",
+      "    print(full(t))"
+     ]
+    }
+   },
+   {
+    "text": "Always True",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "8(9,12) has a left child larger than the root.",
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(8, N(4, N(2), None), N(12)), N(8, N(9), N(12))]",
+      "",
+      "",
+      "for t in ts:",
+      "    print(1)"
+     ]
+    }
+   }
+  ],
+  "explanation": "This is the classic too-weak BST check."
+ },
+ {
+  "id": "bsv-036",
+  "subconcepts": [
+   "validate-inorder-increasing"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: what does f(t) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(t):",
+     "    s = []",
+     "",
+     "    def walk(n):",
+     "        if n:",
+     "            walk(n.l)",
+     "            s.append(n.v)",
+     "            walk(n.r)",
+     "",
+     "    walk(t)",
+     "    return sum(1 for i in range(len(s) - 1) if s[i] >= s[i + 1])"
+    ],
+    "lineTags": {
+     "7": "validate-inorder-increasing"
+    },
+    "verifyCode": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7)), N(5, N(8), N(2))]",
+     "",
+     "",
+     "def f(t):",
+     "    s = []",
+     "",
+     "    def walk(n):",
+     "        if n:",
+     "            walk(n.l)",
+     "            s.append(n.v)",
+     "            walk(n.r)",
+     "",
+     "    walk(t)",
+     "    return sum(1 for i in range(len(s) - 1) if s[i] >= s[i + 1])",
+     "",
+     "",
+     "for t in ts:",
+     "    print(f(t))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of adjacent in-order pairs that are not strictly increasing (0 exactly for a valid BST)",
+    "correct": true,
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7)), N(5, N(8), N(2))]",
+      "",
+      "",
+      "def ino(t):",
+      "    return [] if t is None else ino(t.l) + [t.v] + ino(t.r)",
+      "",
+      "",
+      "for t in ts:",
+      "    k = ino(t)",
+      "    print(len([1 for a, b in zip(k, k[1:]) if a >= b]))"
+     ]
+    }
+   },
+   {
+    "text": "The number of nodes whose child is on the wrong side",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "8(4(2,9),12) has no wrong child but one in-order descent.",
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7)), N(5, N(8), N(2))]",
+      "",
+      "",
+      "def bad(t):",
+      "    if t is None:",
+      "        return 0",
+      "    c = int(t.l is not None and t.l.v >= t.v) + int(t.r is not None and t.r.v <= t.v)",
+      "    return c + bad(t.l) + bad(t.r)",
+      "",
+      "",
+      "for t in ts:",
+      "    print(bad(t))"
+     ]
+    }
+   },
+   {
+    "text": "1 if t is invalid, 0 if valid",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "5(8,2) has two descents: 8 5 2.",
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7)), N(5, N(8), N(2))]",
+      "",
+      "",
+      "def ino(t):",
+      "    return [] if t is None else ino(t.l) + [t.v] + ino(t.r)",
+      "",
+      "",
+      "for t in ts:",
+      "    k = ino(t)",
+      "    print(int(any(a >= b for a, b in zip(k, k[1:]))))"
+     ]
+    }
+   },
+   {
+    "text": "The number of nodes",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "Only out-of-order neighbours are counted.",
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7)), N(5, N(8), N(2))]",
+      "",
+      "",
+      "def cnt(t):",
+      "    return 0 if t is None else 1 + cnt(t.l) + cnt(t.r)",
+      "",
+      "",
+      "for t in ts:",
+      "    print(cnt(t))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Counting in-order descents measures how far from a BST the tree is."
+ },
+ {
+  "id": "bsv-037",
+  "subconcepts": [
+   "validate-min-max-bounds"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does f(t) return? (go returns ok, smallest key, largest key of a subtree.)",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(t):",
+     "    def go(n):",
+     "        if n is None:",
+     "            return True, None, None",
+     "        okl, mnl, mxl = go(n.l)",
+     "        okr, mnr, mxr = go(n.r)",
+     "        if not (okl and okr):",
+     "            return False, None, None",
+     "        if mxl is not None and mxl >= n.v:",
+     "            return False, None, None",
+     "        if mnr is not None and mnr <= n.v:",
+     "            return False, None, None",
+     "        return True, n.v if mnl is None else mnl, n.v if mxr is None else mxr",
+     "",
+     "    return int(go(t)[0])"
+    ],
+    "lineTags": {
+     "9": "validate-min-max-bounds"
+    },
+    "verifyCode": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7)), N(8, N(4, N(2, N(1), N(5)), None), N(12))]",
+     "",
+     "",
+     "def f(t):",
+     "    def go(n):",
+     "        if n is None:",
+     "            return True, None, None",
+     "        okl, mnl, mxl = go(n.l)",
+     "        okr, mnr, mxr = go(n.r)",
+     "        if not (okl and okr):",
+     "            return False, None, None",
+     "        if mxl is not None and mxl >= n.v:",
+     "            return False, None, None",
+     "        if mnr is not None and mnr <= n.v:",
+     "            return False, None, None",
+     "        return True, n.v if mnl is None else mnl, n.v if mxr is None else mxr",
+     "",
+     "    return int(go(t)[0])",
+     "",
+     "",
+     "for t in ts:",
+     "    print(f(t))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "1 if t is a valid BST with distinct keys, else 0",
+    "correct": true,
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7)), N(8, N(4, N(2, N(1), N(5)), None), N(12))]",
+      "",
+      "",
+      "def ok(t, lo, hi):",
+      "    return t is None or (lo < t.v < hi and ok(t.l, lo, t.v) and ok(t.r, t.v, hi))",
+      "",
+      "",
+      "for t in ts:",
+      "    print(int(ok(t, -100, 100)))"
+     ]
+    }
+   },
+   {
+    "text": "1 if every node's children are on the correct side of it",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "It compares with the max of the whole left subtree, not just the child.",
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7)), N(8, N(4, N(2, N(1), N(5)), None), N(12))]",
+      "",
+      "",
+      "def ch(t):",
+      "    if t is None:",
+      "        return 1",
+      "    a = t.l is None or t.l.v < t.v",
+      "    b = t.r is None or t.r.v > t.v",
+      "    return int(a and b and ch(t.l) and ch(t.r))",
+      "",
+      "",
+      "for t in ts:",
+      "    print(ch(t))"
+     ]
+    }
+   },
+   {
+    "text": "1 if the in-order keys never decrease (duplicates allowed)",
+    "misconception": "bst-inorder-sorted-assumed",
+    "whyWrong": "mxl >= n.v rejects an equal key: 5(5,7) gives 0.",
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7)), N(8, N(4, N(2, N(1), N(5)), None), N(12))]",
+      "",
+      "",
+      "def ino(t):",
+      "    return [] if t is None else ino(t.l) + [t.v] + ino(t.r)",
+      "",
+      "",
+      "for t in ts:",
+      "    k = ino(t)",
+      "    print(int(all(a <= b for a, b in zip(k, k[1:]))))"
+     ]
+    }
+   },
+   {
+    "text": "1 if the root is larger than its whole left subtree and smaller than its whole right subtree (root only)",
+    "misconception": "bst-bounds-not-narrowed",
+    "whyWrong": "go checks every node: in 8(4(2(1,5)),12), 5 lies in the left subtree of 4.",
+    "code": {
+     "python": [
+      "class N:",
+      "    def __init__(self, v, l=None, r=None):",
+      "        self.v, self.l, self.r = v, l, r",
+      "",
+      "",
+      "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7)), N(8, N(4, N(2, N(1), N(5)), None), N(12))]",
+      "",
+      "",
+      "def keys(t):",
+      "    return [] if t is None else keys(t.l) + [t.v] + keys(t.r)",
+      "",
+      "",
+      "for t in ts:",
+      "    print(int(all(k < t.v for k in keys(t.l)) and all(k > t.v for k in keys(t.r))))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Bottom-up validation: each subtree reports its min and max."
+ },
+ {
+  "id": "bsv-038",
+  "subconcepts": [
+   "validate-min-max-bounds"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "All keys lie strictly between −100 and 100, and keys are distinct in a valid BST. The program validates the empty tree, the single node 7 and 8(4(2,6),12(10,14)). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "def ok(t, lo, hi):",
+     "    if t is None:",
+     "        return True",
+     "    if not (lo < t.v < hi):",
+     "        return False",
+     "    return ok(t.l, lo, t.v) and ok(t.r, t.v, hi)",
+     "",
+     "",
+     "ts = [None, N(7), N(8, N(4, N(2), N(6)), N(12, N(10), N(14)))]",
+     "print(*[int(ok(t, -100, 100)) for t in ts])"
+    ],
+    "lineTags": {
+     "11": "validate-min-max-bounds"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N l, r;",
+     "        N(int v, N l, N r) { this.v = v; this.l = l; this.r = r; }",
+     "    }",
+     "",
+     "    static boolean ok(N t, int lo, int hi) {",
+     "        if (t == null) return true;",
+     "        if (t.v <= lo || t.v >= hi) return false;",
+     "        return ok(t.l, lo, t.v) && ok(t.r, t.v, hi);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ts = {null, new N(7, null, null), new N(8, new N(4, new N(2, null, null), new N(6, null, null)), new N(12, new N(10, null, null), new N(14, null, null)))};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (N t : ts) o.append(o.length() > 0 ? \" \" : \"\").append(ok(t, -100, 100) ? 1 : 0);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "validate-min-max-bounds"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* l; N* r; };",
+     "std::deque<N> pool;",
+     "N* mk(int v, N* l = nullptr, N* r = nullptr) { pool.push_back({v, l, r}); return &pool.back(); }",
+     "",
+     "bool ok(N* t, int lo, int hi) {",
+     "    if (t == nullptr) return true;",
+     "    if (t->v <= lo || t->v >= hi) return false;",
+     "    return ok(t->l, lo, t->v) && ok(t->r, t->v, hi);",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<N*> ts = {nullptr, mk(7), mk(8, mk(4, mk(2), mk(6)), mk(12, mk(10), mk(14)))};",
+     "    std::string o;",
+     "    for (N* t : ts) o += std::string(o.empty() ? \"\" : \" \") + (ok(t, -100, 100) ? \"1\" : \"0\");",
+     "    std::cout << o << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "validate-min-max-bounds"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 1 1",
+    "correct": true
+   },
+   {
+    "text": "0 1 1",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "The empty tree is a valid BST: the base case returns True."
+   },
+   {
+    "text": "1 0 1",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "A single node has nothing to violate."
+   },
+   {
+    "text": "0 0 1",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "Both small trees are valid."
+   }
+  ],
+  "explanation": "Base cases accept: 1 1 1."
+ },
+ {
+  "id": "bsv-039",
+  "subconcepts": [
+   "validate-inorder-increasing"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "first_bad walks in order and returns the first key that is not larger than the key before it (−1 if none). The program checks 8(4(2,9),12), 8(4,12(7,14)) and 8(4(2,6),12(10,14)). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "def first_bad(t):",
+     "    prev = [None]",
+     "    bad = [-1]",
+     "",
+     "    def go(n):",
+     "        if n is None or bad[0] != -1:",
+     "            return",
+     "        go(n.l)",
+     "        if bad[0] == -1 and prev[0] is not None and n.v <= prev[0]:",
+     "            bad[0] = n.v",
+     "        prev[0] = n.v",
+     "        go(n.r)",
+     "",
+     "    go(t)",
+     "    return bad[0]",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(8, N(4, N(2), N(6)), N(12, N(10), N(14)))]",
+     "print(*[first_bad(t) for t in ts])"
+    ],
+    "lineTags": {
+     "14": "validate-inorder-increasing"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N l, r;",
+     "        N(int v, N l, N r) { this.v = v; this.l = l; this.r = r; }",
+     "    }",
+     "",
+     "    static Integer prev;",
+     "    static int bad;",
+     "",
+     "    static void go(N n) {",
+     "        if (n == null || bad != -1) return;",
+     "        go(n.l);",
+     "        if (bad == -1 && prev != null && n.v <= prev) bad = n.v;",
+     "        prev = n.v;",
+     "        go(n.r);",
+     "    }",
+     "",
+     "    static int firstBad(N t) {",
+     "        prev = null;",
+     "        bad = -1;",
+     "        go(t);",
+     "        return bad;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ts = {new N(8, new N(4, new N(2, null, null), new N(9, null, null)), new N(12, null, null)), new N(8, new N(4, null, null), new N(12, new N(7, null, null), new N(14, null, null))), new N(8, new N(4, new N(2, null, null), new N(6, null, null)), new N(12, new N(10, null, null), new N(14, null, null)))};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (N t : ts) o.append(o.length() > 0 ? \" \" : \"\").append(firstBad(t));",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "16": "validate-inorder-increasing"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "8 7 -1",
+    "correct": true
+   },
+   {
+    "text": "9 12 -1",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "The offending key is the one AFTER the drop: 9 then 8, so 8; 8 then 7, so 7."
+   },
+   {
+    "text": "8 7 0",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "A valid tree returns −1."
+   },
+   {
+    "text": "9 7 -1",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "In 2 4 9 8 12 the first key not above its predecessor is 8."
+   }
+  ],
+  "explanation": "In-order: 2 4 9 8 12 and 4 8 7 12 14: 8 7 -1."
+ },
+ {
+  "id": "bsv-040",
+  "subconcepts": [
+   "validate-min-max-bounds"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "The validator logs key:lo..hi for every node it checks, starting from (−100, 100), on 8(4,12(7,14)). The program prints the log and the result. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "log = []",
+     "",
+     "",
+     "def ok(t, lo, hi):",
+     "    if t is None:",
+     "        return True",
+     "    log.append(f'{t.v}:{lo}..{hi}')",
+     "    if not (lo < t.v < hi):",
+     "        return False",
+     "    return ok(t.l, lo, t.v) and ok(t.r, t.v, hi)",
+     "",
+     "",
+     "r = ok(N(8, N(4), N(12, N(7), N(14))), -100, 100)",
+     "print(*log, int(r))"
+    ],
+    "lineTags": {
+     "15": "validate-min-max-bounds"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N l, r;",
+     "        N(int v, N l, N r) { this.v = v; this.l = l; this.r = r; }",
+     "    }",
+     "",
+     "    static StringBuilder log = new StringBuilder();",
+     "",
+     "    static boolean ok(N t, int lo, int hi) {",
+     "        if (t == null) return true;",
+     "        log.append(log.length() > 0 ? \" \" : \"\").append(t.v + \":\" + lo + \"..\" + hi);",
+     "        if (t.v <= lo || t.v >= hi) return false;",
+     "        return ok(t.l, lo, t.v) && ok(t.r, t.v, hi);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        boolean r = ok(new N(8, new N(4, null, null), new N(12, new N(7, null, null), new N(14, null, null))), -100, 100);",
+     "        System.out.println(log + \" \" + (r ? 1 : 0));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "16": "validate-min-max-bounds"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* l; N* r; };",
+     "std::deque<N> pool;",
+     "N* mk(int v, N* l = nullptr, N* r = nullptr) { pool.push_back({v, l, r}); return &pool.back(); }",
+     "",
+     "std::string lg;",
+     "",
+     "bool ok(N* t, int lo, int hi) {",
+     "    if (t == nullptr) return true;",
+     "    lg += (lg.empty() ? \"\" : \" \") + std::to_string(t->v) + \":\" + std::to_string(lo) + \"..\" + std::to_string(hi);",
+     "    if (t->v <= lo || t->v >= hi) return false;",
+     "    return ok(t->l, lo, t->v) && ok(t->r, t->v, hi);",
+     "}",
+     "",
+     "int main() {",
+     "    bool r = ok(mk(8, mk(4), mk(12, mk(7), mk(14))), -100, 100);",
+     "    std::cout << lg << \" \" << (r ? 1 : 0) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "16": "validate-min-max-bounds"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "8:-100..100 4:-100..8 12:8..100 7:8..12 0",
+    "correct": true
+   },
+   {
+    "text": "8:-100..100 4:-100..8 12:8..100 7:8..12 14:12..100 0",
+    "misconception": "bst-bounds-not-narrowed",
+    "whyWrong": "The && stops at the first failure: 14 is never checked."
+   },
+   {
+    "text": "8:-100..100 4:-100..8 12:8..100 7:-100..12 0",
+    "misconception": "bst-bounds-not-narrowed",
+    "whyWrong": "7 inherits the lower bound 8 from the root."
+   },
+   {
+    "text": "8:-100..100 4:-100..8 12:8..100 7:8..12 1",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "7 < 8 violates its bound, so the result is 0."
+   }
+  ],
+  "explanation": "Bounds narrow on the path; the first failure stops the walk: 8:-100..100 4:-100..8 12:8..100 7:8..12 0."
+ },
+ {
+  "id": "bsv-041",
+  "subconcepts": [
+   "validate-min-max-bounds",
+   "validate-local-check-bug"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "All keys lie strictly between −100 and 100, and keys are distinct in a valid BST. Five trees: 8(4(2,6),12(10,14)), 8(4(2,9),12), 8(4,12(7,14)), 5(5,7) and 8(4(2(1,5)),12). The program prints how many pass the bounds check and how many pass the local check. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v, l=None, r=None):",
+     "        self.v, self.l, self.r = v, l, r",
+     "",
+     "",
+     "def ok(t, lo, hi):",
+     "    if t is None:",
+     "        return True",
+     "    if not (lo < t.v < hi):",
+     "        return False",
+     "    return ok(t.l, lo, t.v) and ok(t.r, t.v, hi)",
+     "",
+     "",
+     "def local(t):",
+     "    if t is None:",
+     "        return True",
+     "    if t.l is not None and t.l.v >= t.v:",
+     "        return False",
+     "    if t.r is not None and t.r.v <= t.v:",
+     "        return False",
+     "    return local(t.l) and local(t.r)",
+     "",
+     "",
+     "ts = [N(8, N(4, N(2), N(6)), N(12, N(10), N(14))), N(8, N(4, N(2), N(9)), N(12)), N(8, N(4), N(12, N(7), N(14))), N(5, N(5), N(7)), N(8, N(4, N(2, N(1), N(5)), None), N(12))]",
+     "print(sum(ok(t, -100, 100) for t in ts), sum(local(t) for t in ts))"
+    ],
+    "lineTags": {
+     "11": "validate-min-max-bounds",
+     "17": "validate-local-check-bug"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N l, r;",
+     "        N(int v, N l, N r) { this.v = v; this.l = l; this.r = r; }",
+     "    }",
+     "",
+     "    static boolean ok(N t, int lo, int hi) {",
+     "        if (t == null) return true;",
+     "        if (t.v <= lo || t.v >= hi) return false;",
+     "        return ok(t.l, lo, t.v) && ok(t.r, t.v, hi);",
+     "    }",
+     "",
+     "    static boolean local(N t) {",
+     "        if (t == null) return true;",
+     "        if (t.l != null && t.l.v >= t.v) return false;",
+     "        if (t.r != null && t.r.v <= t.v) return false;",
+     "        return local(t.l) && local(t.r);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ts = {new N(8, new N(4, new N(2, null, null), new N(6, null, null)), new N(12, new N(10, null, null), new N(14, null, null))), new N(8, new N(4, new N(2, null, null), new N(9, null, null)), new N(12, null, null)), new N(8, new N(4, null, null), new N(12, new N(7, null, null), new N(14, null, null))), new N(5, new N(5, null, null), new N(7, null, null)), new N(8, new N(4, new N(2, new N(1, null, null), new N(5, null, null)), null), new N(12, null, null))};",
+     "        int a = 0, b = 0;",
+     "        for (N t : ts) { if (ok(t, -100, 100)) a++; if (local(t)) b++; }",
+     "        System.out.println(a + \" \" + b);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "validate-min-max-bounds",
+     "18": "validate-local-check-bug"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* l; N* r; };",
+     "std::deque<N> pool;",
+     "N* mk(int v, N* l = nullptr, N* r = nullptr) { pool.push_back({v, l, r}); return &pool.back(); }",
+     "",
+     "bool ok(N* t, int lo, int hi) {",
+     "    if (t == nullptr) return true;",
+     "    if (t->v <= lo || t->v >= hi) return false;",
+     "    return ok(t->l, lo, t->v) && ok(t->r, t->v, hi);",
+     "}",
+     "",
+     "bool local(N* t) {",
+     "    if (t == nullptr) return true;",
+     "    if (t->l != nullptr && t->l->v >= t->v) return false;",
+     "    if (t->r != nullptr && t->r->v <= t->v) return false;",
+     "    return local(t->l) && local(t->r);",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<N*> ts = {mk(8, mk(4, mk(2), mk(6)), mk(12, mk(10), mk(14))), mk(8, mk(4, mk(2), mk(9)), mk(12)), mk(8, mk(4), mk(12, mk(7), mk(14))), mk(5, mk(5), mk(7)), mk(8, mk(4, mk(2, mk(1), mk(5)), nullptr), mk(12))};",
+     "    int a = 0, b = 0;",
+     "    for (N* t : ts) { if (ok(t, -100, 100)) a++; if (local(t)) b++; }",
+     "    std::cout << a << \" \" << b << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "13": "validate-min-max-bounds",
+     "18": "validate-local-check-bug"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 4",
+    "correct": true
+   },
+   {
+    "text": "1 5",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "local rejects 5(5,7): its left child is not smaller than 5."
+   },
+   {
+    "text": "4 4",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "Only the first tree is a real BST; the others hide deeper violations."
+   },
+   {
+    "text": "1 1",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "local accepts every tree whose parent–child pairs are fine."
+   }
+  ],
+  "explanation": "1 4: the local check accepts three trees that are not BSTs."
+ },
+ {
+  "id": "bsv-042",
+  "subconcepts": [
+   "validate-min-max-bounds"
+  ],
+  "type": "complexity",
+  "difficulty": "hard",
+  "stem": "Time and extra space of the min/max-bounds validation on a tree with n nodes and height h?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "O(n) time (each node checked once) and O(h) extra space for the recursion stack",
+    "correct": true
+   },
+   {
+    "text": "O(n log n) time",
+    "misconception": "bst-bounds-not-narrowed",
+    "whyWrong": "Bounds are passed down; nothing is searched."
+   },
+   {
+    "text": "O(n) time and O(1) space",
+    "misconception": "bst-bounds-not-narrowed",
+    "whyWrong": "Recursion uses one frame per level: O(h)."
+   },
+   {
+    "text": "O(n²) time",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "That is re-scanning whole subtrees for every node."
+   }
+  ],
+  "explanation": "h is O(log n) when balanced, O(n) when skewed."
+ },
+ {
+  "id": "bsv-043",
+  "subconcepts": [
+   "validate-inorder-increasing"
+  ],
+  "type": "complexity",
+  "difficulty": "exam_plus",
+  "stem": "Validating by collecting the in-order keys into a list and then checking it, versus comparing each key with a single previous key during the walk: extra space?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "List: O(n) for the keys plus O(h) stack; streaming with prev: O(h) stack only — both O(n) time",
+    "correct": true
+   },
+   {
+    "text": "Both need O(n) extra space",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "Streaming keeps one previous key."
+   },
+   {
+    "text": "Streaming needs O(n log n) time",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "One in-order walk is O(n)."
+   },
+   {
+    "text": "The list version is O(1) space",
+    "misconception": "bst-inorder-check-missed",
+    "whyWrong": "It stores every key."
+   }
+  ],
+  "explanation": "Same answer, less memory."
+ },
+ {
+  "id": "bsv-044",
+  "subconcepts": [
+   "validate-local-check-bug",
+   "validate-min-max-bounds"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Why is it not enough to check that each node's left child is smaller and right child larger?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The BST rule is about whole subtrees: every key in the left subtree must be smaller than the node. In 8(4(2,9),12) every parent–child pair is fine, but 9 lies in 8's left subtree, so it is not a BST",
+    "correct": true
+   },
+   {
+    "text": "It is enough; the rule only concerns children",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "The rule concerns every descendant."
+   },
+   {
+    "text": "It fails only for duplicate keys",
+    "misconception": "bst-inorder-sorted-assumed",
+    "whyWrong": "8(4(2,9),12) has no duplicates."
+   },
+   {
+    "text": "It fails only when the tree is unbalanced",
+    "misconception": "bst-local-check-enough",
+    "whyWrong": "Balance has nothing to do with it."
+   }
+  ],
+  "explanation": "Pass narrowing bounds down, or check the in-order sequence."
+ }
+]
