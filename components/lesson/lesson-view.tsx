@@ -21,7 +21,7 @@ async function CodeBlock({ code, lang }: { code: string; lang: string }) {
 
 async function WorkedExample(props: { id: string; title: string; lang: string; code: string; steps: Step[]; output?: string }) {
   const lines = await highlightLines(props.code, props.lang);
-  return <WorkedExampleStepper id={props.id} title={props.title} lines={lines} steps={props.steps} output={props.output} />;
+  return <WorkedExampleStepper id={props.id} title={props.title} lines={lines} steps={props.steps} output={props.output} prose={props.lang === "text"} />;
 }
 
 function Section({ id, title, children }: { id: string; title: string; kind: string; children: ReactNode }) {

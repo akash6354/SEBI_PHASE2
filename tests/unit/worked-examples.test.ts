@@ -23,4 +23,10 @@ describe("extractWorkedExamples", () => {
     expect(examples).toHaveLength(0);
     expect(errors).toEqual(["a: missing or unknown lang", "b: no output=\"…\" attribute"]);
   });
+
+  it("skips prose examples (lang=\"text\", D-029) without errors", () => {
+    const { examples, errors } = extractWorkedExamples('<WorkedExample id="p" title="t" lang="text" code={`He go home.`} output="He goes home." steps={[]} />');
+    expect(examples).toHaveLength(0);
+    expect(errors).toEqual([]);
+  });
 });

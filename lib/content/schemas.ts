@@ -32,6 +32,9 @@ export const MCQ_TYPES: QuestionType[] = [
   "output", "trace", "bug", "error_class", "syntax", "fill_line", "compute", "logic_flow", "complexity",
   "data_analysis", "equivalence", "concept", "sentence_correction", "error_spotting", "fill_blank",
   "vocab_context", "main_idea",
+  // Banked English questions of these types are multiple-choice too (every question has options), so they are
+  // served in the player and count towards coverage cells (D-030). "essay" and "precis" stay writing tasks.
+  "intro_conclusion", "outline", "precis_steps", "comprehension", "paraphrase", "concision",
 ];
 
 export const DIFFICULTIES = ["easy", "medium", "hard", "exam_plus"] as const;

@@ -176,7 +176,8 @@ export function CheckYourself({ ids }: { ids: string }) {
 
 export type Step = { line: number; note: string; vars?: Record<string, string>; out?: string; viz?: unknown };
 
-export function WorkedExampleStepper({ id, title, lines, steps, output }: { id: string; title: string; lines: string[]; steps: Step[]; output?: string }) {
+/** `prose` (lang="text", D-029): an English worked example; the lines are sentences, not code. */
+export function WorkedExampleStepper({ id, title, lines, steps, output, prose = false }: { id: string; title: string; lines: string[]; steps: Step[]; output?: string; prose?: boolean }) {
   const ctx = useLesson();
   const [i, setI] = useState(-1);
   const [playing, setPlaying] = useState(false);
@@ -205,7 +206,7 @@ export function WorkedExampleStepper({ id, title, lines, steps, output }: { id: 
         {done && <span className="flex items-center gap-1 text-xs text-ok"><CheckCircle2 className="size-3.5" /> Done</span>}
       </div>
       <div className="grid gap-0 md:grid-cols-[1fr_minmax(12rem,16rem)]">
-        <pre className="code-lines m-0 overflow-x-auto bg-code-bg p-3 font-mono text-[13px] leading-6">
+        <pre className={cn("code-lines m-0 overflow-x-auto bg-code-bg p-3", prose ? "whitespace-pre-wrap font-sans text-sm leading-7" : "font-mono text-[13px] leading-6")}>
           {lines.map((html, n) => (
             <div key={n} className={cn("-mx-3 flex px-3", step?.line === n + 1 && "bg-primary/15")}>
               <span className="mr-3 w-6 shrink-0 select-none text-right text-muted-foreground/60">{n + 1}</span>
@@ -214,7 +215,7 @@ export function WorkedExampleStepper({ id, title, lines, steps, output }: { id: 
           ))}
         </pre>
         <div className="border-t p-3 text-sm md:border-t-0 md:border-l">
-          <p className="m-0 mb-2 text-xs font-medium text-muted-foreground">Variables</p>
+          <p className="m-0 mb-2 text-xs font-medium text-muted-foreground">{prose ? "Notes" : "Variables"}</p>
           {allVars.length === 0 ? <p className="m-0 text-muted-foreground">—</p> : (
             <table className="m-0 w-full text-xs">
               <tbody>
@@ -229,20 +230,20 @@ export function WorkedExampleStepper({ id, title, lines, steps, output }: { id: 
           )}
           {outSoFar && (
             <>
-              <p className="m-0 mt-3 mb-1 text-xs font-medium text-muted-foreground">Output</p>
+              <p className="m-0 mt-3 mb-1 text-xs font-medium text-muted-foreground">{prose ? "Answer so far" : "Output"}</p>
               <pre className="m-0 whitespace-pre-wrap rounded bg-muted p-2 font-mono text-xs">{outSoFar}</pre>
             </>
           )}
         </div>
       </div>
       <div className="border-t px-4 py-2 text-sm" aria-live="polite">
-        {step ? <span><span className="mr-2 text-xs tabular-nums text-muted-foreground">Step {i + 1} of {steps.length}, line {step.line}</span>{step.note}</span> : <span className="text-muted-foreground">Press Step to walk through the code one line at a time, or Play to watch it run.</span>}
+        {step ? <span><span className="mr-2 text-xs tabular-nums text-muted-foreground">Step {i + 1} of {steps.length}, line {step.line}</span>{step.note}</span> : <span className="text-muted-foreground">{prose ? "Press Step to walk through the reasoning one step at a time." : "Press Step to walk through the code one line at a time, or Play to watch it run."}</span>}
       </div>
       <div className="flex flex-wrap items-center gap-1 border-t px-3 py-2">
         <Button size="sm" variant="ghost" aria-label="Step back" disabled={i < 0} onClick={() => setI((x) => Math.max(-1, x - 1))}><SkipBack /></Button>
         <Button size="sm" variant="ghost" aria-label={playing ? "Pause" : "Play"} onClick={() => { if (i >= steps.length - 1) setI(-1); setPlaying((p) => !p); }}>{playing ? <Pause /> : <Play />}</Button>
         <Button size="sm" variant="secondary" aria-label="Step forward" disabled={i >= steps.length - 1} onClick={() => setI((x) => x + 1)}><SkipForward /> Step</Button>
-        {output && i === steps.length - 1 && <span className="ml-auto text-xs text-muted-foreground">Final output: <code>{output}</code></span>}
+        {output && i === steps.length - 1 && <span className="ml-auto text-xs text-muted-foreground">{prose ? "Answer: " : "Final output: "}{prose ? output : <code>{output}</code>}</span>}
       </div>
     </div>
   );

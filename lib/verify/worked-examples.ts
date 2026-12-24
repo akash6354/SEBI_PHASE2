@@ -24,6 +24,8 @@ export function extractWorkedExamples(body: string): { examples: WorkedExampleCo
     const codeStart = chunk.indexOf("code={`");
     const codeEnd = codeStart >= 0 ? chunk.indexOf("`}", codeStart + 7) : -1;
     const output = /\boutput="([^"]*)"/.exec(chunk)?.[1];
+    // lang="text" marks a prose worked example (Track E, D-029): nothing to execute, so it is not checked here.
+    if (lang === "text") continue;
     if (!lang || !(LANGS as readonly string[]).includes(lang)) { errors.push(`${id}: missing or unknown lang`); continue; }
     if (codeStart < 0 || codeEnd < 0) { errors.push(`${id}: no code={\`…\`} block`); continue; }
     if (output === undefined) { errors.push(`${id}: no output="…" attribute`); continue; }
