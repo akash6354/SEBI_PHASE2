@@ -1,0 +1,916 @@
+[
+  {
+    "id": "dqu-037",
+    "subconcepts": [
+      "deque-both-ends",
+      "deque-lang-apis"
+    ],
+    "type": "trace",
+    "difficulty": "easy",
+    "stem": "A deque: push 1 at the back, 2 at the back, 3 at the FRONT, then pop the front and pop the back. The program prints the two popped values and what is left. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "from collections import deque",
+          "",
+          "d = deque()",
+          "d.append(1)",
+          "d.append(2)",
+          "d.appendleft(3)",
+          "a = d.popleft()",
+          "b = d.pop()",
+          "print(a, b, list(d))"
+        ],
+        "lineTags": {
+          "6": "deque-both-ends"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Deque<Integer> d = new ArrayDeque<>();",
+          "        d.addLast(1);",
+          "        d.addLast(2);",
+          "        d.addFirst(3);",
+          "        int a = d.pollFirst();",
+          "        int b = d.pollLast();",
+          "        System.out.println(a + \" \" + b + \" \" + d);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "8": "deque-both-ends"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <deque>",
+          "#include <iostream>",
+          "",
+          "int main() {",
+          "    std::deque<int> d;",
+          "    d.push_back(1);",
+          "    d.push_back(2);",
+          "    d.push_front(3);",
+          "    int a = d.front();",
+          "    d.pop_front();",
+          "    int b = d.back();",
+          "    d.pop_back();",
+          "    std::cout << a << \" \" << b << \" [\" << d.front() << \"]\" << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "8": "deque-both-ends"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "3 2 [1]",
+        "correct": true
+      },
+      {
+        "text": "1 2 [3]",
+        "misconception": "deque-end-confused",
+        "whyWrong": "3 was pushed at the FRONT, so it leaves first from the front."
+      },
+      {
+        "text": "3 1 [2]",
+        "misconception": "deque-end-confused",
+        "whyWrong": "pop at the back removes the last value, 2."
+      },
+      {
+        "text": "2 3 [1]",
+        "misconception": "deque-stack-assumed",
+        "whyWrong": "A deque is not a stack: the two ends are used as stated."
+      }
+    ],
+    "explanation": "Front 3, back 2, left [1]."
+  },
+  {
+    "id": "dqu-038",
+    "subconcepts": [
+      "deque-sliding-max"
+    ],
+    "type": "bug",
+    "difficulty": "exam_plus",
+    "stem": "Python: win_max should give the maximum of every window of k, printing [3, 3, 5, 5, 6, 7] [9, 8, 7, 6] for the two calls, but prints [3, 3, 5, 5, 6, 7] [9, 9, 8, 7]. What is the bug?",
+    "variants": {
+      "python": {
+        "code": [
+          "from collections import deque",
+          "",
+          "",
+          "def win_max(a, k):",
+          "    d, out = deque(), []",
+          "    for i, x in enumerate(a):",
+          "        while d and a[d[-1]] <= x:",
+          "            d.pop()",
+          "        d.append(i)",
+          "        if d[0] < i - k:",
+          "            d.popleft()",
+          "        if i >= k - 1:",
+          "            out.append(a[d[0]])",
+          "    return out",
+          "",
+          "",
+          "print(win_max([1, 3, -1, -3, 5, 3, 6, 7], 3), win_max([9, 8, 7, 6, 5], 2))"
+        ],
+        "lineTags": {
+          "7": "deque-sliding-max"
+        },
+        "bugLine": 10
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "[3, 3, 5, 5, 6, 7] [9, 8, 7, 6]",
+      "fixed": {
+        "python": [
+          "from collections import deque",
+          "",
+          "",
+          "def win_max(a, k):",
+          "    d, out = deque(), []",
+          "    for i, x in enumerate(a):",
+          "        while d and a[d[-1]] <= x:",
+          "            d.pop()",
+          "        d.append(i)",
+          "        if d[0] <= i - k:",
+          "            d.popleft()",
+          "        if i >= k - 1:",
+          "            out.append(a[d[0]])",
+          "    return out",
+          "",
+          "",
+          "print(win_max([1, 3, -1, -3, 5, 3, 6, 7], 3), win_max([9, 8, 7, 6, 5], 2))"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The expired index is removed one step too late: the window [i − k + 1, i] excludes i − k, so the test must be d[0] <= i − k",
+        "correct": true
+      },
+      {
+        "text": "The inner loop must pop from the front",
+        "misconception": "deque-end-confused",
+        "whyWrong": "Smaller values are dropped from the BACK."
+      },
+      {
+        "text": "<= must be < in the while loop",
+        "misconception": "deque-sliding-misread",
+        "whyWrong": "Keeping equal values is optional; the window bound is the bug."
+      },
+      {
+        "text": "The deque must store values, not indexes",
+        "misconception": "deque-sliding-misread",
+        "whyWrong": "Indexes are needed to know when a value leaves the window."
+      }
+    ],
+    "explanation": "Index deque: front is the window maximum."
+  },
+  {
+    "id": "dqu-039",
+    "subconcepts": [
+      "deque-lang-apis",
+      "deque-both-ends"
+    ],
+    "type": "fill_line",
+    "difficulty": "easy",
+    "stem": "d holds 1 2 3 (front to back). Which call makes the program print [0, 1, 2, 3]?",
+    "variants": {
+      "python": {
+        "code": [
+          "from collections import deque",
+          "",
+          "d = deque([1, 2, 3])",
+          "/*__BLANK__*/",
+          "print(list(d))"
+        ],
+        "lineTags": {
+          "3": "deque-lang-apis"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Deque<Integer> d = new ArrayDeque<>(List.of(1, 2, 3));",
+          "        /*__BLANK__*/",
+          "        System.out.println(d);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "5": "deque-lang-apis"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "[0, 1, 2, 3]"
+    },
+    "options": [
+      {
+        "text": "add 0 at the front",
+        "correct": true,
+        "code": {
+          "python": "d.appendleft(0)",
+          "java": "d.addFirst(0);"
+        }
+      },
+      {
+        "text": "add 0 at the back",
+        "misconception": "deque-end-confused",
+        "whyWrong": "That gives [1, 2, 3, 0].",
+        "code": {
+          "python": "d.append(0)",
+          "java": "d.addLast(0);"
+        }
+      },
+      {
+        "text": "insert 0 at index 1",
+        "misconception": "deque-end-confused",
+        "whyWrong": "The value must go before 1.",
+        "code": {
+          "python": "d.insert(1, 0)",
+          "java": "d.removeFirst(); d.addFirst(0); d.addFirst(1);"
+        }
+      },
+      {
+        "text": "rotate right by one",
+        "misconception": "deque-end-confused",
+        "whyWrong": "That moves 3 to the front.",
+        "code": {
+          "python": "d.rotate(1)",
+          "java": "d.addFirst(d.removeLast());"
+        }
+      }
+    ],
+    "explanation": "appendleft / addFirst / push_front."
+  },
+  {
+    "id": "dqu-040",
+    "subconcepts": [
+      "deque-both-ends"
+    ],
+    "type": "fill_line",
+    "difficulty": "exam_plus",
+    "stem": "Python: pal checks a palindrome with a deque by removing characters from both ends. Which test makes the program print True False True?",
+    "variants": {
+      "python": {
+        "code": [
+          "from collections import deque",
+          "",
+          "",
+          "def pal(s):",
+          "    d = deque(s)",
+          "    while len(d) > 1:",
+          "        if /*__BLANK__*/:",
+          "            return False",
+          "    return True",
+          "",
+          "",
+          "print(pal('level'), pal('abca'), pal('x'))"
+        ],
+        "lineTags": {
+          "5": "deque-both-ends"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "True False True"
+    },
+    "options": [
+      {
+        "text": "the two removed ends differ",
+        "correct": true,
+        "code": {
+          "python": "d.popleft() != d.pop()"
+        }
+      },
+      {
+        "text": "the two FRONT characters differ",
+        "misconception": "deque-end-confused",
+        "whyWrong": "Both ENDS must be compared.",
+        "code": {
+          "python": "d.popleft() != d.popleft()"
+        }
+      },
+      {
+        "text": "the two ends are equal",
+        "misconception": "deque-end-confused",
+        "whyWrong": "That returns False exactly when the ends match.",
+        "code": {
+          "python": "d.popleft() == d.pop()"
+        }
+      },
+      {
+        "text": "the two BACK characters differ",
+        "misconception": "deque-end-confused",
+        "whyWrong": "Front and back are compared, not two back characters.",
+        "code": {
+          "python": "d.pop() != d.pop()"
+        }
+      }
+    ],
+    "explanation": "Peel matching ends from both sides."
+  },
+  {
+    "id": "dqu-041",
+    "subconcepts": [
+      "deque-both-ends"
+    ],
+    "type": "compute",
+    "difficulty": "easy",
+    "stem": "Python: what does f(ops) return? 'F x' pushes x at the front, 'B x' at the back.",
+    "variants": {
+      "python": {
+        "code": [
+          "from collections import deque",
+          "",
+          "",
+          "def f(ops):",
+          "    d = deque()",
+          "    for op in ops:",
+          "        side, x = op.split()",
+          "        (d.appendleft if side == 'F' else d.append)(int(x))",
+          "    return list(d)"
+        ],
+        "lineTags": {
+          "8": "deque-both-ends"
+        },
+        "verifyCode": [
+          "from collections import deque",
+          "",
+          "",
+          "def f(ops):",
+          "    d = deque()",
+          "    for op in ops:",
+          "        side, x = op.split()",
+          "        (d.appendleft if side == 'F' else d.append)(int(x))",
+          "    return list(d)",
+          "",
+          "",
+          "for x in [['B 1', 'B 2', 'F 3'], ['F 1', 'F 2'], ['B 5'], ['F 1', 'B 2', 'F 3', 'B 4']]:",
+          "    print(f(x))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The deque from front to back after all pushes",
+        "correct": true,
+        "code": {
+          "python": [
+            "for ops in [['B 1', 'B 2', 'F 3'], ['F 1', 'F 2'], ['B 5'], ['F 1', 'B 2', 'F 3', 'B 4']]:",
+            "    fr, bk = [], []",
+            "    for op in ops:",
+            "        s, x = op.split()",
+            "        (fr if s == 'F' else bk).append(int(x))",
+            "    print(fr[::-1] + bk)"
+          ]
+        }
+      },
+      {
+        "text": "The values in the order pushed",
+        "misconception": "deque-end-confused",
+        "whyWrong": "Front pushes go before everything already there.",
+        "code": {
+          "python": [
+            "for ops in [['B 1', 'B 2', 'F 3'], ['F 1', 'F 2'], ['B 5'], ['F 1', 'B 2', 'F 3', 'B 4']]:",
+            "    print([int(o.split()[1]) for o in ops])"
+          ]
+        }
+      },
+      {
+        "text": "The values in reverse push order",
+        "misconception": "deque-stack-assumed",
+        "whyWrong": "Only front pushes reverse.",
+        "code": {
+          "python": [
+            "for ops in [['B 1', 'B 2', 'F 3'], ['F 1', 'F 2'], ['B 5'], ['F 1', 'B 2', 'F 3', 'B 4']]:",
+            "    print([int(o.split()[1]) for o in ops][::-1])"
+          ]
+        }
+      },
+      {
+        "text": "The front pushes then the back pushes, each in push order",
+        "misconception": "deque-end-confused",
+        "whyWrong": "Each front push goes before the previous ones: front pushes appear reversed.",
+        "code": {
+          "python": [
+            "for ops in [['B 1', 'B 2', 'F 3'], ['F 1', 'F 2'], ['B 5'], ['F 1', 'B 2', 'F 3', 'B 4']]:",
+            "    fr = [int(o.split()[1]) for o in ops if o[0] == 'F']",
+            "    bk = [int(o.split()[1]) for o in ops if o[0] == 'B']",
+            "    print(fr + bk)"
+          ]
+        }
+      }
+    ],
+    "explanation": "Front pushes stack up in reverse."
+  },
+  {
+    "id": "dqu-042",
+    "subconcepts": [
+      "deque-sliding-max"
+    ],
+    "type": "compute",
+    "difficulty": "medium",
+    "stem": "Python: what does f(a, k) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "from collections import deque",
+          "",
+          "",
+          "def f(a, k):",
+          "    d, out = deque(), []",
+          "    for i, x in enumerate(a):",
+          "        while d and a[d[-1]] <= x:",
+          "            d.pop()",
+          "        d.append(i)",
+          "        if d[0] <= i - k:",
+          "            d.popleft()",
+          "        if i >= k - 1:",
+          "            out.append(a[d[0]])",
+          "    return out"
+        ],
+        "lineTags": {
+          "7": "deque-sliding-max"
+        },
+        "verifyCode": [
+          "from collections import deque",
+          "",
+          "",
+          "def f(a, k):",
+          "    d, out = deque(), []",
+          "    for i, x in enumerate(a):",
+          "        while d and a[d[-1]] <= x:",
+          "            d.pop()",
+          "        d.append(i)",
+          "        if d[0] <= i - k:",
+          "            d.popleft()",
+          "        if i >= k - 1:",
+          "            out.append(a[d[0]])",
+          "    return out",
+          "",
+          "",
+          "for x in [([1, 3, -1, -3, 5, 3, 6, 7], 3), ([4, 2, 1], 1), ([2, 1, 5, 4], 2), ([9, 8, 7], 3)]:",
+          "    print(f(*x))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The maximum of every window of k consecutive values",
+        "correct": true,
+        "code": {
+          "python": [
+            "for a, k in [([1, 3, -1, -3, 5, 3, 6, 7], 3), ([4, 2, 1], 1), ([2, 1, 5, 4], 2), ([9, 8, 7], 3)]:",
+            "    print([max(a[i:i + k]) for i in range(len(a) - k + 1)])"
+          ]
+        }
+      },
+      {
+        "text": "The minimum of every window",
+        "misconception": "deque-sliding-misread",
+        "whyWrong": "Smaller values are dropped; the front holds the largest.",
+        "code": {
+          "python": [
+            "for a, k in [([1, 3, -1, -3, 5, 3, 6, 7], 3), ([4, 2, 1], 1), ([2, 1, 5, 4], 2), ([9, 8, 7], 3)]:",
+            "    print([min(a[i:i + k]) for i in range(len(a) - k + 1)])"
+          ]
+        }
+      },
+      {
+        "text": "The running maximum from the start",
+        "misconception": "deque-sliding-misread",
+        "whyWrong": "Values leave when they fall out of the window.",
+        "code": {
+          "python": [
+            "import itertools",
+            "for a, k in [([1, 3, -1, -3, 5, 3, 6, 7], 3), ([4, 2, 1], 1), ([2, 1, 5, 4], 2), ([9, 8, 7], 3)]:",
+            "    print(list(itertools.accumulate(a, max))[k - 1:])"
+          ]
+        }
+      },
+      {
+        "text": "The sum of every window",
+        "misconception": "deque-sliding-misread",
+        "whyWrong": "It reports a maximum.",
+        "code": {
+          "python": [
+            "for a, k in [([1, 3, -1, -3, 5, 3, 6, 7], 3), ([4, 2, 1], 1), ([2, 1, 5, 4], 2), ([9, 8, 7], 3)]:",
+            "    print([sum(a[i:i + k]) for i in range(len(a) - k + 1)])"
+          ]
+        }
+      }
+    ],
+    "explanation": "Monotonic deque: O(n) sliding-window maximum."
+  },
+  {
+    "id": "dqu-043",
+    "subconcepts": [
+      "deque-both-ends",
+      "deque-lang-apis"
+    ],
+    "type": "compute",
+    "difficulty": "hard",
+    "stem": "Python: what does f(s) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "from collections import deque",
+          "",
+          "",
+          "def f(s):",
+          "    d = deque()",
+          "    for i, ch in enumerate(s):",
+          "        if i % 2:",
+          "            d.appendleft(ch)",
+          "        else:",
+          "            d.append(ch)",
+          "    return ''.join(d)"
+        ],
+        "lineTags": {
+          "8": "deque-both-ends"
+        },
+        "verifyCode": [
+          "from collections import deque",
+          "",
+          "",
+          "def f(s):",
+          "    d = deque()",
+          "    for i, ch in enumerate(s):",
+          "        if i % 2:",
+          "            d.appendleft(ch)",
+          "        else:",
+          "            d.append(ch)",
+          "    return ''.join(d)",
+          "",
+          "",
+          "for x in ['abcd', 'abcde', 'a', 'xy']:",
+          "    print(f(x))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The odd-index characters reversed, followed by the even-index characters in order",
+        "correct": true,
+        "code": {
+          "python": [
+            "for s in ['abcd', 'abcde', 'a', 'xy']:",
+            "    print(s[1::2][::-1] + s[0::2])"
+          ]
+        }
+      },
+      {
+        "text": "s reversed",
+        "misconception": "deque-stack-assumed",
+        "whyWrong": "Only odd-index characters go to the front.",
+        "code": {
+          "python": [
+            "for s in ['abcd', 'abcde', 'a', 'xy']:",
+            "    print(s[::-1])"
+          ]
+        }
+      },
+      {
+        "text": "s unchanged",
+        "misconception": "deque-end-confused",
+        "whyWrong": "Odd-index characters are moved to the front.",
+        "code": {
+          "python": [
+            "for s in ['abcd', 'abcde', 'a', 'xy']:",
+            "    print(s)"
+          ]
+        }
+      },
+      {
+        "text": "Even-index characters, then odd-index ones",
+        "misconception": "deque-end-confused",
+        "whyWrong": "The front-pushed (odd) characters come first, reversed.",
+        "code": {
+          "python": [
+            "for s in ['abcd', 'abcde', 'a', 'xy']:",
+            "    print(s[0::2] + s[1::2])"
+          ]
+        }
+      }
+    ],
+    "explanation": "appendleft builds the front backwards."
+  },
+  {
+    "id": "dqu-044",
+    "subconcepts": [
+      "deque-input-output-restricted"
+    ],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "Python: an OUTPUT-restricted deque removes only from the front but accepts pushes at both ends. What does f(seq) return for a list of ('F' or 'B', x) pushes followed by emptying the deque?",
+    "variants": {
+      "python": {
+        "code": [
+          "from collections import deque",
+          "",
+          "",
+          "def f(seq):",
+          "    d = deque()",
+          "    for side, x in seq:",
+          "        if side == 'F':",
+          "            d.appendleft(x)",
+          "        else:",
+          "            d.append(x)",
+          "    return [d.popleft() for _ in range(len(d))]"
+        ],
+        "lineTags": {
+          "8": "deque-input-output-restricted"
+        },
+        "verifyCode": [
+          "from collections import deque",
+          "",
+          "",
+          "def f(seq):",
+          "    d = deque()",
+          "    for side, x in seq:",
+          "        if side == 'F':",
+          "            d.appendleft(x)",
+          "        else:",
+          "            d.append(x)",
+          "    return [d.popleft() for _ in range(len(d))]",
+          "",
+          "",
+          "for x in [[('B', 1), ('B', 2), ('B', 3)], [('F', 1), ('F', 2), ('F', 3)], [('B', 1), ('F', 2), ('B', 3)]]:",
+          "    print(f(x))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The removal order: front pushes in reverse order first, then back pushes in order",
+        "correct": true,
+        "code": {
+          "python": [
+            "for seq in [[('B', 1), ('B', 2), ('B', 3)], [('F', 1), ('F', 2), ('F', 3)], [('B', 1), ('F', 2), ('B', 3)]]:",
+            "    fr = [x for s, x in seq if s == 'F'][::-1]",
+            "    bk = [x for s, x in seq if s == 'B']",
+            "    print(fr + bk)"
+          ]
+        }
+      },
+      {
+        "text": "Always the push order (a queue)",
+        "misconception": "deque-end-confused",
+        "whyWrong": "Front pushes jump the line.",
+        "code": {
+          "python": [
+            "for seq in [[('B', 1), ('B', 2), ('B', 3)], [('F', 1), ('F', 2), ('F', 3)], [('B', 1), ('F', 2), ('B', 3)]]:",
+            "    print([x for _, x in seq])"
+          ]
+        }
+      },
+      {
+        "text": "Always the reverse push order (a stack)",
+        "misconception": "deque-stack-assumed",
+        "whyWrong": "Back pushes keep FIFO order.",
+        "code": {
+          "python": [
+            "for seq in [[('B', 1), ('B', 2), ('B', 3)], [('F', 1), ('F', 2), ('F', 3)], [('B', 1), ('F', 2), ('B', 3)]]:",
+            "    print([x for _, x in seq][::-1])"
+          ]
+        }
+      },
+      {
+        "text": "Sorted values",
+        "misconception": "concept-confusion",
+        "whyWrong": "Order depends on push sides, not values.",
+        "code": {
+          "python": [
+            "for seq in [[('B', 1), ('B', 2), ('B', 3)], [('F', 1), ('F', 2), ('F', 3)], [('B', 1), ('F', 2), ('B', 3)]]:",
+            "    print(sorted(x for _, x in seq))"
+          ]
+        }
+      }
+    ],
+    "explanation": "With pushes at both ends a deque can act as a queue, a stack, or a mix."
+  },
+  {
+    "id": "dqu-045",
+    "subconcepts": [
+      "deque-both-ends",
+      "deque-lang-apis"
+    ],
+    "type": "logic_flow",
+    "difficulty": "easy",
+    "stem": "Deque 1 2 3 4 5. Rotate right by 2 (move the back to the front twice), record it, then rotate left by 3. The program prints both states. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "from collections import deque",
+          "",
+          "d = deque([1, 2, 3, 4, 5])",
+          "d.rotate(2)",
+          "a = list(d)",
+          "d.rotate(-3)",
+          "print(a, list(d))"
+        ],
+        "lineTags": {
+          "4": "deque-both-ends"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        Deque<Integer> d = new ArrayDeque<>(List.of(1, 2, 3, 4, 5));",
+          "        for (int k = 0; k < 2; k++) d.addFirst(d.removeLast());",
+          "        String a = d.toString();",
+          "        for (int k = 0; k < 3; k++) d.addLast(d.removeFirst());",
+          "        System.out.println(a + \" \" + d);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "6": "deque-both-ends"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "[4, 5, 1, 2, 3] [2, 3, 4, 5, 1]",
+        "correct": true
+      },
+      {
+        "text": "[3, 4, 5, 1, 2] [1, 2, 3, 4, 5]",
+        "misconception": "deque-end-confused",
+        "whyWrong": "Right rotation moves the BACK values to the front: 4 5 1 2 3."
+      },
+      {
+        "text": "[4, 5, 1, 2, 3] [4, 5, 1, 2, 3]",
+        "misconception": "deque-end-confused",
+        "whyWrong": "The second rotation moves 3 values from the front to the back."
+      },
+      {
+        "text": "[4, 5, 1, 2, 3] [3, 4, 5, 1, 2]",
+        "misconception": "deque-end-confused",
+        "whyWrong": "Left by 3 from 4 5 1 2 3 gives 2 3 4 5 1."
+      }
+    ],
+    "explanation": "[4, 5, 1, 2, 3] [2, 3, 4, 5, 1]."
+  },
+  {
+    "id": "dqu-046",
+    "subconcepts": [
+      "deque-both-ends"
+    ],
+    "type": "logic_flow",
+    "difficulty": "exam_plus",
+    "stem": "Python: a deque in a circular array of capacity 4 with front index f (start 0) and size cnt. push_front moves f back one (mod 4); push_back writes at (f + cnt) mod 4. After push_back 1, push_back 2, push_front 3, push_front 4, the program prints the array, f and the deque front to back. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "cap, f, cnt = 4, 0, 0",
+          "buf = [None] * cap",
+          "",
+          "",
+          "def push_front(x):",
+          "    global f, cnt",
+          "    f = (f - 1) % cap",
+          "    buf[f] = x",
+          "    cnt += 1",
+          "",
+          "",
+          "def push_back(x):",
+          "    global cnt",
+          "    buf[(f + cnt) % cap] = x",
+          "    cnt += 1",
+          "",
+          "",
+          "push_back(1)",
+          "push_back(2)",
+          "push_front(3)",
+          "push_front(4)",
+          "print(buf, f, [buf[(f + i) % cap] for i in range(cnt)])"
+        ],
+        "lineTags": {
+          "7": "deque-both-ends"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "[1, 2, 4, 3] 2 [4, 3, 1, 2]",
+        "correct": true
+      },
+      {
+        "text": "[1, 2, 3, 4] 0 [1, 2, 3, 4]",
+        "misconception": "deque-end-confused",
+        "whyWrong": "Front pushes wrap around to the END of the array: f becomes 3, then 2."
+      },
+      {
+        "text": "[1, 2, 4, 3] 2 [3, 4, 1, 2]",
+        "misconception": "deque-end-confused",
+        "whyWrong": "4 was pushed LAST at the front, so it comes first: 4 3 1 2."
+      },
+      {
+        "text": "[1, 2, 4, 3] 3 [4, 3, 1, 2]",
+        "misconception": "deque-end-confused",
+        "whyWrong": "f moves to 3 for the first front push and to 2 for the second."
+      }
+    ],
+    "explanation": "Array [1, 2, 4, 3], f = 2, deque 4 3 1 2."
+  },
+  {
+    "id": "dqu-047",
+    "subconcepts": [
+      "deque-lang-apis",
+      "deque-both-ends"
+    ],
+    "type": "complexity",
+    "difficulty": "easy",
+    "stem": "Python's collections.deque versus a list for pushing and popping at the FRONT: cost?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "deque: O(1) at both ends; list: O(n) for insert(0, x) and pop(0), because every element shifts",
+        "correct": true
+      },
+      {
+        "text": "Both O(1)",
+        "misconception": "deque-end-confused",
+        "whyWrong": "A list is a dynamic array; the front shifts everything."
+      },
+      {
+        "text": "deque O(n), list O(1)",
+        "misconception": "deque-end-confused",
+        "whyWrong": "It is the other way round."
+      },
+      {
+        "text": "Both O(log n)",
+        "misconception": "deque-end-confused",
+        "whyWrong": "Neither is a tree."
+      }
+    ],
+    "explanation": "Use deque for queues."
+  },
+  {
+    "id": "dqu-048",
+    "subconcepts": [
+      "deque-sliding-max"
+    ],
+    "type": "complexity",
+    "difficulty": "exam_plus",
+    "stem": "Why is the monotonic-deque sliding-window maximum O(n) overall although it has a while loop inside the for loop?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "Every index is pushed once and popped at most once, so all the inner pops together are at most n (amortised O(1) per element)",
+        "correct": true
+      },
+      {
+        "text": "It is O(n · k)",
+        "misconception": "deque-sliding-misread",
+        "whyWrong": "That is recomputing each window's max."
+      },
+      {
+        "text": "It is O(n log n)",
+        "misconception": "deque-sliding-misread",
+        "whyWrong": "No sorting or heap is used."
+      },
+      {
+        "text": "The while loop runs at most once per step",
+        "misconception": "deque-sliding-misread",
+        "whyWrong": "It can run many times in one step, but rarely overall."
+      }
+    ],
+    "explanation": "Amortised analysis by counting pushes and pops."
+  }
+]

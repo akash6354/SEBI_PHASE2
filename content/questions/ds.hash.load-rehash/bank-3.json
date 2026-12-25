@@ -1,0 +1,1596 @@
+[
+  {
+    "id": "lrh-031",
+    "subconcepts": [
+      "rehash-threshold",
+      "table-resize"
+    ],
+    "type": "trace",
+    "difficulty": "easy",
+    "stem": "A chained hash table starts with 4 buckets and doubles just before an insert would make size / cap exceed 0.75. Keys 1 … 7 are inserted; the program prints the capacity after each insert. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "out = []",
+          "for k in range(1, 8):",
+          "    t.add(k)",
+          "    out.append(t.cap)",
+          "print(*out)"
+        ],
+        "lineTags": {
+          "8": "rehash-threshold"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static int cap = 4, size = 0, resizes = 0;",
+          "    static List<List<Integer>> b = make(4);",
+          "",
+          "    static List<List<Integer>> make(int c) {",
+          "        List<List<Integer>> r = new ArrayList<>();",
+          "        for (int i = 0; i < c; i++) r.add(new ArrayList<>());",
+          "        return r;",
+          "    }",
+          "",
+          "    static void add(int k) {",
+          "        if ((size + 1) / (double) cap > 0.75) grow();",
+          "        b.get(k % cap).add(k);",
+          "        size++;",
+          "    }",
+          "",
+          "    static void grow() {",
+          "        List<Integer> old = new ArrayList<>();",
+          "        for (List<Integer> x : b) old.addAll(x);",
+          "        cap *= 2;",
+          "        b = make(cap);",
+          "        for (int k : old) b.get(k % cap).add(k);",
+          "        resizes++;",
+          "    }",
+          "",
+          "    static boolean has(int k) { return b.get(k % cap).contains(k); }",
+          "",
+          "    public static void main(String[] args) {",
+          "        StringBuilder o = new StringBuilder();",
+          "        for (int k = 1; k <= 7; k++) { add(k); o.append(o.length() > 0 ? \" \" : \"\").append(cap); }",
+          "        System.out.println(o);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "14": "rehash-threshold"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "4 4 4 8 8 8 16",
+        "correct": true
+      },
+      {
+        "text": "4 4 4 4 8 8 8",
+        "misconception": "threshold-miscount",
+        "whyWrong": "The 4th key would make the load 4/4 = 1 > 0.75, so the table grows BEFORE inserting it."
+      },
+      {
+        "text": "4 4 8 8 8 8 16",
+        "misconception": "threshold-miscount",
+        "whyWrong": "3/4 = 0.75 is allowed; only loads above 0.75 trigger growth."
+      },
+      {
+        "text": "4 4 4 8 8 8 8",
+        "misconception": "threshold-miscount",
+        "whyWrong": "The 7th key would make 7/8 > 0.75."
+      }
+    ],
+    "explanation": "Grow before the 4th and 7th keys: 4 4 4 8 8 8 16."
+  },
+  {
+    "id": "lrh-032",
+    "subconcepts": [
+      "table-resize"
+    ],
+    "type": "trace",
+    "difficulty": "exam_plus",
+    "stem": "Keys 5, 9, 13 and 2 go into the same kind of table (4 buckets, bucket = key mod capacity, doubling when the load would exceed 0.75). The program prints every non-empty bucket as index:keys after the last insert. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "for k in [5, 9, 13, 2]:",
+          "    t.add(k)",
+          "print(*[f\"{i}:{','.join(map(str, bk))}\" for i, bk in enumerate(t.b) if bk])"
+        ],
+        "lineTags": {
+          "8": "rehash-threshold"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static int cap = 4, size = 0, resizes = 0;",
+          "    static List<List<Integer>> b = make(4);",
+          "",
+          "    static List<List<Integer>> make(int c) {",
+          "        List<List<Integer>> r = new ArrayList<>();",
+          "        for (int i = 0; i < c; i++) r.add(new ArrayList<>());",
+          "        return r;",
+          "    }",
+          "",
+          "    static void add(int k) {",
+          "        if ((size + 1) / (double) cap > 0.75) grow();",
+          "        b.get(k % cap).add(k);",
+          "        size++;",
+          "    }",
+          "",
+          "    static void grow() {",
+          "        List<Integer> old = new ArrayList<>();",
+          "        for (List<Integer> x : b) old.addAll(x);",
+          "        cap *= 2;",
+          "        b = make(cap);",
+          "        for (int k : old) b.get(k % cap).add(k);",
+          "        resizes++;",
+          "    }",
+          "",
+          "    static boolean has(int k) { return b.get(k % cap).contains(k); }",
+          "",
+          "    public static void main(String[] args) {",
+          "        for (int k : new int[] {5, 9, 13, 2}) add(k);",
+          "        StringBuilder o = new StringBuilder();",
+          "        for (int i = 0; i < cap; i++) if (!b.get(i).isEmpty()) { StringBuilder s = new StringBuilder(); for (int k : b.get(i)) s.append(s.length() > 0 ? \",\" : \"\").append(k); o.append(o.length() > 0 ? \" \" : \"\").append(i + \":\" + s); }",
+          "        System.out.println(o);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "14": "rehash-threshold"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "1:9 2:2 5:5,13",
+        "correct": true
+      },
+      {
+        "text": "1:5,9,13 2:2",
+        "misconception": "rehash-why-wrong",
+        "whyWrong": "Before 2 is inserted the table grows to 8 buckets and every key is REHASHED with mod 8."
+      },
+      {
+        "text": "1:9 5:5,13",
+        "misconception": "threshold-miscount",
+        "whyWrong": "2 is inserted AFTER the resize, into bucket 2 mod 8 = 2."
+      },
+      {
+        "text": "1:9 5:5,13 6:2",
+        "misconception": "threshold-miscount",
+        "whyWrong": "2 mod 8 is 2."
+      }
+    ],
+    "explanation": "With 8 buckets: 1:9 2:2 5:5,13."
+  },
+  {
+    "id": "lrh-033",
+    "subconcepts": [
+      "load-factor"
+    ],
+    "type": "bug",
+    "difficulty": "easy",
+    "stem": "Python: the table should grow when the load factor (size / capacity) would exceed 0.75, printing the final capacity and resize count 16 2, but prints 4096 10. What is the bug?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if self.cap / (self.size + 1) > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "for k in range(10):",
+          "    t.add(k)",
+          "print(t.cap, t.resizes)"
+        ],
+        "lineTags": {
+          "10": "table-resize"
+        },
+        "bugLine": 8
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "16 2",
+      "fixed": {
+        "python": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "for k in range(10):",
+          "    t.add(k)",
+          "print(t.cap, t.resizes)"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The load factor is inverted: it must be size / capacity; cap / size is large for a nearly empty table, so the table grows on almost every insert",
+        "correct": true
+      },
+      {
+        "text": "0.75 must be 1.0",
+        "misconception": "threshold-miscount",
+        "whyWrong": "The threshold is fine; the ratio is upside down."
+      },
+      {
+        "text": "grow must triple the capacity",
+        "misconception": "rehash-cost-quadratic",
+        "whyWrong": "Doubling is right."
+      },
+      {
+        "text": "The check must come after the insert",
+        "misconception": "threshold-miscount",
+        "whyWrong": "The check order is not the problem."
+      }
+    ],
+    "explanation": "Load factor = keys / buckets."
+  },
+  {
+    "id": "lrh-034",
+    "subconcepts": [
+      "table-resize"
+    ],
+    "type": "bug",
+    "difficulty": "medium",
+    "stem": "Python: after growing, every key must still be found, so has() for the inserted keys 5, 9, 13, 2 should print 1 1 1 1, but prints 0 1 0 1. What is the bug?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % (self.cap // 2)].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "for k in [5, 9, 13, 2]:",
+          "    t.add(k)",
+          "print(*[int(t.has(k)) for k in [5, 9, 13, 2]])"
+        ],
+        "lineTags": {
+          "10": "table-resize"
+        },
+        "bugLine": 18
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "1 1 1 1",
+      "fixed": {
+        "python": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "for k in [5, 9, 13, 2]:",
+          "    t.add(k)",
+          "print(*[int(t.has(k)) for k in [5, 9, 13, 2]])"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The old keys are re-inserted with the OLD capacity (k mod cap/2) instead of rehashing with the new capacity, so lookups with k mod cap miss them",
+        "correct": true
+      },
+      {
+        "text": "The new table must be half as big",
+        "misconception": "rehash-why-wrong",
+        "whyWrong": "It doubles."
+      },
+      {
+        "text": "has must use cap // 2",
+        "misconception": "rehash-why-wrong",
+        "whyWrong": "Every key must be placed with the current capacity."
+      },
+      {
+        "text": "The old keys must not be moved",
+        "misconception": "rehash-why-wrong",
+        "whyWrong": "Moving them is the point of rehashing."
+      }
+    ],
+    "explanation": "Rehash means recomputing every bucket index."
+  },
+  {
+    "id": "lrh-035",
+    "subconcepts": [
+      "rehash-threshold"
+    ],
+    "type": "bug",
+    "difficulty": "hard",
+    "stem": "Python: the rule is 'grow before an insert would push the load above 0.75'. Inserting 6 keys should print 8 1 (capacity, resizes), but prints 16 2. What is the bug?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap >= 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "for k in range(6):",
+          "    t.add(k)",
+          "print(t.cap, t.resizes)"
+        ],
+        "lineTags": {
+          "10": "table-resize"
+        },
+        "bugLine": 8
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "8 1",
+      "fixed": {
+        "python": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "for k in range(6):",
+          "    t.add(k)",
+          "print(t.cap, t.resizes)"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The test uses >= instead of >, so a load of exactly 0.75 (3 of 4, 6 of 8) already triggers growth, one key too early",
+        "correct": true
+      },
+      {
+        "text": "The threshold must be 0.5",
+        "misconception": "threshold-miscount",
+        "whyWrong": "0.75 is the stated rule."
+      },
+      {
+        "text": "size + 1 must be size",
+        "misconception": "threshold-miscount",
+        "whyWrong": "The test looks at the load AFTER the insert."
+      },
+      {
+        "text": "grow must run after the insert",
+        "misconception": "threshold-miscount",
+        "whyWrong": "The order is fine."
+      }
+    ],
+    "explanation": "Exactly at the threshold is still allowed."
+  },
+  {
+    "id": "lrh-036",
+    "subconcepts": [
+      "table-resize",
+      "rehash-cost-amortized"
+    ],
+    "type": "bug",
+    "difficulty": "exam_plus",
+    "stem": "Python: inserting 40 keys should cause only a few doublings, printing 64 4 (capacity, resizes), but prints 54 25. What is the bug?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap += 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "for k in range(40):",
+          "    t.add(k)",
+          "print(t.cap, t.resizes)"
+        ],
+        "lineTags": {
+          "10": "table-resize"
+        },
+        "bugLine": 15
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "64 4",
+      "fixed": {
+        "python": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "for k in range(40):",
+          "    t.add(k)",
+          "print(t.cap, t.resizes)"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The capacity grows by 2 instead of doubling, so resizes happen again and again and each one re-inserts every key — total work becomes quadratic",
+        "correct": true
+      },
+      {
+        "text": "Growing by a constant is fine",
+        "misconception": "rehash-cost-quadratic",
+        "whyWrong": "Only geometric growth keeps resizing O(1) amortised."
+      },
+      {
+        "text": "The threshold must be lower",
+        "misconception": "threshold-miscount",
+        "whyWrong": "That would cause even more resizes."
+      },
+      {
+        "text": "The keys must not be re-inserted",
+        "misconception": "rehash-why-wrong",
+        "whyWrong": "They must, with the new capacity."
+      }
+    ],
+    "explanation": "Double (or multiply by a constant factor) to get amortised O(1) inserts."
+  },
+  {
+    "id": "lrh-037",
+    "subconcepts": [
+      "load-factor"
+    ],
+    "type": "fill_line",
+    "difficulty": "easy",
+    "stem": "Which expression returns the load factor, so that the program prints 0.75 0.75 0.125?",
+    "variants": {
+      "python": {
+        "code": [
+          "def load(size, cap):",
+          "    return /*__BLANK__*/",
+          "",
+          "",
+          "print(load(3, 4), load(6, 8), load(2, 16))"
+        ],
+        "lineTags": {
+          "5": "load-factor"
+        }
+      },
+      "java": {
+        "code": [
+          "public class Main {",
+          "    static double load(int size, int cap) { return /*__BLANK__*/; }",
+          "",
+          "    public static void main(String[] args) {",
+          "        System.out.println(load(3, 4) + \" \" + load(6, 8) + \" \" + load(2, 16));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "5": "load-factor"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "0.75 0.75 0.125"
+    },
+    "options": [
+      {
+        "text": "keys divided by buckets",
+        "correct": true,
+        "code": {
+          "python": "size / cap",
+          "java": "size / (double) cap"
+        }
+      },
+      {
+        "text": "buckets divided by keys",
+        "misconception": "load-factor-inverted",
+        "whyWrong": "That is the inverse.",
+        "code": {
+          "python": "cap / size",
+          "java": "cap / (double) size"
+        }
+      },
+      {
+        "text": "integer division of keys by buckets",
+        "misconception": "load-factor-inverted",
+        "whyWrong": "Integer division gives 0.",
+        "code": {
+          "python": "size // cap",
+          "java": "size / cap"
+        }
+      },
+      {
+        "text": "keys minus buckets",
+        "misconception": "load-factor-inverted",
+        "whyWrong": "The load factor is a ratio.",
+        "code": {
+          "python": "size - cap",
+          "java": "(double) (size - cap)"
+        }
+      }
+    ],
+    "explanation": "The load factor is α = n / m, keys per bucket: 0.75 0.75 0.125."
+  },
+  {
+    "id": "lrh-038",
+    "subconcepts": [
+      "table-resize"
+    ],
+    "type": "fill_line",
+    "difficulty": "medium",
+    "stem": "Python: which new capacity makes inserting 12 keys (start 4, threshold 0.75) end with capacity 16 after 2 resizes, printing 16 2?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap = /*__BLANK__*/",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "for k in range(12):",
+          "    t.add(k)",
+          "print(t.cap, t.resizes)"
+        ],
+        "lineTags": {
+          "10": "table-resize"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "16 2"
+    },
+    "options": [
+      {
+        "text": "double it",
+        "correct": true,
+        "code": {
+          "python": "self.cap * 2"
+        }
+      },
+      {
+        "text": "add one bucket",
+        "misconception": "rehash-cost-quadratic",
+        "whyWrong": "Growing by a constant causes many more resizes.",
+        "code": {
+          "python": "self.cap + 1"
+        }
+      },
+      {
+        "text": "square it",
+        "misconception": "rehash-cost-quadratic",
+        "whyWrong": "Wasteful jumps: 4 → 16 → 256.",
+        "code": {
+          "python": "self.cap * self.cap"
+        }
+      },
+      {
+        "text": "triple it",
+        "misconception": "threshold-miscount",
+        "whyWrong": "4 → 12 → 36 does not give 16.",
+        "code": {
+          "python": "self.cap * 3"
+        }
+      }
+    ],
+    "explanation": "Doubling is the usual growth factor."
+  },
+  {
+    "id": "lrh-039",
+    "subconcepts": [
+      "table-resize"
+    ],
+    "type": "fill_line",
+    "difficulty": "hard",
+    "stem": "Python: when the table grows, where must each old key go, so that all keys are still found (the program prints 1 1 1 1)?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[/*__BLANK__*/].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "for k in [5, 9, 13, 2]:",
+          "    t.add(k)",
+          "print(*[int(t.has(k)) for k in [5, 9, 13, 2]])"
+        ],
+        "lineTags": {
+          "15": "table-resize"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "1 1 1 1"
+    },
+    "options": [
+      {
+        "text": "key mod the NEW capacity",
+        "correct": true,
+        "code": {
+          "python": "k % self.cap"
+        }
+      },
+      {
+        "text": "key mod the OLD capacity",
+        "misconception": "rehash-why-wrong",
+        "whyWrong": "Lookups use the new capacity.",
+        "code": {
+          "python": "k % (self.cap // 2)"
+        }
+      },
+      {
+        "text": "bucket 0",
+        "misconception": "rehash-why-wrong",
+        "whyWrong": "Keys must be spread by their hash.",
+        "code": {
+          "python": "0"
+        }
+      },
+      {
+        "text": "the key's old position doubled",
+        "misconception": "rehash-why-wrong",
+        "whyWrong": "Positions are recomputed from the key, not scaled.",
+        "code": {
+          "python": "(k % (self.cap // 2)) * 2"
+        }
+      }
+    ],
+    "explanation": "Rehash with the new modulus."
+  },
+  {
+    "id": "lrh-040",
+    "subconcepts": [
+      "rehash-threshold"
+    ],
+    "type": "fill_line",
+    "difficulty": "exam_plus",
+    "stem": "Python: which test grows the table just before an insert would push the load above 0.75, so that 7 inserts end with capacity 16 after 2 resizes (16 2)?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if /*__BLANK__*/:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "for k in range(1, 8):",
+          "    t.add(k)",
+          "print(t.cap, t.resizes)"
+        ],
+        "lineTags": {
+          "10": "table-resize"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "16 2"
+    },
+    "options": [
+      {
+        "text": "the load after this insert would exceed 0.75",
+        "correct": true,
+        "code": {
+          "python": "(self.size + 1) / self.cap > 0.75"
+        }
+      },
+      {
+        "text": "the CURRENT load exceeds 0.75",
+        "misconception": "threshold-miscount",
+        "whyWrong": "That grows one insert too late.",
+        "code": {
+          "python": "self.size / self.cap > 0.75"
+        }
+      },
+      {
+        "text": "the table is full",
+        "misconception": "threshold-miscount",
+        "whyWrong": "That waits until the load is 1.",
+        "code": {
+          "python": "self.size == self.cap"
+        }
+      },
+      {
+        "text": "the load after insert would exceed 0.9",
+        "misconception": "threshold-miscount",
+        "whyWrong": "The stated threshold is 0.75.",
+        "code": {
+          "python": "(self.size + 1) / self.cap > 0.9"
+        }
+      }
+    ],
+    "explanation": "Check the load the insert WOULD create."
+  },
+  {
+    "id": "lrh-041",
+    "subconcepts": [
+      "rehash-cost-amortized",
+      "table-resize"
+    ],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "Python: what does f(n) return (start capacity 4, double before an insert would push the load above 0.75)?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(n):",
+          "    cap, size, moved = 4, 0, 0",
+          "    for _ in range(n):",
+          "        if (size + 1) / cap > 0.75:",
+          "            moved += size",
+          "            cap *= 2",
+          "        size += 1",
+          "    return moved, cap"
+        ],
+        "lineTags": {
+          "5": "rehash-cost-amortized"
+        },
+        "verifyCode": [
+          "def f(n):",
+          "    cap, size, moved = 4, 0, 0",
+          "    for _ in range(n):",
+          "        if (size + 1) / cap > 0.75:",
+          "            moved += size",
+          "            cap *= 2",
+          "        size += 1",
+          "    return moved, cap",
+          "",
+          "",
+          "for n in [1, 3, 4, 7, 13, 100]:",
+          "    print(f(n))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "(keys moved by all resizes, final capacity)",
+        "correct": true,
+        "code": {
+          "python": [
+            "class Table:",
+            "    def __init__(self, cap=4):",
+            "        self.cap, self.size = cap, 0",
+            "        self.b = [[] for _ in range(cap)]",
+            "        self.resizes = 0",
+            "",
+            "    def add(self, k):",
+            "        if (self.size + 1) / self.cap > 0.75:",
+            "            self.grow()",
+            "        self.b[k % self.cap].append(k)",
+            "        self.size += 1",
+            "",
+            "    def grow(self):",
+            "        old = [k for bucket in self.b for k in bucket]",
+            "        self.cap *= 2",
+            "        self.b = [[] for _ in range(self.cap)]",
+            "        for k in old:",
+            "            self.b[k % self.cap].append(k)",
+            "        self.resizes += 1",
+            "",
+            "    def has(self, k):",
+            "        return k in self.b[k % self.cap]",
+            "",
+            "",
+            "for n in [1, 3, 4, 7, 13, 100]:",
+            "    t = Table()",
+            "    moved = 0",
+            "    for k in range(n):",
+            "        if (t.size + 1) / t.cap > 0.75:",
+            "            moved += t.size",
+            "        t.add(k)",
+            "    print((moved, t.cap))"
+          ]
+        }
+      },
+      {
+        "text": "(number of resizes, final capacity)",
+        "misconception": "rehash-cost-quadratic",
+        "whyWrong": "It adds the KEYS moved by each resize.",
+        "code": {
+          "python": [
+            "class Table:",
+            "    def __init__(self, cap=4):",
+            "        self.cap, self.size = cap, 0",
+            "        self.b = [[] for _ in range(cap)]",
+            "        self.resizes = 0",
+            "",
+            "    def add(self, k):",
+            "        if (self.size + 1) / self.cap > 0.75:",
+            "            self.grow()",
+            "        self.b[k % self.cap].append(k)",
+            "        self.size += 1",
+            "",
+            "    def grow(self):",
+            "        old = [k for bucket in self.b for k in bucket]",
+            "        self.cap *= 2",
+            "        self.b = [[] for _ in range(self.cap)]",
+            "        for k in old:",
+            "            self.b[k % self.cap].append(k)",
+            "        self.resizes += 1",
+            "",
+            "    def has(self, k):",
+            "        return k in self.b[k % self.cap]",
+            "",
+            "",
+            "for n in [1, 3, 4, 7, 13, 100]:",
+            "    t = Table()",
+            "    for k in range(n):",
+            "        t.add(k)",
+            "    print((t.resizes, t.cap))"
+          ]
+        }
+      },
+      {
+        "text": "(n, final capacity)",
+        "misconception": "rehash-cost-quadratic",
+        "whyWrong": "Only the keys present at each resize are moved.",
+        "code": {
+          "python": [
+            "class Table:",
+            "    def __init__(self, cap=4):",
+            "        self.cap, self.size = cap, 0",
+            "        self.b = [[] for _ in range(cap)]",
+            "        self.resizes = 0",
+            "",
+            "    def add(self, k):",
+            "        if (self.size + 1) / self.cap > 0.75:",
+            "            self.grow()",
+            "        self.b[k % self.cap].append(k)",
+            "        self.size += 1",
+            "",
+            "    def grow(self):",
+            "        old = [k for bucket in self.b for k in bucket]",
+            "        self.cap *= 2",
+            "        self.b = [[] for _ in range(self.cap)]",
+            "        for k in old:",
+            "            self.b[k % self.cap].append(k)",
+            "        self.resizes += 1",
+            "",
+            "    def has(self, k):",
+            "        return k in self.b[k % self.cap]",
+            "",
+            "",
+            "for n in [1, 3, 4, 7, 13, 100]:",
+            "    t = Table()",
+            "    for k in range(n):",
+            "        t.add(k)",
+            "    print((n, t.cap))"
+          ]
+        }
+      },
+      {
+        "text": "(n², final capacity)",
+        "misconception": "rehash-cost-quadratic",
+        "whyWrong": "Doubling keeps the total moves below about 2n.",
+        "code": {
+          "python": [
+            "class Table:",
+            "    def __init__(self, cap=4):",
+            "        self.cap, self.size = cap, 0",
+            "        self.b = [[] for _ in range(cap)]",
+            "        self.resizes = 0",
+            "",
+            "    def add(self, k):",
+            "        if (self.size + 1) / self.cap > 0.75:",
+            "            self.grow()",
+            "        self.b[k % self.cap].append(k)",
+            "        self.size += 1",
+            "",
+            "    def grow(self):",
+            "        old = [k for bucket in self.b for k in bucket]",
+            "        self.cap *= 2",
+            "        self.b = [[] for _ in range(self.cap)]",
+            "        for k in old:",
+            "            self.b[k % self.cap].append(k)",
+            "        self.resizes += 1",
+            "",
+            "    def has(self, k):",
+            "        return k in self.b[k % self.cap]",
+            "",
+            "",
+            "for n in [1, 3, 4, 7, 13, 100]:",
+            "    t = Table()",
+            "    for k in range(n):",
+            "        t.add(k)",
+            "    print((n * n, t.cap))"
+          ]
+        }
+      }
+    ],
+    "explanation": "Total rehash work stays O(n), so inserts are O(1) amortised."
+  },
+  {
+    "id": "lrh-042",
+    "subconcepts": [
+      "load-factor"
+    ],
+    "type": "logic_flow",
+    "difficulty": "easy",
+    "stem": "A table of 8 buckets holds 6 keys. The program prints the load factor, and whether adding one more key would push it above 0.75. What is printed? (1 = yes)",
+    "variants": {
+      "python": {
+        "code": [
+          "size, cap = 6, 8",
+          "print(size / cap, int((size + 1) / cap > 0.75))"
+        ],
+        "lineTags": {
+          "2": "load-factor"
+        }
+      },
+      "java": {
+        "code": [
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        int size = 6, cap = 8;",
+          "        System.out.println(size / (double) cap + \" \" + ((size + 1) / (double) cap > 0.75 ? 1 : 0));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "4": "load-factor"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "0.75 1",
+        "correct": true
+      },
+      {
+        "text": "0.75 0",
+        "misconception": "threshold-miscount",
+        "whyWrong": "7 / 8 = 0.875 > 0.75."
+      },
+      {
+        "text": "1.33 1",
+        "misconception": "load-factor-inverted",
+        "whyWrong": "The load factor is keys / buckets: 0.75."
+      },
+      {
+        "text": "0.75 1 0",
+        "misconception": "threshold-miscount",
+        "whyWrong": "Two values are printed."
+      }
+    ],
+    "explanation": "6 / 8 = 0.75; one more key gives 7 / 8 = 0.875 > 0.75, so the table would grow: 0.75 1."
+  },
+  {
+    "id": "lrh-043",
+    "subconcepts": [
+      "rehash-threshold",
+      "table-resize"
+    ],
+    "type": "logic_flow",
+    "difficulty": "medium",
+    "stem": "Keys 0 … 9 are inserted into the growing table (start 4 buckets, threshold 0.75). The program prints the final capacity, the resizes and the load factor. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "t = Table()",
+          "for k in range(10):",
+          "    t.add(k)",
+          "print(t.cap, t.resizes, t.size / t.cap)"
+        ],
+        "lineTags": {
+          "8": "rehash-threshold"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static int cap = 4, size = 0, resizes = 0;",
+          "    static List<List<Integer>> b = make(4);",
+          "",
+          "    static List<List<Integer>> make(int c) {",
+          "        List<List<Integer>> r = new ArrayList<>();",
+          "        for (int i = 0; i < c; i++) r.add(new ArrayList<>());",
+          "        return r;",
+          "    }",
+          "",
+          "    static void add(int k) {",
+          "        if ((size + 1) / (double) cap > 0.75) grow();",
+          "        b.get(k % cap).add(k);",
+          "        size++;",
+          "    }",
+          "",
+          "    static void grow() {",
+          "        List<Integer> old = new ArrayList<>();",
+          "        for (List<Integer> x : b) old.addAll(x);",
+          "        cap *= 2;",
+          "        b = make(cap);",
+          "        for (int k : old) b.get(k % cap).add(k);",
+          "        resizes++;",
+          "    }",
+          "",
+          "    static boolean has(int k) { return b.get(k % cap).contains(k); }",
+          "",
+          "    public static void main(String[] args) {",
+          "        for (int k = 0; k < 10; k++) add(k);",
+          "        System.out.println(cap + \" \" + resizes + \" \" + size / (double) cap);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "14": "rehash-threshold"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "16 2 0.625",
+        "correct": true
+      },
+      {
+        "text": "8 1 1.25",
+        "misconception": "threshold-miscount",
+        "whyWrong": "The table grows again before the load would exceed 0.75 at 8 buckets."
+      },
+      {
+        "text": "16 3 0.625",
+        "misconception": "threshold-miscount",
+        "whyWrong": "4 → 8 → 16 is two resizes."
+      },
+      {
+        "text": "32 3 0.3125",
+        "misconception": "threshold-miscount",
+        "whyWrong": "After 16 buckets the 10th key gives 10/16, which is allowed."
+      }
+    ],
+    "explanation": "The table grows before the 4th key (to 8) and before the 7th (to 16); 10 / 16 = 0.625: 16 2 0.625."
+  },
+  {
+    "id": "lrh-044",
+    "subconcepts": [
+      "table-resize",
+      "rehash-cost-amortized"
+    ],
+    "type": "logic_flow",
+    "difficulty": "hard",
+    "stem": "Python: for n = 3, 6 and 12 inserts the program prints the total number of keys re-inserted by all resizes. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "res = []",
+          "for n in [3, 6, 12]:",
+          "    t = Table()",
+          "    moved = 0",
+          "    for k in range(n):",
+          "        if (t.size + 1) / t.cap > 0.75:",
+          "            moved += t.size",
+          "        t.add(k)",
+          "    res.append(moved)",
+          "print(*res)"
+        ],
+        "lineTags": {
+          "8": "rehash-threshold"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "0 3 9",
+        "correct": true
+      },
+      {
+        "text": "0 3 12",
+        "misconception": "rehash-cost-quadratic",
+        "whyWrong": "At 12 keys the table grew at 4 (3 moved) and at 7 (6 moved): 9 in total."
+      },
+      {
+        "text": "3 6 12",
+        "misconception": "rehash-cost-quadratic",
+        "whyWrong": "Only keys present at a resize are moved."
+      },
+      {
+        "text": "0 3 9 21",
+        "misconception": "threshold-miscount",
+        "whyWrong": "Three values are printed."
+      }
+    ],
+    "explanation": "3 keys: no resize; 6 keys: 3 moved when growing to 8; 12 keys: 3 + 6 moved: 0 3 9."
+  },
+  {
+    "id": "lrh-045",
+    "subconcepts": [
+      "load-factor",
+      "table-resize"
+    ],
+    "type": "logic_flow",
+    "difficulty": "exam_plus",
+    "stem": "Python: two tables receive keys 0 … 11: one grows at load 0.75, the other at load 0.5 (same doubling). The program prints each table's capacity and resizes. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "class Table:",
+          "    def __init__(self, cap=4):",
+          "        self.cap, self.size = cap, 0",
+          "        self.b = [[] for _ in range(cap)]",
+          "        self.resizes = 0",
+          "",
+          "    def add(self, k):",
+          "        if (self.size + 1) / self.cap > 0.75:",
+          "            self.grow()",
+          "        self.b[k % self.cap].append(k)",
+          "        self.size += 1",
+          "",
+          "    def grow(self):",
+          "        old = [k for bucket in self.b for k in bucket]",
+          "        self.cap *= 2",
+          "        self.b = [[] for _ in range(self.cap)]",
+          "        for k in old:",
+          "            self.b[k % self.cap].append(k)",
+          "        self.resizes += 1",
+          "",
+          "    def has(self, k):",
+          "        return k in self.b[k % self.cap]",
+          "",
+          "",
+          "a = Table()",
+          "for k in range(12):",
+          "    a.add(k)",
+          "b = Table()",
+          "b.add = lambda k, t=b: (t.grow() if (t.size + 1) / t.cap > 0.5 else None, t.b[k % t.cap].append(k), setattr(t, 'size', t.size + 1))",
+          "for k in range(12):",
+          "    b.add(k)",
+          "print(a.cap, a.resizes, '|', b.cap, b.resizes)"
+        ],
+        "lineTags": {
+          "8": "rehash-threshold"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "16 2 | 32 3",
+        "correct": true
+      },
+      {
+        "text": "16 2 | 16 2",
+        "misconception": "threshold-miscount",
+        "whyWrong": "A lower threshold grows sooner: 0.5 needs more buckets for the same keys."
+      },
+      {
+        "text": "16 2 | 64 4",
+        "misconception": "threshold-miscount",
+        "whyWrong": "At 0.5 the table grows before the 3rd, 5th, 9th key: 4 → 8 → 16 → 32."
+      },
+      {
+        "text": "32 3 | 32 3",
+        "misconception": "threshold-miscount",
+        "whyWrong": "At 0.75, 12 keys fit in 16 buckets."
+      }
+    ],
+    "explanation": "Lower threshold: more memory, shorter chains: 16 2 | 32 3."
+  },
+  {
+    "id": "lrh-046",
+    "subconcepts": [
+      "rehash-cost-amortized"
+    ],
+    "type": "complexity",
+    "difficulty": "easy",
+    "stem": "Why is inserting into a hash table that doubles when it gets too full O(1) amortised, although a resize costs O(n)?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "Resizes happen at sizes 3, 6, 12, … (a geometric series), so all re-insertions over n inserts add up to O(n), i.e. O(1) per insert on average",
+        "correct": true
+      },
+      {
+        "text": "Because resizes never happen",
+        "misconception": "rehash-cost-quadratic",
+        "whyWrong": "They do, rarely."
+      },
+      {
+        "text": "Because a resize is O(1)",
+        "misconception": "rehash-cost-quadratic",
+        "whyWrong": "It re-inserts every key."
+      },
+      {
+        "text": "It is O(n) per insert",
+        "misconception": "rehash-cost-quadratic",
+        "whyWrong": "Only the occasional resizing insert costs O(n)."
+      }
+    ],
+    "explanation": "The same argument as for dynamic arrays."
+  },
+  {
+    "id": "lrh-047",
+    "subconcepts": [
+      "load-factor",
+      "rehash-threshold"
+    ],
+    "type": "complexity",
+    "difficulty": "exam_plus",
+    "stem": "What does the load factor α = n / m control in a chained hash table?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "The expected chain length: lookups cost O(1 + α) on average, so keeping α below a constant (e.g. 0.75) by resizing keeps operations O(1) on average",
+        "correct": true
+      },
+      {
+        "text": "The number of keys that fit at most",
+        "misconception": "load-factor-inverted",
+        "whyWrong": "Chains can grow without limit; α measures crowding."
+      },
+      {
+        "text": "Lookups cost O(α²)",
+        "misconception": "load-factor-inverted",
+        "whyWrong": "Expected cost grows linearly with α."
+      },
+      {
+        "text": "A larger α always makes the table faster",
+        "misconception": "load-factor-inverted",
+        "whyWrong": "Longer chains are slower."
+      }
+    ],
+    "explanation": "Trade memory for speed by choosing the threshold."
+  },
+  {
+    "id": "lrh-048",
+    "subconcepts": [
+      "rehash-threshold",
+      "table-resize"
+    ],
+    "type": "concept",
+    "difficulty": "exam_plus",
+    "stem": "Why must all keys be rehashed when a table grows, instead of copying the buckets as they are?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "A key's bucket is h(k) mod m; when m changes, most keys belong in a different bucket, and lookups compute the index with the NEW m",
+        "correct": true
+      },
+      {
+        "text": "Copying buckets is enough; positions do not depend on m",
+        "misconception": "rehash-why-wrong",
+        "whyWrong": "The index is taken modulo m."
+      },
+      {
+        "text": "Only keys in full buckets move",
+        "misconception": "rehash-why-wrong",
+        "whyWrong": "Every key's index can change."
+      },
+      {
+        "text": "Rehashing changes the hash function itself",
+        "misconception": "rehash-why-wrong",
+        "whyWrong": "h(k) stays; only the modulus changes."
+      }
+    ],
+    "explanation": "That is why a resize costs O(n)."
+  }
+]

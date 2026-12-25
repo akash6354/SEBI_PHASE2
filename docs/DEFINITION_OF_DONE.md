@@ -40,15 +40,17 @@ A leaf counts only when `content:stats` prints `✓ done` for it:
 
 | Track | Leaves | Done (2026-12-25 latest, 2026-12-24 start) | Leaves with banked < 40 | Leaves with empty cells |
 |---|---|---|---|---|
-| ds | 65 | 59 (19) | 4 | 6 |
+| ds | 65 | 65 (19) | 0 | 0 |
 | algo | 45 | 45 (21) | 0 | 0 |
 | oop | 25 | 25 (7) | 0 | 0 |
 | str | 15 | 15 (4) | 0 | 0 |
-| lang | 33 | 32 (9) | 0 | 1 |
+| lang | 33 | 33 (9) | 0 | 0 |
 | eng (Track E) | 37 | 37 (37) | 0 | 0 |
-| **Total** | **220** | **213 (97)** — Paper 2: 176 / 183 | | |
+| **Total** | **220** | **220 (97)** — Paper 2: 183 / 183 | | |
 
 These counts are taken from `content:stats` (per-leaf status lines), not tallied by hand; a leaf can appear in both of the last two columns. Leaves flagged only for "languages behind" are counted as not done.
+
+**Closed on 2026-12-25: all 183 Paper 2 leaves and all 37 Track E leaves print `✓ done` in `content:stats`** (73 801 verified, servable question rows; 150 coding problems; 522 unit tests).
 
 Closed on 2026-12-24: every lesson has ≥3 worked examples (113 executed examples added to 68 Paper 2 lessons; prose examples for Track E, D-029), every core leaf has ≥2 templates (65 added, D-031–D-033), every Track E leaf has ≥40 banked questions with every type × difficulty cell filled (about 1,200 added; the last two re-verify after a near-duplicate fix).
 
