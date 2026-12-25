@@ -1,0 +1,571 @@
+[
+ {
+  "id": "pf-041",
+  "subconcepts": [
+   "python-object-model",
+   "java-pass-reference-value"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "f receives a list, appends 4, then REBINDS its parameter to a new list and appends 5. The caller prints its list afterwards. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(lst):",
+     "    lst.append(4)",
+     "    lst = [9]",
+     "    lst.append(5)",
+     "",
+     "",
+     "xs = [1, 2, 3]",
+     "f(xs)",
+     "print(xs)"
+    ],
+    "lineTags": {
+     "2": "python-object-model"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static void f(List<Integer> lst) {",
+     "        lst.add(4);",
+     "        lst = new ArrayList<>(List.of(9));",
+     "        lst.add(5);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        List<Integer> xs = new ArrayList<>(List.of(1, 2, 3));",
+     "        f(xs);",
+     "        System.out.println(xs);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "java-pass-reference-value"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[1, 2, 3, 4]",
+    "correct": true
+   },
+   {
+    "text": "[1, 2, 3]",
+    "misconception": "pass-mutation-invisible",
+    "whyWrong": "Mutating the shared list through the parameter (append 4) IS visible to the caller."
+   },
+   {
+    "text": "[9, 5]",
+    "misconception": "pass-rebind-visible",
+    "whyWrong": "Rebinding the parameter only changes the local name."
+   },
+   {
+    "text": "[1, 2, 3, 4, 5]",
+    "misconception": "pass-rebind-visible",
+    "whyWrong": "After rebinding, 5 goes into the new list, not the caller's."
+   }
+  ],
+  "explanation": "Mutation is visible, rebinding is not: [1, 2, 3, 4]."
+ },
+ {
+  "id": "pf-042",
+  "subconcepts": [
+   "pass-by-reference-cpp",
+   "swap-function"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "C++: swap2 should exchange the caller's x and y, printing 2 1, but the program prints 1 2. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "void swap2(int a, int b) {",
+     "    int t = a;",
+     "    a = b;",
+     "    b = t;",
+     "}",
+     "",
+     "int main() {",
+     "    int x = 1, y = 2;",
+     "    swap2(x, y);",
+     "    std::cout << x << \" \" << y << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "4": "swap-function"
+    },
+    "bugLine": 3
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "2 1",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "",
+     "void swap2(int& a, int& b) {",
+     "    int t = a;",
+     "    a = b;",
+     "    b = t;",
+     "}",
+     "",
+     "int main() {",
+     "    int x = 1, y = 2;",
+     "    swap2(x, y);",
+     "    std::cout << x << \" \" << y << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The parameters are plain ints, so swap2 swaps COPIES; they must be references (int& a, int& b) to change the caller's variables",
+    "correct": true
+   },
+   {
+    "text": "The temporary t must be static",
+    "misconception": "concept-confusion",
+    "whyWrong": "t is only scratch space; the copies are the problem."
+   },
+   {
+    "text": "x and y must be global",
+    "misconception": "concept-confusion",
+    "whyWrong": "References fix it without globals."
+   },
+   {
+    "text": "The assignments are in the wrong order",
+    "misconception": "pass-mutation-invisible",
+    "whyWrong": "The three-step swap is correct for the copies."
+   }
+  ],
+  "explanation": "Pass by value copies; int& aliases the caller's variable."
+ },
+ {
+  "id": "pf-043",
+  "subconcepts": [
+   "python-object-model"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Python: reset should empty the caller's dict, printing {}, but the program prints {'a': 1, 'b': 2}. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def reset(d):",
+     "    d = {}",
+     "",
+     "",
+     "cfg = {'a': 1, 'b': 2}",
+     "reset(cfg)",
+     "print(cfg)"
+    ],
+    "lineTags": {
+     "6": "python-object-model"
+    },
+    "bugLine": 2
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "{}",
+   "fixed": {
+    "python": [
+     "def reset(d):",
+     "    d.clear()",
+     "",
+     "",
+     "cfg = {'a': 1, 'b': 2}",
+     "reset(cfg)",
+     "print(cfg)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "d = {} only rebinds the local name d to a new dict; the caller's dict is untouched. Mutate it instead: d.clear()",
+    "correct": true
+   },
+   {
+    "text": "reset must return d",
+    "misconception": "pass-rebind-visible",
+    "whyWrong": "Returning would need the caller to reassign; mutating is enough."
+   },
+   {
+    "text": "Dicts are copied when passed",
+    "misconception": "pass-copy-shared",
+    "whyWrong": "The same dict object is passed; only the rebinding is local."
+   },
+   {
+    "text": "global d is needed",
+    "misconception": "concept-confusion",
+    "whyWrong": "d is a parameter, not a global."
+   }
+  ],
+  "explanation": "Rebinding a parameter never affects the caller; mutation does."
+ },
+ {
+  "id": "pf-044",
+  "subconcepts": [
+   "pass-by-value",
+   "python-object-model"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: what does f return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def bump(n):",
+     "    n += 1",
+     "",
+     "",
+     "def f(x):",
+     "    bump(x)",
+     "    return x"
+    ],
+    "lineTags": {
+     "2": "pass-by-value"
+    },
+    "verifyCode": [
+     "def bump(n):",
+     "    n += 1",
+     "",
+     "",
+     "def f(x):",
+     "    bump(x)",
+     "    return x",
+     "",
+     "",
+     "for x in [0, 5, -3]:",
+     "    print(f(x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "x unchanged: ints are immutable, so n += 1 rebinds only bump's local n",
+    "correct": true,
+    "code": {
+     "python": [
+      "for x in [0, 5, -3]:",
+      "    print(x)"
+     ]
+    }
+   },
+   {
+    "text": "x + 1",
+    "misconception": "pass-rebind-visible",
+    "whyWrong": "The caller's variable is never rebound.",
+    "code": {
+     "python": [
+      "for x in [0, 5, -3]:",
+      "    print(x + 1)"
+     ]
+    }
+   },
+   {
+    "text": "None",
+    "misconception": "concept-confusion",
+    "whyWrong": "f returns x.",
+    "code": {
+     "python": [
+      "for x in [0, 5, -3]:",
+      "    print(None)"
+     ]
+    }
+   },
+   {
+    "text": "1 always",
+    "misconception": "concept-confusion",
+    "whyWrong": "f returns the argument.",
+    "code": {
+     "python": [
+      "for x in [0, 5, -3]:",
+      "    print(1)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Immutable arguments cannot be changed by the callee."
+ },
+ {
+  "id": "pf-045",
+  "subconcepts": [
+   "python-object-model"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: what does f return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def add(lst, v):",
+     "    lst += [v]",
+     "",
+     "",
+     "def f(xs):",
+     "    ys = xs",
+     "    add(ys, 9)",
+     "    return xs"
+    ],
+    "lineTags": {
+     "2": "python-object-model"
+    },
+    "verifyCode": [
+     "def add(lst, v):",
+     "    lst += [v]",
+     "",
+     "",
+     "def f(xs):",
+     "    ys = xs",
+     "    add(ys, 9)",
+     "    return xs",
+     "",
+     "",
+     "for x in [[1, 2], [], [7]]:",
+     "    print(f(list(x)))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "xs with 9 appended: += on a list mutates it in place, and ys and lst name the same list",
+    "correct": true,
+    "code": {
+     "python": [
+      "for x in [[1, 2], [], [7]]:",
+      "    print(x + [9])"
+     ]
+    }
+   },
+   {
+    "text": "xs unchanged",
+    "misconception": "pass-mutation-invisible",
+    "whyWrong": "list += list extends the SAME list object.",
+    "code": {
+     "python": [
+      "for x in [[1, 2], [], [7]]:",
+      "    print(x)"
+     ]
+    }
+   },
+   {
+    "text": "[9]",
+    "misconception": "pass-rebind-visible",
+    "whyWrong": "Nothing replaces the list.",
+    "code": {
+     "python": [
+      "for x in [[1, 2], [], [7]]:",
+      "    print([9])"
+     ]
+    }
+   },
+   {
+    "text": "xs with 9 at the front",
+    "misconception": "concept-confusion",
+    "whyWrong": "+= appends at the end.",
+    "code": {
+     "python": [
+      "for x in [[1, 2], [], [7]]:",
+      "    print([9] + x)"
+     ]
+    }
+   }
+  ],
+  "explanation": "For lists, += is extend: a mutation every alias sees."
+ },
+ {
+  "id": "pf-046",
+  "subconcepts": [
+   "python-object-model"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: what does f return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def add(t, v):",
+     "    t += (v,)",
+     "",
+     "",
+     "def f(xs):",
+     "    add(xs, 9)",
+     "    return xs"
+    ],
+    "lineTags": {
+     "2": "python-object-model"
+    },
+    "verifyCode": [
+     "def add(t, v):",
+     "    t += (v,)",
+     "",
+     "",
+     "def f(xs):",
+     "    add(xs, 9)",
+     "    return xs",
+     "",
+     "",
+     "for x in [(1, 2), (), (7,)]:",
+     "    print(f(x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "xs unchanged: tuples are immutable, so t += (v,) builds a new tuple and rebinds only the local t",
+    "correct": true,
+    "code": {
+     "python": [
+      "for x in [(1, 2), (), (7,)]:",
+      "    print(x)"
+     ]
+    }
+   },
+   {
+    "text": "xs with 9 appended",
+    "misconception": "pass-copy-shared",
+    "whyWrong": "Unlike lists, tuples cannot be changed in place.",
+    "code": {
+     "python": [
+      "for x in [(1, 2), (), (7,)]:",
+      "    print(x + (9,))"
+     ]
+    }
+   },
+   {
+    "text": "A TypeError",
+    "misconception": "concept-confusion",
+    "whyWrong": "Tuple + tuple is allowed; it makes a new tuple.",
+    "code": {
+     "python": [
+      "for x in [(1, 2), (), (7,)]:",
+      "    print('TypeError')"
+     ]
+    }
+   },
+   {
+    "text": "(9,)",
+    "misconception": "pass-rebind-visible",
+    "whyWrong": "The caller still holds the old tuple.",
+    "code": {
+     "python": [
+      "for x in [(1, 2), (), (7,)]:",
+      "    print((9,))"
+     ]
+    }
+   }
+  ],
+  "explanation": "The same += mutates a list but rebinds a tuple."
+ },
+ {
+  "id": "pf-047",
+  "subconcepts": [
+   "python-object-model",
+   "pass-by-value"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does f return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def g(a):",
+     "    a[0] = 99",
+     "    a = [7]",
+     "    a[0] = 5",
+     "",
+     "",
+     "def f(xs):",
+     "    g(xs)",
+     "    return xs"
+    ],
+    "lineTags": {
+     "2": "python-object-model"
+    },
+    "verifyCode": [
+     "def g(a):",
+     "    a[0] = 99",
+     "    a = [7]",
+     "    a[0] = 5",
+     "",
+     "",
+     "def f(xs):",
+     "    g(xs)",
+     "    return xs",
+     "",
+     "",
+     "for x in [[1, 2, 3], [0], [4, 4]]:",
+     "    print(f(list(x)))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "xs with its first element replaced by 99",
+    "correct": true,
+    "code": {
+     "python": [
+      "for x in [[1, 2, 3], [0], [4, 4]]:",
+      "    print([99] + x[1:])"
+     ]
+    }
+   },
+   {
+    "text": "xs with its first element replaced by 5",
+    "misconception": "pass-rebind-visible",
+    "whyWrong": "After a = [7], a names a NEW list; a[0] = 5 changes that one.",
+    "code": {
+     "python": [
+      "for x in [[1, 2, 3], [0], [4, 4]]:",
+      "    print([5] + x[1:])"
+     ]
+    }
+   },
+   {
+    "text": "[7]",
+    "misconception": "pass-rebind-visible",
+    "whyWrong": "Rebinding does not reach the caller.",
+    "code": {
+     "python": [
+      "for x in [[1, 2, 3], [0], [4, 4]]:",
+      "    print([7])"
+     ]
+    }
+   },
+   {
+    "text": "xs unchanged",
+    "misconception": "pass-mutation-invisible",
+    "whyWrong": "a[0] = 99 happens while a still names the caller's list.",
+    "code": {
+     "python": [
+      "for x in [[1, 2, 3], [0], [4, 4]]:",
+      "    print(x)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Mutations before the rebinding reach the caller; those after it do not."
+ }
+]
