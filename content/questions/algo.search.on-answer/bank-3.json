@@ -1,0 +1,747 @@
+[
+ {
+  "id": "ans-034",
+  "subconcepts": [
+   "min-max-feasibility",
+   "search-space-bounds"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Packages 3 2 2 4 1 4 must ship in order within 3 days; capacity cap allows a day's total up to cap. The search runs over cap in [max, sum], halving towards the SMALLEST capacity that fits. The program prints every mid tried, then the answer. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def days(w, cap):",
+     "    d, load = 1, 0",
+     "    for x in w:",
+     "        if load + x > cap:",
+     "            d += 1",
+     "            load = 0",
+     "        load += x",
+     "    return d",
+     "",
+     "",
+     "def ship(w, D):",
+     "    lo, hi = max(w), sum(w)",
+     "    tried = []",
+     "    while lo < hi:",
+     "        mid = (lo + hi) // 2",
+     "        tried.append(mid)",
+     "        if days(w, mid) <= D:",
+     "            hi = mid",
+     "        else:",
+     "            lo = mid + 1",
+     "    return tried, lo",
+     "",
+     "",
+     "t, ans = ship([3, 2, 2, 4, 1, 4], 3)",
+     "print(*t, '|', ans)"
+    ],
+    "lineTags": {
+     "17": "monotone-predicate"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int days(int[] w, int cap) {",
+     "        int d = 1, load = 0;",
+     "        for (int x : w) {",
+     "            if (load + x > cap) { d++; load = 0; }",
+     "            load += x;",
+     "        }",
+     "        return d;",
+     "    }",
+     "",
+     "    static String ship(int[] w, int D) {",
+     "        int lo = 0, hi = 0;",
+     "        for (int x : w) { lo = Math.max(lo, x); hi += x; }",
+     "        StringBuilder tried = new StringBuilder();",
+     "        while (lo < hi) {",
+     "            int mid = (lo + hi) / 2;",
+     "            tried.append(mid).append(\" \");",
+     "            if (days(w, mid) <= D) hi = mid;",
+     "            else lo = mid + 1;",
+     "        }",
+     "        return tried + \"| \" + lo;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(ship(new int[] {3, 2, 2, 4, 1, 4}, 3));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "20": "monotone-predicate"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <algorithm>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int days(const std::vector<int>& w, int cap) {",
+     "    int d = 1, load = 0;",
+     "    for (int x : w) {",
+     "        if (load + x > cap) { d++; load = 0; }",
+     "        load += x;",
+     "    }",
+     "    return d;",
+     "}",
+     "",
+     "std::string ship(const std::vector<int>& w, int D) {",
+     "    int lo = 0, hi = 0;",
+     "    for (int x : w) { lo = std::max(lo, x); hi += x; }",
+     "    std::string tried;",
+     "    while (lo < hi) {",
+     "        int mid = (lo + hi) / 2;",
+     "        tried += std::to_string(mid) + \" \";",
+     "        if (days(w, mid) <= D) hi = mid;",
+     "        else lo = mid + 1;",
+     "    }",
+     "    return tried + \"| \" + std::to_string(lo);",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << ship({3, 2, 2, 4, 1, 4}, 3) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "22": "monotone-predicate"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "10 7 5 6 | 6",
+    "correct": true
+   },
+   {
+    "text": "9 6 5 | 6",
+    "misconception": "search-space-bounds-wrong",
+    "whyWrong": "The search starts at lo = max = 4 and hi = sum = 16, so the first mid is 10, not 9."
+   },
+   {
+    "text": "10 7 5 6 | 7",
+    "misconception": "answer-first-vs-last",
+    "whyWrong": "When a capacity fits, hi = mid keeps it: 6 fits in 3 days."
+   },
+   {
+    "text": "10 7 5 | 5",
+    "misconception": "monotone-predicate-misused",
+    "whyWrong": "5 needs 4 days (3+2, 2, 4+1, 4), so the search moves up to 6."
+   }
+  ],
+  "explanation": "Smallest feasible capacity: the predicate fits/does not fit is monotone in cap."
+ },
+ {
+  "id": "ans-035",
+  "subconcepts": [
+   "monotone-predicate",
+   "min-max-feasibility"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "speed finds the SMALLEST speed k at which all piles finish within h hours (a pile p takes ceil(p / k) hours). When mid is fast enough, what must happen, so that the program prints 4 30 23?",
+  "variants": {
+   "python": {
+    "code": [
+     "def speed(piles, h):",
+     "    lo, hi = 1, max(piles)",
+     "    while lo < hi:",
+     "        mid = (lo + hi) // 2",
+     "        if sum((p + mid - 1) // mid for p in piles) <= h:",
+     "            /*__BLANK__*/",
+     "        else:",
+     "            lo = mid + 1",
+     "    return lo",
+     "",
+     "",
+     "print(speed([3, 6, 7, 11], 8), speed([30, 11, 23, 4, 20], 5), speed([30, 11, 23, 4, 20], 6))"
+    ],
+    "lineTags": {
+     "8": "monotone-predicate"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int speed(int[] piles, int h) {",
+     "        int lo = 1, hi = 0;",
+     "        for (int p : piles) hi = Math.max(hi, p);",
+     "        while (lo < hi) {",
+     "            int mid = (lo + hi) / 2, t = 0;",
+     "            for (int p : piles) t += (p + mid - 1) / mid;",
+     "            if (t <= h) /*__BLANK__*/",
+     "            else lo = mid + 1;",
+     "        }",
+     "        return lo;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(speed(new int[] {3, 6, 7, 11}, 8) + \" \" + speed(new int[] {30, 11, 23, 4, 20}, 5) + \" \" + speed(new int[] {30, 11, 23, 4, 20}, 6));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "monotone-predicate"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "4 30 23"
+  },
+  "options": [
+   {
+    "text": "keep mid as a candidate: hi = mid",
+    "correct": true,
+    "code": {
+     "python": "hi = mid",
+     "java": "hi = mid;"
+    }
+   },
+   {
+    "text": "hi = mid − 1",
+    "misconception": "answer-first-vs-last",
+    "whyWrong": "mid itself may be the answer; excluding it can skip it.",
+    "code": {
+     "python": "hi = mid - 1",
+     "java": "hi = mid - 1;"
+    }
+   },
+   {
+    "text": "lo = mid + 1",
+    "misconception": "monotone-predicate-misused",
+    "whyWrong": "A fast-enough speed means the answer is mid or SMALLER.",
+    "code": {
+     "python": "lo = mid + 1",
+     "java": "lo = mid + 1;"
+    }
+   },
+   {
+    "text": "hi = mid + 1",
+    "misconception": "search-space-bounds-wrong",
+    "whyWrong": "The range must shrink, or the loop may never end.",
+    "code": {
+     "python": "hi = mid + 1",
+     "java": "hi = mid + 1;"
+    }
+   }
+  ],
+  "explanation": "Finding the first true: hi = mid on true, lo = mid + 1 on false."
+ },
+ {
+  "id": "ans-036",
+  "subconcepts": [
+   "integer-sqrt"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: what does f(n) return for n ≥ 0?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(n):",
+     "    lo, hi = 0, n",
+     "    while lo < hi:",
+     "        mid = (lo + hi + 1) // 2",
+     "        if mid * mid <= n:",
+     "            lo = mid",
+     "        else:",
+     "            hi = mid - 1",
+     "    return lo"
+    ],
+    "lineTags": {
+     "5": "integer-sqrt"
+    },
+    "verifyCode": [
+     "def f(n):",
+     "    lo, hi = 0, n",
+     "    while lo < hi:",
+     "        mid = (lo + hi + 1) // 2",
+     "        if mid * mid <= n:",
+     "            lo = mid",
+     "        else:",
+     "            hi = mid - 1",
+     "    return lo",
+     "",
+     "",
+     "for n in [0, 1, 8, 9, 15, 16, 26, 99]:",
+     "    print(f(n))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "⌊√n⌋, the largest r with r·r ≤ n",
+    "correct": true,
+    "code": {
+     "python": [
+      "import math",
+      "for n in [0, 1, 8, 9, 15, 16, 26, 99]:",
+      "    print(math.isqrt(n))"
+     ]
+    }
+   },
+   {
+    "text": "⌈√n⌉, the smallest r with r·r ≥ n",
+    "misconception": "answer-first-vs-last",
+    "whyWrong": "On mid·mid ≤ n the search keeps mid and goes HIGHER: it finds the last true.",
+    "code": {
+     "python": [
+      "import math",
+      "for n in [0, 1, 8, 9, 15, 16, 26, 99]:",
+      "    r = math.isqrt(n)",
+      "    print(r if r * r == n else r + 1)"
+     ]
+    }
+   },
+   {
+    "text": "n // 2",
+    "misconception": "search-space-bounds-wrong",
+    "whyWrong": "The search range is only where the answer may lie.",
+    "code": {
+     "python": [
+      "for n in [0, 1, 8, 9, 15, 16, 26, 99]:",
+      "    print(n // 2)"
+     ]
+    }
+   },
+   {
+    "text": "√n rounded to the nearest integer",
+    "misconception": "answer-first-vs-last",
+    "whyWrong": "15 gives 3, not 4: it rounds DOWN.",
+    "code": {
+     "python": [
+      "for n in [0, 1, 8, 9, 15, 16, 26, 99]:",
+      "    print(round(n ** 0.5))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Largest r with r² ≤ n; the + 1 in mid avoids an endless loop."
+ },
+ {
+  "id": "ans-037",
+  "subconcepts": [
+   "min-max-feasibility"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: what does f(a, k) return (positive values, 1 ≤ k ≤ len(a))?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(a, k):",
+     "    def parts(cap):",
+     "        c, s = 1, 0",
+     "        for x in a:",
+     "            if s + x > cap:",
+     "                c += 1",
+     "                s = 0",
+     "            s += x",
+     "        return c",
+     "",
+     "    lo, hi = max(a), sum(a)",
+     "    while lo < hi:",
+     "        mid = (lo + hi) // 2",
+     "        if parts(mid) <= k:",
+     "            hi = mid",
+     "        else:",
+     "            lo = mid + 1",
+     "    return lo"
+    ],
+    "lineTags": {
+     "14": "min-max-feasibility"
+    },
+    "verifyCode": [
+     "def f(a, k):",
+     "    def parts(cap):",
+     "        c, s = 1, 0",
+     "        for x in a:",
+     "            if s + x > cap:",
+     "                c += 1",
+     "                s = 0",
+     "            s += x",
+     "        return c",
+     "",
+     "    lo, hi = max(a), sum(a)",
+     "    while lo < hi:",
+     "        mid = (lo + hi) // 2",
+     "        if parts(mid) <= k:",
+     "            hi = mid",
+     "        else:",
+     "            lo = mid + 1",
+     "    return lo",
+     "",
+     "",
+     "for a, k in [([7, 2, 5, 10, 8], 2), ([1, 2, 3, 4, 5], 2), ([1, 4, 4], 3), ([5, 5], 1), ([2, 3, 1, 2, 4, 3], 3)]:",
+     "    print(f(a, k))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The smallest possible largest part-sum when a is cut into at most k contiguous parts",
+    "correct": true,
+    "code": {
+     "python": [
+      "import functools",
+      "",
+      "",
+      "def best(a, k):",
+      "    @functools.lru_cache(None)",
+      "    def g(i, k):",
+      "        if i == len(a):",
+      "            return 0",
+      "        if k == 0:",
+      "            return float('inf')",
+      "        r, s = float('inf'), 0",
+      "        for j in range(i, len(a)):",
+      "            s += a[j]",
+      "            r = min(r, max(s, g(j + 1, k - 1)))",
+      "        return r",
+      "    return g(0, k)",
+      "",
+      "",
+      "for a, k in [([7, 2, 5, 10, 8], 2), ([1, 2, 3, 4, 5], 2), ([1, 4, 4], 3), ([5, 5], 1), ([2, 3, 1, 2, 4, 3], 3)]:",
+      "    print(best(a, k))"
+     ]
+    }
+   },
+   {
+    "text": "The largest value of a",
+    "misconception": "search-space-bounds-wrong",
+    "whyWrong": "max(a) is only the LOWER end of the search.",
+    "code": {
+     "python": [
+      "for a, k in [([7, 2, 5, 10, 8], 2), ([1, 2, 3, 4, 5], 2), ([1, 4, 4], 3), ([5, 5], 1), ([2, 3, 1, 2, 4, 3], 3)]:",
+      "    print(max(a))"
+     ]
+    }
+   },
+   {
+    "text": "⌈sum(a) / k⌉",
+    "misconception": "monotone-predicate-misused",
+    "whyWrong": "Parts must be contiguous, so an even split is often impossible.",
+    "code": {
+     "python": [
+      "for a, k in [([7, 2, 5, 10, 8], 2), ([1, 2, 3, 4, 5], 2), ([1, 4, 4], 3), ([5, 5], 1), ([2, 3, 1, 2, 4, 3], 3)]:",
+      "    print(-(-sum(a) // k))"
+     ]
+    }
+   },
+   {
+    "text": "sum(a)",
+    "misconception": "search-space-bounds-wrong",
+    "whyWrong": "That is the upper end of the search, needed only when k = 1.",
+    "code": {
+     "python": [
+      "for a, k in [([7, 2, 5, 10, 8], 2), ([1, 2, 3, 4, 5], 2), ([1, 4, 4], 3), ([5, 5], 1), ([2, 3, 1, 2, 4, 3], 3)]:",
+      "    print(sum(a))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Binary search the answer; greedily count parts as the predicate."
+ },
+ {
+  "id": "ans-038",
+  "subconcepts": [
+   "monotone-predicate"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "Versions 1–8; every version from 4 on is bad. The search for the first bad version prints each mid it tests, then the answer. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def first_bad(n, bad_from):",
+     "    lo, hi, seen = 1, n, []",
+     "    while lo < hi:",
+     "        mid = (lo + hi) // 2",
+     "        seen.append(mid)",
+     "        if mid >= bad_from:",
+     "            hi = mid",
+     "        else:",
+     "            lo = mid + 1",
+     "    return seen, lo",
+     "",
+     "",
+     "s, v = first_bad(8, 4)",
+     "print(*s, '|', v)"
+    ],
+    "lineTags": {
+     "6": "monotone-predicate"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static String firstBad(int n, int badFrom) {",
+     "        int lo = 1, hi = n;",
+     "        StringBuilder seen = new StringBuilder();",
+     "        while (lo < hi) {",
+     "            int mid = (lo + hi) / 2;",
+     "            seen.append(mid).append(\" \");",
+     "            if (mid >= badFrom) hi = mid;",
+     "            else lo = mid + 1;",
+     "        }",
+     "        return seen + \"| \" + lo;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(firstBad(8, 4));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "monotone-predicate"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "std::string firstBad(int n, int badFrom) {",
+     "    int lo = 1, hi = n;",
+     "    std::string seen;",
+     "    while (lo < hi) {",
+     "        int mid = (lo + hi) / 2;",
+     "        seen += std::to_string(mid) + \" \";",
+     "        if (mid >= badFrom) hi = mid;",
+     "        else lo = mid + 1;",
+     "    }",
+     "    return seen + \"| \" + std::to_string(lo);",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << firstBad(8, 4) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "monotone-predicate"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 2 3 | 4",
+    "correct": true
+   },
+   {
+    "text": "4 2 3 | 3",
+    "misconception": "answer-first-vs-last",
+    "whyWrong": "3 is good, so lo moves to 4, the first bad version."
+   },
+   {
+    "text": "4 | 4",
+    "misconception": "monotone-predicate-misused",
+    "whyWrong": "Seeing that 4 is bad does not prove 3 is good; the search keeps going."
+   },
+   {
+    "text": "5 3 4 | 4",
+    "misconception": "search-space-bounds-wrong",
+    "whyWrong": "With lo = 1, hi = 8 the first mid is (1 + 8) // 2 = 4."
+   }
+  ],
+  "explanation": "mids 4, 2, 3, and the first bad version is 4."
+ },
+ {
+  "id": "ans-039",
+  "subconcepts": [
+   "min-max-feasibility",
+   "monotone-predicate"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "Place 3 routers at positions 1 2 8 4 9 to make the SMALLEST gap between neighbours as large as possible. The search over the gap d keeps the largest feasible d (mid rounded up). The program prints every mid, then the answer. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def gap(pos, c):",
+     "    pos = sorted(pos)",
+     "",
+     "    def ok(d):",
+     "        n, last = 1, pos[0]",
+     "        for p in pos[1:]:",
+     "            if p - last >= d:",
+     "                n += 1",
+     "                last = p",
+     "        return n >= c",
+     "",
+     "    lo, hi, seen = 1, pos[-1] - pos[0], []",
+     "    while lo < hi:",
+     "        mid = (lo + hi + 1) // 2",
+     "        seen.append(mid)",
+     "        if ok(mid):",
+     "            lo = mid",
+     "        else:",
+     "            hi = mid - 1",
+     "    return seen, lo",
+     "",
+     "",
+     "s, g = gap([1, 2, 8, 4, 9], 3)",
+     "print(*s, '|', g)"
+    ],
+    "lineTags": {
+     "14": "monotone-predicate"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static String gap(int[] pos, int c) {",
+     "        int[] p = pos.clone();",
+     "        Arrays.sort(p);",
+     "        int lo = 1, hi = p[p.length - 1] - p[0];",
+     "        StringBuilder seen = new StringBuilder();",
+     "        while (lo < hi) {",
+     "            int mid = (lo + hi + 1) / 2;",
+     "            seen.append(mid).append(\" \");",
+     "            int n = 1, last = p[0];",
+     "            for (int i = 1; i < p.length; i++) if (p[i] - last >= mid) { n++; last = p[i]; }",
+     "            if (n >= c) lo = mid;",
+     "            else hi = mid - 1;",
+     "        }",
+     "        return seen + \"| \" + lo;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(gap(new int[] {1, 2, 8, 4, 9}, 3));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "monotone-predicate"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 3 4 | 3",
+    "correct": true
+   },
+   {
+    "text": "4 2 3 | 2",
+    "misconception": "answer-first-vs-last",
+    "whyWrong": "d = 3 works (1, 4, 8), so the answer is the LARGEST feasible gap, 3."
+   },
+   {
+    "text": "4 6 5 | 4",
+    "misconception": "search-space-bounds-wrong",
+    "whyWrong": "The range is 1..8 and mid rounds UP, so the first mid is (1 + 8 + 1) // 2 = 5."
+   },
+   {
+    "text": "5 2 3 | 3",
+    "misconception": "monotone-predicate-misused",
+    "whyWrong": "d = 5 fails (only 1 and 8 fit), so hi drops to 4 and the next mid is 3."
+   }
+  ],
+  "explanation": "Maximise the minimum: keep mid on success (lo = mid) and round mid up."
+ },
+ {
+  "id": "ans-040",
+  "subconcepts": [
+   "search-space-bounds",
+   "monotone-predicate"
+  ],
+  "type": "complexity",
+  "difficulty": "exam_plus",
+  "stem": "Binary search on the answer over [lo, hi] with a feasibility check that scans n items: total time?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "O(n · log(hi − lo)): about log₂(hi − lo) checks, each O(n)",
+    "correct": true
+   },
+   {
+    "text": "O(log n)",
+    "misconception": "search-space-bounds-wrong",
+    "whyWrong": "The search is over answer VALUES, and each check costs O(n)."
+   },
+   {
+    "text": "O(n · (hi − lo))",
+    "misconception": "monotone-predicate-misused",
+    "whyWrong": "That is trying every candidate; halving needs only a logarithmic number."
+   },
+   {
+    "text": "O(n log n)",
+    "misconception": "search-space-bounds-wrong",
+    "whyWrong": "It depends on the size of the answer range, not on n alone."
+   }
+  ],
+  "explanation": "The predicate must be monotone in the answer for this to be correct."
+ },
+ {
+  "id": "ans-041",
+  "subconcepts": [
+   "search-space-bounds"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Java: lo = 1 500 000 000 and hi = 2 000 000 000 fit in an int, but their sum does not. The program prints (lo + hi) / 2 and lo + (hi − lo) / 2. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int lo = 1500000000, hi = 2000000000;",
+     "        int a = (lo + hi) / 2;",
+     "        int b = lo + (hi - lo) / 2;",
+     "        System.out.println(a + \" \" + b);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "search-space-bounds"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "-397483648 1750000000",
+    "correct": true
+   },
+   {
+    "text": "1750000000 1750000000",
+    "misconception": "integer-overflow-ignored",
+    "whyWrong": "lo + hi = 3.5·10⁹ overflows a 32-bit int and wraps to a negative number."
+   },
+   {
+    "text": "-1750000000 1750000000",
+    "misconception": "integer-overflow-ignored",
+    "whyWrong": "The sum wraps by 2³², giving −794 967 296, whose half is −397 483 648."
+   },
+   {
+    "text": "1750000000 -397483648",
+    "misconception": "integer-overflow-ignored",
+    "whyWrong": "It is the SUM that overflows; hi − lo is small."
+   }
+  ],
+  "explanation": "In Java int arithmetic wraps: (lo + hi) / 2 is −397483648, while lo + (hi − lo) / 2 is 1750000000."
+ }
+]

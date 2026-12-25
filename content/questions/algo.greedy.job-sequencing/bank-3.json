@@ -1,0 +1,1872 @@
+[
+  {
+    "id": "jsq-021",
+    "subconcepts": [
+      "job-sequencing-result"
+    ],
+    "type": "output",
+    "difficulty": "hard",
+    "stem": "Unit-time jobs are written name(profit, deadline). The greedy sorts by profit (highest first, ties keep input order) and puts each job in the LATEST free slot at or before its deadline, skipping it if none is free; the schedule prints slots 1..max deadline (- = empty) and the total. Jobs: a(100, 2), b(19, 1), c(27, 2), d(25, 1), e(15, 3). What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "def schedule(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return ''.join(slot[1:]) + ' ' + str(total)",
+          "",
+          "",
+          "print(schedule([('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)]))"
+        ],
+        "lineTags": {
+          "7": "latest-free-slot"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static String schedule(char[] n, int[] p, int[] d) {",
+          "        Integer[] idx = new Integer[n.length];",
+          "        for (int i = 0; i < n.length; i++) idx[i] = i;",
+          "        Arrays.sort(idx, (x, y) -> p[y] - p[x]);",
+          "        int D = 0;",
+          "        for (int x : d) D = Math.max(D, x);",
+          "        char[] slot = new char[D + 1];",
+          "        Arrays.fill(slot, '-');",
+          "        int total = 0;",
+          "        for (int i : idx) {",
+          "            for (int t = d[i]; t >= 1; t--) {",
+          "                if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "            }",
+          "        }",
+          "        return new String(slot, 1, D) + \" \" + total;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        System.out.println(schedule(new char[] {'a', 'b', 'c', 'd', 'e'}, new int[] {100, 19, 27, 25, 15}, new int[] {2, 1, 2, 1, 3}));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "14": "latest-free-slot"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <algorithm>",
+          "#include <iostream>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "std::string schedule(const std::string& n, const std::vector<int>& p, const std::vector<int>& d) {",
+          "    std::vector<int> idx(n.size());",
+          "    for (size_t i = 0; i < n.size(); i++) idx[i] = (int) i;",
+          "    std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return p[a] > p[b]; });",
+          "    int D = 0;",
+          "    for (int x : d) D = std::max(D, x);",
+          "    std::string slot(D + 1, '-');",
+          "    int total = 0;",
+          "    for (int i : idx) {",
+          "        for (int t = d[i]; t >= 1; t--) {",
+          "            if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "        }",
+          "    }",
+          "    return slot.substr(1) + \" \" + std::to_string(total);",
+          "}",
+          "",
+          "int main() {",
+          "    std::cout << schedule(\"abcde\", {100, 19, 27, 25, 15}, {2, 1, 2, 1, 3}) << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "15": "latest-free-slot"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "cae 142",
+        "correct": true
+      },
+      {
+        "text": "ace 142",
+        "misconception": "earliest-slot-used",
+        "whyWrong": "Each job takes the LATEST free slot: a goes to 2, so c must take 1."
+      },
+      {
+        "text": "cad 152",
+        "misconception": "deadline-ignored",
+        "whyWrong": "d has deadline 1, but slot 1 is already taken by c."
+      },
+      {
+        "text": "bae 134",
+        "misconception": "sort-by-deadline",
+        "whyWrong": "Jobs are taken by profit, so c (27) comes before b (19)."
+      }
+    ],
+    "explanation": "a → 2, c → 1, d and b are skipped (no free slot by 1), e → 3: cae 142."
+  },
+  {
+    "id": "jsq-022",
+    "subconcepts": [
+      "latest-free-slot"
+    ],
+    "type": "output",
+    "difficulty": "exam_plus",
+    "stem": "Unit-time jobs are written name(profit, deadline). The greedy sorts by profit (highest first, ties keep input order) and puts each job in the LATEST free slot at or before its deadline, skipping it if none is free; the schedule prints slots 1..max deadline (- = empty) and the total. latest uses the latest free slot; earliest uses the FIRST free slot instead. Jobs: a(50, 3), b(40, 1), c(30, 2). The program prints latest | earliest. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "def latest(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return ''.join(slot[1:]) + ' ' + str(total)",
+          "",
+          "",
+          "def earliest(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(1, d + 1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return ''.join(slot[1:]) + ' ' + str(total)",
+          "",
+          "",
+          "print(latest([('a', 50, 3), ('b', 40, 1), ('c', 30, 2)]), earliest([('a', 50, 3), ('b', 40, 1), ('c', 30, 2)]), sep=' | ')"
+        ],
+        "lineTags": {
+          "7": "latest-free-slot"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static String latest(char[] n, int[] p, int[] d) {",
+          "        Integer[] idx = new Integer[n.length];",
+          "        for (int i = 0; i < n.length; i++) idx[i] = i;",
+          "        Arrays.sort(idx, (x, y) -> p[y] - p[x]);",
+          "        int D = 0;",
+          "        for (int x : d) D = Math.max(D, x);",
+          "        char[] slot = new char[D + 1];",
+          "        Arrays.fill(slot, '-');",
+          "        int total = 0;",
+          "        for (int i : idx) {",
+          "            for (int t = d[i]; t >= 1; t--) {",
+          "                if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "            }",
+          "        }",
+          "        return new String(slot, 1, D) + \" \" + total;",
+          "    }",
+          "",
+          "    static String earliest(char[] n, int[] p, int[] d) {",
+          "        Integer[] idx = new Integer[n.length];",
+          "        for (int i = 0; i < n.length; i++) idx[i] = i;",
+          "        Arrays.sort(idx, (x, y) -> p[y] - p[x]);",
+          "        int D = 0;",
+          "        for (int x : d) D = Math.max(D, x);",
+          "        char[] slot = new char[D + 1];",
+          "        Arrays.fill(slot, '-');",
+          "        int total = 0;",
+          "        for (int i : idx) {",
+          "            for (int t = 1; t <= d[i]; t++) {",
+          "                if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "            }",
+          "        }",
+          "        return new String(slot, 1, D) + \" \" + total;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        System.out.println(latest(new char[] {'a', 'b', 'c'}, new int[] {50, 40, 30}, new int[] {3, 1, 2}) + \" | \" + earliest(new char[] {'a', 'b', 'c'}, new int[] {50, 40, 30}, new int[] {3, 1, 2}));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "14": "latest-free-slot"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "bca 120 | ac- 80",
+        "correct": true
+      },
+      {
+        "text": "bca 120 | bca 120",
+        "misconception": "earliest-slot-used",
+        "whyWrong": "Taking the earliest slot puts a in slot 1, which b (deadline 1) needed."
+      },
+      {
+        "text": "abc 120 | ac- 80",
+        "misconception": "concept-confusion",
+        "whyWrong": "a has deadline 3, so the latest free slot for it is 3."
+      },
+      {
+        "text": "bca 120 | a-c 80",
+        "misconception": "earliest-slot-used",
+        "whyWrong": "c (deadline 2) takes the first free slot, which is 2."
+      }
+    ],
+    "explanation": "Latest-slot keeps early slots for tight deadlines: bca 120 versus ac- 80."
+  },
+  {
+    "id": "jsq-023",
+    "subconcepts": [
+      "latest-free-slot"
+    ],
+    "type": "trace",
+    "difficulty": "easy",
+    "stem": "Unit-time jobs are written name(profit, deadline). The greedy sorts by profit (highest first, ties keep input order) and puts each job in the LATEST free slot at or before its deadline, skipping it if none is free; the schedule prints slots 1..max deadline (- = empty) and the total. Jobs: p(50, 2), q(40, 2), r(30, 1), s(20, 3). For each job (in profit order) the program prints name:slot, with 0 when it is skipped. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "jobs = sorted([('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], key=lambda j: -j[1])",
+          "slot = ['-'] * 4",
+          "out = []",
+          "for name, p, d in jobs:",
+          "    got = 0",
+          "    for t in range(d, 0, -1):",
+          "        if slot[t] == '-':",
+          "            slot[t] = name",
+          "            got = t",
+          "            break",
+          "    out.append(f'{name}:{got}')",
+          "print(*out)"
+        ],
+        "lineTags": {
+          "6": "latest-free-slot"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    // p, q, r, s are already in profit order (50, 40, 30, 20).",
+          "",
+          "    public static void main(String[] args) {",
+          "        char[] n = {'p', 'q', 'r', 's'};",
+          "        int[] d = {2, 2, 1, 3};",
+          "        char[] slot = {'-', '-', '-', '-'};",
+          "        StringBuilder o = new StringBuilder();",
+          "        for (int i = 0; i < 4; i++) {",
+          "            int got = 0;",
+          "            for (int t = d[i]; t >= 1; t--) {",
+          "                if (slot[t] == '-') { slot[t] = n[i]; got = t; break; }",
+          "            }",
+          "            o.append(o.length() > 0 ? \" \" : \"\").append(n[i]).append(\":\").append(got);",
+          "        }",
+          "        System.out.println(o);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "13": "latest-free-slot"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "p:2 q:1 r:0 s:3",
+        "correct": true
+      },
+      {
+        "text": "p:1 q:2 r:0 s:3",
+        "misconception": "earliest-slot-used",
+        "whyWrong": "p takes the LATEST free slot at or before 2, which is 2."
+      },
+      {
+        "text": "p:2 q:1 r:1 s:3",
+        "misconception": "concept-confusion",
+        "whyWrong": "Slot 1 is taken by q, so r (deadline 1) is skipped."
+      },
+      {
+        "text": "p:2 q:1 r:0 s:0",
+        "misconception": "deadline-ignored",
+        "whyWrong": "s has deadline 3 and slot 3 is free."
+      }
+    ],
+    "explanation": "p → 2, q → 1, r finds no free slot, s → 3: p:2 q:1 r:0 s:3."
+  },
+  {
+    "id": "jsq-024",
+    "subconcepts": [
+      "latest-free-slot",
+      "sort-by-profit"
+    ],
+    "type": "trace",
+    "difficulty": "exam_plus",
+    "stem": "Unit-time jobs are written name(profit, deadline). The greedy sorts by profit (highest first, ties keep input order) and puts each job in the LATEST free slot at or before its deadline, skipping it if none is free; the schedule prints slots 1..max deadline (- = empty) and the total. Jobs: a(100, 2), b(19, 1), c(27, 2), d(25, 1), e(15, 3). After each job (in profit order) the program prints its name and slots 1..3. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "jobs = sorted([('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], key=lambda j: -j[1])",
+          "slot = ['-'] * 4",
+          "for name, p, d in jobs:",
+          "    for t in range(d, 0, -1):",
+          "        if slot[t] == '-':",
+          "            slot[t] = name",
+          "            break",
+          "    print(name, ''.join(slot[1:]))"
+        ],
+        "lineTags": {
+          "4": "latest-free-slot"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    // a, c, d, b, e are already in profit order (100, 27, 25, 19, 15).",
+          "",
+          "    public static void main(String[] args) {",
+          "        char[] n = {'a', 'c', 'd', 'b', 'e'};",
+          "        int[] d = {2, 2, 1, 1, 3};",
+          "        char[] slot = {'-', '-', '-', '-'};",
+          "        for (int i = 0; i < 5; i++) {",
+          "            for (int t = d[i]; t >= 1; t--) {",
+          "                if (slot[t] == '-') { slot[t] = n[i]; break; }",
+          "            }",
+          "            System.out.println(n[i] + \" \" + new String(slot, 1, 3));",
+          "        }",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "11": "latest-free-slot"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "a -a-\nc ca-\nd ca-\nb ca-\ne cae",
+        "correct": true
+      },
+      {
+        "text": "a a--\nc ac-\nd ac-\nb ac-\ne ace",
+        "misconception": "earliest-slot-used",
+        "whyWrong": "a takes the LATEST slot at or before 2: slot 2."
+      },
+      {
+        "text": "a -a-\nc ca-\nd da-\nb ba-\ne bae",
+        "misconception": "deadline-ignored",
+        "whyWrong": "A taken slot is never given to another job."
+      },
+      {
+        "text": "a -a-\nc -ac\nd dac\nb dac\ne dac",
+        "misconception": "deadline-ignored",
+        "whyWrong": "c's deadline is 2, so it cannot use slot 3."
+      }
+    ],
+    "explanation": "a → 2, c → 1, d and b find slot 1 taken, e → 3."
+  },
+  {
+    "id": "jsq-025",
+    "subconcepts": [
+      "sort-by-profit"
+    ],
+    "type": "bug",
+    "difficulty": "easy",
+    "stem": "Unit-time jobs are written name(profit, deadline). The greedy sorts by profit (highest first, ties keep input order) and puts each job in the LATEST free slot at or before its deadline, skipping it if none is free; the schedule prints slots 1..max deadline (- = empty) and the total. Jobs: p(50, 2), q(40, 2), r(30, 1), s(20, 3). The program should print qps 110, but prints rqs 90. What is the bug?",
+    "variants": {
+      "python": {
+        "code": [
+          "def schedule(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return ''.join(slot[1:]) + ' ' + str(total)",
+          "",
+          "",
+          "print(schedule([('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)]))"
+        ],
+        "lineTags": {
+          "7": "latest-free-slot"
+        },
+        "bugLine": 2
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static String schedule(char[] n, int[] p, int[] d) {",
+          "        Integer[] idx = new Integer[n.length];",
+          "        for (int i = 0; i < n.length; i++) idx[i] = i;",
+          "        Arrays.sort(idx, (x, y) -> p[x] - p[y]);",
+          "        int D = 0;",
+          "        for (int x : d) D = Math.max(D, x);",
+          "        char[] slot = new char[D + 1];",
+          "        Arrays.fill(slot, '-');",
+          "        int total = 0;",
+          "        for (int i : idx) {",
+          "            for (int t = d[i]; t >= 1; t--) {",
+          "                if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "            }",
+          "        }",
+          "        return new String(slot, 1, D) + \" \" + total;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        System.out.println(schedule(new char[] {'p', 'q', 'r', 's'}, new int[] {50, 40, 30, 20}, new int[] {2, 2, 1, 3}));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "14": "latest-free-slot"
+        },
+        "bugLine": 7
+      },
+      "cpp": {
+        "code": [
+          "#include <algorithm>",
+          "#include <iostream>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "std::string schedule(const std::string& n, const std::vector<int>& p, const std::vector<int>& d) {",
+          "    std::vector<int> idx(n.size());",
+          "    for (size_t i = 0; i < n.size(); i++) idx[i] = (int) i;",
+          "    std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return p[a] < p[b]; });",
+          "    int D = 0;",
+          "    for (int x : d) D = std::max(D, x);",
+          "    std::string slot(D + 1, '-');",
+          "    int total = 0;",
+          "    for (int i : idx) {",
+          "        for (int t = d[i]; t >= 1; t--) {",
+          "            if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "        }",
+          "    }",
+          "    return slot.substr(1) + \" \" + std::to_string(total);",
+          "}",
+          "",
+          "int main() {",
+          "    std::cout << schedule(\"pqrs\", {50, 40, 30, 20}, {2, 2, 1, 3}) << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "15": "latest-free-slot"
+        },
+        "bugLine": 9
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "qps 110",
+      "fixed": {
+        "python": [
+          "def schedule(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return ''.join(slot[1:]) + ' ' + str(total)",
+          "",
+          "",
+          "print(schedule([('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)]))"
+        ],
+        "java": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static String schedule(char[] n, int[] p, int[] d) {",
+          "        Integer[] idx = new Integer[n.length];",
+          "        for (int i = 0; i < n.length; i++) idx[i] = i;",
+          "        Arrays.sort(idx, (x, y) -> p[y] - p[x]);",
+          "        int D = 0;",
+          "        for (int x : d) D = Math.max(D, x);",
+          "        char[] slot = new char[D + 1];",
+          "        Arrays.fill(slot, '-');",
+          "        int total = 0;",
+          "        for (int i : idx) {",
+          "            for (int t = d[i]; t >= 1; t--) {",
+          "                if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "            }",
+          "        }",
+          "        return new String(slot, 1, D) + \" \" + total;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        System.out.println(schedule(new char[] {'p', 'q', 'r', 's'}, new int[] {50, 40, 30, 20}, new int[] {2, 2, 1, 3}));",
+          "    }",
+          "}"
+        ],
+        "cpp": [
+          "#include <algorithm>",
+          "#include <iostream>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "std::string schedule(const std::string& n, const std::vector<int>& p, const std::vector<int>& d) {",
+          "    std::vector<int> idx(n.size());",
+          "    for (size_t i = 0; i < n.size(); i++) idx[i] = (int) i;",
+          "    std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return p[a] > p[b]; });",
+          "    int D = 0;",
+          "    for (int x : d) D = std::max(D, x);",
+          "    std::string slot(D + 1, '-');",
+          "    int total = 0;",
+          "    for (int i : idx) {",
+          "        for (int t = d[i]; t >= 1; t--) {",
+          "            if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "        }",
+          "    }",
+          "    return slot.substr(1) + \" \" + std::to_string(total);",
+          "}",
+          "",
+          "int main() {",
+          "    std::cout << schedule(\"pqrs\", {50, 40, 30, 20}, {2, 2, 1, 3}) << std::endl;",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The jobs are sorted by profit in ASCENDING order, so cheap jobs grab slots first; the sort must put the highest profit first",
+        "correct": true
+      },
+      {
+        "text": "The jobs must be sorted by deadline",
+        "misconception": "sort-by-deadline",
+        "whyWrong": "Sorting by deadline ignores profit and is not optimal."
+      },
+      {
+        "text": "Each job must take the earliest free slot",
+        "misconception": "earliest-slot-used",
+        "whyWrong": "The latest free slot is right."
+      },
+      {
+        "text": "The slot array is one too short",
+        "misconception": "deadline-ignored",
+        "whyWrong": "Slots 1..max deadline are all there."
+      }
+    ],
+    "explanation": "Highest profit first, then latest free slot."
+  },
+  {
+    "id": "jsq-026",
+    "subconcepts": [
+      "latest-free-slot"
+    ],
+    "type": "bug",
+    "difficulty": "exam_plus",
+    "stem": "Unit-time jobs are written name(profit, deadline). The greedy sorts by profit (highest first, ties keep input order) and puts each job in the LATEST free slot at or before its deadline, skipping it if none is free; the schedule prints slots 1..max deadline (- = empty) and the total. Jobs: a(50, 3), b(40, 1), c(30, 2). The program should print bca 120, but prints ac- 80. What is the bug?",
+    "variants": {
+      "python": {
+        "code": [
+          "def schedule(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(1, d + 1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return ''.join(slot[1:]) + ' ' + str(total)",
+          "",
+          "",
+          "print(schedule([('a', 50, 3), ('b', 40, 1), ('c', 30, 2)]))"
+        ],
+        "lineTags": {
+          "10": "job-sequencing-result"
+        },
+        "bugLine": 7
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static String schedule(char[] n, int[] p, int[] d) {",
+          "        Integer[] idx = new Integer[n.length];",
+          "        for (int i = 0; i < n.length; i++) idx[i] = i;",
+          "        Arrays.sort(idx, (x, y) -> p[y] - p[x]);",
+          "        int D = 0;",
+          "        for (int x : d) D = Math.max(D, x);",
+          "        char[] slot = new char[D + 1];",
+          "        Arrays.fill(slot, '-');",
+          "        int total = 0;",
+          "        for (int i : idx) {",
+          "            for (int t = 1; t <= d[i]; t++) {",
+          "                if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "            }",
+          "        }",
+          "        return new String(slot, 1, D) + \" \" + total;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        System.out.println(schedule(new char[] {'a', 'b', 'c'}, new int[] {50, 40, 30}, new int[] {3, 1, 2}));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "15": "job-sequencing-result"
+        },
+        "bugLine": 14
+      },
+      "cpp": {
+        "code": [
+          "#include <algorithm>",
+          "#include <iostream>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "std::string schedule(const std::string& n, const std::vector<int>& p, const std::vector<int>& d) {",
+          "    std::vector<int> idx(n.size());",
+          "    for (size_t i = 0; i < n.size(); i++) idx[i] = (int) i;",
+          "    std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return p[a] > p[b]; });",
+          "    int D = 0;",
+          "    for (int x : d) D = std::max(D, x);",
+          "    std::string slot(D + 1, '-');",
+          "    int total = 0;",
+          "    for (int i : idx) {",
+          "        for (int t = 1; t <= d[i]; t++) {",
+          "            if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "        }",
+          "    }",
+          "    return slot.substr(1) + \" \" + std::to_string(total);",
+          "}",
+          "",
+          "int main() {",
+          "    std::cout << schedule(\"abc\", {50, 40, 30}, {3, 1, 2}) << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "16": "job-sequencing-result"
+        },
+        "bugLine": 15
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "bca 120",
+      "fixed": {
+        "python": [
+          "def schedule(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return ''.join(slot[1:]) + ' ' + str(total)",
+          "",
+          "",
+          "print(schedule([('a', 50, 3), ('b', 40, 1), ('c', 30, 2)]))"
+        ],
+        "java": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static String schedule(char[] n, int[] p, int[] d) {",
+          "        Integer[] idx = new Integer[n.length];",
+          "        for (int i = 0; i < n.length; i++) idx[i] = i;",
+          "        Arrays.sort(idx, (x, y) -> p[y] - p[x]);",
+          "        int D = 0;",
+          "        for (int x : d) D = Math.max(D, x);",
+          "        char[] slot = new char[D + 1];",
+          "        Arrays.fill(slot, '-');",
+          "        int total = 0;",
+          "        for (int i : idx) {",
+          "            for (int t = d[i]; t >= 1; t--) {",
+          "                if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "            }",
+          "        }",
+          "        return new String(slot, 1, D) + \" \" + total;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        System.out.println(schedule(new char[] {'a', 'b', 'c'}, new int[] {50, 40, 30}, new int[] {3, 1, 2}));",
+          "    }",
+          "}"
+        ],
+        "cpp": [
+          "#include <algorithm>",
+          "#include <iostream>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "std::string schedule(const std::string& n, const std::vector<int>& p, const std::vector<int>& d) {",
+          "    std::vector<int> idx(n.size());",
+          "    for (size_t i = 0; i < n.size(); i++) idx[i] = (int) i;",
+          "    std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return p[a] > p[b]; });",
+          "    int D = 0;",
+          "    for (int x : d) D = std::max(D, x);",
+          "    std::string slot(D + 1, '-');",
+          "    int total = 0;",
+          "    for (int i : idx) {",
+          "        for (int t = d[i]; t >= 1; t--) {",
+          "            if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "        }",
+          "    }",
+          "    return slot.substr(1) + \" \" + std::to_string(total);",
+          "}",
+          "",
+          "int main() {",
+          "    std::cout << schedule(\"abc\", {50, 40, 30}, {3, 1, 2}) << std::endl;",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The slot search runs from slot 1 upwards, so each job takes the EARLIEST free slot and blocks jobs with tighter deadlines; it must search from the deadline downwards",
+        "correct": true
+      },
+      {
+        "text": "The jobs must be sorted by deadline first",
+        "misconception": "sort-by-deadline",
+        "whyWrong": "Profit order is right; the slot choice is wrong."
+      },
+      {
+        "text": "The loop must start at d + 1",
+        "misconception": "deadline-ignored",
+        "whyWrong": "A job must finish by its deadline: slot d at the latest."
+      },
+      {
+        "text": "total must be added before the search",
+        "misconception": "concept-confusion",
+        "whyWrong": "Only scheduled jobs earn profit."
+      }
+    ],
+    "explanation": "Latest free slot ≤ deadline."
+  },
+  {
+    "id": "jsq-027",
+    "subconcepts": [
+      "sort-by-profit"
+    ],
+    "type": "fill_line",
+    "difficulty": "easy",
+    "stem": "Unit-time jobs are written name(profit, deadline). The greedy sorts by profit (highest first, ties keep input order) and puts each job in the LATEST free slot at or before its deadline, skipping it if none is free; the schedule prints slots 1..max deadline (- = empty) and the total. Python: which sort key makes the schedule for a(100, 2), b(19, 1), c(27, 2), d(25, 1), e(15, 3) print cae 142?",
+    "variants": {
+      "python": {
+        "code": [
+          "def schedule(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: /*__BLANK__*/)",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return ''.join(slot[1:]) + ' ' + str(total)",
+          "",
+          "",
+          "print(schedule([('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)]))"
+        ],
+        "lineTags": {
+          "7": "latest-free-slot"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "cae 142"
+    },
+    "options": [
+      {
+        "text": "minus the profit",
+        "correct": true,
+        "code": {
+          "python": "-j[1]"
+        }
+      },
+      {
+        "text": "the profit",
+        "misconception": "concept-confusion",
+        "whyWrong": "That puts the CHEAPEST job first.",
+        "code": {
+          "python": "j[1]"
+        }
+      },
+      {
+        "text": "the deadline",
+        "misconception": "sort-by-deadline",
+        "whyWrong": "Earliest deadline first ignores profit: bae 134.",
+        "code": {
+          "python": "j[2]"
+        }
+      },
+      {
+        "text": "the name",
+        "misconception": "deadline-ignored",
+        "whyWrong": "Alphabetical order has nothing to do with value.",
+        "code": {
+          "python": "j[0]"
+        }
+      }
+    ],
+    "explanation": "The greedy choice is the most profitable remaining job."
+  },
+  {
+    "id": "jsq-028",
+    "subconcepts": [
+      "latest-free-slot"
+    ],
+    "type": "fill_line",
+    "difficulty": "hard",
+    "stem": "Unit-time jobs are written name(profit, deadline). The greedy sorts by profit (highest first, ties keep input order) and puts each job in the LATEST free slot at or before its deadline, skipping it if none is free; the schedule prints slots 1..max deadline (- = empty) and the total. Which slot loop makes the program print cae 142 | bca 120 for a(100, 2), b(19, 1), c(27, 2), d(25, 1), e(15, 3) and a(50, 3), b(40, 1), c(30, 2)?",
+    "variants": {
+      "python": {
+        "code": [
+          "def schedule(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in /*__BLANK__*/:",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return ''.join(slot[1:]) + ' ' + str(total)",
+          "",
+          "",
+          "print(schedule([('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)]), schedule([('a', 50, 3), ('b', 40, 1), ('c', 30, 2)]), sep=' | ')"
+        ],
+        "lineTags": {
+          "10": "job-sequencing-result"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static String schedule(char[] n, int[] p, int[] d) {",
+          "        Integer[] idx = new Integer[n.length];",
+          "        for (int i = 0; i < n.length; i++) idx[i] = i;",
+          "        Arrays.sort(idx, (x, y) -> p[y] - p[x]);",
+          "        int D = 0;",
+          "        for (int x : d) D = Math.max(D, x);",
+          "        char[] slot = new char[D + 1];",
+          "        Arrays.fill(slot, '-');",
+          "        int total = 0;",
+          "        for (int i : idx) {",
+          "            for (/*__BLANK__*/) {",
+          "                if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "            }",
+          "        }",
+          "        return new String(slot, 1, D) + \" \" + total;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        System.out.println(schedule(new char[] {'a', 'b', 'c', 'd', 'e'}, new int[] {100, 19, 27, 25, 15}, new int[] {2, 1, 2, 1, 3}) + \" | \" + schedule(new char[] {'a', 'b', 'c'}, new int[] {50, 40, 30}, new int[] {3, 1, 2}));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "15": "job-sequencing-result"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "cae 142 | bca 120"
+    },
+    "options": [
+      {
+        "text": "t from d down to 1",
+        "correct": true,
+        "code": {
+          "python": "range(d, 0, -1)",
+          "java": "int t = d[i]; t >= 1; t--"
+        }
+      },
+      {
+        "text": "t from 1 up to d",
+        "misconception": "earliest-slot-used",
+        "whyWrong": "The earliest free slot blocks jobs with tight deadlines.",
+        "code": {
+          "python": "range(1, d + 1)",
+          "java": "int t = 1; t <= d[i]; t++"
+        }
+      },
+      {
+        "text": "t from d down to 0",
+        "misconception": "deadline-ignored",
+        "whyWrong": "Slot 0 does not exist as a time; a job placed there still adds its profit.",
+        "code": {
+          "python": "range(d, -1, -1)",
+          "java": "int t = d[i]; t >= 0; t--"
+        }
+      },
+      {
+        "text": "t from d − 1 down to 1",
+        "misconception": "deadline-ignored",
+        "whyWrong": "A job may run in the slot equal to its deadline.",
+        "code": {
+          "python": "range(d - 1, 0, -1)",
+          "java": "int t = d[i] - 1; t >= 1; t--"
+        }
+      }
+    ],
+    "explanation": "Slots d, d − 1, …, 1, latest first."
+  },
+  {
+    "id": "jsq-029",
+    "subconcepts": [
+      "latest-free-slot"
+    ],
+    "type": "fill_line",
+    "difficulty": "exam_plus",
+    "stem": "Unit-time jobs are written name(profit, deadline). The greedy sorts by profit (highest first, ties keep input order) and puts each job in the LATEST free slot at or before its deadline, skipping it if none is free; the schedule prints slots 1..max deadline (- = empty) and the total. How many slots are needed, so that p(50, 2), q(40, 2), r(30, 1), s(20, 3) and a(3, 5), b(2, 5) print qps 110 ---ba 5?",
+    "variants": {
+      "python": {
+        "code": [
+          "def schedule(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = /*__BLANK__*/",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return ''.join(slot[1:]) + ' ' + str(total)",
+          "",
+          "",
+          "print(schedule([('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)]), schedule([('a', 3, 5), ('b', 2, 5)]))"
+        ],
+        "lineTags": {
+          "10": "job-sequencing-result"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static String schedule(char[] n, int[] p, int[] d) {",
+          "        Integer[] idx = new Integer[n.length];",
+          "        for (int i = 0; i < n.length; i++) idx[i] = i;",
+          "        Arrays.sort(idx, (x, y) -> p[y] - p[x]);",
+          "        int D = /*__BLANK__*/;",
+          "        char[] slot = new char[D + 1];",
+          "        Arrays.fill(slot, '-');",
+          "        int total = 0;",
+          "        for (int i : idx) {",
+          "            for (int t = d[i]; t >= 1; t--) {",
+          "                if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "            }",
+          "        }",
+          "        return new String(slot, 1, D) + \" \" + total;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        System.out.println(schedule(new char[] {'p', 'q', 'r', 's'}, new int[] {50, 40, 30, 20}, new int[] {2, 2, 1, 3}) + \" \" + schedule(new char[] {'a', 'b'}, new int[] {3, 2}, new int[] {5, 5}));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "14": "job-sequencing-result"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "qps 110 ---ba 5"
+    },
+    "options": [
+      {
+        "text": "the largest deadline",
+        "correct": true,
+        "code": {
+          "python": "max(j[2] for j in jobs)",
+          "java": "Arrays.stream(d).max().getAsInt()"
+        }
+      },
+      {
+        "text": "the number of jobs",
+        "misconception": "deadline-ignored",
+        "whyWrong": "A deadline can exceed the job count (5 > 2), and extra slots print as -.",
+        "code": {
+          "python": "len(jobs)",
+          "java": "n.length"
+        }
+      },
+      {
+        "text": "the smallest deadline",
+        "misconception": "deadline-ignored",
+        "whyWrong": "Jobs with later deadlines would index past the array.",
+        "code": {
+          "python": "min(j[2] for j in jobs)",
+          "java": "Arrays.stream(d).min().getAsInt()"
+        }
+      },
+      {
+        "text": "the largest deadline minus one",
+        "misconception": "deadline-ignored",
+        "whyWrong": "Slot D itself would be missing.",
+        "code": {
+          "python": "max(j[2] for j in jobs) - 1",
+          "java": "Arrays.stream(d).max().getAsInt() - 1"
+        }
+      }
+    ],
+    "explanation": "Slots 1..max deadline cover every useful time."
+  },
+  {
+    "id": "jsq-030",
+    "subconcepts": [
+      "job-sequencing-result"
+    ],
+    "type": "compute",
+    "difficulty": "easy",
+    "stem": "Python: what does f(jobs) return? (jobs are (name, profit, deadline); f is the latest-slot greedy.)",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return total"
+        ],
+        "lineTags": {
+          "10": "job-sequencing-result"
+        },
+        "verifyCode": [
+          "def f(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return total",
+          "",
+          "",
+          "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+          "    print(f(jobs))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The largest total profit of any set of jobs that can all meet their deadlines",
+        "correct": true,
+        "code": {
+          "python": [
+            "import itertools",
+            "",
+            "",
+            "def feasible(js):",
+            "    js = sorted(js, key=lambda j: j[2])",
+            "    return all(j[2] >= i + 1 for i, j in enumerate(js))",
+            "",
+            "",
+            "def best(jobs):",
+            "    b = 0",
+            "    for r in range(len(jobs) + 1):",
+            "        for c in itertools.combinations(jobs, r):",
+            "            if feasible(c):",
+            "                b = max(b, sum(j[1] for j in c))",
+            "    return b",
+            "",
+            "",
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    print(best(jobs))"
+          ]
+        }
+      },
+      {
+        "text": "The sum of all profits",
+        "misconception": "deadline-ignored",
+        "whyWrong": "Jobs that find no free slot earn nothing.",
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    print(sum(j[1] for j in jobs))"
+          ]
+        }
+      },
+      {
+        "text": "The sum of the D largest profits, D = largest deadline",
+        "misconception": "deadline-ignored",
+        "whyWrong": "The top D jobs may not fit: several can share a short deadline.",
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    D = max(j[2] for j in jobs)",
+            "    print(sum(sorted((j[1] for j in jobs), reverse=True)[:D]))"
+          ]
+        }
+      },
+      {
+        "text": "The best profit when taking jobs in deadline order",
+        "misconception": "sort-by-deadline",
+        "whyWrong": "f sorts by profit, which is what makes it optimal.",
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    slot, tot = set(), 0",
+            "    for n, p, d in sorted(jobs, key=lambda j: j[2]):",
+            "        for t in range(d, 0, -1):",
+            "            if t not in slot:",
+            "                slot.add(t)",
+            "                tot += p",
+            "                break",
+            "    print(tot)"
+          ]
+        }
+      }
+    ],
+    "explanation": "The profit-first, latest-slot greedy is optimal for unit jobs."
+  },
+  {
+    "id": "jsq-031",
+    "subconcepts": [
+      "job-sequencing-result"
+    ],
+    "type": "compute",
+    "difficulty": "medium",
+    "stem": "Python: what does f(jobs) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return sum(1 for x in slot[1:] if x != '-')"
+        ],
+        "lineTags": {
+          "9": "latest-free-slot"
+        },
+        "verifyCode": [
+          "def f(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return sum(1 for x in slot[1:] if x != '-')",
+          "",
+          "",
+          "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+          "    print(f(jobs))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The number of jobs the greedy schedules",
+        "correct": true,
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    used = set()",
+            "    for n, p, d in sorted(jobs, key=lambda j: -j[1]):",
+            "        t = d",
+            "        while t >= 1 and t in used:",
+            "            t -= 1",
+            "        if t >= 1:",
+            "            used.add(t)",
+            "    print(len(used))"
+          ]
+        }
+      },
+      {
+        "text": "The number of distinct deadlines",
+        "misconception": "deadline-ignored",
+        "whyWrong": "Several jobs can share a deadline if earlier slots are free: a(9, 3), b(8, 3), c(7, 3) all fit.",
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    print(len({j[2] for j in jobs}))"
+          ]
+        }
+      },
+      {
+        "text": "The largest deadline",
+        "misconception": "deadline-ignored",
+        "whyWrong": "Some slots may stay empty.",
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    print(max(j[2] for j in jobs))"
+          ]
+        }
+      },
+      {
+        "text": "The number of jobs",
+        "misconception": "deadline-ignored",
+        "whyWrong": "Jobs without a free slot are skipped.",
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    print(len(jobs))"
+          ]
+        }
+      }
+    ],
+    "explanation": "Count the filled slots."
+  },
+  {
+    "id": "jsq-032",
+    "subconcepts": [
+      "latest-free-slot",
+      "job-sequencing-result"
+    ],
+    "type": "compute",
+    "difficulty": "hard",
+    "stem": "Python: what does f(jobs) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return [x for x in slot[1:] if x != '-']"
+        ],
+        "lineTags": {
+          "9": "latest-free-slot"
+        },
+        "verifyCode": [
+          "def f(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return [x for x in slot[1:] if x != '-']",
+          "",
+          "",
+          "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+          "    print(f(jobs))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The names of the scheduled jobs in time (slot) order",
+        "correct": true,
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    at = {}",
+            "    for n, p, d in sorted(jobs, key=lambda j: -j[1]):",
+            "        t = d",
+            "        while t >= 1 and t in at:",
+            "            t -= 1",
+            "        if t >= 1:",
+            "            at[t] = n",
+            "    print([at[t] for t in sorted(at)])"
+          ]
+        }
+      },
+      {
+        "text": "The scheduled names in profit order",
+        "misconception": "concept-confusion",
+        "whyWrong": "The list is read from the slot array, slot 1 first.",
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    at = {}",
+            "    order = []",
+            "    for n, p, d in sorted(jobs, key=lambda j: -j[1]):",
+            "        t = d",
+            "        while t >= 1 and t in at:",
+            "            t -= 1",
+            "        if t >= 1:",
+            "            at[t] = n",
+            "            order.append(n)",
+            "    print(order)"
+          ]
+        }
+      },
+      {
+        "text": "All names in profit order",
+        "misconception": "deadline-ignored",
+        "whyWrong": "Skipped jobs are not in any slot.",
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    print([j[0] for j in sorted(jobs, key=lambda j: -j[1])])"
+          ]
+        }
+      },
+      {
+        "text": "The scheduled names in alphabetical order",
+        "misconception": "concept-confusion",
+        "whyWrong": "Order comes from the slots, not the names.",
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    at = set()",
+            "    names = []",
+            "    for n, p, d in sorted(jobs, key=lambda j: -j[1]):",
+            "        t = d",
+            "        while t >= 1 and t in at:",
+            "            t -= 1",
+            "        if t >= 1:",
+            "            at.add(t)",
+            "            names.append(n)",
+            "    print(sorted(names))"
+          ]
+        }
+      }
+    ],
+    "explanation": "Reading the slots left to right gives the run order."
+  },
+  {
+    "id": "jsq-033",
+    "subconcepts": [
+      "job-sequencing-result"
+    ],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "Python: what does f(jobs) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return sum(j[1] for j in jobs) - total"
+        ],
+        "lineTags": {
+          "10": "job-sequencing-result"
+        },
+        "verifyCode": [
+          "def f(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return sum(j[1] for j in jobs) - total",
+          "",
+          "",
+          "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+          "    print(f(jobs))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The total profit of the jobs that cannot be scheduled in an optimal plan",
+        "correct": true,
+        "code": {
+          "python": [
+            "import itertools",
+            "",
+            "",
+            "def feasible(js):",
+            "    js = sorted(js, key=lambda j: j[2])",
+            "    return all(j[2] >= i + 1 for i, j in enumerate(js))",
+            "",
+            "",
+            "def best(jobs):",
+            "    b = 0",
+            "    for r in range(len(jobs) + 1):",
+            "        for c in itertools.combinations(jobs, r):",
+            "            if feasible(c):",
+            "                b = max(b, sum(j[1] for j in c))",
+            "    return b",
+            "",
+            "",
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    print(sum(j[1] for j in jobs) - best(jobs))"
+          ]
+        }
+      },
+      {
+        "text": "The number of skipped jobs",
+        "misconception": "deadline-ignored",
+        "whyWrong": "It sums profits, not jobs.",
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    used = set()",
+            "    for n, p, d in sorted(jobs, key=lambda j: -j[1]):",
+            "        t = d",
+            "        while t >= 1 and t in used:",
+            "            t -= 1",
+            "        if t >= 1:",
+            "            used.add(t)",
+            "    print(len(jobs) - len(used))"
+          ]
+        }
+      },
+      {
+        "text": "The smallest profit",
+        "misconception": "deadline-ignored",
+        "whyWrong": "Several jobs may be skipped, or none.",
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    print(min(j[1] for j in jobs))"
+          ]
+        }
+      },
+      {
+        "text": "Always 0",
+        "misconception": "deadline-ignored",
+        "whyWrong": "Jobs sharing a short deadline cannot all run.",
+        "code": {
+          "python": [
+            "for jobs in [[('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)], [('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], [('p', 50, 2), ('q', 40, 2), ('r', 30, 1), ('s', 20, 3)], [('a', 10, 1), ('b', 10, 1), ('c', 5, 2)], [('a', 50, 3), ('b', 40, 1), ('c', 30, 2)], [('a', 9, 3), ('b', 8, 3), ('c', 7, 3)], [('a', 5, 2), ('b', 4, 4)]]:",
+            "    print(0)"
+          ]
+        }
+      }
+    ],
+    "explanation": "Total minus scheduled profit is the profit lost."
+  },
+  {
+    "id": "jsq-034",
+    "subconcepts": [
+      "job-sequencing-result"
+    ],
+    "type": "logic_flow",
+    "difficulty": "easy",
+    "stem": "Unit-time jobs are written name(profit, deadline). The greedy sorts by profit (highest first, ties keep input order) and puts each job in the LATEST free slot at or before its deadline, skipping it if none is free; the schedule prints slots 1..max deadline (- = empty) and the total. Jobs: a(10, 1), b(10, 1), c(5, 2). What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "def schedule(jobs):",
+          "    jobs = sorted(jobs, key=lambda j: -j[1])",
+          "    D = max(j[2] for j in jobs)",
+          "    slot = ['-'] * (D + 1)",
+          "    total = 0",
+          "    for name, p, d in jobs:",
+          "        for t in range(d, 0, -1):",
+          "            if slot[t] == '-':",
+          "                slot[t] = name",
+          "                total += p",
+          "                break",
+          "    return ''.join(slot[1:]) + ' ' + str(total)",
+          "",
+          "",
+          "print(schedule([('a', 10, 1), ('b', 10, 1), ('c', 5, 2)]))"
+        ],
+        "lineTags": {
+          "7": "latest-free-slot"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static String schedule(char[] n, int[] p, int[] d) {",
+          "        Integer[] idx = new Integer[n.length];",
+          "        for (int i = 0; i < n.length; i++) idx[i] = i;",
+          "        Arrays.sort(idx, (x, y) -> p[y] - p[x]);",
+          "        int D = 0;",
+          "        for (int x : d) D = Math.max(D, x);",
+          "        char[] slot = new char[D + 1];",
+          "        Arrays.fill(slot, '-');",
+          "        int total = 0;",
+          "        for (int i : idx) {",
+          "            for (int t = d[i]; t >= 1; t--) {",
+          "                if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "            }",
+          "        }",
+          "        return new String(slot, 1, D) + \" \" + total;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        System.out.println(schedule(new char[] {'a', 'b', 'c'}, new int[] {10, 10, 5}, new int[] {1, 1, 2}));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "14": "latest-free-slot"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <algorithm>",
+          "#include <iostream>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "std::string schedule(const std::string& n, const std::vector<int>& p, const std::vector<int>& d) {",
+          "    std::vector<int> idx(n.size());",
+          "    for (size_t i = 0; i < n.size(); i++) idx[i] = (int) i;",
+          "    std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return p[a] > p[b]; });",
+          "    int D = 0;",
+          "    for (int x : d) D = std::max(D, x);",
+          "    std::string slot(D + 1, '-');",
+          "    int total = 0;",
+          "    for (int i : idx) {",
+          "        for (int t = d[i]; t >= 1; t--) {",
+          "            if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; break; }",
+          "        }",
+          "    }",
+          "    return slot.substr(1) + \" \" + std::to_string(total);",
+          "}",
+          "",
+          "int main() {",
+          "    std::cout << schedule(\"abc\", {10, 10, 5}, {1, 1, 2}) << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "15": "latest-free-slot"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "ac 15",
+        "correct": true
+      },
+      {
+        "text": "bc 15",
+        "misconception": "concept-confusion",
+        "whyWrong": "Equal profits keep input order, so a is placed first and b finds slot 1 taken."
+      },
+      {
+        "text": "ab 20",
+        "misconception": "deadline-ignored",
+        "whyWrong": "a and b both have deadline 1; only one fits."
+      },
+      {
+        "text": "a- 10",
+        "misconception": "deadline-ignored",
+        "whyWrong": "c (deadline 2) fits in slot 2."
+      }
+    ],
+    "explanation": "a → 1, b is skipped, c → 2: ac 15."
+  },
+  {
+    "id": "jsq-037",
+    "subconcepts": [
+      "job-sequencing-result"
+    ],
+    "type": "logic_flow",
+    "difficulty": "exam_plus",
+    "stem": "Unit-time jobs are written name(profit, deadline). The greedy sorts by profit (highest first, ties keep input order) and puts each job in the LATEST free slot at or before its deadline, skipping it if none is free; the schedule prints slots 1..max deadline (- = empty) and the total. Jobs: a(100, 2), b(19, 1), c(27, 2), d(25, 1), e(15, 3). The program prints the skipped jobs (in the order they were tried) and the total. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "jobs = sorted([('a', 100, 2), ('b', 19, 1), ('c', 27, 2), ('d', 25, 1), ('e', 15, 3)], key=lambda j: -j[1])",
+          "slot = ['-'] * 4",
+          "skipped, total = [], 0",
+          "for name, p, d in jobs:",
+          "    for t in range(d, 0, -1):",
+          "        if slot[t] == '-':",
+          "            slot[t] = name",
+          "            total += p",
+          "            break",
+          "    else:",
+          "        skipped.append(name)",
+          "print(*skipped, '|', total)"
+        ],
+        "lineTags": {
+          "5": "latest-free-slot"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    // jobs already in profit order",
+          "",
+          "    public static void main(String[] args) {",
+          "        char[] n = {'a', 'c', 'd', 'b', 'e'};",
+          "        int[] p = {100, 27, 25, 19, 15};",
+          "        int[] d = {2, 2, 1, 1, 3};",
+          "        char[] slot = {'-', '-', '-', '-'};",
+          "        StringBuilder sk = new StringBuilder();",
+          "        int total = 0;",
+          "        for (int i = 0; i < 5; i++) {",
+          "            boolean placed = false;",
+          "            for (int t = d[i]; t >= 1; t--) {",
+          "                if (slot[t] == '-') { slot[t] = n[i]; total += p[i]; placed = true; break; }",
+          "            }",
+          "            if (!placed) sk.append(n[i]).append(\" \");",
+          "        }",
+          "        System.out.println(sk + \"| \" + total);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "15": "latest-free-slot"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "d b | 142",
+        "correct": true
+      },
+      {
+        "text": "b d | 142",
+        "misconception": "concept-confusion",
+        "whyWrong": "Jobs are tried in profit order: d (25) before b (19)."
+      },
+      {
+        "text": "d | 161",
+        "misconception": "deadline-ignored",
+        "whyWrong": "b's deadline is 1 and slot 1 is taken by c."
+      },
+      {
+        "text": "e | 171",
+        "misconception": "deadline-ignored",
+        "whyWrong": "e has deadline 3 and slot 3 is free; d and b compete for slot 1."
+      }
+    ],
+    "explanation": "c fills slot 1 before d and b arrive: d b | 142."
+  },
+  {
+    "id": "jsq-038",
+    "subconcepts": [
+      "sort-by-profit",
+      "latest-free-slot"
+    ],
+    "type": "complexity",
+    "difficulty": "easy",
+    "stem": "Time of the simple job-sequencing greedy for n jobs with largest deadline D?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "O(n log n) to sort plus O(n·D) for the slot scans in the worst case",
+        "correct": true
+      },
+      {
+        "text": "O(n)",
+        "misconception": "concept-confusion",
+        "whyWrong": "Sorting alone costs O(n log n)."
+      },
+      {
+        "text": "O(n log n) in total",
+        "misconception": "concept-confusion",
+        "whyWrong": "Each job may scan up to D slots."
+      },
+      {
+        "text": "O(2^n)",
+        "misconception": "concept-confusion",
+        "whyWrong": "That is trying every subset; the greedy avoids it."
+      }
+    ],
+    "explanation": "With a disjoint-set structure for 'latest free slot', the scans drop to almost O(1) each."
+  },
+  {
+    "id": "jsq-039",
+    "subconcepts": [
+      "latest-free-slot"
+    ],
+    "type": "complexity",
+    "difficulty": "hard",
+    "stem": "How can the latest free slot at or before d be found faster than scanning slots one by one?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "Keep a disjoint-set (union-find) over slots where find(d) returns the latest free slot; after using slot t, union t with t − 1. Each lookup is nearly O(1), so the whole run is dominated by the O(n log n) sort",
+        "correct": true
+      },
+      {
+        "text": "Use binary search on the slot array",
+        "misconception": "concept-confusion",
+        "whyWrong": "Free slots are not sorted by any key that binary search could use."
+      },
+      {
+        "text": "Sort the jobs by deadline instead",
+        "misconception": "sort-by-deadline",
+        "whyWrong": "That changes the greedy and breaks optimality."
+      },
+      {
+        "text": "It cannot; O(n·D) is necessary",
+        "misconception": "concept-confusion",
+        "whyWrong": "Union-find avoids the repeated scans."
+      }
+    ],
+    "explanation": "A classic union-find application."
+  },
+  {
+    "id": "jsq-040",
+    "subconcepts": [
+      "latest-free-slot"
+    ],
+    "type": "complexity",
+    "difficulty": "exam_plus",
+    "stem": "n jobs all have deadline n and are already in profit order. With slot scanning from the deadline down, how many slot checks are made in total?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "1 + 2 + … + n = n(n + 1)/2: the i-th job checks slots n, n − 1, … until it finds slot n − i + 1 free",
+        "correct": true
+      },
+      {
+        "text": "n: one check per job",
+        "misconception": "concept-confusion",
+        "whyWrong": "Later jobs must step past the slots already taken."
+      },
+      {
+        "text": "n²",
+        "misconception": "concept-confusion",
+        "whyWrong": "Job i checks i slots, not n."
+      },
+      {
+        "text": "n log n",
+        "misconception": "concept-confusion",
+        "whyWrong": "The scan is linear per job."
+      }
+    ],
+    "explanation": "This is the O(n·D) worst case."
+  },
+  {
+    "id": "jsq-041",
+    "subconcepts": [
+      "latest-free-slot",
+      "sort-by-profit"
+    ],
+    "type": "concept",
+    "difficulty": "exam_plus",
+    "stem": "Why does the greedy place each job in the LATEST free slot before its deadline?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "Using the latest possible slot leaves the earlier slots free for jobs with tighter deadlines that come later in profit order; taking the earliest slot can block them and lose profit",
+        "correct": true
+      },
+      {
+        "text": "Later slots earn more profit",
+        "misconception": "deadline-ignored",
+        "whyWrong": "Profit does not depend on the slot."
+      },
+      {
+        "text": "It makes the schedule shorter",
+        "misconception": "earliest-slot-used",
+        "whyWrong": "Slot choice does not change the number of slots."
+      },
+      {
+        "text": "It is only a tie-breaking rule with no effect",
+        "misconception": "earliest-slot-used",
+        "whyWrong": "With a(50, 3), b(40, 1), c(30, 2) earliest-slot loses b."
+      }
+    ],
+    "explanation": "Exchange argument: any optimal schedule can be rearranged to match the greedy."
+  }
+]

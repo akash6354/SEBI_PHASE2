@@ -1,0 +1,176 @@
+[
+ {
+  "id": "jsq-035",
+  "subconcepts": [
+   "latest-free-slot"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "Unit-time jobs are written name(profit, deadline). The greedy sorts by profit (highest first, ties keep input order) and puts each job in the LATEST free slot at or before its deadline, skipping it if none is free. Here a union-find array finds the latest free slot: find(d) follows par[] down to a free slot (0 means none), and a used slot t points to t − 1. Jobs (already in profit order in the Java version): a(20, 2), b(15, 2), c(10, 1), d(5, 3), e(1, 3). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def find(par, t):",
+     "    while par[t] != t:",
+     "        par[t] = par[par[t]]",
+     "        t = par[t]",
+     "    return t",
+     "",
+     "",
+     "def run(jobs):",
+     "    D = max(d for _, _, d in jobs)",
+     "    par = list(range(D + 1))",
+     "    slot = ['-'] * (D + 1)",
+     "    total = 0",
+     "    for name, p, d in sorted(jobs, key=lambda j: -j[1]):",
+     "        t = find(par, d)",
+     "        if t > 0:",
+     "            slot[t] = name",
+     "            total += p",
+     "            par[t] = t - 1",
+     "    return ''.join(slot[1:]), total",
+     "",
+     "",
+     "s, tot = run([('a', 20, 2), ('b', 15, 2), ('c', 10, 1), ('d', 5, 3), ('e', 1, 3)])",
+     "print(s, tot)"
+    ],
+    "lineTags": {
+     "18": "latest-free-slot"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int find(int[] par, int t) {",
+     "        while (par[t] != t) { par[t] = par[par[t]]; t = par[t]; }",
+     "        return t;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        char[] n = {'a', 'b', 'c', 'd', 'e'};",
+     "        int[] p = {20, 15, 10, 5, 1};",
+     "        int[] d = {2, 2, 1, 3, 3};",
+     "        int D = 3;",
+     "        int[] par = new int[D + 1];",
+     "        for (int i = 0; i <= D; i++) par[i] = i;",
+     "        char[] slot = {'-', '-', '-', '-'};",
+     "        int total = 0;",
+     "        for (int i = 0; i < n.length; i++) {",
+     "            int t = find(par, d[i]);",
+     "            if (t > 0) { slot[t] = n[i]; total += p[i]; par[t] = t - 1; }",
+     "        }",
+     "        System.out.println(new String(slot, 1, D) + \" \" + total);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "20": "latest-free-slot"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "bad 40",
+    "correct": true
+   },
+   {
+    "text": "abd 40",
+    "misconception": "earliest-slot-used",
+    "whyWrong": "find(d) returns the LATEST free slot ≤ d: a takes 2, so b takes 1."
+   },
+   {
+    "text": "bac 45",
+    "misconception": "deadline-ignored",
+    "whyWrong": "c's find(1) reaches 0 once slot 1 is used, so c is skipped."
+   },
+   {
+    "text": "bae 36",
+    "misconception": "concept-confusion",
+    "whyWrong": "d (5) comes before e (1) in profit order and takes slot 3."
+   }
+  ],
+  "explanation": "Same result as scanning slots, faster: a → 2, b → 1, c skipped, d → 3, e skipped: bad 40."
+ },
+ {
+  "id": "jsq-036",
+  "subconcepts": [
+   "latest-free-slot",
+   "job-sequencing-result"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "Unit-time jobs are written name(profit, deadline). The greedy sorts by profit (highest first, ties keep input order) and puts each job in the LATEST free slot at or before its deadline, skipping it if none is free. Jobs a(3, 5) and b(2, 5); the deadlines exceed the number of jobs. The program records the used slots in a map and prints slot:job for slots 1..5, then the total. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "jobs = [('a', 3, 5), ('b', 2, 5)]",
+     "used = {}",
+     "for name, p, d in sorted(jobs, key=lambda j: -j[1]):",
+     "    t = d",
+     "    while t > 0 and t in used:",
+     "        t -= 1",
+     "    if t > 0:",
+     "        used[t] = (name, p)",
+     "D = max(d for _, _, d in jobs)",
+     "print(*[f\"{t}:{used[t][0] if t in used else '-'}\" for t in range(1, D + 1)], '|', sum(v[1] for v in used.values()))"
+    ],
+    "lineTags": {
+     "5": "latest-free-slot"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        char[] n = {'a', 'b'};",
+     "        int[] p = {3, 2};",
+     "        int[] d = {5, 5};",
+     "        Map<Integer, Integer> used = new HashMap<>();",
+     "        for (int i = 0; i < n.length; i++) {",
+     "            int t = d[i];",
+     "            while (t > 0 && used.containsKey(t)) t--;",
+     "            if (t > 0) used.put(t, i);",
+     "        }",
+     "        StringBuilder o = new StringBuilder();",
+     "        int total = 0;",
+     "        for (int t = 1; t <= 5; t++) {",
+     "            o.append(t).append(\":\").append(used.containsKey(t) ? String.valueOf(n[used.get(t)]) : \"-\").append(\" \");",
+     "            if (used.containsKey(t)) total += p[used.get(t)];",
+     "        }",
+     "        System.out.println(o + \"| \" + total);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "latest-free-slot"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1:- 2:- 3:- 4:b 5:a | 5",
+    "correct": true
+   },
+   {
+    "text": "1:a 2:b 3:- 4:- 5:- | 5",
+    "misconception": "earliest-slot-used",
+    "whyWrong": "Each job takes the LATEST free slot ≤ 5, not the first one."
+   },
+   {
+    "text": "1:- 2:- 3:- 4:a 5:b | 5",
+    "misconception": "concept-confusion",
+    "whyWrong": "a has the higher profit, so it is placed first, in slot 5."
+   },
+   {
+    "text": "1:b 2:a 3:- 4:- 5:- | 5",
+    "misconception": "earliest-slot-used",
+    "whyWrong": "The slots are filled from the deadline downwards."
+   }
+  ],
+  "explanation": "a → 5, b → 4, slots 1–3 empty: the total is 5."
+ }
+]
