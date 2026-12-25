@@ -1,0 +1,298 @@
+[
+ {
+  "id": "qap-037",
+  "subconcepts": [
+   "bfs-queue"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "BFS from 0 on the graph 0 → 1, 2; 1 → 3; 2 → 3, 4; 3 → 5 (neighbours in that order, a node is queued only once). The program prints the visiting order. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "adj = {0: [1, 2], 1: [3], 2: [3, 4], 3: [5], 4: [], 5: []}",
+     "seen, q, order = {0}, deque([0]), []",
+     "while q:",
+     "    v = q.popleft()",
+     "    order.append(v)",
+     "    for w in adj[v]:",
+     "        if w not in seen:",
+     "            seen.add(w)",
+     "            q.append(w)",
+     "print(*order)"
+    ],
+    "lineTags": {
+     "11": "bfs-queue"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int[][] adj = {{1, 2}, {3}, {3, 4}, {5}, {}, {}};",
+     "        boolean[] seen = new boolean[6];",
+     "        Deque<Integer> q = new ArrayDeque<>();",
+     "        q.add(0);",
+     "        seen[0] = true;",
+     "        StringBuilder o = new StringBuilder();",
+     "        while (!q.isEmpty()) {",
+     "            int v = q.poll();",
+     "            o.append(o.length() > 0 ? \" \" : \"\").append(v);",
+     "            for (int w : adj[v]) if (!seen[w]) { seen[w] = true; q.add(w); }",
+     "        }",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "14": "bfs-queue"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "0 1 2 3 4 5",
+    "correct": true
+   },
+   {
+    "text": "0 1 3 5 2 4",
+    "misconception": "bfs-stack-confused",
+    "whyWrong": "That is depth-first; a queue visits level by level."
+   },
+   {
+    "text": "0 1 2 3 3 4 5",
+    "misconception": "bfs-stack-confused",
+    "whyWrong": "seen stops 3 from being queued twice."
+   },
+   {
+    "text": "0 2 1 4 3 5",
+    "misconception": "bfs-stack-confused",
+    "whyWrong": "Neighbours are queued in the given order: 1 before 2."
+   }
+  ],
+  "explanation": "Level by level: 0 | 1 2 | 3 4 | 5."
+ },
+ {
+  "id": "qap-038",
+  "subconcepts": [
+   "round-robin"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Round robin with quantum 2: jobs A (3 units), B (1), C (4) wait in a queue; each runs up to 2 units and, if unfinished, goes to the back. The program prints each job with its finishing time, in finishing order. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "q = deque([('A', 3), ('B', 1), ('C', 4)])",
+     "t, done = 0, []",
+     "while q:",
+     "    name, rem = q.popleft()",
+     "    run = min(2, rem)",
+     "    t += run",
+     "    if rem - run:",
+     "        q.append((name, rem - run))",
+     "    else:",
+     "        done.append(f'{name}{t}')",
+     "print(*done)"
+    ],
+    "lineTags": {
+     "7": "round-robin"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Deque<Object[]> q = new ArrayDeque<>();",
+     "        q.add(new Object[] {\"A\", 3});",
+     "        q.add(new Object[] {\"B\", 1});",
+     "        q.add(new Object[] {\"C\", 4});",
+     "        int t = 0;",
+     "        StringBuilder o = new StringBuilder();",
+     "        while (!q.isEmpty()) {",
+     "            Object[] j = q.poll();",
+     "            int rem = (Integer) j[1], run = Math.min(2, rem);",
+     "            t += run;",
+     "            if (rem - run > 0) q.add(new Object[] {j[0], rem - run});",
+     "            else o.append(o.length() > 0 ? \" \" : \"\").append(j[0]).append(t);",
+     "        }",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "round-robin"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "B3 A6 C8",
+    "correct": true
+   },
+   {
+    "text": "A3 B4 C8",
+    "misconception": "rr-as-fcfs",
+    "whyWrong": "That is first-come-first-served; round robin interrupts A after 2 units."
+   },
+   {
+    "text": "B3 C7 A8",
+    "misconception": "rr-quantum-overrun",
+    "whyWrong": "A needs only 1 more unit after its first turn."
+   },
+   {
+    "text": "B2 A5 C8",
+    "misconception": "rr-timeline-miscount",
+    "whyWrong": "B starts at time 2, after A's first turn, and runs 1 unit: it ends at 3."
+   }
+  ],
+  "explanation": "A runs 0–2, B 2–3 (done), C 3–5, A 5–6 (done), C 6–8 (done): B3 A6 C8."
+ },
+ {
+  "id": "qap-039",
+  "subconcepts": [
+   "buffer-producer-consumer"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "A producer/consumer buffer is a queue: +k produces k, - consumes the oldest item. Operations: +1 +2 - +3 - +4 - -. The program prints the consumed items and the items left. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "q = deque()",
+     "out = []",
+     "for op in ['+1', '+2', '-', '+3', '-', '+4', '-', '-']:",
+     "    if op[0] == '+':",
+     "        q.append(int(op[1:]))",
+     "    else:",
+     "        out.append(q.popleft())",
+     "print(*out, '|', len(q))"
+    ],
+    "lineTags": {
+     "9": "buffer-producer-consumer"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Deque<Integer> q = new ArrayDeque<>();",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (String op : new String[] {\"+1\", \"+2\", \"-\", \"+3\", \"-\", \"+4\", \"-\", \"-\"}) {",
+     "            if (op.charAt(0) == '+') q.add(Integer.parseInt(op.substring(1)));",
+     "            else o.append(q.poll()).append(\" \");",
+     "        }",
+     "        System.out.println(o + \"| \" + q.size());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "buffer-producer-consumer"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 3 4 | 0",
+    "correct": true
+   },
+   {
+    "text": "2 3 4 1 | 0",
+    "misconception": "bfs-stack-confused",
+    "whyWrong": "A queue releases the OLDEST item first."
+   },
+   {
+    "text": "1 2 3 | 1",
+    "misconception": "buffer-overflow-ignored",
+    "whyWrong": "There are four consumes."
+   },
+   {
+    "text": "1 3 2 4 | 0",
+    "misconception": "bfs-stack-confused",
+    "whyWrong": "Items leave in the order they arrived."
+   }
+  ],
+  "explanation": "FIFO: 1 2 3 4, buffer empty at the end."
+ },
+ {
+  "id": "qap-040",
+  "subconcepts": [
+   "josephus"
+  ],
+  "type": "trace",
+  "difficulty": "hard",
+  "stem": "Josephus with a queue: people 1 … 5; repeatedly move the front person to the back once, then remove the new front. The program prints the removal order and the survivor. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "from collections import deque",
+     "",
+     "q = deque(range(1, 6))",
+     "out = []",
+     "while len(q) > 1:",
+     "    q.rotate(-1)",
+     "    out.append(q.popleft())",
+     "print(*out, '|', q[0])"
+    ],
+    "lineTags": {
+     "6": "josephus"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        Deque<Integer> q = new ArrayDeque<>();",
+     "        for (int i = 1; i <= 5; i++) q.add(i);",
+     "        StringBuilder o = new StringBuilder();",
+     "        while (q.size() > 1) {",
+     "            q.add(q.poll());",
+     "            o.append(q.poll()).append(\" \");",
+     "        }",
+     "        System.out.println(o + \"| \" + q.peek());",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "josephus"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 4 1 5 | 3",
+    "correct": true
+   },
+   {
+    "text": "1 3 5 4 | 2",
+    "misconception": "josephus-rotate-short",
+    "whyWrong": "One person is skipped (moved to the back) BEFORE each removal."
+   },
+   {
+    "text": "2 4 1 3 | 5",
+    "misconception": "josephus-offby-one",
+    "whyWrong": "After 4 leaves, 5 is skipped and 1 removed; then 3 is skipped and 5 removed."
+   },
+   {
+    "text": "2 4 | 1",
+    "misconception": "josephus-offby-one",
+    "whyWrong": "It continues until one person remains."
+   }
+  ],
+  "explanation": "Every second person leaves: 2 4 1 5, survivor 3."
+ }
+]

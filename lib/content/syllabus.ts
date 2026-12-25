@@ -49,6 +49,7 @@ export function loadSyllabus(dir = path.join(CONTENT_DIR, "syllabus")): Syllabus
         subconcepts: n.subconcepts,
         applicableQuestionTypes: (isLeaf ? (n.types ?? file.defaults.types ?? []) : []) as QuestionType[],
         applicableLanguages: (n.applicableLanguages ?? file.defaults.applicableLanguages ?? []) as Lang[],
+        balanceLanguages: (n.balanceLanguages ?? []) as Lang[],
         recommendedOrder: n.order ?? 0,
         keyPoints: n.keyPoints,
         description: n.description ?? "",

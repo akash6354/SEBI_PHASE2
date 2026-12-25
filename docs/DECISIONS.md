@@ -117,3 +117,10 @@ Twice during long `content:verify` runs on Windows, writing `content/verificatio
 
 ### D-036 Fill-the-line options are inserted literally
 `content:verify` built each fill-the-line program with `code.replace(placeholder, snippet)`. In JavaScript a string replacement treats `$'`, `$&`, `$$` … in the snippet as substitution patterns, so an option such as `p + '$' + t` was corrupted (a syntax error) and `p + "$$" + t` silently became `p + "$" + t`. The verifier now uses a replacement function, which inserts the snippet exactly; a unit test covers options containing `$` patterns. No served row was affected: the corrupted rows were rejected, not passed.
+
+### D-037 Language-specific topics balance only their own languages
+D-019 balances languages on language-NEUTRAL topics and keeps language-specific ones "in their own language(s)", but `content:stats` still flagged six such leaves as "languages behind" because a few comparison questions in other languages made them look multi-language. Padding them with dozens of artificial questions in a language where the idea does not exist would not help the learner. A syllabus node may now list `balanceLanguages`: the languages the topic is really about. Only those are compared by the balance check; other languages may still appear (for comparison) and `applicableLanguages` still governs which variants are allowed. Set for:
+- `oop.encap.python-conventions` → python (underscore, name mangling, @property are Python features).
+- `oop.inherit.mro-super` → python (C3 MRO and cooperative super; Java's super is the contrast).
+- `oop.poly.overloading` → cpp, java (Python has no overloading; that is the contrast).
+- `lang.errors.compile-vs-runtime`, `lang.errors.common-runtime`, `lang.errors.exception-flow` → java, python. C++ out-of-bounds, null and similar faults are undefined behaviour, which verification rejects by design (UB-sanitised C++ runs), and C++ has no `finally` or try/else; the C++ questions that are well defined stay.

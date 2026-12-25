@@ -135,7 +135,10 @@ export async function contentStats(syl: Syllabus) {
     // Language balance (D-019, D-023): a node whose code questions use two or more languages is language-neutral, so
     // every language should reach at least half of the best-covered one. Single-language nodes are exempt.
     // Only the languages the syllabus marks as applicable to this topic (e.g. no C for OOP) are expected.
-    const expected = AUTHORED_LANGS.filter((l) => !n.applicableLanguages.length || n.applicableLanguages.includes(l));
+    // A language-specific topic names the languages it is about (balanceLanguages, D-037); only those are balanced.
+    const expected = n.balanceLanguages.length
+      ? AUTHORED_LANGS.filter((l) => n.balanceLanguages.includes(l))
+      : AUTHORED_LANGS.filter((l) => !n.applicableLanguages.length || n.applicableLanguages.includes(l));
     const used = expected.filter((l) => codeLangs[l] > 0);
     const most = Math.max(0, ...expected.map((l) => codeLangs[l]));
     const behind = used.length >= 2 ? expected.filter((l) => codeLangs[l] < most / 2) : [];

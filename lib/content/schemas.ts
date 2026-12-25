@@ -55,6 +55,8 @@ export const SyllabusNodeInput = z.object({
   subconcepts: z.array(kebab).default([]),
   types: z.array(QuestionType).optional(),
   applicableLanguages: z.array(Lang).optional(),
+  // Languages the topic is really ABOUT, used only by the language-balance check (D-037); others may still appear.
+  balanceLanguages: z.array(Lang).optional(),
   keyPoints: z.array(z.string()).default([]),
   description: z.string().optional(),
   tier: z.enum(["core", "supporting", "extended"]).optional(),
@@ -80,6 +82,7 @@ export type SyllabusNode = {
   subconcepts: string[];
   applicableQuestionTypes: QuestionType[];
   applicableLanguages: Lang[];
+  balanceLanguages: Lang[];
   recommendedOrder: number;
   keyPoints: string[];
   description: string;
