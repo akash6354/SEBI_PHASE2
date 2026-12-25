@@ -7,8 +7,7 @@ import type { ReactNode, ReactElement } from "react";
 import { highlightLines } from "@/lib/highlight";
 import type { LessonMeta } from "@/lib/content/lessons";
 import { LessonShell, SectionPanel, Callout, Trap, CheatSheet, CheckYourself, WorkedExampleStepper, type Step } from "./lesson-client";
-import { StackViz } from "@/components/viz/stack-viz";
-import { TreeViz } from "@/components/viz/tree-viz";
+import { VIZ_COMPONENTS } from "@/components/viz/registry";
 
 async function CodeBlock({ code, lang }: { code: string; lang: string }) {
   const lines = await highlightLines(code.replace(/\n$/, ""), lang);
@@ -68,7 +67,7 @@ export async function LessonView({
   const Content = await compile(lesson);
   return (
     <LessonShell nodeId={lesson.nodeId} sections={lesson.sections} initialOpened={opened} initialStepped={stepped} focusSections={focusSections}>
-      <Content components={{ Section, WorkedExample, StackViz, Callout, Trap, CheatSheet, CheckYourself, TreeViz, pre: Pre, table: Table }} />
+      <Content components={{ ...VIZ_COMPONENTS, Section, WorkedExample, Callout, Trap, CheatSheet, CheckYourself, pre: Pre, table: Table }} />
     </LessonShell>
   );
 }

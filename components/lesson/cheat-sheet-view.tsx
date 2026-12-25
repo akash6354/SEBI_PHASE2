@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import * as runtime from "react/jsx-runtime";
 import type { ReactNode } from "react";
 import type { LessonMeta } from "@/lib/content/lessons";
+import { VIZ_NAMES } from "@/lib/viz/from-props";
 
 type Content = (p: { components: Record<string, unknown> }) => ReactNode;
 // Compiled lessons, reused across requests (the revision page shows every lesson's cheat sheet).
@@ -29,7 +30,8 @@ export async function CheatSheetView({ lesson, kinds = ["cheat-sheet"] }: { less
         components={{
           Section: ({ kind, children }: { kind: string; children: ReactNode }) => (kinds.includes(kind) ? <>{children}</> : null),
           CheatSheet: pass, Trap: ({ title, children }: { title: string; children: ReactNode }) => <div><b>{title}.</b> {children}</div>,
-          Callout: pass, WorkedExample: none, StackViz: none, TreeViz: none, CheckYourself: none,
+          ...Object.fromEntries(VIZ_NAMES.map((n) => [n, none])),
+          Callout: pass, WorkedExample: none, CheckYourself: none,
         }}
       />
     </div>

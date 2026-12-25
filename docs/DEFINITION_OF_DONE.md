@@ -58,7 +58,7 @@ What is left for Paper 2 is authored banked questions: leaves under 40 verified 
 
 ## D. Features and quality (§15 milestones, open items from AUDIT.md)
 
-- [ ] Visualizers listed in §6.3 that are still missing (refresh the list from AUDIT.md)
+- [x] Visualizers listed in §6.3 that are still missing (refresh the list from AUDIT.md) — 2026-12-25: all 13 built (D-038), embedded in 35 more lessons; frames computed by tested builders or recorded from real runs
 - [ ] Trace mode for C++/Java variants (§6.9), or a recorded decision explaining why line tags suffice
 - [ ] Track E practice drives English topic states (§7.1, D-016)
 - [ ] Coding mock locks at time-up (§8)

@@ -125,3 +125,7 @@ D-019 balances languages on language-NEUTRAL topics and keeps language-specific 
 - `oop.poly.overloading` → cpp, java (Python has no overloading; that is the contrast).
 - `lang.errors.compile-vs-runtime`, `lang.errors.common-runtime`, `lang.errors.exception-flow` → java, python. C++ out-of-bounds, null and similar faults are undefined behaviour, which verification rejects by design (UB-sanitised C++ runs), and C++ has no `finally` or try/else; the C++ questions that are well defined stay.
 - `lang.func.defaults-returns` → cpp, python (Java has no default parameters; Java questions on overloads and returns stay).
+
+### D-038 Visualizer frames are computed, never typed
+All 13 visualizers of SPEC §6.3 exist (`components/viz/`, listed once in `VIZ_NAMES`, `lib/viz/from-props.ts`). A lesson names its input (`<HeapViz build={[3, 9, 2, 1, 4, 5]} />`) and the pure builders in `lib/viz/frames.ts` run the algorithm to produce the frames, so a picture cannot disagree with the algorithm; the builders are unit-tested against the numbers the lessons state. `CallStackViz` and `VariableTableViz` show real executions: their frames are recorded by running the Python snippet under `sys.settrace` (`python scripts/dev/viz-trace.py snippet.py`) and pasted into the lesson. The lesson tests build every embedded visualizer's frames from its props, so bad props fail `npm test` and `npm run content:lessons`. Hand-written `frames` remain possible for StackViz/TreeViz pictures that predate this.
+

@@ -6,10 +6,14 @@ import remarkGfm from "remark-gfm";
 import * as runtime from "react/jsx-runtime";
 import { createElement, Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { VIZ_NAMES, countVizFrames } from "@/lib/viz/from-props";
 
 const Pass = ({ children }: { children?: ReactNode }) => createElement(Fragment, null, children ?? null);
+// Each visualizer stub builds the real frames from the lesson's props, so bad props fail here, not on the page.
+const vizStub = (name: (typeof VIZ_NAMES)[number]) => (props: Record<string, unknown>) => { countVizFrames(name, props); return null; };
 const STUBS = {
-  Section: Pass, WorkedExample: Pass, StackViz: Pass, TreeViz: Pass,
+  ...Object.fromEntries(VIZ_NAMES.map((n) => [n, vizStub(n)])),
+  Section: Pass, WorkedExample: Pass,
   Callout: Pass, Trap: Pass, CheatSheet: Pass, CheckYourself: Pass,
 };
 
