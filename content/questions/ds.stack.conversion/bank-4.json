@@ -1,0 +1,269 @@
+[
+ {
+  "id": "stk-cv-035",
+  "subconcepts": [
+   "associativity-pop-rule",
+   "parentheses-handling"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "A recursive-descent converter: expr handles + and − in a LOOP (left-associative), term handles * and /, power handles ^ by calling ITSELF on the right (right-associative), atom handles letters and parentheses. It converts a-b-c, a^b^c and a*(b-c)^d. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def to_post(s):",
+     "    pos = 0",
+     "",
+     "    def peek():",
+     "        return s[pos] if pos < len(s) else ''",
+     "",
+     "    def eat():",
+     "        nonlocal pos",
+     "        pos += 1",
+     "        return s[pos - 1]",
+     "",
+     "    def expr():",
+     "        out = term()",
+     "        while peek() in ('+', '-') and peek():",
+     "            op = eat()",
+     "            out += term() + op",
+     "        return out",
+     "",
+     "    def term():",
+     "        out = power()",
+     "        while peek() in ('*', '/') and peek():",
+     "            op = eat()",
+     "            out += power() + op",
+     "        return out",
+     "",
+     "    def power():",
+     "        base = atom()",
+     "        if peek() == '^':",
+     "            eat()",
+     "            return base + power() + '^'",
+     "        return base",
+     "",
+     "    def atom():",
+     "        if peek() == '(':",
+     "            eat()",
+     "            inner = expr()",
+     "            eat()",
+     "            return inner",
+     "        return eat()",
+     "",
+     "    return expr()",
+     "",
+     "",
+     "print(*[to_post(e) for e in ['a-b-c', 'a^b^c', 'a*(b-c)^d']])"
+    ],
+    "lineTags": {
+     "30": "associativity-pop-rule"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static String s;",
+     "    static int pos;",
+     "",
+     "    static char peek() { return pos < s.length() ? s.charAt(pos) : '\\0'; }",
+     "",
+     "    static String expr() {",
+     "        String out = term();",
+     "        while (peek() == '+' || peek() == '-') { char op = s.charAt(pos++); out += term() + op; }",
+     "        return out;",
+     "    }",
+     "",
+     "    static String term() {",
+     "        String out = power();",
+     "        while (peek() == '*' || peek() == '/') { char op = s.charAt(pos++); out += power() + op; }",
+     "        return out;",
+     "    }",
+     "",
+     "    static String power() {",
+     "        String base = atom();",
+     "        if (peek() == '^') { pos++; return base + power() + \"^\"; }",
+     "        return base;",
+     "    }",
+     "",
+     "    static String atom() {",
+     "        if (peek() == '(') { pos++; String inner = expr(); pos++; return inner; }",
+     "        return String.valueOf(s.charAt(pos++));",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (String e : new String[] {\"a-b-c\", \"a^b^c\", \"a*(b-c)^d\"}) { s = e; pos = 0; o.append(o.length() > 0 ? \" \" : \"\").append(expr()); }",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "21": "associativity-pop-rule"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "ab-c- abc^^ abc-d^*",
+    "correct": true
+   },
+   {
+    "text": "abc-- abc^^ abc-d^*",
+    "misconception": "conversion-associativity",
+    "whyWrong": "The loop in expr makes − left-associative: (a − b) − c is ab-c-."
+   },
+   {
+    "text": "ab-c- ab^c^ abc-d^*",
+    "misconception": "conversion-associativity",
+    "whyWrong": "power recurses on the right, so a^b^c = a^(b^c) = abc^^."
+   },
+   {
+    "text": "ab-c- abc^^ abc-*d^",
+    "misconception": "conversion-precedence-pop",
+    "whyWrong": "^ binds tighter than *: (b−c)^d is computed first, then multiplied by a."
+   }
+  ],
+  "explanation": "Grammar levels encode precedence; loops give left-, recursion gives right-associativity: ab-c- abc^^ abc-d^*."
+ },
+ {
+  "id": "stk-cv-036",
+  "subconcepts": [
+   "infix-prefix"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Infix to PREFIX by the reversal trick: reverse the expression, swap ( and ), convert to postfix (popping only on STRICTLY higher precedence), then reverse the result. The program converts a+b*c, (a+b)*c and a-b-c. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def to_post(e, prec):",
+     "    out, st = [], []",
+     "    for c in e:",
+     "        if c.isalnum():",
+     "            out.append(c)",
+     "        elif c == '(':",
+     "            st.append(c)",
+     "        elif c == ')':",
+     "            while st[-1] != '(':",
+     "                out.append(st.pop())",
+     "            st.pop()",
+     "        else:",
+     "            while st and st[-1] != '(' and prec[st[-1]] > prec[c]:",
+     "                out.append(st.pop())",
+     "            st.append(c)",
+     "    while st:",
+     "        out.append(st.pop())",
+     "    return ''.join(out)",
+     "",
+     "",
+     "def to_prefix(e):",
+     "    flipped = ''.join({'(': ')', ')': '('}.get(c, c) for c in reversed(e))",
+     "    return to_post(flipped, {'+': 1, '-': 1, '*': 2, '/': 2})[::-1]",
+     "",
+     "",
+     "print(*[to_prefix(e) for e in ['a+b*c', '(a+b)*c', 'a-b-c']])"
+    ],
+    "lineTags": {
+     "23": "infix-prefix"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int prec(char c) { return (c == '*' || c == '/') ? 2 : 1; }",
+     "",
+     "    static String toPrefix(String e) {",
+     "        StringBuilder f = new StringBuilder();",
+     "        for (int i = e.length() - 1; i >= 0; i--) {",
+     "            char c = e.charAt(i);",
+     "            f.append(c == '(' ? ')' : c == ')' ? '(' : c);",
+     "        }",
+     "        StringBuilder out = new StringBuilder();",
+     "        Deque<Character> st = new ArrayDeque<>();",
+     "        for (char c : f.toString().toCharArray()) {",
+     "            if (Character.isLetterOrDigit(c)) out.append(c);",
+     "            else if (c == '(') st.push(c);",
+     "            else if (c == ')') { while (st.peek() != '(') out.append(st.pop()); st.pop(); }",
+     "            else {",
+     "                while (!st.isEmpty() && st.peek() != '(' && prec(st.peek()) > prec(c)) out.append(st.pop());",
+     "                st.push(c);",
+     "            }",
+     "        }",
+     "        while (!st.isEmpty()) out.append(st.pop());",
+     "        return out.reverse().toString();",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (String e : new String[] {\"a+b*c\", \"(a+b)*c\", \"a-b-c\"}) o.append(o.length() > 0 ? \" \" : \"\").append(toPrefix(e));",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "24": "infix-prefix"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "+a*bc *+abc --abc",
+    "correct": true
+   },
+   {
+    "text": "abc*+ ab+c* ab-c-",
+    "misconception": "conversion-paren-output",
+    "whyWrong": "That is POSTFIX; the final reversal turns the operator-first form around."
+   },
+   {
+    "text": "+a*bc *+abc -a-bc",
+    "misconception": "conversion-associativity",
+    "whyWrong": "Popping only on strictly higher precedence keeps (a − b) − c left-associative: --abc."
+   },
+   {
+    "text": "+*abc *+abc --abc",
+    "misconception": "conversion-precedence-pop",
+    "whyWrong": "* applies to b and c only: +a*bc."
+   }
+  ],
+  "explanation": "Prefix forms: +a*bc *+abc --abc."
+ },
+ {
+  "id": "stk-cv-039",
+  "subconcepts": [
+   "associativity-pop-rule",
+   "operator-precedence-stack"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "In the infix-to-postfix algorithm, why does an incoming − pop a − already on the stack, but an incoming ^ does NOT pop a ^?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "− is left-associative, so the earlier − must be applied first ((a − b) − c); ^ is right-associative, so the later ^ must be applied first (a ^ (b ^ c)) and the earlier one waits on the stack",
+    "correct": true
+   },
+   {
+    "text": "Because ^ has a higher precedence than −",
+    "misconception": "conversion-associativity",
+    "whyWrong": "Precedence decides between DIFFERENT levels; equal levels are decided by associativity."
+   },
+   {
+    "text": "Because the stack can hold only one −",
+    "misconception": "conversion-precedence-pop",
+    "whyWrong": "The stack can hold any number of operators."
+   },
+   {
+    "text": "Both pop, the order does not matter",
+    "misconception": "conversion-associativity",
+    "whyWrong": "a − (b − c) differs from (a − b) − c."
+   }
+  ],
+  "explanation": "Equal precedence: pop if left-associative, push if right-associative."
+ }
+]

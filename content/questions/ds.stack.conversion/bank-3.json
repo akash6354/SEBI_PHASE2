@@ -1,0 +1,372 @@
+[
+  {
+    "id": "stk-cv-034",
+    "subconcepts": [
+      "infix-postfix-algorithm",
+      "operator-precedence-stack"
+    ],
+    "type": "output",
+    "difficulty": "easy",
+    "stem": "Shunting-yard: operands go straight to the output; an operator first pops operators of higher precedence (or equal precedence, except for the right-associative ^); ( is pushed and ) pops back to it. The program converts a+b*c and (a+b)*c. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "def to_post(e, log=None):",
+          "    prec = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3}",
+          "    out, st = [], []",
+          "    for c in e:",
+          "        if c.isalnum():",
+          "            out.append(c)",
+          "        elif c == '(':",
+          "            st.append(c)",
+          "        elif c == ')':",
+          "            while st[-1] != '(':",
+          "                out.append(st.pop())",
+          "            st.pop()",
+          "        else:",
+          "            while st and st[-1] != '(' and (prec[st[-1]] > prec[c] or (prec[st[-1]] == prec[c] and c != '^')):",
+          "                out.append(st.pop())",
+          "            st.append(c)",
+          "        if log is not None:",
+          "            log.append((''.join(st) or '-', ''.join(out)))",
+          "    while st:",
+          "        out.append(st.pop())",
+          "    return ''.join(out)",
+          "",
+          "",
+          "print(*[to_post(e) for e in ['a+b*c', '(a+b)*c']])"
+        ],
+        "lineTags": {
+          "14": "associativity-pop-rule"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static int prec(char c) { return c == '^' ? 3 : (c == '*' || c == '/') ? 2 : 1; }",
+          "",
+          "    static String toPost(String e) {",
+          "        StringBuilder out = new StringBuilder();",
+          "        Deque<Character> st = new ArrayDeque<>();",
+          "        for (char c : e.toCharArray()) {",
+          "            if (Character.isLetterOrDigit(c)) out.append(c);",
+          "            else if (c == '(') st.push(c);",
+          "            else if (c == ')') { while (st.peek() != '(') out.append(st.pop()); st.pop(); }",
+          "            else {",
+          "                while (!st.isEmpty() && st.peek() != '(' && (prec(st.peek()) > prec(c) || (prec(st.peek()) == prec(c) && c != '^'))) out.append(st.pop());",
+          "                st.push(c);",
+          "            }",
+          "        }",
+          "        while (!st.isEmpty()) out.append(st.pop());",
+          "        return out.toString();",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        StringBuilder o = new StringBuilder();",
+          "        for (String e : new String[] {\"a+b*c\", \"(a+b)*c\"}) o.append(o.length() > 0 ? \" \" : \"\").append(toPost(e));",
+          "        System.out.println(o);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "14": "associativity-pop-rule"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <cctype>",
+          "#include <iostream>",
+          "#include <stack>",
+          "#include <string>",
+          "",
+          "int prec(char c) { return c == '^' ? 3 : (c == '*' || c == '/') ? 2 : 1; }",
+          "",
+          "std::string toPost(const std::string& e) {",
+          "    std::string out;",
+          "    std::stack<char> st;",
+          "    for (char c : e) {",
+          "        if (std::isalnum(static_cast<unsigned char>(c))) out += c;",
+          "        else if (c == '(') st.push(c);",
+          "        else if (c == ')') { while (st.top() != '(') { out += st.top(); st.pop(); } st.pop(); }",
+          "        else {",
+          "            while (!st.empty() && st.top() != '(' && (prec(st.top()) > prec(c) || (prec(st.top()) == prec(c) && c != '^'))) { out += st.top(); st.pop(); }",
+          "            st.push(c);",
+          "        }",
+          "    }",
+          "    while (!st.empty()) { out += st.top(); st.pop(); }",
+          "    return out;",
+          "}",
+          "",
+          "int main() {",
+          "    bool first = true;",
+          "    for (std::string e : {std::string(\"a+b*c\"), std::string(\"(a+b)*c\")}) { std::cout << (first ? \"\" : \" \") << toPost(e); first = false; }",
+          "    std::cout << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "16": "associativity-pop-rule"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "abc*+ ab+c*",
+        "correct": true
+      },
+      {
+        "text": "ab+c* abc*+",
+        "misconception": "conversion-precedence-pop",
+        "whyWrong": "* binds tighter than +, so in a+b*c the * is applied first: abc*+."
+      },
+      {
+        "text": "abc*+ abc+*",
+        "misconception": "conversion-paren-output",
+        "whyWrong": "The parentheses make + happen first: ab+c*."
+      },
+      {
+        "text": "ab*c+ ab+c*",
+        "misconception": "conversion-precedence-pop",
+        "whyWrong": "b and c are the operands of *."
+      }
+    ],
+    "explanation": "abc*+ and ab+c*."
+  },
+  {
+    "id": "stk-cv-037",
+    "subconcepts": [
+      "operator-precedence-stack"
+    ],
+    "type": "trace",
+    "difficulty": "easy",
+    "stem": "Shunting-yard: operands go straight to the output; an operator first pops operators of higher precedence (or equal precedence, except for the right-associative ^); ( is pushed and ) pops back to it. Converting a+b*c, the program prints the operator stack (bottom to top, - when empty) after each character. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "def to_post(e, log=None):",
+          "    prec = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3}",
+          "    out, st = [], []",
+          "    for c in e:",
+          "        if c.isalnum():",
+          "            out.append(c)",
+          "        elif c == '(':",
+          "            st.append(c)",
+          "        elif c == ')':",
+          "            while st[-1] != '(':",
+          "                out.append(st.pop())",
+          "            st.pop()",
+          "        else:",
+          "            while st and st[-1] != '(' and (prec[st[-1]] > prec[c] or (prec[st[-1]] == prec[c] and c != '^')):",
+          "                out.append(st.pop())",
+          "            st.append(c)",
+          "        if log is not None:",
+          "            log.append((''.join(st) or '-', ''.join(out)))",
+          "    while st:",
+          "        out.append(st.pop())",
+          "    return ''.join(out)",
+          "",
+          "",
+          "log = []",
+          "to_post('a+b*c', log)",
+          "print(*[s for s, o in log])"
+        ],
+        "lineTags": {
+          "18": "operator-precedence-stack"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static int prec(char c) { return (c == '*' || c == '/') ? 2 : 1; }",
+          "",
+          "    public static void main(String[] args) {",
+          "        String e = \"a+b*c\";",
+          "        Deque<Character> st = new ArrayDeque<>();",
+          "        StringBuilder o = new StringBuilder();",
+          "        for (char c : e.toCharArray()) {",
+          "            if (Character.isLetter(c)) { }",
+          "            else {",
+          "                while (!st.isEmpty() && prec(st.peek()) >= prec(c)) st.pop();",
+          "                st.push(c);",
+          "            }",
+          "            StringBuilder s = new StringBuilder();",
+          "            Iterator<Character> it = st.descendingIterator();",
+          "            while (it.hasNext()) s.append(it.next());",
+          "            o.append(o.length() > 0 ? \" \" : \"\").append(s.length() > 0 ? s.toString() : \"-\");",
+          "        }",
+          "        System.out.println(o);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "13": "operator-precedence-stack"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "- + + +* +*",
+        "correct": true
+      },
+      {
+        "text": "- + + * *",
+        "misconception": "conversion-precedence-pop",
+        "whyWrong": "* does NOT pop +, which has lower precedence: the stack holds +*."
+      },
+      {
+        "text": "- + + +* +*+",
+        "misconception": "conversion-precedence-pop",
+        "whyWrong": "Operands never go on the stack."
+      },
+      {
+        "text": "+ + +* +* +*",
+        "misconception": "conversion-precedence-pop",
+        "whyWrong": "After the first character a the stack is still empty."
+      }
+    ],
+    "explanation": "Stack: -, +, +, +*, +*."
+  },
+  {
+    "id": "stk-cv-038",
+    "subconcepts": [
+      "parentheses-handling",
+      "infix-postfix-algorithm"
+    ],
+    "type": "trace",
+    "difficulty": "exam_plus",
+    "stem": "Shunting-yard: operands go straight to the output; an operator first pops operators of higher precedence (or equal precedence, except for the right-associative ^); ( is pushed and ) pops back to it. Python: converting (a+b)*c-d, the program prints the OUTPUT built so far after each character (- when empty). What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "def to_post(e, log=None):",
+          "    prec = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3}",
+          "    out, st = [], []",
+          "    for c in e:",
+          "        if c.isalnum():",
+          "            out.append(c)",
+          "        elif c == '(':",
+          "            st.append(c)",
+          "        elif c == ')':",
+          "            while st[-1] != '(':",
+          "                out.append(st.pop())",
+          "            st.pop()",
+          "        else:",
+          "            while st and st[-1] != '(' and (prec[st[-1]] > prec[c] or (prec[st[-1]] == prec[c] and c != '^')):",
+          "                out.append(st.pop())",
+          "            st.append(c)",
+          "        if log is not None:",
+          "            log.append((''.join(st) or '-', ''.join(out)))",
+          "    while st:",
+          "        out.append(st.pop())",
+          "    return ''.join(out)",
+          "",
+          "",
+          "log = []",
+          "to_post('(a+b)*c-d', log)",
+          "print(*[o or '-' for s, o in log])"
+        ],
+        "lineTags": {
+          "18": "infix-postfix-algorithm"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "- a a ab ab+ ab+ ab+c ab+c* ab+c*d",
+        "correct": true
+      },
+      {
+        "text": "- a a ab ab+ ab+ ab+c ab+c ab+c*d",
+        "misconception": "conversion-precedence-pop",
+        "whyWrong": "When - arrives it first pops the waiting *, so * is output before d."
+      },
+      {
+        "text": "- a a ab ab ab ab+c ab+c ab+c*d",
+        "misconception": "conversion-paren-output",
+        "whyWrong": ") pops + to the output at once."
+      },
+      {
+        "text": "- a a ab ab+ ab+ ab+c ab+c* ab+c*d-",
+        "misconception": "conversion-precedence-pop",
+        "whyWrong": "The final - is popped only after the loop ends."
+      }
+    ],
+    "explanation": "Output grows: -, a, a, ab, ab+, ab+, ab+c, ab+c*, ab+c*d (the final - is added after the loop)."
+  },
+  {
+    "id": "stk-cv-040",
+    "subconcepts": [
+      "associativity-pop-rule",
+      "operator-precedence-stack"
+    ],
+    "type": "trace",
+    "difficulty": "hard",
+    "stem": "Shunting-yard: operands go straight to the output; an operator first pops operators of higher precedence (or equal precedence, except for the right-associative ^); ( is pushed and ) pops back to it. Python: the program records the largest stack size while converting a^b^c^d and a-b-c-d. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "def to_post(e, log=None):",
+          "    prec = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3}",
+          "    out, st = [], []",
+          "    for c in e:",
+          "        if c.isalnum():",
+          "            out.append(c)",
+          "        elif c == '(':",
+          "            st.append(c)",
+          "            depth[0] = max(depth[0], len(st))",
+          "        elif c == ')':",
+          "            while st[-1] != '(':",
+          "                out.append(st.pop())",
+          "            st.pop()",
+          "        else:",
+          "            while st and st[-1] != '(' and (prec[st[-1]] > prec[c] or (prec[st[-1]] == prec[c] and c != '^')):",
+          "                out.append(st.pop())",
+          "            st.append(c)",
+          "            depth[0] = max(depth[0], len(st))",
+          "        if log is not None:",
+          "            log.append((''.join(st) or '-', ''.join(out)))",
+          "    while st:",
+          "        out.append(st.pop())",
+          "    return ''.join(out)",
+          "",
+          "",
+          "depth = [0]",
+          "to_post('a^b^c^d')",
+          "d1 = depth[0]",
+          "depth = [0]",
+          "to_post('a-b-c-d')",
+          "print(d1, depth[0])"
+        ],
+        "lineTags": {
+          "9": "operator-precedence-stack"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "3 1",
+        "correct": true
+      },
+      {
+        "text": "1 1",
+        "misconception": "conversion-associativity",
+        "whyWrong": "^ is right-associative, so no ^ pops another: all three stay on the stack."
+      },
+      {
+        "text": "3 3",
+        "misconception": "conversion-associativity",
+        "whyWrong": "Each - pops the previous one (left-associative), so the stack never holds more than one."
+      },
+      {
+        "text": "4 1",
+        "misconception": "conversion-precedence-pop",
+        "whyWrong": "Operands are not pushed: three ^ at most."
+      }
+    ],
+    "explanation": "Right-associative chains pile up, left-associative ones do not: 3 1."
+  }
+]
