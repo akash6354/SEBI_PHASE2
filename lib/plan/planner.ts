@@ -75,7 +75,11 @@ export function dailyPlan(p: PlanInputs): PlanItem[] {
     left -= it.minutes;
     return true;
   };
-  for (const r of p.dueReviews.slice(0, 4)) add({ id: `review:${r.nodeId}`, kind: "review", title: `Review: ${r.title}`, minutes: 15, session: { mode: "review", nodeId: r.nodeId } }, items.length === 0);
+  for (const r of p.dueReviews.slice(0, 4)) {
+    // A Track E review is 10 drills on the topic (D-040); Paper 2 reviews are question sessions.
+    const english = r.nodeId.startsWith("eng.");
+    add({ id: `review:${r.nodeId}`, kind: "review", title: `Review: ${r.title}`, minutes: 15, ...(english ? { href: `/writing/drills?node=${r.nodeId}` } : { session: { mode: "review", nodeId: r.nodeId } }) }, items.length === 0);
+  }
   if (p.dueCards) add({ id: "cards", kind: "cards", title: `${p.dueCards} flashcards / doubt cards due`, minutes: Math.min(20, 2 + Math.ceil(p.dueCards / 2)), href: "/revision/cards" });
   if (p.doubtsDue) add({ id: "doubts", kind: "doubts", title: `Retest ${p.doubtsDue} doubts with fresh variants`, minutes: Math.min(25, 5 + p.doubtsDue * 2), session: { mode: "doubts" } });
   for (const w of p.weak.slice(0, 2)) add({ id: `weak:${w.nodeId}`, kind: "weak", title: `Fix weak topic: ${w.title}`, minutes: 25, href: `/topic/${w.nodeId}` });

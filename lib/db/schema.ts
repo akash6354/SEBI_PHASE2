@@ -246,6 +246,24 @@ export const writingSubmissions = pgTable("writing_submissions", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** Writing-lab drill answers (Track E evidence, D-040). Append-only; dedupes on client_id like attempts. */
+export const englishDrillAttempts = pgTable(
+  "english_drill_attempts",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    drillId: text("drill_id").notNull(),
+    nodeId: text("node_id").notNull(),
+    correct: boolean("correct"), // null for open drills (self-checked against the model answer)
+    clientId: text("client_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("english_drill_client_idx").on(t.userId, t.clientId),
+    index("english_drill_user_node_idx").on(t.userId, t.nodeId),
+  ],
+);
+
 export const grammarErrors = pgTable("grammar_errors", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),

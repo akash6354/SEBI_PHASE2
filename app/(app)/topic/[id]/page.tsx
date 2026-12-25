@@ -58,6 +58,10 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
       .map((s) => s.id);
   }
   const prereqWeak = node.prerequisites.filter((p) => syl.byId.get(p));
+  // Track E topics are practised in the Writing Lab: drills and full tasks drive their state (D-040).
+  const eng = st.english;
+  const drillsHref = `/writing/drills?node=${id}`;
+  const TASK_LABEL: Record<string, string> = { essay: "essay", precis: "précis", comprehension: "comprehension" };
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
@@ -76,15 +80,20 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
 
         {st.state === "weak" && (
           <div className="rounded-xl border border-bad/40 bg-bad/5 p-4">
-            <p className="flex items-center gap-2 font-semibold text-bad"><AlertTriangle className="size-4" /> This topic is weak. Fix what is missing, then pass the short gauntlet.</p>
+            <p className="flex items-center gap-2 font-semibold text-bad"><AlertTriangle className="size-4" /> This topic is weak. Fix what is missing, then {eng ? "score well on a run of drills" : "pass the short gauntlet"}.</p>
             <ul className="mt-2 list-disc pl-5 text-sm">{(st.progress.weakReasons ?? []).map((r) => <li key={r}>{r}</li>)}</ul>
-            {focus && (
+            {eng && (
+              <p className="mt-2 text-sm">Re-read the lesson, then get ≥{Math.round(st.settings.weak.miniGauntletPass * 100)}% over your next {st.settings.weak.miniGauntletSize} choice drills for this topic.</p>
+            )}
+            {!eng && focus && (
               <p className="mt-2 text-sm">
                 Focus: {focus.misconceptions.slice(0, 3).map((m) => syl.misconceptions.get(m)?.title ?? m).join(", ") || focus.subconcepts.slice(0, 3).join(", ")}.
                 The lesson below shows only the sections for these. Then pass the mini-gauntlet (≥{Math.round(st.settings.weak.miniGauntletPass * 100)}% over {st.settings.weak.miniGauntletSize} questions).
               </p>
             )}
-            <StartSessionButton mode="mini_gauntlet" nodeId={id} className="mt-3" back={`/topic/${id}`}>Start mini-gauntlet</StartSessionButton>
+            {eng
+              ? <Link href={drillsHref} className="mt-3 inline-flex h-9 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">Start the drills</Link>
+              : <StartSessionButton mode="mini_gauntlet" nodeId={id} className="mt-3" back={`/topic/${id}`}>Start mini-gauntlet</StartSessionButton>}
           </div>
         )}
 
@@ -114,6 +123,17 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
       </div>
 
       <aside className="space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start lg:overflow-y-auto lg:pb-2">
+        {eng ? (
+        <div className="space-y-2 rounded-xl border p-4">
+          <Link href={drillsHref} className="flex h-10 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+            {reviewDue ? "Review due — do 10 drills" : st.state === "complete" ? "Practise more drills" : "Drills for this topic"}
+          </Link>
+          {eng.taskKinds.map((k) => (
+            <Link key={k} href={`/writing?tab=${k}`} className="flex h-9 w-full items-center justify-center rounded-md border px-4 text-sm hover:bg-muted">Write a full {TASK_LABEL[k] ?? k}</Link>
+          ))}
+          <p className="text-xs text-muted-foreground">{eng.closedAvailable} choice drills · {eng.drills.length} drill answers so far{eng.tasksAvailable ? ` · ${eng.tasks.length} task submissions` : ""}</p>
+        </div>
+        ) : (
         <div className="space-y-2 rounded-xl border p-4">
           <StartSessionButton mode="gauntlet" nodeId={id} className="w-full" size="lg" back={`/topic/${id}`}>
             {st.state === "complete" ? "Practise more" : "Practise this topic"}
@@ -127,6 +147,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
           <p className="text-xs text-muted-foreground">{st.questions.length} questions, about {fresh} you have not seen</p>
           <DownloadPack node={id} />
         </div>
+        )}
 
         <div className="rounded-xl border p-4">
           <p className="mb-2 flex items-baseline gap-2 text-sm font-semibold">To complete this topic<span className="ml-auto font-normal text-muted-foreground">{st.completion.criteria.filter((c) => c.met).length} of {st.completion.criteria.length}</span></p>
@@ -140,6 +161,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
           </ul>
         </div>
 
+        {!eng && (
         <details className="group rounded-xl border p-4">
           <summary className="cursor-pointer list-none text-sm font-semibold marker:hidden">Question types covered<span className="float-right text-muted-foreground group-open:rotate-180">⌄</span></summary>
           <div className="mt-2 overflow-x-auto">
@@ -175,6 +197,7 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
           </div>
           <p className="mt-2 text-xs text-muted-foreground">Each cell needs {st.settings.completion.minCorrectPerCell} correct answers to different questions. A dashed cell has no questions yet.</p>
         </details>
+        )}
 
       </aside>
     </div>

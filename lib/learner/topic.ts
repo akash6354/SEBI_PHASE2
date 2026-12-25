@@ -5,6 +5,8 @@ import { getLesson } from "@/lib/content/lessons";
 import { transition, type TopicEvent, type TransitionEffect } from "@/lib/engine/state";
 import { computeCoverage } from "@/lib/engine/coverage";
 import { checkCompletion } from "@/lib/engine/completion";
+import { englishCompletion, englishNextEvent } from "@/lib/engine/english";
+import { englishFacts } from "./english";
 import { checkWeak, weakFocus, suspectPrerequisites } from "@/lib/engine/weak";
 import { scheduleFirstReview, reviewCard, gradeFromScore, shortReviewDue, type StoredCard } from "@/lib/engine/fsrs";
 import type { AttemptFact, TopicState } from "@/lib/engine/types";
@@ -80,16 +82,15 @@ export async function topicStatus(user: User, nodeId: string) {
     minCorrectPerCell: settings.completion.minCorrectPerCell,
   });
   const lp = progress.lessonProgress ?? { sectionsOpened: [], examplesStepped: [] };
-  const completion = checkCompletion({
-    nodeId,
-    rule: settings.completion,
-    lesson: lesson
-      ? { sectionIds: lesson.sections.map((s) => s.id), exampleIds: lesson.examples.map((e) => e.id), sectionsOpened: lp.sectionsOpened, examplesStepped: lp.examplesStepped }
-      : null,
-    coverage,
-    attempts: facts,
-  });
-  return { node, settings, questions, facts, progress, doubts, lesson, coverage, completion, state: stateOf(progress) };
+  const lessonStatus = lesson
+    ? { sectionIds: lesson.sections.map((s) => s.id), exampleIds: lesson.examples.map((e) => e.id), sectionsOpened: lp.sectionsOpened, examplesStepped: lp.examplesStepped }
+    : null;
+  // Track E has no verified MCQs: drills and full tasks are its evidence (SPEC §7.1, D-040).
+  const english = node.track === "eng" ? await englishFacts(user.id, nodeId) : null;
+  const completion = english
+    ? englishCompletion({ rule: settings.completion, lesson: lessonStatus, ...english })
+    : checkCompletion({ nodeId, rule: settings.completion, lesson: lessonStatus, coverage, attempts: facts });
+  return { node, settings, questions, facts, progress, doubts, lesson, coverage, completion, english, state: stateOf(progress) };
 }
 
 /**
@@ -99,8 +100,23 @@ export async function topicStatus(user: User, nodeId: string) {
 export async function evaluateTopic(user: User, nodeId: string, opts: { latest?: AttemptFact; now?: Date } = {}): Promise<TopicChange[]> {
   const now = opts.now ?? new Date();
   const changes: TopicChange[] = [];
-  const st = await topicStatus(user, nodeId);
+  let st = await topicStatus(user, nodeId);
   let state = st.state;
+
+  if (st.english) {
+    // Fire one event at a time and re-read, so each decision sees the state the previous one produced.
+    for (let i = 0; i < 4; i++) {
+      const p = st.progress;
+      const ev = englishNextEvent({ state, completion: st.completion, drills: st.english!.drills, tasks: st.english!.tasks, stateChangedAt: p.stateChangedAt ?? null, dueAt: p.dueAt ?? null, now, weak: st.settings.weak });
+      if (!ev) break;
+      const c = await fireEvent(user, nodeId, ev, now);
+      if (c) changes.push(c);
+      st = await topicStatus(user, nodeId);
+      if (!c && st.state === state && ev.type !== "review_passed") break;
+      state = st.state;
+    }
+    return changes;
+  }
 
   if ((state === "not_started" || state === "learning") && st.completion.met) {
     const c = await fireEvent(user, nodeId, { type: "completion_rule_met" }, now);

@@ -8,6 +8,12 @@ import { gradeWriting, type Feedback } from "./grade";
 import { readExamConfig } from "@/lib/exam-config";
 import { AiRefusal } from "@/lib/ai";
 import type { User } from "@/lib/identity";
+import { evaluateTopic } from "@/lib/learner/topic";
+
+/** A scored (or newly submitted) full task is Track E evidence for every topic it maps to (D-040). */
+async function evaluateTaskTopics(user: User, nodeIds: string[]) {
+  for (const n of nodeIds) await evaluateTopic(user, n);
+}
 
 export async function getTask(id: string) {
   return db.query.writingTasks.findFirst({ where: eq(schema.writingTasks.id, id) });
@@ -83,6 +89,7 @@ export async function submitWriting(user: User, p: { taskId: string; text: strin
   if (feedback?.corrections.length)
     await db.insert(schema.grammarErrors).values(feedback.corrections.map((c) => ({ userId: user.id, category: c.category, original: c.original, corrected: c.corrected, submissionId: row.id })));
   await db.delete(schema.writingSubmissions).where(and(eq(schema.writingSubmissions.userId, user.id), eq(schema.writingSubmissions.taskId, p.taskId), eq(schema.writingSubmissions.isDraft, true)));
+  await evaluateTaskTopics(user, task.nodeIds);
   return { id: row.id, version, checks, feedback, aiError };
 }
 
@@ -94,6 +101,7 @@ export async function saveSelfScores(user: User, submissionId: number, scores: R
   const task = await getTask(s.taskId);
   const max = task?.kind === "comprehension" ? (task.content as { questions: { marks: number }[] }).questions.reduce((a, q) => a + q.marks, 0) : 30;
   await db.update(schema.writingSubmissions).set({ scores: { total, max, self: true, criteria: scores } }).where(eq(schema.writingSubmissions.id, submissionId));
+  if (task) await evaluateTaskTopics(user, task.nodeIds);
 }
 
 export async function history(user: User, taskId?: string) {

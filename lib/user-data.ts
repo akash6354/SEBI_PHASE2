@@ -11,6 +11,7 @@ const USER_TABLES = {
   cards: schema.cards,
   writingSubmissions: schema.writingSubmissions,
   grammarErrors: schema.grammarErrors,
+  englishDrillAttempts: schema.englishDrillAttempts,
   mocks: schema.mocks,
   dailyPlans: schema.dailyPlans,
   codingSubmissions: schema.codingSubmissions,
@@ -109,6 +110,12 @@ export async function importUserData(userId: number, bundle: ExportBundle): Prom
     }
     counts.writingSubmissions = nw;
 
+    // drill answers: dedupe on client_id, like attempts
+    const drills = rows("englishDrillAttempts").map(({ id: _id, ...r }) => ({ ...r, userId }) as typeof schema.englishDrillAttempts.$inferInsert);
+    for (let i = 0; i < drills.length; i += 500) {
+      const res = await tx.insert(schema.englishDrillAttempts).values(drills.slice(i, i + 500)).onConflictDoNothing().returning({ id: schema.englishDrillAttempts.id });
+      counts.englishDrillAttempts = (counts.englishDrillAttempts ?? 0) + res.length;
+    }
     for (const r of rows("grammarErrors")) {
       const { id: _id, ...v } = r;
       await tx.insert(schema.grammarErrors).values({ ...v, userId } as typeof schema.grammarErrors.$inferInsert);

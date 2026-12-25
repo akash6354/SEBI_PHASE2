@@ -6,6 +6,15 @@ import { cn } from "@/lib/utils";
 import { wordCount, liftedPhrases } from "@/lib/writing/checks";
 import { displayOptions } from "@/lib/writing/options";
 import type { Drill } from "@/lib/writing/content";
+import { newClientId } from "@/lib/offline/queue";
+
+/** Sends a drill answer to the server, where it counts towards the drill's Track E topic (D-040). Best effort. */
+function recordDrill(drillId: string, correct: boolean | null) {
+  void fetch("/api/writing/drill", {
+    method: "POST", headers: { "content-type": "application/json" }, keepalive: true,
+    body: JSON.stringify({ drillId, correct, clientId: newClientId() }),
+  }).catch(() => {});
+}
 
 export function DrillRunner({ drills, nodes, node }: { drills: Drill[]; nodes: { id: string; title: string }[]; node: string }) {
   const [i, setI] = useState(0);
@@ -31,7 +40,8 @@ export function DrillRunner({ drills, nodes, node }: { drills: Drill[]; nodes: {
   );
 }
 
-export function DrillCard({ d, onResult }: { d: Drill; onResult?: (ok: boolean) => void }) {
+/** `record` sends answers to the server; drills built from the learner's own errors are not content drills, so they pass false. */
+export function DrillCard({ d, onResult, record = true }: { d: Drill; onResult?: (ok: boolean) => void; record?: boolean }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [checked, setChecked] = useState(false);
@@ -46,14 +56,14 @@ export function DrillCard({ d, onResult }: { d: Drill; onResult?: (ok: boolean) 
       {!open ? (
         <div className="grid gap-2">
           {displayOptions(d.id, d.options!).map((o) => (
-            <button key={o} disabled={!!chosen} onClick={() => { setChosen(o); onResult?.(o === d.answer); }}
+            <button key={o} disabled={!!chosen} onClick={() => { setChosen(o); onResult?.(o === d.answer); if (record) recordDrill(d.id, o === d.answer); }}
               className={cn("rounded-lg border px-3 py-2 text-left text-sm", !chosen && "hover:border-primary", chosen && o === d.answer && "border-ok bg-ok/10", chosen === o && o !== d.answer && "border-bad bg-bad/10")}>{o}</button>
           ))}
         </div>
       ) : (
         <div className="space-y-2">
           <textarea spellCheck={false} value={text} onChange={(e) => { setText(e.target.value); setChecked(false); }} rows={3} className="w-full rounded-lg border bg-background p-3 text-sm" placeholder="Your version" />
-          <Button size="sm" disabled={!text.trim()} onClick={() => setChecked(true)}>Check</Button>
+          <Button size="sm" disabled={!text.trim()} onClick={() => { if (!checked && record) recordDrill(d.id, null); setChecked(true); }}>Check</Button>
           {checked && (
             <ul className="text-sm">
               {d.kind === "concision" && <li>Cut by <b className={reduction >= 0.35 ? "text-ok" : "text-warn"}>{Math.round(reduction * 100)}%</b> (aim ≈ 40%).</li>}

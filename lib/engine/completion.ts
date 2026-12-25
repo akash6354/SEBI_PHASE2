@@ -13,6 +13,19 @@ export type LessonStatus = {
   examplesStepped: string[];
 };
 
+/** "Lesson studied": every section opened and every worked example stepped through (shared with Track E). */
+export function lessonCriterion(lesson: LessonStatus | null): Criterion {
+  if (!lesson) return { id: "lesson", label: "Lesson studied", met: false, detail: "Lesson not available yet" };
+  const openedMissing = lesson.sectionIds.filter((s) => !lesson.sectionsOpened.includes(s));
+  const stepMissing = lesson.exampleIds.filter((e) => !lesson.examplesStepped.includes(e));
+  return {
+    id: "lesson",
+    label: "All lesson sections opened and worked examples stepped through",
+    met: openedMissing.length === 0 && stepMissing.length === 0,
+    detail: `${lesson.sectionIds.length - openedMissing.length}/${lesson.sectionIds.length} sections, ${lesson.exampleIds.length - stepMissing.length}/${lesson.exampleIds.length} examples`,
+  };
+}
+
 /**
  * Misconceptions missed in the gauntlet that have not yet been answered correctly on a fresh variant.
  * Each miss is fixed by a LATER correct answer to a question that targets the same misconception and
@@ -40,20 +53,7 @@ export function checkCompletion(params: {
   const { nodeId, rule, lesson, coverage, attempts } = params;
   const criteria: Criterion[] = [];
 
-  if (rule.requireLesson) {
-    if (!lesson) {
-      criteria.push({ id: "lesson", label: "Lesson studied", met: false, detail: "Lesson not available yet" });
-    } else {
-      const openedMissing = lesson.sectionIds.filter((s) => !lesson.sectionsOpened.includes(s));
-      const stepMissing = lesson.exampleIds.filter((e) => !lesson.examplesStepped.includes(e));
-      criteria.push({
-        id: "lesson",
-        label: "All lesson sections opened and worked examples stepped through",
-        met: openedMissing.length === 0 && stepMissing.length === 0,
-        detail: `${lesson.sectionIds.length - openedMissing.length}/${lesson.sectionIds.length} sections, ${lesson.exampleIds.length - stepMissing.length}/${lesson.exampleIds.length} examples`,
-      });
-    }
-  }
+  if (rule.requireLesson) criteria.push(lessonCriterion(lesson));
 
   const req = requiredCells(coverage);
   const sat = req.filter((c) => c.satisfied).length;
