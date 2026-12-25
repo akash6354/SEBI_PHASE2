@@ -4,6 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { requireUser } from "@/lib/identity";
 import { db, schema } from "@/lib/db";
 import { secondsSince } from "@/lib/mocks/exam-facts";
+import { countsTowardMock } from "@/lib/mocks/coding-lock";
 
 export const metadata = { title: "Coding mock" };
 
@@ -13,8 +14,11 @@ export default async function CodingMockPage({ params }: PageProps<"/coding/mock
   const m = await db.query.mocks.findFirst({ where: and(eq(schema.mocks.id, id), eq(schema.mocks.userId, user.id)) });
   if (!m || m.kind !== "coding") notFound();
   const problems = await db.select().from(schema.codingProblems).where(inArray(schema.codingProblems.id, m.questionIds));
-  const subs = await db.select().from(schema.codingSubmissions).where(and(eq(schema.codingSubmissions.userId, user.id), eq(schema.codingSubmissions.mockId, id)));
   const snap = m.configSnapshot as { durationMinutes: number; requested: number };
+  // Only submissions that arrived before the test locked count (older rows may predate the server-side lock).
+  const lock = { startedAt: m.startedAt, submittedAt: m.submittedAt, durationMinutes: snap.durationMinutes };
+  const subs = (await db.select().from(schema.codingSubmissions).where(and(eq(schema.codingSubmissions.userId, user.id), eq(schema.codingSubmissions.mockId, id))))
+    .filter((s) => countsTowardMock(s.createdAt, lock));
   const over = secondsSince(m.startedAt) > snap.durationMinutes * 60;
   // A coding test that is still running happens only in the exam hall.
   if (!m.submittedAt && !over) redirect(`/exam/coding/${id}`);

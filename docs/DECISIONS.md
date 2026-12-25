@@ -140,3 +140,6 @@ This closes the gap D-016 left open. English skills have no verified MCQs, so th
 - **spaced review** = once due, the next 10 choice drills are the review: ≥ review pass (70 %) passes, otherwise the topic turns weak. The daily plan links an English review to that topic's drills.
 Drill answers are sent best-effort (no offline queue); a lost answer only delays a state change.
 
+### D-041 The coding mock locks on the server, not only in the browser
+SPEC §8: the coding test locks at time-up. The hall's timer already finishes the test in the browser; now the server enforces the same end (`lib/mocks/coding-lock.ts`, tested): a mock closes at Finish or at start + duration + 5 s (network grace), whichever is first. Whether a submission counts is decided by when its request **arrived** (judging time is not held against the learner). A late submission is still judged and shown, as practice, but is stored without the mock; the first late request also closes a mock whose Finish never arrived. Finish sets the close time once and never later than time-up. The result page counts only in-time submissions.
+
