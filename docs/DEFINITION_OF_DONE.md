@@ -38,15 +38,17 @@ A leaf counts only when `content:stats` prints `✓ done` for it:
 - prerequisites and subconcepts
 - 1–3 coding problems for algorithmic nodes
 
-| Track | Leaves | Done (2026-12-24 latest, earlier) | Leaves with banked < 40 | Leaves with empty cells |
+| Track | Leaves | Done (2026-12-25 latest, 2026-12-24 start) | Leaves with banked < 40 | Leaves with empty cells |
 |---|---|---|---|---|
-| ds | 65 | 44 (19) | 14 | 11 |
-| algo | 45 | 37 (21) | 4 | 2 |
+| ds | 65 | 47 (19) | 12 | 17 |
+| algo | 45 | 41 (21) | 3 | 3 |
 | oop | 25 | 21 (7) | 1 | 1 |
-| str | 15 | 14 (4) | 0 | 1 |
-| lang | 33 | 11 (9) | 5 | 3 |
+| str | 15 | 15 (4) | 0 | 0 |
+| lang | 33 | 17 (9) | 3 | 16 |
 | eng (Track E) | 37 | 37 (37) | 0 | 0 |
-| **Total** | **220** | **164 (97)** — Paper 2: 127 / 183 | | |
+| **Total** | **220** | **178 (97)** — Paper 2: 141 / 183 | | |
+
+These counts are taken from `content:stats` (per-leaf status lines), not tallied by hand; a leaf can appear in both of the last two columns. Leaves flagged only for "languages behind" are counted as not done.
 
 Closed on 2026-12-24: every lesson has ≥3 worked examples (113 executed examples added to 68 Paper 2 lessons; prose examples for Track E, D-029), every core leaf has ≥2 templates (65 added, D-031–D-033), every Track E leaf has ≥40 banked questions with every type × difficulty cell filled (about 1,200 added; the last two re-verify after a near-duplicate fix).
 
