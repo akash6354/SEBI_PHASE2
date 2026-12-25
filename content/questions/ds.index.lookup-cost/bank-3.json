@@ -1,0 +1,709 @@
+[
+ {
+  "id": "ilc-026",
+  "subconcepts": [
+   "block-access-count",
+   "full-scan-vs-index"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: a file has b blocks; a B+-tree index has height h (one block per level). An equality lookup for a key that exists once: what does f(b, h) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(b, h):",
+     "    return b, (b + 1) // 2, h + 1"
+    ],
+    "lineTags": {
+     "2": "block-access-count"
+    },
+    "verifyCode": [
+     "def f(b, h):",
+     "    return b, (b + 1) // 2, h + 1",
+     "",
+     "",
+     "for x in [(1000, 3), (1, 1), (50, 2), (9999, 4)]:",
+     "    print(f(*x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "(worst-case full scan, average full scan, index lookup) block reads",
+    "correct": true,
+    "code": {
+     "python": [
+      "import math",
+      "for b, h in [(1000, 3), (1, 1), (50, 2), (9999, 4)]:",
+      "    print((b, math.ceil(b / 2), h + 1))"
+     ]
+    }
+   },
+   {
+    "text": "(average scan, worst scan, index lookup)",
+    "misconception": "index-scan-cost",
+    "whyWrong": "The worst case reads every block.",
+    "code": {
+     "python": [
+      "import math",
+      "for b, h in [(1000, 3), (1, 1), (50, 2), (9999, 4)]:",
+      "    print((math.ceil(b / 2), b, h + 1))"
+     ]
+    }
+   },
+   {
+    "text": "(worst scan, average scan, h)",
+    "misconception": "index-scan-cost",
+    "whyWrong": "After the h index levels, the data block itself is read: h + 1.",
+    "code": {
+     "python": [
+      "import math",
+      "for b, h in [(1000, 3), (1, 1), (50, 2), (9999, 4)]:",
+      "    print((b, math.ceil(b / 2), h))"
+     ]
+    }
+   },
+   {
+    "text": "(b, b, h + 1)",
+    "misconception": "index-scan-cost",
+    "whyWrong": "On average a key that exists once is found halfway.",
+    "code": {
+     "python": [
+      "for b, h in [(1000, 3), (1, 1), (50, 2), (9999, 4)]:",
+      "    print((b, b, h + 1))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Index lookups cost a few blocks; scans cost up to all of them."
+ },
+ {
+  "id": "ilc-027",
+  "subconcepts": [
+   "range-query-index",
+   "block-access-count"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: a clustered index of height h finds the first match; the m matches are stored together, bfr per block. What does f(h, m, bfr) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(h, m, bfr):",
+     "    return h + -(-m // bfr)"
+    ],
+    "lineTags": {
+     "2": "range-query-index"
+    },
+    "verifyCode": [
+     "def f(h, m, bfr):",
+     "    return h + -(-m // bfr)",
+     "",
+     "",
+     "for x in [(3, 1, 10), (3, 100, 10), (2, 25, 10), (4, 0, 8)]:",
+     "    print(f(*x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The block reads: h index levels plus ⌈m / bfr⌉ consecutive data blocks",
+    "correct": true,
+    "code": {
+     "python": [
+      "import math",
+      "for h, m, bfr in [(3, 1, 10), (3, 100, 10), (2, 25, 10), (4, 0, 8)]:",
+      "    print(h + math.ceil(m / bfr))"
+     ]
+    }
+   },
+   {
+    "text": "h + m (one block per match)",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Clustered matches share blocks; that is the cost of an UNclustered index.",
+    "code": {
+     "python": [
+      "for h, m, bfr in [(3, 1, 10), (3, 100, 10), (2, 25, 10), (4, 0, 8)]:",
+      "    print(h + m)"
+     ]
+    }
+   },
+   {
+    "text": "h + m // bfr",
+    "misconception": "index-scan-cost",
+    "whyWrong": "A partly used block must still be read: round up.",
+    "code": {
+     "python": [
+      "for h, m, bfr in [(3, 1, 10), (3, 100, 10), (2, 25, 10), (4, 0, 8)]:",
+      "    print(h + m // bfr)"
+     ]
+    }
+   },
+   {
+    "text": "m / bfr only",
+    "misconception": "index-scan-cost",
+    "whyWrong": "The index levels are read first.",
+    "code": {
+     "python": [
+      "import math",
+      "for h, m, bfr in [(3, 1, 10), (3, 100, 10), (2, 25, 10), (4, 0, 8)]:",
+      "    print(math.ceil(m / bfr))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Clustering makes range results contiguous."
+ },
+ {
+  "id": "ilc-028",
+  "subconcepts": [
+   "index-tradeoffs",
+   "block-access-count"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: what does f(b) return for a sorted file of b blocks?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(b):",
+     "    lo, hi, reads = 0, b - 1, 0",
+     "    while lo <= hi:",
+     "        mid = (lo + hi) // 2",
+     "        reads += 1",
+     "        hi = mid - 1",
+     "    return reads"
+    ],
+    "lineTags": {
+     "5": "index-tradeoffs"
+    },
+    "verifyCode": [
+     "def f(b):",
+     "    lo, hi, reads = 0, b - 1, 0",
+     "    while lo <= hi:",
+     "        mid = (lo + hi) // 2",
+     "        reads += 1",
+     "        hi = mid - 1",
+     "    return reads",
+     "",
+     "",
+     "for x in [1, 2, 7, 8, 1000]:",
+     "    print(f(x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "⌊log₂(b + 1)⌋: the block reads of a binary search that keeps taking the left half until the range is empty",
+    "correct": true,
+    "code": {
+     "python": [
+      "import math",
+      "for b in [1, 2, 7, 8, 1000]:",
+      "    print(int(math.log2(b + 1)))"
+     ]
+    }
+   },
+   {
+    "text": "⌊log₂ b⌋ + 1",
+    "misconception": "index-scan-cost",
+    "whyWrong": "For b = 2 the first read already leaves an empty left half: ONE read, so the count is ⌊log₂(b + 1)⌋.",
+    "code": {
+     "python": [
+      "import math",
+      "for b in [1, 2, 7, 8, 1000]:",
+      "    print(int(math.log2(b)) + 1)"
+     ]
+    }
+   },
+   {
+    "text": "b // 2",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Halving repeatedly is logarithmic.",
+    "code": {
+     "python": [
+      "for b in [1, 2, 7, 8, 1000]:",
+      "    print(b // 2)"
+     ]
+    }
+   },
+   {
+    "text": "⌈log₂ b⌉",
+    "misconception": "index-scan-cost",
+    "whyWrong": "b = 1 still needs one read.",
+    "code": {
+     "python": [
+      "import math",
+      "for b in [1, 2, 7, 8, 1000]:",
+      "    print(math.ceil(math.log2(b)))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Binary search on a sorted file costs about log₂ b block reads."
+ },
+ {
+  "id": "ilc-029",
+  "subconcepts": [
+   "index-tradeoffs"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: an unclustered index of height h is used for m matching rows, each in a different block; a full scan reads b blocks. What does f(h, m, b) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(h, m, b):",
+     "    return 'index' if h + m < b else 'scan'"
+    ],
+    "lineTags": {
+     "2": "index-tradeoffs"
+    },
+    "verifyCode": [
+     "def f(h, m, b):",
+     "    return 'index' if h + m < b else 'scan'",
+     "",
+     "",
+     "for x in [(3, 10, 1000), (3, 900, 1000), (2, 998, 1000), (4, 1, 3)]:",
+     "    print(f(*x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "Which plan reads fewer blocks (ties go to the scan)",
+    "correct": true,
+    "code": {
+     "python": [
+      "for h, m, b in [(3, 10, 1000), (3, 900, 1000), (2, 998, 1000), (4, 1, 3)]:",
+      "    print(['scan', 'index'][h + m < b])"
+     ]
+    }
+   },
+   {
+    "text": "Always 'index'",
+    "misconception": "index-always-faster",
+    "whyWrong": "With many matches, one block read per match costs more than scanning.",
+    "code": {
+     "python": [
+      "for h, m, b in [(3, 10, 1000), (3, 900, 1000), (2, 998, 1000), (4, 1, 3)]:",
+      "    print('index')"
+     ]
+    }
+   },
+   {
+    "text": "'index' when m < b",
+    "misconception": "index-scan-cost",
+    "whyWrong": "The h index levels count too.",
+    "code": {
+     "python": [
+      "for h, m, b in [(3, 10, 1000), (3, 900, 1000), (2, 998, 1000), (4, 1, 3)]:",
+      "    print('index' if m < b else 'scan')"
+     ]
+    }
+   },
+   {
+    "text": "'scan' when m > h",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Compare with the scan cost b.",
+    "code": {
+     "python": [
+      "for h, m, b in [(3, 10, 1000), (3, 900, 1000), (2, 998, 1000), (4, 1, 3)]:",
+      "    print('scan' if m > h else 'index')"
+     ]
+    }
+   }
+  ],
+  "explanation": "Low-selectivity queries are better served by a scan."
+ },
+ {
+  "id": "ilc-030",
+  "subconcepts": [
+   "index-tradeoffs"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Which statement about indexes is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "An index speeds up lookups and range queries on its key but costs storage and slows every insert, update and delete that must maintain it",
+    "correct": true
+   },
+   {
+    "text": "Indexes make every query faster",
+    "misconception": "index-always-faster",
+    "whyWrong": "Queries on other columns or with many matches may not benefit."
+   },
+   {
+    "text": "Indexes cost nothing to maintain",
+    "misconception": "index-always-faster",
+    "whyWrong": "Every write must update each index."
+   },
+   {
+    "text": "More indexes always help",
+    "misconception": "index-always-faster",
+    "whyWrong": "Each extra index adds write cost and storage."
+   }
+  ],
+  "explanation": "Index what the queries need."
+ },
+ {
+  "id": "ilc-031",
+  "subconcepts": [
+   "index-tradeoffs",
+   "full-scan-vs-index"
+  ],
+  "type": "data_analysis",
+  "difficulty": "easy",
+  "stem": "A table of 1 million rows is read almost only by primary key, one row at a time. Best access path?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A B+-tree (or hash) index on the primary key: a few block reads per lookup instead of a scan",
+    "correct": true
+   },
+   {
+    "text": "Full scan every time",
+    "misconception": "index-scan-cost",
+    "whyWrong": "That reads every block for each lookup."
+   },
+   {
+    "text": "No index; rows are sorted anyway",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Without an index, even a sorted file needs a binary search over the data."
+   },
+   {
+    "text": "Indexes on every column",
+    "misconception": "index-always-faster",
+    "whyWrong": "Only the primary key is queried."
+   }
+  ],
+  "explanation": "Point lookups are the classic index use case."
+ },
+ {
+  "id": "ilc-032",
+  "subconcepts": [
+   "range-query-index"
+  ],
+  "type": "data_analysis",
+  "difficulty": "medium",
+  "stem": "Orders are mostly queried by date range ('all of March'). Which index helps most?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A clustered index on the order date, so a range is read from consecutive blocks",
+    "correct": true
+   },
+   {
+    "text": "A hash index on the date",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Hash indexes cannot answer ranges."
+   },
+   {
+    "text": "An unclustered index on the customer",
+    "misconception": "index-scan-cost",
+    "whyWrong": "The query filters on date."
+   },
+   {
+    "text": "No index; a scan is always best for ranges",
+    "misconception": "index-scan-cost",
+    "whyWrong": "A narrow range touches few blocks with a clustered index."
+   }
+  ],
+  "explanation": "Ranges need order."
+ },
+ {
+  "id": "ilc-033",
+  "subconcepts": [
+   "index-tradeoffs"
+  ],
+  "type": "data_analysis",
+  "difficulty": "hard",
+  "stem": "A log table receives thousands of inserts per second and is queried once a day by a full report. Should you add several indexes?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "No: every index slows each insert, and a once-a-day full report scans the table anyway",
+    "correct": true
+   },
+   {
+    "text": "Yes, indexes always speed up a database",
+    "misconception": "index-always-faster",
+    "whyWrong": "They speed reads at the cost of writes."
+   },
+   {
+    "text": "Yes, one per column",
+    "misconception": "index-always-faster",
+    "whyWrong": "That multiplies the insert cost."
+   },
+   {
+    "text": "Yes, because reports are queries",
+    "misconception": "index-always-faster",
+    "whyWrong": "A full report reads everything; an index does not help."
+   }
+  ],
+  "explanation": "Write-heavy tables need few indexes."
+ },
+ {
+  "id": "ilc-034",
+  "subconcepts": [
+   "full-scan-vs-index",
+   "index-tradeoffs"
+  ],
+  "type": "data_analysis",
+  "difficulty": "exam_plus",
+  "stem": "A query returns 60% of a table's rows through an unclustered index. Why might the optimiser choose a full scan?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Each matching row may be in a different block, so the index can cost more reads than scanning all blocks sequentially once",
+    "correct": true
+   },
+   {
+    "text": "Because the index is broken",
+    "misconception": "index-scan-cost",
+    "whyWrong": "It works; it is just more expensive here."
+   },
+   {
+    "text": "Because scans are always faster",
+    "misconception": "index-always-faster",
+    "whyWrong": "Not for selective queries."
+   },
+   {
+    "text": "Because indexes cannot return many rows",
+    "misconception": "index-scan-cost",
+    "whyWrong": "They can, at a high cost."
+   }
+  ],
+  "explanation": "Selectivity decides index versus scan."
+ },
+ {
+  "id": "ilc-035",
+  "subconcepts": [
+   "block-access-count"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "What is usually counted as the cost of a database lookup?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The number of disk block reads (I/Os), because reading a block dominates the time for in-memory comparisons",
+    "correct": true
+   },
+   {
+    "text": "The number of comparisons",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Comparisons are cheap compared with block reads."
+   },
+   {
+    "text": "The number of rows in the table",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Cost depends on how many blocks are read."
+   },
+   {
+    "text": "The size of the result only",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Finding the result also costs reads."
+   }
+  ],
+  "explanation": "One block read is far slower than many comparisons."
+ },
+ {
+  "id": "ilc-036",
+  "subconcepts": [
+   "full-scan-vs-index"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "An unsorted file of b blocks with no index: how many block reads for an equality search on a non-key field?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "All b blocks: matches may be anywhere, so the whole file is scanned",
+    "correct": true
+   },
+   {
+    "text": "b / 2",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Only a key that exists once lets you stop early on average."
+   },
+   {
+    "text": "log₂ b",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Binary search needs sorted data."
+   },
+   {
+    "text": "1",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Without an index the location is unknown."
+   }
+  ],
+  "explanation": "Non-key searches cannot stop at the first match."
+ },
+ {
+  "id": "ilc-037",
+  "subconcepts": [
+   "block-access-count",
+   "index-tradeoffs"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Why are B+-trees shallow (height 3–4) even for millions of keys?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Each node fills a disk block and holds hundreds of keys, so the fan-out is large and the height is about log_fanout(n)",
+    "correct": true
+   },
+   {
+    "text": "Because they are binary trees",
+    "misconception": "index-scan-cost",
+    "whyWrong": "B+-trees have high fan-out."
+   },
+   {
+    "text": "Because they store only one key per node",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Nodes hold many keys."
+   },
+   {
+    "text": "Because they are rebuilt daily",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Splits and merges keep them balanced continuously."
+   }
+  ],
+  "explanation": "Fan-out 300 → 300³ ≈ 27 million keys in 3 levels."
+ },
+ {
+  "id": "ilc-038",
+  "subconcepts": [
+   "range-query-index"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Why does a hash index help equality queries but not range queries?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Hashing scatters keys with no order, so 'between a and b' cannot be found without checking every bucket; a B+-tree keeps keys ordered with linked leaves",
+    "correct": true
+   },
+   {
+    "text": "Hash indexes are always slower",
+    "misconception": "index-always-faster",
+    "whyWrong": "For equality they are about O(1)."
+   },
+   {
+    "text": "Range queries need a dense index only",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Order, not density, matters."
+   },
+   {
+    "text": "Hash indexes store keys in sorted buckets",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Buckets are by hash value."
+   }
+  ],
+  "explanation": "Choose the index type by query shape."
+ },
+ {
+  "id": "ilc-039",
+  "subconcepts": [
+   "index-tradeoffs",
+   "full-scan-vs-index"
+  ],
+  "type": "data_analysis",
+  "difficulty": "medium",
+  "stem": "A 20-row lookup table is read on every request. Add an index?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Usually not needed: the whole table fits in one or two blocks, so a scan costs about the same as an index lookup",
+    "correct": true
+   },
+   {
+    "text": "Yes, every table needs indexes",
+    "misconception": "index-always-faster",
+    "whyWrong": "Tiny tables are scanned cheaply."
+   },
+   {
+    "text": "Yes, a hash index on every column",
+    "misconception": "index-always-faster",
+    "whyWrong": "Unnecessary overhead."
+   },
+   {
+    "text": "No, because small tables cannot be indexed",
+    "misconception": "index-scan-cost",
+    "whyWrong": "They can; it just rarely helps."
+   }
+  ],
+  "explanation": "Indexes pay off on large tables."
+ },
+ {
+  "id": "ilc-040",
+  "subconcepts": [
+   "block-access-count"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Index of height 3 versus binary search on a sorted file of 1 000 blocks: block reads for one key?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Index: 3 + 1 = 4 reads; binary search: about ⌈log₂ 1 000⌉ = 10 reads",
+    "correct": true
+   },
+   {
+    "text": "Both about 10",
+    "misconception": "index-scan-cost",
+    "whyWrong": "The index has a much higher fan-out."
+   },
+   {
+    "text": "Index 3, binary search 1 000",
+    "misconception": "index-scan-cost",
+    "whyWrong": "Binary search halves the range."
+   },
+   {
+    "text": "Index 1 000, binary search 10",
+    "misconception": "index-scan-cost",
+    "whyWrong": "The index descends 3 levels."
+   }
+  ],
+  "explanation": "High fan-out beats binary halving."
+ }
+]

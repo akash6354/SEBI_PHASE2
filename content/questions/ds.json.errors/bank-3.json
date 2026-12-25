@@ -1,0 +1,729 @@
+[
+ {
+  "id": "jer-025",
+  "subconcepts": [
+   "json-type-mismatch"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "Python: r = json.loads('{\"qty\": \"3\"}'). What happens when the program prints r['qty'] * 2 + 1?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "r = json.loads('{\"qty\": \"3\"}')",
+     "print(r['qty'] * 2 + 1)"
+    ],
+    "lineTags": {
+     "3": "json-type-mismatch"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It raises an error at run time",
+    "correct": true
+   },
+   {
+    "text": "It prints 7",
+    "misconception": "json-type-coerced",
+    "whyWrong": "\"3\" is a string: '3' * 2 is '33', and '33' + 1 raises TypeError."
+   },
+   {
+    "text": "It is a syntax error",
+    "misconception": "concept-confusion",
+    "whyWrong": "The code is valid; the types clash only when it runs."
+   }
+  ],
+  "explanation": "JSON strings stay strings; convert with int() first."
+ },
+ {
+  "id": "jer-026",
+  "subconcepts": [
+   "json-get-default"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Python: the program should print the record's city or unknown, giving unknown, but prints ann. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "r = json.loads('{\"name\": \"ann\"}')",
+     "print(r.get('name', 'unknown'))"
+    ],
+    "lineTags": {
+     "3": "json-missing-key"
+    },
+    "bugLine": 4
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "unknown",
+   "fixed": {
+    "python": [
+     "import json",
+     "",
+     "r = json.loads('{\"name\": \"ann\"}')",
+     "print(r.get('city', 'unknown'))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "It asks for the key 'name' instead of 'city', so it prints the name; the default is used only for a missing key",
+    "correct": true
+   },
+   {
+    "text": "get never uses its default",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "It does when the key is missing."
+   },
+   {
+    "text": "json.loads failed",
+    "misconception": "concept-confusion",
+    "whyWrong": "The text is valid JSON."
+   },
+   {
+    "text": "'unknown' must be None",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "Any default is allowed."
+   }
+  ],
+  "explanation": "Read the key you mean."
+ },
+ {
+  "id": "jer-027",
+  "subconcepts": [
+   "json-missing-key",
+   "json-get-default"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Python: the program should add each row's p, counting both a missing p and p = null as 0, printing 5, but it prints 6. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "rows = json.loads('[{\"p\": 5}, {\"p\": null}, {}]')",
+     "total = 0",
+     "for r in rows:",
+     "    total += 1 if r.get('p', 0) is None else r.get('p', 0)",
+     "print(total)"
+    ],
+    "lineTags": {
+     "4": "json-missing-key"
+    },
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "5",
+   "fixed": {
+    "python": [
+     "import json",
+     "",
+     "rows = json.loads('[{\"p\": 5}, {\"p\": null}, {}]')",
+     "total = 0",
+     "for r in rows:",
+     "    total += r.get('p') or 0",
+     "print(total)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "A null p is turned into 1 instead of 0; r.get('p') or 0 maps both a missing key and null to 0",
+    "correct": true
+   },
+   {
+    "text": "get('p', 0) already turns null into 0",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "The default applies only to a MISSING key; null stays None."
+   },
+   {
+    "text": "Missing keys raise KeyError with get",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "get never raises for a missing key."
+   },
+   {
+    "text": "null cannot be stored in JSON",
+    "misconception": "json-null-is-missing",
+    "whyWrong": "null is a valid JSON value."
+   }
+  ],
+  "explanation": "Missing and null are different; handle both explicitly."
+ },
+ {
+  "id": "jer-028",
+  "subconcepts": [
+   "json-get-default",
+   "json-missing-key"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Python: the record has \"price\": null. The program should print 0 when the price is null or missing, i.e. 0, but prints None. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "r = json.loads('{\"price\": null}')",
+     "print(r.get('price', 0))"
+    ],
+    "lineTags": {
+     "3": "json-missing-key"
+    },
+    "bugLine": 4
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "0",
+   "fixed": {
+    "python": [
+     "import json",
+     "",
+     "r = json.loads('{\"price\": null}')",
+     "print(r.get('price') or 0)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "get's default only replaces a MISSING key; the key exists with value null (None), so None is printed — use r.get('price') or 0",
+    "correct": true
+   },
+   {
+    "text": "json.loads turns null into 0",
+    "misconception": "json-null-is-missing",
+    "whyWrong": "null becomes None."
+   },
+   {
+    "text": "get must be replaced by r['price']",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "That returns None too."
+   },
+   {
+    "text": "The default must be '0'",
+    "misconception": "json-type-coerced",
+    "whyWrong": "The type of the default is not the problem."
+   }
+  ],
+  "explanation": "Missing ≠ null."
+ },
+ {
+  "id": "jer-029",
+  "subconcepts": [
+   "json-missing-key",
+   "json-get-default"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Python: r = json.loads('{\"a\": null, \"b\": 0}'). The program prints 'a' in r, r.get('a', 5), r.get('b') or 7 and r.get('c', 9). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "r = json.loads('{\"a\": null, \"b\": 0}')",
+     "print('a' in r, r.get('a', 5), r.get('b') or 7, r.get('c', 9))"
+    ],
+    "lineTags": {
+     "3": "json-missing-key"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "True None 7 9",
+    "correct": true
+   },
+   {
+    "text": "False 5 0 9",
+    "misconception": "json-null-is-missing",
+    "whyWrong": "A key mapped to null IS present: 'a' in r is True and get returns None."
+   },
+   {
+    "text": "True 5 7 9",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "The default is used only for a missing key, so get('a', 5) returns None."
+   },
+   {
+    "text": "True None 0 9",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "0 is falsy, so 0 or 7 gives 7."
+   }
+  ],
+  "explanation": "True None 7 9."
+ },
+ {
+  "id": "jer-030",
+  "subconcepts": [
+   "json-decode-error"
+  ],
+  "type": "error_class",
+  "difficulty": "hard",
+  "stem": "Python: what happens when json.loads('[1, 2,]') runs and its result is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "print(json.loads('[1, 2,]'))"
+    ],
+    "lineTags": {
+     "3": "json-decode-error"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It raises an error at run time",
+    "correct": true
+   },
+   {
+    "text": "It prints [1, 2]",
+    "misconception": "json-lenient-assumed",
+    "whyWrong": "Python's json is strict: a trailing comma raises JSONDecodeError."
+   },
+   {
+    "text": "It is a syntax error",
+    "misconception": "concept-confusion",
+    "whyWrong": "The Python code is fine; the JSON text is not."
+   }
+  ],
+  "explanation": "Strict JSON: no trailing commas."
+ },
+ {
+  "id": "jer-031",
+  "subconcepts": [
+   "json-decode-error"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Python: parse returns the parsed value, or bad@pos where pos is the index json reports for the error. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "def parse(t):",
+     "    try:",
+     "        return json.loads(t)",
+     "    except json.JSONDecodeError as e:",
+     "        return f'bad@{e.pos}'",
+     "",
+     "",
+     "print(parse('{\"a\": 1}'), parse('{\"a\": }'), parse(''), parse('[1, 2] x'))"
+    ],
+    "lineTags": {
+     "6": "json-decode-error"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "{'a': 1} bad@6 bad@0 bad@7",
+    "correct": true
+   },
+   {
+    "text": "{'a': 1} bad@0 bad@0 [1, 2]",
+    "misconception": "json-lenient-assumed",
+    "whyWrong": "Text after the value ('x') is also an error: Extra data."
+   },
+   {
+    "text": "{'a': 1} None None [1, 2]",
+    "misconception": "json-lenient-assumed",
+    "whyWrong": "A decode error raises JSONDecodeError; parse turns it into bad@pos."
+   },
+   {
+    "text": "bad@0 bad@6 bad@0 bad@7",
+    "misconception": "json-lenient-assumed",
+    "whyWrong": "{\"a\": 1} is valid."
+   }
+  ],
+  "explanation": "Valid → value; invalid → the position json complains about."
+ },
+ {
+  "id": "jer-032",
+  "subconcepts": [
+   "json-type-mismatch"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Python: r = json.loads('{\"n\": \"12\", \"f\": 1.5, \"b\": \"false\"}'). The program prints int(r['n']) + 1, int(r['f']) and bool(r['b']). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "r = json.loads('{\"n\": \"12\", \"f\": 1.5, \"b\": \"false\"}')",
+     "print(int(r['n']) + 1, int(r['f']), bool(r['b']))"
+    ],
+    "lineTags": {
+     "3": "json-type-mismatch"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "13 1 True",
+    "correct": true
+   },
+   {
+    "text": "13 1.5 False",
+    "misconception": "json-type-coerced",
+    "whyWrong": "int(1.5) truncates to 1, and bool of the non-empty STRING \"false\" is True."
+   },
+   {
+    "text": "13 2 True",
+    "misconception": "json-type-coerced",
+    "whyWrong": "int truncates toward zero: 1."
+   },
+   {
+    "text": "121 1 False",
+    "misconception": "json-type-coerced",
+    "whyWrong": "int('12') + 1 is 13, not string concatenation."
+   }
+  ],
+  "explanation": "13 1 True — \"false\" in quotes is a non-empty string."
+ },
+ {
+  "id": "jer-033",
+  "subconcepts": [
+   "json-missing-key"
+  ],
+  "type": "error_class",
+  "difficulty": "medium",
+  "stem": "Python: r = json.loads('{\"a\": {\"b\": 1}}'). What happens when the program prints r['a']['c']?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "r = json.loads('{\"a\": {\"b\": 1}}')",
+     "print(r['a']['c'])"
+    ],
+    "lineTags": {
+     "3": "json-missing-key"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It raises an error at run time",
+    "correct": true
+   },
+   {
+    "text": "It prints None",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "Indexing a missing key raises KeyError; only get returns None."
+   },
+   {
+    "text": "It is a syntax error",
+    "misconception": "concept-confusion",
+    "whyWrong": "The code is valid."
+   }
+  ],
+  "explanation": "Use .get for optional nested keys."
+ },
+ {
+  "id": "jer-034",
+  "subconcepts": [
+   "json-get-default",
+   "json-missing-key"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Python: rows = json.loads('[{\"q\": 2}, {}, {\"q\": null}]'). The program prints [r.get('q', 0) for r in rows]. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "rows = json.loads('[{\"q\": 2}, {}, {\"q\": null}]')",
+     "print([r.get('q', 0) for r in rows])"
+    ],
+    "lineTags": {
+     "3": "json-get-default"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[2, 0, None]",
+    "correct": true
+   },
+   {
+    "text": "[2, 0, 0]",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "The third row HAS the key q; its value null becomes None."
+   },
+   {
+    "text": "[2, None, None]",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "The missing key gets the default 0."
+   },
+   {
+    "text": "[2, 0, 'null']",
+    "misconception": "json-null-is-missing",
+    "whyWrong": "null becomes None, not a string."
+   }
+  ],
+  "explanation": "[2, 0, None]."
+ },
+ {
+  "id": "jer-035",
+  "subconcepts": [
+   "json-type-mismatch",
+   "json-missing-key"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Python: qty normalises a record's qty: missing or null → 0, a digit string → its int, other strings → 0. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "import json",
+     "",
+     "def qty(r):",
+     "    v = r.get('qty')",
+     "    if v is None:",
+     "        return 0",
+     "    if isinstance(v, str):",
+     "        return int(v) if v.isdigit() else 0",
+     "    return v",
+     "",
+     "",
+     "print([qty(json.loads(t)) for t in ['{\"qty\": 4}', '{\"qty\": \"7\"}', '{\"qty\": null}', '{}', '{\"qty\": \"x\"}']])"
+    ],
+    "lineTags": {
+     "7": "json-type-mismatch"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[4, 7, 0, 0, 0]",
+    "correct": true
+   },
+   {
+    "text": "[4, '7', 0, 0, 0]",
+    "misconception": "json-type-coerced",
+    "whyWrong": "The digit string is converted with int()."
+   },
+   {
+    "text": "[4, 7, None, 0, 0]",
+    "misconception": "json-null-is-missing",
+    "whyWrong": "null becomes None, which qty maps to 0."
+   },
+   {
+    "text": "[4, 7, 0, 0, 'x']",
+    "misconception": "json-type-coerced",
+    "whyWrong": "Non-digit strings become 0."
+   }
+  ],
+  "explanation": "Defensive parsing: [4, 7, 0, 0, 0]."
+ },
+ {
+  "id": "jer-036",
+  "subconcepts": [
+   "json-missing-key",
+   "json-get-default"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Which statement about missing keys and null in parsed JSON (Python) is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A missing key and a key mapped to null are different: 'k' in r is False only for the missing key; r.get('k', d) uses d only when the key is missing; r.get('k') or d covers both (and also replaces 0, '' and [])",
+    "correct": true
+   },
+   {
+    "text": "null and missing are the same after json.loads",
+    "misconception": "json-null-is-missing",
+    "whyWrong": "'k' in r is True for a null value."
+   },
+   {
+    "text": "r.get('k', d) also replaces null",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "The default applies only to a missing key."
+   },
+   {
+    "text": "r['k'] returns None for a missing key",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "It raises KeyError."
+   }
+  ],
+  "explanation": "Decide how to treat null explicitly."
+ },
+ {
+  "id": "jer-037",
+  "subconcepts": [
+   "json-decode-error"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "How should a program react to json.loads raising JSONDecodeError on input it received?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Treat it as bad input: catch json.JSONDecodeError, report or log the position (e.pos, e.lineno), and reject or skip the record instead of guessing a value",
+    "correct": true
+   },
+   {
+    "text": "Retry the same parse until it works",
+    "misconception": "json-lenient-assumed",
+    "whyWrong": "The text will not change."
+   },
+   {
+    "text": "Use eval() instead",
+    "misconception": "json-lenient-assumed",
+    "whyWrong": "eval runs code and is unsafe; it also accepts non-JSON."
+   },
+   {
+    "text": "Ignore it and use an empty dict silently",
+    "misconception": "json-lenient-assumed",
+    "whyWrong": "Silently hiding errors corrupts data."
+   }
+  ],
+  "explanation": "Fail loudly on malformed input."
+ },
+ {
+  "id": "jer-038",
+  "subconcepts": [
+   "json-type-mismatch"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "A JSON number arrives as \"price\": \"9.99\" (in quotes). Which statement is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "It is a JSON string, not a number: json.loads gives the str '9.99', which must be converted (e.g. float or Decimal) before arithmetic",
+    "correct": true
+   },
+   {
+    "text": "json.loads converts it to a float",
+    "misconception": "json-type-coerced",
+    "whyWrong": "Quoted values stay strings."
+   },
+   {
+    "text": "It raises JSONDecodeError",
+    "misconception": "json-lenient-assumed",
+    "whyWrong": "It is valid JSON."
+   },
+   {
+    "text": "'9.99' + 1 gives 10.99",
+    "misconception": "json-type-coerced",
+    "whyWrong": "str + int raises TypeError."
+   }
+  ],
+  "explanation": "Validate types after parsing."
+ },
+ {
+  "id": "jer-039",
+  "subconcepts": [
+   "json-missing-key"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "Which expression avoids a KeyError when a record may lack the key 'tags'?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "r.get('tags', [])",
+    "correct": true
+   },
+   {
+    "text": "r['tags']",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "That raises KeyError when the key is missing."
+   },
+   {
+    "text": "r.tags",
+    "misconception": "concept-confusion",
+    "whyWrong": "dicts have no attribute access."
+   },
+   {
+    "text": "r['tags'] or []",
+    "misconception": "json-get-default-ignored",
+    "whyWrong": "r['tags'] raises before or is evaluated."
+   }
+  ],
+  "explanation": "get with a default."
+ },
+ {
+  "id": "jer-040",
+  "subconcepts": [
+   "json-decode-error"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Which of these texts does Python's json.loads accept?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "'  {\"a\": [1, 2.5e-3, true]}  ' (whitespace around the value is allowed)",
+    "correct": true
+   },
+   {
+    "text": "'{\"a\": 01}'",
+    "misconception": "json-lenient-assumed",
+    "whyWrong": "Leading zeros are not allowed in JSON numbers."
+   },
+   {
+    "text": "'{\"a\": [1, 2,]}'",
+    "misconception": "json-lenient-assumed",
+    "whyWrong": "Trailing commas are not allowed."
+   },
+   {
+    "text": "'{\"a\": 1} // note'",
+    "misconception": "json-lenient-assumed",
+    "whyWrong": "JSON has no comments."
+   }
+  ],
+  "explanation": "Whitespace around tokens is fine; comments, trailing commas and leading zeros are not."
+ }
+]
