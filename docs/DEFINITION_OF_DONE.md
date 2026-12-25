@@ -40,13 +40,13 @@ A leaf counts only when `content:stats` prints `✓ done` for it:
 
 | Track | Leaves | Done (2026-12-25 latest, 2026-12-24 start) | Leaves with banked < 40 | Leaves with empty cells |
 |---|---|---|---|---|
-| ds | 65 | 54 (19) | 9 | 11 |
-| algo | 45 | 43 (21) | 2 | 2 |
-| oop | 25 | 24 (7) | 1 | 1 |
+| ds | 65 | 57 (19) | 6 | 8 |
+| algo | 45 | 45 (21) | 0 | 0 |
+| oop | 25 | 25 (7) | 0 | 0 |
 | str | 15 | 15 (4) | 0 | 0 |
-| lang | 33 | 25 (9) | 3 | 8 |
+| lang | 33 | 29 (9) | 3 | 4 |
 | eng (Track E) | 37 | 37 (37) | 0 | 0 |
-| **Total** | **220** | **198 (97)** — Paper 2: 161 / 183 | | |
+| **Total** | **220** | **208 (97)** — Paper 2: 171 / 183 | | |
 
 These counts are taken from `content:stats` (per-leaf status lines), not tallied by hand; a leaf can appear in both of the last two columns. Leaves flagged only for "languages behind" are counted as not done.
 

@@ -1,0 +1,1094 @@
+[
+ {
+  "id": "gpd-020",
+  "subconcepts": [
+   "greedy-choice-property"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: iv is a list of (start, end) intervals. What does f(iv) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(iv):",
+     "    end, n = -1, 0",
+     "    for s, e in sorted(iv, key=lambda p: p[1]):",
+     "        if s >= end:",
+     "            n += 1",
+     "            end = e",
+     "    return n"
+    ],
+    "lineTags": {
+     "3": "greedy-choice-property"
+    },
+    "verifyCode": [
+     "def f(iv):",
+     "    end, n = -1, 0",
+     "    for s, e in sorted(iv, key=lambda p: p[1]):",
+     "        if s >= end:",
+     "            n += 1",
+     "            end = e",
+     "    return n",
+     "",
+     "",
+     "for x in [[(1, 4), (3, 5), (0, 6), (5, 7), (3, 9), (5, 9), (6, 10), (8, 11)], [(0, 10), (1, 2), (3, 4)], [(1, 2), (2, 3), (3, 4)], [(0, 5)], [(0, 5), (4, 7), (6, 11)]]:",
+     "    print(f(x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The largest number of non-overlapping intervals (touching ends allowed)",
+    "correct": true,
+    "code": {
+     "python": [
+      "import itertools",
+      "",
+      "",
+      "def best(iv):",
+      "    for k in range(len(iv), 0, -1):",
+      "        for c in itertools.combinations(iv, k):",
+      "            c = sorted(c, key=lambda p: p[0])",
+      "            if all(c[i][1] <= c[i + 1][0] for i in range(len(c) - 1)):",
+      "                return k",
+      "    return 0",
+      "",
+      "",
+      "for iv in [[(1, 4), (3, 5), (0, 6), (5, 7), (3, 9), (5, 9), (6, 10), (8, 11)], [(0, 10), (1, 2), (3, 4)], [(1, 2), (2, 3), (3, 4)], [(0, 5)], [(0, 5), (4, 7), (6, 11)]]:",
+      "    print(best(iv))"
+     ]
+    }
+   },
+   {
+    "text": "The number of intervals chosen when sorting by START time instead",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Earliest FINISH is the greedy choice that is always optimal; earliest start is not.",
+    "code": {
+     "python": [
+      "for iv in [[(1, 4), (3, 5), (0, 6), (5, 7), (3, 9), (5, 9), (6, 10), (8, 11)], [(0, 10), (1, 2), (3, 4)], [(1, 2), (2, 3), (3, 4)], [(0, 5)], [(0, 5), (4, 7), (6, 11)]]:",
+      "    end, n = -1, 0",
+      "    for s, e in sorted(iv):",
+      "        if s >= end:",
+      "            n, end = n + 1, e",
+      "    print(n)"
+     ]
+    }
+   },
+   {
+    "text": "The number of intervals",
+    "misconception": "nonadjacent-rule-ignored",
+    "whyWrong": "Overlapping intervals are skipped.",
+    "code": {
+     "python": [
+      "for iv in [[(1, 4), (3, 5), (0, 6), (5, 7), (3, 9), (5, 9), (6, 10), (8, 11)], [(0, 10), (1, 2), (3, 4)], [(1, 2), (2, 3), (3, 4)], [(0, 5)], [(0, 5), (4, 7), (6, 11)]]:",
+      "    print(len(iv))"
+     ]
+    }
+   },
+   {
+    "text": "The number chosen when picking the SHORTEST interval first",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Shortest-first is a plausible greedy rule but can lose.",
+    "code": {
+     "python": [
+      "for iv in [[(1, 4), (3, 5), (0, 6), (5, 7), (3, 9), (5, 9), (6, 10), (8, 11)], [(0, 10), (1, 2), (3, 4)], [(1, 2), (2, 3), (3, 4)], [(0, 5)], [(0, 5), (4, 7), (6, 11)]]:",
+      "    taken = []",
+      "    for s, e in sorted(iv, key=lambda p: p[1] - p[0]):",
+      "        if all(e <= a or s >= b for a, b in taken):",
+      "            taken.append((s, e))",
+      "    print(len(taken))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Activity selection: earliest finish first is provably optimal."
+ },
+ {
+  "id": "gpd-021",
+  "subconcepts": [
+   "greedy-choice-property",
+   "optimal-substructure-greedy"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: items are (value, weight). What does f(cap, items) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(cap, items):",
+     "    total = 0.0",
+     "    for v, w in sorted(items, key=lambda it: it[0] / it[1], reverse=True):",
+     "        take = min(w, cap)",
+     "        total += v * take / w",
+     "        cap -= take",
+     "    return round(total, 2)"
+    ],
+    "lineTags": {
+     "3": "greedy-choice-property"
+    },
+    "verifyCode": [
+     "def f(cap, items):",
+     "    total = 0.0",
+     "    for v, w in sorted(items, key=lambda it: it[0] / it[1], reverse=True):",
+     "        take = min(w, cap)",
+     "        total += v * take / w",
+     "        cap -= take",
+     "    return round(total, 2)",
+     "",
+     "",
+     "for x in [(50, [(60, 10), (100, 20), (120, 30)]), (10, [(10, 5), (40, 4), (30, 6)]), (5, [(5, 10)])]:",
+     "    print(f(*x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The best total value when items may be taken FRACTIONALLY",
+    "correct": true,
+    "code": {
+     "python": [
+      "for cap, items in [(50, [(60, 10), (100, 20), (120, 30)]), (10, [(10, 5), (40, 4), (30, 6)]), (5, [(5, 10)])]:",
+      "    best, left = 0.0, cap",
+      "    for v, w in sorted(items, key=lambda it: -it[0] / it[1]):",
+      "        t = min(w, left)",
+      "        best += v * t / w",
+      "        left -= t",
+      "    print(round(best, 2))"
+     ]
+    }
+   },
+   {
+    "text": "The best value of the 0/1 knapsack (whole items only)",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "The greedy by value/weight is optimal only when fractions are allowed.",
+    "code": {
+     "python": [
+      "import itertools",
+      "for cap, items in [(50, [(60, 10), (100, 20), (120, 30)]), (10, [(10, 5), (40, 4), (30, 6)]), (5, [(5, 10)])]:",
+      "    b = 0",
+      "    for r in range(len(items) + 1):",
+      "        for c in itertools.combinations(items, r):",
+      "            if sum(w for _, w in c) <= cap:",
+      "                b = max(b, sum(v for v, _ in c))",
+      "    print(float(b))"
+     ]
+    }
+   },
+   {
+    "text": "The value when taking the heaviest items first",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Sort by value PER unit of weight.",
+    "code": {
+     "python": [
+      "for cap, items in [(50, [(60, 10), (100, 20), (120, 30)]), (10, [(10, 5), (40, 4), (30, 6)]), (5, [(5, 10)])]:",
+      "    t, left = 0.0, cap",
+      "    for v, w in sorted(items, key=lambda it: -it[1]):",
+      "        k = min(w, left)",
+      "        t += v * k / w",
+      "        left -= k",
+      "    print(round(t, 2))"
+     ]
+    }
+   },
+   {
+    "text": "The total value of all items",
+    "misconception": "nonadjacent-rule-ignored",
+    "whyWrong": "The capacity limits what fits.",
+    "code": {
+     "python": [
+      "for cap, items in [(50, [(60, 10), (100, 20), (120, 30)]), (10, [(10, 5), (40, 4), (30, 6)]), (5, [(5, 10)])]:",
+      "    print(float(sum(v for v, _ in items)))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Fractional knapsack: greedy by ratio is optimal."
+ },
+ {
+  "id": "gpd-022",
+  "subconcepts": [
+   "optimal-substructure-greedy"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: what does f(a) return for a list of non-negative numbers?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(a):",
+     "    take, skip = 0, 0",
+     "    for x in a:",
+     "        take, skip = skip + x, max(take, skip)",
+     "    return max(take, skip)"
+    ],
+    "lineTags": {
+     "4": "optimal-substructure-greedy"
+    },
+    "verifyCode": [
+     "def f(a):",
+     "    take, skip = 0, 0",
+     "    for x in a:",
+     "        take, skip = skip + x, max(take, skip)",
+     "    return max(take, skip)",
+     "",
+     "",
+     "for x in [[3, 2, 5, 10, 7], [5, 1, 1, 5], [2, 9, 3], [4], [1, 2, 3, 1]]:",
+     "    print(f(x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The largest sum of elements with no two ADJACENT ones chosen",
+    "correct": true,
+    "code": {
+     "python": [
+      "import itertools",
+      "for a in [[3, 2, 5, 10, 7], [5, 1, 1, 5], [2, 9, 3], [4], [1, 2, 3, 1]]:",
+      "    b = 0",
+      "    for r in range(len(a) + 1):",
+      "        for c in itertools.combinations(range(len(a)), r):",
+      "            if all(c[i + 1] - c[i] > 1 for i in range(len(c) - 1)):",
+      "                b = max(b, sum(a[i] for i in c))",
+      "    print(b)"
+     ]
+    }
+   },
+   {
+    "text": "The sum from greedily taking the largest remaining element and blocking its neighbours",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Taking the largest first can block a better set: in 3 2 5 10 7 it takes 10 (+3) = 13 and misses 3 + 5 + 7 = 15.",
+    "code": {
+     "python": [
+      "for a in [[3, 2, 5, 10, 7], [5, 1, 1, 5], [2, 9, 3], [4], [1, 2, 3, 1]]:",
+      "    used, s = set(), 0",
+      "    for i in sorted(range(len(a)), key=lambda i: -a[i]):",
+      "        if i not in used and i - 1 not in used and i + 1 not in used:",
+      "            used.add(i)",
+      "            s += a[i]",
+      "    print(s)"
+     ]
+    }
+   },
+   {
+    "text": "The sum of every second element starting at index 0",
+    "misconception": "nonadjacent-dp-skip-missed",
+    "whyWrong": "The best choice may skip two elements in a row.",
+    "code": {
+     "python": [
+      "for a in [[3, 2, 5, 10, 7], [5, 1, 1, 5], [2, 9, 3], [4], [1, 2, 3, 1]]:",
+      "    print(sum(a[::2]))"
+     ]
+    }
+   },
+   {
+    "text": "The sum of all elements",
+    "misconception": "nonadjacent-rule-ignored",
+    "whyWrong": "Adjacent elements cannot both be taken.",
+    "code": {
+     "python": [
+      "for a in [[3, 2, 5, 10, 7], [5, 1, 1, 5], [2, 9, 3], [4], [1, 2, 3, 1]]:",
+      "    print(sum(a))"
+     ]
+    }
+   }
+  ],
+  "explanation": "A two-state DP: best sum ending with or without taking the current element."
+ },
+ {
+  "id": "gpd-023",
+  "subconcepts": [
+   "greedy-counterexample"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: coins always include 1. What does f(coins, n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(coins, n):",
+     "    c = 0",
+     "    for x in sorted(coins, reverse=True):",
+     "        c += n // x",
+     "        n %= x",
+     "    return c"
+    ],
+    "lineTags": {
+     "4": "greedy-counterexample"
+    },
+    "verifyCode": [
+     "def f(coins, n):",
+     "    c = 0",
+     "    for x in sorted(coins, reverse=True):",
+     "        c += n // x",
+     "        n %= x",
+     "    return c",
+     "",
+     "",
+     "for x in [([1, 3, 4], 6), ([1, 5, 10, 25], 30), ([1, 7, 10], 14), ([1, 2, 5], 11)]:",
+     "    print(f(*x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of coins the largest-first greedy uses (not always optimal)",
+    "correct": true,
+    "code": {
+     "python": [
+      "for coins, n in [([1, 3, 4], 6), ([1, 5, 10, 25], 30), ([1, 7, 10], 14), ([1, 2, 5], 11)]:",
+      "    c, left = 0, n",
+      "    for x in sorted(coins)[::-1]:",
+      "        while left >= x:",
+      "            left -= x",
+      "            c += 1",
+      "    print(c)"
+     ]
+    }
+   },
+   {
+    "text": "The fewest coins possible",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "Greedy is optimal only for canonical systems: 1 3 4 for 6 gives 3 coins, the optimum is 2.",
+    "code": {
+     "python": [
+      "def opt(coins, n):",
+      "    INF = float('inf')",
+      "    d = [0] + [INF] * n",
+      "    for a in range(1, n + 1):",
+      "        d[a] = min((d[a - x] + 1 for x in coins if x <= a), default=INF)",
+      "    return d[n]",
+      "",
+      "",
+      "for coins, n in [([1, 3, 4], 6), ([1, 5, 10, 25], 30), ([1, 7, 10], 14), ([1, 2, 5], 11)]:",
+      "    print(opt(coins, n))"
+     ]
+    }
+   },
+   {
+    "text": "n // max(coins)",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "The remainder is paid with smaller coins.",
+    "code": {
+     "python": [
+      "for coins, n in [([1, 3, 4], 6), ([1, 5, 10, 25], 30), ([1, 7, 10], 14), ([1, 2, 5], 11)]:",
+      "    print(n // max(coins))"
+     ]
+    }
+   },
+   {
+    "text": "The number of distinct coin values used",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "It counts coins, not denominations.",
+    "code": {
+     "python": [
+      "for coins, n in [([1, 3, 4], 6), ([1, 5, 10, 25], 30), ([1, 7, 10], 14), ([1, 2, 5], 11)]:",
+      "    used, left = 0, n",
+      "    for x in sorted(coins)[::-1]:",
+      "        if left >= x:",
+      "            used += 1",
+      "            left %= x",
+      "    print(used)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Greedy change: fast, but optimal only for some coin systems."
+ },
+ {
+  "id": "gpd-024",
+  "subconcepts": [
+   "greedy-counterexample"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: f is the largest-first greedy coin count and opt the DP optimum. What does g(coins, n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def opt(coins, n):",
+     "    INF = float('inf')",
+     "    d = [0] + [INF] * n",
+     "    for a in range(1, n + 1):",
+     "        d[a] = min((d[a - x] + 1 for x in coins if x <= a), default=INF)",
+     "    return d[n]",
+     "",
+     "",
+     "def f(coins, n):",
+     "    c = 0",
+     "    for x in sorted(coins, reverse=True):",
+     "        c += n // x",
+     "        n %= x",
+     "    return c",
+     "",
+     "",
+     "def g(coins, n):",
+     "    return f(coins, n) - opt(coins, n)"
+    ],
+    "lineTags": {
+     "18": "greedy-counterexample"
+    },
+    "verifyCode": [
+     "def opt(coins, n):",
+     "    INF = float('inf')",
+     "    d = [0] + [INF] * n",
+     "    for a in range(1, n + 1):",
+     "        d[a] = min((d[a - x] + 1 for x in coins if x <= a), default=INF)",
+     "    return d[n]",
+     "",
+     "",
+     "def f(coins, n):",
+     "    c = 0",
+     "    for x in sorted(coins, reverse=True):",
+     "        c += n // x",
+     "        n %= x",
+     "    return c",
+     "",
+     "",
+     "def g(coins, n):",
+     "    return f(coins, n) - opt(coins, n)",
+     "",
+     "",
+     "for x in [([1, 3, 4], 6), ([1, 5, 10, 25], 30), ([1, 7, 10], 14), ([1, 2, 5], 11)]:",
+     "    print(g(*x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "How many extra coins greedy uses compared with the optimum (0 when greedy is optimal)",
+    "correct": true,
+    "code": {
+     "python": [
+      "def opt(coins, n):",
+      "    INF = float('inf')",
+      "    d = [0] + [INF] * n",
+      "    for a in range(1, n + 1):",
+      "        d[a] = min((d[a - x] + 1 for x in coins if x <= a), default=INF)",
+      "    return d[n]",
+      "",
+      "",
+      "for coins, n in [([1, 3, 4], 6), ([1, 5, 10, 25], 30), ([1, 7, 10], 14), ([1, 2, 5], 11)]:",
+      "    c, left = 0, n",
+      "    for x in sorted(coins)[::-1]:",
+      "        c += left // x",
+      "        left %= x",
+      "    print(c - opt(coins, n))"
+     ]
+    }
+   },
+   {
+    "text": "Always 0",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "1 3 4 for 6 and 1 7 10 for 14 are counterexamples.",
+    "code": {
+     "python": [
+      "for coins, n in [([1, 3, 4], 6), ([1, 5, 10, 25], 30), ([1, 7, 10], 14), ([1, 2, 5], 11)]:",
+      "    print(0)"
+     ]
+    }
+   },
+   {
+    "text": "The optimum",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "It is the DIFFERENCE.",
+    "code": {
+     "python": [
+      "def opt(coins, n):",
+      "    INF = float('inf')",
+      "    d = [0] + [INF] * n",
+      "    for a in range(1, n + 1):",
+      "        d[a] = min((d[a - x] + 1 for x in coins if x <= a), default=INF)",
+      "    return d[n]",
+      "",
+      "",
+      "for coins, n in [([1, 3, 4], 6), ([1, 5, 10, 25], 30), ([1, 7, 10], 14), ([1, 2, 5], 11)]:",
+      "    print(opt(coins, n))"
+     ]
+    }
+   },
+   {
+    "text": "The greedy count",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "The optimum is subtracted.",
+    "code": {
+     "python": [
+      "for coins, n in [([1, 3, 4], 6), ([1, 5, 10, 25], 30), ([1, 7, 10], 14), ([1, 2, 5], 11)]:",
+      "    c, left = 0, n",
+      "    for x in sorted(coins)[::-1]:",
+      "        c += left // x",
+      "        left %= x",
+      "    print(c)"
+     ]
+    }
+   }
+  ],
+  "explanation": "A positive gap is a greedy counterexample."
+ },
+ {
+  "id": "gpd-025",
+  "subconcepts": [
+   "greedy-choice-property"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "What does the greedy-choice property say?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A globally optimal solution can be built by making the locally best choice at each step, without reconsidering earlier choices",
+    "correct": true
+   },
+   {
+    "text": "Every problem has it",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Many do not (0/1 knapsack)."
+   },
+   {
+    "text": "The greedy choice must be checked against all alternatives",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "That is search or DP."
+   },
+   {
+    "text": "Greedy algorithms backtrack when stuck",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Greedy never undoes a choice."
+   }
+  ],
+  "explanation": "It must be proved for each problem."
+ },
+ {
+  "id": "gpd-026",
+  "subconcepts": [
+   "optimal-substructure-greedy"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "What does optimal substructure mean?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "An optimal solution contains optimal solutions to its subproblems",
+    "correct": true
+   },
+   {
+    "text": "The problem has overlapping subproblems",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "That is what makes DP efficient; substructure is a separate property."
+   },
+   {
+    "text": "Subproblems are solved greedily",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Both greedy and DP rely on substructure."
+   },
+   {
+    "text": "The solution is unique",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Optimal solutions need not be unique."
+   }
+  ],
+  "explanation": "Greedy needs substructure AND the greedy-choice property."
+ },
+ {
+  "id": "gpd-027",
+  "subconcepts": [
+   "greedy-counterexample"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Coins 1, 3, 4 and amount 6. What does largest-first greedy give, and what is optimal?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Greedy 4 + 1 + 1 (3 coins); optimal 3 + 3 (2 coins)",
+    "correct": true
+   },
+   {
+    "text": "Both give 2 coins",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "Greedy grabs 4 first and is then stuck with 1 + 1."
+   },
+   {
+    "text": "Greedy 2 coins, optimal 3",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "Greedy cannot beat the optimum."
+   },
+   {
+    "text": "Both give 3 coins",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "3 + 3 uses only two coins."
+   }
+  ],
+  "explanation": "One counterexample disproves a greedy rule."
+ },
+ {
+  "id": "gpd-028",
+  "subconcepts": [
+   "greedy-choice-property",
+   "optimal-substructure-greedy"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Why is earliest-FINISH the right greedy choice for activity selection?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Finishing as early as possible leaves the most room for the remaining activities; an exchange argument turns any optimal schedule into one that starts with the earliest-finishing activity",
+    "correct": true
+   },
+   {
+    "text": "Earliest start is also always optimal",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "A long activity starting first can block many short ones."
+   },
+   {
+    "text": "Shortest activity first is always optimal",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "A short activity can overlap two compatible ones."
+   },
+   {
+    "text": "Any order gives the same count",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Order matters for the greedy result."
+   }
+  ],
+  "explanation": "Exchange arguments prove greedy correctness."
+ },
+ {
+  "id": "gpd-029",
+  "subconcepts": [
+   "greedy-counterexample",
+   "optimal-substructure-greedy"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Why does greedy by value/weight fail for 0/1 knapsack (capacity 50; items (60, 10), (100, 20), (120, 30))?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Greedy takes 60 and 100 (ratios 6, 5) for 160 and then cannot fit 120; the optimum takes 100 + 120 = 220",
+    "correct": true
+   },
+   {
+    "text": "It does not fail; 160 is optimal",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "100 + 120 weighs exactly 50."
+   },
+   {
+    "text": "Greedy should take the heaviest first",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "That gives 120 + 100 = 220 here but fails elsewhere."
+   },
+   {
+    "text": "Greedy fails only for fractional knapsack",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "It is optimal for the fractional version."
+   }
+  ],
+  "explanation": "0/1 knapsack needs DP."
+ },
+ {
+  "id": "gpd-030",
+  "subconcepts": [
+   "greedy-choice-property"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Which problem is solved optimally by a greedy algorithm?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Huffman coding (merge the two lightest trees first)",
+    "correct": true
+   },
+   {
+    "text": "0/1 knapsack",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Needs DP."
+   },
+   {
+    "text": "Coin change with arbitrary coins",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "Needs DP in general."
+   },
+   {
+    "text": "Longest path in a graph",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "It is NP-hard in general."
+   }
+  ],
+  "explanation": "Also: Dijkstra, Prim, Kruskal, activity selection."
+ },
+ {
+  "id": "gpd-031",
+  "subconcepts": [
+   "optimal-substructure-greedy"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Picking non-adjacent elements of 2 9 3 for the largest sum, a greedy rule 'take every second element from the start' gives 5. Why is that wrong, and what is right?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The best is 9 alone; the right method is a DP that, at each element, keeps the best sum with and without taking it",
+    "correct": true
+   },
+   {
+    "text": "5 is optimal",
+    "misconception": "nonadjacent-dp-skip-missed",
+    "whyWrong": "9 > 2 + 3."
+   },
+   {
+    "text": "Taking the largest element always works",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "It fails when the largest blocks two neighbours worth more, as in 3 2 5 10 7."
+   },
+   {
+    "text": "Every second element from index 1 is always right",
+    "misconception": "nonadjacent-dp-skip-missed",
+    "whyWrong": "That gives 9 here but fails on 5 1 1 5."
+   }
+  ],
+  "explanation": "No fixed pattern works; DP considers both options."
+ },
+ {
+  "id": "gpd-032",
+  "subconcepts": [
+   "greedy-choice-property",
+   "greedy-counterexample"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "How do you show that a greedy algorithm is NOT correct for a problem?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Give one concrete input where its result is worse than an optimal solution (a counterexample)",
+    "correct": true
+   },
+   {
+    "text": "Run it on many random inputs and see it is often right",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Being right often is not a proof."
+   },
+   {
+    "text": "Show that it is fast",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Speed says nothing about optimality."
+   },
+   {
+    "text": "Show that DP also solves the problem",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "That does not show greedy fails."
+   }
+  ],
+  "explanation": "Correctness needs a proof; incorrectness needs one counterexample."
+ },
+ {
+  "id": "gpd-033",
+  "subconcepts": [
+   "greedy-choice-property",
+   "optimal-substructure-greedy"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Greedy versus dynamic programming: which statement is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Greedy commits to one choice per step and solves one subproblem; DP tries all choices and combines optimal subproblem results — greedy is faster but correct only when the greedy-choice property holds",
+    "correct": true
+   },
+   {
+    "text": "Greedy explores all choices like DP",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Greedy explores one."
+   },
+   {
+    "text": "DP is always faster",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "DP is usually slower."
+   },
+   {
+    "text": "They solve exactly the same problems",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "DP solves strictly more."
+   }
+  ],
+  "explanation": "When greedy works, it is usually the simplest solution."
+ },
+ {
+  "id": "gpd-034",
+  "subconcepts": [
+   "greedy-counterexample"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Coins 1, 7, 10 and amount 14. Greedy versus optimum?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Greedy 10 + 1 + 1 + 1 + 1 (5 coins); optimum 7 + 7 (2 coins)",
+    "correct": true
+   },
+   {
+    "text": "Greedy 2 coins",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "Greedy takes 10 first."
+   },
+   {
+    "text": "Both 5 coins",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "7 + 7 = 14."
+   },
+   {
+    "text": "Greedy 3 coins",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "After 10, four 1s are needed."
+   }
+  ],
+  "explanation": "Non-canonical systems break greedy change."
+ },
+ {
+  "id": "gpd-035",
+  "subconcepts": [
+   "optimal-substructure-greedy",
+   "greedy-choice-property"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Which property do greedy and DP both rely on?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Optimal substructure",
+    "correct": true
+   },
+   {
+    "text": "The greedy-choice property",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Only greedy needs it."
+   },
+   {
+    "text": "Overlapping subproblems",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Only DP benefits from it."
+   },
+   {
+    "text": "A sorted input",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Sorting is a common greedy step, not a property."
+   }
+  ],
+  "explanation": "Substructure is shared; the choice rule is not."
+ },
+ {
+  "id": "gpd-036",
+  "subconcepts": [
+   "greedy-choice-property"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "In Kruskal's algorithm the greedy choice is 'take the lightest edge that does not form a cycle'. Why can it never be regretted?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "By the cut property, the lightest edge crossing any cut belongs to some minimum spanning tree, so adding it keeps an optimal solution reachable",
+    "correct": true
+   },
+   {
+    "text": "Because edges are sorted",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Sorting implements the choice; the cut property justifies it."
+   },
+   {
+    "text": "Because cycles are allowed later",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Cycles are never allowed."
+   },
+   {
+    "text": "It can be regretted for negative weights",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "MST greedy works with negative weights too."
+   }
+  ],
+  "explanation": "Matroid structure behind many greedy proofs."
+ },
+ {
+  "id": "gpd-037",
+  "subconcepts": [
+   "greedy-counterexample",
+   "optimal-substructure-greedy"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "For 5 1 1 5, what is the largest sum with no two adjacent elements, and why does 'every second element' fail?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "10 (5 + 5, indices 0 and 3); every second element gives 6 (5 + 1 or 1 + 5) because the best choice skips TWO elements in a row",
+    "correct": true
+   },
+   {
+    "text": "6",
+    "misconception": "nonadjacent-dp-skip-missed",
+    "whyWrong": "Indices 0 and 3 are not adjacent."
+   },
+   {
+    "text": "12",
+    "misconception": "nonadjacent-rule-ignored",
+    "whyWrong": "Adjacent elements cannot both be taken."
+   },
+   {
+    "text": "5",
+    "misconception": "nonadjacent-dp-skip-missed",
+    "whyWrong": "Two 5s can be taken."
+   }
+  ],
+  "explanation": "The DP allows skipping any number of elements."
+ },
+ {
+  "id": "gpd-038",
+  "subconcepts": [
+   "greedy-choice-property"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Dijkstra's shortest-path algorithm is greedy. What is its greedy choice, and when does it fail?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "It finalises the unvisited vertex with the smallest tentative distance; it can fail when edges have negative weights",
+    "correct": true
+   },
+   {
+    "text": "It finalises the vertex with the most edges",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Distance, not degree, decides."
+   },
+   {
+    "text": "It never fails on any graph",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Negative edges can make a finalised distance wrong."
+   },
+   {
+    "text": "It fails on graphs with cycles",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Non-negative cycles are fine."
+   }
+  ],
+  "explanation": "Bellman–Ford handles negative weights."
+ },
+ {
+  "id": "gpd-039",
+  "subconcepts": [
+   "greedy-counterexample"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "Coins 1, 2, 5, 10 (a canonical system), amount 18: what does largest-first greedy give?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "10 + 5 + 2 + 1, four coins, which is optimal for this system",
+    "correct": true
+   },
+   {
+    "text": "Nine 2s",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "Greedy takes the largest coin first."
+   },
+   {
+    "text": "10 + 5 + 1 + 1 + 1 (5 coins)",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "After 15, a 2 fits before the 1."
+   },
+   {
+    "text": "Greedy is not optimal here",
+    "misconception": "greedy-coin-misread",
+    "whyWrong": "For canonical systems like this one it is."
+   }
+  ],
+  "explanation": "Everyday currencies are designed to be canonical."
+ },
+ {
+  "id": "gpd-040",
+  "subconcepts": [
+   "optimal-substructure-greedy",
+   "greedy-choice-property"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "With WEIGHTED intervals (maximise the total weight of non-overlapping intervals), does earliest-finish greedy still work?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "No: one heavy long interval can beat several light short ones; weighted interval scheduling needs dynamic programming",
+    "correct": true
+   },
+   {
+    "text": "Yes, earliest finish is always optimal",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Only when every interval has the same weight."
+   },
+   {
+    "text": "Yes, if intervals are sorted by weight first",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Heaviest-first can also fail."
+   },
+   {
+    "text": "It is optimal when weights are integers",
+    "misconception": "greedy-dp-confused",
+    "whyWrong": "Integrality does not matter."
+   }
+  ],
+  "explanation": "Adding weights breaks the greedy-choice property."
+ }
+]

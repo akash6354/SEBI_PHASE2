@@ -1,0 +1,217 @@
+[
+ {
+  "id": "crt-041",
+  "subconcepts": [
+   "key-error"
+  ],
+  "type": "error_class",
+  "difficulty": "exam_plus",
+  "stem": "Python: d = {'a': 1}. What happens when the program prints d['b']?",
+  "variants": {
+   "python": {
+    "code": [
+     "d = {'a': 1}",
+     "print(d['b'])"
+    ],
+    "lineTags": {
+     "2": "key-error"
+    }
+   }
+  },
+  "verify": {
+   "kind": "error_class",
+   "outcomes": {
+    "0": "runtime_error",
+    "1": "ok",
+    "2": "compile_error"
+   }
+  },
+  "options": [
+   {
+    "text": "It raises an error at run time",
+    "correct": true
+   },
+   {
+    "text": "It prints None",
+    "misconception": "key-error-default",
+    "whyWrong": "Indexing a missing key raises KeyError; d.get('b') would give None."
+   },
+   {
+    "text": "It is a syntax error",
+    "misconception": "error-type-confused",
+    "whyWrong": "The code is valid; the key is missing only when it runs."
+   }
+  ],
+  "explanation": "d[k] raises KeyError for a missing key; d.get(k, default) does not."
+ },
+ {
+  "id": "crt-042",
+  "subconcepts": [
+   "zero-division",
+   "index-out-of-bounds",
+   "type-error-runtime",
+   "key-error"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Python: kind runs a function and returns the name of the exception it raises (or ok). The program tries 1 / 0, [1][3], None + 1, int('x'), {}['k'] and 1.0 / 2. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def kind(f):",
+     "    try:",
+     "        f()",
+     "        return 'ok'",
+     "    except Exception as e:",
+     "        return type(e).__name__",
+     "",
+     "",
+     "print(kind(lambda: 1 / 0), kind(lambda: [1][3]), kind(lambda: None + 1), kind(lambda: int('x')), kind(lambda: {}['k']), kind(lambda: 1.0 / 2))"
+    ],
+    "lineTags": {
+     "5": "type-error-runtime"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "ZeroDivisionError IndexError TypeError ValueError KeyError ok",
+    "correct": true
+   },
+   {
+    "text": "ZeroDivisionError IndexError TypeError TypeError KeyError ok",
+    "misconception": "error-type-confused",
+    "whyWrong": "int('x') gets the right type (str) but a bad VALUE: ValueError."
+   },
+   {
+    "text": "ZeroDivisionError IndexError AttributeError ValueError KeyError ok",
+    "misconception": "error-type-confused",
+    "whyWrong": "None + 1 is an unsupported operation between types: TypeError."
+   },
+   {
+    "text": "ZeroDivisionError IndexError TypeError ValueError KeyError ZeroDivisionError",
+    "misconception": "float-div-zero-rule",
+    "whyWrong": "1.0 / 2 is 0.5; only division by zero fails."
+   }
+  ],
+  "explanation": "ZeroDivisionError IndexError TypeError ValueError KeyError ok."
+ },
+ {
+  "id": "crt-043",
+  "subconcepts": [
+   "key-error"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "Python: counting words with dict.get avoids a KeyError. The program should print {'a': 2, 'b': 1}, but prints {'a': 3, 'b': 2}. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "words = ['a', 'b', 'a']",
+     "count = {}",
+     "for w in words:",
+     "    count[w] = count.get(w, 1) + 1",
+     "print(count)"
+    ],
+    "lineTags": {
+     "3": "key-error"
+    },
+    "bugLine": 4
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "{'a': 2, 'b': 1}",
+   "fixed": {
+    "python": [
+     "words = ['a', 'b', 'a']",
+     "count = {}",
+     "for w in words:",
+     "    count[w] = count.get(w, 0) + 1",
+     "print(count)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The default for a word not seen yet must be 0; with 1 every count starts one too high",
+    "correct": true
+   },
+   {
+    "text": "count[w] must be used instead of get",
+    "misconception": "key-error-default",
+    "whyWrong": "That raises KeyError for the first occurrence."
+   },
+   {
+    "text": "The dict must be created with keys first",
+    "misconception": "key-error-default",
+    "whyWrong": "get with a default handles missing keys."
+   },
+   {
+    "text": "+ 1 must be += 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "The expression already adds one."
+   }
+  ],
+  "explanation": "get(k, 0) + 1 is the counting idiom."
+ },
+ {
+  "id": "crt-044",
+  "subconcepts": [
+   "zero-division"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Python: avg must avoid ZeroDivisionError for an empty list and should print 5.0 5.0 0, but prints 5.0 0 0. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "def avg(xs):",
+     "    return sum(xs) / len(xs) if len(xs) > 1 else 0",
+     "",
+     "",
+     "print(avg([4, 6]), avg([5]), avg([]))"
+    ],
+    "lineTags": {
+     "5": "zero-division"
+    },
+    "bugLine": 2
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "5.0 5.0 0",
+   "fixed": {
+    "python": [
+     "def avg(xs):",
+     "    return sum(xs) / len(xs) if xs else 0",
+     "",
+     "",
+     "print(avg([4, 6]), avg([5]), avg([]))"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The guard is too strict: only an EMPTY list must be excluded; len(xs) > 1 also turns the one-element list [5] into 0",
+    "correct": true
+   },
+   {
+    "text": "len(xs) must be len(xs) + 1",
+    "misconception": "float-div-zero-rule",
+    "whyWrong": "That would give a wrong average."
+   },
+   {
+    "text": "Python returns inf for x / 0",
+    "misconception": "float-div-zero-rule",
+    "whyWrong": "Python raises ZeroDivisionError, even for floats."
+   },
+   {
+    "text": "sum([]) raises an error",
+    "misconception": "error-type-confused",
+    "whyWrong": "sum([]) is 0; the division is the danger."
+   }
+  ],
+  "explanation": "Guard exactly the failing case: if xs (non-empty)."
+ }
+]

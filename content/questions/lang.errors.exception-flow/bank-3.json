@@ -1,0 +1,245 @@
+[
+ {
+  "id": "exf-041",
+  "subconcepts": [
+   "finally-always-runs",
+   "try-catch-order"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "A try block prints A, raises an error, then would print B; the handler prints C and finally prints D. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "out = []",
+     "try:",
+     "    out.append('A')",
+     "    raise ValueError()",
+     "    out.append('B')",
+     "except ValueError:",
+     "    out.append('C')",
+     "finally:",
+     "    out.append('D')",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "8": "finally-always-runs"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        try {",
+     "            o.append(\"A \");",
+     "            if (o.length() > 0) throw new IllegalStateException();",
+     "            o.append(\"B \");",
+     "        } catch (IllegalStateException e) {",
+     "            o.append(\"C \");",
+     "        } finally {",
+     "            o.append(\"D\");",
+     "        }",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "finally-always-runs"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "A C D",
+    "correct": true
+   },
+   {
+    "text": "A B C D",
+    "misconception": "exception-continues-try",
+    "whyWrong": "After the raise, the rest of the try block is skipped."
+   },
+   {
+    "text": "A C",
+    "misconception": "finally-skipped",
+    "whyWrong": "finally runs whether or not an exception happened."
+   },
+   {
+    "text": "A D",
+    "misconception": "exception-stops-all",
+    "whyWrong": "The matching handler runs before finally."
+   }
+  ],
+  "explanation": "A, jump to the handler C, then finally D."
+ },
+ {
+  "id": "exf-042",
+  "subconcepts": [
+   "finally-overrides-return",
+   "finally-always-runs"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Python: f returns from try while finally prints cleanup; g returns 1 from try but finally returns 2. The program prints f() and g(). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f():",
+     "    try:",
+     "        return 'try'",
+     "    finally:",
+     "        print('cleanup')",
+     "",
+     "",
+     "def g():",
+     "    try:",
+     "        return 1",
+     "    finally:",
+     "        return 2",
+     "",
+     "",
+     "print(f(), g())"
+    ],
+    "lineTags": {
+     "12": "finally-overrides-return"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "cleanup\ntry 2",
+    "correct": true
+   },
+   {
+    "text": "cleanup\ntry 1",
+    "misconception": "finally-return-ignored",
+    "whyWrong": "A return inside finally replaces the pending return value."
+   },
+   {
+    "text": "try 2",
+    "misconception": "finally-skipped",
+    "whyWrong": "finally runs even when try returns, so cleanup is printed first."
+   },
+   {
+    "text": "cleanup\ntry 1 2",
+    "misconception": "finally-return-ignored",
+    "whyWrong": "g returns one value: 2."
+   }
+  ],
+  "explanation": "cleanup is printed while f() is evaluated; g's finally overrides its return: cleanup, then try 2."
+ },
+ {
+  "id": "exf-043",
+  "subconcepts": [
+   "python-else-clause"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "Python try/except/else/finally: else runs only when the try block raised nothing. The program prints run(2) and run(0). What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def run(x):",
+     "    out = []",
+     "    try:",
+     "        v = 10 // x",
+     "    except ZeroDivisionError:",
+     "        out.append('E')",
+     "    else:",
+     "        out.append(f'V{v}')",
+     "    finally:",
+     "        out.append('F')",
+     "    return ''.join(out)",
+     "",
+     "",
+     "print(run(2), run(0))"
+    ],
+    "lineTags": {
+     "7": "python-else-clause"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "V5F EF",
+    "correct": true
+   },
+   {
+    "text": "V5EF EF",
+    "misconception": "else-misread",
+    "whyWrong": "else does NOT run when an exception was caught."
+   },
+   {
+    "text": "V5 E",
+    "misconception": "finally-skipped",
+    "whyWrong": "finally runs in both cases."
+   },
+   {
+    "text": "V5F V0F",
+    "misconception": "exception-continues-try",
+    "whyWrong": "10 // 0 raises, so no value is computed."
+   }
+  ],
+  "explanation": "No error: V5 then F; error: E then F: V5F EF."
+ },
+ {
+  "id": "exf-044",
+  "subconcepts": [
+   "exception-propagation",
+   "finally-always-runs"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "g prints g1 and raises an error; f calls g but catches only a DIFFERENT exception type, has a finally, then prints f-end; main catches any exception and prints its class name. (Python: ValueError vs TypeError; Java: IllegalArgumentException vs IllegalStateException.) What is printed in Python?",
+  "variants": {
+   "python": {
+    "code": [
+     "def g():",
+     "    print('g1')",
+     "    raise ValueError('bad')",
+     "",
+     "",
+     "def f():",
+     "    try:",
+     "        g()",
+     "    except TypeError:",
+     "        print('f-type')",
+     "    finally:",
+     "        print('f-finally')",
+     "    print('f-end')",
+     "",
+     "",
+     "try:",
+     "    f()",
+     "except Exception as e:",
+     "    print('main', type(e).__name__)"
+    ],
+    "lineTags": {
+     "13": "exception-propagation"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "g1\nf-finally\nmain ValueError",
+    "correct": true
+   },
+   {
+    "text": "g1\nf-type\nf-finally\nf-end",
+    "misconception": "catch-order-misread",
+    "whyWrong": "f's handler is for a different type, so it does not catch the error."
+   },
+   {
+    "text": "g1\nmain ValueError",
+    "misconception": "finally-skipped",
+    "whyWrong": "f's finally still runs while the error passes through f."
+   },
+   {
+    "text": "g1\nf-finally\nf-end\nmain ValueError",
+    "misconception": "exception-continues-try",
+    "whyWrong": "The uncaught error leaves f right after finally; f-end is skipped."
+   }
+  ],
+  "explanation": "The error propagates through f (running its finally) to main: g1, f-finally, main ValueError."
+ }
+]

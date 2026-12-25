@@ -1,0 +1,866 @@
+[
+ {
+  "id": "ids-025",
+  "subconcepts": [
+   "sparse-index",
+   "index-entries-count"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: a sorted file has r records, bf records per data block and ibf index entries per index block. What does f(r, bf, ibf) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(r, bf, ibf):",
+     "    data = -(-r // bf)",
+     "    return data, -(-data // ibf)"
+    ],
+    "lineTags": {
+     "3": "sparse-index"
+    },
+    "verifyCode": [
+     "def f(r, bf, ibf):",
+     "    data = -(-r // bf)",
+     "    return data, -(-data // ibf)",
+     "",
+     "",
+     "for x in [(1000, 10, 50), (1001, 10, 50), (30000, 30, 100), (7, 10, 4)]:",
+     "    print(f(*x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "(data blocks, index blocks of a SPARSE index with one entry per data block)",
+    "correct": true,
+    "code": {
+     "python": [
+      "import math",
+      "for r, bf, ibf in [(1000, 10, 50), (1001, 10, 50), (30000, 30, 100), (7, 10, 4)]:",
+      "    d = math.ceil(r / bf)",
+      "    print((d, math.ceil(d / ibf)))"
+     ]
+    }
+   },
+   {
+    "text": "(data blocks, index blocks of a DENSE index)",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "A dense index has one entry per RECORD.",
+    "code": {
+     "python": [
+      "import math",
+      "for r, bf, ibf in [(1000, 10, 50), (1001, 10, 50), (30000, 30, 100), (7, 10, 4)]:",
+      "    print((math.ceil(r / bf), math.ceil(r / ibf)))"
+     ]
+    }
+   },
+   {
+    "text": "The same with rounding DOWN",
+    "misconception": "index-count-rounding",
+    "whyWrong": "A partly filled block still needs a whole block: round up.",
+    "code": {
+     "python": [
+      "for r, bf, ibf in [(1000, 10, 50), (1001, 10, 50), (30000, 30, 100), (7, 10, 4)]:",
+      "    d = r // bf",
+      "    print((d, d // ibf))"
+     ]
+    }
+   },
+   {
+    "text": "(records, data blocks)",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "The first value is data blocks.",
+    "code": {
+     "python": [
+      "import math",
+      "for r, bf, ibf in [(1000, 10, 50), (1001, 10, 50), (30000, 30, 100), (7, 10, 4)]:",
+      "    print((r, math.ceil(r / bf)))"
+     ]
+    }
+   }
+  ],
+  "explanation": "-(-a // b) is ceiling division."
+ },
+ {
+  "id": "ids-026",
+  "subconcepts": [
+   "multilevel-index"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: an index has e entries at the bottom level and ibf entries fit in a block; each higher level indexes the blocks below until one block remains. What does f(e, ibf) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(e, ibf):",
+     "    levels = 0",
+     "    while True:",
+     "        e = -(-e // ibf)",
+     "        levels += 1",
+     "        if e == 1:",
+     "            return levels"
+    ],
+    "lineTags": {
+     "4": "multilevel-index"
+    },
+    "verifyCode": [
+     "def f(e, ibf):",
+     "    levels = 0",
+     "    while True:",
+     "        e = -(-e // ibf)",
+     "        levels += 1",
+     "        if e == 1:",
+     "            return levels",
+     "",
+     "",
+     "for x in [(1000, 10), (100, 10), (10, 10), (5000, 100), (101, 10)]:",
+     "    print(f(*x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of index levels ⌈log_ibf e⌉ (at least 1)",
+    "correct": true,
+    "code": {
+     "python": [
+      "for e, ibf in [(1000, 10), (100, 10), (10, 10), (5000, 100), (101, 10)]:",
+      "    k, cap = 1, ibf",
+      "    while cap < e:",
+      "        k, cap = k + 1, cap * ibf",
+      "    print(k)"
+     ]
+    }
+   },
+   {
+    "text": "⌊log_ibf e⌋",
+    "misconception": "multilevel-miscount",
+    "whyWrong": "101 entries need three levels at 10 per block: 11, then 2, then 1 block.",
+    "code": {
+     "python": [
+      "import math",
+      "for e, ibf in [(1000, 10), (100, 10), (10, 10), (5000, 100), (101, 10)]:",
+      "    print(int(math.log(e, ibf) + 1e-9))"
+     ]
+    }
+   },
+   {
+    "text": "The number of blocks at the bottom level",
+    "misconception": "multilevel-miscount",
+    "whyWrong": "It counts LEVELS, not blocks.",
+    "code": {
+     "python": [
+      "for e, ibf in [(1000, 10), (100, 10), (10, 10), (5000, 100), (101, 10)]:",
+      "    print(-(-e // ibf))"
+     ]
+    }
+   },
+   {
+    "text": "e // ibf",
+    "misconception": "index-count-rounding",
+    "whyWrong": "It repeats the division until one block is left.",
+    "code": {
+     "python": [
+      "for e, ibf in [(1000, 10), (100, 10), (10, 10), (5000, 100), (101, 10)]:",
+      "    print(e // ibf)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Each level divides the count by the fan-out."
+ },
+ {
+  "id": "ids-027",
+  "subconcepts": [
+   "dense-index",
+   "sparse-index"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: a sorted file has r records with bf per block. What does f(r, bf) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(r, bf):",
+     "    return r, -(-r // bf)"
+    ],
+    "lineTags": {
+     "2": "dense-index"
+    },
+    "verifyCode": [
+     "def f(r, bf):",
+     "    return r, -(-r // bf)",
+     "",
+     "",
+     "for x in [(1000, 10), (95, 10), (12, 5), (1, 4)]:",
+     "    print(f(*x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "(entries in a dense index, entries in a sparse index)",
+    "correct": true,
+    "code": {
+     "python": [
+      "import math",
+      "for r, bf in [(1000, 10), (95, 10), (12, 5), (1, 4)]:",
+      "    print((r, math.ceil(r / bf)))"
+     ]
+    }
+   },
+   {
+    "text": "(entries in a sparse index, entries in a dense index)",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "Dense = one per record, sparse = one per block.",
+    "code": {
+     "python": [
+      "import math",
+      "for r, bf in [(1000, 10), (95, 10), (12, 5), (1, 4)]:",
+      "    print((math.ceil(r / bf), r))"
+     ]
+    }
+   },
+   {
+    "text": "(data blocks, records)",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "The order is (records, blocks).",
+    "code": {
+     "python": [
+      "import math",
+      "for r, bf in [(1000, 10), (95, 10), (12, 5), (1, 4)]:",
+      "    print((math.ceil(r / bf), r))"
+     ]
+    }
+   },
+   {
+    "text": "(records, r // bf)",
+    "misconception": "index-count-rounding",
+    "whyWrong": "Round the block count up.",
+    "code": {
+     "python": [
+      "for r, bf in [(1000, 10), (95, 10), (12, 5), (1, 4)]:",
+      "    print((r, r // bf))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Sparse indexes need the file sorted on the key."
+ },
+ {
+  "id": "ids-028",
+  "subconcepts": [
+   "multilevel-index",
+   "index-entries-count"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does f(r, bf, ibf) return (a sparse index over r records, bf per data block, ibf entries per index block)?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(r, bf, ibf):",
+     "    e = -(-r // bf)",
+     "    total = 0",
+     "    while e > 1:",
+     "        e = -(-e // ibf)",
+     "        total += e",
+     "    return total"
+    ],
+    "lineTags": {
+     "6": "multilevel-index"
+    },
+    "verifyCode": [
+     "def f(r, bf, ibf):",
+     "    e = -(-r // bf)",
+     "    total = 0",
+     "    while e > 1:",
+     "        e = -(-e // ibf)",
+     "        total += e",
+     "    return total",
+     "",
+     "",
+     "for x in [(1000, 10, 10), (64, 4, 4), (500, 10, 100), (10, 10, 10)]:",
+     "    print(f(*x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The total number of index blocks over all levels of a multilevel sparse index",
+    "correct": true,
+    "code": {
+     "python": [
+      "import math",
+      "for r, bf, ibf in [(1000, 10, 10), (64, 4, 4), (500, 10, 100), (10, 10, 10)]:",
+      "    e, t = math.ceil(r / bf), 0",
+      "    while e > 1:",
+      "        e = math.ceil(e / ibf)",
+      "        t += e",
+      "    print(t)"
+     ]
+    }
+   },
+   {
+    "text": "Only the bottom level's index blocks",
+    "misconception": "multilevel-miscount",
+    "whyWrong": "Every level's blocks are added.",
+    "code": {
+     "python": [
+      "import math",
+      "for r, bf, ibf in [(1000, 10, 10), (64, 4, 4), (500, 10, 100), (10, 10, 10)]:",
+      "    print(math.ceil(math.ceil(r / bf) / ibf))"
+     ]
+    }
+   },
+   {
+    "text": "The number of levels",
+    "misconception": "multilevel-miscount",
+    "whyWrong": "It adds block counts, not 1 per level.",
+    "code": {
+     "python": [
+      "import math",
+      "for r, bf, ibf in [(1000, 10, 10), (64, 4, 4), (500, 10, 100), (10, 10, 10)]:",
+      "    e, k = math.ceil(r / bf), 0",
+      "    while e > 1:",
+      "        e, k = math.ceil(e / ibf), k + 1",
+      "    print(k)"
+     ]
+    }
+   },
+   {
+    "text": "The number of data blocks",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "Data blocks are not index blocks.",
+    "code": {
+     "python": [
+      "import math",
+      "for r, bf, ibf in [(1000, 10, 10), (64, 4, 4), (500, 10, 100), (10, 10, 10)]:",
+      "    print(math.ceil(r / bf))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Storage cost of a multilevel index."
+ },
+ {
+  "id": "ids-029",
+  "subconcepts": [
+   "index-entries-count"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: block size B bytes, key k bytes and pointer p bytes. What does f(B, k, p) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(B, k, p):",
+     "    return B // (k + p)"
+    ],
+    "lineTags": {
+     "2": "index-entries-count"
+    },
+    "verifyCode": [
+     "def f(B, k, p):",
+     "    return B // (k + p)",
+     "",
+     "",
+     "for x in [(4096, 8, 8), (1024, 10, 6), (512, 12, 4), (100, 30, 10)]:",
+     "    print(f(*x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of index entries (key + pointer) that fit in one block",
+    "correct": true,
+    "code": {
+     "python": [
+      "for B, k, p in [(4096, 8, 8), (1024, 10, 6), (512, 12, 4), (100, 30, 10)]:",
+      "    n = 0",
+      "    while (n + 1) * (k + p) <= B:",
+      "        n += 1",
+      "    print(n)"
+     ]
+    }
+   },
+   {
+    "text": "B // k (keys only)",
+    "misconception": "index-entry-size-wrong",
+    "whyWrong": "Each entry also stores a block pointer.",
+    "code": {
+     "python": [
+      "for B, k, p in [(4096, 8, 8), (1024, 10, 6), (512, 12, 4), (100, 30, 10)]:",
+      "    print(B // k)"
+     ]
+    }
+   },
+   {
+    "text": "⌈B / (k + p)⌉",
+    "misconception": "index-count-rounding",
+    "whyWrong": "A partial entry does not fit: round DOWN.",
+    "code": {
+     "python": [
+      "import math",
+      "for B, k, p in [(4096, 8, 8), (1024, 10, 6), (512, 12, 4), (100, 30, 10)]:",
+      "    print(math.ceil(B / (k + p)))"
+     ]
+    }
+   },
+   {
+    "text": "B // p",
+    "misconception": "index-entry-size-wrong",
+    "whyWrong": "The key takes space too.",
+    "code": {
+     "python": [
+      "for B, k, p in [(4096, 8, 8), (1024, 10, 6), (512, 12, 4), (100, 30, 10)]:",
+      "    print(B // p)"
+     ]
+    }
+   }
+  ],
+  "explanation": "The index fan-out."
+ },
+ {
+  "id": "ids-030",
+  "subconcepts": [
+   "dense-index",
+   "sparse-index",
+   "index-entries-count"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does f(r, bf, ibf) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(r, bf, ibf):",
+     "    dense = -(-r // ibf)",
+     "    sparse = -(-(-(-r // bf)) // ibf)",
+     "    return dense - sparse"
+    ],
+    "lineTags": {
+     "4": "dense-index"
+    },
+    "verifyCode": [
+     "def f(r, bf, ibf):",
+     "    dense = -(-r // ibf)",
+     "    sparse = -(-(-(-r // bf)) // ibf)",
+     "    return dense - sparse",
+     "",
+     "",
+     "for x in [(1000, 10, 50), (100, 1, 10), (60, 20, 10), (7, 7, 7)]:",
+     "    print(f(*x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "How many MORE index blocks a dense index needs than a sparse one",
+    "correct": true,
+    "code": {
+     "python": [
+      "import math",
+      "for r, bf, ibf in [(1000, 10, 50), (100, 1, 10), (60, 20, 10), (7, 7, 7)]:",
+      "    print(math.ceil(r / ibf) - math.ceil(math.ceil(r / bf) / ibf))"
+     ]
+    }
+   },
+   {
+    "text": "How many more DATA blocks a dense index needs",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "The data file is the same either way; only the index differs.",
+    "code": {
+     "python": [
+      "for r, bf, ibf in [(1000, 10, 50), (100, 1, 10), (60, 20, 10), (7, 7, 7)]:",
+      "    print(0)"
+     ]
+    }
+   },
+   {
+    "text": "The number of dense index blocks",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "It subtracts the sparse index size.",
+    "code": {
+     "python": [
+      "import math",
+      "for r, bf, ibf in [(1000, 10, 50), (100, 1, 10), (60, 20, 10), (7, 7, 7)]:",
+      "    print(math.ceil(r / ibf))"
+     ]
+    }
+   },
+   {
+    "text": "r − r // bf",
+    "misconception": "index-count-rounding",
+    "whyWrong": "It compares index BLOCKS, not entries.",
+    "code": {
+     "python": [
+      "for r, bf, ibf in [(1000, 10, 50), (100, 1, 10), (60, 20, 10), (7, 7, 7)]:",
+      "    print(r - r // bf)"
+     ]
+    }
+   }
+  ],
+  "explanation": "With one record per block (bf = 1) both indexes are the same size."
+ },
+ {
+  "id": "ids-031",
+  "subconcepts": [
+   "dense-index"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "What is a dense index?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "An index with one entry for EVERY record (key value) in the file",
+    "correct": true
+   },
+   {
+    "text": "One entry per data block",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "That is a sparse index."
+   },
+   {
+    "text": "An index stored without gaps",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "Dense refers to the number of entries."
+   },
+   {
+    "text": "An index on a non-key field only",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "Any field can have a dense index."
+   }
+  ],
+  "explanation": "Dense indexes work even on unsorted files."
+ },
+ {
+  "id": "ids-032",
+  "subconcepts": [
+   "sparse-index"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "Why does a sparse index require the data file to be sorted on the index key?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Each entry covers a whole block: after finding the last entry ≤ the key, the search continues inside that block, which only works if keys are in order",
+    "correct": true
+   },
+   {
+    "text": "Because sparse indexes store every key",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "They store one key per block."
+   },
+   {
+    "text": "Because the index itself is a hash table",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "It is an ordered list of block anchors."
+   },
+   {
+    "text": "It does not; sparse indexes work on any file",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "An unsorted file would put the key in an unknown block."
+   }
+  ],
+  "explanation": "Also called a primary or clustering index."
+ },
+ {
+  "id": "ids-033",
+  "subconcepts": [
+   "sparse-index",
+   "dense-index"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Which statement comparing dense and sparse indexes is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A sparse index is smaller (one entry per block), so it is cheaper to search and store; a dense index can answer 'does key k exist?' from the index alone",
+    "correct": true
+   },
+   {
+    "text": "A sparse index has more entries",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "It has fewer."
+   },
+   {
+    "text": "Both have the same size",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "Dense has bf times as many entries."
+   },
+   {
+    "text": "A dense index needs a sorted data file",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "Sparse needs that; dense does not."
+   }
+  ],
+  "explanation": "Secondary indexes are always dense."
+ },
+ {
+  "id": "ids-034",
+  "subconcepts": [
+   "multilevel-index"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Why are multilevel indexes used?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A large index is itself searched by binary search over many blocks; indexing the index (and so on) cuts the cost to about log_fanout(entries) block reads",
+    "correct": true
+   },
+   {
+    "text": "To store the records twice",
+    "misconception": "multilevel-miscount",
+    "whyWrong": "Only index entries are added."
+   },
+   {
+    "text": "To make the index dense",
+    "misconception": "multilevel-miscount",
+    "whyWrong": "Levels do not change density."
+   },
+   {
+    "text": "Because one level cannot hold any keys",
+    "misconception": "multilevel-miscount",
+    "whyWrong": "It can; it is just slow to search when large."
+   }
+  ],
+  "explanation": "B+-trees are dynamic multilevel indexes."
+ },
+ {
+  "id": "ids-035",
+  "subconcepts": [
+   "index-entries-count"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "A file has 30 000 records, 10 per block. How many entries do a dense and a sparse primary index have?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Dense 30 000 (one per record), sparse 3 000 (one per data block)",
+    "correct": true
+   },
+   {
+    "text": "Dense 3 000, sparse 30 000",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "Swapped."
+   },
+   {
+    "text": "Both 3 000",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "Dense indexes every record."
+   },
+   {
+    "text": "Dense 30 000, sparse 300",
+    "misconception": "index-count-rounding",
+    "whyWrong": "30 000 / 10 = 3 000 data blocks."
+   }
+  ],
+  "explanation": "Sparse entries = data blocks."
+ },
+ {
+  "id": "ids-036",
+  "subconcepts": [
+   "multilevel-index"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "A sparse index has 3 000 entries; 100 entries fit in a block. How many levels does a multilevel index need, and how many blocks are read to find a key's data block?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "2 levels (30 blocks, then 1 block); finding the data block reads 2 index blocks, then 1 data block",
+    "correct": true
+   },
+   {
+    "text": "1 level",
+    "misconception": "multilevel-miscount",
+    "whyWrong": "30 index blocks need a second level above them."
+   },
+   {
+    "text": "3 levels",
+    "misconception": "multilevel-miscount",
+    "whyWrong": "30 entries fit in one block."
+   },
+   {
+    "text": "30 levels",
+    "misconception": "multilevel-miscount",
+    "whyWrong": "Levels grow logarithmically."
+   }
+  ],
+  "explanation": "Levels = ⌈log₁₀₀ 3 000⌉ = 2."
+ },
+ {
+  "id": "ids-037",
+  "subconcepts": [
+   "index-entries-count"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Block size 4 096 bytes, key 12 bytes, block pointer 4 bytes. How many index entries fit in a block?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "256: 4 096 / (12 + 4)",
+    "correct": true
+   },
+   {
+    "text": "341",
+    "misconception": "index-entry-size-wrong",
+    "whyWrong": "Each entry includes the 4-byte pointer: 16 bytes."
+   },
+   {
+    "text": "1 024",
+    "misconception": "index-entry-size-wrong",
+    "whyWrong": "That counts pointers only."
+   },
+   {
+    "text": "257",
+    "misconception": "index-count-rounding",
+    "whyWrong": "Round down: 4 096 / 16 = 256 exactly."
+   }
+  ],
+  "explanation": "Fan-out = ⌊B / (k + p)⌋."
+ },
+ {
+  "id": "ids-038",
+  "subconcepts": [
+   "dense-index",
+   "sparse-index"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "When is a dense index preferable to a sparse one?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "When the file is not sorted on the key (a secondary index), or when existence queries should be answered without reading data blocks",
+    "correct": true
+   },
+   {
+    "text": "Always, because it is smaller",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "It is larger."
+   },
+   {
+    "text": "Only when records are fixed-length",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "Record length does not decide it."
+   },
+   {
+    "text": "When the file has one record per block, a sparse index is impossible",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "Then both have the same size."
+   }
+  ],
+  "explanation": "Choose by sortedness and query mix."
+ },
+ {
+  "id": "ids-039",
+  "subconcepts": [
+   "multilevel-index"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Inserting into a static multilevel index on a sorted file is costly. Why, and what fixes it?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "New records shift block contents and anchors, forcing index entries to change at several levels; B-trees/B+-trees leave free space in nodes and split them locally",
+    "correct": true
+   },
+   {
+    "text": "Inserts never change the index",
+    "misconception": "multilevel-miscount",
+    "whyWrong": "Block anchors move when records shift."
+   },
+   {
+    "text": "Only the top level changes",
+    "misconception": "multilevel-miscount",
+    "whyWrong": "Changes start at the bottom and may ripple up."
+   },
+   {
+    "text": "Using a dense index removes the cost",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "A dense index has even more entries to shift."
+   }
+  ],
+  "explanation": "Dynamic multilevel indexes = B-trees."
+ },
+ {
+  "id": "ids-040",
+  "subconcepts": [
+   "sparse-index"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "A sparse index entry stores the FIRST key of each block (the block anchor). Searching for key k, which entry is followed?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "The last entry whose key is ≤ k; its block is then searched",
+    "correct": true
+   },
+   {
+    "text": "The first entry whose key is ≥ k",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "That block starts after k."
+   },
+   {
+    "text": "The entry equal to k only",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "Most keys are not anchors."
+   },
+   {
+    "text": "The middle entry",
+    "misconception": "sparse-dense-confused",
+    "whyWrong": "Binary search ends on the last anchor ≤ k."
+   }
+  ],
+  "explanation": "Anchors partition the key space."
+ }
+]
