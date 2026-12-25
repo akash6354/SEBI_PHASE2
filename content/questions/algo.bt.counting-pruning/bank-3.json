@@ -1,0 +1,2122 @@
+[
+ {
+  "id": "bcp-018",
+  "subconcepts": [
+   "count-backtrack-calls",
+   "pruning-effect"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "n-queens by backtracking: one queen per row; a column is tried only if no queen shares its column or a diagonal. go counts every call; reaching row n is a solution. The program prints calls and solutions for n = 4, then n = 5. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def queens(n):",
+     "    calls = sols = 0",
+     "    cols, d1, d2 = set(), set(), set()",
+     "",
+     "    def go(r):",
+     "        nonlocal calls, sols",
+     "        calls += 1",
+     "        if r == n:",
+     "            sols += 1",
+     "            return",
+     "        for c in range(n):",
+     "            if c in cols or r - c in d1 or r + c in d2:",
+     "                continue",
+     "            cols.add(c)",
+     "            d1.add(r - c)",
+     "            d2.add(r + c)",
+     "            go(r + 1)",
+     "            cols.remove(c)",
+     "            d1.remove(r - c)",
+     "            d2.remove(r + c)",
+     "",
+     "    go(0)",
+     "    return calls, sols",
+     "",
+     "",
+     "print(*queens(4))",
+     "print(*queens(5))"
+    ],
+    "lineTags": {
+     "12": "pruning-effect"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int n, calls, sols;",
+     "    static boolean[] col, d1, d2;",
+     "",
+     "    static void go(int r) {",
+     "        calls++;",
+     "        if (r == n) { sols++; return; }",
+     "        for (int c = 0; c < n; c++) {",
+     "            if (col[c] || d1[r - c + n] || d2[r + c]) continue;",
+     "            col[c] = d1[r - c + n] = d2[r + c] = true;",
+     "            go(r + 1);",
+     "            col[c] = d1[r - c + n] = d2[r + c] = false;",
+     "        }",
+     "    }",
+     "",
+     "    static String queens(int size) {",
+     "        n = size;",
+     "        calls = 0;",
+     "        sols = 0;",
+     "        col = new boolean[n];",
+     "        d1 = new boolean[2 * n + 1];",
+     "        d2 = new boolean[2 * n + 1];",
+     "        go(0);",
+     "        return calls + \" \" + sols;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(queens(4));",
+     "        System.out.println(queens(5));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "pruning-effect"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int n, calls, sols;",
+     "std::vector<bool> col, d1, d2;",
+     "",
+     "void go(int r) {",
+     "    calls++;",
+     "    if (r == n) { sols++; return; }",
+     "    for (int c = 0; c < n; c++) {",
+     "        if (col[c] || d1[r - c + n] || d2[r + c]) continue;",
+     "        col[c] = d1[r - c + n] = d2[r + c] = true;",
+     "        go(r + 1);",
+     "        col[c] = d1[r - c + n] = d2[r + c] = false;",
+     "    }",
+     "}",
+     "",
+     "std::string queens(int size) {",
+     "    n = size;",
+     "    calls = 0;",
+     "    sols = 0;",
+     "    col.assign(n, false);",
+     "    d1.assign(2 * n + 1, false);",
+     "    d2.assign(2 * n + 1, false);",
+     "    go(0);",
+     "    return std::to_string(calls) + \" \" + std::to_string(sols);",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << queens(4) << std::endl;",
+     "    std::cout << queens(5) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "pruning-effect"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "17 2\n54 10",
+    "correct": true
+   },
+   {
+    "text": "17 2\n54 2",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "n = 5 has 10 solutions, more than n = 4."
+   },
+   {
+    "text": "256 2\n3125 10",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Pruning skips attacked squares, so far fewer calls are made than nⁿ."
+   },
+   {
+    "text": "17 4\n54 10",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "4-queens has exactly 2 solutions."
+   }
+  ],
+  "explanation": "Pruned search: 17 calls and 2 solutions for n = 4; 54 calls and 10 solutions for n = 5."
+ },
+ {
+  "id": "bcp-019",
+  "subconcepts": [
+   "state-space-tree",
+   "count-backtrack-calls"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Permutations of 4 items by backtracking: calls counts every call, leaves the complete permutations. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def perm(n):",
+     "    calls = leaves = 0",
+     "    used = [False] * n",
+     "",
+     "    def go(k):",
+     "        nonlocal calls, leaves",
+     "        calls += 1",
+     "        if k == n:",
+     "            leaves += 1",
+     "            return",
+     "        for i in range(n):",
+     "            if not used[i]:",
+     "                used[i] = True",
+     "                go(k + 1)",
+     "                used[i] = False",
+     "",
+     "    go(0)",
+     "    return calls, leaves",
+     "",
+     "",
+     "print(*perm(4))"
+    ],
+    "lineTags": {
+     "13": "state-space-tree"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int n = 4, calls = 0, leaves = 0;",
+     "    static boolean[] used = new boolean[4];",
+     "",
+     "    static void perm(int k) {",
+     "        calls++;",
+     "        if (k == n) { leaves++; return; }",
+     "        for (int i = 0; i < n; i++) {",
+     "            if (!used[i]) { used[i] = true; perm(k + 1); used[i] = false; }",
+     "        }",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        perm(0);",
+     "        System.out.println(calls + \" \" + leaves);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "state-space-tree"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int n = 4, calls = 0, leaves = 0;",
+     "bool used[4] = {false, false, false, false};",
+     "",
+     "void perm(int k) {",
+     "    calls++;",
+     "    if (k == n) { leaves++; return; }",
+     "    for (int i = 0; i < n; i++) {",
+     "        if (!used[i]) { used[i] = true; perm(k + 1); used[i] = false; }",
+     "    }",
+     "}",
+     "",
+     "int main() {",
+     "    perm(0);",
+     "    std::cout << calls << \" \" << leaves << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "state-space-tree"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "65 24",
+    "correct": true
+   },
+   {
+    "text": "31 24",
+    "misconception": "state-tree-binary-assumed",
+    "whyWrong": "The tree is not binary: the root has 4 children, then 3, 2, 1."
+   },
+   {
+    "text": "24 24",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Internal nodes are calls too: 1 + 4 + 12 + 24 + 24."
+   },
+   {
+    "text": "65 16",
+    "misconception": "state-tree-binary-assumed",
+    "whyWrong": "There are 4! = 24 permutations, not 2⁴."
+   }
+  ],
+  "explanation": "Calls per level 1, 4, 12, 24, 24: 65 calls, 24 leaves."
+ },
+ {
+  "id": "bcp-020",
+  "subconcepts": [
+   "pruning-effect",
+   "count-backtrack-calls"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "Binary strings of length 4 with no two adjacent 1s: go(i, last) always tries 0, and tries 1 only if the previous bit was not 1. The program prints calls and complete strings. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def no11(n):",
+     "    calls = good = 0",
+     "",
+     "    def go(i, last):",
+     "        nonlocal calls, good",
+     "        calls += 1",
+     "        if i == n:",
+     "            good += 1",
+     "            return",
+     "        go(i + 1, 0)",
+     "        if last != 1:",
+     "            go(i + 1, 1)",
+     "",
+     "    go(0, 0)",
+     "    return calls, good",
+     "",
+     "",
+     "print(*no11(4))"
+    ],
+    "lineTags": {
+     "11": "pruning-effect"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int n = 4, calls = 0, good = 0;",
+     "",
+     "    static void go(int i, int last) {",
+     "        calls++;",
+     "        if (i == n) { good++; return; }",
+     "        go(i + 1, 0);",
+     "        if (last != 1) go(i + 1, 1);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        go(0, 0);",
+     "        System.out.println(calls + \" \" + good);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "10": "pruning-effect"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int n = 4, calls = 0, good = 0;",
+     "",
+     "void go(int i, int last) {",
+     "    calls++;",
+     "    if (i == n) { good++; return; }",
+     "    go(i + 1, 0);",
+     "    if (last != 1) go(i + 1, 1);",
+     "}",
+     "",
+     "int main() {",
+     "    go(0, 0);",
+     "    std::cout << calls << \" \" << good << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "11": "pruning-effect"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "19 8",
+    "correct": true
+   },
+   {
+    "text": "31 16",
+    "misconception": "pruning-ignored",
+    "whyWrong": "The rule prunes every branch that would put 1 after 1."
+   },
+   {
+    "text": "19 16",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Only 8 of the 16 strings avoid 11."
+   },
+   {
+    "text": "15 8",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Count every call, including the root and the complete strings: 19."
+   }
+  ],
+  "explanation": "Pruned tree: 19 calls, 8 strings (a Fibonacci number)."
+ },
+ {
+  "id": "bcp-021",
+  "subconcepts": [
+   "state-space-tree",
+   "count-backtrack-calls"
+  ],
+  "type": "output",
+  "difficulty": "easy",
+  "stem": "Subsets of 4 items: go(i) branches twice (take / skip) until i == 4. The program prints all calls and the leaf calls. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "calls = leaves = 0",
+     "",
+     "",
+     "def go(i, n):",
+     "    global calls, leaves",
+     "    calls += 1",
+     "    if i == n:",
+     "        leaves += 1",
+     "        return",
+     "    go(i + 1, n)",
+     "    go(i + 1, n)",
+     "",
+     "",
+     "go(0, 4)",
+     "print(calls, leaves)"
+    ],
+    "lineTags": {
+     "10": "state-space-tree"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int calls = 0, leaves = 0;",
+     "",
+     "    static void go(int i, int n) {",
+     "        calls++;",
+     "        if (i == n) { leaves++; return; }",
+     "        go(i + 1, n);",
+     "        go(i + 1, n);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        go(0, 4);",
+     "        System.out.println(calls + \" \" + leaves);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "state-space-tree"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int calls = 0, leaves = 0;",
+     "",
+     "void go(int i, int n) {",
+     "    calls++;",
+     "    if (i == n) { leaves++; return; }",
+     "    go(i + 1, n);",
+     "    go(i + 1, n);",
+     "}",
+     "",
+     "int main() {",
+     "    go(0, 4);",
+     "    std::cout << calls << \" \" << leaves << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "state-space-tree"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "31 16",
+    "correct": true
+   },
+   {
+    "text": "16 16",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Internal calls count too: 1 + 2 + 4 + 8 + 16."
+   },
+   {
+    "text": "31 8",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Every leaf is one subset: 2⁴ = 16."
+   },
+   {
+    "text": "15 16",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "The leaves themselves are calls: 31 in total."
+   }
+  ],
+  "explanation": "A full binary tree of depth 4: 31 calls, 16 leaves."
+ },
+ {
+  "id": "bcp-022",
+  "subconcepts": [
+   "count-backtrack-calls"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "Counting monotone (right/down) paths in a 4 × 4 grid recursively: paths returns 1 on the last row or column. The program prints the result and the calls without memo, then with memo. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "calls = 0",
+     "memo = {}",
+     "",
+     "",
+     "def paths(i, j, n, use_memo):",
+     "    global calls",
+     "    calls += 1",
+     "    if i == n - 1 or j == n - 1:",
+     "        return 1",
+     "    if use_memo and (i, j) in memo:",
+     "        return memo[(i, j)]",
+     "    v = paths(i + 1, j, n, use_memo) + paths(i, j + 1, n, use_memo)",
+     "    if use_memo:",
+     "        memo[(i, j)] = v",
+     "    return v",
+     "",
+     "",
+     "a = paths(0, 0, 4, False)",
+     "c1 = calls",
+     "calls = 0",
+     "b = paths(0, 0, 4, True)",
+     "print(a, c1, '|', b, calls)"
+    ],
+    "lineTags": {
+     "12": "count-backtrack-calls"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int calls = 0;",
+     "    static Map<Integer, Integer> memo = new HashMap<>();",
+     "",
+     "    static int paths(int i, int j, int n, boolean useMemo) {",
+     "        calls++;",
+     "        if (i == n - 1 || j == n - 1) return 1;",
+     "        int key = i * n + j;",
+     "        if (useMemo && memo.containsKey(key)) return memo.get(key);",
+     "        int v = paths(i + 1, j, n, useMemo) + paths(i, j + 1, n, useMemo);",
+     "        if (useMemo) memo.put(key, v);",
+     "        return v;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        int a = paths(0, 0, 4, false);",
+     "        int c1 = calls;",
+     "        calls = 0;",
+     "        int b = paths(0, 0, 4, true);",
+     "        System.out.println(a + \" \" + c1 + \" | \" + b + \" \" + calls);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "12": "count-backtrack-calls"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "20 39 | 20 19",
+    "correct": true
+   },
+   {
+    "text": "20 39 | 20 39",
+    "misconception": "pruning-ignored",
+    "whyWrong": "With the memo each inner cell is expanded only once."
+   },
+   {
+    "text": "20 20 | 20 19",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Plain recursion revisits the same cells: 39 calls."
+   },
+   {
+    "text": "6 39 | 6 19",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "A 4 × 4 grid has C(6, 3) = 20 paths."
+   }
+  ],
+  "explanation": "Memoisation cuts the calls from 39 to 19 without changing the answer 20."
+ },
+ {
+  "id": "bcp-023",
+  "subconcepts": [
+   "pruning-effect"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Subset sum with pruning (stop at s == t, give up when s > t). The same items are searched for t = 9 in DEScending and in ascending order. The program prints calls and hits for each. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def ss(items, t):",
+     "    calls = hits = 0",
+     "",
+     "    def go(i, s):",
+     "        nonlocal calls, hits",
+     "        calls += 1",
+     "        if s == t:",
+     "            hits += 1",
+     "            return",
+     "        if s > t or i == len(items):",
+     "            return",
+     "        go(i + 1, s + items[i])",
+     "        go(i + 1, s)",
+     "",
+     "    go(0, 0)",
+     "    return calls, hits",
+     "",
+     "",
+     "print(*ss([6, 5, 4, 3], 9), '|', *ss([3, 4, 5, 6], 9))"
+    ],
+    "lineTags": {
+     "10": "pruning-effect"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int calls, hits;",
+     "",
+     "    static void go(int[] a, int t, int i, int s) {",
+     "        calls++;",
+     "        if (s == t) { hits++; return; }",
+     "        if (s > t || i == a.length) return;",
+     "        go(a, t, i + 1, s + a[i]);",
+     "        go(a, t, i + 1, s);",
+     "    }",
+     "",
+     "    static String ss(int[] a, int t) {",
+     "        calls = 0;",
+     "        hits = 0;",
+     "        go(a, t, 0, 0);",
+     "        return calls + \" \" + hits;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(ss(new int[] {6, 5, 4, 3}, 9) + \" | \" + ss(new int[] {3, 4, 5, 6}, 9));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "pruning-effect"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int calls, hits;",
+     "",
+     "void go(const std::vector<int>& a, int t, size_t i, int s) {",
+     "    calls++;",
+     "    if (s == t) { hits++; return; }",
+     "    if (s > t || i == a.size()) return;",
+     "    go(a, t, i + 1, s + a[i]);",
+     "    go(a, t, i + 1, s);",
+     "}",
+     "",
+     "std::string ss(const std::vector<int>& a, int t) {",
+     "    calls = 0;",
+     "    hits = 0;",
+     "    go(a, t, 0, 0);",
+     "    return std::to_string(calls) + \" \" + std::to_string(hits);",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << ss({6, 5, 4, 3}, 9) << \" | \" << ss({3, 4, 5, 6}, 9) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "pruning-effect"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "21 2 | 27 2",
+    "correct": true
+   },
+   {
+    "text": "21 2 | 21 2",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Order changes WHERE pruning happens: big items overshoot sooner."
+   },
+   {
+    "text": "31 2 | 31 2",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Pruning cuts branches once s > 9."
+   },
+   {
+    "text": "21 3 | 27 3",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Only 6 + 3 and 5 + 4 reach 9."
+   }
+  ],
+  "explanation": "Same 2 solutions, different work: 21 calls (descending) versus 27 (ascending)."
+ },
+ {
+  "id": "bcp-024",
+  "subconcepts": [
+   "state-space-tree"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "go(d) makes 3 recursive calls until depth 2. The program prints all calls and the leaf calls. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "calls = leaves = 0",
+     "",
+     "",
+     "def go(d):",
+     "    global calls, leaves",
+     "    calls += 1",
+     "    if d == 2:",
+     "        leaves += 1",
+     "        return",
+     "    for _ in range(3):",
+     "        go(d + 1)",
+     "",
+     "",
+     "go(0)",
+     "print(calls, leaves)"
+    ],
+    "lineTags": {
+     "10": "state-space-tree"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int calls = 0, leaves = 0;",
+     "",
+     "    static void go(int d) {",
+     "        calls++;",
+     "        if (d == 2) { leaves++; return; }",
+     "        for (int k = 0; k < 3; k++) go(d + 1);",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        go(0);",
+     "        System.out.println(calls + \" \" + leaves);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "state-space-tree"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int calls = 0, leaves = 0;",
+     "",
+     "void go(int d) {",
+     "    calls++;",
+     "    if (d == 2) { leaves++; return; }",
+     "    for (int k = 0; k < 3; k++) go(d + 1);",
+     "}",
+     "",
+     "int main() {",
+     "    go(0);",
+     "    std::cout << calls << \" \" << leaves << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "state-space-tree"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "13 9",
+    "correct": true
+   },
+   {
+    "text": "7 4",
+    "misconception": "state-tree-binary-assumed",
+    "whyWrong": "Each call branches THREE ways, not two."
+   },
+   {
+    "text": "9 9",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "The root and the 3 middle calls count too: 13."
+   },
+   {
+    "text": "13 6",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Depth 2 holds 3 × 3 = 9 leaves."
+   }
+  ],
+  "explanation": "1 + 3 + 9 = 13 calls, 9 leaves."
+ },
+ {
+  "id": "bcp-025",
+  "subconcepts": [
+   "state-space-tree",
+   "count-backtrack-calls"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "Choosing k = 2 of n = 4 items: go(start, chosen) tries every next item from start on. Without pruning, the program prints calls and the combinations found. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def comb(n, k, prune):",
+     "    calls = res = 0",
+     "",
+     "    def go(start, chosen):",
+     "        nonlocal calls, res",
+     "        calls += 1",
+     "        if chosen == k:",
+     "            res += 1",
+     "            return",
+     "        if prune and n - start < k - chosen:",
+     "            return",
+     "        for i in range(start, n):",
+     "            go(i + 1, chosen + 1)",
+     "",
+     "    go(0, 0)",
+     "    return calls, res",
+     "",
+     "",
+     "print(*comb(4, 2, False))"
+    ],
+    "lineTags": {
+     "10": "pruning-effect"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int calls, res;",
+     "",
+     "    static void go(int n, int k, boolean prune, int start, int chosen) {",
+     "        calls++;",
+     "        if (chosen == k) { res++; return; }",
+     "        if (prune && n - start < k - chosen) return;",
+     "        for (int i = start; i < n; i++) go(n, k, prune, i + 1, chosen + 1);",
+     "    }",
+     "",
+     "    static String comb(int n, int k, boolean prune) {",
+     "        calls = 0;",
+     "        res = 0;",
+     "        go(n, k, prune, 0, 0);",
+     "        return calls + \" \" + res;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(comb(4, 2, false));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "pruning-effect"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int calls, res;",
+     "",
+     "void go(int n, int k, bool prune, int start, int chosen) {",
+     "    calls++;",
+     "    if (chosen == k) { res++; return; }",
+     "    if (prune && n - start < k - chosen) return;",
+     "    for (int i = start; i < n; i++) go(n, k, prune, i + 1, chosen + 1);",
+     "}",
+     "",
+     "std::string comb(int n, int k, bool prune) {",
+     "    calls = 0;",
+     "    res = 0;",
+     "    go(n, k, prune, 0, 0);",
+     "    return std::to_string(calls) + \" \" + std::to_string(res);",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << comb(4, 2, false) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "pruning-effect"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "11 6",
+    "correct": true
+   },
+   {
+    "text": "16 6",
+    "misconception": "state-tree-binary-assumed",
+    "whyWrong": "The tree is not binary: the root has 4 children (items 0–3)."
+   },
+   {
+    "text": "11 12",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Choosing in increasing order counts each pair once: C(4, 2) = 6."
+   },
+   {
+    "text": "7 6",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "The root, the 4 first choices and the 6 pairs are all calls: 11."
+   }
+  ],
+  "explanation": "Root 1 + first picks 4 + pairs 6 = 11 calls; 6 combinations."
+ },
+ {
+  "id": "bcp-026",
+  "subconcepts": [
+   "pruning-effect"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "Choosing k = 3 of n = 6 items, without and with pruning (stop when too few items remain to reach k). The program prints calls and combinations for both. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def comb(n, k, prune):",
+     "    calls = res = 0",
+     "",
+     "    def go(start, chosen):",
+     "        nonlocal calls, res",
+     "        calls += 1",
+     "        if chosen == k:",
+     "            res += 1",
+     "            return",
+     "        if prune and n - start < k - chosen:",
+     "            return",
+     "        for i in range(start, n):",
+     "            go(i + 1, chosen + 1)",
+     "",
+     "    go(0, 0)",
+     "    return calls, res",
+     "",
+     "",
+     "print(*comb(6, 3, False), '|', *comb(6, 3, True))"
+    ],
+    "lineTags": {
+     "10": "pruning-effect"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int calls, res;",
+     "",
+     "    static void go(int n, int k, boolean prune, int start, int chosen) {",
+     "        calls++;",
+     "        if (chosen == k) { res++; return; }",
+     "        if (prune && n - start < k - chosen) return;",
+     "        for (int i = start; i < n; i++) go(n, k, prune, i + 1, chosen + 1);",
+     "    }",
+     "",
+     "    static String comb(int n, int k, boolean prune) {",
+     "        calls = 0;",
+     "        res = 0;",
+     "        go(n, k, prune, 0, 0);",
+     "        return calls + \" \" + res;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(comb(6, 3, false) + \" | \" + comb(6, 3, true));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "pruning-effect"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int calls, res;",
+     "",
+     "void go(int n, int k, bool prune, int start, int chosen) {",
+     "    calls++;",
+     "    if (chosen == k) { res++; return; }",
+     "    if (prune && n - start < k - chosen) return;",
+     "    for (int i = start; i < n; i++) go(n, k, prune, i + 1, chosen + 1);",
+     "}",
+     "",
+     "std::string comb(int n, int k, bool prune) {",
+     "    calls = 0;",
+     "    res = 0;",
+     "    go(n, k, prune, 0, 0);",
+     "    return std::to_string(calls) + \" \" + std::to_string(res);",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << comb(6, 3, false) << \" | \" << comb(6, 3, true) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "10": "pruning-effect"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "42 20 | 41 20",
+    "correct": true
+   },
+   {
+    "text": "42 20 | 42 20",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Pruning stops branches that cannot reach 3 items, saving calls."
+   },
+   {
+    "text": "42 20 | 35 18",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Pruning never loses a valid combination."
+   },
+   {
+    "text": "64 20 | 42 20",
+    "misconception": "state-tree-binary-assumed",
+    "whyWrong": "The tree is not the full subset tree of 2⁶ leaves."
+   }
+  ],
+  "explanation": "Same 20 combinations; pruning removes dead-end calls."
+ },
+ {
+  "id": "bcp-027",
+  "subconcepts": [
+   "count-backtrack-calls",
+   "pruning-effect"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "The pruned n-queens search (one queen per row, skip attacked columns and diagonals) runs for n = 6. What is printed (calls, solutions)?",
+  "variants": {
+   "python": {
+    "code": [
+     "def queens(n):",
+     "    calls = sols = 0",
+     "    cols, d1, d2 = set(), set(), set()",
+     "",
+     "    def go(r):",
+     "        nonlocal calls, sols",
+     "        calls += 1",
+     "        if r == n:",
+     "            sols += 1",
+     "            return",
+     "        for c in range(n):",
+     "            if c in cols or r - c in d1 or r + c in d2:",
+     "                continue",
+     "            cols.add(c)",
+     "            d1.add(r - c)",
+     "            d2.add(r + c)",
+     "            go(r + 1)",
+     "            cols.remove(c)",
+     "            d1.remove(r - c)",
+     "            d2.remove(r + c)",
+     "",
+     "    go(0)",
+     "    return calls, sols",
+     "",
+     "",
+     "print(*queens(6))"
+    ],
+    "lineTags": {
+     "12": "pruning-effect"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int n, calls, sols;",
+     "    static boolean[] col, d1, d2;",
+     "",
+     "    static void go(int r) {",
+     "        calls++;",
+     "        if (r == n) { sols++; return; }",
+     "        for (int c = 0; c < n; c++) {",
+     "            if (col[c] || d1[r - c + n] || d2[r + c]) continue;",
+     "            col[c] = d1[r - c + n] = d2[r + c] = true;",
+     "            go(r + 1);",
+     "            col[c] = d1[r - c + n] = d2[r + c] = false;",
+     "        }",
+     "    }",
+     "",
+     "    static String queens(int size) {",
+     "        n = size;",
+     "        calls = 0;",
+     "        sols = 0;",
+     "        col = new boolean[n];",
+     "        d1 = new boolean[2 * n + 1];",
+     "        d2 = new boolean[2 * n + 1];",
+     "        go(0);",
+     "        return calls + \" \" + sols;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(queens(6));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "11": "pruning-effect"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "int n, calls, sols;",
+     "std::vector<bool> col, d1, d2;",
+     "",
+     "void go(int r) {",
+     "    calls++;",
+     "    if (r == n) { sols++; return; }",
+     "    for (int c = 0; c < n; c++) {",
+     "        if (col[c] || d1[r - c + n] || d2[r + c]) continue;",
+     "        col[c] = d1[r - c + n] = d2[r + c] = true;",
+     "        go(r + 1);",
+     "        col[c] = d1[r - c + n] = d2[r + c] = false;",
+     "    }",
+     "}",
+     "",
+     "std::string queens(int size) {",
+     "    n = size;",
+     "    calls = 0;",
+     "    sols = 0;",
+     "    col.assign(n, false);",
+     "    d1.assign(2 * n + 1, false);",
+     "    d2.assign(2 * n + 1, false);",
+     "    go(0);",
+     "    return std::to_string(calls) + \" \" + std::to_string(sols);",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << queens(6) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "12": "pruning-effect"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "153 4",
+    "correct": true
+   },
+   {
+    "text": "153 10",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "6-queens has only 4 solutions, fewer than 5-queens (10)."
+   },
+   {
+    "text": "46656 4",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Pruning keeps the calls far below 6⁶."
+   },
+   {
+    "text": "720 4",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Diagonal checks prune even more than the 6! column orders."
+   }
+  ],
+  "explanation": "More calls (153) but fewer solutions (4) than n = 5."
+ },
+ {
+  "id": "bcp-028",
+  "subconcepts": [
+   "pruning-effect"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "Subset sum with pruning over items 2 3 5, target 5. The program prints calls and hits. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def ss(items, t):",
+     "    calls = hits = 0",
+     "",
+     "    def go(i, s):",
+     "        nonlocal calls, hits",
+     "        calls += 1",
+     "        if s == t:",
+     "            hits += 1",
+     "            return",
+     "        if s > t or i == len(items):",
+     "            return",
+     "        go(i + 1, s + items[i])",
+     "        go(i + 1, s)",
+     "",
+     "    go(0, 0)",
+     "    return calls, hits",
+     "",
+     "",
+     "print(*ss([2, 3, 5], 5))"
+    ],
+    "lineTags": {
+     "10": "pruning-effect"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static int calls, hits;",
+     "",
+     "    static void go(int[] a, int t, int i, int s) {",
+     "        calls++;",
+     "        if (s == t) { hits++; return; }",
+     "        if (s > t || i == a.length) return;",
+     "        go(a, t, i + 1, s + a[i]);",
+     "        go(a, t, i + 1, s);",
+     "    }",
+     "",
+     "    static String ss(int[] a, int t) {",
+     "        calls = 0;",
+     "        hits = 0;",
+     "        go(a, t, 0, 0);",
+     "        return calls + \" \" + hits;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(ss(new int[] {2, 3, 5}, 5));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "pruning-effect"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "13 2",
+    "correct": true
+   },
+   {
+    "text": "15 2",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Branches stop at s == 5 or s > 5, so the full 15-call tree is not explored."
+   },
+   {
+    "text": "13 1",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "2 + 3 and 5 alone both reach 5."
+   },
+   {
+    "text": "8 2",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Count every call, including those that stop at once."
+   }
+  ],
+  "explanation": "13 calls, 2 hits (2 + 3 and 5)."
+ },
+ {
+  "id": "bcp-029",
+  "subconcepts": [
+   "pruning-effect",
+   "state-space-tree"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "Python: orderings of 1 2 3 4 with no two neighbours differing by 1. Version A extends first and rejects a bad pair one call later; version B never makes a call for a bad neighbour. The program prints calls and valid orderings for A, then B. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def adj(n, prune):",
+     "    calls = good = 0",
+     "    used = [False] * (n + 1)",
+     "",
+     "    def go(seq):",
+     "        nonlocal calls, good",
+     "        calls += 1",
+     "        if not prune and len(seq) > 1 and abs(seq[-1] - seq[-2]) == 1:",
+     "            return",
+     "        if len(seq) == n:",
+     "            ok = all(abs(a - b) != 1 for a, b in zip(seq, seq[1:]))",
+     "            good += ok",
+     "            return",
+     "        for v in range(1, n + 1):",
+     "            if used[v] or (prune and seq and abs(v - seq[-1]) == 1):",
+     "                continue",
+     "            used[v] = True",
+     "            go(seq + [v])",
+     "            used[v] = False",
+     "",
+     "    go([])",
+     "    return calls, good",
+     "",
+     "",
+     "print(*adj(4, False), '|', *adj(4, True))"
+    ],
+    "lineTags": {
+     "15": "pruning-effect"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "33 2 | 17 2",
+    "correct": true
+   },
+   {
+    "text": "65 2 | 65 2",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Checking before the call (B) avoids the calls that A makes and then rejects."
+   },
+   {
+    "text": "41 2 | 13 4",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Only 2 4 1 3 and 3 1 4 2 are valid."
+   },
+   {
+    "text": "41 2 | 41 2",
+    "misconception": "pruning-ignored",
+    "whyWrong": "B prunes before calling, so it makes fewer calls."
+   }
+  ],
+  "explanation": "Pruning earlier saves calls; the answer (2) does not change."
+ },
+ {
+  "id": "bcp-030",
+  "subconcepts": [
+   "count-backtrack-calls",
+   "state-space-tree"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: what does f(n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(n):",
+     "    calls = 0",
+     "",
+     "    def go(i):",
+     "        nonlocal calls",
+     "        calls += 1",
+     "        if i < n:",
+     "            go(i + 1)",
+     "            go(i + 1)",
+     "",
+     "    go(0)",
+     "    return calls"
+    ],
+    "lineTags": {
+     "8": "count-backtrack-calls"
+    },
+    "verifyCode": [
+     "def f(n):",
+     "    calls = 0",
+     "",
+     "    def go(i):",
+     "        nonlocal calls",
+     "        calls += 1",
+     "        if i < n:",
+     "            go(i + 1)",
+     "            go(i + 1)",
+     "",
+     "    go(0)",
+     "    return calls",
+     "",
+     "",
+     "for n in [0, 1, 2, 3, 5]:",
+     "    print(f(n))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "2^(n+1) − 1, the number of nodes of a full binary tree of depth n",
+    "correct": true,
+    "code": {
+     "python": [
+      "for n in [0, 1, 2, 3, 5]:",
+      "    print(2 ** (n + 1) - 1)"
+     ]
+    }
+   },
+   {
+    "text": "2^n",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "That counts only the leaves.",
+    "code": {
+     "python": [
+      "for n in [0, 1, 2, 3, 5]:",
+      "    print(2 ** n)"
+     ]
+    }
+   },
+   {
+    "text": "2n + 1",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Each level doubles.",
+    "code": {
+     "python": [
+      "for n in [0, 1, 2, 3, 5]:",
+      "    print(2 * n + 1)"
+     ]
+    }
+   },
+   {
+    "text": "n!",
+    "misconception": "state-tree-binary-assumed",
+    "whyWrong": "Two branches per call give powers of two.",
+    "code": {
+     "python": [
+      "import math",
+      "for n in [0, 1, 2, 3, 5]:",
+      "    print(math.factorial(n))"
+     ]
+    }
+   }
+  ],
+  "explanation": "1 + 2 + 4 + … + 2ⁿ."
+ },
+ {
+  "id": "bcp-031",
+  "subconcepts": [
+   "state-space-tree"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: what does f(n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(n):",
+     "    calls = 0",
+     "    used = [False] * n",
+     "",
+     "    def go(k):",
+     "        nonlocal calls",
+     "        calls += 1",
+     "        for i in range(n):",
+     "            if not used[i]:",
+     "                used[i] = True",
+     "                go(k + 1)",
+     "                used[i] = False",
+     "",
+     "    go(0)",
+     "    return calls"
+    ],
+    "lineTags": {
+     "10": "state-space-tree"
+    },
+    "verifyCode": [
+     "def f(n):",
+     "    calls = 0",
+     "    used = [False] * n",
+     "",
+     "    def go(k):",
+     "        nonlocal calls",
+     "        calls += 1",
+     "        for i in range(n):",
+     "            if not used[i]:",
+     "                used[i] = True",
+     "                go(k + 1)",
+     "                used[i] = False",
+     "",
+     "    go(0)",
+     "    return calls",
+     "",
+     "",
+     "for n in [1, 2, 3, 4, 5]:",
+     "    print(f(n))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The sum of n!/(n − k)! for k = 0 … n: all partial permutations, the empty one included",
+    "correct": true,
+    "code": {
+     "python": [
+      "import math",
+      "for n in [1, 2, 3, 4, 5]:",
+      "    print(sum(math.factorial(n) // math.factorial(n - k) for k in range(n + 1)))"
+     ]
+    }
+   },
+   {
+    "text": "n!",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Internal calls (partial permutations) count too.",
+    "code": {
+     "python": [
+      "import math",
+      "for n in [1, 2, 3, 4, 5]:",
+      "    print(math.factorial(n))"
+     ]
+    }
+   },
+   {
+    "text": "2^(n+1) − 1",
+    "misconception": "state-tree-binary-assumed",
+    "whyWrong": "The branching factor shrinks n, n − 1, …, not 2.",
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 4, 5]:",
+      "    print(2 ** (n + 1) - 1)"
+     ]
+    }
+   },
+   {
+    "text": "nⁿ",
+    "misconception": "pruning-ignored",
+    "whyWrong": "used[] prunes repeated items.",
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 4, 5]:",
+      "    print(n ** n)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Level k has n·(n − 1)·…·(n − k + 1) calls."
+ },
+ {
+  "id": "bcp-032",
+  "subconcepts": [
+   "pruning-effect"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: what does f(n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(n):",
+     "    good = 0",
+     "",
+     "    def go(i, last):",
+     "        nonlocal good",
+     "        if i == n:",
+     "            good += 1",
+     "            return",
+     "        go(i + 1, 0)",
+     "        if last != 1:",
+     "            go(i + 1, 1)",
+     "",
+     "    go(0, 0)",
+     "    return good"
+    ],
+    "lineTags": {
+     "10": "pruning-effect"
+    },
+    "verifyCode": [
+     "def f(n):",
+     "    good = 0",
+     "",
+     "    def go(i, last):",
+     "        nonlocal good",
+     "        if i == n:",
+     "            good += 1",
+     "            return",
+     "        go(i + 1, 0)",
+     "        if last != 1:",
+     "            go(i + 1, 1)",
+     "",
+     "    go(0, 0)",
+     "    return good",
+     "",
+     "",
+     "for n in [1, 2, 3, 4, 6]:",
+     "    print(f(n))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of binary strings of length n with no two adjacent 1s (a Fibonacci number)",
+    "correct": true,
+    "code": {
+     "python": [
+      "import itertools",
+      "for n in [1, 2, 3, 4, 6]:",
+      "    print(sum(1 for s in itertools.product('01', repeat=n) if '11' not in ''.join(s)))"
+     ]
+    }
+   },
+   {
+    "text": "2^n",
+    "misconception": "pruning-ignored",
+    "whyWrong": "The test last != 1 prunes strings with 11.",
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 4, 6]:",
+      "    print(2 ** n)"
+     ]
+    }
+   },
+   {
+    "text": "n + 1",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "For n = 4 there are 8 such strings.",
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 4, 6]:",
+      "    print(n + 1)"
+     ]
+    }
+   },
+   {
+    "text": "The number of strings with exactly one 1",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Strings may hold several separated 1s.",
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 4, 6]:",
+      "    print(n)"
+     ]
+    }
+   }
+  ],
+  "explanation": "F(n + 2): 2, 3, 5, 8, …"
+ },
+ {
+  "id": "bcp-033",
+  "subconcepts": [
+   "pruning-effect"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does f(n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(n):",
+     "    calls = sols = 0",
+     "    cols, d1, d2 = set(), set(), set()",
+     "",
+     "    def go(r):",
+     "        nonlocal calls, sols",
+     "        calls += 1",
+     "        if r == n:",
+     "            sols += 1",
+     "            return",
+     "        for c in range(n):",
+     "            if c in cols or r - c in d1 or r + c in d2:",
+     "                continue",
+     "            cols.add(c)",
+     "            d1.add(r - c)",
+     "            d2.add(r + c)",
+     "            go(r + 1)",
+     "            cols.remove(c)",
+     "            d1.remove(r - c)",
+     "            d2.remove(r + c)",
+     "",
+     "    go(0)",
+     "    return sols"
+    ],
+    "lineTags": {
+     "12": "pruning-effect"
+    },
+    "verifyCode": [
+     "def f(n):",
+     "    calls = sols = 0",
+     "    cols, d1, d2 = set(), set(), set()",
+     "",
+     "    def go(r):",
+     "        nonlocal calls, sols",
+     "        calls += 1",
+     "        if r == n:",
+     "            sols += 1",
+     "            return",
+     "        for c in range(n):",
+     "            if c in cols or r - c in d1 or r + c in d2:",
+     "                continue",
+     "            cols.add(c)",
+     "            d1.add(r - c)",
+     "            d2.add(r + c)",
+     "            go(r + 1)",
+     "            cols.remove(c)",
+     "            d1.remove(r - c)",
+     "            d2.remove(r + c)",
+     "",
+     "    go(0)",
+     "    return sols",
+     "",
+     "",
+     "for n in [1, 2, 3, 4, 5, 6]:",
+     "    print(f(n))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of ways to place n queens on an n × n board with no two attacking",
+    "correct": true,
+    "code": {
+     "python": [
+      "import itertools",
+      "for n in [1, 2, 3, 4, 5, 6]:",
+      "    print(sum(1 for p in itertools.permutations(range(n)) if all(abs(p[i] - p[j]) != j - i for i in range(n) for j in range(i + 1, n))))"
+     ]
+    }
+   },
+   {
+    "text": "n!",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Diagonal attacks rule out most column orders.",
+    "code": {
+     "python": [
+      "import math",
+      "for n in [1, 2, 3, 4, 5, 6]:",
+      "    print(math.factorial(n))"
+     ]
+    }
+   },
+   {
+    "text": "The number of calls made",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "f returns sols, the solutions.",
+    "code": {
+     "python": [
+      "def g(n):",
+      "    calls = sols = 0",
+      "    cols, d1, d2 = set(), set(), set()",
+      "",
+      "    def go(r):",
+      "        nonlocal calls, sols",
+      "        calls += 1",
+      "        if r == n:",
+      "            sols += 1",
+      "            return",
+      "        for c in range(n):",
+      "            if c in cols or r - c in d1 or r + c in d2:",
+      "                continue",
+      "            cols.add(c)",
+      "            d1.add(r - c)",
+      "            d2.add(r + c)",
+      "            go(r + 1)",
+      "            cols.remove(c)",
+      "            d1.remove(r - c)",
+      "            d2.remove(r + c)",
+      "",
+      "    go(0)",
+      "    return calls",
+      "",
+      "",
+      "for n in [1, 2, 3, 4, 5, 6]:",
+      "    print(g(n))"
+     ]
+    }
+   },
+   {
+    "text": "n",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "n = 2 and n = 3 have no solution at all.",
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 4, 5, 6]:",
+      "    print(n)"
+     ]
+    }
+   }
+  ],
+  "explanation": "1, 0, 0, 2, 10, 4 — not monotone in n."
+ },
+ {
+  "id": "bcp-034",
+  "subconcepts": [
+   "state-space-tree",
+   "pruning-effect"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does f(n) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(n, k=2, prune=True):",
+     "    calls = res = 0",
+     "",
+     "    def go(start, chosen):",
+     "        nonlocal calls, res",
+     "        calls += 1",
+     "        if chosen == k:",
+     "            res += 1",
+     "            return",
+     "        if prune and n - start < k - chosen:",
+     "            return",
+     "        for i in range(start, n):",
+     "            go(i + 1, chosen + 1)",
+     "",
+     "    go(0, 0)",
+     "    return res"
+    ],
+    "lineTags": {
+     "10": "pruning-effect"
+    },
+    "verifyCode": [
+     "def f(n, k=2, prune=True):",
+     "    calls = res = 0",
+     "",
+     "    def go(start, chosen):",
+     "        nonlocal calls, res",
+     "        calls += 1",
+     "        if chosen == k:",
+     "            res += 1",
+     "            return",
+     "        if prune and n - start < k - chosen:",
+     "            return",
+     "        for i in range(start, n):",
+     "            go(i + 1, chosen + 1)",
+     "",
+     "    go(0, 0)",
+     "    return res",
+     "",
+     "",
+     "for n in [2, 3, 4, 5, 6]:",
+     "    print(f(n))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "C(n, 2), the number of 2-element subsets",
+    "correct": true,
+    "code": {
+     "python": [
+      "import math",
+      "for n in [2, 3, 4, 5, 6]:",
+      "    print(math.comb(n, 2))"
+     ]
+    }
+   },
+   {
+    "text": "n(n − 1), the ordered pairs",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Items are chosen in increasing order, so each pair appears once.",
+    "code": {
+     "python": [
+      "for n in [2, 3, 4, 5, 6]:",
+      "    print(n * (n - 1))"
+     ]
+    }
+   },
+   {
+    "text": "2^n",
+    "misconception": "state-tree-binary-assumed",
+    "whyWrong": "Only subsets of size exactly 2 are counted.",
+    "code": {
+     "python": [
+      "for n in [2, 3, 4, 5, 6]:",
+      "    print(2 ** n)"
+     ]
+    }
+   },
+   {
+    "text": "The number of calls made",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "f returns res, the combinations found.",
+    "code": {
+     "python": [
+      "def g(n, k=2, prune=True):",
+      "    calls = res = 0",
+      "",
+      "    def go(start, chosen):",
+      "        nonlocal calls, res",
+      "        calls += 1",
+      "        if chosen == k:",
+      "            res += 1",
+      "            return",
+      "        if prune and n - start < k - chosen:",
+      "            return",
+      "        for i in range(start, n):",
+      "            go(i + 1, chosen + 1)",
+      "",
+      "    go(0, 0)",
+      "    return calls",
+      "",
+      "",
+      "for n in [2, 3, 4, 5, 6]:",
+      "    print(g(n))"
+     ]
+    }
+   }
+  ],
+  "explanation": "Pruning saves calls but never changes the count."
+ },
+ {
+  "id": "bcp-035",
+  "subconcepts": [
+   "state-space-tree"
+  ],
+  "type": "complexity",
+  "difficulty": "easy",
+  "stem": "How many leaves do the state-space trees for all subsets and for all permutations of n items have?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Subsets: 2ⁿ leaves (binary take/skip tree); permutations: n! leaves (branching n, n − 1, …, 1)",
+    "correct": true
+   },
+   {
+    "text": "Both 2ⁿ",
+    "misconception": "state-tree-binary-assumed",
+    "whyWrong": "Permutation trees are not binary."
+   },
+   {
+    "text": "Both n!",
+    "misconception": "state-tree-binary-assumed",
+    "whyWrong": "Each subset decision has only two options."
+   },
+   {
+    "text": "Subsets n!, permutations 2ⁿ",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "It is the other way round."
+   }
+  ],
+  "explanation": "Work is at least the number of leaves."
+ },
+ {
+  "id": "bcp-036",
+  "subconcepts": [
+   "pruning-effect"
+  ],
+  "type": "complexity",
+  "difficulty": "exam_plus",
+  "stem": "Which statement about pruning in backtracking is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Pruning cuts subtrees that cannot lead to a solution; it often reduces the work dramatically but usually leaves the worst-case bound (e.g. O(2ⁿ) or O(n!)) unchanged",
+    "correct": true
+   },
+   {
+    "text": "Pruning makes every backtracking search polynomial",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Bad inputs can still force most of the tree."
+   },
+   {
+    "text": "Pruning can remove valid solutions",
+    "misconception": "pruning-ignored",
+    "whyWrong": "A correct pruning test only cuts dead ends."
+   },
+   {
+    "text": "Pruning only matters for the last level",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Cuts near the root save the most."
+   }
+  ],
+  "explanation": "Good pruning plus good ordering is what makes backtracking practical."
+ },
+ {
+  "id": "bcp-037",
+  "subconcepts": [
+   "state-space-tree",
+   "pruning-effect"
+  ],
+  "type": "complexity",
+  "difficulty": "hard",
+  "stem": "For n-queens, why is placing one queen per row with a column check far better than trying every square for every queen?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "One queen per row with distinct columns limits the tree to at most n! orderings (before diagonal pruning), instead of choosing n of n² squares, about (n²)ⁿ / n! possibilities",
+    "correct": true
+   },
+   {
+    "text": "Both have the same number of states",
+    "misconception": "state-tree-binary-assumed",
+    "whyWrong": "Restricting rows and columns removes most of them."
+   },
+   {
+    "text": "Rows-first is slower because it needs backtracking",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Both need backtracking; one explores far fewer states."
+   },
+   {
+    "text": "It only matters for n > 20",
+    "misconception": "pruning-ignored",
+    "whyWrong": "The difference is huge already for small n."
+   }
+  ],
+  "explanation": "Model the state space tightly before pruning."
+ },
+ {
+  "id": "bcp-038",
+  "subconcepts": [
+   "pruning-effect"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "Subset sum with positive numbers and the rule 'stop when the sum exceeds the target'. Why does trying LARGE items first usually prune more?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Large items push the partial sum past the target sooner, so branches are cut nearer the root, where each cut removes a bigger subtree",
+    "correct": true
+   },
+   {
+    "text": "Large items always give more solutions",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "The number of solutions does not depend on order."
+   },
+   {
+    "text": "Order does not matter for pruning",
+    "misconception": "pruning-ignored",
+    "whyWrong": "6 5 4 3 needs 21 calls, 3 4 5 6 needs 27 (target 9)."
+   },
+   {
+    "text": "Small items first prune more",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Small sums stay under the target longer."
+   }
+  ],
+  "explanation": "Sorting is a cheap way to improve pruning."
+ },
+ {
+  "id": "bcp-039",
+  "subconcepts": [
+   "state-space-tree"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "A recursion branches exactly 2 ways at every internal call and stops at depth n. How many internal calls are there compared with leaves?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "2ⁿ − 1 internal calls and 2ⁿ leaves: in a full binary tree the internal nodes are one fewer than the leaves",
+    "correct": true
+   },
+   {
+    "text": "The same number",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "The root has no matching leaf."
+   },
+   {
+    "text": "Twice as many internal calls",
+    "misconception": "state-tree-miscount",
+    "whyWrong": "Each level doubles, so the leaves are the largest level."
+   },
+   {
+    "text": "n internal calls",
+    "misconception": "state-tree-binary-assumed",
+    "whyWrong": "Every level is full."
+   }
+  ],
+  "explanation": "Total calls 2ⁿ⁺¹ − 1."
+ },
+ {
+  "id": "bcp-040",
+  "subconcepts": [
+   "pruning-effect",
+   "count-backtrack-calls"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "How does pruning differ from memoisation?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Pruning skips subtrees that cannot produce a solution; memoisation stores results of subproblems that repeat, so each is computed once — pruning helps search, memoisation helps overlapping subproblems",
+    "correct": true
+   },
+   {
+    "text": "They are the same technique",
+    "misconception": "pruning-ignored",
+    "whyWrong": "One discards hopeless branches, the other reuses results."
+   },
+   {
+    "text": "Memoisation removes invalid branches",
+    "misconception": "pruning-ignored",
+    "whyWrong": "It caches values; it does not test validity."
+   },
+   {
+    "text": "Pruning stores results in a table",
+    "misconception": "pruning-ignored",
+    "whyWrong": "Pruning keeps no table."
+   }
+  ],
+  "explanation": "Grid paths: memo cuts 39 calls to 19; n-queens: pruning cuts attacked squares."
+ }
+]
