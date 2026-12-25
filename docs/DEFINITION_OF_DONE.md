@@ -63,7 +63,7 @@ What is left for Paper 2 is authored banked questions: leaves under 40 verified 
 - [x] Track E practice drives English topic states (§7.1, D-016) — 2026-12-25: D-040; drills + scored tasks drive complete / weak / recovery / review; verified end to end on a production build
 - [x] Coding mock locks at time-up (§8) — 2026-12-25: D-041; enforced on the server (late submissions judged but not counted), verified end to end
 - [x] All 13 question types reachable; no unverified question served (spot-check query) — 2026-12-25: D-042; `scripts/check-serving.mts` (12 MCQ types servable and served live, 150 coding problems, 0 attempts on non-servable rows) + serving-guard test
-- [ ] `npm test` green, `npm run build` green, Playwright flows green
+- [x] `npm test` green, `npm run build` green, Playwright flows green — 2026-12-25: 565 unit tests; production build OK; 5/5 Playwright flows after updating three tests to the current UI (greeting, "Practise this topic", exam-hall mock start, doubt progress text)
 - [ ] `docs/AUDIT.md` rewritten against the current app, with no ❌ left unexplained
 
 ## E. How each step closes

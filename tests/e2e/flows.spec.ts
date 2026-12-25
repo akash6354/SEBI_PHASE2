@@ -25,17 +25,19 @@ async function loadQuestion(page: Page, trigger: () => Promise<unknown>): Promis
 async function answer(page: Page, q: NonNullable<Served>, wrong: boolean) {
   const idx = q.options.findIndex((o) => (wrong ? o.id !== q.correctOption : o.id === q.correctOption));
   await page.keyboard.press(String(idx + 1));
-  await expect(page.getByText(/Correct|Not quite|Skipped/).first()).toBeVisible();
+  await expect(page.getByText(/^Correct|Not this time|Skipped/).first()).toBeVisible();
 }
 
 test("username → same user on a second browser context, session survives reload", async ({ page, browser }) => {
   const name = await signIn(page);
   await page.reload();
-  await expect(page.getByRole("heading", { name: `Hello, ${name}` })).toBeVisible();
+  // The dashboard greets by time of day ("Good evening, <name>.").
+  const greeting = (n: string) => ({ name: new RegExp(`, ${n}\\.?$`), level: 1 } as const);
+  await expect(page.getByRole("heading", greeting(name))).toBeVisible();
   const other = await browser.newContext();
   const p2 = await other.newPage();
   await signIn(p2, name.toUpperCase());
-  await expect(p2.getByRole("heading", { name: `Hello, ${name}` })).toBeVisible();
+  await expect(p2.getByRole("heading", greeting(name))).toBeVisible();
   await other.close();
 });
 
@@ -43,12 +45,12 @@ test("learn → gauntlet → doubt → resolve progress", async ({ page }) => {
   await signIn(page);
   await page.goto("/topic/ds.stack.basics");
   await expect(page.getByRole("tab", { name: /The idea/ })).toBeVisible();
-  let q = await loadQuestion(page, () => page.getByRole("button", { name: /Start the Topic Gauntlet/ }).click());
+  let q = await loadQuestion(page, () => page.getByRole("button", { name: /Practise this topic/ }).click());
   await expect(page).toHaveURL(/\/practice\//);
   expect(q).not.toBeNull();
   // Miss one on purpose, then answer a few correctly.
   await answer(page, q!, true);
-  await expect(page.getByText(/added to Doubts/)).toBeVisible();
+  await expect(page.getByText(/in your doubts/).first()).toBeVisible();
   for (let i = 0; i < 4; i++) {
     q = await loadQuestion(page, () => page.keyboard.press("n"));
     if (!q) break;
@@ -56,20 +58,26 @@ test("learn → gauntlet → doubt → resolve progress", async ({ page }) => {
     await expect(page.getByText(/^Correct/).first()).toBeVisible();
   }
   await page.goto("/doubts");
-  await expect(page.getByText(/0\/2 fresh wins|1\/2 fresh wins/).first()).toBeVisible();
+  // The doubt shows its resolution progress (two fresh correct answers on two different days).
+  await expect(page.getByText(/[01] of 2 done/).first()).toBeVisible();
 });
 
-test("full Paper 2 mock: palette, submit, analysis", async ({ page }) => {
+test("full Paper 2 mock: exam hall, palette, submit, analysis", async ({ page }) => {
   await signIn(page);
   await page.goto("/mock");
-  await page.getByRole("button", { name: "Start weekly test" }).click();
-  await expect(page.getByText("Question palette")).toBeVisible();
+  await page.getByRole("link", { name: "Start weekly test" }).click();
+  // Instructions screen, as in the real exam: accept, then begin.
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "I am ready to begin" }).click();
+  await expect(page.getByText("Choose a question")).toBeVisible();
   await page.keyboard.press("1");
-  await page.getByRole("button", { name: "Mark for review" }).click();
-  page.once("dialog", (d) => d.accept());
-  await page.getByRole("button", { name: "Submit mock" }).click();
-  await expect(page.getByRole("heading", { name: /analysis/ })).toBeVisible();
-  await expect(page.getByText(/Correct \/ wrong \/ skipped/)).toBeVisible();
+  await page.getByRole("button", { name: "Mark for Review & Next" }).click();
+  await page.getByRole("button", { name: "Submit", exact: true }).click();
+  await page.getByRole("button", { name: "Yes, submit" }).click();
+  await expect(page.getByText("Your test has been submitted.")).toBeVisible();
+  await page.getByRole("link", { name: "View result & analysis" }).click();
+  await expect(page.getByRole("heading", { name: "Weekly test result" })).toBeVisible();
+  await expect(page.getByText("Skipped", { exact: true }).first()).toBeVisible();
 });
 
 test("writing task with a rewrite and a diff", async ({ page }) => {
