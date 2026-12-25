@@ -128,6 +128,9 @@ export default async function TopicPage({ params }: PageProps<"/topic/[id]">) {
           <Link href={drillsHref} className="flex h-10 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90">
             {reviewDue ? "Review due — do 10 drills" : st.state === "complete" ? "Practise more drills" : "Drills for this topic"}
           </Link>
+          {st.questions.length > 0 && (
+            <StartSessionButton mode="gauntlet" nodeId={id} variant="outline" className="w-full" back={`/topic/${id}`}>Practise questions ({st.questions.length})</StartSessionButton>
+          )}
           {eng.taskKinds.map((k) => (
             <Link key={k} href={`/writing?tab=${k}`} className="flex h-9 w-full items-center justify-center rounded-md border px-4 text-sm hover:bg-muted">Write a full {TASK_LABEL[k] ?? k}</Link>
           ))}

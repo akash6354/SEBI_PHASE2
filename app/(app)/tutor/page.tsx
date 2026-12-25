@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { requireUser } from "@/lib/identity";
 import { db, schema } from "@/lib/db";
 import { aiAvailable } from "@/lib/ai";
+import { SERVABLE } from "@/lib/learner/data";
 import { TutorChat } from "./tutor-chat";
 
 export const metadata = { title: "AI tutor" };
@@ -12,7 +13,7 @@ export default async function TutorPage({ searchParams }: PageProps<"/tutor">) {
   const s = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
   const questionId = s("question"), nodeId = s("node"), sectionId = s("section");
   const doubtId = s("doubt") ? Number(s("doubt")) : undefined;
-  const q = questionId ? await db.query.questions.findFirst({ where: eq(schema.questions.id, questionId) }) : null;
+  const q = questionId ? await db.query.questions.findFirst({ where: and(eq(schema.questions.id, questionId), SERVABLE) }) : null;
   const d = doubtId ? await db.query.doubts.findFirst({ where: and(eq(schema.doubts.id, doubtId), eq(schema.doubts.userId, user.id)) }) : null;
   return (
     <div className="mx-auto max-w-3xl space-y-4">

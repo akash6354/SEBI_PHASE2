@@ -3,7 +3,7 @@ import "server-only";
 import { and, eq, inArray, lte } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { reviewCard, type GradeName, type StoredCard } from "@/lib/engine/fsrs";
-import { allProgress } from "./data";
+import { allProgress, SERVABLE } from "./data";
 import type { User } from "@/lib/identity";
 
 export type ReviewCardView = { cardType: "flashcard" | "doubt"; refId: string; front: string; code: string | null; back: string; isNew: boolean; topic: string };
@@ -19,7 +19,7 @@ export async function dueCardViews(user: User, limit = 50): Promise<ReviewCardVi
   const fcs = fcIds.length ? await db.select().from(schema.flashcards).where(inArray(schema.flashcards.id, fcIds)) : [];
   for (const f of fcs) out.push({ cardType: "flashcard", refId: f.id, front: f.front, code: null, back: f.back, isNew: false, topic: f.nodeId });
   if (dIds.length) {
-    const ds = await db.select({ d: schema.doubts, q: schema.questions }).from(schema.doubts).innerJoin(schema.questions, eq(schema.doubts.questionId, schema.questions.id)).where(inArray(schema.doubts.id, dIds));
+    const ds = await db.select({ d: schema.doubts, q: schema.questions }).from(schema.doubts).innerJoin(schema.questions, eq(schema.doubts.questionId, schema.questions.id)).where(and(inArray(schema.doubts.id, dIds), SERVABLE));
     for (const { d, q } of ds) out.push({ cardType: "doubt", refId: String(d.id), front: q.stem, code: q.code, back: `${q.options.find((o) => o.isCorrect)?.text}\n\n${q.explanation}`, isNew: false, topic: d.nodeId });
   }
   // New flashcards from topics the learner has started.

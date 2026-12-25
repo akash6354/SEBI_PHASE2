@@ -1,6 +1,6 @@
 /**
  * Track E (Paper 1) topic rules (SPEC §7.1, D-040). Pure.
- * English skills have no verified MCQs, so the evidence is drills (choice drills are right or wrong; open drills are
+ * The evidence is drills and banked MCQs (choice drills and questions are right or wrong; open drills are
  * self-checked against a model answer) and full tasks (essay, précis, comprehension) scored by the AI grader or the
  * learner's rubric checklist. The thresholds are the learner's own Paper 2 settings, so one set of numbers governs both.
  * States still change only through `transition` in ./state.ts: this module only decides which event to fire.
@@ -47,7 +47,7 @@ export function englishCompletion(p: {
   const window = closed(p.drills).slice(-need);
   criteria.push({
     id: "drills",
-    label: `≥${pct(p.rule.accuracyThreshold)} over your last ${need} choice drills`,
+    label: `≥${pct(p.rule.accuracyThreshold)} over your last ${need} choice drills or questions`,
     met: need > 0 && window.length >= need && accuracy(window) >= p.rule.accuracyThreshold,
     detail: need === 0 ? "No choice drills for this topic yet" : window.length < need ? `${window.length}/${need} drills done` : `${pct(accuracy(window))} over the last ${need}`,
   });

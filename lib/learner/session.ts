@@ -192,8 +192,10 @@ export async function nextQuestion(user: User, sessionId: string): Promise<{ que
   if (state.finished) return { question: null, state };
 
   if (state.current) {
-    const q = await db.query.questions.findFirst({ where: eq(schema.questions.id, state.current) });
+    // Re-check: a question retired mid-session (e.g. after a report) must not be served again on reload.
+    const q = await db.query.questions.findFirst({ where: and(eq(schema.questions.id, state.current), SERVABLE) });
     if (q) return { question: await serveQuestion(sessionId, state, q), state };
+    state.current = null;
   }
   if (state.target > 0 && state.answers.length >= state.target) {
     await finishSession(user, sessionId, state);

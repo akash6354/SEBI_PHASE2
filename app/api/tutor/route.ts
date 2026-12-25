@@ -4,6 +4,7 @@ import { db, schema } from "@/lib/db";
 import { aiAvailable, aiStream } from "@/lib/ai";
 import { getSyllabus } from "@/lib/content/syllabus";
 import { getLesson } from "@/lib/content/lessons";
+import { SERVABLE } from "@/lib/learner/data";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -17,7 +18,8 @@ export async function POST(req: Request) {
   const parts: string[] = [];
   let nodeId = b.nodeId;
   if (b.questionId) {
-    const q = await db.query.questions.findFirst({ where: eq(schema.questions.id, b.questionId) });
+    // Only a servable question: a retired one may carry a wrong key, which the tutor would then defend.
+    const q = await db.query.questions.findFirst({ where: and(eq(schema.questions.id, b.questionId), SERVABLE) });
     if (q) {
       nodeId = nodeId ?? q.nodeIds[0];
       parts.push(`QUESTION (${q.type}, ${q.difficulty}${q.language ? `, ${q.language}` : ""})\n${q.stem}`);

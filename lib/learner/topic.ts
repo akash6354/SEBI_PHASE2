@@ -86,7 +86,14 @@ export async function topicStatus(user: User, nodeId: string) {
     ? { sectionIds: lesson.sections.map((s) => s.id), exampleIds: lesson.examples.map((e) => e.id), sectionsOpened: lp.sectionsOpened, examplesStepped: lp.examplesStepped }
     : null;
   // Track E has no verified MCQs: drills and full tasks are its evidence (SPEC §7.1, D-040).
-  const english = node.track === "eng" ? await englishFacts(user.id, nodeId) : null;
+  const englishRaw = node.track === "eng" ? await englishFacts(user.id, nodeId) : null;
+  // Banked English MCQs (D-030) are right-or-wrong evidence just like choice drills, so they share one window.
+  const english = englishRaw && {
+    ...englishRaw,
+    drills: [...englishRaw.drills, ...facts.filter((a) => !a.skipped).map((a) => ({ drillId: a.questionId, correct: a.isCorrect, createdAt: a.createdAt }))]
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()),
+    closedAvailable: englishRaw.closedAvailable + questions.length,
+  };
   const completion = english
     ? englishCompletion({ rule: settings.completion, lesson: lessonStatus, ...english })
     : checkCompletion({ nodeId, rule: settings.completion, lesson: lessonStatus, coverage, attempts: facts });

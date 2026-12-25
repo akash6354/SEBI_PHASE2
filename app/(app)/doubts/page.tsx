@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { count, and, desc, eq, inArray } from "drizzle-orm";
+import { SERVABLE } from "@/lib/learner/data";
 import { requireUser } from "@/lib/identity";
 import { db, schema } from "@/lib/db";
 import { getSyllabus, TRACKS } from "@/lib/content/syllabus";
@@ -26,7 +27,7 @@ export default async function DoubtsPage({ searchParams }: PageProps<"/doubts">)
     .select({ d: schema.doubts, q: { stem: schema.questions.stem, code: schema.questions.code, options: schema.questions.options, language: schema.questions.language, type: schema.questions.type, explanation: schema.questions.explanation } })
     .from(schema.doubts)
     .innerJoin(schema.questions, eq(schema.doubts.questionId, schema.questions.id))
-    .where(and(eq(schema.doubts.userId, user.id), f.status !== "all" ? eq(schema.doubts.status, f.status) : undefined, f.topic ? eq(schema.doubts.nodeId, f.topic) : undefined))
+    .where(and(eq(schema.doubts.userId, user.id), SERVABLE, f.status !== "all" ? eq(schema.doubts.status, f.status) : undefined, f.topic ? eq(schema.doubts.nodeId, f.topic) : undefined))
     .orderBy(desc(schema.doubts.createdAt))
     .limit(500),
   db.select({ openCount: count() }).from(schema.doubts).where(and(eq(schema.doubts.userId, user.id), eq(schema.doubts.status, "open"))),

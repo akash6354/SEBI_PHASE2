@@ -1,4 +1,5 @@
 import { and, desc, eq, gte } from "drizzle-orm";
+import { SERVABLE } from "@/lib/learner/data";
 import { requireUser } from "@/lib/identity";
 import { db, schema } from "@/lib/db";
 import { getSyllabus } from "@/lib/content/syllabus";
@@ -13,7 +14,7 @@ export default async function MistakesPage() {
   const since = new Date(Date.now() - 7 * 86_400_000);
   const rows = await db.select({ a: schema.attempts, q: schema.questions }).from(schema.attempts)
     .innerJoin(schema.questions, eq(schema.attempts.questionId, schema.questions.id))
-    .where(and(eq(schema.attempts.userId, user.id), eq(schema.attempts.isCorrect, false), gte(schema.attempts.createdAt, since)))
+    .where(and(eq(schema.attempts.userId, user.id), SERVABLE, eq(schema.attempts.isCorrect, false), gte(schema.attempts.createdAt, since)))
     .orderBy(desc(schema.attempts.createdAt)).limit(100);
   return (
     <div className="space-y-4">

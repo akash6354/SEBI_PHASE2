@@ -64,9 +64,12 @@ export async function getMock(user: User, id: string) {
   return db.query.mocks.findFirst({ where: and(eq(schema.mocks.id, id), eq(schema.mocks.userId, user.id)) });
 }
 
-/** All questions of a mock, for the exam UI (answers hidden until submit). */
+/**
+ * All questions of a mock, for the exam UI (answers hidden until submit). A question retired after the paper was
+ * set is dropped, here and in scoring, the way an exam body drops a faulty question.
+ */
 export async function mockQuestions(mockId: string, ids: string[], reveal: boolean) {
-  const rows = await db.select().from(schema.questions).where(inArray(schema.questions.id, ids));
+  const rows = await db.select().from(schema.questions).where(and(inArray(schema.questions.id, ids), SERVABLE));
   const byId = new Map(rows.map((r) => [r.id, r]));
   const fake: SessionState = { mode: "mock", title: "", target: ids.length, served: [], answers: [], requeue: [], current: null, finished: false };
   const out = [];
@@ -90,7 +93,7 @@ export async function submitPaper2Mock(user: User, id: string, answers: Record<s
   if (!m) throw new Error("no such mock");
   if (m.submittedAt) return m;
   const snap = m.configSnapshot as { marksPerQuestion: number; negativeMarking: number; sectionalCutoffPercent: number };
-  const rows = await db.select().from(schema.questions).where(inArray(schema.questions.id, m.questionIds));
+  const rows = await db.select().from(schema.questions).where(and(inArray(schema.questions.id, m.questionIds), SERVABLE));
   const syl = getSyllabus();
   let correct = 0, wrong = 0, skipped = 0;
   const perNode = new Map<string, { n: number; correct: number }>();
