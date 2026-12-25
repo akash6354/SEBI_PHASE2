@@ -1,0 +1,729 @@
+[
+ {
+  "id": "avp-027",
+  "subconcepts": [
+   "sizeof-array-vs-pointer",
+   "array-decay"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "C++ on 64-bit Linux (4-byte int, 8-byte pointers): int a[5] = {}; int* p = a;. The program prints sizeof(a), sizeof(p) and sizeof(a) / sizeof(a[0]). What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int a[5] = {};",
+     "    int* p = a;",
+     "    std::cout << sizeof(a) << \" \" << sizeof(p) << \" \" << sizeof(a) / sizeof(a[0]) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "array-decay"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "20 8 5",
+    "correct": true
+   },
+   {
+    "text": "20 20 5",
+    "misconception": "array-pointer-same",
+    "whyWrong": "p is a pointer: sizeof(p) is 8, the pointer's own size."
+   },
+   {
+    "text": "5 8 5",
+    "misconception": "sizeof-confused",
+    "whyWrong": "sizeof gives BYTES: 5 ints × 4 = 20."
+   },
+   {
+    "text": "8 8 2",
+    "misconception": "array-pointer-same",
+    "whyWrong": "a is the array itself here, not a pointer: 20 bytes."
+   }
+  ],
+  "explanation": "The array keeps its size; the pointer does not: 20 8 5."
+ },
+ {
+  "id": "avp-028",
+  "subconcepts": [
+   "a-i-equals-star-a-plus-i"
+  ],
+  "type": "output",
+  "difficulty": "medium",
+  "stem": "C++: int a[] = {10, 20, 30}. The program prints a[2], *(a + 2) and 2[a]. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int a[] = {10, 20, 30};",
+     "    std::cout << a[2] << \" \" << *(a + 2) << \" \" << 2[a] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "a-i-equals-star-a-plus-i"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "30 30 30",
+    "correct": true
+   },
+   {
+    "text": "30 30 compile error",
+    "misconception": "subscript-commutes-missed",
+    "whyWrong": "a[i] is defined as *(a + i), and addition commutes, so 2[a] is *(2 + a)."
+   },
+   {
+    "text": "30 12 30",
+    "misconception": "subscript-commutes-missed",
+    "whyWrong": "*(a + 2) moves two elements, to 30."
+   },
+   {
+    "text": "30 30 2",
+    "misconception": "subscript-commutes-missed",
+    "whyWrong": "2[a] reads the element, not the index."
+   }
+  ],
+  "explanation": "a[i] ≡ *(a + i) ≡ i[a]: 30 30 30."
+ },
+ {
+  "id": "avp-029",
+  "subconcepts": [
+   "array-param-is-pointer"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "C++: void f(int x[]) { x[0] = 99; x = nullptr; } is called as f(a) with int a[] = {1, 2, 3}. The program then prints a[0] and a[1]. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "void f(int x[]) {",
+     "    x[0] = 99;",
+     "    x = nullptr;",
+     "    (void) x;",
+     "}",
+     "",
+     "int main() {",
+     "    int a[] = {1, 2, 3};",
+     "    f(a);",
+     "    std::cout << a[0] << \" \" << a[1] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "array-param-is-pointer"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "99 2",
+    "correct": true
+   },
+   {
+    "text": "1 2",
+    "misconception": "array-param-copied",
+    "whyWrong": "An array parameter is really a pointer to the caller's array, so x[0] = 99 changes a[0]."
+   },
+   {
+    "text": "99 0",
+    "misconception": "array-param-copied",
+    "whyWrong": "x = nullptr only changes the LOCAL pointer."
+   },
+   {
+    "text": "Crash: a is now null",
+    "misconception": "array-pointer-same",
+    "whyWrong": "The caller's array is not a pointer variable that f could reset."
+   }
+  ],
+  "explanation": "Writes through x reach a; reassigning x does not: 99 2."
+ },
+ {
+  "id": "avp-030",
+  "subconcepts": [
+   "array-decay",
+   "a-i-equals-star-a-plus-i"
+  ],
+  "type": "output",
+  "difficulty": "hard",
+  "stem": "C++: int a[] = {4, 8, 15, 16}; const int* end = a + 4;. A loop prints *p for p from a to end, then the program prints end − a and end[−1]. What is printed?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int a[] = {4, 8, 15, 16};",
+     "    const int* end = a + 4;",
+     "    for (const int* p = a; p != end; ++p) std::cout << *p << \" \";",
+     "    std::cout << \"| \" << (end - a) << \" \" << end[-1] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "5": "array-decay"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 8 15 16 | 4 16",
+    "correct": true
+   },
+   {
+    "text": "4 8 15 16 0 | 4 16",
+    "misconception": "array-pointer-same",
+    "whyWrong": "The loop stops when p equals end; end itself is never read."
+   },
+   {
+    "text": "4 8 15 16 | 16 16",
+    "misconception": "sizeof-confused",
+    "whyWrong": "end − a counts elements: 4."
+   },
+   {
+    "text": "4 8 15 16 | 4 0",
+    "misconception": "subscript-commutes-missed",
+    "whyWrong": "end[−1] is the last element, 16."
+   }
+  ],
+  "explanation": "Half-open range [a, end): 4 8 15 16 | 4 16."
+ },
+ {
+  "id": "avp-031",
+  "subconcepts": [
+   "array-param-is-pointer",
+   "array-decay"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "C++: what does negs(a, n) return for an int array a of n elements?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "int negs(const int* a, int n) {",
+     "    int c = 0;",
+     "    for (int i = 0; i < n; i++) if (a[i] < 0) c++;",
+     "    return c;",
+     "}"
+    ],
+    "lineTags": {
+     "3": "array-param-is-pointer"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "",
+     "int negs(const int* a, int n) {",
+     "    int c = 0;",
+     "    for (int i = 0; i < n; i++) if (a[i] < 0) c++;",
+     "    return c;",
+     "}",
+     "",
+     "int main() {",
+     "    int a[] = {-1, 2, -3, 4};",
+     "    int b[] = {5};",
+     "    int c[] = {-2, -2};",
+     "    std::cout << negs(a, 4) << std::endl;",
+     "    std::cout << negs(b, 1) << std::endl;",
+     "    std::cout << negs(c, 2) << std::endl;",
+     "    std::cout << negs(a + 2, 2) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The number of negative values among the n elements starting at a",
+    "correct": true,
+    "code": {
+     "python": [
+      "for xs in [[-1, 2, -3, 4], [5], [-2, -2], [-3, 4]]:",
+      "    print(sum(1 for x in xs if x < 0))"
+     ]
+    }
+   },
+   {
+    "text": "The number of non-negative values",
+    "misconception": "concept-confusion",
+    "whyWrong": "The test is a[i] < 0.",
+    "code": {
+     "python": [
+      "for xs in [[-1, 2, -3, 4], [5], [-2, -2], [-3, 4]]:",
+      "    print(sum(1 for x in xs if x >= 0))"
+     ]
+    }
+   },
+   {
+    "text": "n",
+    "misconception": "concept-confusion",
+    "whyWrong": "Only negatives are counted.",
+    "code": {
+     "python": [
+      "for xs in [[-1, 2, -3, 4], [5], [-2, -2], [-3, 4]]:",
+      "    print(len(xs))"
+     ]
+    }
+   },
+   {
+    "text": "The count in the WHOLE original array, whatever pointer is passed",
+    "misconception": "array-param-copied",
+    "whyWrong": "Passing a + 2 hands over a pointer to the third element; the function sees only from there.",
+    "code": {
+     "python": [
+      "for xs in [[-1, 2, -3, 4], [5], [-2, -2], [-1, 2, -3, 4]]:",
+      "    print(sum(1 for x in xs if x < 0))"
+     ]
+    }
+   }
+  ],
+  "explanation": "The function receives just a pointer and a length."
+ },
+ {
+  "id": "avp-032",
+  "subconcepts": [
+   "a-i-equals-star-a-plus-i",
+   "array-decay"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "C++: what does f(a, n) return (n ≥ 1)?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "int f(const int* a, int n) {",
+     "    return *(a + n - 1) - *a;",
+     "}"
+    ],
+    "lineTags": {
+     "2": "a-i-equals-star-a-plus-i"
+    },
+    "verifyCode": [
+     "#include <iostream>",
+     "",
+     "int f(const int* a, int n) {",
+     "    return *(a + n - 1) - *a;",
+     "}",
+     "",
+     "int main() {",
+     "    int a[] = {3, 8, 10};",
+     "    int b[] = {5};",
+     "    int c[] = {9, 1};",
+     "    std::cout << f(a, 3) << std::endl;",
+     "    std::cout << f(b, 1) << std::endl;",
+     "    std::cout << f(c, 2) << std::endl;",
+     "    std::cout << f(a + 1, 2) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The last element minus the first",
+    "correct": true,
+    "code": {
+     "python": [
+      "for xs in [[3, 8, 10], [5], [9, 1], [8, 10]]:",
+      "    print(xs[-1] - xs[0])"
+     ]
+    }
+   },
+   {
+    "text": "The first element minus the last",
+    "misconception": "concept-confusion",
+    "whyWrong": "*(a + n − 1) is the last element and is subtracted FROM.",
+    "code": {
+     "python": [
+      "for xs in [[3, 8, 10], [5], [9, 1], [8, 10]]:",
+      "    print(xs[0] - xs[-1])"
+     ]
+    }
+   },
+   {
+    "text": "The number of elements minus one",
+    "misconception": "subscript-commutes-missed",
+    "whyWrong": "The expressions dereference the pointers: values, not positions.",
+    "code": {
+     "python": [
+      "for xs in [[3, 8, 10], [5], [9, 1], [8, 10]]:",
+      "    print(len(xs) - 1)"
+     ]
+    }
+   },
+   {
+    "text": "The second element minus the first",
+    "misconception": "subscript-commutes-missed",
+    "whyWrong": "a + n − 1 is the last position.",
+    "code": {
+     "python": [
+      "for xs in [[3, 8, 10], [5], [9, 1], [8, 10]]:",
+      "    print(xs[min(1, len(xs) - 1)] - xs[0])"
+     ]
+    }
+   }
+  ],
+  "explanation": "*(a + i) is a[i]."
+ },
+ {
+  "id": "avp-033",
+  "subconcepts": [
+   "array-decay"
+  ],
+  "type": "bug",
+  "difficulty": "hard",
+  "stem": "C++: b should be an independent COPY of a, so changing b[0] leaves a[0] alone and the program prints 1 9, but it prints 9 9. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <vector>",
+     "",
+     "int main() {",
+     "    int a[] = {1, 2, 3};",
+     "    int* b = a;",
+     "    b[0] = 9;",
+     "    std::cout << a[0] << \" \" << b[0] << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "array-decay"
+    },
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 9",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "#include <vector>",
+     "",
+     "int main() {",
+     "    int a[] = {1, 2, 3};",
+     "    std::vector<int> b(a, a + 3);",
+     "    b[0] = 9;",
+     "    std::cout << a[0] << \" \" << b[0] << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "int* b = a makes b point at a's first element (array-to-pointer decay); it copies nothing, so b[0] = 9 writes into a. A copy needs new storage, e.g. std::vector<int> b(a, a + 3)",
+    "correct": true
+   },
+   {
+    "text": "b[0] must be *b",
+    "misconception": "subscript-commutes-missed",
+    "whyWrong": "Both forms write the same element."
+   },
+   {
+    "text": "Arrays are copied on assignment",
+    "misconception": "array-pointer-same",
+    "whyWrong": "C++ arrays cannot even be assigned; the name decays to a pointer."
+   },
+   {
+    "text": "a must be declared const",
+    "misconception": "concept-confusion",
+    "whyWrong": "That would just forbid the write."
+   }
+  ],
+  "explanation": "Decay gives an alias, not a copy."
+ },
+ {
+  "id": "avp-034",
+  "subconcepts": [
+   "array-decay",
+   "a-i-equals-star-a-plus-i"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "C++: the loop should add all 4 elements of 2 4 6 8 and print 20, but prints 12. What is the bug?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int a[] = {2, 4, 6, 8};",
+     "    int n = 4, s = 0;",
+     "    const int* end = a + n - 1;",
+     "    for (const int* p = a; p != end; ++p) s += *p;",
+     "    std::cout << s << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "array-decay"
+    },
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "20",
+   "fixed": {
+    "cpp": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int a[] = {2, 4, 6, 8};",
+     "    int n = 4, s = 0;",
+     "    const int* end = a + n;",
+     "    for (const int* p = a; p != end; ++p) s += *p;",
+     "    std::cout << s << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The end pointer is set to the LAST element instead of one PAST it, so the half-open loop stops before reading 8",
+    "correct": true
+   },
+   {
+    "text": "The loop must use p <= end",
+    "misconception": "subscript-commutes-missed",
+    "whyWrong": "With end = a + n that would read past the array."
+   },
+   {
+    "text": "++p must be p += sizeof(int)",
+    "misconception": "sizeof-confused",
+    "whyWrong": "Pointer increments are already scaled."
+   },
+   {
+    "text": "s must be a long",
+    "misconception": "concept-confusion",
+    "whyWrong": "The values are small."
+   }
+  ],
+  "explanation": "Use [a, a + n)."
+ },
+ {
+  "id": "avp-035",
+  "subconcepts": [
+   "array-decay",
+   "sizeof-array-vs-pointer"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Which statement about arrays and pointers in C++ is correct?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "An array is not a pointer: it owns n elements and sizeof gives n · sizeof(T); in most expressions (and as a parameter) its name decays to a pointer to the first element",
+    "correct": true
+   },
+   {
+    "text": "An array IS a pointer",
+    "misconception": "array-pointer-same",
+    "whyWrong": "sizeof(array) and sizeof(pointer) differ."
+   },
+   {
+    "text": "Array parameters are copied",
+    "misconception": "array-param-copied",
+    "whyWrong": "They are pointers to the caller's array."
+   },
+   {
+    "text": "A pointer knows the length of the array",
+    "misconception": "sizeof-confused",
+    "whyWrong": "The length must be passed separately."
+   }
+  ],
+  "explanation": "Pass the length (or use std::array / std::vector)."
+ },
+ {
+  "id": "avp-036",
+  "subconcepts": [
+   "array-param-is-pointer"
+  ],
+  "type": "concept",
+  "difficulty": "easy",
+  "stem": "Inside void f(int x[10]), what is x?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A pointer int* (the 10 is ignored); sizeof(x) is the pointer's size",
+    "correct": true
+   },
+   {
+    "text": "An array of 10 ints",
+    "misconception": "array-param-copied",
+    "whyWrong": "Array parameters are adjusted to pointers."
+   },
+   {
+    "text": "A copy of the caller's array",
+    "misconception": "array-param-copied",
+    "whyWrong": "No copy is made."
+   },
+   {
+    "text": "A reference to an array of 10",
+    "misconception": "array-param-copied",
+    "whyWrong": "That would need int (&x)[10]."
+   }
+  ],
+  "explanation": "The size in the brackets is documentation only."
+ },
+ {
+  "id": "avp-037",
+  "subconcepts": [
+   "a-i-equals-star-a-plus-i"
+  ],
+  "type": "concept",
+  "difficulty": "medium",
+  "stem": "Why does i[a] compile in C and C++?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "a[i] is defined as *(a + i), and pointer + integer is commutative, so i[a] is *(i + a), the same element",
+    "correct": true
+   },
+   {
+    "text": "It is a special case for literals",
+    "misconception": "subscript-commutes-missed",
+    "whyWrong": "Any integer expression works."
+   },
+   {
+    "text": "It does not compile",
+    "misconception": "subscript-commutes-missed",
+    "whyWrong": "It compiles (though it is bad style)."
+   },
+   {
+    "text": "i[a] means a pointer to i",
+    "misconception": "subscript-commutes-missed",
+    "whyWrong": "It means the element."
+   }
+  ],
+  "explanation": "Never write it; just understand it."
+ },
+ {
+  "id": "avp-038",
+  "subconcepts": [
+   "sizeof-array-vs-pointer"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "On 64-bit Linux, what are sizeof(char[10]) and sizeof(char*)?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "10 and 8: the array's size in bytes versus the pointer's own size",
+    "correct": true
+   },
+   {
+    "text": "10 and 10",
+    "misconception": "array-pointer-same",
+    "whyWrong": "A pointer does not know what it points to."
+   },
+   {
+    "text": "8 and 8",
+    "misconception": "array-pointer-same",
+    "whyWrong": "The array is 10 bytes."
+   },
+   {
+    "text": "1 and 8",
+    "misconception": "sizeof-confused",
+    "whyWrong": "sizeof(char[10]) is the whole array."
+   }
+  ],
+  "explanation": "sizeof on a decayed pointer is a classic bug."
+ },
+ {
+  "id": "avp-039",
+  "subconcepts": [
+   "array-decay"
+  ],
+  "type": "concept",
+  "difficulty": "hard",
+  "stem": "What is the type of &a for int a[4], and what is &a + 1?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "int (*)[4], a pointer to the whole array; &a + 1 points 4 ints (16 bytes) further, just past the array",
+    "correct": true
+   },
+   {
+    "text": "int*, pointing to a[1]",
+    "misconception": "array-pointer-same",
+    "whyWrong": "That is a + 1."
+   },
+   {
+    "text": "int**",
+    "misconception": "array-pointer-same",
+    "whyWrong": "a is not a pointer variable."
+   },
+   {
+    "text": "&a and a have the same type",
+    "misconception": "array-pointer-same",
+    "whyWrong": "Same address, different types."
+   }
+  ],
+  "explanation": "a decays to int*, &a does not decay."
+ },
+ {
+  "id": "avp-040",
+  "subconcepts": [
+   "array-param-is-pointer",
+   "array-decay"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "How should a C++ function receive an array so that its length is not lost?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Pass a pointer and a length, a std::span<int>, or use std::vector / std::array by reference",
+    "correct": true
+   },
+   {
+    "text": "Write int x[] in the parameter",
+    "misconception": "array-param-copied",
+    "whyWrong": "The length is still lost."
+   },
+   {
+    "text": "Use sizeof(x) / sizeof(x[0]) inside",
+    "misconception": "sizeof-confused",
+    "whyWrong": "That divides the pointer size."
+   },
+   {
+    "text": "Return the length from main",
+    "misconception": "concept-confusion",
+    "whyWrong": "The callee needs it."
+   }
+  ],
+  "explanation": "Modern C++ prefers std::span or containers."
+ }
+]

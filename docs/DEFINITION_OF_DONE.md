@@ -44,9 +44,9 @@ A leaf counts only when `content:stats` prints `✓ done` for it:
 | algo | 45 | 45 (21) | 0 | 0 |
 | oop | 25 | 25 (7) | 0 | 0 |
 | str | 15 | 15 (4) | 0 | 0 |
-| lang | 33 | 29 (9) | 3 | 4 |
+| lang | 33 | 32 (9) | 0 | 1 |
 | eng (Track E) | 37 | 37 (37) | 0 | 0 |
-| **Total** | **220** | **210 (97)** — Paper 2: 173 / 183 | | |
+| **Total** | **220** | **213 (97)** — Paper 2: 176 / 183 | | |
 
 These counts are taken from `content:stats` (per-leaf status lines), not tallied by hand; a leaf can appear in both of the last two columns. Leaves flagged only for "languages behind" are counted as not done.
 
