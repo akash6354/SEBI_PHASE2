@@ -1,0 +1,1871 @@
+[
+  {
+    "id": "con-034",
+    "subconcepts": [
+      "pre-in-construct"
+    ],
+    "type": "trace",
+    "difficulty": "medium",
+    "stem": "build(preL, inL, inR) rebuilds a tree from preorder [3, 9, 20, 15, 7] and inorder [9, 3, 15, 20, 7]: the root is pre[preL], m is its inorder position, and m − inL keys go left. Each call logs root:leftSize. What is printed?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static class N {",
+          "        int v;",
+          "        N l, r;",
+          "        N(int v) { this.v = v; }",
+          "    }",
+          "",
+          "    static StringBuilder log = new StringBuilder();",
+          "    static int[] pre;",
+          "    static Map<Integer, Integer> pos = new HashMap<>();",
+          "",
+          "    static N build(int preL, int inL, int inR) {",
+          "        if (inL > inR) return null;",
+          "        N root = new N(pre[preL]);",
+          "        int m = pos.get(root.v);",
+          "        log.append(log.length() > 0 ? \" \" : \"\").append(root.v + \":\" + (m - inL));",
+          "        root.l = build(preL + 1, inL, m - 1);",
+          "        root.r = build(preL + 1 + (m - inL), m + 1, inR);",
+          "        return root;",
+          "    }",
+          "",
+          "    static N make(int[] p, int[] in) {",
+          "        pre = p;",
+          "        pos.clear();",
+          "        for (int i = 0; i < in.length; i++) pos.put(in[i], i);",
+          "        return build(0, 0, in.length - 1);",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        make(new int[] {3, 9, 20, 15, 7}, new int[] {9, 3, 15, 20, 7});",
+          "        System.out.println(log);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "20": "pre-in-construct"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <deque>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "struct N { int v; N* l; N* r; };",
+          "std::deque<N> pool;",
+          "N* node(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+          "",
+          "std::string lg;",
+          "std::vector<int> pre;",
+          "std::map<int, int> pos;",
+          "",
+          "N* build(int preL, int inL, int inR) {",
+          "    if (inL > inR) return nullptr;",
+          "    N* root = node(pre[preL]);",
+          "    int m = pos[root->v];",
+          "    lg += (lg.empty() ? \"\" : \" \") + std::to_string(root->v) + \":\" + std::to_string(m - inL);",
+          "    root->l = build(preL + 1, inL, m - 1);",
+          "    root->r = build(preL + 1 + (m - inL), m + 1, inR);",
+          "    return root;",
+          "}",
+          "",
+          "N* make(const std::vector<int>& p, const std::vector<int>& in) {",
+          "    pre = p;",
+          "    pos.clear();",
+          "    for (int i = 0; i < (int) in.size(); i++) pos[in[i]] = i;",
+          "    return build(0, 0, (int) in.size() - 1);",
+          "}",
+          "",
+          "int main() {",
+          "    make({3, 9, 20, 15, 7}, {9, 3, 15, 20, 7});",
+          "    std::cout << lg << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "21": "pre-in-construct"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "3:1 9:0 20:1 15:0 7:0",
+        "correct": true
+      },
+      {
+        "text": "3:1 20:1 9:0 15:0 7:0",
+        "misconception": "concept-confusion",
+        "whyWrong": "The left subtree is built (and logged) BEFORE the right one."
+      },
+      {
+        "text": "3:1 9:0 20:2 15:0 7:0",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "20's range in the inorder is 15 20 7, so one key (15) goes left."
+      },
+      {
+        "text": "3:2 9:0 20:1 15:0 7:0",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "Only 9 lies left of 3 in the inorder."
+      }
+    ],
+    "explanation": "Calls follow preorder: 3 (1 left), 9, 20 (1 left), 15, 7."
+  },
+  {
+    "id": "con-035",
+    "subconcepts": [
+      "post-in-construct"
+    ],
+    "type": "trace",
+    "difficulty": "exam_plus",
+    "stem": "Rebuilding from postorder [9, 15, 7, 20, 3] and inorder [9, 3, 15, 20, 7]: roots are taken from the END of the postorder, so the RIGHT subtree is built first. The program prints the roots in the order they are created. What is printed?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static class N {",
+          "        int v;",
+          "        N l, r;",
+          "        N(int v) { this.v = v; }",
+          "    }",
+          "",
+          "    static int[] post;",
+          "    static int idx;",
+          "    static StringBuilder order = new StringBuilder();",
+          "    static Map<Integer, Integer> pos = new HashMap<>();",
+          "",
+          "    static N build(int inL, int inR) {",
+          "        if (inL > inR) return null;",
+          "        N root = new N(post[idx--]);",
+          "        order.append(order.length() > 0 ? \" \" : \"\").append(root.v);",
+          "        int m = pos.get(root.v);",
+          "        root.r = build(m + 1, inR);",
+          "        root.l = build(inL, m - 1);",
+          "        return root;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        post = new int[] {9, 15, 7, 20, 3};",
+          "        int[] in = {9, 3, 15, 20, 7};",
+          "        for (int i = 0; i < in.length; i++) pos.put(in[i], i);",
+          "        idx = post.length - 1;",
+          "        build(0, in.length - 1);",
+          "        System.out.println(order);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "20": "post-in-construct"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <deque>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "struct N { int v; N* l; N* r; };",
+          "std::deque<N> pool;",
+          "N* node(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+          "",
+          "std::vector<int> post;",
+          "int idx;",
+          "std::string order;",
+          "std::map<int, int> pos;",
+          "",
+          "N* build(int inL, int inR) {",
+          "    if (inL > inR) return nullptr;",
+          "    N* root = node(post[idx--]);",
+          "    order += (order.empty() ? \"\" : \" \") + std::to_string(root->v);",
+          "    int m = pos[root->v];",
+          "    root->r = build(m + 1, inR);",
+          "    root->l = build(inL, m - 1);",
+          "    return root;",
+          "}",
+          "",
+          "int main() {",
+          "    post = {9, 15, 7, 20, 3};",
+          "    std::vector<int> in = {9, 3, 15, 20, 7};",
+          "    for (int i = 0; i < (int) in.size(); i++) pos[in[i]] = i;",
+          "    idx = (int) post.size() - 1;",
+          "    build(0, (int) in.size() - 1);",
+          "    std::cout << order << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "21": "post-in-construct"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "3 20 7 15 9",
+        "correct": true
+      },
+      {
+        "text": "3 9 20 15 7",
+        "misconception": "postorder-reverse-preorder",
+        "whyWrong": "That is the preorder; reading postorder backwards gives root, RIGHT, left."
+      },
+      {
+        "text": "9 15 7 20 3",
+        "misconception": "postorder-inorder-confused",
+        "whyWrong": "Roots are taken from the end of the postorder, not the front."
+      },
+      {
+        "text": "3 20 15 7 9",
+        "misconception": "concept-confusion",
+        "whyWrong": "Within 20's subtree the right child 7 is created before the left child 15."
+      }
+    ],
+    "explanation": "Reversed postorder is root, right, left: 3 20 7 15 9."
+  },
+  {
+    "id": "con-036",
+    "subconcepts": [
+      "pre-in-construct"
+    ],
+    "type": "bug",
+    "difficulty": "exam_plus",
+    "stem": "The tree rebuilt from preorder [3, 9, 20, 15, 7] and inorder [9, 3, 15, 20, 7] should print its postorder 9 15 7 20 3, but the program prints 7 15 20 9 3. What is the bug?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static class N {",
+          "        int v;",
+          "        N l, r;",
+          "        N(int v) { this.v = v; }",
+          "    }",
+          "",
+          "    static int[] pre;",
+          "    static Map<Integer, Integer> pos = new HashMap<>();",
+          "",
+          "    static N build(int preL, int inL, int inR) {",
+          "        if (inL > inR) return null;",
+          "        N root = new N(pre[preL]);",
+          "        int m = pos.get(root.v);",
+          "        root.l = build(preL + 1, inL, m - 1);",
+          "        root.r = build(preL + 1 + (m - inL), m + 1, inR);",
+          "        return root;",
+          "    }",
+          "",
+          "    static N make(int[] p, int[] in) {",
+          "        pre = p;",
+          "        pos.clear();",
+          "        for (int i = 0; i < in.length; i++) pos.put(in[i], i);",
+          "        return build(0, 0, in.length - 1);",
+          "    }",
+          "",
+          "    static void post(N t, StringBuilder o) {",
+          "        if (t == null) return;",
+          "        post(t.r, o); post(t.l, o);",
+          "        o.append(o.length() > 0 ? \" \" : \"\").append(t.v);",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        N t = make(new int[] {3, 9, 20, 15, 7}, new int[] {9, 3, 15, 20, 7});",
+          "        StringBuilder o = new StringBuilder();",
+          "        post(t, o);",
+          "        System.out.println(o);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "18": "pre-in-construct"
+        },
+        "bugLine": 31
+      },
+      "cpp": {
+        "code": [
+          "#include <deque>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "struct N { int v; N* l; N* r; };",
+          "std::deque<N> pool;",
+          "N* node(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+          "",
+          "std::vector<int> pre;",
+          "std::map<int, int> pos;",
+          "",
+          "N* build(int preL, int inL, int inR) {",
+          "    if (inL > inR) return nullptr;",
+          "    N* root = node(pre[preL]);",
+          "    int m = pos[root->v];",
+          "    root->l = build(preL + 1, inL, m - 1);",
+          "    root->r = build(preL + 1 + (m - inL), m + 1, inR);",
+          "    return root;",
+          "}",
+          "",
+          "N* make(const std::vector<int>& p, const std::vector<int>& in) {",
+          "    pre = p;",
+          "    pos.clear();",
+          "    for (int i = 0; i < (int) in.size(); i++) pos[in[i]] = i;",
+          "    return build(0, 0, (int) in.size() - 1);",
+          "}",
+          "",
+          "void post(N* t, std::string& o) {",
+          "    if (!t) return;",
+          "    post(t->r, o); post(t->l, o);",
+          "    o += (o.empty() ? \"\" : \" \") + std::to_string(t->v);",
+          "}",
+          "",
+          "int main() {",
+          "    N* t = make({3, 9, 20, 15, 7}, {9, 3, 15, 20, 7});",
+          "    std::string o;",
+          "    post(t, o);",
+          "    std::cout << o << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "19": "pre-in-construct"
+        },
+        "bugLine": 32
+      }
+    },
+    "verify": {
+      "kind": "bug",
+      "expectedOutput": "9 15 7 20 3",
+      "fixed": {
+        "java": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static class N {",
+          "        int v;",
+          "        N l, r;",
+          "        N(int v) { this.v = v; }",
+          "    }",
+          "",
+          "    static int[] pre;",
+          "    static Map<Integer, Integer> pos = new HashMap<>();",
+          "",
+          "    static N build(int preL, int inL, int inR) {",
+          "        if (inL > inR) return null;",
+          "        N root = new N(pre[preL]);",
+          "        int m = pos.get(root.v);",
+          "        root.l = build(preL + 1, inL, m - 1);",
+          "        root.r = build(preL + 1 + (m - inL), m + 1, inR);",
+          "        return root;",
+          "    }",
+          "",
+          "    static N make(int[] p, int[] in) {",
+          "        pre = p;",
+          "        pos.clear();",
+          "        for (int i = 0; i < in.length; i++) pos.put(in[i], i);",
+          "        return build(0, 0, in.length - 1);",
+          "    }",
+          "",
+          "    static void post(N t, StringBuilder o) {",
+          "        if (t == null) return;",
+          "        post(t.l, o); post(t.r, o);",
+          "        o.append(o.length() > 0 ? \" \" : \"\").append(t.v);",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        N t = make(new int[] {3, 9, 20, 15, 7}, new int[] {9, 3, 15, 20, 7});",
+          "        StringBuilder o = new StringBuilder();",
+          "        post(t, o);",
+          "        System.out.println(o);",
+          "    }",
+          "}"
+        ],
+        "cpp": [
+          "#include <deque>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "struct N { int v; N* l; N* r; };",
+          "std::deque<N> pool;",
+          "N* node(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+          "",
+          "std::vector<int> pre;",
+          "std::map<int, int> pos;",
+          "",
+          "N* build(int preL, int inL, int inR) {",
+          "    if (inL > inR) return nullptr;",
+          "    N* root = node(pre[preL]);",
+          "    int m = pos[root->v];",
+          "    root->l = build(preL + 1, inL, m - 1);",
+          "    root->r = build(preL + 1 + (m - inL), m + 1, inR);",
+          "    return root;",
+          "}",
+          "",
+          "N* make(const std::vector<int>& p, const std::vector<int>& in) {",
+          "    pre = p;",
+          "    pos.clear();",
+          "    for (int i = 0; i < (int) in.size(); i++) pos[in[i]] = i;",
+          "    return build(0, 0, (int) in.size() - 1);",
+          "}",
+          "",
+          "void post(N* t, std::string& o) {",
+          "    if (!t) return;",
+          "    post(t->l, o); post(t->r, o);",
+          "    o += (o.empty() ? \"\" : \" \") + std::to_string(t->v);",
+          "}",
+          "",
+          "int main() {",
+          "    N* t = make({3, 9, 20, 15, 7}, {9, 3, 15, 20, 7});",
+          "    std::string o;",
+          "    post(t, o);",
+          "    std::cout << o << std::endl;",
+          "    return 0;",
+          "}"
+        ]
+      }
+    },
+    "options": [
+      {
+        "text": "The tree is built correctly, but post visits the RIGHT subtree before the left; postorder must be left, right, root",
+        "correct": true
+      },
+      {
+        "text": "The right subtree's preorder start must be preL + (m − inL)",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "preL + 1 + (m − inL) skips the root and the left part: it is right."
+      },
+      {
+        "text": "The root must be the LAST preorder value",
+        "misconception": "construct-root-wrong",
+        "whyWrong": "In preorder the root comes first."
+      },
+      {
+        "text": "Postorder is the reverse of preorder",
+        "misconception": "postorder-reverse-preorder",
+        "whyWrong": "Reversed preorder is root-right-left reversed, which differs: 7 15 20 9 3."
+      }
+    ],
+    "explanation": "Build and print are separate steps; here only the print order is wrong."
+  },
+  {
+    "id": "con-037",
+    "subconcepts": [
+      "pre-in-construct"
+    ],
+    "type": "fill_line",
+    "difficulty": "exam_plus",
+    "stem": "Where does the RIGHT subtree's part of the preorder start, so that preorder [10, 5, 1, 7, 40, 50] and inorder [1, 5, 7, 10, 40, 50] give the postorder 1 7 5 50 40 10?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static class N {",
+          "        int v;",
+          "        N l, r;",
+          "        N(int v) { this.v = v; }",
+          "    }",
+          "",
+          "    static int[] pre;",
+          "    static Map<Integer, Integer> pos = new HashMap<>();",
+          "",
+          "    static N build(int preL, int inL, int inR) {",
+          "        if (inL > inR) return null;",
+          "        N root = new N(pre[preL]);",
+          "        int m = pos.get(root.v);",
+          "        root.l = build(preL + 1, inL, m - 1);",
+          "        root.r = build(/*__BLANK__*/, m + 1, inR);",
+          "        return root;",
+          "    }",
+          "",
+          "    static N make(int[] p, int[] in) {",
+          "        pre = p;",
+          "        pos.clear();",
+          "        for (int i = 0; i < in.length; i++) pos.put(in[i], i);",
+          "        return build(0, 0, in.length - 1);",
+          "    }",
+          "",
+          "    static void post(N t, StringBuilder o) {",
+          "        if (t == null) return;",
+          "        post(t.l, o); post(t.r, o);",
+          "        o.append(o.length() > 0 ? \" \" : \"\").append(t.v);",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        N t = make(new int[] {10, 5, 1, 7, 40, 50}, new int[] {1, 5, 7, 10, 40, 50});",
+          "        StringBuilder o = new StringBuilder();",
+          "        post(t, o);",
+          "        System.out.println(o);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "17": "pre-in-construct"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <deque>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "struct N { int v; N* l; N* r; };",
+          "std::deque<N> pool;",
+          "N* node(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+          "",
+          "std::vector<int> pre;",
+          "std::map<int, int> pos;",
+          "",
+          "N* build(int preL, int inL, int inR) {",
+          "    if (inL > inR) return nullptr;",
+          "    N* root = node(pre[preL]);",
+          "    int m = pos[root->v];",
+          "    root->l = build(preL + 1, inL, m - 1);",
+          "    root->r = build(/*__BLANK__*/, m + 1, inR);",
+          "    return root;",
+          "}",
+          "",
+          "N* make(const std::vector<int>& p, const std::vector<int>& in) {",
+          "    pre = p;",
+          "    pos.clear();",
+          "    for (int i = 0; i < (int) in.size(); i++) pos[in[i]] = i;",
+          "    return build(0, 0, (int) in.size() - 1);",
+          "}",
+          "",
+          "void post(N* t, std::string& o) {",
+          "    if (!t) return;",
+          "    post(t->l, o); post(t->r, o);",
+          "    o += (o.empty() ? \"\" : \" \") + std::to_string(t->v);",
+          "}",
+          "",
+          "int main() {",
+          "    N* t = make({10, 5, 1, 7, 40, 50}, {1, 5, 7, 10, 40, 50});",
+          "    std::string o;",
+          "    post(t, o);",
+          "    std::cout << o << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "18": "pre-in-construct"
+        }
+      }
+    },
+    "verify": {
+      "kind": "fill_line",
+      "expectedOutput": "1 7 5 50 40 10"
+    },
+    "options": [
+      {
+        "text": "after the root and the m − inL left keys",
+        "correct": true,
+        "code": {
+          "java": "preL + 1 + (m - inL)",
+          "cpp": "preL + 1 + (m - inL)"
+        }
+      },
+      {
+        "text": "after the m − inL left keys, without skipping the root",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "The root itself occupies pre[preL].",
+        "code": {
+          "java": "preL + (m - inL)",
+          "cpp": "preL + (m - inL)"
+        }
+      },
+      {
+        "text": "at the root's inorder position + 1",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "Inorder and preorder positions differ; only the left SIZE carries over.",
+        "code": {
+          "java": "m + 1",
+          "cpp": "m + 1"
+        }
+      },
+      {
+        "text": "right after the root",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "That is where the LEFT subtree starts.",
+        "code": {
+          "java": "preL + 1",
+          "cpp": "preL + 1"
+        }
+      }
+    ],
+    "explanation": "Preorder = root, then all left keys, then all right keys."
+  },
+  {
+    "id": "con-038",
+    "subconcepts": [
+      "pre-in-construct"
+    ],
+    "type": "logic_flow",
+    "difficulty": "easy",
+    "stem": "Without building nodes, post(pre, in) splits the preorder and inorder at the root and prints left part, right part, then the root. For preorder [1, 2, 3] and inorder [2, 1, 3], what is printed?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static class N {",
+          "        int v;",
+          "        N l, r;",
+          "        N(int v) { this.v = v; }",
+          "    }",
+          "",
+          "    static void post(int[] pre, int[] in, StringBuilder o) {",
+          "        if (pre.length == 0) return;",
+          "        int k = 0;",
+          "        while (in[k] != pre[0]) k++;",
+          "        post(Arrays.copyOfRange(pre, 1, k + 1), Arrays.copyOfRange(in, 0, k), o);",
+          "        post(Arrays.copyOfRange(pre, k + 1, pre.length), Arrays.copyOfRange(in, k + 1, in.length), o);",
+          "        o.append(o.length() > 0 ? \" \" : \"\").append(pre[0]);",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        StringBuilder o = new StringBuilder();",
+          "        post(new int[] {1, 2, 3}, new int[] {2, 1, 3}, o);",
+          "        System.out.println(o);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "13": "pre-in-construct"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <deque>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "struct N { int v; N* l; N* r; };",
+          "std::deque<N> pool;",
+          "N* node(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+          "",
+          "void post(const std::vector<int>& pre, const std::vector<int>& in, std::string& o) {",
+          "    if (pre.empty()) return;",
+          "    size_t k = 0;",
+          "    while (in[k] != pre[0]) k++;",
+          "    post(std::vector<int>(pre.begin() + 1, pre.begin() + 1 + k), std::vector<int>(in.begin(), in.begin() + k), o);",
+          "    post(std::vector<int>(pre.begin() + 1 + k, pre.end()), std::vector<int>(in.begin() + k + 1, in.end()), o);",
+          "    o += (o.empty() ? \"\" : \" \") + std::to_string(pre[0]);",
+          "}",
+          "",
+          "int main() {",
+          "    std::string o;",
+          "    post({1, 2, 3}, {2, 1, 3}, o);",
+          "    std::cout << o << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "14": "pre-in-construct"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "2 3 1",
+        "correct": true
+      },
+      {
+        "text": "3 2 1",
+        "misconception": "postorder-reverse-preorder",
+        "whyWrong": "Postorder is not the reverse of preorder in general."
+      },
+      {
+        "text": "2 1 3",
+        "misconception": "postorder-inorder-confused",
+        "whyWrong": "That is the inorder."
+      },
+      {
+        "text": "1 2 3",
+        "misconception": "construct-root-wrong",
+        "whyWrong": "The root comes LAST in postorder."
+      }
+    ],
+    "explanation": "Root 1 with children 2 and 3: postorder 2 3 1."
+  },
+  {
+    "id": "con-039",
+    "subconcepts": [
+      "level-in-construct"
+    ],
+    "type": "logic_flow",
+    "difficulty": "hard",
+    "stem": "Rebuilding from LEVEL order [1, 2, 3, 4, 5, 6] and inorder [4, 2, 5, 1, 6, 3]: the root is the first level-order value; the level order is split into the keys left and right of it in the inorder (keeping their order). The program prints the preorder. What is printed?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static class N {",
+          "        int v;",
+          "        N l, r;",
+          "        N(int v) { this.v = v; }",
+          "    }",
+          "",
+          "    static N build(List<Integer> level, List<Integer> in) {",
+          "        if (in.isEmpty()) return null;",
+          "        int v = level.get(0), k = in.indexOf(v);",
+          "        Set<Integer> left = new HashSet<>(in.subList(0, k));",
+          "        List<Integer> lv = new ArrayList<>(), rv = new ArrayList<>();",
+          "        for (int x : level) if (x != v) { if (left.contains(x)) lv.add(x); else rv.add(x); }",
+          "        N t = new N(v);",
+          "        t.l = build(lv, in.subList(0, k));",
+          "        t.r = build(rv, in.subList(k + 1, in.size()));",
+          "        return t;",
+          "    }",
+          "",
+          "    static void preo(N t, StringBuilder o) {",
+          "        if (t == null) return;",
+          "        o.append(o.length() > 0 ? \" \" : \"\").append(t.v);",
+          "        preo(t.l, o);",
+          "        preo(t.r, o);",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        N t = build(Arrays.asList(1, 2, 3, 4, 5, 6), Arrays.asList(4, 2, 5, 1, 6, 3));",
+          "        StringBuilder o = new StringBuilder();",
+          "        preo(t, o);",
+          "        System.out.println(o);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "17": "level-in-construct"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <deque>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "struct N { int v; N* l; N* r; };",
+          "std::deque<N> pool;",
+          "N* node(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+          "",
+          "N* build(const std::vector<int>& level, const std::vector<int>& in) {",
+          "    if (in.empty()) return nullptr;",
+          "    int v = level[0];",
+          "    size_t k = 0;",
+          "    while (in[k] != v) k++;",
+          "    std::vector<int> li(in.begin(), in.begin() + k), ri(in.begin() + k + 1, in.end()), lv, rv;",
+          "    for (int x : level) {",
+          "        if (x == v) continue;",
+          "        bool isLeft = false;",
+          "        for (int y : li) if (y == x) isLeft = true;",
+          "        (isLeft ? lv : rv).push_back(x);",
+          "    }",
+          "    N* t = node(v);",
+          "    t->l = build(lv, li);",
+          "    t->r = build(rv, ri);",
+          "    return t;",
+          "}",
+          "",
+          "void preo(N* t, std::string& o) {",
+          "    if (!t) return;",
+          "    o += (o.empty() ? \"\" : \" \") + std::to_string(t->v);",
+          "    preo(t->l, o);",
+          "    preo(t->r, o);",
+          "}",
+          "",
+          "int main() {",
+          "    N* t = build({1, 2, 3, 4, 5, 6}, {4, 2, 5, 1, 6, 3});",
+          "    std::string o;",
+          "    preo(t, o);",
+          "    std::cout << o << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "24": "level-in-construct"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "1 2 4 5 3 6",
+        "correct": true
+      },
+      {
+        "text": "1 2 3 4 5 6",
+        "misconception": "concept-confusion",
+        "whyWrong": "That is the level order; preorder goes deep into the left subtree first."
+      },
+      {
+        "text": "1 2 4 5 6 3",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "6 is LEFT of 3 in the inorder (… 1 6 3), so 6 is 3's child: preorder lists 3 first, then 6."
+      },
+      {
+        "text": "4 5 2 6 3 1",
+        "misconception": "postorder-reverse-preorder",
+        "whyWrong": "That is the postorder."
+      }
+    ],
+    "explanation": "Tree: 1(2(4, 5), 3(6, –)); preorder 1 2 4 5 3 6."
+  },
+  {
+    "id": "con-040",
+    "subconcepts": [
+      "pre-in-construct",
+      "unique-reconstruction"
+    ],
+    "type": "logic_flow",
+    "difficulty": "exam_plus",
+    "stem": "Preorder [1, 2, 3, 4] and inorder [1, 2, 3, 4] (the same!). The program rebuilds the tree and prints its height (nodes on the longest path) and its postorder. What is printed?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static class N {",
+          "        int v;",
+          "        N l, r;",
+          "        N(int v) { this.v = v; }",
+          "    }",
+          "",
+          "    static int[] pre;",
+          "    static Map<Integer, Integer> pos = new HashMap<>();",
+          "",
+          "    static N build(int preL, int inL, int inR) {",
+          "        if (inL > inR) return null;",
+          "        N root = new N(pre[preL]);",
+          "        int m = pos.get(root.v);",
+          "        root.l = build(preL + 1, inL, m - 1);",
+          "        root.r = build(preL + 1 + (m - inL), m + 1, inR);",
+          "        return root;",
+          "    }",
+          "",
+          "    static N make(int[] p, int[] in) {",
+          "        pre = p;",
+          "        pos.clear();",
+          "        for (int i = 0; i < in.length; i++) pos.put(in[i], i);",
+          "        return build(0, 0, in.length - 1);",
+          "    }",
+          "",
+          "    static int height(N t) { return t == null ? 0 : 1 + Math.max(height(t.l), height(t.r)); }",
+          "",
+          "    static void post(N t, StringBuilder o) {",
+          "        if (t == null) return;",
+          "        post(t.l, o); post(t.r, o);",
+          "        o.append(o.length() > 0 ? \" \" : \"\").append(t.v);",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        N t = make(new int[] {1, 2, 3, 4}, new int[] {1, 2, 3, 4});",
+          "        StringBuilder o = new StringBuilder();",
+          "        post(t, o);",
+          "        System.out.println(height(t) + \" | \" + o);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "18": "pre-in-construct"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <algorithm>",
+          "#include <deque>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "struct N { int v; N* l; N* r; };",
+          "std::deque<N> pool;",
+          "N* node(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+          "",
+          "std::vector<int> pre;",
+          "std::map<int, int> pos;",
+          "",
+          "N* build(int preL, int inL, int inR) {",
+          "    if (inL > inR) return nullptr;",
+          "    N* root = node(pre[preL]);",
+          "    int m = pos[root->v];",
+          "    root->l = build(preL + 1, inL, m - 1);",
+          "    root->r = build(preL + 1 + (m - inL), m + 1, inR);",
+          "    return root;",
+          "}",
+          "",
+          "N* make(const std::vector<int>& p, const std::vector<int>& in) {",
+          "    pre = p;",
+          "    pos.clear();",
+          "    for (int i = 0; i < (int) in.size(); i++) pos[in[i]] = i;",
+          "    return build(0, 0, (int) in.size() - 1);",
+          "}",
+          "",
+          "int height(N* t) { return t ? 1 + std::max(height(t->l), height(t->r)) : 0; }",
+          "",
+          "void post(N* t, std::string& o) {",
+          "    if (!t) return;",
+          "    post(t->l, o); post(t->r, o);",
+          "    o += (o.empty() ? \"\" : \" \") + std::to_string(t->v);",
+          "}",
+          "",
+          "int main() {",
+          "    N* t = make({1, 2, 3, 4}, {1, 2, 3, 4});",
+          "    std::string o;",
+          "    post(t, o);",
+          "    std::cout << height(t) << \" | \" << o << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "20": "pre-in-construct"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "4 | 4 3 2 1",
+        "correct": true
+      },
+      {
+        "text": "3 | 2 3 4 1",
+        "misconception": "concept-confusion",
+        "whyWrong": "Every root has NO left keys, so each node has only a right child: a chain of 4."
+      },
+      {
+        "text": "1 | 1 2 3 4",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "Equal pre- and inorder mean each node's left subtree is empty, not that there is one node."
+      },
+      {
+        "text": "4 | 1 2 3 4",
+        "misconception": "postorder-reverse-preorder",
+        "whyWrong": "In a right chain, postorder lists the deepest node first."
+      }
+    ],
+    "explanation": "A right-leaning chain 1 → 2 → 3 → 4: height 4, postorder 4 3 2 1."
+  },
+  {
+    "id": "con-041",
+    "subconcepts": [
+      "pre-in-construct"
+    ],
+    "type": "trace",
+    "difficulty": "hard",
+    "stem": "Rebuilding from preorder [10, 5, 1, 7, 40, 50] and inorder [1, 5, 7, 10, 40, 50]; each call logs root:m, where m is the root's position in the WHOLE inorder. What is printed?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static class N {",
+          "        int v;",
+          "        N l, r;",
+          "        N(int v) { this.v = v; }",
+          "    }",
+          "",
+          "    static StringBuilder log = new StringBuilder();",
+          "    static int[] pre;",
+          "    static Map<Integer, Integer> pos = new HashMap<>();",
+          "",
+          "    static N build(int preL, int inL, int inR) {",
+          "        if (inL > inR) return null;",
+          "        N root = new N(pre[preL]);",
+          "        int m = pos.get(root.v);",
+          "        log.append(log.length() > 0 ? \" \" : \"\").append(root.v + \":\" + m);",
+          "        root.l = build(preL + 1, inL, m - 1);",
+          "        root.r = build(preL + 1 + (m - inL), m + 1, inR);",
+          "        return root;",
+          "    }",
+          "",
+          "    static N make(int[] p, int[] in) {",
+          "        pre = p;",
+          "        pos.clear();",
+          "        for (int i = 0; i < in.length; i++) pos.put(in[i], i);",
+          "        return build(0, 0, in.length - 1);",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        make(new int[] {10, 5, 1, 7, 40, 50}, new int[] {1, 5, 7, 10, 40, 50});",
+          "        System.out.println(log);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "20": "pre-in-construct"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <deque>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "struct N { int v; N* l; N* r; };",
+          "std::deque<N> pool;",
+          "N* node(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+          "",
+          "std::string lg;",
+          "std::vector<int> pre;",
+          "std::map<int, int> pos;",
+          "",
+          "N* build(int preL, int inL, int inR) {",
+          "    if (inL > inR) return nullptr;",
+          "    N* root = node(pre[preL]);",
+          "    int m = pos[root->v];",
+          "    lg += (lg.empty() ? \"\" : \" \") + std::to_string(root->v) + \":\" + std::to_string(m);",
+          "    root->l = build(preL + 1, inL, m - 1);",
+          "    root->r = build(preL + 1 + (m - inL), m + 1, inR);",
+          "    return root;",
+          "}",
+          "",
+          "N* make(const std::vector<int>& p, const std::vector<int>& in) {",
+          "    pre = p;",
+          "    pos.clear();",
+          "    for (int i = 0; i < (int) in.size(); i++) pos[in[i]] = i;",
+          "    return build(0, 0, (int) in.size() - 1);",
+          "}",
+          "",
+          "int main() {",
+          "    make({10, 5, 1, 7, 40, 50}, {1, 5, 7, 10, 40, 50});",
+          "    std::cout << lg << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "21": "pre-in-construct"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "10:3 5:1 1:0 7:2 40:4 50:5",
+        "correct": true
+      },
+      {
+        "text": "10:3 5:1 7:2 1:0 40:4 50:5",
+        "misconception": "concept-confusion",
+        "whyWrong": "The left child 1 is built before 7 (preorder order)."
+      },
+      {
+        "text": "10:0 5:1 1:2 7:3 40:4 50:5",
+        "misconception": "construct-root-wrong",
+        "whyWrong": "m is the INORDER position, not the preorder one."
+      },
+      {
+        "text": "10:3 5:0 1:0 7:0 40:0 50:0",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "m is measured in the whole inorder, not relative to the range."
+      }
+    ],
+    "explanation": "Calls in preorder, positions from the inorder: 10:3 5:1 1:0 7:2 40:4 50:5."
+  },
+  {
+    "id": "con-042",
+    "subconcepts": [
+      "pre-in-construct"
+    ],
+    "type": "output",
+    "difficulty": "hard",
+    "stem": "The tree is rebuilt from preorder [1, 2, 4, 3, 5] and inorder [4, 2, 1, 5, 3]. The program prints the number of leaves and the number of nodes with exactly one child. What is printed?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static class N {",
+          "        int v;",
+          "        N l, r;",
+          "        N(int v) { this.v = v; }",
+          "    }",
+          "",
+          "    static int[] pre;",
+          "    static Map<Integer, Integer> pos = new HashMap<>();",
+          "",
+          "    static N build(int preL, int inL, int inR) {",
+          "        if (inL > inR) return null;",
+          "        N root = new N(pre[preL]);",
+          "        int m = pos.get(root.v);",
+          "        root.l = build(preL + 1, inL, m - 1);",
+          "        root.r = build(preL + 1 + (m - inL), m + 1, inR);",
+          "        return root;",
+          "    }",
+          "",
+          "    static N make(int[] p, int[] in) {",
+          "        pre = p;",
+          "        pos.clear();",
+          "        for (int i = 0; i < in.length; i++) pos.put(in[i], i);",
+          "        return build(0, 0, in.length - 1);",
+          "    }",
+          "",
+          "    static int one(N t) {",
+          "        if (t == null) return 0;",
+          "        int self = ((t.l == null) != (t.r == null)) ? 1 : 0;",
+          "        return self + one(t.l) + one(t.r);",
+          "    }",
+          "",
+          "    static int leaves(N t) {",
+          "        if (t == null) return 0;",
+          "        if (t.l == null && t.r == null) return 1;",
+          "        return leaves(t.l) + leaves(t.r);",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        N t = make(new int[] {1, 2, 4, 3, 5}, new int[] {4, 2, 1, 5, 3});",
+          "        System.out.println(leaves(t) + \" \" + one(t));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "18": "pre-in-construct"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <deque>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "struct N { int v; N* l; N* r; };",
+          "std::deque<N> pool;",
+          "N* node(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+          "",
+          "std::vector<int> pre;",
+          "std::map<int, int> pos;",
+          "",
+          "N* build(int preL, int inL, int inR) {",
+          "    if (inL > inR) return nullptr;",
+          "    N* root = node(pre[preL]);",
+          "    int m = pos[root->v];",
+          "    root->l = build(preL + 1, inL, m - 1);",
+          "    root->r = build(preL + 1 + (m - inL), m + 1, inR);",
+          "    return root;",
+          "}",
+          "",
+          "N* make(const std::vector<int>& p, const std::vector<int>& in) {",
+          "    pre = p;",
+          "    pos.clear();",
+          "    for (int i = 0; i < (int) in.size(); i++) pos[in[i]] = i;",
+          "    return build(0, 0, (int) in.size() - 1);",
+          "}",
+          "",
+          "int one(N* t) {",
+          "    if (!t) return 0;",
+          "    int self = ((t->l == nullptr) != (t->r == nullptr)) ? 1 : 0;",
+          "    return self + one(t->l) + one(t->r);",
+          "}",
+          "",
+          "int leaves(N* t) {",
+          "    if (!t) return 0;",
+          "    if (!t->l && !t->r) return 1;",
+          "    return leaves(t->l) + leaves(t->r);",
+          "}",
+          "",
+          "int main() {",
+          "    N* t = make({1, 2, 4, 3, 5}, {4, 2, 1, 5, 3});",
+          "    std::cout << leaves(t) << \" \" << one(t) << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "19": "pre-in-construct"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "2 2",
+        "correct": true
+      },
+      {
+        "text": "3 1",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "5 is LEFT of 3 in the inorder, so it is 3's left child, not a child of 1."
+      },
+      {
+        "text": "2 0",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "2 has only a left child (4) and 3 only a left child (5)."
+      },
+      {
+        "text": "1 2",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "4 and 5 are both leaves."
+      }
+    ],
+    "explanation": "Tree 1(2(4, –), 3(5, –)): leaves 4 and 5, one-child nodes 2 and 3."
+  },
+  {
+    "id": "con-043",
+    "subconcepts": [
+      "unique-reconstruction"
+    ],
+    "type": "logic_flow",
+    "difficulty": "medium",
+    "stem": "Tree A is 1 with a LEFT child 2; tree B is 1 with a RIGHT child 2. For each, the program prints preorder | postorder | inorder. What is printed?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static class N {",
+          "        int v;",
+          "        N l, r;",
+          "        N(int v) { this.v = v; }",
+          "    }",
+          "",
+          "    static void walk(N t, StringBuilder pre, StringBuilder post, StringBuilder in) {",
+          "        if (t == null) return;",
+          "        pre.append(t.v).append(\" \");",
+          "        walk(t.l, pre, post, in);",
+          "        in.append(t.v).append(\" \");",
+          "        walk(t.r, pre, post, in);",
+          "        post.append(t.v).append(\" \");",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        N a = new N(1);",
+          "        a.l = new N(2);",
+          "        N b = new N(1);",
+          "        b.r = new N(2);",
+          "        for (N t : new N[] {a, b}) {",
+          "            StringBuilder p = new StringBuilder(), q = new StringBuilder(), i = new StringBuilder();",
+          "            walk(t, p, q, i);",
+          "            System.out.println(p.toString().trim() + \" | \" + q.toString().trim() + \" | \" + i.toString().trim());",
+          "        }",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "14": "unique-reconstruction"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <deque>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "struct N { int v; N* l; N* r; };",
+          "std::deque<N> pool;",
+          "N* node(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+          "",
+          "void walk(N* t, std::string& pre, std::string& post, std::string& in) {",
+          "    if (!t) return;",
+          "    pre += std::to_string(t->v) + \" \";",
+          "    walk(t->l, pre, post, in);",
+          "    in += std::to_string(t->v) + \" \";",
+          "    walk(t->r, pre, post, in);",
+          "    post += std::to_string(t->v) + \" \";",
+          "}",
+          "",
+          "int main() {",
+          "    N* a = node(1);",
+          "    a->l = node(2);",
+          "    N* b = node(1);",
+          "    b->r = node(2);",
+          "    for (N* t : {a, b}) {",
+          "        std::string p, q, i;",
+          "        walk(t, p, q, i);",
+          "        std::cout << p.substr(0, p.size() - 1) << \" | \" << q.substr(0, q.size() - 1) << \" | \" << i.substr(0, i.size() - 1) << std::endl;",
+          "    }",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "15": "unique-reconstruction"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "1 2 | 2 1 | 2 1\n1 2 | 2 1 | 1 2",
+        "correct": true
+      },
+      {
+        "text": "1 2 | 2 1 | 2 1\n1 2 | 1 2 | 1 2",
+        "misconception": "construct-unique-assumed",
+        "whyWrong": "In B, 2 is visited before 1 in POSTORDER too: 2 1."
+      },
+      {
+        "text": "1 2 | 2 1 | 1 2\n1 2 | 2 1 | 2 1",
+        "misconception": "concept-confusion",
+        "whyWrong": "In A the left child comes first in the inorder: 2 1."
+      },
+      {
+        "text": "1 2 | 2 1 | 2 1\n1 2 | 2 1 | 2 1",
+        "misconception": "construct-unique-assumed",
+        "whyWrong": "Inorder separates the two trees: A gives 2 1, B gives 1 2."
+      }
+    ],
+    "explanation": "Preorder and postorder agree (1 2 | 2 1) for both trees, so they cannot tell them apart; inorder can."
+  },
+  {
+    "id": "con-044",
+    "subconcepts": [
+      "post-in-construct"
+    ],
+    "type": "output",
+    "difficulty": "exam_plus",
+    "stem": "The tree is rebuilt from postorder [4, 5, 2, 6, 3, 1] and inorder [4, 2, 5, 1, 6, 3] (roots from the end, right subtree first). The program prints the preorder. What is printed?",
+    "variants": {
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static class N {",
+          "        int v;",
+          "        N l, r;",
+          "        N(int v) { this.v = v; }",
+          "    }",
+          "",
+          "    static int[] post;",
+          "    static int idx;",
+          "    static Map<Integer, Integer> pos = new HashMap<>();",
+          "",
+          "    static N build(int inL, int inR) {",
+          "        if (inL > inR) return null;",
+          "        N root = new N(post[idx--]);",
+          "        int m = pos.get(root.v);",
+          "        root.r = build(m + 1, inR);",
+          "        root.l = build(inL, m - 1);",
+          "        return root;",
+          "    }",
+          "",
+          "    static void preo(N t, StringBuilder o) {",
+          "        if (t == null) return;",
+          "        o.append(o.length() > 0 ? \" \" : \"\").append(t.v);",
+          "        preo(t.l, o);",
+          "        preo(t.r, o);",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        post = new int[] {4, 5, 2, 6, 3, 1};",
+          "        int[] in = {4, 2, 5, 1, 6, 3};",
+          "        for (int i = 0; i < in.length; i++) pos.put(in[i], i);",
+          "        idx = post.length - 1;",
+          "        N t = build(0, in.length - 1);",
+          "        StringBuilder o = new StringBuilder();",
+          "        preo(t, o);",
+          "        System.out.println(o);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "18": "post-in-construct"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <deque>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "struct N { int v; N* l; N* r; };",
+          "std::deque<N> pool;",
+          "N* node(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+          "",
+          "std::vector<int> post;",
+          "int idx;",
+          "std::map<int, int> pos;",
+          "",
+          "N* build(int inL, int inR) {",
+          "    if (inL > inR) return nullptr;",
+          "    N* root = node(post[idx--]);",
+          "    int m = pos[root->v];",
+          "    root->r = build(m + 1, inR);",
+          "    root->l = build(inL, m - 1);",
+          "    return root;",
+          "}",
+          "",
+          "void preo(N* t, std::string& o) {",
+          "    if (!t) return;",
+          "    o += (o.empty() ? \"\" : \" \") + std::to_string(t->v);",
+          "    preo(t->l, o);",
+          "    preo(t->r, o);",
+          "}",
+          "",
+          "int main() {",
+          "    post = {4, 5, 2, 6, 3, 1};",
+          "    std::vector<int> in = {4, 2, 5, 1, 6, 3};",
+          "    for (int i = 0; i < (int) in.size(); i++) pos[in[i]] = i;",
+          "    idx = (int) post.size() - 1;",
+          "    N* t = build(0, (int) in.size() - 1);",
+          "    std::string o;",
+          "    preo(t, o);",
+          "    std::cout << o << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "19": "post-in-construct"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "1 2 4 5 3 6",
+        "correct": true
+      },
+      {
+        "text": "1 3 6 2 5 4",
+        "misconception": "postorder-reverse-preorder",
+        "whyWrong": "Reversed postorder is root-RIGHT-left, not preorder."
+      },
+      {
+        "text": "1 2 4 5 6 3",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "6 is 3's left child, but it is visited after 3 in preorder."
+      },
+      {
+        "text": "4 2 5 1 6 3",
+        "misconception": "postorder-inorder-confused",
+        "whyWrong": "That is the inorder."
+      }
+    ],
+    "explanation": "Tree 1(2(4, 5), 3(6, –)); preorder 1 2 4 5 3 6."
+  },
+  {
+    "id": "con-045",
+    "subconcepts": [
+      "pre-in-construct"
+    ],
+    "type": "compute",
+    "difficulty": "easy",
+    "stem": "Python: pre and ino are the preorder and inorder of a tree with distinct values. What does f(pre, ino) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(pre, ino):",
+          "    if not pre:",
+          "        return []",
+          "    k = ino.index(pre[0])",
+          "    return f(pre[1:k + 1], ino[:k]) + f(pre[k + 1:], ino[k + 1:]) + [pre[0]]"
+        ],
+        "lineTags": {
+          "4": "pre-in-construct"
+        },
+        "verifyCode": [
+          "def f(pre, ino):",
+          "    if not pre:",
+          "        return []",
+          "    k = ino.index(pre[0])",
+          "    return f(pre[1:k + 1], ino[:k]) + f(pre[k + 1:], ino[k + 1:]) + [pre[0]]",
+          "",
+          "",
+          "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+          "    print(f(p, i))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The postorder of that tree",
+        "correct": true,
+        "code": {
+          "python": [
+            "def build(pre, ino):",
+            "    pos = {v: i for i, v in enumerate(ino)}",
+            "    it = iter(pre)",
+            "",
+            "    def go(lo, hi):",
+            "        if lo > hi:",
+            "            return None",
+            "        v = next(it)",
+            "        m = pos[v]",
+            "        return (v, go(lo, m - 1), go(m + 1, hi))",
+            "",
+            "    return go(0, len(ino) - 1)",
+            "",
+            "",
+            "def post(t):",
+            "    return [] if t is None else post(t[1]) + post(t[2]) + [t[0]]",
+            "",
+            "",
+            "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+            "    print(post(build(p, i)))"
+          ]
+        }
+      },
+      {
+        "text": "The preorder reversed",
+        "misconception": "postorder-reverse-preorder",
+        "whyWrong": "Reversed preorder is root-right-left backwards; for 3 9 20 15 7 that is 7 15 20 9 3, not 9 15 7 20 3.",
+        "code": {
+          "python": [
+            "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+            "    print(p[::-1])"
+          ]
+        }
+      },
+      {
+        "text": "The inorder reversed",
+        "misconception": "postorder-inorder-confused",
+        "whyWrong": "The root goes LAST, after both subtrees.",
+        "code": {
+          "python": [
+            "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+            "    print(i[::-1])"
+          ]
+        }
+      },
+      {
+        "text": "The inorder",
+        "misconception": "postorder-inorder-confused",
+        "whyWrong": "Left subtree, RIGHT subtree, then root.",
+        "code": {
+          "python": [
+            "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+            "    print(list(i))"
+          ]
+        }
+      }
+    ],
+    "explanation": "Split at the root's inorder position; slices of equal length go left."
+  },
+  {
+    "id": "con-046",
+    "subconcepts": [
+      "pre-in-construct"
+    ],
+    "type": "compute",
+    "difficulty": "medium",
+    "stem": "Python: what does f(pre, ino) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(pre, ino):",
+          "    if not pre:",
+          "        return 0",
+          "    k = ino.index(pre[0])",
+          "    return 1 + max(f(pre[1:k + 1], ino[:k]), f(pre[k + 1:], ino[k + 1:]))"
+        ],
+        "lineTags": {
+          "4": "pre-in-construct"
+        },
+        "verifyCode": [
+          "def f(pre, ino):",
+          "    if not pre:",
+          "        return 0",
+          "    k = ino.index(pre[0])",
+          "    return 1 + max(f(pre[1:k + 1], ino[:k]), f(pre[k + 1:], ino[k + 1:]))",
+          "",
+          "",
+          "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+          "    print(f(p, i))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The height of the tree, counted in nodes on the longest root-to-leaf path",
+        "correct": true,
+        "code": {
+          "python": [
+            "def build(pre, ino):",
+            "    pos = {v: i for i, v in enumerate(ino)}",
+            "    it = iter(pre)",
+            "",
+            "    def go(lo, hi):",
+            "        if lo > hi:",
+            "            return None",
+            "        v = next(it)",
+            "        m = pos[v]",
+            "        return (v, go(lo, m - 1), go(m + 1, hi))",
+            "",
+            "    return go(0, len(ino) - 1)",
+            "",
+            "",
+            "def h(t):",
+            "    return 0 if t is None else 1 + max(h(t[1]), h(t[2]))",
+            "",
+            "",
+            "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+            "    print(h(build(p, i)))"
+          ]
+        }
+      },
+      {
+        "text": "The number of nodes",
+        "misconception": "concept-confusion",
+        "whyWrong": "max keeps only the deeper side.",
+        "code": {
+          "python": [
+            "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+            "    print(len(p))"
+          ]
+        }
+      },
+      {
+        "text": "The number of leaves",
+        "misconception": "concept-confusion",
+        "whyWrong": "It adds 1 per level, not per leaf.",
+        "code": {
+          "python": [
+            "def build(pre, ino):",
+            "    pos = {v: i for i, v in enumerate(ino)}",
+            "    it = iter(pre)",
+            "",
+            "    def go(lo, hi):",
+            "        if lo > hi:",
+            "            return None",
+            "        v = next(it)",
+            "        m = pos[v]",
+            "        return (v, go(lo, m - 1), go(m + 1, hi))",
+            "",
+            "    return go(0, len(ino) - 1)",
+            "",
+            "",
+            "def lv(t):",
+            "    if t is None:",
+            "        return 0",
+            "    return 1 if t[1] is None and t[2] is None else lv(t[1]) + lv(t[2])",
+            "",
+            "",
+            "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+            "    print(lv(build(p, i)))"
+          ]
+        }
+      },
+      {
+        "text": "The height counted in edges",
+        "misconception": "concept-confusion",
+        "whyWrong": "A single node gives 1, so nodes are counted.",
+        "code": {
+          "python": [
+            "def build(pre, ino):",
+            "    pos = {v: i for i, v in enumerate(ino)}",
+            "    it = iter(pre)",
+            "",
+            "    def go(lo, hi):",
+            "        if lo > hi:",
+            "            return None",
+            "        v = next(it)",
+            "        m = pos[v]",
+            "        return (v, go(lo, m - 1), go(m + 1, hi))",
+            "",
+            "    return go(0, len(ino) - 1)",
+            "",
+            "",
+            "def h(t):",
+            "    return 0 if t is None else 1 + max(h(t[1]), h(t[2]))",
+            "",
+            "",
+            "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+            "    print(h(build(p, i)) - 1)"
+          ]
+        }
+      }
+    ],
+    "explanation": "Height without building the tree explicitly."
+  },
+  {
+    "id": "con-048",
+    "subconcepts": [
+      "pre-in-construct",
+      "unique-reconstruction"
+    ],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "Python: what does f(pre, ino) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(pre, ino):",
+          "    if not pre:",
+          "        return 0",
+          "    k = ino.index(pre[0])",
+          "    return (k == 0) + f(pre[1:k + 1], ino[:k]) + f(pre[k + 1:], ino[k + 1:])"
+        ],
+        "lineTags": {
+          "4": "pre-in-construct"
+        },
+        "verifyCode": [
+          "def f(pre, ino):",
+          "    if not pre:",
+          "        return 0",
+          "    k = ino.index(pre[0])",
+          "    return (k == 0) + f(pre[1:k + 1], ino[:k]) + f(pre[k + 1:], ino[k + 1:])",
+          "",
+          "",
+          "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+          "    print(f(p, i))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The number of nodes with no left child",
+        "correct": true,
+        "code": {
+          "python": [
+            "def build(pre, ino):",
+            "    pos = {v: i for i, v in enumerate(ino)}",
+            "    it = iter(pre)",
+            "",
+            "    def go(lo, hi):",
+            "        if lo > hi:",
+            "            return None",
+            "        v = next(it)",
+            "        m = pos[v]",
+            "        return (v, go(lo, m - 1), go(m + 1, hi))",
+            "",
+            "    return go(0, len(ino) - 1)",
+            "",
+            "",
+            "def nl(t):",
+            "    return 0 if t is None else (t[1] is None) + nl(t[1]) + nl(t[2])",
+            "",
+            "",
+            "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+            "    print(nl(build(p, i)))"
+          ]
+        }
+      },
+      {
+        "text": "The number of leaves",
+        "misconception": "concept-confusion",
+        "whyWrong": "A node with only a right child also has k == 0.",
+        "code": {
+          "python": [
+            "def build(pre, ino):",
+            "    pos = {v: i for i, v in enumerate(ino)}",
+            "    it = iter(pre)",
+            "",
+            "    def go(lo, hi):",
+            "        if lo > hi:",
+            "            return None",
+            "        v = next(it)",
+            "        m = pos[v]",
+            "        return (v, go(lo, m - 1), go(m + 1, hi))",
+            "",
+            "    return go(0, len(ino) - 1)",
+            "",
+            "",
+            "def lv(t):",
+            "    if t is None:",
+            "        return 0",
+            "    return 1 if t[1] is None and t[2] is None else lv(t[1]) + lv(t[2])",
+            "",
+            "",
+            "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+            "    print(lv(build(p, i)))"
+          ]
+        }
+      },
+      {
+        "text": "The number of nodes with no right child",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "k == 0 means no keys to the LEFT of the root.",
+        "code": {
+          "python": [
+            "def build(pre, ino):",
+            "    pos = {v: i for i, v in enumerate(ino)}",
+            "    it = iter(pre)",
+            "",
+            "    def go(lo, hi):",
+            "        if lo > hi:",
+            "            return None",
+            "        v = next(it)",
+            "        m = pos[v]",
+            "        return (v, go(lo, m - 1), go(m + 1, hi))",
+            "",
+            "    return go(0, len(ino) - 1)",
+            "",
+            "",
+            "def nr(t):",
+            "    return 0 if t is None else (t[2] is None) + nr(t[1]) + nr(t[2])",
+            "",
+            "",
+            "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+            "    print(nr(build(p, i)))"
+          ]
+        }
+      },
+      {
+        "text": "The number of nodes",
+        "misconception": "concept-confusion",
+        "whyWrong": "Only roots that are first in their inorder range count.",
+        "code": {
+          "python": [
+            "for p, i in [([3, 9, 20, 15, 7], [9, 3, 15, 20, 7]), ([1, 2, 3], [2, 1, 3]), ([1, 2, 3, 4], [1, 2, 3, 4]), ([1, 2, 4, 3, 5], [4, 2, 1, 5, 3]), ([7], [7])]:",
+            "    print(len(p))"
+          ]
+        }
+      }
+    ],
+    "explanation": "k is the left-subtree size: k == 0 ⇔ no left child."
+  },
+  {
+    "id": "con-049",
+    "subconcepts": [
+      "pre-in-construct"
+    ],
+    "type": "complexity",
+    "difficulty": "exam_plus",
+    "stem": "Rebuilding a tree of n nodes from preorder and inorder: cost with a linear search for each root versus with a hash map of inorder positions?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "Linear search: O(n²) in the worst case (a skewed tree searches long ranges at every level); hash map: O(n) time and O(n) extra space",
+        "correct": true
+      },
+      {
+        "text": "Both O(n log n)",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "Only a balanced tree gives n log n for linear search; the map makes it O(n) always."
+      },
+      {
+        "text": "The hash map makes it O(log n)",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "Every node is still created once: at least O(n)."
+      },
+      {
+        "text": "Linear search is O(n) because each value is found once",
+        "misconception": "construct-split-wrong",
+        "whyWrong": "Each search scans its range, up to n per level for a skewed tree."
+      }
+    ],
+    "explanation": "Slicing in Python also copies O(n) per level."
+  }
+]
