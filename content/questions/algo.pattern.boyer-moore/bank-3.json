@@ -1,0 +1,1572 @@
+[
+  {
+    "id": "pbm-021",
+    "subconcepts": [
+      "bad-character-rule"
+    ],
+    "type": "trace",
+    "difficulty": "easy",
+    "stem": "The bad-character table stores, for every character of the pattern abcab, its LAST index. The program prints the table in alphabetical order. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "p = 'abcab'",
+          "last = {}",
+          "for i, c in enumerate(p):",
+          "    last[c] = i",
+          "print(*[f'{c}:{last[c]}' for c in sorted(last)])"
+        ],
+        "lineTags": {
+          "4": "bad-character-rule"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    public static void main(String[] args) {",
+          "        String p = \"abcab\";",
+          "        TreeMap<Character, Integer> last = new TreeMap<>();",
+          "        for (int i = 0; i < p.length(); i++) last.put(p.charAt(i), i);",
+          "        StringBuilder o = new StringBuilder();",
+          "        for (char c : last.keySet()) o.append(o.length() > 0 ? \" \" : \"\").append(c).append(\":\").append(last.get(c));",
+          "        System.out.println(o);",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "7": "bad-character-rule"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "",
+          "int main() {",
+          "    std::string p = \"abcab\";",
+          "    std::map<char, int> last;",
+          "    for (int i = 0; i < (int) p.size(); i++) last[p[i]] = i;",
+          "    bool first = true;",
+          "    for (auto& kv : last) { std::cout << (first ? \"\" : \" \") << kv.first << \":\" << kv.second; first = false; }",
+          "    std::cout << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "8": "bad-character-rule"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "a:3 b:4 c:2",
+        "correct": true
+      },
+      {
+        "text": "a:0 b:1 c:2",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "Later occurrences overwrite earlier ones: the table keeps the LAST index."
+      },
+      {
+        "text": "a:2 b:2 c:1",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "Those are counts; the table stores positions."
+      },
+      {
+        "text": "a:3 b:4 c:2 d:-1",
+        "misconception": "bm-absent-zero",
+        "whyWrong": "Only characters of the pattern get an entry; absent ones default to −1 when looked up."
+      }
+    ],
+    "explanation": "Each assignment overwrites, so the last index wins: a:3 b:4 c:2."
+  },
+  {
+    "id": "pbm-022",
+    "subconcepts": [
+      "bad-character-rule",
+      "right-to-left-compare"
+    ],
+    "type": "trace",
+    "difficulty": "medium",
+    "stem": "Boyer–Moore with the bad-character rule: compare right to left; on a mismatch at pattern index j against text character c, shift by max(1, j − last[c]), where last[c] is c's LAST index in the pattern (−1 if absent); after a full match shift by 1. The program prints the alignments tried, the matches and the character comparisons for abc in xxabcxabc. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "def bm(p, t):",
+          "    last = {c: i for i, c in enumerate(p)}",
+          "    m, n = len(p), len(t)",
+          "    s, tried, found, comps = 0, [], [], 0",
+          "    while s <= n - m:",
+          "        tried.append(s)",
+          "        j = m - 1",
+          "        while j >= 0:",
+          "            comps += 1",
+          "            if p[j] != t[s + j]:",
+          "                break",
+          "            j -= 1",
+          "        if j < 0:",
+          "            found.append(s)",
+          "            s += 1",
+          "        else:",
+          "            s += max(1, j - last.get(t[s + j], -1))",
+          "    return tried, found, comps",
+          "",
+          "",
+          "tr, fd, c = bm('abc', 'xxabcxabc')",
+          "print(tr, fd, c)"
+        ],
+        "lineTags": {
+          "17": "bad-character-rule"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static String bm(String p, String t) {",
+          "        Map<Character, Integer> last = new HashMap<>();",
+          "        for (int i = 0; i < p.length(); i++) last.put(p.charAt(i), i);",
+          "        int m = p.length(), n = t.length(), s = 0, comps = 0;",
+          "        List<Integer> tried = new ArrayList<>(), found = new ArrayList<>();",
+          "        while (s <= n - m) {",
+          "            tried.add(s);",
+          "            int j = m - 1;",
+          "            while (j >= 0) {",
+          "                comps++;",
+          "                if (p.charAt(j) != t.charAt(s + j)) break;",
+          "                j--;",
+          "            }",
+          "            if (j < 0) { found.add(s); s++; }",
+          "            else s += Math.max(1, j - last.getOrDefault(t.charAt(s + j), -1));",
+          "        }",
+          "        return tried + \" \" + found + \" \" + comps;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        System.out.println(bm(\"abc\", \"xxabcxabc\"));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "18": "bad-character-rule"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <algorithm>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "std::string list(const std::vector<int>& v) {",
+          "    std::string r = \"[\";",
+          "    for (size_t i = 0; i < v.size(); i++) r += (i ? \", \" : \"\") + std::to_string(v[i]);",
+          "    return r + \"]\";",
+          "}",
+          "",
+          "std::string bm(const std::string& p, const std::string& t) {",
+          "    std::map<char, int> last;",
+          "    for (int i = 0; i < (int) p.size(); i++) last[p[i]] = i;",
+          "    int m = (int) p.size(), n = (int) t.size(), s = 0, comps = 0;",
+          "    std::vector<int> tried, found;",
+          "    while (s <= n - m) {",
+          "        tried.push_back(s);",
+          "        int j = m - 1;",
+          "        while (j >= 0) {",
+          "            comps++;",
+          "            if (p[j] != t[s + j]) break;",
+          "            j--;",
+          "        }",
+          "        if (j < 0) { found.push_back(s); s++; }",
+          "        else s += std::max(1, j - (last.count(t[s + j]) ? last[t[s + j]] : -1));",
+          "    }",
+          "    return list(tried) + \" \" + list(found) + \" \" + std::to_string(comps);",
+          "}",
+          "",
+          "int main() {",
+          "    std::cout << bm(\"abc\", \"xxabcxabc\") << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "27": "bad-character-rule"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "[0, 2, 3, 6] [2, 6] 8",
+        "correct": true
+      },
+      {
+        "text": "[0, 1, 2, 3, 4, 5, 6] [2, 6] 11",
+        "misconception": "bm-shift-one",
+        "whyWrong": "On a mismatch the pattern can jump: at s = 0, x is not in abc, so it shifts by 3."
+      },
+      {
+        "text": "[0, 2, 3, 6] [2, 6] 6",
+        "misconception": "concept-confusion",
+        "whyWrong": "Each full match costs 3 comparisons."
+      },
+      {
+        "text": "[0, 2, 5, 6] [2, 6] 8",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "After the match at 2 the pattern shifts by just 1, to 3."
+      }
+    ],
+    "explanation": "s = 0: c vs a (last[a] = 0) → shift 2; match at 2; shift 1 to 3; mismatch → 6; match. 8 comparisons."
+  },
+  {
+    "id": "pbm-023",
+    "subconcepts": [
+      "right-to-left-compare"
+    ],
+    "type": "trace",
+    "difficulty": "hard",
+    "stem": "Boyer–Moore with the bad-character rule: compare right to left; on a mismatch at pattern index j against text character c, shift by max(1, j − last[c]), where last[c] is c's LAST index in the pattern (−1 if absent); after a full match shift by 1. Pattern aab, text aaaaab. What does the program print (alignments, matches, comparisons)?",
+    "variants": {
+      "python": {
+        "code": [
+          "def bm(p, t):",
+          "    last = {c: i for i, c in enumerate(p)}",
+          "    m, n = len(p), len(t)",
+          "    s, tried, found, comps = 0, [], [], 0",
+          "    while s <= n - m:",
+          "        tried.append(s)",
+          "        j = m - 1",
+          "        while j >= 0:",
+          "            comps += 1",
+          "            if p[j] != t[s + j]:",
+          "                break",
+          "            j -= 1",
+          "        if j < 0:",
+          "            found.append(s)",
+          "            s += 1",
+          "        else:",
+          "            s += max(1, j - last.get(t[s + j], -1))",
+          "    return tried, found, comps",
+          "",
+          "",
+          "tr, fd, c = bm('aab', 'aaaaab')",
+          "print(tr, fd, c)"
+        ],
+        "lineTags": {
+          "17": "bad-character-rule"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <algorithm>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "std::string list(const std::vector<int>& v) {",
+          "    std::string r = \"[\";",
+          "    for (size_t i = 0; i < v.size(); i++) r += (i ? \", \" : \"\") + std::to_string(v[i]);",
+          "    return r + \"]\";",
+          "}",
+          "",
+          "std::string bm(const std::string& p, const std::string& t) {",
+          "    std::map<char, int> last;",
+          "    for (int i = 0; i < (int) p.size(); i++) last[p[i]] = i;",
+          "    int m = (int) p.size(), n = (int) t.size(), s = 0, comps = 0;",
+          "    std::vector<int> tried, found;",
+          "    while (s <= n - m) {",
+          "        tried.push_back(s);",
+          "        int j = m - 1;",
+          "        while (j >= 0) {",
+          "            comps++;",
+          "            if (p[j] != t[s + j]) break;",
+          "            j--;",
+          "        }",
+          "        if (j < 0) { found.push_back(s); s++; }",
+          "        else s += std::max(1, j - (last.count(t[s + j]) ? last[t[s + j]] : -1));",
+          "    }",
+          "    return list(tried) + \" \" + list(found) + \" \" + std::to_string(comps);",
+          "}",
+          "",
+          "int main() {",
+          "    std::cout << bm(\"aab\", \"aaaaab\") << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "27": "bad-character-rule"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "[0, 1, 2, 3] [3] 6",
+        "correct": true
+      },
+      {
+        "text": "[0, 3] [3] 4",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "a occurs at index 1 of aab, so a mismatch at j = 2 against a shifts by only 2 − 1 = 1."
+      },
+      {
+        "text": "[0, 1, 2, 3] [3] 12",
+        "misconception": "concept-confusion",
+        "whyWrong": "Comparing right to left, each failing alignment stops after ONE comparison (b vs a)."
+      },
+      {
+        "text": "[0, 1, 2, 3] [] 6",
+        "misconception": "concept-confusion",
+        "whyWrong": "At s = 3 the text aab matches."
+      }
+    ],
+    "explanation": "Every early alignment fails at once (b vs a) and shifts by 1; the match at 3 costs 3: 6 comparisons."
+  },
+  {
+    "id": "pbm-024",
+    "subconcepts": [
+      "bad-character-rule"
+    ],
+    "type": "trace",
+    "difficulty": "hard",
+    "stem": "Boyer–Moore with the bad-character rule: compare right to left; on a mismatch at pattern index j against text character c, shift by max(1, j − last[c]), where last[c] is c's LAST index in the pattern (−1 if absent); after a full match shift by 1. Pattern ab, text abab. What does the program print?",
+    "variants": {
+      "python": {
+        "code": [
+          "def bm(p, t):",
+          "    last = {c: i for i, c in enumerate(p)}",
+          "    m, n = len(p), len(t)",
+          "    s, tried, found, comps = 0, [], [], 0",
+          "    while s <= n - m:",
+          "        tried.append(s)",
+          "        j = m - 1",
+          "        while j >= 0:",
+          "            comps += 1",
+          "            if p[j] != t[s + j]:",
+          "                break",
+          "            j -= 1",
+          "        if j < 0:",
+          "            found.append(s)",
+          "            s += 1",
+          "        else:",
+          "            s += max(1, j - last.get(t[s + j], -1))",
+          "    return tried, found, comps",
+          "",
+          "",
+          "tr, fd, c = bm('ab', 'abab')",
+          "print(tr, fd, c)"
+        ],
+        "lineTags": {
+          "17": "bad-character-rule"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static String bm(String p, String t) {",
+          "        Map<Character, Integer> last = new HashMap<>();",
+          "        for (int i = 0; i < p.length(); i++) last.put(p.charAt(i), i);",
+          "        int m = p.length(), n = t.length(), s = 0, comps = 0;",
+          "        List<Integer> tried = new ArrayList<>(), found = new ArrayList<>();",
+          "        while (s <= n - m) {",
+          "            tried.add(s);",
+          "            int j = m - 1;",
+          "            while (j >= 0) {",
+          "                comps++;",
+          "                if (p.charAt(j) != t.charAt(s + j)) break;",
+          "                j--;",
+          "            }",
+          "            if (j < 0) { found.add(s); s++; }",
+          "            else s += Math.max(1, j - last.getOrDefault(t.charAt(s + j), -1));",
+          "        }",
+          "        return tried + \" \" + found + \" \" + comps;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        System.out.println(bm(\"ab\", \"abab\"));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "18": "bad-character-rule"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <algorithm>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "std::string list(const std::vector<int>& v) {",
+          "    std::string r = \"[\";",
+          "    for (size_t i = 0; i < v.size(); i++) r += (i ? \", \" : \"\") + std::to_string(v[i]);",
+          "    return r + \"]\";",
+          "}",
+          "",
+          "std::string bm(const std::string& p, const std::string& t) {",
+          "    std::map<char, int> last;",
+          "    for (int i = 0; i < (int) p.size(); i++) last[p[i]] = i;",
+          "    int m = (int) p.size(), n = (int) t.size(), s = 0, comps = 0;",
+          "    std::vector<int> tried, found;",
+          "    while (s <= n - m) {",
+          "        tried.push_back(s);",
+          "        int j = m - 1;",
+          "        while (j >= 0) {",
+          "            comps++;",
+          "            if (p[j] != t[s + j]) break;",
+          "            j--;",
+          "        }",
+          "        if (j < 0) { found.push_back(s); s++; }",
+          "        else s += std::max(1, j - (last.count(t[s + j]) ? last[t[s + j]] : -1));",
+          "    }",
+          "    return list(tried) + \" \" + list(found) + \" \" + std::to_string(comps);",
+          "}",
+          "",
+          "int main() {",
+          "    std::cout << bm(\"ab\", \"abab\") << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "27": "bad-character-rule"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "[0, 1, 2] [0, 2] 5",
+        "correct": true
+      },
+      {
+        "text": "[0, 2] [0, 2] 4",
+        "misconception": "bm-shift-one",
+        "whyWrong": "After a full match the shift is 1 here, so alignment 1 is tried too."
+      },
+      {
+        "text": "[0, 1, 2] [0, 2] 6",
+        "misconception": "concept-confusion",
+        "whyWrong": "At s = 1, b vs a fails on the first comparison: 2 + 1 + 2 = 5."
+      },
+      {
+        "text": "[0, 1, 2] [0, 1, 2] 5",
+        "misconception": "concept-confusion",
+        "whyWrong": "ab does not occur at 1 (ba)."
+      }
+    ],
+    "explanation": "Matches at 0 and 2, one failed alignment in between: 5 comparisons."
+  },
+  {
+    "id": "pbm-025",
+    "subconcepts": [
+      "bad-character-rule",
+      "right-to-left-compare"
+    ],
+    "type": "trace",
+    "difficulty": "exam_plus",
+    "stem": "Boyer–Moore with the bad-character rule: compare right to left; on a mismatch at pattern index j against text character c, shift by max(1, j − last[c]), where last[c] is c's LAST index in the pattern (−1 if absent); after a full match shift by 1. Pattern abcd, text abcxabcdabcd. What does the program print?",
+    "variants": {
+      "python": {
+        "code": [
+          "def bm(p, t):",
+          "    last = {c: i for i, c in enumerate(p)}",
+          "    m, n = len(p), len(t)",
+          "    s, tried, found, comps = 0, [], [], 0",
+          "    while s <= n - m:",
+          "        tried.append(s)",
+          "        j = m - 1",
+          "        while j >= 0:",
+          "            comps += 1",
+          "            if p[j] != t[s + j]:",
+          "                break",
+          "            j -= 1",
+          "        if j < 0:",
+          "            found.append(s)",
+          "            s += 1",
+          "        else:",
+          "            s += max(1, j - last.get(t[s + j], -1))",
+          "    return tried, found, comps",
+          "",
+          "",
+          "tr, fd, c = bm('abcd', 'abcxabcdabcd')",
+          "print(tr, fd, c)"
+        ],
+        "lineTags": {
+          "17": "bad-character-rule"
+        }
+      },
+      "cpp": {
+        "code": [
+          "#include <algorithm>",
+          "#include <iostream>",
+          "#include <map>",
+          "#include <string>",
+          "#include <vector>",
+          "",
+          "std::string list(const std::vector<int>& v) {",
+          "    std::string r = \"[\";",
+          "    for (size_t i = 0; i < v.size(); i++) r += (i ? \", \" : \"\") + std::to_string(v[i]);",
+          "    return r + \"]\";",
+          "}",
+          "",
+          "std::string bm(const std::string& p, const std::string& t) {",
+          "    std::map<char, int> last;",
+          "    for (int i = 0; i < (int) p.size(); i++) last[p[i]] = i;",
+          "    int m = (int) p.size(), n = (int) t.size(), s = 0, comps = 0;",
+          "    std::vector<int> tried, found;",
+          "    while (s <= n - m) {",
+          "        tried.push_back(s);",
+          "        int j = m - 1;",
+          "        while (j >= 0) {",
+          "            comps++;",
+          "            if (p[j] != t[s + j]) break;",
+          "            j--;",
+          "        }",
+          "        if (j < 0) { found.push_back(s); s++; }",
+          "        else s += std::max(1, j - (last.count(t[s + j]) ? last[t[s + j]] : -1));",
+          "    }",
+          "    return list(tried) + \" \" + list(found) + \" \" + std::to_string(comps);",
+          "}",
+          "",
+          "int main() {",
+          "    std::cout << bm(\"abcd\", \"abcxabcdabcd\") << std::endl;",
+          "    return 0;",
+          "}"
+        ],
+        "lineTags": {
+          "27": "bad-character-rule"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "[0, 4, 5, 8] [4, 8] 10",
+        "correct": true
+      },
+      {
+        "text": "[0, 4, 8] [4, 8] 9",
+        "misconception": "bm-shift-one",
+        "whyWrong": "After the match at 4 the shift is 1, so s = 5 is tried."
+      },
+      {
+        "text": "[0, 1, 2, 3, 4, 5, 6, 7, 8] [4, 8] 17",
+        "misconception": "bm-shift-one",
+        "whyWrong": "x is absent from abcd, so s = 0 jumps straight to 4."
+      },
+      {
+        "text": "[0, 4, 5, 8] [4, 8] 13",
+        "misconception": "concept-confusion",
+        "whyWrong": "s = 0 and s = 5 each fail on their first comparison: 1 + 4 + 1 + 4 = 10."
+      }
+    ],
+    "explanation": "x is absent: jump 4; match; shift 1; d vs a sends s to 8; match: 10 comparisons."
+  },
+  {
+    "id": "pbm-026",
+    "subconcepts": [
+      "pattern-algo-comparison",
+      "right-to-left-compare"
+    ],
+    "type": "trace",
+    "difficulty": "exam_plus",
+    "stem": "Boyer–Moore with the bad-character rule: compare right to left; on a mismatch at pattern index j against text character c, shift by max(1, j − last[c]), where last[c] is c's LAST index in the pattern (−1 if absent); after a full match shift by 1. Pattern baaa, text aaaaaaaa (no match). The program prints Boyer–Moore's comparisons and the naive left-to-right search's comparisons. What is printed?",
+    "variants": {
+      "python": {
+        "code": [
+          "def bm(p, t):",
+          "    last = {c: i for i, c in enumerate(p)}",
+          "    m, n = len(p), len(t)",
+          "    s, tried, found, comps = 0, [], [], 0",
+          "    while s <= n - m:",
+          "        tried.append(s)",
+          "        j = m - 1",
+          "        while j >= 0:",
+          "            comps += 1",
+          "            if p[j] != t[s + j]:",
+          "                break",
+          "            j -= 1",
+          "        if j < 0:",
+          "            found.append(s)",
+          "            s += 1",
+          "        else:",
+          "            s += max(1, j - last.get(t[s + j], -1))",
+          "    return tried, found, comps",
+          "",
+          "",
+          "def naive(p, t):",
+          "    c = 0",
+          "    for s in range(len(t) - len(p) + 1):",
+          "        for j in range(len(p)):",
+          "            c += 1",
+          "            if p[j] != t[s + j]:",
+          "                break",
+          "    return c",
+          "",
+          "",
+          "print(bm('baaa', 'aaaaaaaa')[2], naive('baaa', 'aaaaaaaa'))"
+        ],
+        "lineTags": {
+          "17": "bad-character-rule"
+        }
+      },
+      "java": {
+        "code": [
+          "import java.util.*;",
+          "",
+          "public class Main {",
+          "    static String bm(String p, String t) {",
+          "        Map<Character, Integer> last = new HashMap<>();",
+          "        for (int i = 0; i < p.length(); i++) last.put(p.charAt(i), i);",
+          "        int m = p.length(), n = t.length(), s = 0, comps = 0;",
+          "        List<Integer> tried = new ArrayList<>(), found = new ArrayList<>();",
+          "        while (s <= n - m) {",
+          "            tried.add(s);",
+          "            int j = m - 1;",
+          "            while (j >= 0) {",
+          "                comps++;",
+          "                if (p.charAt(j) != t.charAt(s + j)) break;",
+          "                j--;",
+          "            }",
+          "            if (j < 0) { found.add(s); s++; }",
+          "            else s += Math.max(1, j - last.getOrDefault(t.charAt(s + j), -1));",
+          "        }",
+          "        return tried + \" \" + found + \" \" + comps;",
+          "    }",
+          "",
+          "    static int naive(String p, String t) {",
+          "        int c = 0;",
+          "        for (int s = 0; s + p.length() <= t.length(); s++)",
+          "            for (int j = 0; j < p.length(); j++) { c++; if (p.charAt(j) != t.charAt(s + j)) break; }",
+          "        return c;",
+          "    }",
+          "",
+          "    public static void main(String[] args) {",
+          "        String r = bm(\"baaa\", \"aaaaaaaa\");",
+          "        System.out.println(r.substring(r.lastIndexOf(' ') + 1) + \" \" + naive(\"baaa\", \"aaaaaaaa\"));",
+          "    }",
+          "}"
+        ],
+        "lineTags": {
+          "18": "bad-character-rule"
+        }
+      }
+    },
+    "options": [
+      {
+        "text": "20 5",
+        "correct": true
+      },
+      {
+        "text": "5 20",
+        "misconception": "concept-confusion",
+        "whyWrong": "Right-to-left, the three a's match before b fails at every alignment; left-to-right, b fails at once."
+      },
+      {
+        "text": "2 5",
+        "misconception": "bm-shift-one",
+        "whyWrong": "a occurs in baaa (last index 3), so each mismatch at j = 0 can only shift by 1."
+      },
+      {
+        "text": "20 20",
+        "misconception": "concept-confusion",
+        "whyWrong": "The naive search compares b first and fails immediately at each of the 5 alignments."
+      }
+    ],
+    "explanation": "Boyer–Moore is not always faster: 20 comparisons versus 5."
+  },
+  {
+    "id": "pbm-027",
+    "subconcepts": [
+      "bad-character-rule"
+    ],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "Python: what does f(p) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(p):",
+          "    last = {}",
+          "    for i, c in enumerate(p):",
+          "        last[c] = i",
+          "    return sorted(last.items())"
+        ],
+        "lineTags": {
+          "4": "bad-character-rule"
+        },
+        "verifyCode": [
+          "def f(p):",
+          "    last = {}",
+          "    for i, c in enumerate(p):",
+          "        last[c] = i",
+          "    return sorted(last.items())",
+          "",
+          "",
+          "for p in ['abcab', 'aaaa', 'xyz', 'banana']:",
+          "    print(f(p))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "Each character of p with its LAST index, sorted by character",
+        "correct": true,
+        "code": {
+          "python": [
+            "for p in ['abcab', 'aaaa', 'xyz', 'banana']:",
+            "    print(sorted((c, p.rindex(c)) for c in set(p)))"
+          ]
+        }
+      },
+      {
+        "text": "Each character with its FIRST index",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "Later indices overwrite earlier ones.",
+        "code": {
+          "python": [
+            "for p in ['abcab', 'aaaa', 'xyz', 'banana']:",
+            "    print(sorted((c, p.index(c)) for c in set(p)))"
+          ]
+        }
+      },
+      {
+        "text": "Each character with its count",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "The stored value is an index, not a count.",
+        "code": {
+          "python": [
+            "for p in ['abcab', 'aaaa', 'xyz', 'banana']:",
+            "    print(sorted((c, p.count(c)) for c in set(p)))"
+          ]
+        }
+      },
+      {
+        "text": "Each character with the shift m − last index",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "It stores the index itself; the shift is computed at a mismatch.",
+        "code": {
+          "python": [
+            "for p in ['abcab', 'aaaa', 'xyz', 'banana']:",
+            "    print(sorted((c, len(p) - p.rindex(c)) for c in set(p)))"
+          ]
+        }
+      }
+    ],
+    "explanation": "The bad-character table: last occurrence of every pattern character."
+  },
+  {
+    "id": "pbm-028",
+    "subconcepts": [
+      "bad-character-rule"
+    ],
+    "type": "compute",
+    "difficulty": "easy",
+    "stem": "Python: what does f(p, j, c) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(p, j, c):",
+          "    last = {ch: i for i, ch in enumerate(p)}",
+          "    return max(1, j - last.get(c, -1))"
+        ],
+        "lineTags": {
+          "3": "bad-character-rule"
+        },
+        "verifyCode": [
+          "def f(p, j, c):",
+          "    last = {ch: i for i, ch in enumerate(p)}",
+          "    return max(1, j - last.get(c, -1))",
+          "",
+          "",
+          "for p, j, c in [('abcab', 4, 'c'), ('abcab', 1, 'b'), ('abcab', 3, 'z'), ('abc', 0, 'q'), ('aab', 2, 'a')]:",
+          "    print(f(p, j, c))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The bad-character shift for a mismatch at pattern index j against text character c",
+        "correct": true,
+        "code": {
+          "python": [
+            "for p, j, c in [('abcab', 4, 'c'), ('abcab', 1, 'b'), ('abcab', 3, 'z'), ('abc', 0, 'q'), ('aab', 2, 'a')]:",
+            "    k = p.rfind(c)",
+            "    print(max(1, j - k))"
+          ]
+        }
+      },
+      {
+        "text": "j + 1 always",
+        "misconception": "bm-absent-zero",
+        "whyWrong": "Only an ABSENT character allows a shift past j.",
+        "code": {
+          "python": [
+            "for p, j, c in [('abcab', 4, 'c'), ('abcab', 1, 'b'), ('abcab', 3, 'z'), ('abc', 0, 'q'), ('aab', 2, 'a')]:",
+            "    print(j + 1)"
+          ]
+        }
+      },
+      {
+        "text": "j minus the FIRST index of c",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "The last occurrence gives the safe (smallest) shift.",
+        "code": {
+          "python": [
+            "for p, j, c in [('abcab', 4, 'c'), ('abcab', 1, 'b'), ('abcab', 3, 'z'), ('abc', 0, 'q'), ('aab', 2, 'a')]:",
+            "    k = p.find(c)",
+            "    print(max(1, j - k))"
+          ]
+        }
+      },
+      {
+        "text": "1 always",
+        "misconception": "bm-shift-one",
+        "whyWrong": "The rule often allows larger jumps.",
+        "code": {
+          "python": [
+            "for p, j, c in [('abcab', 4, 'c'), ('abcab', 1, 'b'), ('abcab', 3, 'z'), ('abc', 0, 'q'), ('aab', 2, 'a')]:",
+            "    print(1)"
+          ]
+        }
+      }
+    ],
+    "explanation": "c lines up with its last occurrence left of the mismatch, or the pattern moves past it."
+  },
+  {
+    "id": "pbm-029",
+    "subconcepts": [
+      "bad-character-rule"
+    ],
+    "type": "compute",
+    "difficulty": "medium",
+    "stem": "Python: what does f(p, t) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(p, t):",
+          "    last = {c: i for i, c in enumerate(p)}",
+          "    m, n = len(p), len(t)",
+          "    s, tried, found, comps = 0, [], [], 0",
+          "    while s <= n - m:",
+          "        tried.append(s)",
+          "        j = m - 1",
+          "        while j >= 0:",
+          "            comps += 1",
+          "            if p[j] != t[s + j]:",
+          "                break",
+          "            j -= 1",
+          "        if j < 0:",
+          "            found.append(s)",
+          "            s += 1",
+          "        else:",
+          "            s += max(1, j - last.get(t[s + j], -1))",
+          "    return len(tried)"
+        ],
+        "lineTags": {
+          "17": "bad-character-rule"
+        },
+        "verifyCode": [
+          "def f(p, t):",
+          "    last = {c: i for i, c in enumerate(p)}",
+          "    m, n = len(p), len(t)",
+          "    s, tried, found, comps = 0, [], [], 0",
+          "    while s <= n - m:",
+          "        tried.append(s)",
+          "        j = m - 1",
+          "        while j >= 0:",
+          "            comps += 1",
+          "            if p[j] != t[s + j]:",
+          "                break",
+          "            j -= 1",
+          "        if j < 0:",
+          "            found.append(s)",
+          "            s += 1",
+          "        else:",
+          "            s += max(1, j - last.get(t[s + j], -1))",
+          "    return len(tried)",
+          "",
+          "",
+          "for p, t in [('abc', 'xxabcxabc'), ('aab', 'aaaaab'), ('ab', 'abab'), ('abcd', 'abcxabcdabcd'), ('needle', 'haystackneedleinahaystack')]:",
+          "    print(f(p, t))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The number of alignments Boyer–Moore (bad character) examines",
+        "correct": true,
+        "code": {
+          "python": [
+            "def simulate(p, t):",
+            "    m, n = len(p), len(t)",
+            "    s, tried, found, comps = 0, 0, [], 0",
+            "    while s + m <= n:",
+            "        tried += 1",
+            "        j = m - 1",
+            "        while j >= 0 and p[j] == t[s + j]:",
+            "            comps += 1",
+            "            j -= 1",
+            "        if j < 0:",
+            "            found.append(s)",
+            "            s += 1",
+            "            continue",
+            "        comps += 1",
+            "        s += max(1, j - p.rfind(t[s + j], 0, m))",
+            "    return tried, found, comps",
+            "",
+            "",
+            "for p, t in [('abc', 'xxabcxabc'), ('aab', 'aaaaab'), ('ab', 'abab'), ('abcd', 'abcxabcdabcd'), ('needle', 'haystackneedleinahaystack')]:",
+            "    print(simulate(p, t)[0])"
+          ]
+        }
+      },
+      {
+        "text": "n − m + 1, the number of all alignments",
+        "misconception": "bm-shift-one",
+        "whyWrong": "Shifts larger than 1 skip alignments.",
+        "code": {
+          "python": [
+            "for p, t in [('abc', 'xxabcxabc'), ('aab', 'aaaaab'), ('ab', 'abab'), ('abcd', 'abcxabcdabcd'), ('needle', 'haystackneedleinahaystack')]:",
+            "    print(len(t) - len(p) + 1)"
+          ]
+        }
+      },
+      {
+        "text": "The number of matches",
+        "misconception": "concept-confusion",
+        "whyWrong": "Every examined alignment counts, matching or not.",
+        "code": {
+          "python": [
+            "def simulate(p, t):",
+            "    m, n = len(p), len(t)",
+            "    s, tried, found, comps = 0, 0, [], 0",
+            "    while s + m <= n:",
+            "        tried += 1",
+            "        j = m - 1",
+            "        while j >= 0 and p[j] == t[s + j]:",
+            "            comps += 1",
+            "            j -= 1",
+            "        if j < 0:",
+            "            found.append(s)",
+            "            s += 1",
+            "            continue",
+            "        comps += 1",
+            "        s += max(1, j - p.rfind(t[s + j], 0, m))",
+            "    return tried, found, comps",
+            "",
+            "",
+            "for p, t in [('abc', 'xxabcxabc'), ('aab', 'aaaaab'), ('ab', 'abab'), ('abcd', 'abcxabcdabcd'), ('needle', 'haystackneedleinahaystack')]:",
+            "    print(len(simulate(p, t)[1]))"
+          ]
+        }
+      },
+      {
+        "text": "⌈n / m⌉",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "That is only the best case, when every shift is m.",
+        "code": {
+          "python": [
+            "for p, t in [('abc', 'xxabcxabc'), ('aab', 'aaaaab'), ('ab', 'abab'), ('abcd', 'abcxabcdabcd'), ('needle', 'haystackneedleinahaystack')]:",
+            "    print(-(-len(t) // len(p)))"
+          ]
+        }
+      }
+    ],
+    "explanation": "Fewer alignments than the naive search when shifts are large."
+  },
+  {
+    "id": "pbm-030",
+    "subconcepts": [
+      "bad-character-rule",
+      "right-to-left-compare"
+    ],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "Python: what does f(p, t) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(p, t):",
+          "    last = {c: i for i, c in enumerate(p)}",
+          "    m, n = len(p), len(t)",
+          "    s, tried, found, comps = 0, [], [], 0",
+          "    while s <= n - m:",
+          "        tried.append(s)",
+          "        j = m - 1",
+          "        while j >= 0:",
+          "            comps += 1",
+          "            if p[j] != t[s + j]:",
+          "                break",
+          "            j -= 1",
+          "        if j < 0:",
+          "            found.append(s)",
+          "            s += 1",
+          "        else:",
+          "            s += max(1, j - last.get(t[s + j], -1))",
+          "    return found"
+        ],
+        "lineTags": {
+          "17": "bad-character-rule"
+        },
+        "verifyCode": [
+          "def f(p, t):",
+          "    last = {c: i for i, c in enumerate(p)}",
+          "    m, n = len(p), len(t)",
+          "    s, tried, found, comps = 0, [], [], 0",
+          "    while s <= n - m:",
+          "        tried.append(s)",
+          "        j = m - 1",
+          "        while j >= 0:",
+          "            comps += 1",
+          "            if p[j] != t[s + j]:",
+          "                break",
+          "            j -= 1",
+          "        if j < 0:",
+          "            found.append(s)",
+          "            s += 1",
+          "        else:",
+          "            s += max(1, j - last.get(t[s + j], -1))",
+          "    return found",
+          "",
+          "",
+          "for p, t in [('aa', 'aaaa'), ('abc', 'xxabcxabc'), ('aba', 'ababa'), ('zz', 'abc'), ('ab', 'cbab')]:",
+          "    print(f(p, t))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "Every start position of p in t, overlapping ones included",
+        "correct": true,
+        "code": {
+          "python": [
+            "for p, t in [('aa', 'aaaa'), ('abc', 'xxabcxabc'), ('aba', 'ababa'), ('zz', 'abc'), ('ab', 'cbab')]:",
+            "    print([s for s in range(len(t) - len(p) + 1) if t[s:s + len(p)] == p])"
+          ]
+        }
+      },
+      {
+        "text": "The non-overlapping occurrences",
+        "misconception": "concept-confusion",
+        "whyWrong": "After a match the shift is 1, so overlaps are found.",
+        "code": {
+          "python": [
+            "for p, t in [('aa', 'aaaa'), ('abc', 'xxabcxabc'), ('aba', 'ababa'), ('zz', 'abc'), ('ab', 'cbab')]:",
+            "    out, s = [], 0",
+            "    while True:",
+            "        k = t.find(p, s)",
+            "        if k < 0:",
+            "            break",
+            "        out.append(k)",
+            "        s = k + len(p)",
+            "    print(out)"
+          ]
+        }
+      },
+      {
+        "text": "Only the first occurrence",
+        "misconception": "concept-confusion",
+        "whyWrong": "The search continues after a match.",
+        "code": {
+          "python": [
+            "for p, t in [('aa', 'aaaa'), ('abc', 'xxabcxabc'), ('aba', 'ababa'), ('zz', 'abc'), ('ab', 'cbab')]:",
+            "    k = t.find(p)",
+            "    print([k] if k >= 0 else [])"
+          ]
+        }
+      },
+      {
+        "text": "The positions whose LAST character matches p's last character",
+        "misconception": "concept-confusion",
+        "whyWrong": "The whole window must match, not just its last character.",
+        "code": {
+          "python": [
+            "for p, t in [('aa', 'aaaa'), ('abc', 'xxabcxabc'), ('aba', 'ababa'), ('zz', 'abc'), ('ab', 'cbab')]:",
+            "    print([s for s in range(len(t) - len(p) + 1) if t[s + len(p) - 1] == p[-1]])"
+          ]
+        }
+      }
+    ],
+    "explanation": "Shifting by 1 after a match keeps overlapping occurrences."
+  },
+  {
+    "id": "pbm-031",
+    "subconcepts": [
+      "right-to-left-compare",
+      "pattern-algo-comparison"
+    ],
+    "type": "compute",
+    "difficulty": "exam_plus",
+    "stem": "Python: what does f(p, t) return?",
+    "variants": {
+      "python": {
+        "code": [
+          "def f(p, t):",
+          "    last = {c: i for i, c in enumerate(p)}",
+          "    m, n = len(p), len(t)",
+          "    s, tried, found, comps = 0, [], [], 0",
+          "    while s <= n - m:",
+          "        tried.append(s)",
+          "        j = m - 1",
+          "        while j >= 0:",
+          "            comps += 1",
+          "            if p[j] != t[s + j]:",
+          "                break",
+          "            j -= 1",
+          "        if j < 0:",
+          "            found.append(s)",
+          "            s += 1",
+          "        else:",
+          "            s += max(1, j - last.get(t[s + j], -1))",
+          "    return comps"
+        ],
+        "lineTags": {
+          "17": "bad-character-rule"
+        },
+        "verifyCode": [
+          "def f(p, t):",
+          "    last = {c: i for i, c in enumerate(p)}",
+          "    m, n = len(p), len(t)",
+          "    s, tried, found, comps = 0, [], [], 0",
+          "    while s <= n - m:",
+          "        tried.append(s)",
+          "        j = m - 1",
+          "        while j >= 0:",
+          "            comps += 1",
+          "            if p[j] != t[s + j]:",
+          "                break",
+          "            j -= 1",
+          "        if j < 0:",
+          "            found.append(s)",
+          "            s += 1",
+          "        else:",
+          "            s += max(1, j - last.get(t[s + j], -1))",
+          "    return comps",
+          "",
+          "",
+          "for p, t in [('abc', 'xxabcxabc'), ('aab', 'aaaaab'), ('ab', 'abab'), ('abcd', 'abcxabcdabcd'), ('needle', 'haystackneedleinahaystack')]:",
+          "    print(f(p, t))"
+        ]
+      }
+    },
+    "verify": {
+      "kind": "compute"
+    },
+    "options": [
+      {
+        "text": "The number of character comparisons Boyer–Moore makes",
+        "correct": true,
+        "code": {
+          "python": [
+            "def simulate(p, t):",
+            "    m, n = len(p), len(t)",
+            "    s, tried, found, comps = 0, 0, [], 0",
+            "    while s + m <= n:",
+            "        tried += 1",
+            "        j = m - 1",
+            "        while j >= 0 and p[j] == t[s + j]:",
+            "            comps += 1",
+            "            j -= 1",
+            "        if j < 0:",
+            "            found.append(s)",
+            "            s += 1",
+            "            continue",
+            "        comps += 1",
+            "        s += max(1, j - p.rfind(t[s + j], 0, m))",
+            "    return tried, found, comps",
+            "",
+            "",
+            "for p, t in [('abc', 'xxabcxabc'), ('aab', 'aaaaab'), ('ab', 'abab'), ('abcd', 'abcxabcdabcd'), ('needle', 'haystackneedleinahaystack')]:",
+            "    print(simulate(p, t)[2])"
+          ]
+        }
+      },
+      {
+        "text": "The comparisons of the naive left-to-right search",
+        "misconception": "concept-confusion",
+        "whyWrong": "Right-to-left comparison plus jumps gives a different count.",
+        "code": {
+          "python": [
+            "def naive(p, t):",
+            "    c = 0",
+            "    for s in range(len(t) - len(p) + 1):",
+            "        for j in range(len(p)):",
+            "            c += 1",
+            "            if p[j] != t[s + j]:",
+            "                break",
+            "    return c",
+            "",
+            "",
+            "for p, t in [('abc', 'xxabcxabc'), ('aab', 'aaaaab'), ('ab', 'abab'), ('abcd', 'abcxabcdabcd'), ('needle', 'haystackneedleinahaystack')]:",
+            "    print(naive(p, t))"
+          ]
+        }
+      },
+      {
+        "text": "n, the text length",
+        "misconception": "concept-confusion",
+        "whyWrong": "Some characters are compared several times, others never.",
+        "code": {
+          "python": [
+            "for p, t in [('abc', 'xxabcxabc'), ('aab', 'aaaaab'), ('ab', 'abab'), ('abcd', 'abcxabcdabcd'), ('needle', 'haystackneedleinahaystack')]:",
+            "    print(len(t))"
+          ]
+        }
+      },
+      {
+        "text": "m × the number of matches",
+        "misconception": "concept-confusion",
+        "whyWrong": "Failed alignments cost comparisons too.",
+        "code": {
+          "python": [
+            "def simulate(p, t):",
+            "    m, n = len(p), len(t)",
+            "    s, tried, found, comps = 0, 0, [], 0",
+            "    while s + m <= n:",
+            "        tried += 1",
+            "        j = m - 1",
+            "        while j >= 0 and p[j] == t[s + j]:",
+            "            comps += 1",
+            "            j -= 1",
+            "        if j < 0:",
+            "            found.append(s)",
+            "            s += 1",
+            "            continue",
+            "        comps += 1",
+            "        s += max(1, j - p.rfind(t[s + j], 0, m))",
+            "    return tried, found, comps",
+            "",
+            "",
+            "for p, t in [('abc', 'xxabcxabc'), ('aab', 'aaaaab'), ('ab', 'abab'), ('abcd', 'abcxabcdabcd'), ('needle', 'haystackneedleinahaystack')]:",
+            "    print(len(p) * len(simulate(p, t)[1]))"
+          ]
+        }
+      }
+    ],
+    "explanation": "Comparisons depend on where mismatches happen and how far the pattern jumps."
+  },
+  {
+    "id": "pbm-032",
+    "subconcepts": [
+      "bad-character-rule"
+    ],
+    "type": "complexity",
+    "difficulty": "hard",
+    "stem": "Worst case of Boyer–Moore with ONLY the bad-character rule, for text length n and pattern length m?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "O(n·m): e.g. text aaaa…a and pattern baa…a — every alignment compares m characters right to left and then shifts by 1",
+        "correct": true
+      },
+      {
+        "text": "O(n + m) always",
+        "misconception": "concept-confusion",
+        "whyWrong": "That guarantee needs the good-suffix rule (or KMP)."
+      },
+      {
+        "text": "O(n / m)",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "That is the BEST case, with every shift m."
+      },
+      {
+        "text": "O(m²)",
+        "misconception": "concept-confusion",
+        "whyWrong": "There are up to n − m + 1 alignments."
+      }
+    ],
+    "explanation": "Right-to-left with no jump repeats the naive cost."
+  },
+  {
+    "id": "pbm-033",
+    "subconcepts": [
+      "bad-character-rule"
+    ],
+    "type": "complexity",
+    "difficulty": "hard",
+    "stem": "Best case of Boyer–Moore (bad character), and when does it happen?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "About n / m alignments with one comparison each: when each text character compared is absent from the pattern, so the pattern jumps m places every time",
+        "correct": true
+      },
+      {
+        "text": "n − m + 1 alignments",
+        "misconception": "bm-shift-one",
+        "whyWrong": "Absent characters allow a jump of m."
+      },
+      {
+        "text": "One alignment",
+        "misconception": "concept-confusion",
+        "whyWrong": "The pattern moves at most m per step."
+      },
+      {
+        "text": "log n alignments",
+        "misconception": "concept-confusion",
+        "whyWrong": "Jumps are at most m long, so about n / m steps are needed."
+      }
+    ],
+    "explanation": "Large alphabets and long patterns make Boyer–Moore sub-linear in practice."
+  },
+  {
+    "id": "pbm-034",
+    "subconcepts": [
+      "bad-character-rule"
+    ],
+    "type": "complexity",
+    "difficulty": "exam_plus",
+    "stem": "Preprocessing cost of the bad-character table for a pattern of length m over an alphabet of size σ?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "O(m + σ): initialise σ entries to −1, then one pass over the pattern records each character's last index",
+        "correct": true
+      },
+      {
+        "text": "O(m²)",
+        "misconception": "concept-confusion",
+        "whyWrong": "Each position is visited once."
+      },
+      {
+        "text": "O(n)",
+        "misconception": "concept-confusion",
+        "whyWrong": "The table depends only on the pattern."
+      },
+      {
+        "text": "O(σ²)",
+        "misconception": "concept-confusion",
+        "whyWrong": "One entry per character, set in O(1)."
+      }
+    ],
+    "explanation": "With a hash map instead of an array, O(m)."
+  },
+  {
+    "id": "pbm-035",
+    "subconcepts": [
+      "pattern-algo-comparison"
+    ],
+    "type": "complexity",
+    "difficulty": "exam_plus",
+    "stem": "Which comparison of string-search algorithms is correct?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "KMP: O(n + m) worst case, never moves back in the text; Boyer–Moore (bad character): O(n·m) worst case but often much faster in practice thanks to long jumps; naive: O(n·m)",
+        "correct": true
+      },
+      {
+        "text": "Boyer–Moore is always faster than KMP",
+        "misconception": "concept-confusion",
+        "whyWrong": "Its worst case is O(n·m); KMP guarantees linear time."
+      },
+      {
+        "text": "KMP compares right to left",
+        "misconception": "concept-confusion",
+        "whyWrong": "KMP compares left to right; Boyer–Moore compares right to left."
+      },
+      {
+        "text": "All three are O(n + m) in the worst case",
+        "misconception": "concept-confusion",
+        "whyWrong": "Only KMP (and Z) guarantee that here."
+      }
+    ],
+    "explanation": "Pick by guarantees versus typical speed."
+  },
+  {
+    "id": "pbm-036",
+    "subconcepts": [
+      "right-to-left-compare"
+    ],
+    "type": "concept",
+    "difficulty": "easy",
+    "stem": "Why does Boyer–Moore compare the pattern from RIGHT to left?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "A mismatch near the end of the window reveals a text character that can rule out many alignments at once, allowing long shifts",
+        "correct": true
+      },
+      {
+        "text": "To find the last occurrence of the pattern",
+        "misconception": "concept-confusion",
+        "whyWrong": "It still finds every occurrence, left to right."
+      },
+      {
+        "text": "Because left-to-right comparison is not allowed",
+        "misconception": "concept-confusion",
+        "whyWrong": "It is a design choice for bigger jumps."
+      },
+      {
+        "text": "It makes the comparisons symmetric to KMP",
+        "misconception": "concept-confusion",
+        "whyWrong": "The aim is skipping, not symmetry."
+      }
+    ],
+    "explanation": "The bad character decides how far to jump."
+  },
+  {
+    "id": "pbm-037",
+    "subconcepts": [
+      "bad-character-rule"
+    ],
+    "type": "concept",
+    "difficulty": "easy",
+    "stem": "A mismatch happens at pattern index j against a text character that does NOT occur in the pattern. How far can the pattern move?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "j + 1 positions: the pattern moves completely past that character (j − (−1))",
+        "correct": true
+      },
+      {
+        "text": "0 positions",
+        "misconception": "bm-absent-zero",
+        "whyWrong": "The shift is at least 1."
+      },
+      {
+        "text": "1 position",
+        "misconception": "bm-shift-one",
+        "whyWrong": "An absent character cannot be matched by any shorter shift."
+      },
+      {
+        "text": "m positions always",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "Only when the mismatch is at the last index j = m − 1."
+      }
+    ],
+    "explanation": "That is why absent characters give the best jumps."
+  },
+  {
+    "id": "pbm-038",
+    "subconcepts": [
+      "bad-character-rule"
+    ],
+    "type": "concept",
+    "difficulty": "hard",
+    "stem": "Why does the bad-character rule use the LAST occurrence of the character in the pattern, not the first?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "Aligning with the last occurrence gives the smallest shift that could still produce a match; using an earlier occurrence could jump over a real match",
+        "correct": true
+      },
+      {
+        "text": "The first occurrence would give too small a shift",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "It gives a LARGER shift, which may skip a match."
+      },
+      {
+        "text": "It does not matter which occurrence is used",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "Shifts differ and correctness depends on it."
+      },
+      {
+        "text": "Because the comparison is left to right",
+        "misconception": "concept-confusion",
+        "whyWrong": "It is right to left."
+      }
+    ],
+    "explanation": "Safety first: never skip a possible occurrence."
+  },
+  {
+    "id": "pbm-039",
+    "subconcepts": [
+      "bad-character-rule"
+    ],
+    "type": "concept",
+    "difficulty": "exam_plus",
+    "stem": "Why is the shift written max(1, j − last[c])?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "If c's last occurrence lies to the RIGHT of the mismatch (last[c] > j), j − last[c] is zero or negative, which would move the pattern backwards or not at all; the max forces progress",
+        "correct": true
+      },
+      {
+        "text": "Because last[c] is always smaller than j",
+        "misconception": "bm-mismatch-position",
+        "whyWrong": "c may occur later in the pattern than the mismatch."
+      },
+      {
+        "text": "To make the shift at least m",
+        "misconception": "bm-shift-misread",
+        "whyWrong": "The max is with 1, not m."
+      },
+      {
+        "text": "To handle absent characters",
+        "misconception": "bm-absent-zero",
+        "whyWrong": "Absent characters give last = −1 and a positive shift anyway."
+      }
+    ],
+    "explanation": "Real implementations add the good-suffix rule for better shifts."
+  },
+  {
+    "id": "pbm-040",
+    "subconcepts": [
+      "pattern-algo-comparison"
+    ],
+    "type": "concept",
+    "difficulty": "exam_plus",
+    "stem": "When is Boyer–Moore usually preferred over KMP?",
+    "verify": {
+      "kind": "theory"
+    },
+    "options": [
+      {
+        "text": "For long patterns over a large alphabet (such as ordinary text): mismatching characters are often absent from the pattern, so it skips large parts of the text",
+        "correct": true
+      },
+      {
+        "text": "For very small alphabets such as DNA or binary",
+        "misconception": "concept-confusion",
+        "whyWrong": "Characters repeat a lot, so jumps are short."
+      },
+      {
+        "text": "When a worst-case guarantee is required",
+        "misconception": "concept-confusion",
+        "whyWrong": "KMP guarantees O(n + m)."
+      },
+      {
+        "text": "When the pattern has length 1",
+        "misconception": "concept-confusion",
+        "whyWrong": "No jumping is possible; a plain scan is best."
+      }
+    ],
+    "explanation": "Text editors' find commands often use Boyer–Moore variants."
+  }
+]

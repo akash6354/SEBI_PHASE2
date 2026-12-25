@@ -1,0 +1,2639 @@
+[
+ {
+  "id": "dcl-041",
+  "subconcepts": [
+   "circular-traversal-stop",
+   "circular-last-to-head"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "Five people 1 … 5 stand in a circular singly linked list. Starting at 1, every SECOND person is removed (skip one, remove the next) until one remains. The program prints the removal order and the survivor. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class C:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def ring(vals):",
+     "    nodes = [C(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    nodes[-1].next = nodes[0]",
+     "    return nodes",
+     "",
+     "",
+     "nodes = ring([1, 2, 3, 4, 5])",
+     "prev, cur = nodes[-1], nodes[0]",
+     "out = []",
+     "while cur.next is not cur:",
+     "    prev, cur = cur, cur.next",
+     "    out.append(cur.v)",
+     "    prev.next = cur.next",
+     "    cur = cur.next",
+     "print(*out, '|', cur.v)"
+    ],
+    "lineTags": {
+     "20": "circular-last-to-head"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class C {",
+     "        int v;",
+     "        C next;",
+     "        C(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static C[] ring(int... vals) {",
+     "        C[] nodes = new C[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) nodes[i] = new C(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) nodes[i].next = nodes[i + 1];",
+     "        nodes[vals.length - 1].next = nodes[0];",
+     "        return nodes;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        C[] nodes = ring(1, 2, 3, 4, 5);",
+     "        C prev = nodes[4], cur = nodes[0];",
+     "        StringBuilder o = new StringBuilder();",
+     "        while (cur.next != cur) {",
+     "            prev = cur;",
+     "            cur = cur.next;",
+     "            o.append(cur.v).append(\" \");",
+     "            prev.next = cur.next;",
+     "            cur = cur.next;",
+     "        }",
+     "        System.out.println(o + \"| \" + cur.v);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "26": "circular-last-to-head"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <utility>",
+     "#include <vector>",
+     "",
+     "struct C { int v; C* next; };",
+     "std::deque<C> cpool;",
+     "",
+     "std::vector<C*> ring(const std::vector<int>& vals) {",
+     "    std::vector<C*> nodes;",
+     "    for (int v : vals) { cpool.push_back({v, nullptr}); nodes.push_back(&cpool.back()); }",
+     "    for (size_t i = 0; i + 1 < nodes.size(); i++) nodes[i]->next = nodes[i + 1];",
+     "    nodes.back()->next = nodes[0];",
+     "    return nodes;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<C*> nodes = ring({1, 2, 3, 4, 5});",
+     "    C* prev = nodes[4];",
+     "    C* cur = nodes[0];",
+     "    while (cur->next != cur) {",
+     "        prev = cur;",
+     "        cur = cur->next;",
+     "        std::cout << cur->v << \" \";",
+     "        prev->next = cur->next;",
+     "        cur = cur->next;",
+     "    }",
+     "    std::cout << \"| \" << cur->v << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "26": "circular-last-to-head"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 4 1 5 | 3",
+    "correct": true
+   },
+   {
+    "text": "2 4 1 3 | 5",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "After 4 is removed the count continues from 5: skip 5, remove 1; then skip 3, remove 5."
+   },
+   {
+    "text": "1 3 5 2 | 4",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "The first person is SKIPPED, then the next one is removed."
+   },
+   {
+    "text": "2 4 | 1",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "The circle wraps around: removals continue until one person is left."
+   }
+  ],
+  "explanation": "Josephus with k = 2 on 5 people: 2 4 1 5 removed, 3 survives."
+ },
+ {
+  "id": "dcl-042",
+  "subconcepts": [
+   "dll-prev-next-update"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "The doubly linked list 1 2 3 4 is printed forwards from the head and backwards from the tail. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.prev, self.next = v, None, None",
+     "",
+     "",
+     "def build(vals):",
+     "    head = tail = None",
+     "    for v in vals:",
+     "        n = N(v)",
+     "        if head is None:",
+     "            head = tail = n",
+     "        else:",
+     "            tail.next, n.prev, tail = n, tail, n",
+     "    return head, tail",
+     "",
+     "",
+     "def fwd(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(h.v)",
+     "        h = h.next",
+     "    return out",
+     "",
+     "",
+     "def bwd(t):",
+     "    out = []",
+     "    while t:",
+     "        out.append(t.v)",
+     "        t = t.prev",
+     "    return out",
+     "",
+     "",
+     "h, t = build([1, 2, 3, 4])",
+     "print(*fwd(h), '|', *bwd(t))"
+    ],
+    "lineTags": {
+     "13": "dll-prev-next-update"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N prev, next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N[] build(int... vals) {",
+     "        N head = null, tail = null;",
+     "        for (int v : vals) {",
+     "            N n = new N(v);",
+     "            if (head == null) { head = tail = n; }",
+     "            else { tail.next = n; n.prev = tail; tail = n; }",
+     "        }",
+     "        return new N[] {head, tail};",
+     "    }",
+     "",
+     "    static String fwd(N h) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; h != null; h = h.next) o.append(o.length() > 0 ? \" \" : \"\").append(h.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    static String bwd(N t) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; t != null; t = t.prev) o.append(o.length() > 0 ? \" \" : \"\").append(t.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ht = build(1, 2, 3, 4);",
+     "        System.out.println(fwd(ht[0]) + \" | \" + bwd(ht[1]));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "15": "dll-prev-next-update"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <utility>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* prev; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* mk(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+     "",
+     "std::pair<N*, N*> build(const std::vector<int>& vals) {",
+     "    N* head = nullptr;",
+     "    N* tail = nullptr;",
+     "    for (int v : vals) {",
+     "        N* n = mk(v);",
+     "        if (!head) { head = tail = n; }",
+     "        else { tail->next = n; n->prev = tail; tail = n; }",
+     "    }",
+     "    return {head, tail};",
+     "}",
+     "",
+     "std::string fwd(N* h) {",
+     "    std::string o;",
+     "    for (; h; h = h->next) o += (o.empty() ? \"\" : \" \") + std::to_string(h->v);",
+     "    return o;",
+     "}",
+     "",
+     "std::string bwd(N* t) {",
+     "    std::string o;",
+     "    for (; t; t = t->prev) o += (o.empty() ? \"\" : \" \") + std::to_string(t->v);",
+     "    return o;",
+     "}",
+     "",
+     "int main() {",
+     "    auto ht = build({1, 2, 3, 4});",
+     "    std::cout << fwd(ht.first) << \" | \" << bwd(ht.second) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "18": "dll-prev-next-update"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 3 4 | 4 3 2 1",
+    "correct": true
+   },
+   {
+    "text": "1 2 3 4 | 1 2 3 4",
+    "misconception": "dll-backward-same",
+    "whyWrong": "Following prev from the tail visits the nodes in REVERSE."
+   },
+   {
+    "text": "1 2 3 4 | 4",
+    "misconception": "dll-prev-missing",
+    "whyWrong": "Every new node gets its prev link, so the backward walk reaches the head."
+   },
+   {
+    "text": "4 3 2 1 | 1 2 3 4",
+    "misconception": "dll-backward-same",
+    "whyWrong": "next goes from head to tail."
+   }
+  ],
+  "explanation": "Forwards 1 2 3 4, backwards 4 3 2 1."
+ },
+ {
+  "id": "dcl-043",
+  "subconcepts": [
+   "dll-prev-next-update"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "Starting from the doubly linked list 2 3, the program adds 1 before the head, 4 after the tail, then inserts 9 after the node holding 2 (four link updates). It prints the list forwards and backwards. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.prev, self.next = v, None, None",
+     "",
+     "",
+     "def build(vals):",
+     "    head = tail = None",
+     "    for v in vals:",
+     "        n = N(v)",
+     "        if head is None:",
+     "            head = tail = n",
+     "        else:",
+     "            tail.next, n.prev, tail = n, tail, n",
+     "    return head, tail",
+     "",
+     "",
+     "def fwd(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(h.v)",
+     "        h = h.next",
+     "    return out",
+     "",
+     "",
+     "def bwd(t):",
+     "    out = []",
+     "    while t:",
+     "        out.append(t.v)",
+     "        t = t.prev",
+     "    return out",
+     "",
+     "",
+     "def insert_after(p, q):",
+     "    q.prev, q.next = p, p.next",
+     "    if p.next:",
+     "        p.next.prev = q",
+     "    p.next = q",
+     "",
+     "",
+     "h, t = build([2, 3])",
+     "n1 = N(1)",
+     "n1.next, h.prev, h = h, n1, n1",
+     "n4 = N(4)",
+     "t.next, n4.prev, t = n4, t, n4",
+     "insert_after(h.next, N(9))",
+     "print(*fwd(h), '|', *bwd(t))"
+    ],
+    "lineTags": {
+     "36": "dll-prev-next-update"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N prev, next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N[] build(int... vals) {",
+     "        N head = null, tail = null;",
+     "        for (int v : vals) {",
+     "            N n = new N(v);",
+     "            if (head == null) { head = tail = n; }",
+     "            else { tail.next = n; n.prev = tail; tail = n; }",
+     "        }",
+     "        return new N[] {head, tail};",
+     "    }",
+     "",
+     "    static String fwd(N h) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; h != null; h = h.next) o.append(o.length() > 0 ? \" \" : \"\").append(h.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    static String bwd(N t) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; t != null; t = t.prev) o.append(o.length() > 0 ? \" \" : \"\").append(t.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    static void insertAfter(N p, N q) {",
+     "        q.prev = p;",
+     "        q.next = p.next;",
+     "        if (p.next != null) p.next.prev = q;",
+     "        p.next = q;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ht = build(2, 3);",
+     "        N h = ht[0], t = ht[1];",
+     "        N n1 = new N(1);",
+     "        n1.next = h; h.prev = n1; h = n1;",
+     "        N n4 = new N(4);",
+     "        t.next = n4; n4.prev = t; t = n4;",
+     "        insertAfter(h.next, new N(9));",
+     "        System.out.println(fwd(h) + \" | \" + bwd(t));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "35": "dll-prev-next-update"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <utility>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* prev; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* mk(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+     "",
+     "std::pair<N*, N*> build(const std::vector<int>& vals) {",
+     "    N* head = nullptr;",
+     "    N* tail = nullptr;",
+     "    for (int v : vals) {",
+     "        N* n = mk(v);",
+     "        if (!head) { head = tail = n; }",
+     "        else { tail->next = n; n->prev = tail; tail = n; }",
+     "    }",
+     "    return {head, tail};",
+     "}",
+     "",
+     "std::string fwd(N* h) {",
+     "    std::string o;",
+     "    for (; h; h = h->next) o += (o.empty() ? \"\" : \" \") + std::to_string(h->v);",
+     "    return o;",
+     "}",
+     "",
+     "std::string bwd(N* t) {",
+     "    std::string o;",
+     "    for (; t; t = t->prev) o += (o.empty() ? \"\" : \" \") + std::to_string(t->v);",
+     "    return o;",
+     "}",
+     "",
+     "void insertAfter(N* p, N* q) {",
+     "    q->prev = p;",
+     "    q->next = p->next;",
+     "    if (p->next) p->next->prev = q;",
+     "    p->next = q;",
+     "}",
+     "",
+     "int main() {",
+     "    auto ht = build({2, 3});",
+     "    N* h = ht.first;",
+     "    N* t = ht.second;",
+     "    N* n1 = mk(1);",
+     "    n1->next = h; h->prev = n1; h = n1;",
+     "    N* n4 = mk(4);",
+     "    t->next = n4; n4->prev = t; t = n4;",
+     "    insertAfter(h->next, mk(9));",
+     "    std::cout << fwd(h) << \" | \" << bwd(t) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "38": "dll-prev-next-update"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 9 3 4 | 4 3 9 2 1",
+    "correct": true
+   },
+   {
+    "text": "1 2 9 3 4 | 4 3 2 1",
+    "misconception": "dll-prev-missing",
+    "whyWrong": "3's prev is updated to 9, so the backward walk visits 9."
+   },
+   {
+    "text": "1 9 2 3 4 | 4 3 2 9 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "9 goes AFTER 2, the second node."
+   },
+   {
+    "text": "2 9 3 4 | 4 3 9 2",
+    "misconception": "concept-confusion",
+    "whyWrong": "The new head 1 is printed too."
+   }
+  ],
+  "explanation": "Both directions see the new nodes: 1 2 9 3 4 | 4 3 9 2 1."
+ },
+ {
+  "id": "dcl-044",
+  "subconcepts": [
+   "dll-delete"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "Deleting the middle node 3 of the doubly linked list 1 … 5 should print 1 2 4 5 | 5 4 2 1, but prints 1 2 4 5 | 5 4 3 2 1. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.prev, self.next = v, None, None",
+     "",
+     "",
+     "def build(vals):",
+     "    head = tail = None",
+     "    for v in vals:",
+     "        n = N(v)",
+     "        if head is None:",
+     "            head = tail = n",
+     "        else:",
+     "            tail.next, n.prev, tail = n, tail, n",
+     "    return head, tail",
+     "",
+     "",
+     "def fwd(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(h.v)",
+     "        h = h.next",
+     "    return out",
+     "",
+     "",
+     "def bwd(t):",
+     "    out = []",
+     "    while t:",
+     "        out.append(t.v)",
+     "        t = t.prev",
+     "    return out",
+     "",
+     "",
+     "def delete(p):",
+     "    p.prev.next = p.next",
+     "    p.next.prev = p",
+     "",
+     "",
+     "h, t = build([1, 2, 3, 4, 5])",
+     "delete(h.next.next)",
+     "print(*fwd(h), '|', *bwd(t))"
+    ],
+    "lineTags": {
+     "34": "dll-delete"
+    },
+    "bugLine": 35
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N prev, next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N[] build(int... vals) {",
+     "        N head = null, tail = null;",
+     "        for (int v : vals) {",
+     "            N n = new N(v);",
+     "            if (head == null) { head = tail = n; }",
+     "            else { tail.next = n; n.prev = tail; tail = n; }",
+     "        }",
+     "        return new N[] {head, tail};",
+     "    }",
+     "",
+     "    static String fwd(N h) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; h != null; h = h.next) o.append(o.length() > 0 ? \" \" : \"\").append(h.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    static String bwd(N t) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; t != null; t = t.prev) o.append(o.length() > 0 ? \" \" : \"\").append(t.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    static void delete(N p) {",
+     "        p.prev.next = p.next;",
+     "        p.next.prev = p;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ht = build(1, 2, 3, 4, 5);",
+     "        delete(ht[0].next.next);",
+     "        System.out.println(fwd(ht[0]) + \" | \" + bwd(ht[1]));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "33": "dll-delete"
+    },
+    "bugLine": 34
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <utility>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* prev; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* mk(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+     "",
+     "std::pair<N*, N*> build(const std::vector<int>& vals) {",
+     "    N* head = nullptr;",
+     "    N* tail = nullptr;",
+     "    for (int v : vals) {",
+     "        N* n = mk(v);",
+     "        if (!head) { head = tail = n; }",
+     "        else { tail->next = n; n->prev = tail; tail = n; }",
+     "    }",
+     "    return {head, tail};",
+     "}",
+     "",
+     "std::string fwd(N* h) {",
+     "    std::string o;",
+     "    for (; h; h = h->next) o += (o.empty() ? \"\" : \" \") + std::to_string(h->v);",
+     "    return o;",
+     "}",
+     "",
+     "std::string bwd(N* t) {",
+     "    std::string o;",
+     "    for (; t; t = t->prev) o += (o.empty() ? \"\" : \" \") + std::to_string(t->v);",
+     "    return o;",
+     "}",
+     "",
+     "void del(N* p) {",
+     "    p->prev->next = p->next;",
+     "    p->next->prev = p;",
+     "}",
+     "",
+     "int main() {",
+     "    auto ht = build({1, 2, 3, 4, 5});",
+     "    del(ht.first->next->next);",
+     "    std::cout << fwd(ht.first) << \" | \" << bwd(ht.second) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "36": "dll-delete"
+    },
+    "bugLine": 37
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 2 4 5 | 5 4 2 1",
+   "fixed": {
+    "python": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.prev, self.next = v, None, None",
+     "",
+     "",
+     "def build(vals):",
+     "    head = tail = None",
+     "    for v in vals:",
+     "        n = N(v)",
+     "        if head is None:",
+     "            head = tail = n",
+     "        else:",
+     "            tail.next, n.prev, tail = n, tail, n",
+     "    return head, tail",
+     "",
+     "",
+     "def fwd(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(h.v)",
+     "        h = h.next",
+     "    return out",
+     "",
+     "",
+     "def bwd(t):",
+     "    out = []",
+     "    while t:",
+     "        out.append(t.v)",
+     "        t = t.prev",
+     "    return out",
+     "",
+     "",
+     "def delete(p):",
+     "    p.prev.next = p.next",
+     "    p.next.prev = p.prev",
+     "",
+     "",
+     "h, t = build([1, 2, 3, 4, 5])",
+     "delete(h.next.next)",
+     "print(*fwd(h), '|', *bwd(t))"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N prev, next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N[] build(int... vals) {",
+     "        N head = null, tail = null;",
+     "        for (int v : vals) {",
+     "            N n = new N(v);",
+     "            if (head == null) { head = tail = n; }",
+     "            else { tail.next = n; n.prev = tail; tail = n; }",
+     "        }",
+     "        return new N[] {head, tail};",
+     "    }",
+     "",
+     "    static String fwd(N h) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; h != null; h = h.next) o.append(o.length() > 0 ? \" \" : \"\").append(h.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    static String bwd(N t) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; t != null; t = t.prev) o.append(o.length() > 0 ? \" \" : \"\").append(t.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    static void delete(N p) {",
+     "        p.prev.next = p.next;",
+     "        p.next.prev = p.prev;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ht = build(1, 2, 3, 4, 5);",
+     "        delete(ht[0].next.next);",
+     "        System.out.println(fwd(ht[0]) + \" | \" + bwd(ht[1]));",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <utility>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* prev; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* mk(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+     "",
+     "std::pair<N*, N*> build(const std::vector<int>& vals) {",
+     "    N* head = nullptr;",
+     "    N* tail = nullptr;",
+     "    for (int v : vals) {",
+     "        N* n = mk(v);",
+     "        if (!head) { head = tail = n; }",
+     "        else { tail->next = n; n->prev = tail; tail = n; }",
+     "    }",
+     "    return {head, tail};",
+     "}",
+     "",
+     "std::string fwd(N* h) {",
+     "    std::string o;",
+     "    for (; h; h = h->next) o += (o.empty() ? \"\" : \" \") + std::to_string(h->v);",
+     "    return o;",
+     "}",
+     "",
+     "std::string bwd(N* t) {",
+     "    std::string o;",
+     "    for (; t; t = t->prev) o += (o.empty() ? \"\" : \" \") + std::to_string(t->v);",
+     "    return o;",
+     "}",
+     "",
+     "void del(N* p) {",
+     "    p->prev->next = p->next;",
+     "    p->next->prev = p->prev;",
+     "}",
+     "",
+     "int main() {",
+     "    auto ht = build({1, 2, 3, 4, 5});",
+     "    del(ht.first->next->next);",
+     "    std::cout << fwd(ht.first) << \" | \" << bwd(ht.second) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The successor's prev is set to the deleted node p instead of p.prev, so walking backwards still reaches the removed node",
+    "correct": true
+   },
+   {
+    "text": "p.prev.next must be p.prev",
+    "misconception": "dll-prev-missing",
+    "whyWrong": "That line is right: the forward walk already skips 3."
+   },
+   {
+    "text": "Deleting in a doubly linked list needs only one update",
+    "misconception": "dll-prev-missing",
+    "whyWrong": "Both neighbours' links must change."
+   },
+   {
+    "text": "The tail must be moved",
+    "misconception": "concept-confusion",
+    "whyWrong": "The tail is 5, which is not deleted."
+   }
+  ],
+  "explanation": "Unlinking fixes p.prev.next AND p.next.prev."
+ },
+ {
+  "id": "dcl-045",
+  "subconcepts": [
+   "circular-traversal-stop"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Walking the circular list 1 2 3 4 once from the head should print 1 2 3 4, but the program prints 1 2 3. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class C:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def ring(vals):",
+     "    nodes = [C(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    nodes[-1].next = nodes[0]",
+     "    return nodes",
+     "",
+     "",
+     "def walk(head):",
+     "    out, cur = [], head",
+     "    while True:",
+     "        out.append(cur.v)",
+     "        if cur.next.next is head:",
+     "            break",
+     "        cur = cur.next",
+     "    return out",
+     "",
+     "",
+     "print(*walk(ring([1, 2, 3, 4])[0]))"
+    ],
+    "lineTags": {
+     "10": "circular-last-to-head"
+    },
+    "bugLine": 18
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class C {",
+     "        int v;",
+     "        C next;",
+     "        C(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static C[] ring(int... vals) {",
+     "        C[] nodes = new C[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) nodes[i] = new C(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) nodes[i].next = nodes[i + 1];",
+     "        nodes[vals.length - 1].next = nodes[0];",
+     "        return nodes;",
+     "    }",
+     "",
+     "    static String walk(C head) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        C cur = head;",
+     "        while (true) {",
+     "            o.append(o.length() > 0 ? \" \" : \"\").append(cur.v);",
+     "            if (cur.next.next == head) break;",
+     "            cur = cur.next;",
+     "        }",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        C[] nodes = ring(1, 2, 3, 4);",
+     "        System.out.println(walk(nodes[0]));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "14": "circular-last-to-head"
+    },
+    "bugLine": 23
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <utility>",
+     "#include <vector>",
+     "",
+     "struct C { int v; C* next; };",
+     "std::deque<C> cpool;",
+     "",
+     "std::vector<C*> ring(const std::vector<int>& vals) {",
+     "    std::vector<C*> nodes;",
+     "    for (int v : vals) { cpool.push_back({v, nullptr}); nodes.push_back(&cpool.back()); }",
+     "    for (size_t i = 0; i + 1 < nodes.size(); i++) nodes[i]->next = nodes[i + 1];",
+     "    nodes.back()->next = nodes[0];",
+     "    return nodes;",
+     "}",
+     "",
+     "std::string walk(C* head) {",
+     "    std::string o;",
+     "    C* cur = head;",
+     "    while (true) {",
+     "        o += (o.empty() ? \"\" : \" \") + std::to_string(cur->v);",
+     "        if (cur->next->next == head) break;",
+     "        cur = cur->next;",
+     "    }",
+     "    return o;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<C*> nodes = ring({1, 2, 3, 4});",
+     "    std::cout << walk(nodes[0]) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "14": "circular-last-to-head"
+    },
+    "bugLine": 23
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "1 2 3 4",
+   "fixed": {
+    "python": [
+     "class C:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def ring(vals):",
+     "    nodes = [C(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    nodes[-1].next = nodes[0]",
+     "    return nodes",
+     "",
+     "",
+     "def walk(head):",
+     "    out, cur = [], head",
+     "    while True:",
+     "        out.append(cur.v)",
+     "        if cur.next is head:",
+     "            break",
+     "        cur = cur.next",
+     "    return out",
+     "",
+     "",
+     "print(*walk(ring([1, 2, 3, 4])[0]))"
+    ],
+    "java": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class C {",
+     "        int v;",
+     "        C next;",
+     "        C(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static C[] ring(int... vals) {",
+     "        C[] nodes = new C[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) nodes[i] = new C(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) nodes[i].next = nodes[i + 1];",
+     "        nodes[vals.length - 1].next = nodes[0];",
+     "        return nodes;",
+     "    }",
+     "",
+     "    static String walk(C head) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        C cur = head;",
+     "        while (true) {",
+     "            o.append(o.length() > 0 ? \" \" : \"\").append(cur.v);",
+     "            if (cur.next == head) break;",
+     "            cur = cur.next;",
+     "        }",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        C[] nodes = ring(1, 2, 3, 4);",
+     "        System.out.println(walk(nodes[0]));",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <utility>",
+     "#include <vector>",
+     "",
+     "struct C { int v; C* next; };",
+     "std::deque<C> cpool;",
+     "",
+     "std::vector<C*> ring(const std::vector<int>& vals) {",
+     "    std::vector<C*> nodes;",
+     "    for (int v : vals) { cpool.push_back({v, nullptr}); nodes.push_back(&cpool.back()); }",
+     "    for (size_t i = 0; i + 1 < nodes.size(); i++) nodes[i]->next = nodes[i + 1];",
+     "    nodes.back()->next = nodes[0];",
+     "    return nodes;",
+     "}",
+     "",
+     "std::string walk(C* head) {",
+     "    std::string o;",
+     "    C* cur = head;",
+     "    while (true) {",
+     "        o += (o.empty() ? \"\" : \" \") + std::to_string(cur->v);",
+     "        if (cur->next == head) break;",
+     "        cur = cur->next;",
+     "    }",
+     "    return o;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<C*> nodes = ring({1, 2, 3, 4});",
+     "    std::cout << walk(nodes[0]) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "The walk stops one node early: it must stop when the NEXT node is the head (after printing the last node), not when the node after next is the head",
+    "correct": true
+   },
+   {
+    "text": "The walk must stop when cur.next is None",
+    "misconception": "circular-stop-null",
+    "whyWrong": "A circular list has no None link; that loop would never end."
+   },
+   {
+    "text": "The ring is not closed",
+    "misconception": "concept-confusion",
+    "whyWrong": "The last node does point back to the head."
+   },
+   {
+    "text": "The head must be printed again at the end",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "One pass prints each node exactly once."
+   }
+  ],
+  "explanation": "Stop when the walk is about to return to the start."
+ },
+ {
+  "id": "dcl-046",
+  "subconcepts": [
+   "circular-last-to-head"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which statement closes the ring, so that walking 7 steps from 1 prints 1 2 3 1 2 3 1?",
+  "variants": {
+   "python": {
+    "code": [
+     "class C:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def ring(vals):",
+     "    nodes = [C(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    /*__BLANK__*/",
+     "    return nodes",
+     "",
+     "",
+     "nodes = ring([1, 2, 3])",
+     "cur, out = nodes[0], []",
+     "for _ in range(7):",
+     "    out.append(cur.v)",
+     "    cur = cur.next",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "9": "circular-last-to-head"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class C {",
+     "        int v;",
+     "        C next;",
+     "        C(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static C[] ring(int... vals) {",
+     "        C[] nodes = new C[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) nodes[i] = new C(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) nodes[i].next = nodes[i + 1];",
+     "        /*__BLANK__*/",
+     "        return nodes;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        C[] nodes = ring(1, 2, 3);",
+     "        C cur = nodes[0];",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int i = 0; i < 7; i++) { o.append(o.length() > 0 ? \" \" : \"\").append(cur.v); cur = cur.next; }",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "13": "circular-last-to-head"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 2 3 1 2 3 1"
+  },
+  "options": [
+   {
+    "text": "the last node points to the first",
+    "correct": true,
+    "code": {
+     "python": "nodes[-1].next = nodes[0]",
+     "java": "nodes[vals.length - 1].next = nodes[0];"
+    }
+   },
+   {
+    "text": "the last node points to nothing",
+    "misconception": "circular-stop-null",
+    "whyWrong": "That is an ordinary list; the walk would fall off the end.",
+    "code": {
+     "python": "nodes[-1].next = None",
+     "java": "nodes[vals.length - 1].next = null;"
+    }
+   },
+   {
+    "text": "the last node points to itself",
+    "misconception": "concept-confusion",
+    "whyWrong": "The walk would stay on 3 forever.",
+    "code": {
+     "python": "nodes[-1].next = nodes[-1]",
+     "java": "nodes[vals.length - 1].next = nodes[vals.length - 1];"
+    }
+   },
+   {
+    "text": "the last node points to the second",
+    "misconception": "concept-confusion",
+    "whyWrong": "The ring would skip 1 after the first lap.",
+    "code": {
+     "python": "nodes[-1].next = nodes[1]",
+     "java": "nodes[vals.length - 1].next = nodes[1];"
+    }
+   }
+  ],
+  "explanation": "Circular: tail.next = head."
+ },
+ {
+  "id": "dcl-047",
+  "subconcepts": [
+   "dll-prev-next-update"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Inserting q after p in a doubly linked list. Which update is missing, so that inserting 7 after the head of 1 2 3 prints 1 7 2 3 | 3 2 7 1?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.prev, self.next = v, None, None",
+     "",
+     "",
+     "def build(vals):",
+     "    head = tail = None",
+     "    for v in vals:",
+     "        n = N(v)",
+     "        if head is None:",
+     "            head = tail = n",
+     "        else:",
+     "            tail.next, n.prev, tail = n, tail, n",
+     "    return head, tail",
+     "",
+     "",
+     "def fwd(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(h.v)",
+     "        h = h.next",
+     "    return out",
+     "",
+     "",
+     "def bwd(t):",
+     "    out = []",
+     "    while t:",
+     "        out.append(t.v)",
+     "        t = t.prev",
+     "    return out",
+     "",
+     "",
+     "def insert_after(p, q):",
+     "    q.prev, q.next = p, p.next",
+     "    if p.next:",
+     "        /*__BLANK__*/",
+     "    p.next = q",
+     "",
+     "",
+     "h, t = build([1, 2, 3])",
+     "insert_after(h, N(7))",
+     "print(*fwd(h), '|', *bwd(t))"
+    ],
+    "lineTags": {
+     "37": "dll-prev-next-update"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N prev, next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N[] build(int... vals) {",
+     "        N head = null, tail = null;",
+     "        for (int v : vals) {",
+     "            N n = new N(v);",
+     "            if (head == null) { head = tail = n; }",
+     "            else { tail.next = n; n.prev = tail; tail = n; }",
+     "        }",
+     "        return new N[] {head, tail};",
+     "    }",
+     "",
+     "    static String fwd(N h) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; h != null; h = h.next) o.append(o.length() > 0 ? \" \" : \"\").append(h.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    static String bwd(N t) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; t != null; t = t.prev) o.append(o.length() > 0 ? \" \" : \"\").append(t.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    static void insertAfter(N p, N q) {",
+     "        q.prev = p;",
+     "        q.next = p.next;",
+     "        if (p.next != null) /*__BLANK__*/",
+     "        p.next = q;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ht = build(1, 2, 3);",
+     "        insertAfter(ht[0], new N(7));",
+     "        System.out.println(fwd(ht[0]) + \" | \" + bwd(ht[1]));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "36": "dll-prev-next-update"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "1 7 2 3 | 3 2 7 1"
+  },
+  "options": [
+   {
+    "text": "the old successor's prev points to q",
+    "correct": true,
+    "code": {
+     "python": "p.next.prev = q",
+     "java": "p.next.prev = q;"
+    }
+   },
+   {
+    "text": "nothing",
+    "misconception": "dll-prev-missing",
+    "whyWrong": "2 would still point back to 1, so the backward walk skips 7.",
+    "code": {
+     "python": "pass",
+     "java": ";"
+    }
+   },
+   {
+    "text": "p's prev points to q",
+    "misconception": "dll-prev-missing",
+    "whyWrong": "p comes BEFORE q, so p.prev is unchanged.",
+    "code": {
+     "python": "p.prev = q",
+     "java": "p.prev = q;"
+    }
+   },
+   {
+    "text": "the old successor's prev points to p",
+    "misconception": "dll-prev-missing",
+    "whyWrong": "It must point to the new node q.",
+    "code": {
+     "python": "p.next.prev = p",
+     "java": "p.next.prev = p;"
+    }
+   }
+  ],
+  "explanation": "Four links change: q.prev, q.next, p.next and the old successor's prev."
+ },
+ {
+  "id": "dcl-048",
+  "subconcepts": [
+   "dll-delete",
+   "circular-traversal-stop"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "Circular doubly linked list 1 2 3 4; remove deletes node p and returns the head. The HEAD itself is removed. Which statement makes the program print 2 3 4 | 4?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.prev, self.next = v, None, None",
+     "",
+     "",
+     "def ring(vals):",
+     "    ns = [N(v) for v in vals]",
+     "    for i, n in enumerate(ns):",
+     "        n.next = ns[(i + 1) % len(ns)]",
+     "        n.prev = ns[i - 1]",
+     "    return ns",
+     "",
+     "",
+     "def remove(head, p):",
+     "    p.prev.next = p.next",
+     "    p.next.prev = p.prev",
+     "    if p is head:",
+     "        /*__BLANK__*/",
+     "    return head",
+     "",
+     "",
+     "def walk(head):",
+     "    out, cur = [head.v], head.next",
+     "    while cur is not head:",
+     "        out.append(cur.v)",
+     "        cur = cur.next",
+     "    return out",
+     "",
+     "",
+     "ns = ring([1, 2, 3, 4])",
+     "head = remove(ns[0], ns[0])",
+     "print(*walk(head), '|', head.prev.v)"
+    ],
+    "lineTags": {
+     "16": "dll-delete"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N prev, next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N[] ring(int... vals) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i < vals.length; i++) { ns[i].next = ns[(i + 1) % vals.length]; ns[i].prev = ns[(i + vals.length - 1) % vals.length]; }",
+     "        return ns;",
+     "    }",
+     "",
+     "    static N remove(N head, N p) {",
+     "        p.prev.next = p.next;",
+     "        p.next.prev = p.prev;",
+     "        if (p == head) /*__BLANK__*/",
+     "        return head;",
+     "    }",
+     "",
+     "    static String walk(N head) {",
+     "        StringBuilder o = new StringBuilder(String.valueOf(head.v));",
+     "        for (N cur = head.next; cur != head; cur = cur.next) o.append(\" \").append(cur.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ns = ring(1, 2, 3, 4);",
+     "        N head = remove(ns[0], ns[0]);",
+     "        System.out.println(walk(head) + \" | \" + head.prev.v);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "19": "dll-delete"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "2 3 4 | 4"
+  },
+  "options": [
+   {
+    "text": "the head moves to p's successor",
+    "correct": true,
+    "code": {
+     "python": "head = p.next",
+     "java": "head = p.next;"
+    }
+   },
+   {
+    "text": "the head moves to p's predecessor",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "The walk would start at 4: 4 2 3.",
+    "code": {
+     "python": "head = p.prev",
+     "java": "head = p.prev;"
+    }
+   },
+   {
+    "text": "the head moves two steps on",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "That starts the walk at 3.",
+    "code": {
+     "python": "head = p.next.next",
+     "java": "head = p.next.next;"
+    }
+   },
+   {
+    "text": "the head moves to the last node's successor",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "p.prev.next is already 2, so this gives 3.",
+    "code": {
+     "python": "head = p.prev.next.next",
+     "java": "head = p.prev.next.next;"
+    }
+   }
+  ],
+  "explanation": "If the head goes, its successor becomes the new head."
+ },
+ {
+  "id": "dcl-049",
+  "subconcepts": [
+   "dll-prev-next-update"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: build makes a doubly linked list, bwd walks prev links from the tail. What does f(vals) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(vals):",
+     "    h, t = build(vals)",
+     "    return bwd(t)"
+    ],
+    "lineTags": {
+     "3": "dll-prev-next-update"
+    },
+    "verifyCode": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.prev, self.next = v, None, None",
+     "",
+     "",
+     "def build(vals):",
+     "    head = tail = None",
+     "    for v in vals:",
+     "        n = N(v)",
+     "        if head is None:",
+     "            head = tail = n",
+     "        else:",
+     "            tail.next, n.prev, tail = n, tail, n",
+     "    return head, tail",
+     "",
+     "",
+     "def fwd(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(h.v)",
+     "        h = h.next",
+     "    return out",
+     "",
+     "",
+     "def bwd(t):",
+     "    out = []",
+     "    while t:",
+     "        out.append(t.v)",
+     "        t = t.prev",
+     "    return out",
+     "",
+     "",
+     "def f(vals):",
+     "    h, t = build(vals)",
+     "    return bwd(t)",
+     "",
+     "",
+     "for v in [[1, 2, 3], [5], [4, 9, 9, 1], [7, 3]]:",
+     "    print(f(v))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "vals reversed",
+    "correct": true,
+    "code": {
+     "python": [
+      "for v in [[1, 2, 3], [5], [4, 9, 9, 1], [7, 3]]:",
+      "    print(v[::-1])"
+     ]
+    }
+   },
+   {
+    "text": "vals unchanged",
+    "misconception": "dll-backward-same",
+    "whyWrong": "prev links run from the tail back to the head.",
+    "code": {
+     "python": [
+      "for v in [[1, 2, 3], [5], [4, 9, 9, 1], [7, 3]]:",
+      "    print(list(v))"
+     ]
+    }
+   },
+   {
+    "text": "vals sorted descending",
+    "misconception": "concept-confusion",
+    "whyWrong": "Order follows the links, not the values.",
+    "code": {
+     "python": [
+      "for v in [[1, 2, 3], [5], [4, 9, 9, 1], [7, 3]]:",
+      "    print(sorted(v, reverse=True))"
+     ]
+    }
+   },
+   {
+    "text": "Only the last value",
+    "misconception": "dll-prev-missing",
+    "whyWrong": "Every node has its prev set, so the walk continues.",
+    "code": {
+     "python": [
+      "for v in [[1, 2, 3], [5], [4, 9, 9, 1], [7, 3]]:",
+      "    print(v[-1:])"
+     ]
+    }
+   }
+  ],
+  "explanation": "A backward walk lists the values in reverse."
+ },
+ {
+  "id": "dcl-050",
+  "subconcepts": [
+   "circular-traversal-stop"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: n people stand in a circle; counting starts at person 1 and every k-th person leaves. What does f(n, k) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(n, k):",
+     "    people = list(range(1, n + 1))",
+     "    i = 0",
+     "    while len(people) > 1:",
+     "        i = (i + k - 1) % len(people)",
+     "        people.pop(i)",
+     "    return people[0]"
+    ],
+    "lineTags": {
+     "5": "circular-traversal-stop"
+    },
+    "verifyCode": [
+     "def f(n, k):",
+     "    people = list(range(1, n + 1))",
+     "    i = 0",
+     "    while len(people) > 1:",
+     "        i = (i + k - 1) % len(people)",
+     "        people.pop(i)",
+     "    return people[0]",
+     "",
+     "",
+     "for n, k in [(5, 2), (6, 3), (7, 1), (1, 4), (10, 2)]:",
+     "    print(f(n, k))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The survivor of the Josephus process",
+    "correct": true,
+    "code": {
+     "python": [
+      "def J(n, k):",
+      "    return 0 if n == 1 else (J(n - 1, k) + k) % n",
+      "",
+      "",
+      "for n, k in [(5, 2), (6, 3), (7, 1), (1, 4), (10, 2)]:",
+      "    print(J(n, k) + 1)"
+     ]
+    }
+   },
+   {
+    "text": "The first person to leave",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "The loop runs until ONE person remains.",
+    "code": {
+     "python": [
+      "for n, k in [(5, 2), (6, 3), (7, 1), (1, 4), (10, 2)]:",
+      "    print((k - 1) % n + 1)"
+     ]
+    }
+   },
+   {
+    "text": "n",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "Removals wrap around the circle.",
+    "code": {
+     "python": [
+      "for n, k in [(5, 2), (6, 3), (7, 1), (1, 4), (10, 2)]:",
+      "    print(n)"
+     ]
+    }
+   },
+   {
+    "text": "k",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "The survivor depends on n too.",
+    "code": {
+     "python": [
+      "for n, k in [(5, 2), (6, 3), (7, 1), (1, 4), (10, 2)]:",
+      "    print(k)"
+     ]
+    }
+   }
+  ],
+  "explanation": "The modulo makes the list behave like a circle."
+ },
+ {
+  "id": "dcl-051",
+  "subconcepts": [
+   "circular-traversal-stop",
+   "circular-last-to-head"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: ring builds a circular singly linked list. What does f(vals, s) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(vals, s):",
+     "    nodes = ring(vals)",
+     "    out, cur = [], nodes[s]",
+     "    while True:",
+     "        out.append(cur.v)",
+     "        cur = cur.next",
+     "        if cur is nodes[s]:",
+     "            break",
+     "    return out"
+    ],
+    "lineTags": {
+     "7": "circular-traversal-stop"
+    },
+    "verifyCode": [
+     "class C:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def ring(vals):",
+     "    nodes = [C(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    nodes[-1].next = nodes[0]",
+     "    return nodes",
+     "",
+     "",
+     "def f(vals, s):",
+     "    nodes = ring(vals)",
+     "    out, cur = [], nodes[s]",
+     "    while True:",
+     "        out.append(cur.v)",
+     "        cur = cur.next",
+     "        if cur is nodes[s]:",
+     "            break",
+     "    return out",
+     "",
+     "",
+     "for v, s in [([1, 2, 3, 4], 2), ([5, 6, 7], 0), ([8, 9], 1), ([3, 1, 2], 2)]:",
+     "    print(f(v, s))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "vals rotated so that it starts at index s",
+    "correct": true,
+    "code": {
+     "python": [
+      "for v, s in [([1, 2, 3, 4], 2), ([5, 6, 7], 0), ([8, 9], 1), ([3, 1, 2], 2)]:",
+      "    print(v[s:] + v[:s])"
+     ]
+    }
+   },
+   {
+    "text": "vals from index s to the end only",
+    "misconception": "circular-stop-null",
+    "whyWrong": "The ring wraps around to the front.",
+    "code": {
+     "python": [
+      "for v, s in [([1, 2, 3, 4], 2), ([5, 6, 7], 0), ([8, 9], 1), ([3, 1, 2], 2)]:",
+      "    print(v[s:])"
+     ]
+    }
+   },
+   {
+    "text": "vals unchanged",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "The walk starts at node s.",
+    "code": {
+     "python": [
+      "for v, s in [([1, 2, 3, 4], 2), ([5, 6, 7], 0), ([8, 9], 1), ([3, 1, 2], 2)]:",
+      "    print(list(v))"
+     ]
+    }
+   },
+   {
+    "text": "vals reversed",
+    "misconception": "dll-backward-same",
+    "whyWrong": "next links go forwards.",
+    "code": {
+     "python": [
+      "for v, s in [([1, 2, 3, 4], 2), ([5, 6, 7], 0), ([8, 9], 1), ([3, 1, 2], 2)]:",
+      "    print(v[::-1])"
+     ]
+    }
+   }
+  ],
+  "explanation": "One full lap from any start node."
+ },
+ {
+  "id": "dcl-052",
+  "subconcepts": [
+   "dll-delete"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: f deletes every node with an even value from a doubly linked list (fixing head and tail), then walks backwards from the tail. What does f(vals) return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(vals):",
+     "    h, t = build(vals)",
+     "    cur = h",
+     "    while cur:",
+     "        nxt = cur.next",
+     "        if cur.v % 2 == 0:",
+     "            if cur.prev:",
+     "                cur.prev.next = cur.next",
+     "            else:",
+     "                h = cur.next",
+     "            if cur.next:",
+     "                cur.next.prev = cur.prev",
+     "            else:",
+     "                t = cur.prev",
+     "        cur = nxt",
+     "    return bwd(t)"
+    ],
+    "lineTags": {
+     "12": "dll-delete"
+    },
+    "verifyCode": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.prev, self.next = v, None, None",
+     "",
+     "",
+     "def build(vals):",
+     "    head = tail = None",
+     "    for v in vals:",
+     "        n = N(v)",
+     "        if head is None:",
+     "            head = tail = n",
+     "        else:",
+     "            tail.next, n.prev, tail = n, tail, n",
+     "    return head, tail",
+     "",
+     "",
+     "def fwd(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(h.v)",
+     "        h = h.next",
+     "    return out",
+     "",
+     "",
+     "def bwd(t):",
+     "    out = []",
+     "    while t:",
+     "        out.append(t.v)",
+     "        t = t.prev",
+     "    return out",
+     "",
+     "",
+     "def f(vals):",
+     "    h, t = build(vals)",
+     "    cur = h",
+     "    while cur:",
+     "        nxt = cur.next",
+     "        if cur.v % 2 == 0:",
+     "            if cur.prev:",
+     "                cur.prev.next = cur.next",
+     "            else:",
+     "                h = cur.next",
+     "            if cur.next:",
+     "                cur.next.prev = cur.prev",
+     "            else:",
+     "                t = cur.prev",
+     "        cur = nxt",
+     "    return bwd(t)",
+     "",
+     "",
+     "for v in [[1, 2, 3, 4, 5], [2, 4], [7], [6, 1, 8, 3]]:",
+     "    print(f(v))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The odd values, in reverse order",
+    "correct": true,
+    "code": {
+     "python": [
+      "for v in [[1, 2, 3, 4, 5], [2, 4], [7], [6, 1, 8, 3]]:",
+      "    print([x for x in v if x % 2][::-1])"
+     ]
+    }
+   },
+   {
+    "text": "All values in reverse order",
+    "misconception": "dll-prev-missing",
+    "whyWrong": "The prev links are fixed too, so deleted nodes are skipped backwards.",
+    "code": {
+     "python": [
+      "for v in [[1, 2, 3, 4, 5], [2, 4], [7], [6, 1, 8, 3]]:",
+      "    print(v[::-1])"
+     ]
+    }
+   },
+   {
+    "text": "The odd values in their original order",
+    "misconception": "dll-backward-same",
+    "whyWrong": "The walk goes backwards from the tail.",
+    "code": {
+     "python": [
+      "for v in [[1, 2, 3, 4, 5], [2, 4], [7], [6, 1, 8, 3]]:",
+      "    print([x for x in v if x % 2])"
+     ]
+    }
+   },
+   {
+    "text": "The even values, in reverse order",
+    "misconception": "concept-confusion",
+    "whyWrong": "Even nodes are the ones removed.",
+    "code": {
+     "python": [
+      "for v in [[1, 2, 3, 4, 5], [2, 4], [7], [6, 1, 8, 3]]:",
+      "    print([x for x in v if x % 2 == 0][::-1])"
+     ]
+    }
+   }
+  ],
+  "explanation": "Both links and the head/tail are maintained."
+ },
+ {
+  "id": "dcl-053",
+  "subconcepts": [
+   "circular-traversal-stop"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "The circular list 1 2 3 4 is walked once starting at the node holding 3, stopping when the walk returns to it. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class C:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def ring(vals):",
+     "    nodes = [C(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    nodes[-1].next = nodes[0]",
+     "    return nodes",
+     "",
+     "",
+     "nodes = ring([1, 2, 3, 4])",
+     "start = nodes[2]",
+     "out, cur = [start.v], start.next",
+     "while cur is not start:",
+     "    out.append(cur.v)",
+     "    cur = cur.next",
+     "print(*out)"
+    ],
+    "lineTags": {
+     "17": "circular-traversal-stop"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class C {",
+     "        int v;",
+     "        C next;",
+     "        C(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static C[] ring(int... vals) {",
+     "        C[] nodes = new C[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) nodes[i] = new C(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) nodes[i].next = nodes[i + 1];",
+     "        nodes[vals.length - 1].next = nodes[0];",
+     "        return nodes;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        C[] nodes = ring(1, 2, 3, 4);",
+     "        C start = nodes[2];",
+     "        StringBuilder o = new StringBuilder(String.valueOf(start.v));",
+     "        for (C cur = start.next; cur != start; cur = cur.next) o.append(\" \").append(cur.v);",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "22": "circular-traversal-stop"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <utility>",
+     "#include <vector>",
+     "",
+     "struct C { int v; C* next; };",
+     "std::deque<C> cpool;",
+     "",
+     "std::vector<C*> ring(const std::vector<int>& vals) {",
+     "    std::vector<C*> nodes;",
+     "    for (int v : vals) { cpool.push_back({v, nullptr}); nodes.push_back(&cpool.back()); }",
+     "    for (size_t i = 0; i + 1 < nodes.size(); i++) nodes[i]->next = nodes[i + 1];",
+     "    nodes.back()->next = nodes[0];",
+     "    return nodes;",
+     "}",
+     "",
+     "int main() {",
+     "    std::vector<C*> nodes = ring({1, 2, 3, 4});",
+     "    C* start = nodes[2];",
+     "    std::cout << start->v;",
+     "    for (C* cur = start->next; cur != start; cur = cur->next) std::cout << \" \" << cur->v;",
+     "    std::cout << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "22": "circular-traversal-stop"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "3 4 1 2",
+    "correct": true
+   },
+   {
+    "text": "3 4",
+    "misconception": "circular-stop-null",
+    "whyWrong": "The ring has no end: after 4 comes 1."
+   },
+   {
+    "text": "1 2 3 4",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "The walk starts at 3, not at the head."
+   },
+   {
+    "text": "3 4 1 2 3",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "It stops BEFORE printing the start node again."
+   }
+  ],
+  "explanation": "One lap from 3: 3 4 1 2."
+ },
+ {
+  "id": "dcl-054",
+  "subconcepts": [
+   "dll-prev-next-update"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "The doubly linked list 1 2 3 4 is reversed in place by swapping prev and next in every node, then head and tail are swapped. Forwards | backwards: what is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.prev, self.next = v, None, None",
+     "",
+     "",
+     "def build(vals):",
+     "    head = tail = None",
+     "    for v in vals:",
+     "        n = N(v)",
+     "        if head is None:",
+     "            head = tail = n",
+     "        else:",
+     "            tail.next, n.prev, tail = n, tail, n",
+     "    return head, tail",
+     "",
+     "",
+     "def fwd(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(h.v)",
+     "        h = h.next",
+     "    return out",
+     "",
+     "",
+     "def bwd(t):",
+     "    out = []",
+     "    while t:",
+     "        out.append(t.v)",
+     "        t = t.prev",
+     "    return out",
+     "",
+     "",
+     "h, t = build([1, 2, 3, 4])",
+     "cur = h",
+     "while cur:",
+     "    cur.prev, cur.next = cur.next, cur.prev",
+     "    cur = cur.prev",
+     "h, t = t, h",
+     "print(*fwd(h), '|', *bwd(t))"
+    ],
+    "lineTags": {
+     "36": "dll-prev-next-update"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N prev, next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N[] build(int... vals) {",
+     "        N head = null, tail = null;",
+     "        for (int v : vals) {",
+     "            N n = new N(v);",
+     "            if (head == null) { head = tail = n; }",
+     "            else { tail.next = n; n.prev = tail; tail = n; }",
+     "        }",
+     "        return new N[] {head, tail};",
+     "    }",
+     "",
+     "    static String fwd(N h) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; h != null; h = h.next) o.append(o.length() > 0 ? \" \" : \"\").append(h.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    static String bwd(N t) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; t != null; t = t.prev) o.append(o.length() > 0 ? \" \" : \"\").append(t.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ht = build(1, 2, 3, 4);",
+     "        N h = ht[0], t = ht[1];",
+     "        for (N cur = h; cur != null; ) {",
+     "            N tmp = cur.next;",
+     "            cur.next = cur.prev;",
+     "            cur.prev = tmp;",
+     "            cur = tmp;",
+     "        }",
+     "        N nh = t;",
+     "        t = h;",
+     "        h = nh;",
+     "        System.out.println(fwd(h) + \" | \" + bwd(t));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "37": "dll-prev-next-update"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <utility>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* prev; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* mk(int v) { pool.push_back({v, nullptr, nullptr}); return &pool.back(); }",
+     "",
+     "std::pair<N*, N*> build(const std::vector<int>& vals) {",
+     "    N* head = nullptr;",
+     "    N* tail = nullptr;",
+     "    for (int v : vals) {",
+     "        N* n = mk(v);",
+     "        if (!head) { head = tail = n; }",
+     "        else { tail->next = n; n->prev = tail; tail = n; }",
+     "    }",
+     "    return {head, tail};",
+     "}",
+     "",
+     "std::string fwd(N* h) {",
+     "    std::string o;",
+     "    for (; h; h = h->next) o += (o.empty() ? \"\" : \" \") + std::to_string(h->v);",
+     "    return o;",
+     "}",
+     "",
+     "std::string bwd(N* t) {",
+     "    std::string o;",
+     "    for (; t; t = t->prev) o += (o.empty() ? \"\" : \" \") + std::to_string(t->v);",
+     "    return o;",
+     "}",
+     "",
+     "int main() {",
+     "    auto ht = build({1, 2, 3, 4});",
+     "    N* h = ht.first;",
+     "    N* t = ht.second;",
+     "    for (N* cur = h; cur; ) {",
+     "        N* tmp = cur->next;",
+     "        cur->next = cur->prev;",
+     "        cur->prev = tmp;",
+     "        cur = tmp;",
+     "    }",
+     "    std::swap(h, t);",
+     "    std::cout << fwd(h) << \" | \" << bwd(t) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "41": "dll-prev-next-update"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 3 2 1 | 1 2 3 4",
+    "correct": true
+   },
+   {
+    "text": "1 2 3 4 | 4 3 2 1",
+    "misconception": "dll-backward-same",
+    "whyWrong": "After the swap, next runs from the old tail."
+   },
+   {
+    "text": "4 3 2 1 | 4 3 2 1",
+    "misconception": "dll-backward-same",
+    "whyWrong": "Backwards from the new tail (old head 1) gives 1 2 3 4."
+   },
+   {
+    "text": "4 | 1",
+    "misconception": "dll-prev-missing",
+    "whyWrong": "Every node's links are swapped, so both walks cover all nodes."
+   }
+  ],
+  "explanation": "Reversed: 4 3 2 1 | 1 2 3 4."
+ },
+ {
+  "id": "dcl-055",
+  "subconcepts": [
+   "circular-traversal-stop",
+   "circular-last-to-head"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "The circular list 1 … 6 is split into two circular halves: slow/fast pointers find the middle, the first half is closed back to the head and the second half to its own start. The program walks each ring once. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class C:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def ring(vals):",
+     "    nodes = [C(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    nodes[-1].next = nodes[0]",
+     "    return nodes",
+     "",
+     "",
+     "nodes = ring([1, 2, 3, 4, 5, 6])",
+     "head = nodes[0]",
+     "slow = fast = head",
+     "while fast.next is not head and fast.next.next is not head:",
+     "    slow = slow.next",
+     "    fast = fast.next.next",
+     "h2 = slow.next",
+     "slow.next = head",
+     "last = h2",
+     "while last.next is not head:",
+     "    last = last.next",
+     "last.next = h2",
+     "",
+     "",
+     "def lap(s):",
+     "    out, cur = [s.v], s.next",
+     "    while cur is not s:",
+     "        out.append(cur.v)",
+     "        cur = cur.next",
+     "    return out",
+     "",
+     "",
+     "print(*lap(head), '|', *lap(h2))"
+    ],
+    "lineTags": {
+     "21": "circular-last-to-head"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class C {",
+     "        int v;",
+     "        C next;",
+     "        C(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static C[] ring(int... vals) {",
+     "        C[] nodes = new C[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) nodes[i] = new C(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) nodes[i].next = nodes[i + 1];",
+     "        nodes[vals.length - 1].next = nodes[0];",
+     "        return nodes;",
+     "    }",
+     "",
+     "    static String lap(C s) {",
+     "        StringBuilder o = new StringBuilder(String.valueOf(s.v));",
+     "        for (C cur = s.next; cur != s; cur = cur.next) o.append(\" \").append(cur.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        C[] nodes = ring(1, 2, 3, 4, 5, 6);",
+     "        C head = nodes[0], slow = head, fast = head;",
+     "        while (fast.next != head && fast.next.next != head) { slow = slow.next; fast = fast.next.next; }",
+     "        C h2 = slow.next;",
+     "        slow.next = head;",
+     "        C last = h2;",
+     "        while (last.next != head) last = last.next;",
+     "        last.next = h2;",
+     "        System.out.println(lap(head) + \" | \" + lap(h2));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "29": "circular-last-to-head"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 2 3 | 4 5 6",
+    "correct": true
+   },
+   {
+    "text": "1 2 | 3 4 5 6",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "fast moves two steps while it can, so slow ends at 3."
+   },
+   {
+    "text": "1 2 3 4 | 5 6",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "With 6 nodes slow stops at the third node."
+   },
+   {
+    "text": "1 2 3 | 4 5 6 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "The second half is closed to its own start, 4."
+   }
+  ],
+  "explanation": "Halves of 6: 1 2 3 | 4 5 6."
+ },
+ {
+  "id": "dcl-056",
+  "subconcepts": [
+   "dll-prev-next-update",
+   "dll-delete"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "An LRU-style list: to_front unlinks a node and puts it at the head. Starting from 1 2 3 4, the program moves 3 to the front, then 4, then 4 again, and prints forwards | backwards from the tail. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.prev, self.next = v, None, None",
+     "",
+     "",
+     "def build(vals):",
+     "    head = tail = None",
+     "    for v in vals:",
+     "        n = N(v)",
+     "        if head is None:",
+     "            head = tail = n",
+     "        else:",
+     "            tail.next, n.prev, tail = n, tail, n",
+     "    return head, tail",
+     "",
+     "",
+     "def fwd(h):",
+     "    out = []",
+     "    while h:",
+     "        out.append(h.v)",
+     "        h = h.next",
+     "    return out",
+     "",
+     "",
+     "def bwd(t):",
+     "    out = []",
+     "    while t:",
+     "        out.append(t.v)",
+     "        t = t.prev",
+     "    return out",
+     "",
+     "",
+     "def to_front(h, p):",
+     "    if p is h:",
+     "        return h",
+     "    p.prev.next = p.next",
+     "    if p.next:",
+     "        p.next.prev = p.prev",
+     "    p.prev, p.next = None, h",
+     "    h.prev = p",
+     "    return p",
+     "",
+     "",
+     "h, t = build([1, 2, 3, 4])",
+     "n3, n4 = h.next.next, t",
+     "h = to_front(h, n3)",
+     "h = to_front(h, n4)",
+     "t = h",
+     "while t.next:",
+     "    t = t.next",
+     "h = to_front(h, n4)",
+     "print(*fwd(h), '|', *bwd(t))"
+    ],
+    "lineTags": {
+     "36": "dll-delete"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N prev, next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N[] build(int... vals) {",
+     "        N head = null, tail = null;",
+     "        for (int v : vals) {",
+     "            N n = new N(v);",
+     "            if (head == null) { head = tail = n; }",
+     "            else { tail.next = n; n.prev = tail; tail = n; }",
+     "        }",
+     "        return new N[] {head, tail};",
+     "    }",
+     "",
+     "    static String fwd(N h) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; h != null; h = h.next) o.append(o.length() > 0 ? \" \" : \"\").append(h.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    static String bwd(N t) {",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (; t != null; t = t.prev) o.append(o.length() > 0 ? \" \" : \"\").append(t.v);",
+     "        return o.toString();",
+     "    }",
+     "",
+     "    static N toFront(N h, N p) {",
+     "        if (p == h) return h;",
+     "        p.prev.next = p.next;",
+     "        if (p.next != null) p.next.prev = p.prev;",
+     "        p.prev = null;",
+     "        p.next = h;",
+     "        h.prev = p;",
+     "        return p;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N[] ht = build(1, 2, 3, 4);",
+     "        N h = ht[0], n3 = h.next.next, n4 = ht[1];",
+     "        h = toFront(h, n3);",
+     "        h = toFront(h, n4);",
+     "        N t = h;",
+     "        while (t.next != null) t = t.next;",
+     "        h = toFront(h, n4);",
+     "        System.out.println(fwd(h) + \" | \" + bwd(t));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "34": "dll-delete"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "4 3 1 2 | 2 1 3 4",
+    "correct": true
+   },
+   {
+    "text": "4 3 1 2 | 2 1 3",
+    "misconception": "dll-prev-missing",
+    "whyWrong": "The backward walk from the tail 2 reaches every node, ending at 4."
+   },
+   {
+    "text": "4 4 3 1 2 | 2 1 3 4 4",
+    "misconception": "dll-backward-same",
+    "whyWrong": "Moving the head to the front changes nothing."
+   },
+   {
+    "text": "3 4 1 2 | 2 1 4 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "4 is moved AFTER 3, so it ends up in front of it."
+   }
+  ],
+  "explanation": "After 3 then 4 move up: 4 3 1 2; moving the head again changes nothing."
+ },
+ {
+  "id": "dcl-057",
+  "subconcepts": [
+   "dll-delete"
+  ],
+  "type": "complexity",
+  "difficulty": "easy",
+  "stem": "Given a pointer to a node, how long does deleting it take in a doubly linked list versus a singly linked list?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Doubly: O(1) — both neighbours are reachable through prev and next; singly: O(n) — the predecessor must be found by walking from the head",
+    "correct": true
+   },
+   {
+    "text": "Both O(1)",
+    "misconception": "dll-delete-cost",
+    "whyWrong": "A singly linked node has no link to its predecessor."
+   },
+   {
+    "text": "Both O(n)",
+    "misconception": "dll-delete-cost",
+    "whyWrong": "prev gives the predecessor at once."
+   },
+   {
+    "text": "Doubly O(n), singly O(1)",
+    "misconception": "dll-delete-cost",
+    "whyWrong": "It is the other way round."
+   }
+  ],
+  "explanation": "The price is one extra pointer per node."
+ },
+ {
+  "id": "dcl-058",
+  "subconcepts": [
+   "circular-last-to-head"
+  ],
+  "type": "complexity",
+  "difficulty": "hard",
+  "stem": "A circular singly linked list is kept with only a TAIL pointer. What do insert-at-front and insert-at-back cost?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Both O(1): the head is tail.next, so a new node is linked between tail and head; for insert-at-back the tail pointer then moves to the new node",
+    "correct": true
+   },
+   {
+    "text": "Front O(1), back O(n)",
+    "misconception": "concept-confusion",
+    "whyWrong": "The tail pointer gives the back directly."
+   },
+   {
+    "text": "Front O(n), back O(1)",
+    "misconception": "concept-confusion",
+    "whyWrong": "tail.next is the head, so the front is reachable in O(1)."
+   },
+   {
+    "text": "Both O(n)",
+    "misconception": "concept-confusion",
+    "whyWrong": "No walk is needed."
+   }
+  ],
+  "explanation": "That is why a tail pointer is the usual handle for a circular list."
+ },
+ {
+  "id": "dcl-059",
+  "subconcepts": [
+   "circular-traversal-stop"
+  ],
+  "type": "complexity",
+  "difficulty": "exam_plus",
+  "stem": "Simulating Josephus (n people, every k-th leaves) on a circular linked list versus the recurrence J(n) = (J(n − 1) + k) mod n?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "List simulation: O(n·k) pointer steps; recurrence: O(n) time for the survivor only",
+    "correct": true
+   },
+   {
+    "text": "Both O(n)",
+    "misconception": "concept-confusion",
+    "whyWrong": "The list must step k − 1 links for every removal."
+   },
+   {
+    "text": "The list is O(n log n)",
+    "misconception": "concept-confusion",
+    "whyWrong": "Each removal walks k steps, not log n."
+   },
+   {
+    "text": "The recurrence is O(n·k)",
+    "misconception": "concept-confusion",
+    "whyWrong": "It does one addition and modulo per n."
+   }
+  ],
+  "explanation": "The simulation also gives the removal order, which the recurrence does not."
+ },
+ {
+  "id": "dcl-060",
+  "subconcepts": [
+   "circular-traversal-stop"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "Why must a traversal of a circular linked list stop when it returns to the start node instead of when it reaches None?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "A circular list has no None link: the last node points back to the first, so a None test never succeeds and the loop would run forever",
+    "correct": true
+   },
+   {
+    "text": "It stops at None like any list",
+    "misconception": "circular-stop-null",
+    "whyWrong": "No link in a circular list is None."
+   },
+   {
+    "text": "It must stop after a fixed 100 steps",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "The length is not fixed; the start node is the natural sentinel."
+   },
+   {
+    "text": "It must stop when a value repeats",
+    "misconception": "circular-stop-wrong",
+    "whyWrong": "Values may repeat; node identity is what matters."
+   }
+  ],
+  "explanation": "Use a do-while style loop: visit, move, stop when back at the start."
+ }
+]
