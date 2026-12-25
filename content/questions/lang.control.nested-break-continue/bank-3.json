@@ -1,0 +1,351 @@
+[
+ {
+  "id": "nbc-041",
+  "subconcepts": [
+   "labeled-break-java",
+   "break-inner-only"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Java: the search should stop at the FIRST 5 in {{1, 5}, {5, 2}}, printing 0 1 2 (row, column, comparisons), but prints 1 0 3. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int[][] g = {{1, 5}, {5, 2}};",
+     "        int fi = -1, fj = -1, comps = 0;",
+     "        outer:",
+     "        for (int i = 0; i < 2; i++) {",
+     "            for (int j = 0; j < 2; j++) {",
+     "                comps++;",
+     "                if (g[i][j] == 5) { fi = i; fj = j; break; }",
+     "            }",
+     "        }",
+     "        System.out.println(fi + \" \" + fj + \" \" + comps);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "5": "labeled-break-java"
+    },
+    "bugLine": 9
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "0 1 2",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int[][] g = {{1, 5}, {5, 2}};",
+     "        int fi = -1, fj = -1, comps = 0;",
+     "        outer:",
+     "        for (int i = 0; i < 2; i++) {",
+     "            for (int j = 0; j < 2; j++) {",
+     "                comps++;",
+     "                if (g[i][j] == 5) { fi = i; fj = j; break outer; }",
+     "            }",
+     "        }",
+     "        System.out.println(fi + \" \" + fj + \" \" + comps);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "A plain break leaves only the INNER loop, so the outer loop continues and finds the second 5; break outer leaves both loops",
+    "correct": true
+   },
+   {
+    "text": "comps must be incremented after the test",
+    "misconception": "continue-rest-runs",
+    "whyWrong": "The count is right; the search does not stop."
+   },
+   {
+    "text": "continue outer is needed instead",
+    "misconception": "break-continue-swapped",
+    "whyWrong": "continue would skip ahead but still keep searching."
+   },
+   {
+    "text": "The label must be on the inner loop",
+    "misconception": "break-exits-all",
+    "whyWrong": "The outer loop is the one to exit."
+   }
+  ],
+  "explanation": "break exits one loop; a labelled break exits the named one."
+ },
+ {
+  "id": "nbc-042",
+  "subconcepts": [
+   "nested-loop-count",
+   "continue-skips-update"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: what does f return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(n):",
+     "    c = 0",
+     "    for i in range(n):",
+     "        for j in range(n):",
+     "            if j == i:",
+     "                continue",
+     "            c += 1",
+     "    return c"
+    ],
+    "lineTags": {
+     "6": "nested-loop-count"
+    },
+    "verifyCode": [
+     "def f(n):",
+     "    c = 0",
+     "    for i in range(n):",
+     "        for j in range(n):",
+     "            if j == i:",
+     "                continue",
+     "            c += 1",
+     "    return c",
+     "",
+     "",
+     "for x in [1, 2, 3, 5]:",
+     "    print(f(x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "n(n − 1): every ordered pair (i, j) with i ≠ j",
+    "correct": true,
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 5]:",
+      "    print(n * (n - 1))"
+     ]
+    }
+   },
+   {
+    "text": "n²",
+    "misconception": "continue-rest-runs",
+    "whyWrong": "continue skips c += 1 for the n pairs with i == j.",
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 5]:",
+      "    print(n * n)"
+     ]
+    }
+   },
+   {
+    "text": "n(n − 1)/2",
+    "misconception": "concept-confusion",
+    "whyWrong": "Both (i, j) and (j, i) are counted.",
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 5]:",
+      "    print(n * (n - 1) // 2)"
+     ]
+    }
+   },
+   {
+    "text": "n − 1",
+    "misconception": "break-continue-swapped",
+    "whyWrong": "continue skips one step, it does not end the inner loop.",
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 5]:",
+      "    print(n - 1)"
+     ]
+    }
+   }
+  ],
+  "explanation": "continue skips the rest of one iteration only."
+ },
+ {
+  "id": "nbc-043",
+  "subconcepts": [
+   "python-for-else"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: what does f return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(grid, t):",
+     "    for i, row in enumerate(grid):",
+     "        for x in row:",
+     "            if x == t:",
+     "                break",
+     "        else:",
+     "            continue",
+     "        return i",
+     "    return -1"
+    ],
+    "lineTags": {
+     "6": "python-for-else"
+    },
+    "verifyCode": [
+     "def f(grid, t):",
+     "    for i, row in enumerate(grid):",
+     "        for x in row:",
+     "            if x == t:",
+     "                break",
+     "        else:",
+     "            continue",
+     "        return i",
+     "    return -1",
+     "",
+     "",
+     "for x in [([[1, 2], [3, 4], [3]], 3), ([[1], [2]], 9), ([[5, 5]], 5), ([[0], [7, 7], [7]], 7)]:",
+     "    print(f(*x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The index of the first row containing t, or −1",
+    "correct": true,
+    "code": {
+     "python": [
+      "for g, t in [([[1, 2], [3, 4], [3]], 3), ([[1], [2]], 9), ([[5, 5]], 5), ([[0], [7, 7], [7]], 7)]:",
+      "    print(next((i for i, r in enumerate(g) if t in r), -1))"
+     ]
+    }
+   },
+   {
+    "text": "The index of the last row containing t, or −1",
+    "misconception": "for-else-misread",
+    "whyWrong": "return happens at the FIRST row whose inner loop breaks.",
+    "code": {
+     "python": [
+      "for g, t in [([[1, 2], [3, 4], [3]], 3), ([[1], [2]], 9), ([[5, 5]], 5), ([[0], [7, 7], [7]], 7)]:",
+      "    print(max([i for i, r in enumerate(g) if t in r], default=-1))"
+     ]
+    }
+   },
+   {
+    "text": "The number of rows containing t",
+    "misconception": "nested-search-no-stop",
+    "whyWrong": "It returns an index.",
+    "code": {
+     "python": [
+      "for g, t in [([[1, 2], [3, 4], [3]], 3), ([[1], [2]], 9), ([[5, 5]], 5), ([[0], [7, 7], [7]], 7)]:",
+      "    print(sum(t in r for r in g))"
+     ]
+    }
+   },
+   {
+    "text": "−1 always",
+    "misconception": "for-else-misread",
+    "whyWrong": "The else runs only when the inner loop did NOT break.",
+    "code": {
+     "python": [
+      "for g, t in [([[1, 2], [3, 4], [3]], 3), ([[1], [2]], 9), ([[5, 5]], 5), ([[0], [7, 7], [7]], 7)]:",
+      "    print(-1)"
+     ]
+    }
+   }
+  ],
+  "explanation": "for … else: else runs when the loop ends without break."
+ },
+ {
+  "id": "nbc-044",
+  "subconcepts": [
+   "nested-loop-count",
+   "break-inner-only"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: what does f return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(n):",
+     "    c = 0",
+     "    for i in range(n):",
+     "        for j in range(n):",
+     "            if j > i:",
+     "                break",
+     "            c += 1",
+     "    return c"
+    ],
+    "lineTags": {
+     "6": "nested-loop-count"
+    },
+    "verifyCode": [
+     "def f(n):",
+     "    c = 0",
+     "    for i in range(n):",
+     "        for j in range(n):",
+     "            if j > i:",
+     "                break",
+     "            c += 1",
+     "    return c",
+     "",
+     "",
+     "for x in [1, 2, 3, 6]:",
+     "    print(f(x))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "n(n + 1)/2: row i counts j = 0 … i",
+    "correct": true,
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 6]:",
+      "    print(n * (n + 1) // 2)"
+     ]
+    }
+   },
+   {
+    "text": "n²",
+    "misconception": "break-exits-all",
+    "whyWrong": "break ends the inner loop early on every row.",
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 6]:",
+      "    print(n * n)"
+     ]
+    }
+   },
+   {
+    "text": "n",
+    "misconception": "break-exits-all",
+    "whyWrong": "break leaves only the inner loop; the outer one continues.",
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 6]:",
+      "    print(n)"
+     ]
+    }
+   },
+   {
+    "text": "n(n − 1)/2",
+    "misconception": "concept-confusion",
+    "whyWrong": "j == i is still counted before j > i breaks.",
+    "code": {
+     "python": [
+      "for n in [1, 2, 3, 6]:",
+      "    print(n * (n - 1) // 2)"
+     ]
+    }
+   }
+  ],
+  "explanation": "A triangle: 1 + 2 + … + n."
+ }
+]

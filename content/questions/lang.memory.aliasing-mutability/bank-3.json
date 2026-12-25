@@ -1,0 +1,157 @@
+[
+ {
+  "id": "alm-041",
+  "subconcepts": [
+   "alias-same-object",
+   "list-copy-vs-alias"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "a = [1, 2]; b = a; c = a copied; then 3 is appended to b and 4 to c. The program prints a, b and c. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "a = [1, 2]",
+     "b = a",
+     "c = a[:]",
+     "b.append(3)",
+     "c.append(4)",
+     "print(a, b, c)"
+    ],
+    "lineTags": {
+     "2": "alias-same-object"
+    }
+   },
+   "java": {
+    "code": [
+     "import java.util.*;",
+     "",
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        List<Integer> a = new ArrayList<>(List.of(1, 2));",
+     "        List<Integer> b = a;",
+     "        List<Integer> c = new ArrayList<>(a);",
+     "        b.add(3);",
+     "        c.add(4);",
+     "        System.out.println(a + \" \" + b + \" \" + c);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "alias-same-object"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "[1, 2, 3] [1, 2, 3] [1, 2, 4]",
+    "correct": true
+   },
+   {
+    "text": "[1, 2] [1, 2, 3] [1, 2, 4]",
+    "misconception": "aliasing-vs-copy",
+    "whyWrong": "b is the SAME list as a, so appending through b changes a."
+   },
+   {
+    "text": "[1, 2, 3, 4] [1, 2, 3, 4] [1, 2, 3, 4]",
+    "misconception": "aliasing-vs-copy",
+    "whyWrong": "c is a copy; appending to it does not affect a."
+   },
+   {
+    "text": "[1, 2, 3] [1, 2, 3] [1, 2, 3, 4]",
+    "misconception": "aliasing-vs-copy",
+    "whyWrong": "The copy was made before 3 was appended."
+   }
+  ],
+  "explanation": "a and b alias; c is separate: [1, 2, 3] [1, 2, 3] [1, 2, 4]."
+ },
+ {
+  "id": "alm-042",
+  "subconcepts": [
+   "list-multiplication-trap"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "Python: a 3 × 3 grid of zeros is built and only grid[0][0] is set to 1, so it should print [[1, 0, 0], [0, 0, 0], [0, 0, 0]], but prints [[1, 0, 0], [1, 0, 0], [1, 0, 0]]. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "grid = [[0] * 3] * 3",
+     "grid[0][0] = 1",
+     "print(grid)"
+    ],
+    "lineTags": {
+     "2": "alias-same-object"
+    },
+    "bugLine": 1
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "[[1, 0, 0], [0, 0, 0], [0, 0, 0]]",
+   "fixed": {
+    "python": [
+     "grid = [[0] * 3 for _ in range(3)]",
+     "grid[0][0] = 1",
+     "print(grid)"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "[[0] * 3] * 3 repeats ONE inner list three times, so all rows are the same object; a comprehension creates three separate rows",
+    "correct": true
+   },
+   {
+    "text": "Lists cannot hold lists",
+    "misconception": "concept-confusion",
+    "whyWrong": "Nested lists are fine."
+   },
+   {
+    "text": "[0] * 3 must be [0, 0, 0]",
+    "misconception": "list-mult-trap",
+    "whyWrong": "The inner * 3 is safe because 0 is immutable; the outer * 3 is the problem."
+   },
+   {
+    "text": "grid[0][0] = 1 must be grid[0] = [1, 0, 0]",
+    "misconception": "aliasing-vs-copy",
+    "whyWrong": "That would hide the aliasing but not remove it."
+   }
+  ],
+  "explanation": "* on a list copies references, not objects."
+ },
+ {
+  "id": "alm-043",
+  "subconcepts": [
+   "shallow-vs-deep-copy"
+  ],
+  "type": "concept",
+  "difficulty": "exam_plus",
+  "stem": "a = [[1, 2], [3]]; b = a.copy(); b[0].append(9); b.append([4]). What is a now?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "[[1, 2, 9], [3]]: copy() is shallow — b is a new outer list holding the SAME inner lists, so changing b[0] changes a[0], but appending to b does not touch a",
+    "correct": true
+   },
+   {
+    "text": "[[1, 2], [3]]",
+    "misconception": "shallow-vs-deep-copy",
+    "whyWrong": "The inner lists are shared, so b[0].append(9) is visible through a."
+   },
+   {
+    "text": "[[1, 2, 9], [3], [4]]",
+    "misconception": "shallow-vs-deep-copy",
+    "whyWrong": "b's outer list is new, so b.append([4]) does not change a."
+   },
+   {
+    "text": "[[1, 2], [3], [4]]",
+    "misconception": "aliasing-vs-copy",
+    "whyWrong": "It is the other way round."
+   }
+  ],
+  "explanation": "copy.deepcopy would copy the inner lists too."
+ }
+]

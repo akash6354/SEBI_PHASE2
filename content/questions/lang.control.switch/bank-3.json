@@ -1,0 +1,392 @@
+[
+ {
+  "id": "swc-041",
+  "subconcepts": [
+   "switch-fallthrough"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "x = 2. switch (x) { case 1: s += 1; case 2: s += 2; case 3: s += 3; break; default: s += 10; } with s = 0. The program prints s. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int x = 2, s = 0;",
+     "        switch (x) {",
+     "            case 1: s += 1;",
+     "            case 2: s += 2;",
+     "            case 3: s += 3; break;",
+     "            default: s += 10;",
+     "        }",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "6": "switch-fallthrough"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    int x = 2, s = 0;",
+     "    switch (x) {",
+     "        case 1: s += 1; [[fallthrough]];",
+     "        case 2: s += 2; [[fallthrough]];",
+     "        case 3: s += 3; break;",
+     "        default: s += 10;",
+     "    }",
+     "    std::cout << s << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "switch-fallthrough"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5",
+    "correct": true
+   },
+   {
+    "text": "2",
+    "misconception": "missing-break-switch",
+    "whyWrong": "Without break, case 2 falls through into case 3."
+   },
+   {
+    "text": "15",
+    "misconception": "missing-break-switch",
+    "whyWrong": "The break after case 3 stops before default."
+   },
+   {
+    "text": "6",
+    "misconception": "missing-break-switch",
+    "whyWrong": "Execution starts at the matching label, case 2, not case 1."
+   }
+  ],
+  "explanation": "Start at case 2, fall into case 3, break: s = 5."
+ },
+ {
+  "id": "swc-042",
+  "subconcepts": [
+   "switch-default-position",
+   "switch-fallthrough"
+  ],
+  "type": "trace",
+  "difficulty": "exam_plus",
+  "stem": "default sits in the MIDDLE: switch (x) { case 1: s += 1; break; default: s += 10; case 2: s += 2; break; case 3: s += 3; }. The program prints s for x = 7, then for x = 3. What is printed?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        int[] xs = {7, 3};",
+     "        StringBuilder o = new StringBuilder();",
+     "        for (int x : xs) {",
+     "            int s = 0;",
+     "            switch (x) {",
+     "                case 1: s += 1; break;",
+     "                default: s += 10;",
+     "                case 2: s += 2; break;",
+     "                case 3: s += 3;",
+     "            }",
+     "            o.append(o.length() > 0 ? \" \" : \"\").append(s);",
+     "        }",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "9": "switch-default-position"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "",
+     "int main() {",
+     "    for (int x : {7, 3}) {",
+     "        int s = 0;",
+     "        switch (x) {",
+     "            case 1: s += 1; break;",
+     "            default: s += 10; [[fallthrough]];",
+     "            case 2: s += 2; break;",
+     "            case 3: s += 3;",
+     "        }",
+     "        std::cout << s << (x == 3 ? \"\\n\" : \" \");",
+     "    }",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "8": "switch-default-position"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "12 3",
+    "correct": true
+   },
+   {
+    "text": "10 3",
+    "misconception": "missing-break-switch",
+    "whyWrong": "default has no break, so it falls through into case 2."
+   },
+   {
+    "text": "12 13",
+    "misconception": "switch-default-last",
+    "whyWrong": "x = 3 matches case 3 directly; default is used only when no case matches."
+   },
+   {
+    "text": "10 13",
+    "misconception": "switch-default-last",
+    "whyWrong": "default is chosen only for x = 7."
+   }
+  ],
+  "explanation": "7 → default, falls into case 2: 12. 3 → case 3: 3."
+ },
+ {
+  "id": "swc-043",
+  "subconcepts": [
+   "switch-fallthrough"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "x = 1 should produce the word one, but the program prints onetwo. What is the bug?",
+  "variants": {
+   "java": {
+    "code": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"\";",
+     "        int x = 1;",
+     "        switch (x) {",
+     "            case 1: s += \"one\";",
+     "            case 2: s += \"two\"; break;",
+     "            default: s += \"?\";",
+     "        }",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "7": "switch-fallthrough"
+    },
+    "bugLine": 6
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "one",
+   "fixed": {
+    "java": [
+     "public class Main {",
+     "    public static void main(String[] args) {",
+     "        String s = \"\";",
+     "        int x = 1;",
+     "        switch (x) {",
+     "            case 1: s += \"one\"; break;",
+     "            case 2: s += \"two\"; break;",
+     "            default: s += \"?\";",
+     "        }",
+     "        System.out.println(s);",
+     "    }",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "case 1 has no break, so execution falls through into case 2 and appends two as well",
+    "correct": true
+   },
+   {
+    "text": "default must come first",
+    "misconception": "switch-default-last",
+    "whyWrong": "default's position does not matter here."
+   },
+   {
+    "text": "Strings cannot be built in a switch",
+    "misconception": "switch-string-c",
+    "whyWrong": "Building a string inside a case is fine."
+   },
+   {
+    "text": "case 2 needs braces",
+    "misconception": "concept-confusion",
+    "whyWrong": "Braces are only needed to declare variables inside a case."
+   }
+  ],
+  "explanation": "Every case needs break unless fall-through is intended."
+ },
+ {
+  "id": "swc-044",
+  "subconcepts": [
+   "python-match"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "Python 3.10+ match: case 1 | 2 → 'a'; case n if n % 2 == 0 → 'even'; case _ → 'other'. The program classifies 1, 4, 7, 10, 2. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "def kind(v):",
+     "    match v:",
+     "        case 1 | 2:",
+     "            return 'a'",
+     "        case n if n % 2 == 0:",
+     "            return 'even'",
+     "        case _:",
+     "            return 'other'",
+     "",
+     "",
+     "print(*[kind(v) for v in [1, 4, 7, 10, 2]])"
+    ],
+    "lineTags": {
+     "3": "python-match"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "a even other even a",
+    "correct": true
+   },
+   {
+    "text": "a even other even even",
+    "misconception": "match-or-pattern-misread",
+    "whyWrong": "2 matches the FIRST case, 1 | 2, before the guard case is tried."
+   },
+   {
+    "text": "a even other even a even",
+    "misconception": "python-match-fallthrough",
+    "whyWrong": "match runs only one case: there is no fall-through."
+   },
+   {
+    "text": "a a other a a",
+    "misconception": "match-or-pattern-misread",
+    "whyWrong": "1 | 2 matches only 1 or 2."
+   }
+  ],
+  "explanation": "First matching case wins: a even other even a."
+ },
+ {
+  "id": "swc-045",
+  "subconcepts": [
+   "switch-case-types"
+  ],
+  "type": "syntax",
+  "difficulty": "exam_plus",
+  "stem": "C++: which switch statement compiles?",
+  "variants": {
+   "cpp": {
+    "code": [
+     "#include <iostream>",
+     "#include <string>",
+     "",
+     "int main() {",
+     "    int n = 1, r = 0;",
+     "    std::string word = \"hi\";",
+     "    const int one = 1;",
+     "    /*__BLANK__*/",
+     "    std::cout << r << word.size() << one << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "7": "switch-case-types"
+    }
+   }
+  },
+  "verify": {
+   "kind": "syntax"
+  },
+  "options": [
+   {
+    "text": "switch (n) { case one: r = 1; break; default: r = 0; }",
+    "correct": true,
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "",
+      "int main() {",
+      "    int n = 1, r = 0;",
+      "    std::string word = \"hi\";",
+      "    const int one = 1;",
+      "    switch (n) { case one: r = 1; break; default: r = 0; }",
+      "    std::cout << r << word.size() << one << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "switch (word) { case 1: r = 1; break; }",
+    "misconception": "switch-string-c",
+    "whyWrong": "C++ cannot switch on a std::string; only integral and enum types.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "",
+      "int main() {",
+      "    int n = 1, r = 0;",
+      "    std::string word = \"hi\";",
+      "    const int one = 1;",
+      "    switch (word) { case 1: r = 1; break; }",
+      "    std::cout << r << word.size() << one << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "switch (n) { case 1: r = 1; break; case 1: r = 2; break; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "Duplicate case labels are an error.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "",
+      "int main() {",
+      "    int n = 1, r = 0;",
+      "    std::string word = \"hi\";",
+      "    const int one = 1;",
+      "    switch (n) { case 1: r = 1; break; case 1: r = 2; break; }",
+      "    std::cout << r << word.size() << one << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   },
+   {
+    "text": "switch (n) { case n: r = 1; break; }",
+    "misconception": "concept-confusion",
+    "whyWrong": "Case labels must be constant expressions; n is a variable.",
+    "code": {
+     "cpp": [
+      "#include <iostream>",
+      "#include <string>",
+      "",
+      "int main() {",
+      "    int n = 1, r = 0;",
+      "    std::string word = \"hi\";",
+      "    const int one = 1;",
+      "    switch (n) { case n: r = 1; break; }",
+      "    std::cout << r << word.size() << one << std::endl;",
+      "    return 0;",
+      "}"
+     ]
+    }
+   }
+  ],
+  "explanation": "case labels: distinct compile-time constants of integral/enum type (Java also allows String)."
+ }
+]
