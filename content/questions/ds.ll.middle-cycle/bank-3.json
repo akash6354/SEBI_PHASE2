@@ -1,0 +1,2273 @@
+[
+ {
+  "id": "mcy-041",
+  "subconcepts": [
+   "floyd-cycle-detection",
+   "cycle-start"
+  ],
+  "type": "output",
+  "difficulty": "exam_plus",
+  "stem": "The list 1 … 7 has its last node linked back to the node holding 3. Floyd's method finds where slow and fast meet, then the cycle start (slow restarts at the head, both move one step), then the cycle length. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def floyd(h):",
+     "    slow = fast = h",
+     "    while fast and fast.next:",
+     "        slow, fast = slow.next, fast.next.next",
+     "        if slow is fast:",
+     "            break",
+     "    else:",
+     "        return None",
+     "    meet = slow.v",
+     "    slow = h",
+     "    while slow is not fast:",
+     "        slow, fast = slow.next, fast.next",
+     "    start, n, p = slow, 1, slow.next",
+     "    while p is not start:",
+     "        n, p = n + 1, p.next",
+     "    return meet, start.v, n",
+     "",
+     "",
+     "print(*floyd(build([1, 2, 3, 4, 5, 6, 7], 2)))"
+    ],
+    "lineTags": {
+     "18": "slow-fast-pointers"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "    static String floyd(N h) {",
+     "        N slow = h, fast = h;",
+     "        boolean met = false;",
+     "        while (fast != null && fast.next != null) {",
+     "            slow = slow.next;",
+     "            fast = fast.next.next;",
+     "            if (slow == fast) { met = true; break; }",
+     "        }",
+     "        if (!met) return \"none\";",
+     "        int meet = slow.v;",
+     "        slow = h;",
+     "        while (slow != fast) { slow = slow.next; fast = fast.next; }",
+     "        N start = slow;",
+     "        int n = 1;",
+     "        for (N p = start.next; p != start; p = p.next) n++;",
+     "        return meet + \" \" + start.v + \" \" + n;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(floyd(build(new int[] {1, 2, 3, 4, 5, 6, 7}, 2)));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "21": "slow-fast-pointers"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* build(const std::vector<int>& vals, int pos) {",
+     "    std::vector<N*> ns;",
+     "    for (int v : vals) { pool.push_back({v, nullptr}); ns.push_back(&pool.back()); }",
+     "    for (size_t i = 0; i + 1 < ns.size(); i++) ns[i]->next = ns[i + 1];",
+     "    if (pos >= 0) ns.back()->next = ns[pos];",
+     "    return ns[0];",
+     "}",
+     "",
+     "std::string floyd(N* h) {",
+     "    N* slow = h;",
+     "    N* fast = h;",
+     "    bool met = false;",
+     "    while (fast && fast->next) {",
+     "        slow = slow->next;",
+     "        fast = fast->next->next;",
+     "        if (slow == fast) { met = true; break; }",
+     "    }",
+     "    if (!met) return \"none\";",
+     "    int meet = slow->v;",
+     "    slow = h;",
+     "    while (slow != fast) { slow = slow->next; fast = fast->next; }",
+     "    N* start = slow;",
+     "    int n = 1;",
+     "    for (N* p = start->next; p != start; p = p->next) n++;",
+     "    return std::to_string(meet) + \" \" + std::to_string(start->v) + \" \" + std::to_string(n);",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << floyd(build({1, 2, 3, 4, 5, 6, 7}, 2)) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "slow-fast-pointers"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6 3 5",
+    "correct": true
+   },
+   {
+    "text": "3 3 5",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "The MEETING node is not necessarily the cycle start."
+   },
+   {
+    "text": "6 3 7",
+    "misconception": "concept-confusion",
+    "whyWrong": "The cycle is 3 4 5 6 7: length 5."
+   },
+   {
+    "text": "6 6 5",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "After slow restarts at the head, the two pointers meet at the START, 3."
+   }
+  ],
+  "explanation": "They meet inside the cycle; restarting slow from the head finds the start 3; the cycle 3–7 has length 5."
+ },
+ {
+  "id": "mcy-042",
+  "subconcepts": [
+   "find-middle",
+   "slow-fast-pointers"
+  ],
+  "type": "trace",
+  "difficulty": "easy",
+  "stem": "On the list 1 2 3 4 5, slow moves one node and fast two per step while fast and fast.next exist. The program prints slow's value after every step. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "h = build([1, 2, 3, 4, 5])",
+     "slow = fast = h",
+     "seen = []",
+     "while fast and fast.next:",
+     "    slow, fast = slow.next, fast.next.next",
+     "    seen.append(slow.v)",
+     "print(*seen)"
+    ],
+    "lineTags": {
+     "19": "slow-fast-pointers"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "",
+     "",
+     "    public static void main(String[] args) {",
+     "        N slow = build(new int[] {1, 2, 3, 4, 5}, -1), fast = slow;",
+     "        StringBuilder o = new StringBuilder();",
+     "        while (fast != null && fast.next != null) {",
+     "            slow = slow.next;",
+     "            fast = fast.next.next;",
+     "            o.append(o.length() > 0 ? \" \" : \"\").append(slow.v);",
+     "        }",
+     "        System.out.println(o);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "23": "slow-fast-pointers"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* build(const std::vector<int>& vals, int pos) {",
+     "    std::vector<N*> ns;",
+     "    for (int v : vals) { pool.push_back({v, nullptr}); ns.push_back(&pool.back()); }",
+     "    for (size_t i = 0; i + 1 < ns.size(); i++) ns[i]->next = ns[i + 1];",
+     "    if (pos >= 0) ns.back()->next = ns[pos];",
+     "    return ns[0];",
+     "}",
+     "",
+     "",
+     "",
+     "int main() {",
+     "    N* slow = build({1, 2, 3, 4, 5}, -1);",
+     "    N* fast = slow;",
+     "    std::string o;",
+     "    while (fast && fast->next) {",
+     "        slow = slow->next;",
+     "        fast = fast->next->next;",
+     "        o += (o.empty() ? \"\" : \" \") + std::to_string(slow->v);",
+     "    }",
+     "    std::cout << o << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "25": "slow-fast-pointers"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "2 3",
+    "correct": true
+   },
+   {
+    "text": "2 3 4",
+    "misconception": "slow-fast-speed-confused",
+    "whyWrong": "fast reaches 5 after two steps, so the loop stops."
+   },
+   {
+    "text": "3 5",
+    "misconception": "slow-fast-speed-confused",
+    "whyWrong": "slow moves ONE node per step."
+   },
+   {
+    "text": "1 2 3",
+    "misconception": "concept-confusion",
+    "whyWrong": "slow is printed after it moves."
+   }
+  ],
+  "explanation": "Two steps: slow goes to 2, then 3 (the middle)."
+ },
+ {
+  "id": "mcy-043",
+  "subconcepts": [
+   "find-middle",
+   "slow-fast-pointers"
+  ],
+  "type": "bug",
+  "difficulty": "easy",
+  "stem": "middle should return the middle of 1 … 5 and the second middle of 1 … 6, printing 3 4, but prints 5 6. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def middle(h):",
+     "    slow = fast = h",
+     "    while fast and fast.next:",
+     "        slow = slow.next",
+     "        fast = fast.next",
+     "    return slow.v",
+     "",
+     "",
+     "print(middle(build([1, 2, 3, 4, 5])), middle(build([1, 2, 3, 4, 5, 6])))"
+    ],
+    "lineTags": {
+     "18": "slow-fast-pointers"
+    },
+    "bugLine": 19
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "    static int middle(N h) {",
+     "        N slow = h, fast = h;",
+     "        while (fast != null && fast.next != null) {",
+     "            slow = slow.next;",
+     "            fast = fast.next;",
+     "        }",
+     "        return slow.v;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(middle(build(new int[] {1, 2, 3, 4, 5}, -1)) + \" \" + middle(build(new int[] {1, 2, 3, 4, 5, 6}, -1)));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "19": "slow-fast-pointers"
+    },
+    "bugLine": 20
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* build(const std::vector<int>& vals, int pos) {",
+     "    std::vector<N*> ns;",
+     "    for (int v : vals) { pool.push_back({v, nullptr}); ns.push_back(&pool.back()); }",
+     "    for (size_t i = 0; i + 1 < ns.size(); i++) ns[i]->next = ns[i + 1];",
+     "    if (pos >= 0) ns.back()->next = ns[pos];",
+     "    return ns[0];",
+     "}",
+     "",
+     "int middle(N* h) {",
+     "    N* slow = h;",
+     "    N* fast = h;",
+     "    while (fast && fast->next) {",
+     "        slow = slow->next;",
+     "        fast = fast->next;",
+     "    }",
+     "    return slow->v;",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << middle(build({1, 2, 3, 4, 5}, -1)) << \" \" << middle(build({1, 2, 3, 4, 5, 6}, -1)) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "21": "slow-fast-pointers"
+    },
+    "bugLine": 22
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "3 4",
+   "fixed": {
+    "python": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def middle(h):",
+     "    slow = fast = h",
+     "    while fast and fast.next:",
+     "        slow = slow.next",
+     "        fast = fast.next.next",
+     "    return slow.v",
+     "",
+     "",
+     "print(middle(build([1, 2, 3, 4, 5])), middle(build([1, 2, 3, 4, 5, 6])))"
+    ],
+    "java": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "    static int middle(N h) {",
+     "        N slow = h, fast = h;",
+     "        while (fast != null && fast.next != null) {",
+     "            slow = slow.next;",
+     "            fast = fast.next.next;",
+     "        }",
+     "        return slow.v;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(middle(build(new int[] {1, 2, 3, 4, 5}, -1)) + \" \" + middle(build(new int[] {1, 2, 3, 4, 5, 6}, -1)));",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* build(const std::vector<int>& vals, int pos) {",
+     "    std::vector<N*> ns;",
+     "    for (int v : vals) { pool.push_back({v, nullptr}); ns.push_back(&pool.back()); }",
+     "    for (size_t i = 0; i + 1 < ns.size(); i++) ns[i]->next = ns[i + 1];",
+     "    if (pos >= 0) ns.back()->next = ns[pos];",
+     "    return ns[0];",
+     "}",
+     "",
+     "int middle(N* h) {",
+     "    N* slow = h;",
+     "    N* fast = h;",
+     "    while (fast && fast->next) {",
+     "        slow = slow->next;",
+     "        fast = fast->next->next;",
+     "    }",
+     "    return slow->v;",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << middle(build({1, 2, 3, 4, 5}, -1)) << \" \" << middle(build({1, 2, 3, 4, 5, 6}, -1)) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "fast moves only ONE node per step, the same speed as slow, so slow runs almost to the end; fast must move two nodes",
+    "correct": true
+   },
+   {
+    "text": "The loop must test fast.next.next",
+    "misconception": "middle-even-choice",
+    "whyWrong": "That changes which middle is chosen for even lengths, not the speed."
+   },
+   {
+    "text": "slow must start at head.next",
+    "misconception": "middle-even-choice",
+    "whyWrong": "The start is fine; the speeds are wrong."
+   },
+   {
+    "text": "slow must move two nodes",
+    "misconception": "slow-fast-speed-confused",
+    "whyWrong": "slow moves one, fast two."
+   }
+  ],
+  "explanation": "Half speed is what puts slow in the middle."
+ },
+ {
+  "id": "mcy-044",
+  "subconcepts": [
+   "nth-from-end"
+  ],
+  "type": "bug",
+  "difficulty": "exam_plus",
+  "stem": "The 2nd and 5th nodes from the END of 1 … 6 should print 5 2, but the program prints 6 3. What is the bug?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def kth_from_end(h, k):",
+     "    fast = slow = h",
+     "    for _ in range(k - 1):",
+     "        fast = fast.next",
+     "    while fast:",
+     "        slow, fast = slow.next, fast.next",
+     "    return slow.v",
+     "",
+     "",
+     "h = build([1, 2, 3, 4, 5, 6])",
+     "print(kth_from_end(h, 2), kth_from_end(h, 5))"
+    ],
+    "lineTags": {
+     "19": "nth-from-end"
+    },
+    "bugLine": 17
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "    static int kth(N h, int k) {",
+     "        N fast = h, slow = h;",
+     "        for (int i = 0; i < k - 1; i++) fast = fast.next;",
+     "        while (fast != null) { slow = slow.next; fast = fast.next; }",
+     "        return slow.v;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N h = build(new int[] {1, 2, 3, 4, 5, 6}, -1);",
+     "        System.out.println(kth(h, 2) + \" \" + kth(h, 5));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "19": "nth-from-end"
+    },
+    "bugLine": 18
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* build(const std::vector<int>& vals, int pos) {",
+     "    std::vector<N*> ns;",
+     "    for (int v : vals) { pool.push_back({v, nullptr}); ns.push_back(&pool.back()); }",
+     "    for (size_t i = 0; i + 1 < ns.size(); i++) ns[i]->next = ns[i + 1];",
+     "    if (pos >= 0) ns.back()->next = ns[pos];",
+     "    return ns[0];",
+     "}",
+     "",
+     "int kth(N* h, int k) {",
+     "    N* fast = h;",
+     "    N* slow = h;",
+     "    for (int i = 0; i < k - 1; i++) fast = fast->next;",
+     "    while (fast) { slow = slow->next; fast = fast->next; }",
+     "    return slow->v;",
+     "}",
+     "",
+     "int main() {",
+     "    N* h = build({1, 2, 3, 4, 5, 6}, -1);",
+     "    std::cout << kth(h, 2) << \" \" << kth(h, 5) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "21": "nth-from-end"
+    },
+    "bugLine": 20
+   }
+  },
+  "verify": {
+   "kind": "bug",
+   "expectedOutput": "5 2",
+   "fixed": {
+    "python": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def kth_from_end(h, k):",
+     "    fast = slow = h",
+     "    for _ in range(k):",
+     "        fast = fast.next",
+     "    while fast:",
+     "        slow, fast = slow.next, fast.next",
+     "    return slow.v",
+     "",
+     "",
+     "h = build([1, 2, 3, 4, 5, 6])",
+     "print(kth_from_end(h, 2), kth_from_end(h, 5))"
+    ],
+    "java": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "    static int kth(N h, int k) {",
+     "        N fast = h, slow = h;",
+     "        for (int i = 0; i < k; i++) fast = fast.next;",
+     "        while (fast != null) { slow = slow.next; fast = fast.next; }",
+     "        return slow.v;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N h = build(new int[] {1, 2, 3, 4, 5, 6}, -1);",
+     "        System.out.println(kth(h, 2) + \" \" + kth(h, 5));",
+     "    }",
+     "}"
+    ],
+    "cpp": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* build(const std::vector<int>& vals, int pos) {",
+     "    std::vector<N*> ns;",
+     "    for (int v : vals) { pool.push_back({v, nullptr}); ns.push_back(&pool.back()); }",
+     "    for (size_t i = 0; i + 1 < ns.size(); i++) ns[i]->next = ns[i + 1];",
+     "    if (pos >= 0) ns.back()->next = ns[pos];",
+     "    return ns[0];",
+     "}",
+     "",
+     "int kth(N* h, int k) {",
+     "    N* fast = h;",
+     "    N* slow = h;",
+     "    for (int i = 0; i < k; i++) fast = fast->next;",
+     "    while (fast) { slow = slow->next; fast = fast->next; }",
+     "    return slow->v;",
+     "}",
+     "",
+     "int main() {",
+     "    N* h = build({1, 2, 3, 4, 5, 6}, -1);",
+     "    std::cout << kth(h, 2) << \" \" << kth(h, 5) << std::endl;",
+     "    return 0;",
+     "}"
+    ]
+   }
+  },
+  "options": [
+   {
+    "text": "fast gets a lead of only k − 1 nodes; with the loop running until fast is null, the lead must be exactly k nodes",
+    "correct": true
+   },
+   {
+    "text": "slow must start one node later",
+    "misconception": "nth-from-end-off-by-one",
+    "whyWrong": "Starting later would shift the answer the other way, and the lead is what is off."
+   },
+   {
+    "text": "The loop must stop when fast.next is null",
+    "misconception": "nth-from-end-off-by-one",
+    "whyWrong": "That would pair with a lead of k − 1, but here the loop runs until fast is null."
+   },
+   {
+    "text": "The list must be reversed first",
+    "misconception": "concept-confusion",
+    "whyWrong": "Two pointers avoid reversing."
+   }
+  ],
+  "explanation": "Gap of k nodes: when fast falls off the end, slow is k from the end."
+ },
+ {
+  "id": "mcy-045",
+  "subconcepts": [
+   "find-middle"
+  ],
+  "type": "fill_line",
+  "difficulty": "easy",
+  "stem": "Which loop condition makes middle return 3 for 1 … 5 and the SECOND middle 4 for 1 … 6?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def middle(h):",
+     "    slow = fast = h",
+     "    while /*__BLANK__*/:",
+     "        slow, fast = slow.next, fast.next.next",
+     "    return slow.v",
+     "",
+     "",
+     "print(middle(build([1, 2, 3, 4, 5])), middle(build([1, 2, 3, 4, 5, 6])))"
+    ],
+    "lineTags": {
+     "18": "slow-fast-pointers"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "    static int middle(N h) {",
+     "        N slow = h, fast = h;",
+     "        while (/*__BLANK__*/) { slow = slow.next; fast = fast.next.next; }",
+     "        return slow.v;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(middle(build(new int[] {1, 2, 3, 4, 5}, -1)) + \" \" + middle(build(new int[] {1, 2, 3, 4, 5, 6}, -1)));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "18": "slow-fast-pointers"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "3 4"
+  },
+  "options": [
+   {
+    "text": "fast and fast.next exist",
+    "correct": true,
+    "code": {
+     "python": "fast and fast.next",
+     "java": "fast != null && fast.next != null"
+    }
+   },
+   {
+    "text": "fast.next and fast.next.next exist",
+    "misconception": "middle-even-choice",
+    "whyWrong": "That stops one step earlier on even lengths, giving the FIRST middle 3.",
+    "code": {
+     "python": "fast.next and fast.next.next",
+     "java": "fast.next != null && fast.next.next != null"
+    }
+   },
+   {
+    "text": "fast.next exists",
+    "misconception": "cycle-null-check",
+    "whyWrong": "On even lengths fast becomes null and fast.next then fails.",
+    "code": {
+     "python": "fast.next",
+     "java": "fast.next != null"
+    }
+   },
+   {
+    "text": "fast exists",
+    "misconception": "cycle-null-check",
+    "whyWrong": "fast.next.next fails when fast is the last node.",
+    "code": {
+     "python": "fast",
+     "java": "fast != null"
+    }
+   }
+  ],
+  "explanation": "Check fast and fast.next before jumping two nodes."
+ },
+ {
+  "id": "mcy-046",
+  "subconcepts": [
+   "floyd-cycle-detection"
+  ],
+  "type": "fill_line",
+  "difficulty": "medium",
+  "stem": "Floyd's cycle test. Which condition makes the program print 0 1 0 for the plain list 1 2 1 2 1, the list 4 5 6 7 whose tail links back to 5, and the single node 9?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def has_cycle(h):",
+     "    slow = fast = h",
+     "    while fast and fast.next:",
+     "        slow, fast = slow.next, fast.next.next",
+     "        if /*__BLANK__*/:",
+     "            return 1",
+     "    return 0",
+     "",
+     "",
+     "print(has_cycle(build([1, 2, 1, 2, 1])), has_cycle(build([4, 5, 6, 7], 1)), has_cycle(build([9])))"
+    ],
+    "lineTags": {
+     "18": "slow-fast-pointers"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "    static int hasCycle(N h) {",
+     "        N slow = h, fast = h;",
+     "        while (fast != null && fast.next != null) {",
+     "            slow = slow.next;",
+     "            fast = fast.next.next;",
+     "            if (/*__BLANK__*/) return 1;",
+     "        }",
+     "        return 0;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(hasCycle(build(new int[] {1, 2, 1, 2, 1}, -1)) + \" \" + hasCycle(build(new int[] {4, 5, 6, 7}, 1)) + \" \" + hasCycle(build(new int[] {9}, -1)));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "20": "slow-fast-pointers"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "0 1 0"
+  },
+  "options": [
+   {
+    "text": "slow and fast are the same node",
+    "correct": true,
+    "code": {
+     "python": "slow is fast",
+     "java": "slow == fast"
+    }
+   },
+   {
+    "text": "slow and fast hold the same value",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "Values repeat in 1 2 1 2 1, which has no cycle.",
+    "code": {
+     "python": "slow.v == fast.v",
+     "java": "slow.v == fast.v"
+    }
+   },
+   {
+    "text": "fast has reached the end",
+    "misconception": "cycle-null-check",
+    "whyWrong": "Reaching the end means there is NO cycle.",
+    "code": {
+     "python": "fast is None",
+     "java": "fast == null"
+    }
+   },
+   {
+    "text": "slow is back at the head",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "The cycle need not include the head.",
+    "code": {
+     "python": "slow is h",
+     "java": "slow == h"
+    }
+   }
+  ],
+  "explanation": "Compare node identity, not values."
+ },
+ {
+  "id": "mcy-047",
+  "subconcepts": [
+   "cycle-start"
+  ],
+  "type": "fill_line",
+  "difficulty": "hard",
+  "stem": "After slow and fast meet inside the cycle, what makes the second loop stop at the cycle START, so that the program prints 3 8?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def start(h):",
+     "    slow = fast = h",
+     "    while True:",
+     "        slow, fast = slow.next, fast.next.next",
+     "        if slow is fast:",
+     "            break",
+     "    /*__BLANK__*/",
+     "    while slow is not fast:",
+     "        slow, fast = slow.next, fast.next",
+     "    return slow.v",
+     "",
+     "",
+     "print(start(build([1, 2, 3, 4, 5, 6, 7], 2)), start(build([8, 9, 10], 0)))"
+    ],
+    "lineTags": {
+     "18": "cycle-start"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "    static int start(N h) {",
+     "        N slow = h, fast = h;",
+     "        while (true) {",
+     "            slow = slow.next;",
+     "            fast = fast.next.next;",
+     "            if (slow == fast) break;",
+     "        }",
+     "        /*__BLANK__*/",
+     "        while (slow != fast) { slow = slow.next; fast = fast.next; }",
+     "        return slow.v;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(start(build(new int[] {1, 2, 3, 4, 5, 6, 7}, 2)) + \" \" + start(build(new int[] {8, 9, 10}, 0)));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "24": "cycle-start"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "3 8"
+  },
+  "options": [
+   {
+    "text": "move slow back to the head",
+    "correct": true,
+    "code": {
+     "python": "slow = h",
+     "java": "slow = h;"
+    }
+   },
+   {
+    "text": "leave both where they met",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "The meeting node is generally NOT the start.",
+    "code": {
+     "python": "pass",
+     "java": ";"
+    }
+   },
+   {
+    "text": "move both back to the head",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "Both start equal, so the head is returned.",
+    "code": {
+     "python": "slow = fast = h",
+     "java": "slow = fast = h;"
+    }
+   },
+   {
+    "text": "set slow to the meeting node",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "That returns the meeting node.",
+    "code": {
+     "python": "slow = fast",
+     "java": "slow = fast;"
+    }
+   }
+  ],
+  "explanation": "Head-to-start equals meeting-point-to-start (mod the cycle length)."
+ },
+ {
+  "id": "mcy-048",
+  "subconcepts": [
+   "nth-from-end"
+  ],
+  "type": "fill_line",
+  "difficulty": "exam_plus",
+  "stem": "How many nodes must fast lead by, so that the 1st, 3rd and 5th nodes from the end of 10 … 50 print as 50 30 10?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def kth(h, k):",
+     "    fast = slow = h",
+     "    for _ in range(/*__BLANK__*/):",
+     "        fast = fast.next",
+     "    while fast:",
+     "        slow, fast = slow.next, fast.next",
+     "    return slow.v",
+     "",
+     "",
+     "h = build([10, 20, 30, 40, 50])",
+     "print(kth(h, 1), kth(h, 3), kth(h, 5))"
+    ],
+    "lineTags": {
+     "19": "nth-from-end"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "    static int kth(N h, int k) {",
+     "        N fast = h, slow = h;",
+     "        for (int i = 0; i < /*__BLANK__*/; i++) fast = fast.next;",
+     "        while (fast != null) { slow = slow.next; fast = fast.next; }",
+     "        return slow.v;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N h = build(new int[] {10, 20, 30, 40, 50}, -1);",
+     "        System.out.println(kth(h, 1) + \" \" + kth(h, 3) + \" \" + kth(h, 5));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "19": "nth-from-end"
+    }
+   }
+  },
+  "verify": {
+   "kind": "fill_line",
+   "expectedOutput": "50 30 10"
+  },
+  "options": [
+   {
+    "text": "k",
+    "correct": true,
+    "code": {
+     "python": "k",
+     "java": "k"
+    }
+   },
+   {
+    "text": "k − 1",
+    "misconception": "nth-from-end-off-by-one",
+    "whyWrong": "With the loop running until fast is null, k − 1 lands one node too far: the 0th from the end.",
+    "code": {
+     "python": "k - 1",
+     "java": "k - 1"
+    }
+   },
+   {
+    "text": "k + 1",
+    "misconception": "nth-from-end-off-by-one",
+    "whyWrong": "For k = 5 fast would run off the list before the loop.",
+    "code": {
+     "python": "k + 1",
+     "java": "k + 1"
+    }
+   },
+   {
+    "text": "2k",
+    "misconception": "slow-fast-speed-confused",
+    "whyWrong": "The gap is k, not a speed ratio.",
+    "code": {
+     "python": "2 * k",
+     "java": "2 * k"
+    }
+   }
+  ],
+  "explanation": "A gap of exactly k nodes."
+ },
+ {
+  "id": "mcy-049",
+  "subconcepts": [
+   "find-middle"
+  ],
+  "type": "compute",
+  "difficulty": "easy",
+  "stem": "Python: build(vals, pos) makes a linked list whose last node links to index pos (−1 = none). What does f return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(vals):",
+     "    slow = fast = build(vals)",
+     "    while fast and fast.next:",
+     "        slow, fast = slow.next, fast.next.next",
+     "    return slow.v"
+    ],
+    "lineTags": {
+     "4": "find-middle"
+    },
+    "verifyCode": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def f(vals):",
+     "    slow = fast = build(vals)",
+     "    while fast and fast.next:",
+     "        slow, fast = slow.next, fast.next.next",
+     "    return slow.v",
+     "",
+     "",
+     "for vals in [[1, 2, 3, 4, 5], [1, 2, 3, 4], [7], [5, 6]]:",
+     "    print(f(vals))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "vals[n // 2]: the middle, or the SECOND middle for even n",
+    "correct": true,
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3, 4, 5], [1, 2, 3, 4], [7], [5, 6]]:",
+      "    print(vals[len(vals) // 2])"
+     ]
+    }
+   },
+   {
+    "text": "vals[(n − 1) // 2]: the first middle for even n",
+    "misconception": "middle-even-choice",
+    "whyWrong": "While fast and fast.next exist, even lengths end on the second middle.",
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3, 4, 5], [1, 2, 3, 4], [7], [5, 6]]:",
+      "    print(vals[(len(vals) - 1) // 2])"
+     ]
+    }
+   },
+   {
+    "text": "The last value",
+    "misconception": "slow-fast-speed-confused",
+    "whyWrong": "slow moves at half fast's speed.",
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3, 4, 5], [1, 2, 3, 4], [7], [5, 6]]:",
+      "    print(vals[-1])"
+     ]
+    }
+   },
+   {
+    "text": "The first value",
+    "misconception": "slow-fast-speed-confused",
+    "whyWrong": "slow moves on every step.",
+    "code": {
+     "python": [
+      "for vals in [[1, 2, 3, 4, 5], [1, 2, 3, 4], [7], [5, 6]]:",
+      "    print(vals[0])"
+     ]
+    }
+   }
+  ],
+  "explanation": "slow travels half as far as fast."
+ },
+ {
+  "id": "mcy-050",
+  "subconcepts": [
+   "floyd-cycle-detection"
+  ],
+  "type": "compute",
+  "difficulty": "medium",
+  "stem": "Python: build(vals, pos) makes a linked list whose last node links to index pos (−1 = none). What does f return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(vals, pos):",
+     "    slow = fast = build(vals, pos)",
+     "    while fast and fast.next:",
+     "        slow, fast = slow.next, fast.next.next",
+     "        if slow is fast:",
+     "            return True",
+     "    return False"
+    ],
+    "lineTags": {
+     "5": "floyd-cycle-detection"
+    },
+    "verifyCode": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def f(vals, pos):",
+     "    slow = fast = build(vals, pos)",
+     "    while fast and fast.next:",
+     "        slow, fast = slow.next, fast.next.next",
+     "        if slow is fast:",
+     "            return True",
+     "    return False",
+     "",
+     "",
+     "for vals, pos in [([1, 2, 3], -1), ([1, 2, 3], 0), ([4, 4, 4], -1), ([5, 6, 7, 8], 2), ([9], 0)]:",
+     "    print(f(vals, pos))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "Whether the list has a cycle",
+    "correct": true,
+    "code": {
+     "python": [
+      "for vals, pos in [([1, 2, 3], -1), ([1, 2, 3], 0), ([4, 4, 4], -1), ([5, 6, 7, 8], 2), ([9], 0)]:",
+      "    print(pos >= 0)"
+     ]
+    }
+   },
+   {
+    "text": "Whether some value repeats",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "Floyd compares nodes, not values.",
+    "code": {
+     "python": [
+      "for vals, pos in [([1, 2, 3], -1), ([1, 2, 3], 0), ([4, 4, 4], -1), ([5, 6, 7, 8], 2), ([9], 0)]:",
+      "    print(len(set(vals)) < len(vals))"
+     ]
+    }
+   },
+   {
+    "text": "Whether the length is odd",
+    "misconception": "concept-confusion",
+    "whyWrong": "Length does not decide it.",
+    "code": {
+     "python": [
+      "for vals, pos in [([1, 2, 3], -1), ([1, 2, 3], 0), ([4, 4, 4], -1), ([5, 6, 7, 8], 2), ([9], 0)]:",
+      "    print(len(vals) % 2 == 1)"
+     ]
+    }
+   },
+   {
+    "text": "Always True",
+    "misconception": "cycle-null-check",
+    "whyWrong": "Without a cycle fast reaches the end.",
+    "code": {
+     "python": [
+      "for vals, pos in [([1, 2, 3], -1), ([1, 2, 3], 0), ([4, 4, 4], -1), ([5, 6, 7, 8], 2), ([9], 0)]:",
+      "    print(True)"
+     ]
+    }
+   }
+  ],
+  "explanation": "A single node linking to itself is a cycle too."
+ },
+ {
+  "id": "mcy-051",
+  "subconcepts": [
+   "floyd-cycle-detection",
+   "cycle-start"
+  ],
+  "type": "compute",
+  "difficulty": "hard",
+  "stem": "Python: build(vals, pos) makes a linked list whose last node links to index pos (−1 = none). What does f return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(vals, pos):",
+     "    slow = fast = build(vals, pos)",
+     "    while True:",
+     "        slow, fast = slow.next, fast.next.next",
+     "        if slow is fast:",
+     "            break",
+     "    n, p = 1, slow.next",
+     "    while p is not slow:",
+     "        n, p = n + 1, p.next",
+     "    return n"
+    ],
+    "lineTags": {
+     "8": "floyd-cycle-detection"
+    },
+    "verifyCode": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def f(vals, pos):",
+     "    slow = fast = build(vals, pos)",
+     "    while True:",
+     "        slow, fast = slow.next, fast.next.next",
+     "        if slow is fast:",
+     "            break",
+     "    n, p = 1, slow.next",
+     "    while p is not slow:",
+     "        n, p = n + 1, p.next",
+     "    return n",
+     "",
+     "",
+     "for vals, pos in [([1, 2, 3, 4, 5, 6, 7], 2), ([1, 2, 3], 0), ([1, 2, 3, 4], 3), ([5, 6], 1)]:",
+     "    print(f(vals, pos))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "The length of the cycle, len(vals) − pos",
+    "correct": true,
+    "code": {
+     "python": [
+      "for vals, pos in [([1, 2, 3, 4, 5, 6, 7], 2), ([1, 2, 3], 0), ([1, 2, 3, 4], 3), ([5, 6], 1)]:",
+      "    print(len(vals) - pos)"
+     ]
+    }
+   },
+   {
+    "text": "pos, the index of the cycle start",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "It counts nodes around the loop from the meeting point.",
+    "code": {
+     "python": [
+      "for vals, pos in [([1, 2, 3, 4, 5, 6, 7], 2), ([1, 2, 3], 0), ([1, 2, 3, 4], 3), ([5, 6], 1)]:",
+      "    print(pos)"
+     ]
+    }
+   },
+   {
+    "text": "len(vals)",
+    "misconception": "concept-confusion",
+    "whyWrong": "Nodes before the cycle are not part of it.",
+    "code": {
+     "python": [
+      "for vals, pos in [([1, 2, 3, 4, 5, 6, 7], 2), ([1, 2, 3], 0), ([1, 2, 3, 4], 3), ([5, 6], 1)]:",
+      "    print(len(vals))"
+     ]
+    }
+   },
+   {
+    "text": "The steps until slow and fast meet",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "The second loop walks one lap from the meeting node.",
+    "code": {
+     "python": [
+      "def steps(vals, pos):",
+      "    ns = list(range(len(vals)))",
+      "    nxt = lambda i: i + 1 if i + 1 < len(vals) else pos",
+      "    s = f = 0",
+      "    k = 0",
+      "    while True:",
+      "        s, f, k = nxt(s), nxt(nxt(f)), k + 1",
+      "        if s == f:",
+      "            return k",
+      "",
+      "",
+      "for vals, pos in [([1, 2, 3, 4, 5, 6, 7], 2), ([1, 2, 3], 0), ([1, 2, 3, 4], 3), ([5, 6], 1)]:",
+      "    print(steps(vals, pos))"
+     ]
+    }
+   }
+  ],
+  "explanation": "One full lap from any node on the cycle measures its length."
+ },
+ {
+  "id": "mcy-052",
+  "subconcepts": [
+   "nth-from-end"
+  ],
+  "type": "compute",
+  "difficulty": "exam_plus",
+  "stem": "Python: build(vals, pos) makes a linked list whose last node links to index pos (−1 = none). What does f return?",
+  "variants": {
+   "python": {
+    "code": [
+     "def f(vals, k):",
+     "    fast = slow = build(vals)",
+     "    for _ in range(k):",
+     "        fast = fast.next",
+     "    while fast:",
+     "        slow, fast = slow.next, fast.next",
+     "    return slow.v"
+    ],
+    "lineTags": {
+     "3": "nth-from-end"
+    },
+    "verifyCode": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def f(vals, k):",
+     "    fast = slow = build(vals)",
+     "    for _ in range(k):",
+     "        fast = fast.next",
+     "    while fast:",
+     "        slow, fast = slow.next, fast.next",
+     "    return slow.v",
+     "",
+     "",
+     "for vals, k in [([1, 2, 3, 4, 5], 2), ([9, 8, 7], 1), ([4], 1), ([6, 7, 8, 9], 4)]:",
+     "    print(f(vals, k))"
+    ]
+   }
+  },
+  "verify": {
+   "kind": "compute"
+  },
+  "options": [
+   {
+    "text": "vals[−k]: the k-th value from the end (1 ≤ k ≤ len)",
+    "correct": true,
+    "code": {
+     "python": [
+      "for vals, k in [([1, 2, 3, 4, 5], 2), ([9, 8, 7], 1), ([4], 1), ([6, 7, 8, 9], 4)]:",
+      "    print(vals[-k])"
+     ]
+    }
+   },
+   {
+    "text": "vals[k − 1]: the k-th from the start",
+    "misconception": "nth-from-end-off-by-one",
+    "whyWrong": "slow trails fast by k, so it ends k from the END.",
+    "code": {
+     "python": [
+      "for vals, k in [([1, 2, 3, 4, 5], 2), ([9, 8, 7], 1), ([4], 1), ([6, 7, 8, 9], 4)]:",
+      "    print(vals[k - 1])"
+     ]
+    }
+   },
+   {
+    "text": "vals[−k − 1]",
+    "misconception": "nth-from-end-off-by-one",
+    "whyWrong": "With a lead of exactly k, slow lands ON the k-th from the end.",
+    "code": {
+     "python": [
+      "for vals, k in [([1, 2, 3, 4, 5], 2), ([9, 8, 7], 1), ([4], 1), ([6, 7, 8, 9], 4)]:",
+      "    print(vals[-k - 1] if k < len(vals) else None)"
+     ]
+    }
+   },
+   {
+    "text": "vals[k]",
+    "misconception": "nth-from-end-off-by-one",
+    "whyWrong": "It is counted from the end, not the start.",
+    "code": {
+     "python": [
+      "for vals, k in [([1, 2, 3, 4, 5], 2), ([9, 8, 7], 1), ([4], 1), ([6, 7, 8, 9], 4)]:",
+      "    print(vals[k] if k < len(vals) else None)"
+     ]
+    }
+   }
+  ],
+  "explanation": "Lead by k, then walk together until fast falls off."
+ },
+ {
+  "id": "mcy-053",
+  "subconcepts": [
+   "nth-from-end"
+  ],
+  "type": "logic_flow",
+  "difficulty": "easy",
+  "stem": "kth returns the k-th node from the end (fast leads by k). For 1 … 6 the program prints k = 1 and k = 6. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def kth(h, k):",
+     "    fast = slow = h",
+     "    for _ in range(k):",
+     "        fast = fast.next",
+     "    while fast:",
+     "        slow, fast = slow.next, fast.next",
+     "    return slow.v",
+     "",
+     "",
+     "h = build([1, 2, 3, 4, 5, 6])",
+     "print(kth(h, 1), kth(h, 6))"
+    ],
+    "lineTags": {
+     "17": "nth-from-end"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "    static int kth(N h, int k) {",
+     "        N fast = h, slow = h;",
+     "        for (int i = 0; i < k; i++) fast = fast.next;",
+     "        while (fast != null) { slow = slow.next; fast = fast.next; }",
+     "        return slow.v;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        N h = build(new int[] {1, 2, 3, 4, 5, 6}, -1);",
+     "        System.out.println(kth(h, 1) + \" \" + kth(h, 6));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "18": "nth-from-end"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* build(const std::vector<int>& vals, int pos) {",
+     "    std::vector<N*> ns;",
+     "    for (int v : vals) { pool.push_back({v, nullptr}); ns.push_back(&pool.back()); }",
+     "    for (size_t i = 0; i + 1 < ns.size(); i++) ns[i]->next = ns[i + 1];",
+     "    if (pos >= 0) ns.back()->next = ns[pos];",
+     "    return ns[0];",
+     "}",
+     "",
+     "int kth(N* h, int k) {",
+     "    N* fast = h;",
+     "    N* slow = h;",
+     "    for (int i = 0; i < k; i++) fast = fast->next;",
+     "    while (fast) { slow = slow->next; fast = fast->next; }",
+     "    return slow->v;",
+     "}",
+     "",
+     "int main() {",
+     "    N* h = build({1, 2, 3, 4, 5, 6}, -1);",
+     "    std::cout << kth(h, 1) << \" \" << kth(h, 6) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "20": "nth-from-end"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "6 1",
+    "correct": true
+   },
+   {
+    "text": "5 1",
+    "misconception": "nth-from-end-off-by-one",
+    "whyWrong": "The 1st from the end is the LAST node."
+   },
+   {
+    "text": "6 2",
+    "misconception": "nth-from-end-off-by-one",
+    "whyWrong": "With k = 6 fast becomes null at once, so slow stays at the head."
+   },
+   {
+    "text": "1 6",
+    "misconception": "concept-confusion",
+    "whyWrong": "Counting is from the end."
+   }
+  ],
+  "explanation": "k = 1 gives the last node 6; k = n gives the head 1."
+ },
+ {
+  "id": "mcy-054",
+  "subconcepts": [
+   "find-middle",
+   "slow-fast-pointers"
+  ],
+  "type": "logic_flow",
+  "difficulty": "medium",
+  "stem": "pal finds the middle with slow/fast, reverses the second half and compares it with the first half (1 = palindrome). The program checks 1 2 3 2 1, 1 2 2 1, 1 2 3 and 4. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def pal(vals):",
+     "    h = build(vals)",
+     "    slow = fast = h",
+     "    while fast and fast.next:",
+     "        slow, fast = slow.next, fast.next.next",
+     "    prev = None",
+     "    while slow:",
+     "        slow.next, prev, slow = prev, slow, slow.next",
+     "    a, b = h, prev",
+     "    while b:",
+     "        if a.v != b.v:",
+     "            return 0",
+     "        a, b = a.next, b.next",
+     "    return 1",
+     "",
+     "",
+     "print(pal([1, 2, 3, 2, 1]), pal([1, 2, 2, 1]), pal([1, 2, 3]), pal([4]))"
+    ],
+    "lineTags": {
+     "19": "slow-fast-pointers"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "    static int pal(int[] vals) {",
+     "        N h = build(vals, -1), slow = h, fast = h;",
+     "        while (fast != null && fast.next != null) { slow = slow.next; fast = fast.next.next; }",
+     "        N prev = null;",
+     "        while (slow != null) { N nx = slow.next; slow.next = prev; prev = slow; slow = nx; }",
+     "        for (N a = h, b = prev; b != null; a = a.next, b = b.next) if (a.v != b.v) return 0;",
+     "        return 1;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(pal(new int[] {1, 2, 3, 2, 1}) + \" \" + pal(new int[] {1, 2, 2, 1}) + \" \" + pal(new int[] {1, 2, 3}) + \" \" + pal(new int[] {4}));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "18": "slow-fast-pointers"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 1 0 1",
+    "correct": true
+   },
+   {
+    "text": "1 0 0 1",
+    "misconception": "middle-even-choice",
+    "whyWrong": "For even length the second half starts at the second middle, so 1 2 | 2 1 compares correctly."
+   },
+   {
+    "text": "1 1 1 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "1 2 3 reversed is 3 2 1."
+   },
+   {
+    "text": "1 1 0 0",
+    "misconception": "concept-confusion",
+    "whyWrong": "A single node is a palindrome."
+   }
+  ],
+  "explanation": "1 2 3 2 1 and 1 2 2 1 and 4 are palindromes: 1 1 0 1."
+ },
+ {
+  "id": "mcy-055",
+  "subconcepts": [
+   "floyd-cycle-detection",
+   "slow-fast-pointers"
+  ],
+  "type": "logic_flow",
+  "difficulty": "hard",
+  "stem": "The list 1 … 6 has its last node linked back to 2. Floyd's loop runs until slow and fast meet and prints the number of steps and the meeting value. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "h = build([1, 2, 3, 4, 5, 6], 1)",
+     "slow = fast = h",
+     "steps = 0",
+     "while True:",
+     "    slow, fast = slow.next, fast.next.next",
+     "    steps += 1",
+     "    if slow is fast:",
+     "        break",
+     "print(steps, slow.v)"
+    ],
+    "lineTags": {
+     "19": "slow-fast-pointers"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "",
+     "",
+     "    public static void main(String[] args) {",
+     "        N h = build(new int[] {1, 2, 3, 4, 5, 6}, 1), slow = h, fast = h;",
+     "        int steps = 0;",
+     "        while (true) {",
+     "            slow = slow.next;",
+     "            fast = fast.next.next;",
+     "            steps++;",
+     "            if (slow == fast) break;",
+     "        }",
+     "        System.out.println(steps + \" \" + slow.v);",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "23": "slow-fast-pointers"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* build(const std::vector<int>& vals, int pos) {",
+     "    std::vector<N*> ns;",
+     "    for (int v : vals) { pool.push_back({v, nullptr}); ns.push_back(&pool.back()); }",
+     "    for (size_t i = 0; i + 1 < ns.size(); i++) ns[i]->next = ns[i + 1];",
+     "    if (pos >= 0) ns.back()->next = ns[pos];",
+     "    return ns[0];",
+     "}",
+     "",
+     "",
+     "",
+     "int main() {",
+     "    N* h = build({1, 2, 3, 4, 5, 6}, 1);",
+     "    N* slow = h;",
+     "    N* fast = h;",
+     "    int steps = 0;",
+     "    while (true) {",
+     "        slow = slow->next;",
+     "        fast = fast->next->next;",
+     "        steps++;",
+     "        if (slow == fast) break;",
+     "    }",
+     "    std::cout << steps << \" \" << slow->v << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "26": "slow-fast-pointers"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "5 6",
+    "correct": true
+   },
+   {
+    "text": "5 2",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "They meet somewhere in the cycle, not necessarily at its start 2."
+   },
+   {
+    "text": "6 1",
+    "misconception": "concept-confusion",
+    "whyWrong": "Node 1 is not on the cycle, so they can never meet there."
+   },
+   {
+    "text": "3 4",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "Simulate: slow 2 3 4 5 6, fast 3 5 2 4 6."
+   }
+  ],
+  "explanation": "Positions after each step — slow: 2 3 4 5 6; fast: 3 5 2 4 6 — they meet after 5 steps at 6."
+ },
+ {
+  "id": "mcy-056",
+  "subconcepts": [
+   "cycle-start",
+   "floyd-cycle-detection"
+  ],
+  "type": "logic_flow",
+  "difficulty": "exam_plus",
+  "stem": "The list 1 … 6 has its last node linked back to the HEAD (the whole list is the cycle). The program prints Floyd's meeting value, the cycle start and the cycle length. What is printed?",
+  "variants": {
+   "python": {
+    "code": [
+     "class N:",
+     "    def __init__(self, v):",
+     "        self.v, self.next = v, None",
+     "",
+     "",
+     "def build(vals, pos=-1):",
+     "    nodes = [N(v) for v in vals]",
+     "    for a, b in zip(nodes, nodes[1:]):",
+     "        a.next = b",
+     "    if pos >= 0:",
+     "        nodes[-1].next = nodes[pos]",
+     "    return nodes[0]",
+     "",
+     "",
+     "def floyd(h):",
+     "    slow = fast = h",
+     "    while fast and fast.next:",
+     "        slow, fast = slow.next, fast.next.next",
+     "        if slow is fast:",
+     "            break",
+     "    else:",
+     "        return None",
+     "    meet = slow.v",
+     "    slow = h",
+     "    while slow is not fast:",
+     "        slow, fast = slow.next, fast.next",
+     "    start, n, p = slow, 1, slow.next",
+     "    while p is not start:",
+     "        n, p = n + 1, p.next",
+     "    return meet, start.v, n",
+     "",
+     "",
+     "print(*floyd(build([1, 2, 3, 4, 5, 6], 0)))"
+    ],
+    "lineTags": {
+     "18": "slow-fast-pointers"
+    }
+   },
+   "java": {
+    "code": [
+     "public class Main {",
+     "    static class N {",
+     "        int v;",
+     "        N next;",
+     "        N(int v) { this.v = v; }",
+     "    }",
+     "",
+     "    static N build(int[] vals, int pos) {",
+     "        N[] ns = new N[vals.length];",
+     "        for (int i = 0; i < vals.length; i++) ns[i] = new N(vals[i]);",
+     "        for (int i = 0; i + 1 < vals.length; i++) ns[i].next = ns[i + 1];",
+     "        if (pos >= 0) ns[vals.length - 1].next = ns[pos];",
+     "        return ns[0];",
+     "    }",
+     "",
+     "    static String floyd(N h) {",
+     "        N slow = h, fast = h;",
+     "        boolean met = false;",
+     "        while (fast != null && fast.next != null) {",
+     "            slow = slow.next;",
+     "            fast = fast.next.next;",
+     "            if (slow == fast) { met = true; break; }",
+     "        }",
+     "        if (!met) return \"none\";",
+     "        int meet = slow.v;",
+     "        slow = h;",
+     "        while (slow != fast) { slow = slow.next; fast = fast.next; }",
+     "        N start = slow;",
+     "        int n = 1;",
+     "        for (N p = start.next; p != start; p = p.next) n++;",
+     "        return meet + \" \" + start.v + \" \" + n;",
+     "    }",
+     "",
+     "    public static void main(String[] args) {",
+     "        System.out.println(floyd(build(new int[] {1, 2, 3, 4, 5, 6}, 0)));",
+     "    }",
+     "}"
+    ],
+    "lineTags": {
+     "21": "slow-fast-pointers"
+    }
+   },
+   "cpp": {
+    "code": [
+     "#include <deque>",
+     "#include <iostream>",
+     "#include <string>",
+     "#include <vector>",
+     "",
+     "struct N { int v; N* next; };",
+     "std::deque<N> pool;",
+     "",
+     "N* build(const std::vector<int>& vals, int pos) {",
+     "    std::vector<N*> ns;",
+     "    for (int v : vals) { pool.push_back({v, nullptr}); ns.push_back(&pool.back()); }",
+     "    for (size_t i = 0; i + 1 < ns.size(); i++) ns[i]->next = ns[i + 1];",
+     "    if (pos >= 0) ns.back()->next = ns[pos];",
+     "    return ns[0];",
+     "}",
+     "",
+     "std::string floyd(N* h) {",
+     "    N* slow = h;",
+     "    N* fast = h;",
+     "    bool met = false;",
+     "    while (fast && fast->next) {",
+     "        slow = slow->next;",
+     "        fast = fast->next->next;",
+     "        if (slow == fast) { met = true; break; }",
+     "    }",
+     "    if (!met) return \"none\";",
+     "    int meet = slow->v;",
+     "    slow = h;",
+     "    while (slow != fast) { slow = slow->next; fast = fast->next; }",
+     "    N* start = slow;",
+     "    int n = 1;",
+     "    for (N* p = start->next; p != start; p = p->next) n++;",
+     "    return std::to_string(meet) + \" \" + std::to_string(start->v) + \" \" + std::to_string(n);",
+     "}",
+     "",
+     "int main() {",
+     "    std::cout << floyd(build({1, 2, 3, 4, 5, 6}, 0)) << std::endl;",
+     "    return 0;",
+     "}"
+    ],
+    "lineTags": {
+     "23": "slow-fast-pointers"
+    }
+   }
+  },
+  "options": [
+   {
+    "text": "1 1 6",
+    "correct": true
+   },
+   {
+    "text": "4 1 6",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "slow is at k and fast at 2k (mod 6): they first coincide when k is a multiple of 6, back at the head 1."
+   },
+   {
+    "text": "6 1 5",
+    "misconception": "concept-confusion",
+    "whyWrong": "All 6 nodes are on the cycle."
+   },
+   {
+    "text": "1 6 6",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "The start is the head, 1."
+   }
+  ],
+  "explanation": "Floyd still works: slow and fast meet at 1, the start is 1, the cycle has 6 nodes."
+ },
+ {
+  "id": "mcy-057",
+  "subconcepts": [
+   "floyd-cycle-detection"
+  ],
+  "type": "complexity",
+  "difficulty": "hard",
+  "stem": "Detecting a cycle in a linked list of n nodes: Floyd's two pointers versus storing visited nodes in a hash set?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Both O(n) time; Floyd uses O(1) extra space, the hash set O(n)",
+    "correct": true
+   },
+   {
+    "text": "Floyd is O(n²)",
+    "misconception": "slow-fast-speed-confused",
+    "whyWrong": "fast closes the gap by one node per step, so they meet within about one lap."
+   },
+   {
+    "text": "The hash set uses O(1) space",
+    "misconception": "concept-confusion",
+    "whyWrong": "It stores up to n node references."
+   },
+   {
+    "text": "Floyd needs the list length first",
+    "misconception": "cycle-null-check",
+    "whyWrong": "It needs no length; it stops at a meeting or at null."
+   }
+  ],
+  "explanation": "Floyd is the classic constant-space choice."
+ },
+ {
+  "id": "mcy-058",
+  "subconcepts": [
+   "floyd-cycle-detection",
+   "slow-fast-pointers"
+  ],
+  "type": "complexity",
+  "difficulty": "exam_plus",
+  "stem": "Once both pointers are inside a cycle of length c, why must fast catch slow within c steps?",
+  "verify": {
+   "kind": "theory"
+  },
+  "options": [
+   {
+    "text": "Each step fast gains exactly one node on slow, so the gap (less than c) shrinks by 1 every step and reaches 0 before slow completes a lap",
+    "correct": true
+   },
+   {
+    "text": "Because fast moves three nodes per step",
+    "misconception": "slow-fast-speed-confused",
+    "whyWrong": "fast moves two; the relative speed is one."
+   },
+   {
+    "text": "They may never meet if c is even",
+    "misconception": "slow-fast-speed-confused",
+    "whyWrong": "A relative speed of one meets every gap."
+   },
+   {
+    "text": "Because slow waits at the cycle start",
+    "misconception": "cycle-start-meeting",
+    "whyWrong": "Both keep moving."
+   }
+  ],
+  "explanation": "Hence O(n) total: at most the tail length plus one lap."
+ }
+]
